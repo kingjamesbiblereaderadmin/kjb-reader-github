@@ -341,7 +341,10 @@
   top: 64px;
   right: 60px;
   z-index: 3;
-  width: 300px;
+  width: 200px;
+  max-height: calc(100% - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   background: var(--fb-paper);
   border: 1px solid var(--fb-rule);
@@ -351,8 +354,14 @@
 .kjb-book-player section { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 /* The player's own container-based rows work here too. Only its paper/ink
    styling belongs to the book; no descendant layout overrides. */
-.kjb-book-player .kjb-tts-controls { gap: 10px; }
-.kjb-book-player .kjb-tts-transport { width: 100%; }
+/* The panel is a column of tools, not a squeezed row: the transport across the
+   top, then the rest two-up, every control at its full tap size with room
+   between them. */
+.kjb-book-player .kjb-tts-controls { flex-direction: column; align-items: stretch; gap: 8px; }
+.kjb-book-player .kjb-tts-transport { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); gap: 8px; width: 100%; }
+.kjb-book-player .kjb-tts-options { display: grid; grid-template-columns: repeat(2, minmax(44px, 1fr)); gap: 8px; width: 100%; }
+.kjb-book-player .kjb-tts-transport > button,
+.kjb-book-player .kjb-tts-options > button { width: 100%; }
 .kjb-book-player .kjb-tts-controls button { height: 44px; padding-inline: 0; }
 .kjb-book-player button[data-testid='tts-continue-btn'][aria-pressed='true'] {
   background: var(--fb-ink);
@@ -363,7 +372,7 @@
   box-shadow: inset 0 0 0 1px var(--fb-rule);
 }
 @media (max-width: 480px) {
-  .kjb-book-player { width: 264px; right: 52px; }
+  .kjb-book-player { width: 188px; right: 52px; }
 }
 /* The two turning controls keep their own width and the page count gives way:
    with fixed fractional columns a narrow page squeezed "Prev"/"Next" past the
