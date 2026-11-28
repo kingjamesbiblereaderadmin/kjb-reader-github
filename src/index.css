@@ -1207,19 +1207,39 @@ span.inline.kjb-speaking .kjb-dropcap-group {
    (the "half a verse" highlight). An inline background is painted on every
    line fragment, so both halves light up. */
 .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking {
+  --kjb-speak: hsl(var(--accent) / 0.14);
   background-color: transparent;
   background-image: none;
   box-shadow: none;
 }
-.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
-.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
-.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group {
-  background-color: hsl(var(--accent) / 0.14) !important;
+.dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking {
+  --kjb-speak: hsl(var(--accent) / 0.28);
 }
-.dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
-.dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
-.dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group {
-  background-color: hsl(var(--accent) / 0.28) !important;
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group {
+  background-color: var(--kjb-speak) !important;
+}
+/* The verse number belongs to the same mark, not a chip of its own: it carries
+   the wash and its box is bridged across the gutter to the text, so the number
+   and the words read as one continuous highlight. */
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup {
+  background-color: var(--kjb-speak) !important;
+  border-radius: 0.15rem 0 0 0.15rem;
+}
+.kjb-two-col > span:not([style*="flow-root"]) > [data-kjb-verse-body].kjb-speaking > sup::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 1.3em;
+  background-color: var(--kjb-speak);
+}
+/* Same height on both halves of the mark, so the number's band and the words'
+   band meet as one strip. Inline padding never changes the line height. */
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text {
+  padding-top: 0.3em;
+  padding-bottom: 0.3em;
 }
 /* Only what is being read carries the wash. The superscription sits directly
    above verse 1 and is read as its own clip, so while verse 1 plays it must
@@ -1259,6 +1279,7 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking { background-image: none !important; }
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
+  .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup::after,
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group,
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
