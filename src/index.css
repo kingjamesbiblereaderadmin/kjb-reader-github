@@ -558,13 +558,18 @@
   }
   
   /* Italic words ([bracketed]) in cursive mode.
-     Same Dancing Script font and same colour as the surrounding text, italic. */
+     Same Dancing Script font, italic, and faded so they stand apart: Dancing
+     Script has no true italic, so the slant alone is hard to see. */
   .cursive-em-style em,
   .cursive-em-style *:not(button) em {
     font-family: 'Dancing Script', cursive !important;
     font-style: italic !important;
     font-weight: 400 !important;
-    color: inherit !important;
+    color: #777 !important;
+  }
+  .dark .cursive-em-style em,
+  .dark .cursive-em-style *:not(button) em {
+    color: #c4c4c4 !important;
   }
 
   /* Daily verse card: keep the user-chosen text colour for the base text
