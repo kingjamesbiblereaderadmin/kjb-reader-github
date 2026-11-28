@@ -178,24 +178,13 @@
 .kjb-flipbook [data-fb-colour='purple'] .kjb-fb-dropcap { background: rgba(192, 132, 252, 0.3); }
 .kjb-flipbook .kjb-fb-tapped { text-decoration: underline dotted var(--fb-red); text-underline-offset: 3px; }
 .kjb-flipbook .kjb-fb-speaking { background: hsl(var(--accent) / 0.10); }
-/* The big letter of a chapter's opening verse is a floated box taller than its
-   ink, so washing the whole box painted air under the chapter heading and made
-   the letter look lifted off its line. The letter is washed like the rest of
-   the verse, but with a band the height of the cap rather than the box, so it
-   reads as the same highlight and nothing appears to move. */
-.kjb-flipbook [data-fbv].kjb-fb-speaking .kjb-fb-dropcap,
-.kjb-flipbook [data-fb-colour].kjb-fb-speaking .kjb-fb-dropcap {
-  /* The mark belongs to the words: the big letter of the verse being read is
-     washed, and verse 1's number beside it stays clear like every other verse
-     number. The band is the letter's own box, top-aligned with the first line,
-     and it reaches one right margin further than the box: that margin is the
-     strip of bare paper that used to show between the cap's highlight and the
-     verse's. */
-  background-color: transparent !important;
-  background-image: linear-gradient(hsl(var(--accent) / 0.10), hsl(var(--accent) / 0.10)) !important;
-  background-size: calc(100% + 0.1em) 100% !important;
-  background-position: 0 0 !important;
-  background-repeat: no-repeat !important;
+/* The floated opening group escapes the inline verse wash. Paint its number
+   and letter together, with no second wash stacked on the letter. */
+.kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap-group {
+  background: hsl(var(--accent) / 0.10) !important;
+}
+.kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap {
+  background: transparent !important;
   color: inherit !important;
 }
 /* The verse being read is marked in the accent colour, so a highlighter colour
@@ -260,15 +249,8 @@
 /* Book view in dark mode: same lift as the reader, so the page being read is
    as unmistakable on a dark page as on a light one. */
 .dark .kjb-flipbook .kjb-fb-speaking { background: hsl(var(--accent) / 0.28); }
-.dark .kjb-flipbook [data-fbv].kjb-fb-speaking .kjb-fb-dropcap,
-.dark .kjb-flipbook [data-fb-colour].kjb-fb-speaking .kjb-fb-dropcap {
-  /* Same geometry, same strength as the dark verse wash (0.28). */
-  background-color: transparent !important;
-  background-image: linear-gradient(hsl(var(--accent) / 0.28), hsl(var(--accent) / 0.28)) !important;
-  background-size: calc(100% + 0.1em) 100% !important;
-  background-position: 0 0 !important;
-  background-repeat: no-repeat !important;
-  color: inherit !important;
+.dark .kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap-group {
+  background: hsl(var(--accent) / 0.28) !important;
 }
 .dark .kjb-flipbook [data-fb-colour].kjb-fb-speaking,
 .dark .kjb-flipbook [data-fb-colour].kjb-fb-speaking mark { background: hsl(var(--accent) / 0.28) !important; }

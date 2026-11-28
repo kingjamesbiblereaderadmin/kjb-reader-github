@@ -172,6 +172,8 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // Waiting to roll into the next chapter: set when a chapter ends and cleared
   // once that chapter's verses actually arrive.
   const continueRef = useRef(false);
+  // Outlives continueRef, which is consumed before the new audio starts.
+  const autoContinuingRef = useRef(false);
   const endedVersesRef = useRef(null);
   const endedChapterRef = useRef(null);
   const prevPosRef = useRef({ book: bookName || label, chapter });
@@ -232,13 +234,16 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   useEffect(() => () => window.clearTimeout(continueWatchRef.current), []);
 
   const handleChapterEnd = useCallback(() => {
-    if (!autoContinueRef.current || !onNextChapter) return;
+    autoContinuingRef.current = !!(autoContinueRef.current && onNextChapter);
+    if (!autoContinuingRef.current) return;
     endedVersesRef.current = verses;
     endedChapterRef.current = chapterKey;
     skipScrollRef.current = true;
-    // Arm before navigation: a warm chapter can commit synchronously.
     continueRef.current = true;
-    if (!onNextChapter()) continueRef.current = false;
+    if (!onNextChapter()) {
+      continueRef.current = false;
+      autoContinuingRef.current = false;
+    }
     armContinueWatch();
   }, [onNextChapter, verses, chapterKey, armContinueWatch]);
 
@@ -550,22 +555,25 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // flag is cleared when listening is stopped.
   const autoOpenedRef = useRef(false);
   const autoHideRef = useRef(0);
+  const showPlayerForStart = () => {
+    autoOpenedRef.current = true;
+    onOpenChange?.(true);
+    clearTimeout(autoHideRef.current);
+    autoHideRef.current = setTimeout(() => onOpenChange?.(false), 6000);
+  };
   useEffect(() => {
     onActiveChange?.(tts.isActive);
     if (!tts.isActive) {
-      // Listening stopped: the next start may open the panel again.
+      // Chapter handoff briefly goes idle. It is still the same session,
+      // even after the new chapter has consumed continueRef to start audio.
+      if (autoContinuingRef.current) return;
       autoOpenedRef.current = false;
       clearTimeout(autoHideRef.current);
       return;
     }
+    autoContinuingRef.current = false;
     if (autoOpenedRef.current) return;
-    autoOpenedRef.current = true;
-    onOpenChange?.(true);
-    // The panel opens to say what is playing, then tucks itself away again after
-    // a few seconds so it is not sitting over the text for the whole chapter.
-    // Only this auto-opened panel hides: one the reader opens by hand stays put.
-    clearTimeout(autoHideRef.current);
-    autoHideRef.current = setTimeout(() => onOpenChange?.(false), 6000);
+    showPlayerForStart();
     // Only react to playback starting or stopping.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tts.isActive]);
@@ -576,6 +584,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // says where we are — full book name then chapter — which is what makes the
   // bare "Chapter 3" on later chapters sound right.
   const playFrom = (verse) => {
+    autoContinuingRef.current = false;
+    continueRef.current = false;
+    window.clearTimeout(continueWatchRef.current);
+    showPlayerForStart();
     followRef.current = true;
     skipScrollRef.current = true;
     const intro = chapterIntro;
@@ -597,7 +609,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     followRef.current = true;
     // Picking a saved place back up announces the book and chapter itself, so
     // the chapters that roll on from it only need "Chapter 4".
-    if (tts.resumeSaved()) { announcedRef.current = chapter >= 1; return; }
+    if (tts.resumeSaved()) {
+      autoContinuingRef.current = false;
+      showPlayerForStart();
+      announcedRef.current = chapter >= 1;
+      return;
+    }
     playFrom(firstVisibleVerse() ?? startVerse);
   };
 
@@ -798,7 +815,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             </button>
           )}
           {(!idle || embedded || inline) && (
-            <button onClick={() => { autoOpenedRef.current = false; continueRef.current = false; tts.stop(); onOpenChange?.(false); }} aria-label={idle ? 'Close player' : 'Stop listening'} className={CONTROL}>
+            <button onClick={() => { autoOpenedRef.current = false; autoContinuingRef.current = false; continueRef.current = false; tts.stop(); onOpenChange?.(false); }} aria-label={idle ? 'Close player' : 'Stop listening'} className={CONTROL}>
               <X className="w-4 h-4" />
             </button>
           )}
