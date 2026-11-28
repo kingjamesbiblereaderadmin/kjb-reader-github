@@ -1198,48 +1198,34 @@ span.inline.kjb-speaking .kjb-dropcap-group {
 .kjb-word-overlay-mark { position: absolute; background: hsl(var(--accent) / 0.32); border-radius: 0.15rem; }
 @media print { .kjb-word-overlay { display: none; } }
 
-/* In two columns the space between verses is each verse's own padding (below,
-   plus above for pilcrow verses). Keep the wash to the text, so the gaps stay
-   clear — painted on the verse's own inline text instead of the verse row.
-   A verse that runs over the column rule is ONE box broken in two, and a
-   background image clipped to that box's content box is only painted on its
-   first half, which left the part of the verse in the second column unwashed
-   (the "half a verse" highlight). An inline background is painted on every
-   line fragment, so both halves light up. */
+/* In two columns the wash is the verse's OWN surface (the body block), never a
+   piece per element: the number sits in its gutter, the drop cap floats beside
+   it and the words fill the column, and all three then share one continuous
+   band instead of separate chips with gaps between them. The surface holds only
+   the text lines — the verse spacing lives on the row above — so the gaps
+   between verses stay clear. (An inline background was used before, and it
+   left the number and the words as two tints; a background IMAGE is what could
+   not be trusted to paint a verse's second column fragment, not a plain
+   background colour.) */
 .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking {
   --kjb-speak: hsl(var(--accent) / 0.14);
-  background-color: transparent;
+  /* One mark only, painted on the verse's own surface: the number (including
+     the drop cap of verse 1) and the words all sit on the same band, with no
+     gutter or seam between them. */
+  background-color: var(--kjb-speak);
   background-image: none;
   box-shadow: none;
+  border-radius: 0.15rem;
 }
 .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking {
   --kjb-speak: hsl(var(--accent) / 0.28);
 }
+/* Nothing inside carries a second tint, so the band never doubles up. */
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
 .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
-.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group {
-  background-color: var(--kjb-speak) !important;
-}
-/* The verse number belongs to the same mark, not a chip of its own: it carries
-   the wash and its box is bridged across the gutter to the text, so the number
-   and the words read as one continuous highlight. */
-.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup {
-  background-color: var(--kjb-speak) !important;
-  border-radius: 0.15rem 0 0 0.15rem;
-}
-.kjb-two-col > span:not([style*="flow-root"]) > [data-kjb-verse-body].kjb-speaking > sup::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 100%;
-  width: 1.3em;
-  background-color: var(--kjb-speak);
-}
-/* Same height on both halves of the mark, so the number's band and the words'
-   band meet as one strip. Inline padding never changes the line height. */
-.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text {
-  padding-top: 0.3em;
-  padding-bottom: 0.3em;
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group,
+.kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-letter {
+  background-color: transparent !important;
 }
 /* Only what is being read carries the wash. The superscription sits directly
    above verse 1 and is read as its own clip, so while verse 1 plays it must
@@ -1276,10 +1262,9 @@ span.inline.kjb-speaking .kjb-dropcap-group {
 }
 
 @media print {
-  .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking { background-image: none !important; }
+  .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking { background-color: transparent !important; background-image: none !important; }
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
-  .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup::after,
   .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group,
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-verse-text,
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
