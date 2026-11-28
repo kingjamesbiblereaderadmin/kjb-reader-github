@@ -178,6 +178,17 @@
 .kjb-flipbook [data-fb-colour='purple'] .kjb-fb-dropcap { background: rgba(192, 132, 252, 0.3); }
 .kjb-flipbook .kjb-fb-tapped { text-decoration: underline dotted var(--fb-red); text-underline-offset: 3px; }
 .kjb-flipbook .kjb-fb-speaking { background: hsl(var(--accent) / 0.10); }
+/* One mark per verse. When a verse owns its own printed paragraph, the wash is
+   that whole surface: number, drop cap and words share one continuous band,
+   the same mark the reading view paints, instead of a chip around the number
+   and a separate tint on the text. */
+.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking { background: hsl(var(--accent) / 0.10); border-radius: 2px; }
+.dark .kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking { background: hsl(var(--accent) / 0.28); }
+.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking [data-fbv],
+.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking [data-fbv-tail],
+.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking .kjb-verse-text,
+.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking .kjb-fb-dropcap-group,
+.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking .kjb-fb-dropcap { background: transparent !important; }
 /* The floated opening group escapes the inline verse wash. Paint its number
    and letter together, with no second wash stacked on the letter. */
 .kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap-group {
@@ -330,8 +341,8 @@
   top: 64px;
   right: 60px;
   z-index: 3;
-  width: 236px;
-  padding: 10px;
+  width: 300px;
+  padding: 12px;
   background: var(--fb-paper);
   border: 1px solid var(--fb-rule);
   border-radius: 10px;
@@ -340,6 +351,8 @@
 .kjb-book-player section { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 /* The player's own container-based rows work here too. Only its paper/ink
    styling belongs to the book; no descendant layout overrides. */
+.kjb-book-player .kjb-tts-controls { gap: 10px; }
+.kjb-book-player .kjb-tts-transport { width: 100%; }
 .kjb-book-player .kjb-tts-controls button { height: 44px; padding-inline: 0; }
 .kjb-book-player button[data-testid='tts-continue-btn'][aria-pressed='true'] {
   background: var(--fb-ink);
@@ -350,7 +363,7 @@
   box-shadow: inset 0 0 0 1px var(--fb-rule);
 }
 @media (max-width: 480px) {
-  .kjb-book-player { width: 224px; right: 54px; }
+  .kjb-book-player { width: 264px; right: 52px; }
 }
 /* The two turning controls keep their own width and the page count gives way:
    with fixed fractional columns a narrow page squeezed "Prev"/"Next" past the

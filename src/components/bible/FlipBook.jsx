@@ -552,6 +552,13 @@ export default React.forwardRef(function FlipBook({
       const colour = getVerseHighlight(abbr, chapter, n);
       if (colour) el.dataset.fbColour = colour; else delete el.dataset.fbColour;
     });
+    // A verse that owns its printed paragraph (line-by-line setting) is washed
+    // as one surface, so its number, drop cap and words share a single band
+    // instead of a chip around the number and a separate tint on the text.
+    root.querySelectorAll('.kjb-fb-verse').forEach((para) => {
+      const single = para.querySelectorAll('[data-fbv]').length === 1;
+      para.classList.toggle('kjb-fb-verse-speaking', single && !!para.querySelector('.kjb-fb-speaking'));
+    });
     root.querySelectorAll('[data-fb-heading]').forEach((el) => {
       if (el.closest('[data-fb-next], [data-fb-previous]')) return;
       el.classList.toggle('kjb-fb-speaking', spokenAt === `[data-fb-heading="${el.dataset.fbHeading}"]`);
