@@ -97,27 +97,20 @@ export default React.forwardRef(function FlipBook({
     const read = () => {
       const el = rootRef.current;
       if (!el) return;
-      // With the header put away the footer goes with it, so the book owns the
-      // whole screen. The scroller's own box was measured while the footer (and
-      // the header above it) still held their space, and kept the book short of
-      // the screen's bottom edge; once immersive, measure the real screen.
-      const immersive = document.documentElement.hasAttribute('data-kjb-book-immersive');
-      // Otherwise stop at the footer's real top edge. The bottom nav is fixed
-      // and sits over the scroller, so the scroller's own bottom is the screen
-      // bottom, not the visible one — and how much room the footer takes differs
-      // in each footer mode. Measuring the nav itself is what keeps the book's
-      // page controls flush with the footer after it is expanded or minimized,
-      // instead of leaving a band of empty space under them.
-      let bottom = immersive ? window.innerHeight
-        : scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
+      // The book carries its own footer, so the app's bottom nav is put away
+      // while it is open (see flipbook.css) and the reading area reaches the
+      // screen's foot — its page bar then carries the home indicator's
+      // clearance itself. On a wide screen the app footer sits in normal flow
+      // below this scroller, so its own bottom edge stays the limit there.
+      let bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
       bottom = Math.min(bottom, window.innerHeight);
+      // A page bar that still has the nav above it (a stale measurement while
+      // the nav is being put away) stops at the nav's top edge instead.
       const nav = document.querySelector('[data-kjb-bottom-nav]');
-      if (!immersive && nav && getComputedStyle(nav).display !== 'none') {
+      if (nav && getComputedStyle(nav).display !== 'none') {
         const navTop = nav.getBoundingClientRect().top;
         if (navTop > 0) bottom = Math.min(bottom, navTop);
       }
-      // Immersive: the book reaches the screen's bottom edge itself (the page bar
-      // carries the home indicator's clearance), so no strip is reserved here.
       const top = el.getBoundingClientRect().top + (scroller ? scroller.scrollTop : window.scrollY);
       setHeight(Math.max(420, Math.floor(bottom - top - 6)));
     };
@@ -135,7 +128,7 @@ export default React.forwardRef(function FlipBook({
     // attribute flips, so watch it directly: the book's height then follows the
     // screen edge instead of the space the footer used to occupy.
     const chromeObserver = new MutationObserver(onFooterMode);
-    chromeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-kjb-book-immersive'] });
+    chromeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-kjb-book-immersive', 'data-kjb-book-open'] });
     window.addEventListener('resize', read);
     window.addEventListener('orientationchange', read);
     window.addEventListener('kjb-footer-mode-change', onFooterMode);

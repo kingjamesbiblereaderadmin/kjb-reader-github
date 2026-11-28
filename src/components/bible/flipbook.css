@@ -487,13 +487,18 @@
 .dark .kjb-book-sheet [role='menuitem']:hover {
   background: rgba(230, 223, 207, 0.12) !important;
 }
-/* Book view with the header chevron closed: the app's main footer goes too. */
-html[data-kjb-book-immersive] [data-kjb-bottom-nav],
+/* The book carries its own footer (Prev / page count / Next), so the app's
+   bottom nav stands down the moment the book is open. Stacked under the page
+   bar it pushed that bar a whole nav-height up the screen, which the paper then
+   lost. With the nav gone the page bar reaches the screen's foot — its controls
+   still held clear of the home-indicator / gesture band below — and the text
+   gains that height. With the header chevron closed the app footer goes too. */
+html[data-kjb-book-open] [data-kjb-bottom-nav],
 html[data-kjb-book-immersive] [data-kjb-app-footer] { display: none !important; }
-/* Immersive: the book owns the whole screen. No reserved strip at the foot of
-   the scroller — that reserved safe-area space was the band of background left
-   under the book's own page bar on phones. */
-html[data-kjb-book-immersive] #kjb-scroll { padding-bottom: 0 !important; }
+/* Book view: no reserved strip at the foot of the scroller — that reserved
+   safe-area space was the band of background left under the book's own page
+   bar on phones. */
+html[data-kjb-book-open] #kjb-scroll { padding-bottom: 0 !important; }
 /* The book's height is stated in CSS, not only in the measured pixel height, so
    the pages, their text and the page bar always reach the screen's bottom edge.
    Full screen height, with the home indicator's clearance carried by the bar
@@ -501,6 +506,10 @@ html[data-kjb-book-immersive] #kjb-scroll { padding-bottom: 0 !important; }
 html[data-kjb-book-immersive] .kjb-flipbook {
   height: 100dvh !important;
 }
-html[data-kjb-book-immersive] .kjb-book-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+/* The page bar now owns the screen's foot, so it carries the home indicator's
+   clearance itself: the buttons sit just above the gesture band (never in it)
+   and the paper still runs to the very edge. The 0.75rem floor keeps them off
+   the edge on devices that report no inset (Android, desktop). */
+html[data-kjb-book-open] .kjb-book-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
 }
