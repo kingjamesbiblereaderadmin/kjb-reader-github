@@ -31,7 +31,7 @@ const DECORATIVE = [
   {
     name: 'Dancing Script',
     cssFamily: "'Dancing Script', cursive",
-    purpose: 'the Cursive reading option — a flowing handwritten style for the scripture text, with italic words set in a lighter shade',
+    purpose: 'the Cursive reading option — a flowing handwritten style for the scripture text, with italic words in the same colour as the rest of the text',
     tint: 'bg-fuchsia-100/50 dark:bg-card border-fuchsia-300/60 dark:border-border',
   },
   {

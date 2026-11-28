@@ -558,18 +558,13 @@
   }
   
   /* Italic words ([bracketed]) in cursive mode.
-     Match the search-results look: same Dancing Script font, rendered italic and
-     in a lighter colour so they're visually distinct from surrounding text. */
+     Same Dancing Script font and same colour as the surrounding text, italic. */
   .cursive-em-style em,
   .cursive-em-style *:not(button) em {
     font-family: 'Dancing Script', cursive !important;
     font-style: italic !important;
     font-weight: 400 !important;
-    color: #777 !important;
-  }
-  .dark .cursive-em-style em,
-  .dark .cursive-em-style *:not(button) em {
-    color: #c4c4c4 !important;
+    color: inherit !important;
   }
 
   /* Daily verse card: keep the user-chosen text colour for the base text
