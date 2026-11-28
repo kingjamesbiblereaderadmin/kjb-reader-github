@@ -366,7 +366,11 @@
 /* The two turning controls keep their own width and the page count gives way:
    with fixed fractional columns a narrow page squeezed "Prev"/"Next" past the
    edge of the paper, which is what left them clipped. */
-.kjb-book-navigation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; min-height: 64px; margin-inline: 12px; padding-block: 8px; border-top: 1px solid var(--fb-rule); }
+/* The page row (Prev / page count / Next) is the only thing between the text and
+   the app footer, so it is kept to the height of its own 44px tap targets rather
+   than the generous 64px it used to reserve. Every pixel taken back here is a
+   line of scripture the page can carry. */
+.kjb-book-navigation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; min-height: 48px; margin-inline: 12px; padding-block: 2px; border-top: 1px solid var(--fb-rule); }
 .kjb-book-page-step { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; padding: 0 8px; font-size: 0.8rem; white-space: nowrap; }
 .kjb-book-position { min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: 0.72rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
@@ -487,18 +491,13 @@
 .dark .kjb-book-sheet [role='menuitem']:hover {
   background: rgba(230, 223, 207, 0.12) !important;
 }
-/* The book carries its own footer (Prev / page count / Next), so the app's
-   bottom nav stands down the moment the book is open. Stacked under the page
-   bar it pushed that bar a whole nav-height up the screen, which the paper then
-   lost. With the nav gone the page bar reaches the screen's foot — its controls
-   still held clear of the home-indicator / gesture band below — and the text
-   gains that height. With the header chevron closed the app footer goes too. */
-html[data-kjb-book-open] [data-kjb-bottom-nav],
+/* Book view with the header chevron closed: the app's main footer goes too. */
+html[data-kjb-book-immersive] [data-kjb-bottom-nav],
 html[data-kjb-book-immersive] [data-kjb-app-footer] { display: none !important; }
-/* Book view: no reserved strip at the foot of the scroller — that reserved
-   safe-area space was the band of background left under the book's own page
-   bar on phones. */
-html[data-kjb-book-open] #kjb-scroll { padding-bottom: 0 !important; }
+/* Immersive: the book owns the whole screen. No reserved strip at the foot of
+   the scroller — that reserved safe-area space was the band of background left
+   under the book's own page bar on phones. */
+html[data-kjb-book-immersive] #kjb-scroll { padding-bottom: 0 !important; }
 /* The book's height is stated in CSS, not only in the measured pixel height, so
    the pages, their text and the page bar always reach the screen's bottom edge.
    Full screen height, with the home indicator's clearance carried by the bar
@@ -506,10 +505,6 @@ html[data-kjb-book-open] #kjb-scroll { padding-bottom: 0 !important; }
 html[data-kjb-book-immersive] .kjb-flipbook {
   height: 100dvh !important;
 }
-/* The page bar now owns the screen's foot, so it carries the home indicator's
-   clearance itself: the buttons sit just above the gesture band (never in it)
-   and the paper still runs to the very edge. The 0.75rem floor keeps them off
-   the edge on devices that report no inset (Android, desktop). */
-html[data-kjb-book-open] .kjb-book-bottom {
-  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
+html[data-kjb-book-immersive] .kjb-book-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
