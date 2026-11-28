@@ -368,12 +368,32 @@ def main():
         # store page says 2.427 while the shipped app reports its own version.
         binary_version = build["attributes"].get("_pre_version")
         if binary_version and binary_version != target and not args.allow_build_version_mismatch:
-            log(f"{platform}: build {build_no} is version {binary_version}, record is "
-                f"{target}; refusing to submit a mismatched pair")
-            print(f"- {platform}: not submitted, build {build_no} is {binary_version} "
-                  f"but the record is {target}")
-            failures += 1
-            continue
+            if version_arg.lower() == "auto" and not args.dry_run:
+                # Resubmit path: the editable record was left on an older release
+                # number, so name it after the build being submitted instead of
+                # refusing -- the same rename the build workflow performs.
+                ren = api("PATCH", f"/v1/appStoreVersions/{version['id']}",
+                          body={"data": {"type": "appStoreVersions",
+                                         "id": version["id"],
+                                         "attributes": {"versionString": binary_version}}})
+                if ren.status_code in (200, 201):
+                    log(f"{platform}: renamed version record {target} -> {binary_version}")
+                    print(f"- {platform}: renamed version record {target} -> {binary_version}")
+                    target = binary_version
+                else:
+                    log(f"{platform}: renaming record {target} -> {binary_version} failed "
+                        f"({ren.status_code}): {ren.text[:300]}")
+                    print(f"- {platform}: not submitted, could not rename {target} "
+                          f"to {binary_version} ({ren.status_code})")
+                    failures += 1
+                    continue
+            else:
+                log(f"{platform}: build {build_no} is version {binary_version}, record is "
+                    f"{target}; refusing to submit a mismatched pair")
+                print(f"- {platform}: not submitted, build {build_no} is {binary_version} "
+                      f"but the record is {target}")
+                failures += 1
+                continue
 
         synced = sync_whats_new(version["id"], target, args.dry_run)
         for locale, old_head, new_head in synced:
