@@ -72,22 +72,9 @@ export default function BibleReader() {
   // on the same words: the verse at the top of the page opens the book on its
   // own spread, and the verse at the head of that spread is scrolled back into
   // view when the book is closed.
-  // Opening the app with the book already open returns to the page last read.
-  // This is read synchronously, before the book's first measurement reports
-  // page one: a deferred read would see that page-one report instead of the
-  // saved page and open the chapter from its start.
-  const [landVerse, setLandVerse] = useState(() => {
-    try {
-      if (localStorage.getItem('kjb-book-view') !== 'true') return null;
-      const saved = loadPosition();
-      if (!saved?.verse) return null;
-      const params = new URLSearchParams(window.location.search);
-      const urlBook = resolveBook(params.get('book'))?.abbr;
-      const urlChapter = parseInt(params.get('chapter'), 10);
-      if (urlBook && Number.isFinite(urlChapter) && (urlBook !== saved.abbr || urlChapter !== Number(saved.chapter))) return null;
-      return saved.verse;
-    } catch { return null; }
-  });
+  // Only switching from the scrolling reader uses a landing verse. App resume
+  // is restored by FlipBook from its independent, page-level bookmark.
+  const [landVerse, setLandVerse] = useState(null);
   const readTopVerse = () => {
     const scroller = document.getElementById('kjb-scroll');
     const top = (scroller ? scroller.getBoundingClientRect().top : 0) + (stickyTop || 0) + 4;

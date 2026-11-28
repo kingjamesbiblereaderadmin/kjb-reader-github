@@ -49,6 +49,8 @@ const EXPLICIT_KEYS = [
   'kjb-prev-reading-session', // "return to previous reading" anchor
   'kjb-last-route', // AppLayout's resume-route on open
   'kjb-last-read-url', // reader's exact last URL (verse/range + search flags) - Home -> Read reopens this
+  'kjb-book-view', // restore Book view across the online/offline iOS origins
+  'kjb-book-position', // exact page and split-verse bookmark, independent of chapter loads
   'kjb-last-boot-online', // was the previous launch online? drives the "RECONNECTING" splash
   'kjb-highlight-color', // persisted highlighter tool colour
   'kjb-dyslexic-font', // OpenDyslexic toggle

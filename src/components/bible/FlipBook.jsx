@@ -16,7 +16,7 @@ import { useSpeaking, getProgress, getCompletedWords, getWordMark, subscribeProg
 import bookFlowWords from '@/components/bible/pagination/bookFlowWords';
 import bookPageAnchor from '@/components/bible/pagination/bookPageAnchor';
 import { getVerseHighlight } from '@/lib/verseHighlights';
-import { savePosition } from '@/lib/readerPosition';
+import { bookRequestKey, loadBookPosition, matchesBookPosition, resolveBookPage, saveBookPosition } from '@/lib/bookPosition';
 import './flipbook.css';
 
 
@@ -67,7 +67,12 @@ export default React.forwardRef(function FlipBook({
   const advanceRef = useRef(null);
   const layoutRef = useRef([]);
   const [chapterLayout, setChapterLayout] = useState([]);
-  const reportedPageRef = useRef(null);
+  const [resumePosition] = useState(() => landVerse == null ? loadBookPosition(abbr, chapter) : null);
+  const resumeRef = useRef(resumePosition);
+  const resumeRequestRef = useRef(resumePosition);
+  const layoutLandingRef = useRef(null);
+  const positionLayoutRef = useRef('');
+  const [positionReady, setPositionReady] = useState(false);
   const [lookahead, setLookahead] = useState({ key: '', count: 1 });
   const pageOffsetRef = useRef(0);
   const pageOffsetsRef = useRef(new Map());
@@ -160,10 +165,13 @@ export default React.forwardRef(function FlipBook({
 
   useEffect(() => {
     let alive = true;
-    document.fonts?.ready.then(() => alive && setFontTick((t) => t + 1));
-    // Break points change where lines fall, so the pages are set and measured again.
     installShyCopySanitizer();
-    ensureShyMap().then(() => alive && setFontTick((t) => t + 1));
+    // Restore only after fonts and discretionary breaks have their final metrics.
+    Promise.all([document.fonts?.ready, ensureShyMap()]).then(() => {
+      if (!alive) return;
+      setFontTick((t) => t + 1);
+      setPositionReady(true);
+    });
     return () => { alive = false; };
   }, []);
 
@@ -276,7 +284,7 @@ export default React.forwardRef(function FlipBook({
     filterMode, selectMode, selectedVerses]);
   const shownKeyRef = useRef(null);
   useLayoutEffect(() => {
-    if (loading || !measureRef.current || !pageW) return;
+    if (loading || !positionReady || !measureRef.current || !pageW) return;
     const measured = bookFlowGeometry(measureRef.current, textW, colW, gap, perPage);
     layoutRef.current = measured;
     setChapterLayout((previous) => JSON.stringify(previous) === JSON.stringify(measured) ? previous : measured);
@@ -289,6 +297,12 @@ export default React.forwardRef(function FlipBook({
     setPageCount(count);
     const isNew = shownKeyRef.current !== chapterKey;
     shownKeyRef.current = chapterKey;
+    const saved = isNew && matchesBookPosition(resumeRef.current, abbr, chapter) ? resumeRef.current : null;
+    const typography = window.getComputedStyle(measureRef.current);
+    positionLayoutRef.current = [textW, textH, gap, step, perPage, paragraphs, front.length,
+      typography.font, typography.letterSpacing, document.documentElement.dataset.a11yFont,
+      carry?.columns ?? '', carry?.top ?? '', verses.length,
+      verses.reduce((sum, verse) => sum + String(verse.text || '').length, 0)].join('|');
     const toEnd = landOnEndRef.current;
     const bridged = hasBridge;
     const minimum = bridged ? -1 : 0;
@@ -301,7 +315,8 @@ export default React.forwardRef(function FlipBook({
       return;
     }
     if (isNew) {
-      pageOffsetRef.current = bridged ? -1 : toEnd ? (pageOffsetsRef.current.get(chapterKey) || 0) % step : (pendingPageRef.current || 0) % step;
+      pageOffsetRef.current = saved && saved.step === step ? (saved.offset || 0) % step
+        : bridged ? -1 : toEnd ? (pageOffsetsRef.current.get(chapterKey) || 0) % step : (pendingPageRef.current || 0) % step;
       pageOffsetsRef.current.set(chapterKey, pageOffsetRef.current);
     } else pageOffsetRef.current %= step;
     const offset = pageOffsetRef.current;
@@ -313,39 +328,34 @@ export default React.forwardRef(function FlipBook({
         && !(lastPassage.book.abbr === 'REV' && lastPassage.chapter === 22)) {
       setLookahead({ key: chapterKey, count: lookaheadCount + 1 });
     }
-    setPage((p) => {
+    const restored = resolveBookPage(saved, {
+      layout: positionLayoutRef.current, count, step, offset, minimum, pageOf,
+    });
+    const nextPage = (() => {
+      if (restored != null) return restored;
       if (isNew) return toEnd ? lastStart : Math.min(pendingStart, count - 1);
-      // Changing the type size, the font, the columns, the paragraph setting or
-      // the window size reflows the chapter. Land on the page that now holds the
-      // verse that was at the top of the page — the same page number holds
-      // different text after a reflow, and at the end of a chapter the clamp used
-      // to throw the book back several spreads, which read as a page turning by
-      // itself.
-      //
-      // While the voice is reading, the verse being spoken wins. The stored
-      // anchor is the verse that was at the top of the page, and a reflow can
-      // leave it a page or more away from the voice, so changing the columns or
-      // the paragraph setting showed the wrong page until the next verse change
-      // pulled the book back. Land on the spoken verse, and on the column that
-      // holds the word being said, in the same frame as the reflow.
+      // Reflow keeps the visible fragment, or the spoken word during playback.
       const anchor = anchorRef.current;
       const spoken = speaking?.kind === 'verse' && speaking.verse != null ? speaking.verse : null;
-      const anchorVerse = spoken ?? (anchor && anchor.chapterKey === chapterKey ? anchor.verse : null);
+      const anchorVerse = spoken ?? (anchor?.chapterKey === chapterKey ? anchor.verse : null);
       if (anchorVerse != null) {
         const clipRef = `${abbr}:${chapter}:${anchorVerse}`;
         const at = spoken != null
           ? pageOf(`[data-fbv="${anchorVerse}"]`, getProgress(clipRef), getCompletedWords(clipRef))
           : pageOf(`[data-fbv="${anchorVerse}"], [data-fbv-tail="${anchorVerse}"]`, anchor.progress);
-        if (at != null) {
-          return Math.max(minimum, Math.min(offset + Math.floor((at - offset) / step) * step, lastStart));
-        }
+        if (at != null) return Math.max(minimum, Math.min(offset + Math.floor((at - offset) / step) * step, lastStart));
       }
-      return Math.max(minimum, Math.min(offset + Math.floor((p - offset) / step) * step, lastStart));
-    });
+      return Math.max(minimum, Math.min(offset + Math.floor((page - offset) / step) * step, lastStart));
+    })();
+    // Do not capture the old page from this commit while setPage is pending.
+    layoutLandingRef.current = { signature: flowSignature, page: nextPage };
+    if (saved?.anchor) anchorRef.current = { chapterKey, ...saved.anchor };
+    resumeRef.current = null;
+    setPage(nextPage);
     if (isNew) { landOnEndRef.current = false; pendingPageRef.current = null; }
     setTurn(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flowSignature, loading]);
+  }, [flowSignature, loading, positionReady]);
 
   // The voice keeps the page while it reads: a turn by hand is a detour, and
   // the book goes back to the words being spoken once the sheet has landed.
@@ -354,7 +364,7 @@ export default React.forwardRef(function FlipBook({
   useLayoutEffect(() => { voicePlayingRef.current = !!speaking?.playing; });
 
   const go = useCallback((dir) => {
-    if (loading || turn) return;
+    if (loading || !positionReady || turn) return;
     const to = page + dir * step;
     if (to < firstPage) {
       if (canPrev && carry && to + carry.startPage >= 0 && onOpenPassage) {
@@ -378,7 +388,7 @@ export default React.forwardRef(function FlipBook({
     if (voicePlayingRef.current) manualTurnRef.current = true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPage(to); return; }
     setTurn({ dir, to });
-  }, [loading, turn, page, step, pageCount, onNextChapter, onPrevChapter, onOpenPassage, canPrev, canNext, following, spread, firstPage, fillLastPage, carry]);
+  }, [loading, positionReady, turn, page, step, pageCount, onNextChapter, onPrevChapter, onOpenPassage, canPrev, canNext, following, spread, firstPage, fillLastPage, carry]);
 
   const pageGestures = useBookPageGestures(go);
 
@@ -405,7 +415,7 @@ export default React.forwardRef(function FlipBook({
   // which is the chapter's first page when the reader opened it at the top.
   const landTryRef = useRef({ verse: null, page: null });
   useEffect(() => {
-    if (loading || !pageCount || landVerse == null) return;
+    if (loading || !positionReady || !pageCount || landVerse == null) return;
     if (landedVerseRef.current === landVerse) return;
     if (landTryRef.current.verse !== landVerse) landTryRef.current = { verse: landVerse, page };
     else if (page !== landTryRef.current.page) {
@@ -419,7 +429,7 @@ export default React.forwardRef(function FlipBook({
     const offset = pageOffsetRef.current;
     const to = Math.max(firstPage, offset + Math.floor((Math.min(target, pageCount - 1) - offset) / step) * step);
     setPage(to);
-  }, [landVerse, pageCount, loading, pageOf, firstPage, step, page]);
+  }, [landVerse, pageCount, loading, positionReady, pageOf, firstPage, step, page]);
 
   // Where the voice needs to be once the sheet that is already swinging lands.
   const pendingTurnRef = useRef(null);
@@ -543,8 +553,17 @@ export default React.forwardRef(function FlipBook({
   // change when the header is hidden; that must not replay an old verse pick.
   const handledJumpRef = useRef(null);
   useEffect(() => {
-    if (loading) return;
+    if (loading || !positionReady) return;
     const request = JSON.stringify([chapterKey, jumpVerse, jumpSection, searchTerm]);
+    // A resumed reference still has its original highlight, but must not replay
+    // that old jump after the exact sheet has already been restored.
+    if (resumeRequestRef.current) {
+      if (matchesBookPosition(resumeRequestRef.current, abbr, chapter)) {
+        handledJumpRef.current = request;
+        return;
+      }
+      resumeRequestRef.current = null;
+    }
     if (handledJumpRef.current === request) return;
     const target = jumpSection === 'subscript' ? pageOf('[data-fb-sec="sub"]')
       : jumpSection === 'colophon' ? pageOf('[data-fb-sec="col"]')
@@ -553,7 +572,7 @@ export default React.forwardRef(function FlipBook({
     handledJumpRef.current = request;
     if (target != null) turnTo(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterKey, jumpVerse, jumpSection, searchTerm, pageCount, loading]);
+  }, [chapterKey, jumpVerse, jumpSection, searchTerm, pageCount, loading, positionReady]);
 
   // Marks are put on after each render, because every page is its own copy.
   useLayoutEffect(() => {
@@ -663,22 +682,22 @@ export default React.forwardRef(function FlipBook({
     return () => window.clearTimeout(id);
   }, [turn]);
 
-  // Capture from the measured output's open columns, never a slot's hidden
-  // source or its clipped off-page columns, which all still begin at verse 1.
-  // Keep this independent of geometry so reflow restores the PREVIOUS anchor.
+  // Capture only a committed layout, including cold loads that keep page zero.
+  // Chapter loads cannot erase this dedicated bookmark. A turn saves its
+  // destination immediately, even if the app closes before animationend.
   useLayoutEffect(() => {
+    if (loading || !positionReady || !pageW || !positionLayoutRef.current) return;
+    const landing = layoutLandingRef.current;
+    if (landing && (landing.signature !== flowSignature || landing.page !== page)) return;
+    layoutLandingRef.current = null;
     const anchor = bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, page - front.length, perPage, step);
-    if (anchor) {
-      anchorRef.current = { chapterKey, ...anchor };
-      // The page being turned to is where the reader now is, so it is what a
-      // later visit (closing the app and coming back) must reopen on. The very
-      // first measurement is skipped: on mount it still reports page one while
-      // the book is about to land on the saved page, and saving it would
-      // overwrite that page with the chapter's opening.
-      if (reportedPageRef.current !== null) savePosition(abbr, chapter, anchor.verse);
-      reportedPageRef.current = page;
-    }
-  }, [page, chapterKey, abbr, chapter]);
+    if (anchor) anchorRef.current = { chapterKey, ...anchor };
+    const destination = turn?.to ?? page;
+    const savedAnchor = destination === page ? anchor
+      : bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, destination - front.length, perPage, step);
+    saveBookPosition({ abbr, chapter, page: destination, step, offset: pageOffsetRef.current,
+      layout: positionLayoutRef.current, anchor: savedAnchor, request: bookRequestKey() });
+  }, [page, turn, chapterKey, loading, positionReady, pageW, flowSignature, perPage, step, front.length, abbr, chapter]);
 
   // Text pages only (the title page and the table of books come before them).
   // The facing page of the open spread must always be renderable: a count that
@@ -891,11 +910,11 @@ export default React.forwardRef(function FlipBook({
             controls={controls} viewControl={viewControl} where={where}
             onPrevious={() => go(-1)} onNext={() => go(1)}
             canPrevious={page > firstPage || canPrev} canNext={page + step < pageCount || canNext}
-            busy={loading || !!turn} onFooterHeight={setFooterHeight}
+            busy={loading || !positionReady || !!turn} onFooterHeight={setFooterHeight}
           />
           {error ? (
             <p className="kjb-fb-loading" role="alert">{error}</p>
-          ) : loading || !pageW ? (
+          ) : loading || !positionReady || !pageW ? (
             <p className="kjb-fb-loading" role="status">Loading…</p>
           ) : (
             <>
