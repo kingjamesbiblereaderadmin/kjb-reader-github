@@ -29,6 +29,12 @@ on:
         required: false
         default: ''
         type: string
+      submit:
+        description: 'Submit the version for review after the rename'
+        required: false
+        default: 'submit'
+        type: choice
+        options: [submit, skip]
       dry_run:
         description: 'Report only, submit nothing'
         required: false
@@ -61,6 +67,7 @@ jobs:
             --platform "${{ inputs.platform }}" $SRC \
             --to "${{ inputs.rename_to }}" $EXTRA | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Submit the version for review
+        if: inputs.submit != 'skip'
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
