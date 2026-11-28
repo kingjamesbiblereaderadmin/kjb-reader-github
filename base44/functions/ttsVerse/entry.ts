@@ -411,6 +411,10 @@ const IPA_NAMES: Record<string, string> = {
 // Re-saved so this function rebuilds against the current pronunciation tables
 // in base44/shared/heteronyms.ts, which it imports.
 const SPEECH_FIX_REFS = new Set([
+  // Heard as "hottest displeasure"; the printed verse (and the text the reader
+  // sends) has always said "hot". The stored clip was voiced from an older
+  // copy, so this verse is voiced once more from the text sent now.
+  'PSA:38:1',
   'COL:4:18', 'EPH:6:24', 'GAL:6:18', 'PHP:4:23',
   '1CO:16:24', '1SA:31:13', '1TH:2:14', '1TH:5:28', '1TI:1:20', '1TI:6:21',
   '2CO:13:14', '2CO:1:16', '2TH:3:18', '2TI:2:17', '2TI:4:22', 'ACT:10:1',

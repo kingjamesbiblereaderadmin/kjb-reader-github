@@ -549,14 +549,27 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // break. It is shown on the first start of a listening session only; the
   // flag is cleared when listening is stopped.
   const autoOpenedRef = useRef(false);
+  const autoHideRef = useRef(0);
   useEffect(() => {
     onActiveChange?.(tts.isActive);
-    if (!tts.isActive || autoOpenedRef.current) return;
+    if (!tts.isActive) {
+      // Listening stopped: the next start may open the panel again.
+      autoOpenedRef.current = false;
+      clearTimeout(autoHideRef.current);
+      return;
+    }
+    if (autoOpenedRef.current) return;
     autoOpenedRef.current = true;
     onOpenChange?.(true);
+    // The panel opens to say what is playing, then tucks itself away again after
+    // a few seconds so it is not sitting over the text for the whole chapter.
+    // Only this auto-opened panel hides: one the reader opens by hand stays put.
+    clearTimeout(autoHideRef.current);
+    autoHideRef.current = setTimeout(() => onOpenChange?.(false), 6000);
     // Only react to playback starting or stopping.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tts.isActive]);
+  useEffect(() => () => clearTimeout(autoHideRef.current), []);
   useEffect(() => () => onActiveChange?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Every explicit press re-takes control of scrolling. Starting fresh also
