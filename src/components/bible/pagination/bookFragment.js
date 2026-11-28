@@ -1,4 +1,7 @@
-// Split only at real word boundaries, preserving verse marks, italics and notes.
+import bookBreakPoints from '@/components/bible/pagination/bookBreakPoints';
+import markBookHyphen from '@/components/bible/pagination/markBookHyphen';
+
+// Preserve verse marks, italics and notes at word or discretionary-hyphen cuts.
 function boundary(element, offset) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   let node, remaining = offset;
@@ -75,6 +78,7 @@ export function fragment(element, start, end) {
     }
   }
   if (start) { copy.style.textIndent = '0'; copy.style.marginTop = '0'; }
+  if (end < element.textContent.length && element.textContent[end - 1] === '\u00ad') markBookHyphen(copy);
   return copy;
 }
 
@@ -88,27 +92,11 @@ export function usedHeight(probe) {
   return Math.max(probe.scrollHeight, bottom - top);
 }
 
-// Where a column may break: after a spoken word only. A verse number or the
-// drop-cap letter is never a break point — a column must not end with a lone
-// verse number while its verse carries on in the next column, which left the
-// verse's wash covering only that number.
-function cutPoints(element) {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const ends = [];
-  let offset = 0, node;
-  while ((node = walker.nextNode())) {
-    const value = node.nodeValue || '';
-    if (!node.parentElement?.closest('sup, .pilcrow, .kjb-fb-dropcap')) {
-      for (const match of value.matchAll(/\S+\s*/g)) ends.push(offset + match.index + match[0].length);
-    }
-    offset += value.length;
-  }
-  return ends;
-}
-
+// Measure the visible dash as part of every hyphenated candidate. The same
+// fragment is then printed, so a break cannot add an unmeasured extra line.
 export function fittingFragment(probe, element, height) {
   const text = element.textContent || '';
-  const ends = cutPoints(element);
+  const ends = bookBreakPoints(element);
   let low = 0, high = ends.length;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);

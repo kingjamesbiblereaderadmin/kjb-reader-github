@@ -27,7 +27,7 @@ function visibleShare(words, flowLeft, colPeriod, boundaryCol) {
   let end = 0;
   let completed = 0;
   for (const word of words) {
-    const rects = [...word.range.getClientRects()].filter((rect) => rect.width && rect.height);
+    const rects = word.ranges.flatMap((range) => [...range.getClientRects()]).filter((rect) => rect.width && rect.height);
     if (!rects.length) continue;
     const visible = rects.every((rect) => Math.floor((rect.right - flowLeft - 1) / colPeriod) < boundaryCol);
     if (!visible) break;

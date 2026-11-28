@@ -8,6 +8,15 @@ export default function wordHighlightTargets(clip) {
     && !el.closest('.kjb-fb-measure, [data-fb-next], [data-fb-previous]');
   const select = (selector) => [...root.querySelectorAll(selector)].filter(visible);
   const { kind, verse, ref } = clip;
+  if (book && kind === 'verse') {
+    const flows = new Map();
+    for (const element of select(`[data-fbv="${Number(verse)}"], [data-fbv-tail="${Number(verse)}"]`)) {
+      const flow = element.closest('.kjb-fb-flow');
+      if (!flows.has(flow)) flows.set(flow, []);
+      flows.get(flow).push(element);
+    }
+    return [...flows.values()];
+  }
   if (!kind) {
     const chapterOnly = ref?.endsWith(':chapter');
     if (book) return select('[data-fb-sec="head"]').map((el) => [
