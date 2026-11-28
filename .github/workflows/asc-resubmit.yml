@@ -44,6 +44,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           DRY: ${{ inputs.dry_run }}
         run: |
+          set -o pipefail
           EXTRA=""
           if [ "$DRY" = "yes" ]; then EXTRA="--dry-run"; fi
           python scripts/asc-submit-review.py --app 6813352869 \
