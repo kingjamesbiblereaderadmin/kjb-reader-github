@@ -334,7 +334,9 @@ export default function AppLayout() {
     try {
       const saved = localStorage.getItem('kjb-footer-mode');
       if (saved === 'none') return 'bar';
-      return ['two', 'one', 'bar'].includes(saved) ? saved : 'one';
+      // Thin strip by default, same as the desktop footer: the page keeps its
+      // height and the tabs open upwards on the first tap.
+      return ['two', 'one', 'bar'].includes(saved) ? saved : 'bar';
     } catch { return 'one'; }
   });
   useEffect(() => {
@@ -592,7 +594,10 @@ function DesktopFooter({ navigate, setMenuOpen, pathname }) {
       // A footer the user minimized on the phone ('bar' mode) must stay
       // minimized here, and vice versa — rotating must never reopen it.
       if (localStorage.getItem('kjb-footer-mode') === 'bar') return false;
-      return localStorage.getItem('kjb-desktop-footer-open') !== 'false';
+      // Closed by default: the footer is a thin line at the foot of the page
+      // and only opens (upwards) when the reader asks for it, so the page above
+      // keeps that height instead of losing it to a tall block.
+      return localStorage.getItem('kjb-desktop-footer-open') === 'true';
     } catch { return true; }
   };
   const [open, setOpen] = useState(readOpen);
@@ -689,7 +694,9 @@ function BottomNav({ pathname, navigate }) {
       const saved = localStorage.getItem('kjb-footer-mode');
       // Migrate old 'none' value to 'bar'
       if (saved === 'none') return 'bar';
-      return ['two', 'one', 'bar'].includes(saved) ? saved : 'one';
+      // Thin strip by default, same as the desktop footer: the page keeps its
+      // height and the tabs open upwards on the first tap.
+      return ['two', 'one', 'bar'].includes(saved) ? saved : 'bar';
     } catch { return 'one'; }
   });
 
