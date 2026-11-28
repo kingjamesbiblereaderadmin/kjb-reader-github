@@ -505,6 +505,12 @@ html[data-kjb-book-immersive] #kjb-scroll { padding-bottom: 0 !important; }
 html[data-kjb-book-immersive] .kjb-flipbook {
   height: 100dvh !important;
 }
+/* The page bar sits as low as the foot of the screen allows, but never inside
+   the phone's gesture band: on iOS the home indicator's own inset already holds
+   it clear, while Android's gesture navigation reports no inset at all and the
+   Prev/Next targets ended up flush against the swipe-up zone. The floor gives
+   every device a small clearance, so the bar rides just above the gestures
+   instead of touching them. */
 html[data-kjb-book-immersive] .kjb-book-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
 }
