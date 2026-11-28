@@ -76,7 +76,7 @@ export default function ReaderToolbar({
             onClick={() => setHideHeader(false)}
             title="Show header"
             aria-label="Show header"
-            className="p-2 rounded-lg bg-secondary hover:bg-accent/20 text-foreground transition-all duration-200 touch-manipulation flex items-center justify-center cursor-pointer"
+            className="h-10 min-w-[2.5rem] px-2 rounded-lg bg-secondary border border-border hover:bg-accent/20 text-foreground transition-all duration-200 touch-manipulation flex items-center justify-center cursor-pointer"
           >
             <ChevronDown className="w-4 h-4 rotate-180 transition-transform duration-200 pointer-events-none" />
           </button>
@@ -633,7 +633,7 @@ export default function ReaderToolbar({
               title="Listen"
               aria-label="Listen"
               data-testid="tts-bar-btn"
-              className="relative p-2 rounded-lg bg-secondary hover:bg-accent/20 text-foreground transition-all duration-200 touch-manipulation flex items-center justify-center cursor-pointer"
+              className="relative h-10 min-w-[2.5rem] px-2 rounded-lg bg-secondary border border-border hover:bg-accent/20 text-foreground transition-all duration-200 touch-manipulation flex items-center justify-center cursor-pointer"
             >
               <Headphones className="w-4 h-4 pointer-events-none" />
               {listenActive && <span className="kjb-listen-live" style={{ top: 3, right: 3 }} aria-hidden="true" />}
