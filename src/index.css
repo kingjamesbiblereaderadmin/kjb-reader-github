@@ -1223,12 +1223,20 @@ span.inline.kjb-speaking .kjb-dropcap-letter {
 .kjb-two-col > span:not(.inline) > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group {
   background-color: inherit !important;
 }
-/* The mark belongs to the words, never to the verse number. In one-column
-   reading the wash rides on the whole verse row, so the number in its gutter
-   was lit with it; the page colour over just that number clears it again while
-   the words — punctuation included — keep the wash. */
-:not(.kjb-two-col) > span[id^='v'].scroll-mt-24 > span.flex.kjb-speaking > sup {
-  background-color: hsl(var(--background));
+/* The mark belongs to the words, never to the verse number — in every reading
+   mode. In one-column reading the wash rides on the whole verse row, so the
+   number in its gutter was lit with it; in two columns the row is clear but
+   verse 1's number sits inside the drop-cap group, which carries the wash
+   itself (it takes the row's colour so the big letter is lit too). Painting
+   the page colour over just the number clears it again in both cases, while
+   the words — punctuation included — keep the wash. This deliberately covers
+   paragraph mode as well, where the verse body is inline rather than a flex
+   row, which the old selector missed. */
+.kjb-speaking > sup,
+.kjb-speaking .kjb-dropcap-num {
+  /* The page colour under the wash: the app background, or the book's paper
+     when this verse is printed on a flipbook page. */
+  background-color: var(--fb-paper, hsl(var(--background))) !important;
   border-radius: 0.15rem;
 }
 /* Only what is being read carries the wash. The superscription sits directly
