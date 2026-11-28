@@ -158,6 +158,37 @@ def pick_build(app, build_no, platform, wait_minutes):
         time.sleep(60)
 
 
+def newest_editable(versions):
+    """The newest version record that can still be submitted, or None."""
+    cands = [v for v in versions
+             if v["attributes"].get("appStoreState") in EDITABLE_STATES]
+    if not cands:
+        return None
+    return max(cands, key=lambda v: v["attributes"].get("createdDate", ""))
+
+
+def newest_valid_build(app, platform):
+    """The most recent build Apple has finished processing for this platform."""
+    r = api("GET", "/v1/builds",
+            params={"filter[app]": app, "include": "preReleaseVersion",
+                    "limit": 50, "sort": "-uploadedDate"})
+    r.raise_for_status()
+    d = r.json()
+    pre = {i["id"]: i["attributes"] for i in d.get("included", [])
+           if i["type"] == "preReleaseVersions"}
+    for b in d.get("data", []):
+        rel = ((b.get("relationships") or {}).get("preReleaseVersion") or {}).get("data") or {}
+        pv = pre.get(rel.get("id")) or {}
+        if platform and pv.get("platform") and pv["platform"] != platform:
+            continue
+        if b["attributes"].get("processingState") == "VALID":
+            b = dict(b)
+            b["attributes"] = dict(b["attributes"])
+            b["attributes"]["_pre_version"] = pv.get("version")
+            return b
+    return None
+
+
 def attach_build(version_id, build_id):
     return api("PATCH", f"/v1/appStoreVersions/{version_id}/relationships/build",
                body={"data": {"type": "builds", "id": build_id}})
@@ -261,8 +292,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--app", required=True)
     ap.add_argument("--platform", required=True, choices=sorted(PLATFORMS))
-    ap.add_argument("--version", required=True, help="version string, e.g. 2.500")
-    ap.add_argument("--build", required=True, help="build number uploaded by this run")
+    ap.add_argument("--version", required=True,
+                    help="version string, e.g. 2.500 (auto = newest editable record)")
+    ap.add_argument("--build", required=True,
+                    help="build number uploaded by this run (auto = newest VALID build)")
     ap.add_argument("--wait-minutes", type=int, default=45,
                     help="how long to wait for the build to finish processing")
     ap.add_argument("--dry-run", action="store_true",
@@ -273,7 +306,7 @@ def main():
                     help="create the review submission and delete it again without submitting")
     args = ap.parse_args()
 
-    target, build_no = args.version.strip(), args.build.strip()
+    version_arg, build_arg = args.version.strip(), args.build.strip()
     if not target or not build_no:
         log("empty --version/--build; nothing to do")
         print("ASC submit: skipped (no version/build given)")
@@ -281,7 +314,18 @@ def main():
 
     failures = 0
     for platform in PLATFORMS[args.platform]:
-        version, note = find_version(versions_for(args.app, platform), target)
+        target, build_no = version_arg, build_arg
+        if version_arg.lower() == "auto":
+            version = newest_editable(versions_for(args.app, platform))
+            if version is None:
+                log(f"{platform}: no editable version record on ASC")
+                print(f"- {platform}: not submitted, no editable version record")
+                failures += 1
+                continue
+            target = version["attributes"]["versionString"]
+            note = f"{target} ({version['attributes'].get('appStoreState')})"
+        else:
+            version, note = find_version(versions_for(args.app, platform), target)
         if version is None:
             if "already submitted" in note:
                 log(f"{platform}: {note}")
@@ -297,6 +341,15 @@ def main():
         log(f"{platform}: version {target} ({state}), What's New {notes}")
 
         # A dry run reports what it can see now instead of blocking on Apple.
+        if build_no.lower() == "auto":
+            latest = newest_valid_build(args.app, platform)
+            if latest is None:
+                log(f"{platform}: no VALID build on ASC")
+                print(f"- {platform}: not submitted, no VALID build yet")
+                failures += 1
+                continue
+            build_no = latest["attributes"].get("version")
+
         build = pick_build(args.app, build_no, platform,
                            0 if args.dry_run else args.wait_minutes)
         if build is None:
