@@ -283,6 +283,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   // superscription, a Hebrew stanza name) still has to pick the saved verse up
   // where it was left once that note has been read.
   const preVerseStartRef = useRef(null);
+  // A start that opens with the chapter's superscription still has to go to the
+  // verse listening began on once that note has been read.
+  const afterSubIndexRef = useRef(null);
   // Called when the last verse finishes, so the player can roll on to the next
   // chapter. Held in a ref so a new handler never restarts playback.
   const onEndRef = useRef(onChapterEnd);
@@ -674,6 +677,14 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       startAtRef.current = preVerseStartRef.current;
       preVerseStartRef.current = null;
     }
+    // The superscription printed above verse 1 has just been read on the way in
+    // to a verse further down the chapter: go straight to that verse instead of
+    // carrying on from verse 1.
+    if (afterSubIndexRef.current != null && i > 0) {
+      const target = afterSubIndexRef.current;
+      afterSubIndexRef.current = null;
+      if (target !== i) return playAtRef.current?.(target, token);
+    }
     // Furniture (a colophon, a subscription, a closing line, a stanza name) is
     // never read twice back to back: if the clip about to play repeats the
     // words just spoken in this chapter, step over it. This is the belt to the
@@ -759,6 +770,8 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const start = useCallback((fromVerse, intro = null) => {
     const list = clipsRef.current;
     if (!list.length) return;
+    // Any earlier opening note has been dealt with: a new press starts clean.
+    afterSubIndexRef.current = null;
     let i = 0;
     if (fromVerse != null) {
       const n = Number(fromVerse);
@@ -771,7 +784,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       if (found > 0) {
         let j = found;
         while (j > 0 && list[j - 1].kind === 'heading' && list[j - 1].verse === n) j -= 1;
-        if (n === 1 && list[0]?.kind === 'sub') j = 0;
+        // The superscription belongs to the whole chapter, not to verse 1: it is
+        // read first however far down the chapter listening starts, and the
+        // reading then goes straight to the verse it began on.
+        if (list[0]?.kind === 'sub') {
+          if (j > 0) afterSubIndexRef.current = j;
+          j = 0;
+        }
         i = j;
       }
     }
@@ -834,6 +853,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
 
   const stop = useCallback(() => {
     resumePoint = null;
+    afterSubIndexRef.current = null;
     hardStop();
   }, [hardStop]);
 
