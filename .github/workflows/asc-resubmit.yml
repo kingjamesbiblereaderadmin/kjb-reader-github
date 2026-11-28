@@ -2,6 +2,8 @@ name: ASC resubmit
 
 # Resubmit an App Store version WITHOUT rebuilding (withdrawn or developer
 # rejected submission). Defaults: newest editable version + newest VALID build.
+# Set rename_to to rename the version record first (withdrawing it from review
+# when it is already waiting there).
 
 on:
   workflow_dispatch:
@@ -22,6 +24,11 @@ on:
         required: false
         default: 'auto'
         type: string
+      rename_to:
+        description: 'Rename the version record to this first, e.g. 2.90 (blank = no rename)'
+        required: false
+        default: ''
+        type: string
       dry_run:
         description: 'Report only, submit nothing'
         required: false
@@ -37,6 +44,22 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install pyjwt requests cryptography
+      - name: Rename the version record
+        if: inputs.rename_to != ''
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -o pipefail
+          EXTRA=""
+          if [ "$DRY" = "yes" ]; then EXTRA="--dry-run"; fi
+          SRC=""
+          if [ "${{ inputs.version }}" != "auto" ]; then SRC="--from ${{ inputs.version }}"; fi
+          python scripts/asc-rename-release.py --app 6813352869 \
+            --platform "${{ inputs.platform }}" $SRC \
+            --to "${{ inputs.rename_to }}" $EXTRA | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Submit the version for review
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -47,8 +70,10 @@ jobs:
           set -o pipefail
           EXTRA=""
           if [ "$DRY" = "yes" ]; then EXTRA="--dry-run"; fi
+          VERSION="${{ inputs.version }}"
+          if [ -n "${{ inputs.rename_to }}" ]; then VERSION="${{ inputs.rename_to }}"; fi
           python scripts/asc-submit-review.py --app 6813352869 \
             --platform "${{ inputs.platform }}" \
-            --version "${{ inputs.version }}" \
+            --version "$VERSION" \
             --build "${{ inputs.build }}" \
             --wait-minutes 15 $EXTRA | tee -a "$GITHUB_STEP_SUMMARY"
