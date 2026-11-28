@@ -152,6 +152,19 @@ export default function BibleReader() {
   const [pos, setPos] = useState(() => initialSnapshot.pos
     ? { ...initialSnapshot.pos, verse: null }
     : { ...loadPosition(), verse: null });
+  // Reopening the app in book view returns to the page last open, not the start
+  // of the chapter: the verse at the head of that page is the saved position.
+  useEffect(() => {
+    if (!flipbookOpen || landVerse != null) return;
+    const saved = loadPosition();
+    if (saved.abbr === pos.abbr && Number(saved.chapter) === Number(pos.chapter) && saved.verse) setLandVerse(saved.verse);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Turning a page in the book is reading progress, so it updates the saved
+  // position that every later visit restores from.
+  const onBookVerse = useCallback((verse) => {
+    if (verse) savePosition(pos.abbr, pos.chapter, verse);
+  }, [pos.abbr, pos.chapter]);
   const [verses, setVerses] = useState(initialSnapshot.verses);
   const [colophon, setColophon] = useState(initialSnapshot.colophon);
   const [loading, setLoading] = useState(initialSnapshot.verses.length === 0);
@@ -2019,6 +2032,7 @@ export default function BibleReader() {
           onNextChapter={() => goNext()} onPrevChapter={goPrev}
           onSelectBook={(abbr) => navigate(abbr, 1)}
           onOpenPassage={(abbr, chapter, verse) => navigate(abbr, chapter, verse)}
+          onVisibleVerse={onBookVerse}
           canPrev={!isFirstChapterFirstBook} canNext={!isLastChapterLastBook}
         />
       )}

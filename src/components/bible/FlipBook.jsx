@@ -42,7 +42,7 @@ export default React.forwardRef(function FlipBook({
   book, abbr, chapter, verses, subscript, colophon, endMarker, loading, error,
   fontFamilyValue, isCursive, zoomLevel, jumpVerse, jumpSection, landVerse, tappedVerses, onVerseTap,
   twoColumns, paragraphs, searchTerm, selectMode, selectedVerses, filterMode,
-  onNextChapter, onPrevChapter, canPrev, canNext, controls, viewControl, onSelectBook, onOpenPassage,
+  onNextChapter, onPrevChapter, canPrev, canNext, controls, viewControl, onSelectBook, onOpenPassage, onVisibleVerse,
 }, ref) {
   const bookName = book.name;
   const rootRef = useRef(null);
@@ -666,8 +666,13 @@ export default React.forwardRef(function FlipBook({
   // Keep this independent of geometry so reflow restores the PREVIOUS anchor.
   useLayoutEffect(() => {
     const anchor = bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, page - front.length, perPage, step);
-    if (anchor) anchorRef.current = { chapterKey, ...anchor };
-  }, [page, chapterKey]);
+    if (anchor) {
+      anchorRef.current = { chapterKey, ...anchor };
+      // The page being turned to is where the reader now is, so it is what a
+      // later visit (closing the app and coming back) must reopen on.
+      onVisibleVerse?.(anchor.verse);
+    }
+  }, [page, chapterKey, onVisibleVerse]);
 
   // Text pages only (the title page and the table of books come before them).
   // The facing page of the open spread must always be renderable: a count that
