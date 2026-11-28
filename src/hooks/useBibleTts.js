@@ -224,7 +224,7 @@ async function audioUrlFor(clip, voice) {
   throw last || new Error('Audio could not be generated.');
 }
 
-export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', endMarker = '', onChapterEnd }) {
+export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', endMarker = '', onChapterEnd, announcement = null }) {
   const [voice, setVoiceState] = useState(() => normalizeVoice(readStored(TTS_STORAGE.voice, DEFAULT_TTS_VOICE)));
   const [rate, setRateState] = useState(() => Number(readStored(TTS_STORAGE.rate, 1)) || 1);
   const [status, setStatus] = useState('idle'); // idle | loading | playing | paused | error
@@ -283,6 +283,12 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   // chapter. Held in a ref so a new handler never restarts playback.
   const onEndRef = useRef(onChapterEnd);
   onEndRef.current = onChapterEnd;
+  // "Genesis, chapter 3", built by the player. Any start of listening that is
+  // not a pause being lifted (a saved place resumed, a chapter started again
+  // after the app was closed or another chapter was opened) says where the
+  // reader is before it reads the verse.
+  const announcementRef = useRef(announcement);
+  announcementRef.current = announcement;
 
   // The chapter's printed furniture is spoken too, in the order it is read: the
   // Psalm superscription before verse 1, a Hebrew stanza letter before its
@@ -778,12 +784,17 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   }, [playAt]);
 
   // Continue from the saved place in this chapter. False if there isn't one.
+  // Picking listening up again is a fresh start, not a pause being lifted, so
+  // the book and chapter are named first: a reader who closed the app or went
+  // to another chapter and pressed play was dropped straight into a verse with
+  // no word of where it was.
   const resumeSaved = useCallback(() => {
     if (!resumePoint || resumePoint.chapterKey !== chapterKey) return false;
     const i = clipsRef.current.findIndex((c) => c.verse === resumePoint.verse && c.kind !== 'sub' && c.kind !== 'col');
     if (i < 0) return false;
     startAtRef.current = resumePoint.time || 0;
-    introRef.current = null;
+    introRef.current = announcementRef.current || null;
+    if (introRef.current) setIndex(-1);
     tokenRef.current += 1;
     playAt(i, tokenRef.current);
     return true;
@@ -831,7 +842,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       return;
     }
     if (resumeSaved()) return;
-    start(index >= 0 ? clipsRef.current[index]?.verse : null);
+    // Nothing was loaded to carry on from, so this is listening starting over:
+    // name the book and chapter before the verse, exactly as a press does.
+    start(index >= 0 ? clipsRef.current[index]?.verse : null, announcementRef.current);
   }, [index, status, start, playAt, resumeSaved]);
 
   const toggle = useCallback(() => {

@@ -185,11 +185,12 @@
    reads as the same highlight and nothing appears to move. */
 .kjb-flipbook [data-fbv].kjb-fb-speaking .kjb-fb-dropcap,
 .kjb-flipbook [data-fb-colour].kjb-fb-speaking .kjb-fb-dropcap {
-  /* The letter is washed like the text it opens, in the same accent at the same
-     strength (0.10, the verse wash) so the two read as one highlight. The band
-     is the float's own box, top-aligned with the first line, and it reaches one
-     right margin further than the box: that margin is the strip of bare paper
-     that used to show between the letter's highlight and the verse's. */
+  /* The mark belongs to the words: the big letter of the verse being read is
+     washed, and verse 1's number beside it stays clear like every other verse
+     number. The band is the letter's own box, top-aligned with the first line,
+     and it reaches one right margin further than the box: that margin is the
+     strip of bare paper that used to show between the cap's highlight and the
+     verse's. */
   background-color: transparent !important;
   background-image: linear-gradient(hsl(var(--accent) / 0.10), hsl(var(--accent) / 0.10)) !important;
   background-size: calc(100% + 0.1em) 100% !important;

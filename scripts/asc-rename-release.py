@@ -138,9 +138,13 @@ def main():
     ap.add_argument("--platform", required=True, choices=sorted(PLATFORMS))
     ap.add_argument("--from", dest="src", default="",
                     help="version string to rename (blank = newest not on sale)")
-    ap.add_argument("--to", required=True, help="new version string, e.g. 2.90")
+    ap.add_argument("--to", default="", help="new version string, e.g. 2.90")
+    ap.add_argument("--withdraw-only", action="store_true",
+                    help="take the version out of review and stop (no rename)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    if not args.withdraw_only and not args.to.strip():
+        ap.error("--to is required unless --withdraw-only is used")
 
     target = args.to.strip()
     failures = 0
@@ -165,8 +169,29 @@ def main():
         old = ver["attributes"]["versionString"]
         state = ver["attributes"].get("appStoreState")
 
+        if args.withdraw_only:
+            if state not in IN_REVIEW_STATES:
+                print(f"- {platform}: {old} is {state}, nothing to withdraw")
+                continue
+            if args.dry_run:
+                print(f"- {platform}: would withdraw {old} ({state})")
+                continue
+            ok = withdraw(args.app, platform, ver["id"])
+            if not ok:
+                failures += 1
+            print(f"- {platform}: {'withdrew' if ok else 'could not withdraw'} {old} ({state})")
+            continue
+
         if old == target:
-            print(f"- {platform}: already {target} ({state})")
+            # Renaming a record to the name it already has is the "take it back
+            # out of review" switch: only the submission has to go.
+            if state in IN_REVIEW_STATES and not args.dry_run:
+                ok = withdraw(args.app, platform, ver["id"])
+                if not ok:
+                    failures += 1
+                print(f"- {platform}: {'withdrew' if ok else 'could not withdraw'} {old} ({state})")
+            else:
+                print(f"- {platform}: already {target} ({state})")
             continue
 
         if state in IN_REVIEW_STATES:

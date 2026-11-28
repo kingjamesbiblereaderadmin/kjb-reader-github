@@ -242,7 +242,11 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     armContinueWatch();
   }, [onNextChapter, verses, chapterKey, armContinueWatch]);
 
-  const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, endMarker, onChapterEnd: handleChapterEnd });
+  // "Genesis, chapter 3" — what any fresh start of listening says. Built here so
+  // every way playback can begin (a press, a saved place picked up again, a
+  // start after the app was closed) names the book and chapter first.
+  const chapterIntro = chapter >= 1 ? bookAnnouncement(bookKey, spokenBook(bookName || label), chapter) : null;
+  const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, endMarker, onChapterEnd: handleChapterEnd, announcement: chapterIntro });
   // The chapter-end watch above reaches the player through this ref, because
   // the player itself is created after the callback it feeds.
   startRef.current = tts.start;
@@ -561,8 +565,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const playFrom = (verse) => {
     followRef.current = true;
     skipScrollRef.current = true;
-    const fullName = bookName || label;
-    const intro = chapter >= 1 ? bookAnnouncement(bookKey, spokenBook(fullName), chapter) : null;
+    const intro = chapterIntro;
     // This press has just named the book, so the chapters that roll on from it
     // only need "Chapter 4". Marking it here is what keeps continuous playback
     // from naming the book again at a chapter boundary, which used to happen
@@ -579,7 +582,9 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // that was stopped) starts from what is on screen.
   const startFromView = () => {
     followRef.current = true;
-    if (tts.resumeSaved()) return;
+    // Picking a saved place back up announces the book and chapter itself, so
+    // the chapters that roll on from it only need "Chapter 4".
+    if (tts.resumeSaved()) { announcedRef.current = chapter >= 1; return; }
     playFrom(firstVisibleVerse() ?? startVerse);
   };
 
