@@ -16,6 +16,7 @@ import { useSpeaking, getProgress, getCompletedWords, getWordMark, subscribeProg
 import bookFlowWords from '@/components/bible/pagination/bookFlowWords';
 import bookPageAnchor from '@/components/bible/pagination/bookPageAnchor';
 import { getVerseHighlight } from '@/lib/verseHighlights';
+import { savePosition } from '@/lib/readerPosition';
 import './flipbook.css';
 
 
@@ -42,7 +43,7 @@ export default React.forwardRef(function FlipBook({
   book, abbr, chapter, verses, subscript, colophon, endMarker, loading, error,
   fontFamilyValue, isCursive, zoomLevel, jumpVerse, jumpSection, landVerse, tappedVerses, onVerseTap,
   twoColumns, paragraphs, searchTerm, selectMode, selectedVerses, filterMode,
-  onNextChapter, onPrevChapter, canPrev, canNext, controls, viewControl, onSelectBook, onOpenPassage, onVisibleVerse,
+  onNextChapter, onPrevChapter, canPrev, canNext, controls, viewControl, onSelectBook, onOpenPassage,
 }, ref) {
   const bookName = book.name;
   const rootRef = useRef(null);
@@ -66,6 +67,7 @@ export default React.forwardRef(function FlipBook({
   const advanceRef = useRef(null);
   const layoutRef = useRef([]);
   const [chapterLayout, setChapterLayout] = useState([]);
+  const reportedPageRef = useRef(null);
   const [lookahead, setLookahead] = useState({ key: '', count: 1 });
   const pageOffsetRef = useRef(0);
   const pageOffsetsRef = useRef(new Map());
@@ -669,10 +671,14 @@ export default React.forwardRef(function FlipBook({
     if (anchor) {
       anchorRef.current = { chapterKey, ...anchor };
       // The page being turned to is where the reader now is, so it is what a
-      // later visit (closing the app and coming back) must reopen on.
-      onVisibleVerse?.(anchor.verse);
+      // later visit (closing the app and coming back) must reopen on. The very
+      // first measurement is skipped: on mount it still reports page one while
+      // the book is about to land on the saved page, and saving it would
+      // overwrite that page with the chapter's opening.
+      if (reportedPageRef.current !== null) savePosition(abbr, chapter, anchor.verse);
+      reportedPageRef.current = page;
     }
-  }, [page, chapterKey, onVisibleVerse]);
+  }, [page, chapterKey, abbr, chapter]);
 
   // Text pages only (the title page and the table of books come before them).
   // The facing page of the open spread must always be renderable: a count that

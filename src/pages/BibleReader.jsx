@@ -72,7 +72,22 @@ export default function BibleReader() {
   // on the same words: the verse at the top of the page opens the book on its
   // own spread, and the verse at the head of that spread is scrolled back into
   // view when the book is closed.
-  const [landVerse, setLandVerse] = useState(null);
+  // Opening the app with the book already open returns to the page last read.
+  // This is read synchronously, before the book's first measurement reports
+  // page one: a deferred read would see that page-one report instead of the
+  // saved page and open the chapter from its start.
+  const [landVerse, setLandVerse] = useState(() => {
+    try {
+      if (localStorage.getItem('kjb-book-view') !== 'true') return null;
+      const saved = loadPosition();
+      if (!saved?.verse) return null;
+      const params = new URLSearchParams(window.location.search);
+      const urlBook = resolveBook(params.get('book'))?.abbr;
+      const urlChapter = parseInt(params.get('chapter'), 10);
+      if (urlBook && Number.isFinite(urlChapter) && (urlBook !== saved.abbr || urlChapter !== Number(saved.chapter))) return null;
+      return saved.verse;
+    } catch { return null; }
+  });
   const readTopVerse = () => {
     const scroller = document.getElementById('kjb-scroll');
     const top = (scroller ? scroller.getBoundingClientRect().top : 0) + (stickyTop || 0) + 4;
@@ -152,19 +167,6 @@ export default function BibleReader() {
   const [pos, setPos] = useState(() => initialSnapshot.pos
     ? { ...initialSnapshot.pos, verse: null }
     : { ...loadPosition(), verse: null });
-  // Reopening the app in book view returns to the page last open, not the start
-  // of the chapter: the verse at the head of that page is the saved position.
-  useEffect(() => {
-    if (!flipbookOpen || landVerse != null) return;
-    const saved = loadPosition();
-    if (saved.abbr === pos.abbr && Number(saved.chapter) === Number(pos.chapter) && saved.verse) setLandVerse(saved.verse);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  // Turning a page in the book is reading progress, so it updates the saved
-  // position that every later visit restores from.
-  const onBookVerse = useCallback((verse) => {
-    if (verse) savePosition(pos.abbr, pos.chapter, verse);
-  }, [pos.abbr, pos.chapter]);
   const [verses, setVerses] = useState(initialSnapshot.verses);
   const [colophon, setColophon] = useState(initialSnapshot.colophon);
   const [loading, setLoading] = useState(initialSnapshot.verses.length === 0);
@@ -2032,7 +2034,6 @@ export default function BibleReader() {
           onNextChapter={() => goNext()} onPrevChapter={goPrev}
           onSelectBook={(abbr) => navigate(abbr, 1)}
           onOpenPassage={(abbr, chapter, verse) => navigate(abbr, chapter, verse)}
-          onVisibleVerse={onBookVerse}
           canPrev={!isFirstChapterFirstBook} canNext={!isLastChapterLastBook}
         />
       )}
