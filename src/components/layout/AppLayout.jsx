@@ -366,7 +366,7 @@ export default function AppLayout() {
     };
   }, [footerMode, pathname]);
   const navClearance = navHeight != null ? `${navHeight}px`
-    : `calc(${footerMode === 'bar' ? 20 : footerMode === 'two' ? 112 : 64}px + env(safe-area-inset-bottom, 0px))`;
+    : `calc(${footerMode === 'bar' ? 12 : footerMode === 'two' ? 112 : 64}px + env(safe-area-inset-bottom, 0px))`;
 
   // Footer is always visible on desktop, controlled by bottom nav on mobile
   const isRoot = pathname === '/';

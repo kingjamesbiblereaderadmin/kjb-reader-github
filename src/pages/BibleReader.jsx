@@ -104,6 +104,9 @@ export default function BibleReader() {
       return;
     }
     const verse = flipbookRef.current?.getAnchorVerse?.() ?? null;
+    // The header was put away for the book, so leaving the book brings the
+    // normal reading page back with its header — never a minimized reader.
+    setHideHeader(false);
     setBookView(false);
     if (verse != null) {
       // The page stays mounted but hidden, so the scroller collapses while the
