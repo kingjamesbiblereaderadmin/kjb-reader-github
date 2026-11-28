@@ -491,35 +491,38 @@
 .dark .kjb-book-sheet [role='menuitem']:hover {
   background: rgba(230, 223, 207, 0.12) !important;
 }
-/* The mobile strip is only six pixels tall. The paper fills the rest of the
-   scroller; gesture clearance belongs to the book's controls, not a tall app
-   footer or a second padded area beneath the book. */
-@media (max-width: 639px) {
-  html[data-kjb-book-open] #kjb-scroll { padding-bottom: 0 !important; }
-  html:not([data-kjb-book-immersive]) [data-kjb-app-root][data-kjb-footer-mode='bar'] .kjb-book-bottom {
-    padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 6px));
-  }
+/* Book mode uses the shell's actual remaining height, not a snapshot of the
+   viewport. Both route wrappers must carry the flex height to the paper. */
+html[data-kjb-book-open] #kjb-scroll {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0 !important;
+  overflow: hidden;
 }
-/* Book view with the header chevron closed: the app's main footer goes too. */
+html[data-kjb-book-open] [data-kjb-page-outlet],
+html[data-kjb-book-open] [data-kjb-page-outlet] > div,
+.kjb-book-mode {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.kjb-book-mode .kjb-flipbook {
+  flex: 1;
+  min-height: 0;
+}
+/* Put the mobile footer in the shell's flex flow while the book is open.
+   Its own height includes the gesture inset exactly once. The page row ends
+   directly at its top, without another safe-area pad inside the book. */
+html[data-kjb-book-open] [data-kjb-bottom-nav] {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+}
+/* With the app chrome hidden, all remaining height goes to the paper. Only
+   the book's page row now owns the device's bottom safe-area clearance. */
 html[data-kjb-book-immersive] [data-kjb-bottom-nav],
 html[data-kjb-book-immersive] [data-kjb-app-footer] { display: none !important; }
-/* Immersive: the book owns the whole screen. No reserved strip at the foot of
-   the scroller — that reserved safe-area space was the band of background left
-   under the book's own page bar on phones. */
-html[data-kjb-book-immersive] #kjb-scroll { padding-bottom: 0 !important; }
-/* The book's height is stated in CSS, not only in the measured pixel height, so
-   the pages, their text and the page bar always reach the screen's bottom edge.
-   Full screen height, with the home indicator's clearance carried by the bar
-   itself below (its controls stay tappable, the paper still touches the edge). */
-html[data-kjb-book-immersive] .kjb-flipbook {
-  height: 100dvh !important;
-}
-/* The page bar sits as low as the foot of the screen allows, but never inside
-   the phone's gesture band: on iOS the home indicator's own inset already holds
-   it clear, while Android's gesture navigation reports no inset at all and the
-   Prev/Next targets ended up flush against the swipe-up zone. The floor gives
-   every device a small clearance, so the bar rides just above the gestures
-   instead of touching them. */
 html[data-kjb-book-immersive] .kjb-book-bottom {
-  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

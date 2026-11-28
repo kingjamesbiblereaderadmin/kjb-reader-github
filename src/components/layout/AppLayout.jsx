@@ -365,7 +365,8 @@ export default function AppLayout() {
       window.removeEventListener('kjb-layout-zoom-changed', read);
     };
   }, [footerMode, pathname]);
-  const navClearance = navHeight ?? (footerMode === 'bar' ? 6 : footerMode === 'two' ? 112 : 64);
+  const navClearance = navHeight != null ? `${navHeight}px`
+    : `calc(${footerMode === 'bar' ? 20 : footerMode === 'two' ? 112 : 64}px + env(safe-area-inset-bottom, 0px))`;
 
   // Footer is always visible on desktop, controlled by bottom nav on mobile
   const isRoot = pathname === '/';
@@ -551,9 +552,9 @@ export default function AppLayout() {
       <main
         id="kjb-scroll"
         className="flex-1 min-h-0 overflow-y-auto sm:!pb-0 relative"
-        style={{ paddingBottom: footerMode === 'bar' ? 'max(6px, env(safe-area-inset-bottom, 0px))' : `calc(${navClearance}px + 0.75rem)`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
+        style={{ paddingBottom: footerMode === 'bar' ? navClearance : `calc(${navClearance} + 0.75rem)`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
       >
-        <div key={reloadKey} className={isReloading ? 'opacity-50 pointer-events-none' : ''}>
+        <div data-kjb-page-outlet key={reloadKey} className={isReloading ? 'opacity-50 pointer-events-none' : ''}>
           <Outlet />
         </div>
       </main>

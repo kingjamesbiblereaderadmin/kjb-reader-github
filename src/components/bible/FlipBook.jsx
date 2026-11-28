@@ -47,8 +47,7 @@ export default React.forwardRef(function FlipBook({
 }, ref) {
   const bookName = book.name;
   const rootRef = useRef(null);
-  const [height, setHeight] = useState(520);
-  const [footerHeight, setFooterHeight] = useState(64);
+  const [footerHeight, setFooterHeight] = useState(48);
   const publishedSpeaking = useSpeaking();
   const speaking = publishedSpeaking?.chapterKey === `${abbr}:${chapter}` ? publishedSpeaking : null;
   const [, setHighlightTick] = useState(0);
@@ -90,63 +89,12 @@ export default React.forwardRef(function FlipBook({
 
   const chapterKey = `${abbr}-${chapter}`;
 
-  // Fit the open book, including its own controls, inside the reading area.
+  // The shell lays the footer below the book in normal flow. The stage's
+  // ResizeObserver measures that available space for pagination, so no stale
+  // viewport/nav measurement can leave the page row floating above the footer.
   useLayoutEffect(() => {
     const scroller = document.getElementById('kjb-scroll');
     (scroller || window).scrollTo({ top: 0 });
-    const read = () => {
-      const el = rootRef.current;
-      if (!el) return;
-      // With the header put away the footer goes with it, so the book owns the
-      // whole screen. The scroller's own box was measured while the footer (and
-      // the header above it) still held their space, and kept the book short of
-      // the screen's bottom edge; once immersive, measure the real screen.
-      const immersive = document.documentElement.hasAttribute('data-kjb-book-immersive');
-      // Otherwise stop at the footer's real top edge. The bottom nav is fixed
-      // and sits over the scroller, so the scroller's own bottom is the screen
-      // bottom, not the visible one — and how much room the footer takes differs
-      // in each footer mode. Measuring the nav itself is what keeps the book's
-      // page controls flush with the footer after it is expanded or minimized,
-      // instead of leaving a band of empty space under them.
-      let bottom = immersive ? window.innerHeight
-        : scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
-      bottom = Math.min(bottom, window.innerHeight);
-      const nav = document.querySelector('[data-kjb-bottom-nav]');
-      if (!immersive && nav && getComputedStyle(nav).display !== 'none') {
-        const navTop = nav.getBoundingClientRect().top;
-        if (navTop > 0) bottom = Math.min(bottom, navTop);
-      }
-      const top = el.getBoundingClientRect().top + (scroller ? scroller.scrollTop : window.scrollY);
-      // No gap kept back at the foot: the paper runs all the way down to the
-      // footer, so the page bar (Prev / page count / Next) sits on the footer's
-      // edge and the pages carry the height the gap used to waste.
-      setHeight(Math.max(420, Math.floor(bottom - top)));
-    };
-    read();
-    const bar = document.querySelector('[data-kjb-reader-toolbar-wrap]');
-    const nav = document.querySelector('[data-kjb-bottom-nav]');
-    const ro = new ResizeObserver(read);
-    if (bar) ro.observe(bar);
-    if (nav) ro.observe(nav);
-    if (scroller) ro.observe(scroller);
-    // The footer swaps to a different element when its mode changes, so the
-    // observed node goes away with it: measure again once the DOM has settled.
-    const onFooterMode = () => { read(); window.setTimeout(read, 80); };
-    // Minimising the header hides the app chrome in the same commit as this
-    // attribute flips, so watch it directly: the book's height then follows the
-    // screen edge instead of the space the footer used to occupy.
-    const chromeObserver = new MutationObserver(onFooterMode);
-    chromeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-kjb-book-immersive'] });
-    window.addEventListener('resize', read);
-    window.addEventListener('orientationchange', read);
-    window.addEventListener('kjb-footer-mode-change', onFooterMode);
-    return () => {
-      ro.disconnect();
-      chromeObserver.disconnect();
-      window.removeEventListener('resize', read);
-      window.removeEventListener('orientationchange', read);
-      window.removeEventListener('kjb-footer-mode-change', onFooterMode);
-    };
   }, []);
 
   useEffect(() => {
@@ -893,7 +841,6 @@ export default React.forwardRef(function FlipBook({
     <div
       ref={rootRef}
       className="kjb-flipbook print:hidden"
-      style={{ height }}
       role="region"
       aria-label="Book view"
       data-testid="kjb-flipbook"
