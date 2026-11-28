@@ -117,7 +117,10 @@ export default React.forwardRef(function FlipBook({
         if (navTop > 0) bottom = Math.min(bottom, navTop);
       }
       const top = el.getBoundingClientRect().top + (scroller ? scroller.scrollTop : window.scrollY);
-      setHeight(Math.max(420, Math.floor(bottom - top - 6)));
+      // No gap kept back at the foot: the paper runs all the way down to the
+      // footer, so the page bar (Prev / page count / Next) sits on the footer's
+      // edge and the pages carry the height the gap used to waste.
+      setHeight(Math.max(420, Math.floor(bottom - top)));
     };
     read();
     const bar = document.querySelector('[data-kjb-reader-toolbar-wrap]');
@@ -178,7 +181,10 @@ export default React.forwardRef(function FlipBook({
   // The open book fills the whole reading area: no desk showing around it.
   const edge = 6;
   const pageW = Math.floor(Math.max(0, (stage.w - edge * 2) / step));
-  const pageH = Math.floor(Math.max(0, stage.h - edge * 2));
+  // Full height, no band held back at the foot: the paper runs down to the
+  // footer (or the screen edge when the chrome is put away) so the page bar
+  // sits on that edge and the pages gain the height the gap used to take.
+  const pageH = Math.floor(Math.max(0, stage.h));
   const padLeft = pageW < 420 ? 18 : 32;
   const padRight = 60; // the tools live in the page margin, never over scripture
   const textW = Math.max(120, pageW - padLeft - padRight);

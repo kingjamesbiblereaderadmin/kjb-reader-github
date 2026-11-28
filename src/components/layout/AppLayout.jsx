@@ -624,14 +624,14 @@ function DesktopFooter({ navigate, setMenuOpen, pathname }) {
   return (
       <footer
         data-kjb-app-footer
-        className={`print:hidden hidden sm:block border-t border-border/60 bg-card/70 backdrop-blur-xl flex-shrink-0 ${open ? 'py-3' : 'py-0.5'}`}
-        style={{ paddingBottom: `calc(${open ? '0.75rem' : '0.125rem'} + env(safe-area-inset-bottom))`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
+        className={`print:hidden hidden sm:block border-t border-border/60 bg-card/70 backdrop-blur-xl flex-shrink-0 ${open ? 'py-3' : 'py-0'}`}
+        style={{ paddingBottom: `calc(${open ? '0.75rem' : '0px'} + env(safe-area-inset-bottom))`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
       >
         <div className="w-full kjb-frame mx-auto px-5 sm:px-8 lg:px-12">
           <div className={`flex justify-center ${open ? 'mb-2' : 'mb-0'}`}>
             <button
               onClick={toggle}
-              className={`flex items-center gap-1.5 px-3 rounded-lg font-sans text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors ${open ? 'py-1' : 'py-0.5'}`}
+              className={`flex items-center gap-1.5 px-3 rounded-lg font-sans text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors ${open ? 'py-1' : 'py-0'}`}
             >
               <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? '' : 'rotate-180'}`} />
             </button>
@@ -745,12 +745,12 @@ function BottomNav({ pathname, navigate }) {
   // Bar mode - ultra-thin footer strip with only the chevron toggle (no icons)
   if (showMode === 'bar') {
     return (
-      <nav data-kjb-bottom-nav className="print:hidden sm:hidden fixed left-0 right-0 bottom-0 z-50 bg-card/80 backdrop-blur-md border-t border-border/50" style={{ paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 1.25rem) + 0.25rem)', paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
+      <nav data-kjb-bottom-nav className="print:hidden sm:hidden fixed left-0 right-0 bottom-0 z-50 bg-card/80 backdrop-blur-md border-t border-border/50" style={{ paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 6px))', paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
         <div className="w-full kjb-frame mx-auto px-2 sm:px-8 lg:px-12">
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); cycleShowMode(); }}
-            className="w-full h-6 flex items-center justify-center text-muted-foreground/50 hover:text-foreground active:bg-secondary/50 transition-all duration-200"
+            className="w-full h-5 flex items-center justify-center text-muted-foreground/50 hover:text-foreground active:bg-secondary/50 transition-all duration-200"
             title="Toggle navigation"
           >
             <ChevronDown className="w-3 h-3 rotate-180 transition-transform duration-200" />
