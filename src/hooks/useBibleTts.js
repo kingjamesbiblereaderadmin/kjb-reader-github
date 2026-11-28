@@ -279,6 +279,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const holdRef = useRef(false);
   const fetchingRef = useRef(false);
   const startAtRef = useRef(0);
+  // A resume that opens with the chapter's superscription still has to pick the
+  // saved verse up where it was left once the note has been read.
+  const afterSubStartRef = useRef(null);
   // Called when the last verse finishes, so the player can roll on to the next
   // chapter. Held in a ref so a new handler never restarts playback.
   const onEndRef = useRef(onChapterEnd);
@@ -664,6 +667,12 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     if (token !== tokenRef.current) return;
     const list = clipsRef.current;
     if (!list.length) return;
+    // The superscription has just been read on the way in to a resumed verse:
+    // start that verse where it was left rather than from its first word.
+    if (afterSubStartRef.current != null && list[i]?.kind === 'verse') {
+      startAtRef.current = afterSubStartRef.current;
+      afterSubStartRef.current = null;
+    }
     // Furniture (a colophon, a subscription, a closing line, a stanza name) is
     // never read twice back to back: if the clip about to play repeats the
     // words just spoken in this chapter, step over it. This is the belt to the
@@ -790,13 +799,21 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   // no word of where it was.
   const resumeSaved = useCallback(() => {
     if (!resumePoint || resumePoint.chapterKey !== chapterKey) return false;
-    const i = clipsRef.current.findIndex((c) => c.verse === resumePoint.verse && c.kind !== 'sub' && c.kind !== 'col');
+    const list = clipsRef.current;
+    const i = list.findIndex((c) => c.verse === resumePoint.verse && c.kind !== 'sub' && c.kind !== 'col');
     if (i < 0) return false;
-    startAtRef.current = resumePoint.time || 0;
+    const time = resumePoint.time || 0;
+    // A saved place on verse 1 is the chapter's opening, so the superscription
+    // printed above it is read first — the same way a fresh start at verse 1
+    // reads it — and the verse itself then picks up where it was left.
+    const fromSub = resumePoint.verse === 1 && list[0]?.kind === 'sub';
+    startAtRef.current = fromSub ? 0 : time;
+    afterSubStartRef.current = fromSub && time > 0 ? time : null;
+    if (fromSub) lastClipRef.current = null;
     introRef.current = announcementRef.current || null;
     if (introRef.current) setIndex(-1);
     tokenRef.current += 1;
-    playAt(i, tokenRef.current);
+    playAt(fromSub ? 0 : i, tokenRef.current);
     return true;
   }, [chapterKey, playAt]);
 
