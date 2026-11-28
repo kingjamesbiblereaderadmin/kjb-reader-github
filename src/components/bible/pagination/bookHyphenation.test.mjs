@@ -28,10 +28,15 @@ test('Column cuts include discretionary hyphens, not only spaces', () => {
   assert(points.includes(11));
   assert(points.includes(element.textContent.length));
 });
-test('Hyphen cuts keep at least two letters on both sides', () => {
-  assert(!bookBreakPoints(root([['an\u00add']])).includes(3));
-  assert(!bookBreakPoints(root([['a\u00adnd']])).includes(2));
+test('Hyphen cuts leave two letters each side, except a three-letter word', () => {
+  // A three-letter word has no 2/2 split, so at a page cut it may break 2/1 or
+  // 1/2 — the same exception a justified line takes, so the page still fills.
+  assert(bookBreakPoints(root([['ma\u00adn']])).includes(3));
+  assert(bookBreakPoints(root([['m\u00adan']])).includes(2));
   assert(bookBreakPoints(root([['ma\u00adde']])).includes(3));
+  // Two letters cannot: "i-" / "n" reads as a clipped letter.
+  assert(!bookBreakPoints(root([['i\u00adn']])).includes(2));
+  // A longer word never leaves a single letter behind.
   assert(!bookBreakPoints(root([['n\u00adning']])).includes(2));
 });
 test('Italic text-node boundaries do not cut a whole word', () => {
@@ -51,7 +56,9 @@ test('Hyphenating markup preserves tags and every scripture letter', () => {
   const output = injectShyHtml(html, {});
   assert.equal(output.replace(/\u00ad/g, ''), html);
   assert(output.includes('\u00ad'));
-  assert(output.includes(' and'));
+  // A three-letter word gets break points too, so a narrow column fills to the
+  // edge instead of dropping it whole and stretching one gap.
+  assert(output.includes(' a\u00adn\u00add'));
 });
 
 class Text {

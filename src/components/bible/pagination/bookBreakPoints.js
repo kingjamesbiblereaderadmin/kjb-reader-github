@@ -14,11 +14,20 @@ export default function bookBreakPoints(element) {
         const end = offset + localEnd;
         if (!end || (!hasSpoken && (firstLetter < 0 || firstLetter >= localEnd))) continue;
         if (match[0] === '\u00ad') {
-          // Never leave a one-letter fragment, including after an earlier cut.
+          // Never leave a one-letter fragment, including after an earlier cut —
+          // except for a THREE-letter word, which is the same exception a line
+          // takes (see wordPoints in softHyphens): it has no 2/2 split, so
+          // demanding two letters on each side made the whole word drop to the
+          // next page and left the foot of this one short and stretched. It may
+          // now break 1/2 or 2/1 at a page cut, and markBookHyphen paints the
+          // dash, so the page fills exactly as a line does.
           const left = text.slice(0, end - 1).match(/[A-Za-z\u00ad]+$/)?.[0] || '';
           const right = text.slice(end).match(/^[A-Za-z\u00ad]+/)?.[0] || '';
+          const lw = left.replace(/\u00ad/g, '').length;
+          const rw = right.replace(/\u00ad/g, '').length;
+          const threeLetter = lw >= 1 && rw >= 1 && lw + rw === 3;
           if (!node.parentElement?.closest('.kjb-verse-text')
-              || left.replace(/\u00ad/g, '').length < 2 || right.replace(/\u00ad/g, '').length < 2) continue;
+              || (!threeLetter && (lw < 2 || rw < 2))) continue;
         } else if (!match[0] && end < text.length && !/\s/.test(text[end])) {
           // An italic or drop-cap text-node boundary is not a word boundary.
           continue;
