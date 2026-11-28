@@ -307,7 +307,7 @@ def main():
     args = ap.parse_args()
 
     version_arg, build_arg = args.version.strip(), args.build.strip()
-    if not target or not build_no:
+    if not version_arg or not build_arg:
         log("empty --version/--build; nothing to do")
         print("ASC submit: skipped (no version/build given)")
         return 0
