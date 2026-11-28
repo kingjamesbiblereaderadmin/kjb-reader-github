@@ -261,19 +261,26 @@ function fillLongStretches(w, own) {
 
 // A break point between two letters, so each justified line fills as far as it
 // can before dropping down, with no gaps left by words that could only split in
-// a few places. A break always leaves at least TWO letters on each side: a
-// point at the very last letter turned "and" into "an-" at the end of one line
-// and a lone "d" at the head of the next, which reads as a clipped letter, and
-// the same happened at the first letter ("a-" / "nd"). Words of three letters
-// or fewer therefore have no break point and simply move whole to the next line.
+// a few places. Longer words keep at least TWO letters on each side.
+// A THREE-letter word is the one that used to end a line early and stretch the
+// gap: "Surely every     man" — "man" had nowhere to break, so the whole word
+// dropped to the next line and the leftover space went into one space. It now
+// offers both "m-an" and "ma-n", and since a browser breaks at the LAST point
+// that fits, the line ends "ma-" with a visible dash and reaches the edge.
+// Only a two-letter word still moves whole: "i-n" leaves a clipped letter at
+// the head of the next line rather than a word break.
 const allPointsCache = new Map();
 function wordPoints(w) {
   const n = w.length;
-  if (n < 4) return null;
+  if (n < 3) return null;
   let pts = allPointsCache.get(n);
   if (!pts) {
     pts = [];
-    for (let i = 2; i <= n - 2; i++) pts.push(i);
+    if (n === 3) {
+      pts.push(1, 2);
+    } else {
+      for (let i = 2; i <= n - 2; i++) pts.push(i);
+    }
     allPointsCache.set(n, pts);
   }
   return pts;
