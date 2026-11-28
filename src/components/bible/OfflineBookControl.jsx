@@ -31,7 +31,7 @@ export default function OfflineBookControl({ offline, online, compact = false })
     return (
       <div className={`${PILL} bg-secondary text-secondary-foreground tabular-nums`} title={`Downloading ${count(done)} / ${count(total)}`} data-testid="tts-download-progress">
         <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
-        {!compact && <span>Downloading {count(done)} / {count(total)}</span>}
+        {!compact && <span className="kjb-tts-label">Downloading {count(done)} / {count(total)}</span>}
         <button
           onClick={offline.cancel}
           aria-label="Cancel download"
@@ -72,7 +72,7 @@ export default function OfflineBookControl({ offline, online, compact = false })
         data-testid="tts-downloaded-btn"
       >
         <Check className="w-3.5 h-3.5 flex-shrink-0" />
-        {!compact && 'Downloaded'}
+        {!compact && <span className="kjb-tts-label">Downloaded</span>}
       </button>
     );
   }
@@ -88,7 +88,7 @@ export default function OfflineBookControl({ offline, online, compact = false })
       data-testid="tts-download-book-btn"
     >
       <CloudDownload className="w-3.5 h-3.5 flex-shrink-0" />
-      {!compact && 'Download book'}
+      {!compact && <span className="kjb-tts-label">Download book</span>}
     </button>
   );
 }

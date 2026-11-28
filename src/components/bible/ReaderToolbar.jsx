@@ -67,10 +67,10 @@ export default function ReaderToolbar({
       data-kjb-minimized-header={slim ? true : undefined}
       style={slim ? { paddingTop: 'calc(env(safe-area-inset-top) + 6px)', paddingLeft: 'calc(env(safe-area-inset-left, 0px) + 1rem)', paddingRight: 'calc(env(safe-area-inset-right, 0px) + 1rem)' } : undefined}
       className={bookMode ? 'contents print:hidden' : slim
-        ? 'print:hidden sticky top-0 z-[110] flex flex-row-reverse items-center gap-2 -mx-5 sm:-mx-8 lg:-mx-12 pb-1.5 border-b border-border bg-background'
+        ? 'print:hidden sticky top-0 z-[110] grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 -mx-5 sm:-mx-8 lg:-mx-12 pb-1.5 border-b border-border bg-background [&>section]:col-start-1 [&>section]:row-start-1'
         : `print:hidden sticky top-0 z-[100] border-b pt-3 relative -mx-5 sm:-mx-8 lg:-mx-12 px-5 sm:px-8 lg:px-12 bg-background border-border mb-1 shadow-sm ${ttsAttached ? 'pb-0' : 'pb-3'}  before:content-[''] before:absolute before:bottom-full before:left-[calc(-1*env(safe-area-inset-left,0px))] before:right-[calc(-1*env(safe-area-inset-right,0px))] before:h-12 before:bg-background`}>
       {slim ? (
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="col-start-2 row-start-1 flex items-center gap-1 flex-shrink-0">
           <button
             type="button"
             onClick={() => setHideHeader(false)}
@@ -627,7 +627,7 @@ export default function ReaderToolbar({
         {/* In the slim bar the player takes the row while it is open; closed,
             the bar offers the headphones button that opens it. */}
         {slim && !listenOpen && (
-          <div className="flex-1 min-w-0 flex items-center justify-end">
+          <div className="col-start-1 row-start-1 min-w-0 flex items-center justify-end">
             <button
               onClick={onToggleListen}
               title="Listen"

@@ -15,6 +15,7 @@ import { TTS_RATES, TTS_STORAGE, readStored, writeStored } from '@/lib/tts/voice
 import { getBookByAbbr } from '@/lib/bibleData';
 import VoiceInfoPanel from '@/components/bible/VoiceInfoPanel';
 import bookAnnouncement from '@/components/bible/bookAnnouncement';
+import '@/components/bible/tts-player.css';
 
 // The reader's Listen player.
 //
@@ -671,39 +672,13 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const idle = !tts.isActive;
   if (!open && !tts.error) return null;
 
-  // Where the player sits: its own row under the toolbar, a standalone section
-  // with the header hidden, inline in the minimized header bar, or a column of
-  // controls in the book's right margin (the panel draws the card itself).
+  // The same wrapping controls serve the toolbar, minimized header and book.
   const shell = vertical ? 'print:hidden' : inline ? SHELL_INLINE : embedded ? SHELL : SHELL_STANDALONE;
 
-  // ---- expanded: the full bar, centred ------------------------------------
   return (
-    <section className={shell}>
-        {/* In the minimized bar every control stays on one line at its own size
-            (no wrapping, no stretching): the row scrolls sideways on a phone
-            instead of stacking onto a second line. */}
-        {/* Two groups, never three rows. The transport (previous, play, next)
-            keeps its own row at its own size, and the rest of the controls sit
-            in one non-wrapping row beside it. On a wide screen the two groups
-            make a single bar, divided by a hairline, with room between the
-            controls; on a phone the second row keeps its icons and drops their
-            words, so it fits the width instead of being cut off at the edge. */}
-        <div className={vertical
-          ? 'flex flex-col items-stretch gap-1 [&>*]:w-full'
-          : inline
-            // Inline (the minimized reader's slim bar): packed tight and laid
-            // out from the left. justify-end pushed the leading controls off
-            // the left edge where they could not even be scrolled back into
-            // view, which is what made the row look like it was spanning past
-            // the bar.
-            ? 'flex flex-nowrap items-center justify-start gap-1 [&>*]:flex-none overflow-x-auto'
-            : 'flex flex-wrap items-center justify-center gap-y-2.5 gap-x-2 py-0.5 sm:gap-3'}>
-        {/* The book view's player panel lays its own three-column grid, so in
-            that mode the group is transparent: its buttons are the grid's
-            items, exactly as before the rows were split. */}
-        <div className={vertical || inline
-          ? 'contents'
-          : 'flex flex-none items-center justify-center gap-2 sm:gap-3 [&>*]:flex-none'}>
+    <section className={`${shell} kjb-tts-player`} aria-label="Audio player">
+        <div className="kjb-tts-controls">
+        <div className="kjb-tts-transport">
           <button onClick={withFollow(tts.prev)} disabled={idle} aria-label="Previous verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>
             <SkipBack className="w-4 h-4" />
           </button>
@@ -719,7 +694,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
               className="h-10 px-3 flex items-center justify-center gap-1.5 rounded-lg bg-secondary border border-border text-muted-foreground font-sans text-xs font-medium whitespace-nowrap opacity-70 touch-manipulation"
             >
               <CloudDownload className="w-4 h-4 flex-shrink-0" />
-              {!vertical && <span className="hidden sm:inline">Download this book to listen offline</span>}
+              {!vertical && <span className="kjb-tts-label">Download this book to listen offline</span>}
             </button>
           ) : (
             <button
@@ -735,9 +710,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             <SkipForward className="w-4 h-4" />
           </button>
         </div>
-        <div className={vertical || inline
-          ? 'contents'
-          : 'flex flex-none items-center justify-center gap-1.5 max-w-full overflow-x-auto [&>*]:flex-none sm:gap-2.5 sm:border-l sm:border-border/70 sm:pl-3 [&_span]:hidden sm:[&_span]:inline'}>
+        <div className="kjb-tts-options">
           <button
             onClick={restartChapter}
             aria-label="Reset playback and start this chapter again from verse 1"
@@ -783,7 +756,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             {/* The slim bar is short of room, so the switch is its icon alone
                 there; the full row spells it out. */}
             {vertical ? <span className="text-[10px] font-semibold">{autoContinue ? 'On' : 'Off'}</span>
-              : !inline && <span>{autoContinue ? 'Continueth' : 'One chapter'}</span>}
+              : !inline && <span className="kjb-tts-label">{autoContinue ? 'Continueth' : 'One chapter'}</span>}
           </button>
           <OutputDeviceMenu value={tts.sinkId} onChange={tts.setSink} buttonClass={CONTROL} />
           {/* Where the voice comes from, and where to send a fault. */}

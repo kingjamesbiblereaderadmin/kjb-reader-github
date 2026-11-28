@@ -342,31 +342,9 @@ export default function AppLayout() {
       window.removeEventListener('storage', onStorage);
     };
   }, []);
-  // The fixed bottom nav sits over the scrolling page, so the page needs that
-  // much clearance at its foot or the last line (and the chapter's prev/next
-  // buttons) stays half-hidden under it. The nav's real height changes with
-  // the footer mode AND with the reading/accessibility font (bigger labels
-  // make a taller bar), so measure it instead of assuming a mode's height.
-  const [navHeight, setNavHeight] = useState(null);
-  useEffect(() => {
-    const nav = document.querySelector('[data-kjb-bottom-nav]');
-    if (!nav) return undefined;
-    const read = () => setNavHeight(Math.round(nav.getBoundingClientRect().height));
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(nav, { box: 'border-box' });
-    window.addEventListener('resize', read);
-    window.addEventListener('orientationchange', read);
-    window.addEventListener('kjb-layout-zoom-changed', read);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', read);
-      window.removeEventListener('orientationchange', read);
-      window.removeEventListener('kjb-layout-zoom-changed', read);
-    };
-  }, [footerMode, pathname]);
-  const navClearance = navHeight != null ? `${navHeight}px`
-    : `calc(${footerMode === 'bar' ? 12 : footerMode === 'two' ? 112 : 64}px + env(safe-area-inset-bottom, 0px))`;
+  // The mobile footer owns its small space in the shell. Its menu expands
+  // upwards over that dock, so neither measured nav heights nor extra page
+  // padding can reserve the same space a second time.
 
   // Footer is always visible on desktop, controlled by bottom nav on mobile
   const isRoot = pathname === '/';
@@ -551,8 +529,8 @@ export default function AppLayout() {
 
       <main
         id="kjb-scroll"
-        className="flex-1 min-h-0 overflow-y-auto sm:!pb-0 relative"
-        style={{ paddingBottom: footerMode === 'bar' ? navClearance : `calc(${navClearance} + 0.75rem)`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
+        className="flex-1 min-h-0 overflow-y-auto relative"
+        style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
       >
         <div data-kjb-page-outlet key={reloadKey} className={isReloading ? 'opacity-50 pointer-events-none' : ''}>
           <Outlet />
@@ -722,7 +700,7 @@ function BottomNav({ pathname, navigate, showMode, setShowMode }) {
   }
 
   return (
-    <nav data-kjb-bottom-nav className="print:hidden sm:hidden fixed left-0 right-0 bottom-0 z-50 bg-card/70 backdrop-blur-xl border-t border-border/60 overflow-hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)', paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
+    <MobileFooterStrip expanded onOpen={cycleShowMode}>
       <div className="w-full kjb-frame mx-auto px-2 sm:px-8 lg:px-12">
         {/* Primary row: 5 nav items + chevron toggle button */}
         <div className="flex items-stretch">
@@ -755,7 +733,7 @@ function BottomNav({ pathname, navigate, showMode, setShowMode }) {
                     setTimeout(() => navigate(tabHistoryRef.current[item.path] || fallback), 150);
                   }
                 }}
-                className="flex flex-col items-center justify-center flex-1 min-h-[48px] active:bg-secondary/50 transition-all duration-200"
+                className="flex flex-col items-center justify-center flex-1 min-h-[44px] active:bg-secondary/50 transition-all duration-200"
               >
                 {active ? (
                   <span className={`w-5 h-5 mb-0.5 flex items-center justify-center rounded-md text-white shadow-sm bg-gradient-to-br ${colors.gradient}`}>
@@ -781,7 +759,7 @@ function BottomNav({ pathname, navigate, showMode, setShowMode }) {
 
         {/* Secondary row - shown when two rows - 4 per line */}
         {showMode === 'two' && (
-          <div className="grid grid-cols-5 border-t border-border">
+          <div className="grid grid-cols-4 border-t border-border">
             {BOTTOM_NAV_SECONDARY.map(item => {
               const Icon = item.icon;
               const active = pathname === item.path;
@@ -809,7 +787,7 @@ function BottomNav({ pathname, navigate, showMode, setShowMode }) {
                       setTimeout(() => navigate(tabHistoryRef.current[item.path] || item.path), 150);
                     }
                   }}
-                  className="flex flex-col items-center justify-center w-full min-h-[48px] active:bg-secondary/50 transition-all duration-200"
+                  className="flex flex-col items-center justify-center w-full min-h-[44px] active:bg-secondary/50 transition-all duration-200"
                 >
                   {active ? (
                     <span className={`w-5 h-5 mb-0.5 flex items-center justify-center rounded-md text-white shadow-sm bg-gradient-to-br ${colors.gradient}`}>
@@ -825,6 +803,6 @@ function BottomNav({ pathname, navigate, showMode, setShowMode }) {
           </div>
         )}
       </div>
-    </nav>
+    </MobileFooterStrip>
   );
 }
