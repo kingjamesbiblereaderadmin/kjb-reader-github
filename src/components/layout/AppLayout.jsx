@@ -23,6 +23,7 @@ import { useSoftReload } from '@/lib/SoftReloadContext';
 import { getAccessibilityFont, applyAccessibilityFont } from '@/lib/accessibilityFont';
 import KjbLogo from '@/components/KjbLogo';
 import { readNavTarget } from '@/lib/readNavTarget';
+import { readFooterMode, writeFooterMode } from '@/lib/footerMode';
 
 const scrollMainToTop = (fromPathname) => {
   // Instant, not smooth: this fires right before the page unmounts and the
@@ -330,22 +331,9 @@ export default function AppLayout() {
     try { localStorage.setItem('kjb-layout-zoom', String(clamped)); } catch {}
     window.dispatchEvent(new Event('kjb-layout-zoom-changed'));
   };
-  const [footerMode, setFooterMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('kjb-footer-mode');
-      if (saved === 'none') return 'bar';
-      // Thin strip by default, same as the desktop footer: the page keeps its
-      // height and the tabs open upwards on the first tap.
-      return ['two', 'one', 'bar'].includes(saved) ? saved : 'bar';
-    } catch { return 'one'; }
-  });
+  const [footerMode, setFooterMode] = useState(readFooterMode);
   useEffect(() => {
-    const onStorage = () => {
-      try {
-        const saved = localStorage.getItem('kjb-footer-mode');
-        setFooterMode(saved === 'none' ? 'bar' : (['two', 'one', 'bar'].includes(saved) ? saved : 'one'));
-      } catch {}
-    };
+    const onStorage = () => setFooterMode(readFooterMode());
     window.addEventListener('kjb-footer-mode-change', onStorage);
     window.addEventListener('storage', onStorage);
     return () => {
@@ -593,7 +581,7 @@ function DesktopFooter({ navigate, setMenuOpen, pathname }) {
       // nav (portrait) and this desktop footer (landscape / large screens).
       // A footer the user minimized on the phone ('bar' mode) must stay
       // minimized here, and vice versa — rotating must never reopen it.
-      if (localStorage.getItem('kjb-footer-mode') === 'bar') return false;
+      if (readFooterMode() === 'bar') return false;
       // Closed by default: the footer is a thin line at the foot of the page
       // and only opens (upwards) when the reader asks for it, so the page above
       // keeps that height instead of losing it to a tall block.
@@ -618,9 +606,9 @@ function DesktopFooter({ navigate, setMenuOpen, pathname }) {
         // the same "footer closed" as the mobile 'bar' mode, so rotating
         // back to portrait keeps it closed (and opening it here opens it
         // there, unless the phone side was deliberately left expanded).
-        const mobileMode = localStorage.getItem('kjb-footer-mode');
-        if (!next) localStorage.setItem('kjb-footer-mode', 'bar');
-        else if (mobileMode === 'bar') localStorage.setItem('kjb-footer-mode', 'one');
+        const mobileMode = readFooterMode();
+        if (!next) writeFooterMode('bar');
+        else if (mobileMode === 'bar') writeFooterMode('one');
         window.dispatchEvent(new Event('kjb-footer-mode-change'));
       } catch {}
       return next;
@@ -689,16 +677,7 @@ function DesktopFooter({ navigate, setMenuOpen, pathname }) {
 
 
 function BottomNav({ pathname, navigate }) {
-  const [showMode, setShowMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('kjb-footer-mode');
-      // Migrate old 'none' value to 'bar'
-      if (saved === 'none') return 'bar';
-      // Thin strip by default, same as the desktop footer: the page keeps its
-      // height and the tabs open upwards on the first tap.
-      return ['two', 'one', 'bar'].includes(saved) ? saved : 'bar';
-    } catch { return 'one'; }
-  });
+  const [showMode, setShowMode] = useState(readFooterMode);
 
   // Tab history: remember the last sub-path (pathname + search) for each tab,
   // so switching back to a tab restores its previous route instead of the root.
@@ -719,12 +698,7 @@ function BottomNav({ pathname, navigate }) {
   // closed on the desktop/landscape side stays closed here too.
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 640px)');
-    const sync = () => {
-      try {
-        const saved = localStorage.getItem('kjb-footer-mode');
-        setShowMode(saved === 'none' ? 'bar' : (['two', 'one', 'bar'].includes(saved) ? saved : 'one'));
-      } catch {}
-    };
+    const sync = () => setShowMode(readFooterMode());
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
@@ -742,7 +716,7 @@ function BottomNav({ pathname, navigate }) {
       showMode === 'two' ? 'bar' :
       'one';
     setShowMode(next);
-    try { localStorage.setItem('kjb-footer-mode', next); } catch {}
+    writeFooterMode(next);
     // Keep the desktop/landscape footer in step: minimized 'bar' mode means
     // the footer is closed everywhere, so rotating doesn't reopen it.
     try { localStorage.setItem('kjb-desktop-footer-open', String(next !== 'bar')); } catch {}

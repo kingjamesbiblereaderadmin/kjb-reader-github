@@ -8,6 +8,7 @@ import AdvancedFilterPanel from '@/components/search/AdvancedFilterPanel';
 import AdvancedResultRow from '@/components/search/AdvancedResultRow';
 import AdvancedResultsToolbar from '@/components/search/AdvancedResultsToolbar';
 import ScrollToTop from '@/components/ScrollToTop';
+import { readFooterMode } from '@/lib/footerMode';
 
 // Show the full result set on the page at once — no "Show more" clicking.
 // The infinite-scroll sentinel below only kicks in beyond this safety cap
@@ -76,20 +77,9 @@ export default function AdvancedSearchPage() {
   // Track the mobile bottom-nav footer mode so the filter drawer reserves the
   // right amount of bottom space — the "Show results"/"Reset" buttons must stay
   // reachable whether the bottom menu is expanded (two/one rows) or collapsed (bar).
-  const [footerMode, setFooterMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('kjb-footer-mode');
-      if (saved === 'none') return 'bar';
-      return ['two', 'one', 'bar'].includes(saved) ? saved : 'one';
-    } catch { return 'one'; }
-  });
+  const [footerMode, setFooterMode] = useState(readFooterMode);
   useEffect(() => {
-    const onChange = () => {
-      try {
-        const saved = localStorage.getItem('kjb-footer-mode');
-        setFooterMode(saved === 'none' ? 'bar' : (['two', 'one', 'bar'].includes(saved) ? saved : 'one'));
-      } catch {}
-    };
+    const onChange = () => setFooterMode(readFooterMode());
     window.addEventListener('kjb-footer-mode-change', onChange);
     window.addEventListener('storage', onChange);
     return () => {
