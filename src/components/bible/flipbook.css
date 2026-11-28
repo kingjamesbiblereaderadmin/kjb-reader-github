@@ -491,6 +491,15 @@
 .dark .kjb-book-sheet [role='menuitem']:hover {
   background: rgba(230, 223, 207, 0.12) !important;
 }
+/* The mobile strip is only six pixels tall. The paper fills the rest of the
+   scroller; gesture clearance belongs to the book's controls, not a tall app
+   footer or a second padded area beneath the book. */
+@media (max-width: 639px) {
+  html[data-kjb-book-open] #kjb-scroll { padding-bottom: 0 !important; }
+  html:not([data-kjb-book-immersive]) [data-kjb-app-root][data-kjb-footer-mode='bar'] .kjb-book-bottom {
+    padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 6px));
+  }
+}
 /* Book view with the header chevron closed: the app's main footer goes too. */
 html[data-kjb-book-immersive] [data-kjb-bottom-nav],
 html[data-kjb-book-immersive] [data-kjb-app-footer] { display: none !important; }

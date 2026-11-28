@@ -17,7 +17,7 @@ export default function FlipBookChrome({ controls, viewControl, where, onPreviou
     const measure = () => onFooterHeight(Math.ceil(footer.getBoundingClientRect().height));
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(footer);
+    observer.observe(footer, { box: 'border-box' });
     return () => observer.disconnect();
   }, [onFooterHeight]);
   return (

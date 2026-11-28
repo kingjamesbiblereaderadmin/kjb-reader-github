@@ -24,6 +24,7 @@ import { getAccessibilityFont, applyAccessibilityFont } from '@/lib/accessibilit
 import KjbLogo from '@/components/KjbLogo';
 import { readNavTarget } from '@/lib/readNavTarget';
 import { readFooterMode, writeFooterMode } from '@/lib/footerMode';
+import MobileFooterStrip from '@/components/layout/MobileFooterStrip';
 
 const scrollMainToTop = (fromPathname) => {
   // Instant, not smooth: this fires right before the page unmounts and the
@@ -364,7 +365,7 @@ export default function AppLayout() {
       window.removeEventListener('kjb-layout-zoom-changed', read);
     };
   }, [footerMode, pathname]);
-  const navClearance = navHeight ?? (footerMode === 'bar' ? 20 : footerMode === 'two' ? 112 : 64);
+  const navClearance = navHeight ?? (footerMode === 'bar' ? 6 : footerMode === 'two' ? 112 : 64);
 
   // Footer is always visible on desktop, controlled by bottom nav on mobile
   const isRoot = pathname === '/';
@@ -395,7 +396,7 @@ export default function AppLayout() {
 
   return (
     <AutoUpdateHandler>
-    <div data-kjb-app-root className="h-[100dvh] bg-gradient-to-br from-background via-accent/5 to-background flex flex-col overflow-hidden">
+    <div data-kjb-app-root data-kjb-footer-mode={footerMode} className="h-[100dvh] bg-gradient-to-br from-background via-accent/5 to-background flex flex-col overflow-hidden">
       <header data-kjb-app-header className={`print:hidden border-b border-border/60 bg-card/70 backdrop-blur-xl z-50 flex-shrink-0 ${hideHeader ? 'hidden' : ''}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
         <div className="w-full kjb-frame mx-auto px-3 xs:px-5 sm:px-8 lg:px-12 h-14 flex items-center gap-1.5 xs:gap-2 sm:gap-3">
           {/* Logo / Back Button */}
@@ -549,15 +550,15 @@ export default function AppLayout() {
 
       <main
         id="kjb-scroll"
-        className="flex-1 overflow-y-auto sm:!pb-0 relative"
-        style={{ paddingBottom: `calc(${navClearance}px + 0.75rem)`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
+        className="flex-1 min-h-0 overflow-y-auto sm:!pb-0 relative"
+        style={{ paddingBottom: footerMode === 'bar' ? 'max(6px, env(safe-area-inset-bottom, 0px))' : `calc(${navClearance}px + 0.75rem)`, paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
       >
         <div key={reloadKey} className={isReloading ? 'opacity-50 pointer-events-none' : ''}>
           <Outlet />
         </div>
       </main>
 
-      <BottomNav pathname={pathname} navigate={navigate} />
+      <BottomNav pathname={pathname} navigate={navigate} showMode={footerMode} setShowMode={setFooterMode} />
 
       {/* Scroll to top button - only on the Read page */}
       {pathname === '/read' && <ScrollToTop />}
@@ -676,8 +677,7 @@ function DesktopFooter({ navigate, setMenuOpen, pathname }) {
 
 
 
-function BottomNav({ pathname, navigate }) {
-  const [showMode, setShowMode] = useState(readFooterMode);
+function BottomNav({ pathname, navigate, showMode, setShowMode }) {
 
   // Tab history: remember the last sub-path (pathname + search) for each tab,
   // so switching back to a tab restores its previous route instead of the root.
@@ -693,15 +693,8 @@ function BottomNav({ pathname, navigate }) {
     }
   }, [location.pathname, location.search]);
 
-  // Rotation swaps which footer is on screen; re-read the saved mode each
-  // time the viewport crosses the phone/desktop breakpoint so a footer
-  // closed on the desktop/landscape side stays closed here too.
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 640px)');
-    const sync = () => setShowMode(readFooterMode());
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  // Use the shell's mode directly so the visible nav and its reserved height
+  // cannot disagree after a preference restore or same-tab storage update.
 
   const cycleShowMode = () => {
     // Cycle: one row (default) → two rows (expand, more nav items) → bar
@@ -723,22 +716,8 @@ function BottomNav({ pathname, navigate }) {
     try { window.dispatchEvent(new Event('kjb-footer-mode-change')); } catch {}
   };
 
-  // Bar mode - ultra-thin footer strip with only the chevron toggle (no icons)
   if (showMode === 'bar') {
-    return (
-      <nav data-kjb-bottom-nav className="print:hidden sm:hidden fixed left-0 right-0 bottom-0 z-50 bg-card/80 backdrop-blur-md border-t border-border/50" style={{ paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 6px))', paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}>
-        <div className="w-full kjb-frame mx-auto px-2 sm:px-8 lg:px-12">
-          <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); cycleShowMode(); }}
-            className="w-full h-5 flex items-center justify-center text-muted-foreground/50 hover:text-foreground active:bg-secondary/50 transition-all duration-200"
-            title="Toggle navigation"
-          >
-            <ChevronDown className="w-3 h-3 rotate-180 transition-transform duration-200" />
-          </button>
-        </div>
-      </nav>
-    );
+    return <MobileFooterStrip onOpen={cycleShowMode} />;
   }
 
   return (

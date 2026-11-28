@@ -115,10 +115,14 @@ export default function BibleReader() {
   // flag on <html> leaves the saved footer mode alone, so it returns as it was.
   useEffect(() => {
     const root = document.documentElement;
+    root.toggleAttribute('data-kjb-book-open', flipbookOpen);
     root.toggleAttribute('data-kjb-book-immersive', flipbookOpen && hideHeader);
     // The book re-measures its height on this event.
     window.dispatchEvent(new Event('kjb-footer-mode-change'));
-    return () => root.removeAttribute('data-kjb-book-immersive');
+    return () => {
+      root.removeAttribute('data-kjb-book-open');
+      root.removeAttribute('data-kjb-book-immersive');
+    };
   }, [flipbookOpen, hideHeader]);
   // Master switch for the Listen player (Settings -> Audio).
   // isTtsAvailable() keeps the whole player out of the native app shells until
