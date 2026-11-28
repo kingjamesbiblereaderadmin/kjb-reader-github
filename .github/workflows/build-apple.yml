@@ -34,7 +34,7 @@ on:
       rename_asc_version:
         description: 'Rename the editable ASC version record(s) to the release run name before building'
         required: false
-        default: 'skip'
+        default: 'rename'
         type: choice
         options: [skip, rename]
       asc_version_name:
