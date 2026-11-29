@@ -121,7 +121,14 @@ export default React.forwardRef(function FlipBook({
       setFontTick((t) => t + 1);
       setPositionReady(true);
     });
-    return () => { alive = false; };
+    // A weight or style first used by the pages can arrive after `ready` has
+    // resolved. Count the pages again then, or the text outgrows its column.
+    const recount = () => { if (alive) setFontTick((t) => t + 1); };
+    document.fonts?.addEventListener?.('loadingdone', recount);
+    return () => {
+      alive = false;
+      document.fonts?.removeEventListener?.('loadingdone', recount);
+    };
   }, []);
 
   const spread = stage.w >= 760;
