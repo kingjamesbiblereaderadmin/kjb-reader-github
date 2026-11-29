@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Heart, Library, Info, List, Settings, Bookmark, FlaskConical, Accessibility } from 'lucide-react';
-import QuickLinkCard from '@/components/home/QuickLinkCard';
+import ResponsiveQuickLinks from '@/components/home/ResponsiveQuickLinks';
 import OfflineStatusBanner from '@/components/OfflineStatusBanner';
 import IncognitoWarning from '@/components/IncognitoWarning';
 import ScriptureBanner from '@/components/ScriptureBanner';
@@ -109,25 +109,8 @@ export default function HomePage() {
         <ScriptureBanner />
       </div>
 
-      {/* Quick links */}
-      {/* 9 equal cards. Columns step down as the page narrows — 3 from md,
-          2 from sm, 1 on phones — so a card is never squeezed under ~15rem.
-          Whenever the grid is on ONE or TWO columns the first card spans the
-          full width, which keeps every row even: 1 + 4 rows of 2, or a single
-          column of 9. From md up the 9 cards fill 3 even rows, so no card
-          spans and none is ever left alone in a row. */}
-      <div className="print:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-md:[&>*:first-child]:col-span-full gap-3 sm:gap-4 mb-6 auto-rows-fr mt-2">
-        {QUICK_LINKS.map((link) => (
-          <QuickLinkCard
-            key={link.path}
-            to={link.path === '/read' ? readNavTarget() : link.path}
-            icon={link.icon}
-            label={link.label}
-            desc={link.desc}
-            iconGradient={link.iconGradient}
-          />
-        ))}
-      </div>
+      {/* Quick links adapt to the space available at the current text size. */}
+      <ResponsiveQuickLinks links={QUICK_LINKS} readTo={readNavTarget()} />
 
       {/* Gospel call */}
       <div className="print:hidden bg-gradient-to-br from-rose-50 to-red-50 dark:from-red-950/20 dark:to-rose-950/20 border border-red-200/70 dark:border-red-900/30 rounded-3xl p-6 sm:p-8 text-center mb-6 shadow-sm">
