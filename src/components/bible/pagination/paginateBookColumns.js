@@ -9,7 +9,23 @@ function cutsPilcrowVerse(block, split) {
   if (!block.classList.contains('kjb-fb-pilcrow')) return false;
   const verse = block.firstElementChild;
   if (!verse?.hasAttribute('data-fbv')) return false;
-  return !split || split.head.textContent.trimEnd().length < verse.textContent.trimEnd().length;
+  return !split || split.head.textContent.trimEnd().length <= verse.textContent.trimEnd().length;
+}
+
+// Removes and returns the pilcrow verse (with any heading over it) that would
+// end this column. Nothing moves if no other scripture would stay behind, which
+// also stops the same verse being carried forward for ever.
+function takeTrailingPilcrow(probe) {
+  const blocks = [...probe.querySelectorAll('p, .kjb-fb-opening')];
+  const last = blocks[blocks.length - 1];
+  if (!last?.classList.contains('kjb-fb-pilcrow')) return [];
+  const verses = last.querySelectorAll('[data-fbv], [data-fbv-tail]');
+  if (verses.length !== 1 || !verses[0].hasAttribute('data-fbv')) return [];
+  const taken = [last];
+  if (blocks[blocks.length - 2]?.classList.contains('kjb-fb-heading')) taken.unshift(blocks[blocks.length - 2]);
+  if (!blocks.slice(0, -taken.length).some((block) => block.textContent.trim())) return [];
+  taken.forEach((block) => block.remove());
+  return taken;
 }
 
 // Measure normal blocks, then materialise each column. No browser multicolumn
@@ -26,7 +42,21 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   source.parentElement.appendChild(probe);
   const columns = Array.from({ length: prefix?.columns || 0 }, () => '');
   let wrappers = new Map();
-  const nextColumn = () => { columns.push(probe.innerHTML); probe.replaceChildren(); wrappers = new Map(); };
+  // The passage each placed block came from, so a carried one keeps its wrapper.
+  const owners = new WeakMap();
+  // Finish this column. A pilcrow verse is never left as the last verse in it:
+  // when more text follows, that verse (and a heading above it) goes across to
+  // the new column, unless it is all the column holds.
+  const nextColumn = () => {
+    const carried = takeTrailingPilcrow(probe);
+    columns.push(probe.innerHTML);
+    probe.replaceChildren();
+    wrappers = new Map();
+    carried.forEach((block, index) => {
+      if (!index) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
+      wrapperFor(owners.get(block)).appendChild(block);
+    });
+  };
   if (prefix?.top) {
     const spacer = document.createElement('div');
     spacer.style.height = `${prefix.top}px`;
@@ -79,6 +109,7 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           if (!usedHeight(probe)) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
           const occupied = usedHeight(probe) > 0;
           let wrapper = wrapperFor(passage);
+          owners.set(block, passage);
           wrapper.appendChild(block);
           if (usedHeight(probe) <= height) break;
           block.remove();
@@ -92,7 +123,8 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
             heading?.remove();
             nextColumn();
             if (heading) {
-              heading.style.marginTop = '0'; heading.style.paddingTop = '0';
+              if (!usedHeight(probe)) { heading.style.marginTop = '0'; heading.style.paddingTop = '0'; }
+              owners.set(heading, passage);
               wrapperFor(passage).appendChild(heading);
             }
             continue;
@@ -100,6 +132,7 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           if (split && split.tail) {
             // A split creates a real last line, which may hold only a few words.
             // Stretching it to the column edge creates oversized spaces.
+            owners.set(split.head, passage);
             wrapper.appendChild(split.head);
             nextColumn();
             block = split.tail;
