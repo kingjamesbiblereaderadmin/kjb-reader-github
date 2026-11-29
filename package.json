@@ -21,7 +21,7 @@
     "cap:copy": "cap copy"
   },
   "dependencies": {
-    "@base44/sdk": "^0.8.63",
+    "@base44/sdk": "^0.8.64",
     "@base44/vite-plugin": "^1.0.55",
     "@capacitor/android": "^6.2.2",
     "@capacitor/app": "^6.0.3",
