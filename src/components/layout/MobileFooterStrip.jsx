@@ -4,13 +4,21 @@ import React from 'react';
 // 20px still keeps the handle and buttons clear of the home-swipe area.
 const GESTURE_INSET = 'min(env(safe-area-inset-bottom, 0px), 20px)';
 
+// Collapsed, the dock is a thin strip and its tap handle reaches up over the
+// page (a 44px touch target cannot fit in 12px). Expanded, the nav sits in
+// normal flow so the dock takes its REAL height and the page above shrinks by
+// that much — the open footer never covers the words or the book's page bar.
 export default function MobileFooterStrip({ onOpen, expanded = false, children }) {
   return (
-    <div data-kjb-footer-dock className="print:hidden sm:hidden relative shrink-0 z-50" style={{ height: `calc(12px + ${GESTURE_INSET})` }}>
+    <div
+      data-kjb-footer-dock
+      className="print:hidden sm:hidden relative shrink-0 z-50"
+      style={{ height: expanded ? 'auto' : `calc(12px + ${GESTURE_INSET})` }}
+    >
       <nav
         data-kjb-bottom-nav
         aria-label={expanded ? 'App navigation' : 'Navigation collapsed'}
-        className="absolute inset-x-0 bottom-0 border-t border-border/50 bg-card"
+        className={`${expanded ? 'relative' : 'absolute inset-x-0 bottom-0'} border-t border-border/50 bg-card`}
         style={{ height: expanded ? undefined : '100%', paddingBottom: GESTURE_INSET, paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}
       >
         {expanded ? children : (
