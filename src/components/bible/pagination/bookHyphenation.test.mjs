@@ -28,16 +28,12 @@ test('Column cuts include discretionary hyphens, not only spaces', () => {
   assert(points.includes(11));
   assert(points.includes(element.textContent.length));
 });
-test('Hyphen cuts leave two letters each side, except a three-letter word', () => {
-  // A three-letter word has no 2/2 split, so at a page cut it may break 2/1 or
-  // 1/2 — the same exception a justified line takes, so the page still fills.
-  assert(bookBreakPoints(root([['ma\u00adn']])).includes(3));
-  assert(bookBreakPoints(root([['m\u00adan']])).includes(2));
-  assert(bookBreakPoints(root([['ma\u00adde']])).includes(3));
-  // Two letters cannot: "i-" / "n" reads as a clipped letter.
-  assert(!bookBreakPoints(root([['i\u00adn']])).includes(2));
-  // A longer word never leaves a single letter behind.
-  assert(!bookBreakPoints(root([['n\u00adning']])).includes(2));
+test('Page cuts may fall between any two letters', () => {
+  assert(bookBreakPoints(root([['i\u00adn']])).includes(2));
+  assert(bookBreakPoints(root([['n\u00adning']])).includes(2));
+});
+test('Tight hyphenation offers every letter boundary', () => {
+  assert.equal(injectShyHtml('the of', {}, true), 't\u00adh\u00ade o\u00adf');
 });
 test('Italic text-node boundaries do not cut a whole word', () => {
   assert(!bookBreakPoints(root([['be'], ['ginning']])).includes(2));

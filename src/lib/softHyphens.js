@@ -35,15 +35,17 @@ export function getShyMap() {
 
 // Inject soft hyphens into an HTML string's TEXT segments only — anything
 // between '<' and '>' (tags, attributes) is left untouched.
-export function injectShyHtml(html, map) {
+// `tight` (narrow columns and book pages) allows a break between ANY two
+// letters, so justified lines can fill as far as possible.
+export function injectShyHtml(html, map, tight = false) {
   if (!map) return html;
   let out = '';
   let i = 0;
   const n = html.length;
   while (i < n) {
     const lt = html.indexOf('<', i);
-    if (lt === -1) { out += hyphenateText(html.slice(i), map); break; }
-    if (lt > i) out += hyphenateText(html.slice(i, lt), map);
+    if (lt === -1) { out += hyphenateText(html.slice(i), map, tight); break; }
+    if (lt > i) out += hyphenateText(html.slice(i, lt), map, tight);
     const gt = html.indexOf('>', lt);
     if (gt === -1) { out += html.slice(lt); break; }
     out += html.slice(lt, gt + 1);
@@ -296,10 +298,14 @@ function cleanWordPoints(w, map) {
   return pts;
 }
 
-function hyphenateText(text, map) {
+function everyPoint(w) {
+  return Array.from({ length: w.length - 1 }, (_, i) => i + 1);
+}
+
+function hyphenateText(text, map, tight) {
   return text.replace(/[A-Za-z]+/g, (word) => {
     const lw = word.toLowerCase();
-    const pts = wordPoints(lw, map);
+    const pts = tight ? everyPoint(lw) : wordPoints(lw, map);
     if (!pts) return word;
     let out = '';
     let k = 0;
