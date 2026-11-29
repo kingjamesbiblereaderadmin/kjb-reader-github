@@ -78,7 +78,14 @@
    last line of a block already aligns to the start, so no text-align-last rule
    is needed here — and setting one would be inherited by the centred headings
    (book name, chapter line, stanza names), where it would start-align them. */
-.kjb-fb-flow { position: relative; line-height: 1.5; text-align: justify; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; font-family: Merriweather, Georgia, serif; }
+/* A justified line must reach the right edge, so a word may break after ANY
+   letter here, with its dash — the same 2 1 1 the two-column read view uses.
+   The default limits (5 2 2) are what left the gaps: a two-letter word could
+   not split at all and every longer word had to keep two letters on each side,
+   so the word dropped whole to the next line and the line above stretched
+   around it. WebKit (iOS) applies these limits to the app's own soft hyphens
+   too, which is why they have to be stated rather than left to the browser. */
+.kjb-fb-flow { position: relative; line-height: 1.5; text-align: justify; hyphens: manual; -webkit-hyphens: manual; -webkit-hyphenate-limit-before: 1; -webkit-hyphenate-limit-after: 1; hyphenate-limit-chars: 2 1 1; overflow-wrap: break-word; font-family: Merriweather, Georgia, serif; }
 .kjb-fb-column { position: absolute; top: 0; display: flow-root; }
 /* The dash participates in measurement but never enters scripture or copies.
    Keep it with its preceding letter rather than orphaning it on another line. */
