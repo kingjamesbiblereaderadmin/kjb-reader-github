@@ -110,15 +110,13 @@ export default function HomePage() {
       </div>
 
       {/* Quick links */}
-      {/* 9 equal cards. The column count is NOT fixed: each card keeps at least
-          15rem of width, so the grid drops to fewer columns (3 → 2 → 1) by
-          itself whenever the page is too narrow to hold them — no card is ever
-          squeezed until its title and description break up. Below 3 columns
-          "Read the Bible" (first card) spans the full width, so the other 8
-          still fill even rows (4 rows of 2, or one column of 9). Capped at 3
-          columns from lg up, so wide screens keep the 3×3 block instead of
-          stretching to 4 and leaving a lonely last card. */}
-      <div className="print:hidden grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] lg:grid-cols-3 max-md:[&>*:first-child]:col-span-full gap-3 sm:gap-4 mb-6 auto-rows-fr mt-2">
+      {/* 9 equal cards. Columns step down as the page narrows — 3 from md,
+          2 from sm, 1 on phones — so a card is never squeezed under ~15rem.
+          Whenever the grid is on ONE or TWO columns the first card spans the
+          full width, which keeps every row even: 1 + 4 rows of 2, or a single
+          column of 9. From md up the 9 cards fill 3 even rows, so no card
+          spans and none is ever left alone in a row. */}
+      <div className="print:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-md:[&>*:first-child]:col-span-full gap-3 sm:gap-4 mb-6 auto-rows-fr mt-2">
         {QUICK_LINKS.map((link) => (
           <QuickLinkCard
             key={link.path}
