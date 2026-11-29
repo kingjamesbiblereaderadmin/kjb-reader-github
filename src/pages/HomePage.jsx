@@ -110,11 +110,12 @@ export default function HomePage() {
       </div>
 
       {/* Quick links */}
-      {/* 9 equal cards = a perfectly even 3×3 grid on desktop.
-          1 column on phones; 2 columns on tablets, where rows can't be even,
-          so "Read the Bible" (first card) spans the full width and the other
-          8 cards (Accessibility included) fill 4 even rows beneath it. */}
-      <div className="print:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>*:first-child]:col-span-2 gap-3 sm:gap-4 mb-6 auto-rows-fr mt-2">
+      {/* 9 equal cards = a perfectly even 3×3 grid from tablet width up, so no
+          card is ever a full-width bar and the block stays compact.
+          1 column on phones; 2 columns only in the narrow band between the sm
+          and md breakpoints, where rows can't be even — there "Read the Bible"
+          (first card) spans the full width and the other 8 fill 4 even rows. */}
+      <div className="print:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 sm:max-md:[&>*:first-child]:col-span-2 gap-3 sm:gap-4 mb-6 auto-rows-fr mt-2">
         {QUICK_LINKS.map((link) => (
           <QuickLinkCard
             key={link.path}
