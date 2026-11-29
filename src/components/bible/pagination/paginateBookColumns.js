@@ -2,6 +2,16 @@ import { fittingFragment, usedHeight } from '@/components/bible/pagination/bookF
 
 const cache = new Map();
 
+// True when this cut would break a paragraph-opening (¶) verse itself. Later
+// verses of the same paragraph may still carry over; a tail never matches
+// because its first span is marked data-fbv-tail instead.
+function cutsPilcrowVerse(block, split) {
+  if (!block.classList.contains('kjb-fb-pilcrow')) return false;
+  const verse = block.firstElementChild;
+  if (!verse?.hasAttribute('data-fbv')) return false;
+  return !split || split.head.textContent.trimEnd().length < verse.textContent.trimEnd().length;
+}
+
 // Measure normal blocks, then materialise each column. No browser multicolumn
 // fragments are translated through a clipping window, so glyphs cannot leak
 // into the gutter and a last line is never painted below its measured column.
@@ -67,11 +77,26 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
         while (block) {
           // A heading that opens a column sits flush with the column's first line.
           if (!usedHeight(probe)) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
+          const occupied = usedHeight(probe) > 0;
           let wrapper = wrapperFor(passage);
           wrapper.appendChild(block);
           if (usedHeight(probe) <= height) break;
           block.remove();
           const split = fittingFragment(probe, block, height);
+          // A pilcrow verse is never started at the foot of a column: unless
+          // the whole verse fits, it moves to the next column or page. One
+          // taller than an empty column still splits there.
+          if (occupied && cutsPilcrowVerse(block, split)) {
+            const last = wrapper.lastElementChild;
+            const heading = last?.classList.contains('kjb-fb-heading') ? last : null;
+            heading?.remove();
+            nextColumn();
+            if (heading) {
+              heading.style.marginTop = '0'; heading.style.paddingTop = '0';
+              wrapperFor(passage).appendChild(heading);
+            }
+            continue;
+          }
           if (split && split.tail) {
             // A split creates a real last line, which may hold only a few words.
             // Stretching it to the column edge creates oversized spaces.

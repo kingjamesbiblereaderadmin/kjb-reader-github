@@ -30,9 +30,11 @@ export default function BookChapterBlocks({ bookName, showBookTitle = true, chap
       <p className="kjb-fb-chapter"><span className="kjb-fb-heading-text">Chapter {chapter}</span></p>
     </div>
     {subscript && <p className="kjb-fb-note" data-fb-sec="sub" dangerouslySetInnerHTML={note(subscript, jumpSection === 'subscript' ? searchTerm : null)} />}
-    {groups.map((group, index) => <React.Fragment key={group[0].verse}>
+    {groups.map((group, index) => {
+      const pilcrow = /^(?:<<[^>]*>>)?\s*[\u00B6\uFFFD\u000F]/.test(group[0].text);
+      return <React.Fragment key={group[0].verse}>
       {group[0].heading && <p className="kjb-fb-heading notranslate" data-fb-heading={group[0].verse}>{String(group[0].heading).replace(/^<<[^>]*>>\s*/, '')}</p>}
-      <p className={`kjb-fb-verse ${index === 0 && Number(group[0].verse) === 1 ? 'kjb-fb-first' : ''} ${paragraphs ? 'kjb-fb-para' : ''} ${index > 0 && Number(group[0].verse) !== 1 ? 'kjb-fb-gap' : ''}`}>
+      <p className={`kjb-fb-verse ${index === 0 && Number(group[0].verse) === 1 ? 'kjb-fb-first' : ''} ${paragraphs ? 'kjb-fb-para' : ''} ${index > 0 && Number(group[0].verse) !== 1 ? 'kjb-fb-gap' : ''} ${pilcrow ? 'kjb-fb-pilcrow' : ''}`}>
         {group.map((v) => <React.Fragment key={v.verse}>
           <span data-fbv={v.verse}>
             {Number(v.verse) !== 1 && <sup>{v.verse}</sup>}
@@ -40,7 +42,8 @@ export default function BookChapterBlocks({ bookName, showBookTitle = true, chap
           </span>{' '}
         </React.Fragment>)}
       </p>
-    </React.Fragment>)}
+    </React.Fragment>;
+    })}
     {colophon && (!filtered || picked(verses[verses.length - 1] || {})) && <p className="kjb-fb-note" data-fb-sec="col" dangerouslySetInnerHTML={note(colophon, jumpSection === 'colophon' ? searchTerm : null)} />}
   </>;
 }

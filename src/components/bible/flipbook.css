@@ -285,8 +285,8 @@
    blank line above it as the Read view gives it; when it lands at the top of a
    page the gap is cleared (kjb-fb-flush) so it starts flush, like a
    column-leading pilcrow verse. */
-.kjb-fb-para.kjb-fb-gap { margin-top: 1.25em; }
-.kjb-fb-para.kjb-fb-gap.kjb-fb-flush { margin-top: 0; }
+.kjb-fb-para.kjb-fb-gap, .kjb-fb-pilcrow.kjb-fb-gap { margin-top: 1.25em; }
+.kjb-fb-para.kjb-fb-gap.kjb-fb-flush, .kjb-fb-pilcrow.kjb-fb-gap.kjb-fb-flush { margin-top: 0; }
 .kjb-flipbook mark { background: rgba(250, 204, 21, 0.55); color: inherit; border-radius: 2px; }
 .kjb-flipbook .kjb-fb-jumped,
 .kjb-flipbook .kjb-fb-jumped .kjb-fb-dropcap { background: rgba(140, 47, 35, 0.12); }
