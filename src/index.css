@@ -1274,19 +1274,23 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   .kjb-speaking { background-color: transparent; box-shadow: none; }
 }
 /* Two-column gap fix (Amos 1): in narrow columns every pixel of line width
-   counts. box-decoration-clone repeated the verse's side padding on EVERY
-   wrapped line, and the row padding / number gap narrowed the text further,
-   so words dropped whole and justify stretched the spaces. Screen only. */
+   counts. Wide row padding and a wide number gap narrowed the text, so words
+   dropped whole and justify stretched the spaces. Screen only. */
 @media screen {
-  .kjb-two-col .kjb-verse-text {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    -webkit-box-decoration-break: slice !important;
-    box-decoration-break: slice !important;
-  }
   .kjb-two-col span.flex {
     gap: 0.3em !important;
     padding-left: 0.1em !important;
     padding-right: 0.1em !important;
+  }
+  /* WebKit only (iOS/Mac): box-decoration-clone repeats the verse's side
+     padding on EVERY wrapped line. Measured to help WebKit a lot, but not
+     Chromium, so it is scoped to WebKit. */
+  @supports (font: -apple-system-body) {
+    .kjb-two-col .kjb-verse-text {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      -webkit-box-decoration-break: slice !important;
+      box-decoration-break: slice !important;
+    }
   }
 }
