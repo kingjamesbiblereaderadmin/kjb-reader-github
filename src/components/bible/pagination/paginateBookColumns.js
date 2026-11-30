@@ -18,10 +18,10 @@ function lineCount(block) {
 }
 
 // True when this cut would break a paragraph-opening (¶) verse itself. Later
-// verses of the same paragraph may still carry over; a tail never matches
-// because its first span is marked data-fbv-tail instead.
+// verses of the same paragraph may still carry over. The rest of a split block
+// is flagged data-fb-continued, as its verse span can keep data-fbv.
 function cutsPilcrowVerse(block, split) {
-  if (!block.classList.contains('kjb-fb-pilcrow')) return false;
+  if (!block.classList.contains('kjb-fb-pilcrow') || block.dataset.fbContinued) return false;
   const verse = block.firstElementChild;
   if (!verse?.hasAttribute('data-fbv')) return false;
   return !split || split.head.textContent.trimEnd().length <= verse.textContent.trimEnd().length;
@@ -33,7 +33,7 @@ function cutsPilcrowVerse(block, split) {
 function takeTrailingPilcrow(probe) {
   const blocks = [...probe.querySelectorAll('p, .kjb-fb-opening')];
   const last = blocks[blocks.length - 1];
-  if (!last?.classList.contains('kjb-fb-pilcrow')) return [];
+  if (!last?.classList.contains('kjb-fb-pilcrow') || last.dataset.fbContinued) return [];
   const verses = last.querySelectorAll('[data-fbv], [data-fbv-tail]');
   if (verses.length !== 1 || !verses[0].hasAttribute('data-fbv')) return [];
   if (lineCount(last) >= MIN_PILCROW_LINES) return [];
@@ -154,6 +154,7 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
             wrapper.appendChild(split.head);
             nextColumn();
             block = split.tail;
+            block.dataset.fbContinued = 'true';
           } else if (usedHeight(probe) > 0) nextColumn();
           else {
             // At extreme accessibility zoom a single line can exceed the page.
