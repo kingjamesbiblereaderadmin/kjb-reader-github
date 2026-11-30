@@ -162,12 +162,12 @@ async function computeStyle(H, fams) {
     // That alone fixes the baseline but leaves the cap's TOP below line 1's
     // cap line when the cap font's cap-height is small relative to its
     // ascent (Atkinson, OpenDyslexic, Comic). So size by cap-height instead:
-    // the ink should run from line 1's cap line to line 2's baseline, i.e.
-    // F = (H + textCapHeight) / capCapHeight. The box stays two lines tall
-    // (L = 2H/F) and a vertical shift (dy) puts the baseline back on line 2.
+    // the ink runs from the larger opening word's cap line to line 2's
+    // baseline. Its 1.125 scale matches .kjb-dropcap-rest. The float remains
+    // two body lines tall; dy keeps the baseline aligned after enlargement.
     const tCap = capHeight(400, fams.text);
     const cCap = capHeight(700, fams.cap);
-    const F = (H + tCap) / cCap;
+    const F = (H + tCap * 1.125) / cCap;
     // The float box is made a hair SHORTER than two lines (0.06em). At some
     // zoom levels sub-pixel rounding (toFixed + pixel snapping) left it a
     // fraction of a pixel TALLER than two lines, which pushed line 3 to stay

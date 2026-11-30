@@ -11,6 +11,7 @@ import { ensureShyMap, getShyMap, injectShyHtml, installShyCopySanitizer } from 
 import VersePopover from '@/components/bible/VersePopover';
 import SaveFolderPicker from '@/components/bible/SaveFolderPicker';
 import { useDropcapVars } from '@/lib/dropcapMetrics';
+import renderDropcapOpening from '@/lib/renderDropcapOpening';
 
 export default function VerseText({ verse, highlight = false, id, bookName, abbr, chapter, isFirstVerse = false, paragraphMode = false, selectMode = false, highlightMode = false, activeHighlightColor = null, isSelected = false, onSelect, onActivateSelect, totalVerses = 0, colophon = null, subscript = null, isCursive = false, fontFamilyValue = null, zoomLevel = 100, hasSubscript = false, searchTerm = null, dropCap = false, columnMode = false, onVerseTap = null, isDirectJump = false }) {
   const bookEntry = BIBLE_BOOKS.find(b => b.abbr === abbr);
@@ -184,19 +185,12 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     // (aligned with verses 2+), so the floated group holds ONLY the big letter —
     // its left edge then lands flush with the next verse's first word. Paragraph
     // mode has no gutter, so the number stays inside the floated group there.
-    // Hyphenation can put an invisible break inside the opening word (MA­KE).
-    // Wrap only the large letter. Styling a regex-matched remainder singled out
-    // just A (or L in BLESSED), rather than the whole remainder of the word.
-    html = html.replace(
-      /^((?:<[^>]+>|\s)*)([A-Za-z])/,
-      (match, lead, first) => {
-        const groupInner = paragraphMode
-          ? `<span class="kjb-dropcap-num">${verse.verse}</span><span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`
-          : `<span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`;
-        const group = `<span class="kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}"${groupAttr}>${groupInner}</span>`;
-        return `${lead}${group}`;
-      }
-    );
+    html = renderDropcapOpening(html, (first) => {
+      const groupInner = paragraphMode
+        ? `<span class="kjb-dropcap-num">${verse.verse}</span><span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`
+        : `<span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`;
+      return `<span class="kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}"${groupAttr}>${groupInner}</span>`;
+    });
   }
 
   // Psalm 119 acrostic stanza heading (ALEPH, BETH, …)

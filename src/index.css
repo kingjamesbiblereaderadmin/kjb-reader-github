@@ -1,6 +1,7 @@
 /* Fonts are loaded directly in index.html for faster rendering to prevent FOUT (Flash of Unstyled Text) */
 /* Atkinson Hyperlegible — high-legibility font for low-vision readers */
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import './components/bible/dropcaps.css';
 
 /* OpenDyslexic — accessible font designed for readers with dyslexia.
    font-display: block — the font is preloaded in <head> and only 16KB, so it
@@ -679,149 +680,8 @@
     font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
   }
 
-  /* Drop cap — large decorative first letter on verse 1 of a chapter.
-     We wrap the first letter in an explicit <span class="kjb-dropcap-letter">
-     and float it, instead of relying on ::first-letter. This works in every
-     reading mode (line, paragraph, column) — including inline flow — and never
-     accidentally enlarges the verse number. */
-  /* The whole drop-cap unit (number + big letter) floats left together, so the
-     verse number always sits immediately to the LEFT of the drop cap in every
-     reading mode. */
-  .kjb-dropcap-group {
-    float: left;
-    display: flex;
-    align-items: flex-start;
-    padding-right: 0.14em;
-    /* No fixed height — the float clears to the natural height of the big
-       letter (~2 lines). A fixed `height: 2lh` over-reserved vertical space
-       when verse 1 was short (one line), creating an awkward gap before
-       verse 2. Letting it clear naturally removes that gap. */
-  }
-  /* The verse's text column in the drop-cap layout (line mode). Establishing
-     a container here lets the cap size below react to the REAL available
-     width — zoom settings scale every em/rem size without widening this
-     pixel-fixed column. */
-  .kjb-dropcap-col {
-    container-type: inline-size;
-  }
-  /* A verse highlight paints the background of the inline text span, but the
-     drop-cap group is FLOATED — out of flow — so that background never
-     reached behind it and the big letter sat outside the highlight. Taking
-     the parent's background colour makes the highlight cover the whole cap
-     (transparent, i.e. no change, when the verse isn't highlighted). */
-  .kjb-dropcap-group {
-    background-color: inherit;
-    border-radius: 0.25rem;
-  }
-  /* Cursive mode: Dancing Script's swashes and descenders extend well past the
-     letter's own layout box, so the inherited highlight background stopped
-     short of the visible glyph. A little padding around the cap (with a
-     matching negative margin so the text beside it doesn't shift) makes the
-     highlight cover the whole letter. */
-  .cursive-em-style .kjb-dropcap-group {
-    padding: 0.12em 0.26em 0.18em 0.1em;
-    margin: -0.12em -0.12em -0.18em -0.1em;
-  }
-  .kjb-dropcap-letter {
-    /* Sized so the letter box spans exactly two body text lines
-       (2 × leading-relaxed 1.625 = 3.25em), making the drop cap's bottom
-       align flush with the top of the next verse down. Use em instead of the
-       poorly-supported `lh` unit so the cap renders at full size everywhere.
-       The 55cqw cap: at high zoom the floated letter grew wider than the
-       whole column, and a float that doesn't fit is pushed BELOW the first
-       line — leaving the rest of the word stranded ABOVE the cap ("OW" over
-       the big "N" in 1 Chronicles 8). Capping the letter at 55% of the
-       actual column width keeps it floating on line one with the rest of
-       the word beside it, at any zoom. Engines without container support
-       resolve cqw against the viewport, where the cap never binds — the
-       letter simply renders at its full em size there. */
-    /* Drawn larger than the old 3.4em but with a proportionally tighter
-       line-height, so the line box still measures EXACTLY two body lines
-       (2 × leading-relaxed 1.625 = 3.25em; 3.7 × 0.88 ≈ 3.26em) while the
-       glyph itself fills those two lines: cap-top sits at line 1's cap
-       height and the baseline lands on the second (indented, wrapped
-       beside the cap) line's baseline — no gap under the letter. The old
-       -0.15em top lift (0.15em of a 3.4em glyph ≈ half a body line) hoisted
-       the cap and left exactly that gap, so it is gone. The cap's ink stays
-       inside its line box (cap-height < ascent), so the multicol column
-       edge in two-column mode can never slice the top off it either. */
-    /* --kjb-dc-f / --kjb-dc-lh come from dropcapMetrics.js, which measures
-       the browser's own font metrics at runtime and computes the pair that
-       puts the cap's baseline exactly on the second (indented) line's
-       baseline while its float box spans exactly two lines — correct on
-       every platform, since browsers measure the same fonts differently
-       (OS/2 win metrics on Windows Chromium vs hhea elsewhere). The em
-       values below are the static fallback for browsers without the
-       measurement API; the paragraph-mode rule below it overrides the
-       fallback for that mode's taller leading-loose (2.0) lines. */
-    font-size: min(var(--kjb-dc-f, 3.7em), 55cqw);
-    line-height: var(--kjb-dc-lh, 0.88);
-    /* Vertical nudge (measured) that puts the baseline back on line 2 after
-       sizing the cap by cap-height. Relative, so it never affects layout. */
-    position: relative;
-    top: var(--kjb-dc-dy, 0);
-    font-weight: 700;
-    color: inherit;
-    font-family: 'Cormorant Garamond', 'Merriweather', Georgia, serif;
-  }
-  /* Paragraph mode fallback (leading-loose = line-height 2.0): two body
-     lines measure 4.0em there, not the 3.25em the fallback above assumes.
-     Declared on the GROUP so a runtime-measured value on the group's inline
-     style still wins (an element-level declaration on the letter would
-     beat the inherited measurement). */
-  .kjb-dropcap-group-para {
-    --kjb-dc-f: 4.55em;
-  }
-  /* The drop cap belongs to its word: when a chapter opens on an italic
-     ([bracketed]) word — "IT is a good thing" in Psalm 92 — the cap is italic
-     too, as in print. What it must NOT inherit is the app's
-     `em { font-weight: 400 !important }` rule, which stripped its bold and
-     left a thin slanted glyph that read as a clipped "T". The cap and its
-     verse number stay bold in every view. */
-  .kjb-dropcap-letter:not(.x),
-  .kjb-dropcap-num:not(.x),
-  .kjb-fb-dropcap:not(.x),
-  .kjb-fb-dropcap-num:not(.x) {
-    font-weight: 700 !important;
-  }
-
-  /* The big letter and the letters that finish its word are ONE word ("IT" in
-     Psalm 92, "BLESSED" in Matthew 5). An extra allowance on an italic cap
-     opened a visible gap between them — "I   T" — because the rest of the word
-     sits right after the cap, not after a space. The group therefore keeps the
-     same single allowance as a roman cap, and a slanted stroke is kept off the
-     next letter by the letter's own right side bearing. */
-  em > .kjb-dropcap-group,
-  em > .kjb-fb-dropcap-group {
-    padding-right: 0.14em;
-  }
-
-  /* Verse number sits at the top-left of the group, beside the big letter. */
-  /* Select-mode overlay around the drop-cap verse (verse 1). The big letter
-     now sits fully inside its own line box (the old top lift is gone), so a
-     modest padding box cleanly contains it while it stays aligned with the
-     text. */
-  .kjb-select-dropcap-box {
-    background: hsl(var(--primary) / 0.1);
-    border: 1px solid hsl(var(--primary) / 0.3);
-    border-radius: 0.4em;
-    /* Light top padding keeps the big letter clear of the box border. */
-    padding: 0.2em 0.3em;
-  }
-  .kjb-dropcap-num {
-    font-size: 0.62em;
-    font-weight: 700;
-    line-height: 1;
-    margin-right: 0.18em;
-    margin-top: 0.1em;
-    color: hsl(var(--accent));
-    font-family: 'Inter', system-ui, sans-serif;
-    /* Never let a verse highlight background tint the verse number — the
-       highlight should cover the scripture text + drop-cap letter only. */
-    background-color: transparent !important;
-  }
-
 }
+
 
   /* App buttons use a soft rounded corner (not hard squares, not full pills).
      Lives in the utilities layer with :not() selectors so its specificity beats
@@ -1179,16 +1039,6 @@ html.kjb-native-ios select {
 
 /* Drop-cap verses keep the same left rule as every other verse. The player
    now paints the verse body, which contains both its number and large letter. */
-
-/* The rest of an all-caps opening word ("LESSED" after the big B in "BLESSED",
-   "N" after the big I in "IN the beginning"): set at BODY size, exactly as a
-   printed Bible does, so the opening word reads as one word. It used to be
-   shrunk to 0.86em, which left the letters after the cap visibly in a smaller
-   size — "B" followed by a little "LESSED". */
-.kjb-dropcap-smallcaps {
-  font-size: 1em;
-  letter-spacing: 0.01em;
-}
 
 /* The verse wash includes its number, drop cap and pilcrow. Block rows
    already paint behind their floats; inline paragraph verses need the whole

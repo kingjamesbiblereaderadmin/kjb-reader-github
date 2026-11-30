@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderVerseText } from '@/lib/bibleApi';
 import { getShyMap, injectShyHtml } from '@/lib/softHyphens';
+import renderDropcapOpening from '@/lib/renderDropcapOpening';
 
 export default function BookChapterBlocks({ bookName, showBookTitle = true, chapter, verses = [], subscript, colophon, paragraphs, searchTerm, jumpVerse, jumpSection, filterMode, selectMode, selectedVerses }) {
   if (chapter === 0) return null;
@@ -8,7 +9,7 @@ export default function BookChapterBlocks({ bookName, showBookTitle = true, chap
     let html = renderVerseText(String(text).replace(/^<<[^>]*>>\s*/, ''), term);
     // Verse 1 is set with a drop cap, and its number sits beside the big letter
     // as every other verse's number sits at the head of its own line.
-    if (dropCapNum != null) html = html.replace(/^((?:<[^>]+>|\s|¶)*)(\p{L})/u, `$1<span class="kjb-fb-dropcap-group"><span class="kjb-fb-dropcap-num">${dropCapNum}</span><span class="kjb-fb-dropcap">$2</span></span>`);
+    if (dropCapNum != null) html = renderDropcapOpening(html, (first) => `<span class="kjb-fb-dropcap-group"><span class="kjb-fb-dropcap-num">${dropCapNum}</span><span class="kjb-fb-dropcap">${first}</span></span>`);
     // The app's own break points (as in the Read view), so justified lines break
     // words with a dash instead of stretching the spaces, even beside the drop
     // cap, where the browser's own hyphenation often gives up.
