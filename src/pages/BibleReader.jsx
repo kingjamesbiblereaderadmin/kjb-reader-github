@@ -2073,7 +2073,7 @@ export default function BibleReader() {
               <SubscriptContent text={chapterSubscript} kind="sub" searchTerm={sectionActive('subscript') ? searchTerm : null} />
             </p>
           )}
-          <StanzaHeading stanzas={stanzaList} fontFamily={fontFamily} zoomLevel={zoomLevel} />
+          <StanzaHeading stanzas={stanzaList} fontFamily={fontFamily} zoomLevel={zoomLevel} columnMode={columnMode} />
         </div>
       )}
       </AnchoredReaderBand>
