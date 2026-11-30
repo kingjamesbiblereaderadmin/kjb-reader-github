@@ -111,8 +111,16 @@ export default function BibleReader() {
     setBookView(false);
     if (verse != null) {
       // The page stays mounted but hidden, so the scroller collapses while the
-      // book is open; put it back on the verse once the page is laid out again.
-      requestAnimationFrame(() => requestAnimationFrame(() => scrollReaderToVerse(verse)));
+      // book is open and keeps whatever offset it had before it opened. Clear
+      // that stale offset first, then put the page back on the verse once it is
+      // laid out again — with one correction pass, because the toolbar and the
+      // anchored chapter band re-measure after the switch.
+      const scroller = document.getElementById('kjb-scroll');
+      if (scroller) scroller.scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        scrollReaderToVerse(verse);
+        setTimeout(() => scrollReaderToVerse(verse), 180);
+      }));
     }
   };
   // In book view the header chevron also puts away the app's main footer. A
