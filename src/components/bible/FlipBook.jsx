@@ -68,6 +68,7 @@ export default React.forwardRef(function FlipBook({
   const [chapterLayout, setChapterLayout] = useState([]);
   const [resumePosition] = useState(() => landVerse == null ? loadBookPosition(abbr, chapter) : null);
   const resumeRef = useRef(resumePosition);
+  useEffect(() => { console.log('DBG mount', JSON.stringify(resumePosition?.page), window.location.search, landVerse, abbr, chapter); return () => console.log('DBG unmount'); }, []);
   const resumeRequestRef = useRef(resumePosition);
   const layoutLandingRef = useRef(null);
   const positionLayoutRef = useRef('');
@@ -292,6 +293,7 @@ export default React.forwardRef(function FlipBook({
     const restored = resolveBookPage(saved, {
       layout: positionLayoutRef.current, count, step, offset, minimum, pageOf,
     });
+    console.log('DBG layout', isNew, JSON.stringify(saved?.page), restored, count, chapterKey, verses.length, page);
     const nextPage = (() => {
       if (restored != null) return restored;
       if (isNew) return toEnd ? lastStart : Math.min(pendingStart, count - 1);
@@ -389,12 +391,14 @@ export default React.forwardRef(function FlipBook({
     landedVerseRef.current = landVerse;
     const offset = pageOffsetRef.current;
     const to = Math.max(firstPage, offset + Math.floor((Math.min(target, pageCount - 1) - offset) / step) * step);
+    console.log('DBG land', to);
     setPage(to);
   }, [landVerse, pageCount, loading, positionReady, pageOf, firstPage, step, page]);
 
   // Where the voice needs to be once the sheet that is already swinging lands.
   const pendingTurnRef = useRef(null);
   const turnTo = (target) => {
+    console.log('DBG turnTo', target, page, new Error().stack.split('\n')[2]);
     if (target == null) return;
     const offset = pageOffsetRef.current;
     const to = Math.max(firstPage, offset + Math.floor((Math.min(target, pageCount - 1) - offset) / step) * step);
@@ -526,6 +530,7 @@ export default React.forwardRef(function FlipBook({
       resumeRequestRef.current = null;
     }
     if (handledJumpRef.current === request) return;
+    console.log('DBG jump', request, handledJumpRef.current);
     const target = jumpSection === 'subscript' ? pageOf('[data-fb-sec="sub"]')
       : jumpSection === 'colophon' ? pageOf('[data-fb-sec="col"]')
         : jumpVerse ? pageOf(`[data-fbv="${parseInt(jumpVerse, 10)}"]`) : null;
