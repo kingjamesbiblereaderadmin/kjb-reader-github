@@ -45,8 +45,14 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) em:has
   .kjb-dropcap-group-para { --kjb-dc-f: 4.65em; }
   .kjb-dropcap-letter:not(.x),
   .kjb-dropcap-num:not(.x),
-  .kjb-fb-dropcap:not(.x),
   .kjb-fb-dropcap-num:not(.x) { font-weight: 700 !important; }
+  /* Book view: the big letter shares the verse's own face, and the heaviest
+     weight keeps its strokes solid at that size — at 700 the counters are so
+     open beside thin stems that the cap read as an outline rather than ink. */
+  .kjb-fb-dropcap:not(.x) {
+    font-family: inherit;
+    font-weight: 900 !important;
+  }
 
   /* One word, not an extra word-space after an italic capital. */
   em > .kjb-dropcap-group,

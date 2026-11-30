@@ -79,7 +79,12 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
             // title and the text below it stay together, as in print.
             if (occupied && isBookTitle(block)) {
               const em = parseFloat(getComputedStyle(probe).fontSize) || 16;
-              if (height - usedHeight(probe) < em * 3) {
+              // A book may open in the space left on the page as soon as its
+              // printed title, its chapter line and one line of its first
+              // verse fit. Requiring a flat three lines used to push a whole
+              // book onto the next page while the one before it ended with
+              // room to spare.
+              if (height - usedHeight(probe) < em * 1.6) {
                 block.remove();
                 nextColumn();
                 continue;
