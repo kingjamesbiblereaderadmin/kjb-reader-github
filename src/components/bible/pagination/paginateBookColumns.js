@@ -6,12 +6,9 @@ const cache = new Map();
 // Chapter openings, subscripts and stanza headings introduce the text below.
 const INTRO = '.kjb-fb-opening, .kjb-fb-heading, [data-fb-sec="sub"]';
 
-// True when this passage opens a new book: its chapter opening carries the
-// printed book name. A new book always begins on a fresh page, as in print,
-// while a new chapter of the same book may open at the foot of a column.
-function opensNewBook(passage) {
-  return !!passage.querySelector('.kjb-fb-opening .kjb-fb-title');
-}
+// The printed title of a new book, at the head of the chapter it opens.
+const isBookTitle = (block) => block.classList.contains('kjb-fb-opening')
+  && !!block.querySelector('.kjb-fb-title');
 
 // Measure normal blocks, then materialise each column. No browser multicolumn
 // fragments are translated through a clipping window, so glyphs cannot leak
@@ -51,15 +48,13 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
     }
     return wrappers.get(key);
   };
-  // A new book opens a fresh page: close the column in use, then any column
-  // left on the open spread, so its title never sits under another book's text.
-  const startNewPage = () => {
-    if (probe.textContent.trim()) nextColumn();
-    while (columns.length % perPage !== 0) nextColumn();
-  };
   try {
     for (const passage of source.children) {
-      if (opensNewBook(passage)) startNewPage();
+      // A new book carries on in the space left by the one before it, with its
+      // printed title above its first verse, exactly as a new chapter of the
+      // same book does. Forcing a fresh page for every book left the rest of
+      // the page blank whenever a book ended part-way down it — a whole empty
+      // column beside the last verses of Psalms, Obadiah and the like.
       const blocks = [...passage.children];
       for (const original of blocks) {
         let block = original.cloneNode(true);
@@ -77,7 +72,21 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           const occupied = usedHeight(probe) > 0;
           let wrapper = wrapperFor(passage);
           wrapper.appendChild(block);
-          if (usedHeight(probe) <= height) break;
+          if (usedHeight(probe) <= height) {
+            // A new book's title must not be left alone at the foot of a
+            // column with its first verse opening the next one. Keep it with
+            // the verse it introduces — at least two lines of it — so the
+            // title and the text below it stay together, as in print.
+            if (occupied && isBookTitle(block)) {
+              const em = parseFloat(getComputedStyle(probe).fontSize) || 16;
+              if (height - usedHeight(probe) < em * 3) {
+                block.remove();
+                nextColumn();
+                continue;
+              }
+            }
+            break;
+          }
           block.remove();
           // A heading or subscript moves whole rather than splitting from the
           // verse it introduces. One taller than an empty column still splits.

@@ -1177,13 +1177,13 @@ html.kjb-native-ios select {
 /* Drop-cap verses keep the same left rule as every other verse. The player
    now paints the verse body, which contains both its number and large letter. */
 
-/* The rest of an all-caps opening word ("IN the beginning", "AND it came to
-   pass"): set smaller than body text so it reads as part of the big letter's
-   word instead of a stray capital beside it. font-variant: small-caps is not
-   used because browsers leave already-uppercase letters at full cap height, so
-   the size is set explicitly and works the same everywhere. */
+/* The rest of an all-caps opening word ("LESSED" after the big B in "BLESSED",
+   "N" after the big I in "IN the beginning"): set at BODY size, exactly as a
+   printed Bible does, so the opening word reads as one word. It used to be
+   shrunk to 0.86em, which left the letters after the cap visibly in a smaller
+   size — "B" followed by a little "LESSED". */
 .kjb-dropcap-smallcaps {
-  font-size: 0.86em;
+  font-size: 1em;
   letter-spacing: 0.01em;
 }
 
