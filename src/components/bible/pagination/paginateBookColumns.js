@@ -6,6 +6,8 @@ const cache = new Map();
 // A pilcrow verse may stay at the foot of a column once it has this many lines
 // there. With fewer, it moves to the next column or page.
 const MIN_PILCROW_LINES = 2;
+// Lines of scripture that must follow a chapter or book heading in its column.
+const MIN_OPENING_LINES = 2;
 
 // Printed lines in a block that is currently in the document.
 function lineCount(block) {
@@ -92,8 +94,8 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   try {
     for (const passage of source.children) {
       const blocks = [...passage.children];
-      // A heading plus its printed note must have room for two verses, not
-      // just a token line or two. Very long openings may still span columns.
+      // A chapter or book may open part-way down a column if its heading, any
+      // printed note and two lines of scripture fit. Otherwise it moves on.
       // Only a column that already holds scripture counts as occupied: the
       // spacer reserving the previous chapter's tail (prefix.top) is a child
       // but no text, and counting it pushed the chapter a whole page on,
@@ -101,21 +103,15 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
       if (probe.textContent.trim() && blocks.length) {
         const sample = probe.cloneNode(false);
         source.parentElement.appendChild(sample);
-        let verses = 0;
+        let verse = null;
         for (const block of blocks) {
-          const marks = [...block.querySelectorAll('[data-fbv]')];
-          let part = block.cloneNode(true);
-          if (marks.length > 2 - verses && verses < 2) {
-            const end = marks[2 - verses - 1];
-            const range = document.createRange();
-            range.setStart(block, 0); range.setEndAfter(end);
-            part = block.cloneNode(false); part.appendChild(range.cloneContents());
-          }
+          const part = block.cloneNode(true);
           sample.appendChild(part);
-          verses += marks.length;
-          if (verses >= 2) break;
+          if (part.querySelector('[data-fbv]')) { verse = part; break; }
         }
-        const openingHeight = Math.min(height, usedHeight(sample));
+        const spareLines = verse ? Math.max(0, lineCount(verse) - MIN_OPENING_LINES) : 0;
+        const spare = spareLines ? spareLines * parseFloat(getComputedStyle(verse).lineHeight) : 0;
+        const openingHeight = Math.min(height, usedHeight(sample) - spare);
         sample.remove();
         if (usedHeight(probe) + openingHeight > height) nextColumn();
       }
