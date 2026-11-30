@@ -762,9 +762,8 @@ export default React.forwardRef(function FlipBook({
     getAnchorVerse: () => anchorRef.current?.verse ?? null,
   }));
 
-  // "Genesis 2 · pages 1–2 of 4", counting text pages only.
+  // The text pages now open, counted from the current chapter's first page.
   const shown = Array.from({ length: step }, (_, i) => page + i - front.length + 1).filter((n) => n >= 1 && n <= textTotal);
-  const shownContents = front.slice(page, page + step).filter((entry) => typeof entry !== 'string').map((entry) => entry.contentsPage + 1);
   // The bar under the pages names the next chapter whenever the open pages
   // carry it on — printed under this chapter's last verse, or on the facing
   // page — so the foot never says less than the pages show.
@@ -790,24 +789,17 @@ export default React.forwardRef(function FlipBook({
   const spokenAbbr = spokenParts[0] || '';
   const spokenChapter = Number(spokenParts[1]) || 0;
   const spokenHere = !shown.length ? null
-    : spokenAbbr === abbr && spokenChapter === chapter ? { name: book.shortName, chapter, page: shown[0] }
+    : spokenAbbr === abbr && spokenChapter === chapter ? { name: book.shortName, chapter }
       : nextOnPages && following && spokenAbbr === following.book.abbr && spokenChapter === following.chapter
-        ? { name: following.book.shortName, chapter: following.chapter, page: shown[shown.length > 1 ? 1 : 0] }
+        ? { name: following.book.shortName, chapter: following.chapter }
         : null;
-  // The foot: each chapter gets its own page number beside its own name. Two
-  // chapters on the open pages are separated, so "Genesis 2 · 3" is never
-  // mistaken for the page of the chapter named after it.
+  // The foot names only the books and chapters on the open pages, with no page
+  // numbers. Two books are separated: "Genesis 50 | Exodus 1".
   const whereLabel = !nextOnPages ? `${book.shortName} ${chapter}`
     : lastFollowing.book.abbr === abbr ? `${book.shortName} ${chapter}–${lastFollowing.chapter}`
       : `${book.shortName} ${chapter} | ${lastFollowing.book.shortName} ${lastFollowing.chapter}`;
-  const where = !shown.length ? (shownContents.length
-    ? `Contents · ${shownContents.length > 1 ? `pages ${shownContents[0]}–${shownContents[1]}` : `page ${shownContents[0]}`} of ${contentsPageCount}`
-    : 'Title page')
-    : spokenHere
-      ? `${spokenHere.name} ${spokenHere.chapter} · page ${spokenHere.page}`
-      : nextOnPages && shown.length > 1 && following.book.abbr !== abbr
-        ? `${whereLabel} of ${textTotal}`
-        : `${whereLabel} · ${shown.length > 1 ? `pages ${shown[0]}–${shown[1]}` : `page ${shown[0]}`} of ${textTotal}`;
+  const where = !shown.length ? (front.slice(page, page + step).some((entry) => typeof entry !== 'string') ? 'Contents' : 'Title page')
+    : spokenHere ? `${spokenHere.name} ${spokenHere.chapter}` : whereLabel;
 
   // What lies flat underneath, and the sheet that is turning over it.
   let left = page;
