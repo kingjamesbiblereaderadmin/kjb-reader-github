@@ -13,18 +13,6 @@ function opensNewBook(passage) {
   return !!passage.querySelector('.kjb-fb-opening .kjb-fb-title');
 }
 
-// A stanza name (ALEPH, BETH…) is the one introduction still kept with the
-// verse it labels. A chapter opening, a subscript and a pilcrow verse are all
-// allowed to end the column, as they do in the printed 1611 Bible.
-function takeTrailingHeading(probe) {
-  const blocks = [...probe.querySelectorAll('p, .kjb-fb-opening')];
-  const last = blocks[blocks.length - 1];
-  if (!last?.classList.contains('kjb-fb-heading')) return null;
-  if (!blocks.slice(0, -1).some((block) => block.textContent.trim())) return null;
-  last.remove();
-  return last;
-}
-
 // Measure normal blocks, then materialise each column. No browser multicolumn
 // fragments are translated through a clipping window, so glyphs cannot leak
 // into the gutter and a last line is never painted below its measured column.
@@ -39,22 +27,14 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   source.parentElement.appendChild(probe);
   const columns = Array.from({ length: prefix?.columns || 0 }, () => '');
   let wrappers = new Map();
-  // The passage each placed block came from, so a carried one keeps its wrapper.
-  const owners = new WeakMap();
   // Finish this column. Whatever ends it stays there — a pilcrow verse, a
-  // chapter opening or a subscript is not pulled forward — and the column is
-  // balanced so it still reaches the foot. Only a stranded stanza name moves.
+  // chapter opening, a subscript or a stanza name is not pulled forward, as in
+  // the printed 1611 Bible — and the column is balanced to reach the foot.
   const nextColumn = () => {
-    const heading = takeTrailingHeading(probe);
     balanceColumn(probe, height);
     columns.push(probe.innerHTML);
     probe.replaceChildren();
     wrappers = new Map();
-    if (heading) {
-      heading.style.marginTop = '0';
-      heading.style.paddingTop = '0';
-      wrapperFor(owners.get(heading)).appendChild(heading);
-    }
   };
   if (prefix?.top) {
     const spacer = document.createElement('div');
@@ -88,7 +68,6 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           if (!usedHeight(probe)) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
           const occupied = usedHeight(probe) > 0;
           let wrapper = wrapperFor(passage);
-          owners.set(block, passage);
           wrapper.appendChild(block);
           if (usedHeight(probe) <= height) break;
           block.remove();
@@ -102,7 +81,6 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           if (split && split.tail) {
             // A split creates a real last line, which may hold only a few words.
             // Stretching it to the column edge creates oversized spaces.
-            owners.set(split.head, passage);
             wrapper.appendChild(split.head);
             nextColumn();
             block = split.tail;
