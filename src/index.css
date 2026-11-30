@@ -772,6 +772,20 @@
   .kjb-dropcap-group-para {
     --kjb-dc-f: 4.55em;
   }
+  /* The drop cap is decoration, not part of the verse's own styling. When a
+     chapter opens on an italic ([bracketed]) word — "IT is a good thing" in
+     Psalm 92 — the big letter is inside that <em>, so it inherited the slant,
+     and the app's `em { font-weight: 400 !important }` rule stripped its bold
+     too. The result was a thin slanted glyph that read as a clipped "T". The
+     cap (and its verse number) is always upright and bold, in every view. */
+  .kjb-dropcap-letter:not(.x),
+  .kjb-dropcap-num:not(.x),
+  .kjb-fb-dropcap:not(.x),
+  .kjb-fb-dropcap-num:not(.x) {
+    font-style: normal !important;
+    font-weight: 700 !important;
+  }
+
   /* Verse number sits at the top-left of the group, beside the big letter. */
   /* Select-mode overlay around the drop-cap verse (verse 1). The big letter
      now sits fully inside its own line box (the old top lift is gone), so a

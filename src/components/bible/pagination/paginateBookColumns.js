@@ -64,8 +64,16 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
       for (const original of blocks) {
         let block = original.cloneNode(true);
         while (block) {
-          // A heading that opens a column sits flush with the column's first line.
-          if (!usedHeight(probe)) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
+          // A heading that opens a column sits flush with the column's first line —
+          // except a following chapter's own opening (book name, chapter line and
+          // its ¶ superscription), which keeps the same small air above it as a
+          // chapter opening mid-column, so it still reads as a beginning.
+          if (!usedHeight(probe)) {
+            const keepsAir = passage.dataset.fbNext && block.classList.contains('kjb-fb-opening');
+            block.style.marginTop = '0';
+            if (keepsAir) block.style.paddingTop = '2.2em';
+            else block.style.paddingTop = '0';
+          }
           const occupied = usedHeight(probe) > 0;
           let wrapper = wrapperFor(passage);
           wrapper.appendChild(block);
