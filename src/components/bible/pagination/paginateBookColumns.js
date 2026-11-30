@@ -71,6 +71,30 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           let wrapper = wrapperFor(passage);
           wrapper.appendChild(block);
           if (usedHeight(probe) <= height) {
+            // A chapter opening — its printed title, its chapter line and its
+            // ¶ superscription — must never be left at the foot of a column
+            // with its first verse opening the next one, which is how a jump
+            // or a search landed on a page whose heading sat on the page
+            // before. It moves whole unless a couple of lines of the text it
+            // introduces fit under it.
+            if (occupied && block.matches(INTRO)) {
+              const em = parseFloat(getComputedStyle(probe).fontSize) || 16;
+              // The ¶ superscription printed under a chapter line is part of
+              // the same opening, so it counts towards the space the heading
+              // needs before it may sit at the foot of a column.
+              let need = em * 2.5;
+              for (let next = original.nextElementSibling; next && next.matches(INTRO); next = next.nextElementSibling) {
+                const probeBlock = next.cloneNode(true);
+                wrapper.appendChild(probeBlock);
+                need += probeBlock.getBoundingClientRect().height;
+                probeBlock.remove();
+              }
+              if (height - usedHeight(probe) < need) {
+                block.remove();
+                nextColumn();
+                continue;
+              }
+            }
             // A new book's title must not be left alone at the foot of a
             // column with its first verse opening the next one. Keep it with
             // the verse it introduces — at least two lines of it — so the
