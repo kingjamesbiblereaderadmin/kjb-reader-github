@@ -3,6 +3,18 @@ import balanceColumn from '@/components/bible/pagination/balanceColumn';
 
 const cache = new Map();
 
+// A pilcrow verse may stay at the foot of a column once it has this many lines
+// there. With fewer, it moves to the next column or page.
+const MIN_PILCROW_LINES = 2;
+
+// Printed lines in a block that is currently in the document.
+function lineCount(block) {
+  const style = getComputedStyle(block);
+  const text = block.getBoundingClientRect().height
+    - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
+  return Math.round(text / parseFloat(style.lineHeight));
+}
+
 // True when this cut would break a paragraph-opening (¶) verse itself. Later
 // verses of the same paragraph may still carry over; a tail never matches
 // because its first span is marked data-fbv-tail instead.
@@ -13,8 +25,8 @@ function cutsPilcrowVerse(block, split) {
   return !split || split.head.textContent.trimEnd().length <= verse.textContent.trimEnd().length;
 }
 
-// Removes and returns the pilcrow verse (with any heading over it) that would
-// end this column. Nothing moves if no other scripture would stay behind, which
+// Removes and returns a very short pilcrow verse (with any heading over it) that
+// would end this column. Nothing moves if no other scripture would stay behind, which
 // also stops the same verse being carried forward for ever.
 function takeTrailingPilcrow(probe) {
   const blocks = [...probe.querySelectorAll('p, .kjb-fb-opening')];
@@ -22,6 +34,7 @@ function takeTrailingPilcrow(probe) {
   if (!last?.classList.contains('kjb-fb-pilcrow')) return [];
   const verses = last.querySelectorAll('[data-fbv], [data-fbv-tail]');
   if (verses.length !== 1 || !verses[0].hasAttribute('data-fbv')) return [];
+  if (lineCount(last) >= MIN_PILCROW_LINES) return [];
   const taken = [last];
   if (blocks[blocks.length - 2]?.classList.contains('kjb-fb-heading')) taken.unshift(blocks[blocks.length - 2]);
   if (!blocks.slice(0, -taken.length).some((block) => block.textContent.trim())) return [];
@@ -45,9 +58,9 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   let wrappers = new Map();
   // The passage each placed block came from, so a carried one keeps its wrapper.
   const owners = new WeakMap();
-  // Finish this column. A pilcrow verse is never left as the last verse in it:
-  // when more text follows, that verse (and a heading above it) goes across to
-  // the new column, unless it is all the column holds.
+  // Finish this column. A one-line pilcrow verse is not left as the last verse
+  // in it: when more text follows, that verse (and a heading above it) goes
+  // across to the new column, unless it is all the column holds.
   const nextColumn = () => {
     const carried = takeTrailingPilcrow(probe);
     // More text follows, so this column should reach the foot. The final
@@ -118,10 +131,15 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           if (usedHeight(probe) <= height) break;
           block.remove();
           const split = fittingFragment(probe, block, height);
-          // A pilcrow verse is never started at the foot of a column: unless
-          // the whole verse fits, it moves to the next column or page. One
-          // taller than an empty column still splits there.
-          if (occupied && cutsPilcrowVerse(block, split)) {
+          // A pilcrow verse splits like any other once enough of it fits. If
+          // only very little would, it moves to the next column or page.
+          let tooLittle = occupied && cutsPilcrowVerse(block, split);
+          if (tooLittle && split) {
+            wrapper.appendChild(split.head);
+            tooLittle = lineCount(split.head) < MIN_PILCROW_LINES;
+            split.head.remove();
+          }
+          if (tooLittle) {
             const last = wrapper.lastElementChild;
             const heading = last?.classList.contains('kjb-fb-heading') ? last : null;
             heading?.remove();
