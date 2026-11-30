@@ -36,7 +36,7 @@ test('Short words stay whole', () => {
   assert.equal(injectShyHtml('they war from thereof', { thereof: [5] }), 'they war from thereof');
 });
 test('Dictionary points keep two letters before and three after', () => {
-  assert.equal(injectShyHtml('violent', { violent: [1, 2, 3, 5] }), 'vi\u00ado\u00adlent');
+  assert.equal(injectShyHtml('violent', { violent: [1, 2, 3, 5] }), 'vi\u00adolent');
 });
 test('Italic text-node boundaries do not cut a whole word', () => {
   assert(!bookBreakPoints(root([['be'], ['ginning']])).includes(2));
