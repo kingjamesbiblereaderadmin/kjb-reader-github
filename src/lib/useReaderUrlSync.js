@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // Keep the browser address bar in sync with the reader's current position on
 // EVERY change — including navigations that set `pos` directly (gospel/search
@@ -6,10 +6,17 @@ import { useEffect } from 'react';
 // the ones that call navigate(). Preserves any ?from=…&q=… context flags
 // already in the URL so the "currently reading" indicators still restore.
 export function useReaderUrlSync(pos, loading, a11yFont, navigate, searchTerm, gospelMode) {
+  // The reader mounts with pos.verse still null; the mount effect fills it in.
+  const mountPosRef = useRef(pos);
   useEffect(() => {
     if (loading) return;
     try {
       const params = new URLSearchParams(window.location.search);
+      // Until then, don't strip ?verse= from the URL. On a warm return (e.g.
+      // Settings -> Read) doing so made the URL flip between with and without
+      // the verse forever, and book view slipped back to its first page.
+      if (pos === mountPosRef.current && !pos.verse && params.get('verse')
+          && params.get('book') === pos.abbr && Number(params.get('chapter')) === Number(pos.chapter)) return;
       let from = params.get('from');
       // Returning to /read from Home (or after a restart) arrives with a bare
       // URL, so the keyword search that was restored from storage has no `q`
