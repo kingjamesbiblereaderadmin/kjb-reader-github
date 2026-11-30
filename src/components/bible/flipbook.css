@@ -85,7 +85,7 @@
    so the word dropped whole to the next line and the line above stretched
    around it. WebKit (iOS) applies these limits to the app's own soft hyphens
    too, which is why they have to be stated rather than left to the browser. */
-.kjb-fb-flow { position: relative; line-height: 1.5; text-align: justify; hyphens: manual; -webkit-hyphens: manual; -webkit-hyphenate-limit-before: 1; -webkit-hyphenate-limit-after: 1; hyphenate-limit-chars: 2 1 1; overflow-wrap: break-word; font-family: Merriweather, Georgia, serif; }
+.kjb-fb-flow { position: relative; line-height: 1.5; text-align: justify; hyphens: manual; -webkit-hyphens: manual; -webkit-hyphenate-limit-before: 2; -webkit-hyphenate-limit-after: 3; hyphenate-limit-chars: 5 2 3; overflow-wrap: break-word; font-family: Merriweather, Georgia, serif; }
 .kjb-fb-column { position: absolute; top: 0; display: flow-root; }
 /* The dash participates in measurement but never enters scripture or copies.
    Keep it with its preceding letter rather than orphaning it on another line. */

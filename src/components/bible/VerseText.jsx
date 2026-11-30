@@ -97,7 +97,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
   // inside <em> as well.
   {
     const shy = getShyMap();
-    if (shy) html = injectShyHtml(html, shy, columnMode);
+    if (shy) html = injectShyHtml(html, shy);
   }
 
   // Shared click handler: toggles the verse action menu (selects in select

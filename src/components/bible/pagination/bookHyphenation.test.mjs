@@ -32,8 +32,11 @@ test('Page cuts may fall between any two letters', () => {
   assert(bookBreakPoints(root([['i\u00adn']])).includes(2));
   assert(bookBreakPoints(root([['n\u00adning']])).includes(2));
 });
-test('Tight hyphenation offers every letter boundary', () => {
-  assert.equal(injectShyHtml('the of', {}, true), 't\u00adh\u00ade o\u00adf');
+test('Short words stay whole', () => {
+  assert.equal(injectShyHtml('they war from thereof', { thereof: [5] }), 'they war from thereof');
+});
+test('Dictionary points keep two letters before and three after', () => {
+  assert.equal(injectShyHtml('violent', { violent: [1, 2, 3, 5] }), 'vi\u00ado\u00adlent');
 });
 test('Italic text-node boundaries do not cut a whole word', () => {
   assert(!bookBreakPoints(root([['be'], ['ginning']])).includes(2));
@@ -52,9 +55,7 @@ test('Hyphenating markup preserves tags and every scripture letter', () => {
   const output = injectShyHtml(html, {});
   assert.equal(output.replace(/\u00ad/g, ''), html);
   assert(output.includes('\u00ad'));
-  // A three-letter word gets break points too, so a narrow column fills to the
-  // edge instead of dropping it whole and stretching one gap.
-  assert(output.includes(' a\u00adn\u00add'));
+  assert(output.endsWith(' and'));
 });
 
 class Text {
