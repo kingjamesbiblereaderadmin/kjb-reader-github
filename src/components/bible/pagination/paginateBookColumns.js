@@ -1,4 +1,5 @@
 import { fittingFragment, usedHeight } from '@/components/bible/pagination/bookFragment';
+import balanceColumn from '@/components/bible/pagination/balanceColumn';
 
 const cache = new Map();
 
@@ -49,6 +50,9 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   // the new column, unless it is all the column holds.
   const nextColumn = () => {
     const carried = takeTrailingPilcrow(probe);
+    // More text follows, so this column should reach the foot. The final
+    // column is pushed separately below and keeps its normal spacing.
+    balanceColumn(probe, height);
     columns.push(probe.innerHTML);
     probe.replaceChildren();
     wrappers = new Map();
