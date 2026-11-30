@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, AlignJustify, AlignLeft, List, Columns2, ChevronDown, CheckSquare, Square, Copy, X, BookMarked, ZoomIn, Minus, Plus, Type, Share2, Printer, Highlighter, Bookmark, BookOpen } from 'lucide-react';
 import FlipBook from '@/components/bible/FlipBook';
+import '@/components/bible/read-page.css';
 import { buildVerseUrl, formatVerseShare, cleanVerseText, centerLine } from '@/lib/formatDailyVerse';
 import { BIBLE_BOOKS, getNextBook, getPrevBook } from '@/lib/bibleData';
 import { fetchChapter, fetchChapterSync, fetchVerseCount, renderVerseText, renderColophonText, renderSubscriptText, resolveSubscript, resolveEndMarker } from '@/lib/bibleApi';
@@ -127,6 +128,16 @@ export default function BibleReader() {
       root.removeAttribute('data-kjb-book-immersive');
     };
   }, [flipbookOpen, hideHeader]);
+  // Main Read view: the reading area fills the scroller, so a short chapter's
+  // Prev/Next row sits at the foot of the screen instead of under the last
+  // verse (see read-page.css). Off while the book view is open — it has its
+  // own layout rules.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-kjb-read-fill', !flipbookOpen);
+    return () => root.removeAttribute('data-kjb-read-fill');
+  }, [flipbookOpen]);
+
   // Master switch for the Listen player (Settings -> Audio).
   // isTtsAvailable() keeps the whole player out of the native app shells until
   // the feature is signed off (see src/lib/tts/voices.js).
@@ -1989,7 +2000,7 @@ export default function BibleReader() {
   );
 
   return (
-    <div onClick={(e) => { if (!e.target.closest('.kjb-flipbook, .kjb-verse-container, [id^="v"], h1, h2, h3, .kjb-subscript, .kjb-colophon, #kjb-colophon-anchor, #kjb-subscript-anchor, button, a, [role="menu"], [role="menuitem"], [data-radix-popper-content-wrapper]')) { setHighlightVerse(null); setHighlightSection(null); setTappedVerses(new Set()); if (!selectMode) setHighlightedVerses(new Set()); } }} className={`w-full kjb-frame mx-auto px-5 sm:px-8 lg:px-12 pb-3 ${flipbookOpen ? 'kjb-book-mode !px-0 !pb-0' : ''}`}
+    <div onClick={(e) => { if (!e.target.closest('.kjb-flipbook, .kjb-verse-container, [id^="v"], h1, h2, h3, .kjb-subscript, .kjb-colophon, #kjb-colophon-anchor, #kjb-subscript-anchor, button, a, [role="menu"], [role="menuitem"], [data-radix-popper-content-wrapper]')) { setHighlightVerse(null); setHighlightSection(null); setTappedVerses(new Set()); if (!selectMode) setHighlightedVerses(new Set()); } }} className={`w-full kjb-frame kjb-read-page mx-auto px-5 sm:px-8 lg:px-12 pb-3 ${flipbookOpen ? 'kjb-book-mode !px-0 !pb-0' : ''}`}
     >
       {/* Listen: reads the chapter verse by verse and highlights each verse as
           it is spoken. Audio is generated per verse and cached, so a verse is

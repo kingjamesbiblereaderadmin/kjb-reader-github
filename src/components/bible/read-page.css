@@ -1,0 +1,32 @@
+/* Main Read view (not book view).
+   A short chapter (Psalm 93) used to leave the Prev/Next chapter row floating
+   straight under the last verse, halfway up the screen. The reading area now
+   fills the scroller instead, so that row sits at the foot of the screen. Long
+   chapters are unaffected: they simply overflow and scroll as before.
+
+   The chain below mirrors the book view's own rules in flipbook.css — the
+   scroller's outlet, the route wrapper and the page itself all become a column
+   so one child can take up the leftover height. The flag is set by the reader
+   page itself (BibleReader), so no other page is touched. */
+html[data-kjb-read-fill] #kjb-scroll > [data-kjb-page-outlet] {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+html[data-kjb-read-fill] #kjb-scroll > [data-kjb-page-outlet] > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+html[data-kjb-read-fill] .kjb-read-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100%;
+}
+/* The chapter text takes the leftover height; the colophon, the end marker and
+   the Prev/Next row then sit below it at the bottom of the screen. */
+html[data-kjb-read-fill] .kjb-reader-content {
+  flex: 1 1 auto;
+}
