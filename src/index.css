@@ -785,12 +785,15 @@
     font-weight: 700 !important;
   }
 
-  /* An italic cap leans right and its top stroke overhangs its own box, so the
-     floated group gets extra room on that side — otherwise the letter touched
-     the first letters of the word beside it. */
+  /* The big letter and the letters that finish its word are ONE word ("IT" in
+     Psalm 92, "BLESSED" in Matthew 5). An extra allowance on an italic cap
+     opened a visible gap between them — "I   T" — because the rest of the word
+     sits right after the cap, not after a space. The group therefore keeps the
+     same single allowance as a roman cap, and a slanted stroke is kept off the
+     next letter by the letter's own right side bearing. */
   em > .kjb-dropcap-group,
   em > .kjb-fb-dropcap-group {
-    padding-right: 0.36em;
+    padding-right: 0.14em;
   }
 
   /* Verse number sits at the top-left of the group, beside the big letter. */
