@@ -191,7 +191,7 @@ export default React.forwardRef(function FlipBook({
   const firstPage = hasBridge ? -1 : 0;
   const flowProps = {
     passageKey: `${abbr}:${chapter}`, layoutVersion: fontTick,
-    width: textW, height: textH, gap, columnWidth: colW,
+    width: textW, height: textH, gap, columnWidth: colW, perPage,
     className: `${isCursive ? 'cursive-em-style' : ''} ${perPage === 2 ? 'kjb-fb-twocol' : ''}`,
   };
 

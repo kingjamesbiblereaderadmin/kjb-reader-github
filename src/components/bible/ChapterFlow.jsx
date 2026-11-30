@@ -2,12 +2,12 @@ import React, { useLayoutEffect, useRef } from 'react';
 import paginateBookColumns from '@/components/bible/pagination/paginateBookColumns';
 
 // Each page uses measured, real columns rather than clipped CSS fragments.
-const ChapterFlow = React.forwardRef(function ChapterFlow({ blocks, continuation = null, prefix = null, passageKey, width, height, page, gap, textStyle, columnWidth, className, layoutVersion }, ref) {
+const ChapterFlow = React.forwardRef(function ChapterFlow({ blocks, continuation = null, prefix = null, passageKey, width, height, page, gap, textStyle, columnWidth, className, layoutVersion, perPage = 1 }, ref) {
   const sourceRef = useRef(null);
   const outputRef = useRef(null);
   const htmlRef = useRef('');
   useLayoutEffect(() => {
-    const html = paginateBookColumns(sourceRef.current, columnWidth, height, gap, prefix, layoutVersion);
+    const html = paginateBookColumns(sourceRef.current, columnWidth, height, gap, prefix, layoutVersion, perPage);
     if (htmlRef.current === html) return;
     outputRef.current.innerHTML = html;
     htmlRef.current = html;
