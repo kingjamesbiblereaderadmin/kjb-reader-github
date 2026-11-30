@@ -44,6 +44,23 @@ function takeTrailingPilcrow(probe) {
   return taken;
 }
 
+// Chapter openings, subscripts and stanza headings introduce the text below.
+const INTRO = '.kjb-fb-opening, .kjb-fb-heading, [data-fb-sec="sub"]';
+
+// Checks the filled column itself, whatever the earlier fit estimate said:
+// removes and returns any introduction left at the foot with no verse under it.
+// Nothing moves if the column would be left without text.
+function takeTrailingIntro(probe) {
+  const blocks = [...probe.querySelectorAll('p, .kjb-fb-opening')]
+    .filter((block) => !block.parentElement.closest('.kjb-fb-opening'));
+  let start = blocks.length;
+  while (start && blocks[start - 1].matches(INTRO)) start -= 1;
+  if (!blocks.slice(0, start).some((block) => block.textContent.trim())) return [];
+  const taken = blocks.slice(start);
+  taken.forEach((block) => block.remove());
+  return taken;
+}
+
 // Measure normal blocks, then materialise each column. No browser multicolumn
 // fragments are translated through a clipping window, so glyphs cannot leak
 // into the gutter and a last line is never painted below its measured column.
@@ -64,7 +81,8 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   // in it: when more text follows, that verse (and a heading above it) goes
   // across to the new column, unless it is all the column holds.
   const nextColumn = () => {
-    const carried = takeTrailingPilcrow(probe);
+    const pilcrow = takeTrailingPilcrow(probe);
+    const carried = [...takeTrailingIntro(probe), ...pilcrow];
     // More text follows, so this column should reach the foot. The final
     // column is pushed separately below and keeps its normal spacing.
     balanceColumn(probe, height);
@@ -126,6 +144,12 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           wrapper.appendChild(block);
           if (usedHeight(probe) <= height) break;
           block.remove();
+          // A heading or subscript moves whole rather than splitting from the
+          // verse it introduces. One taller than an empty column still splits.
+          if (occupied && block.matches(INTRO)) {
+            nextColumn();
+            continue;
+          }
           const split = fittingFragment(probe, block, height);
           // A pilcrow verse splits like any other once enough of it fits. If
           // only very little would, it moves to the next column or page.
