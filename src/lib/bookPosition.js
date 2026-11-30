@@ -11,6 +11,19 @@ export function matchesBookPosition(position, abbr, chapter, params = new URLSea
   return bare || position.request === bookRequestKey(params);
 }
 
+export const isSameBookChapter = (position, abbr, chapter) =>
+  !!position && position.abbr === abbr && Number(position.chapter) === Number(chapter);
+
+// True while the reader is only re-applying the highlight the bookmark was
+// saved with. A different verse or section is a new jump and must be followed.
+export function isResumedJump(position, abbr, chapter, jumpVerse, jumpSection) {
+  if (!isSameBookChapter(position, abbr, chapter)) return false;
+  let context = [];
+  try { context = JSON.parse(position.request || '[]'); } catch {}
+  return (!jumpVerse || String(parseInt(jumpVerse, 10)) === context[0])
+    && (!jumpSection || jumpSection === context[4]);
+}
+
 export function loadBookPosition(abbr, chapter) {
   try {
     const position = JSON.parse(localStorage.getItem(BOOK_POSITION_KEY) || 'null');

@@ -184,6 +184,12 @@ export default function AppLayout() {
     setMenuOpen(false);
   }, [pathname]);
 
+  // Read the previous session's route during the first render: the effect below
+  // overwrites it with this launch's own route before the restore effect runs.
+  const [bootRoute] = useState(() => {
+    try { return localStorage.getItem('kjb-last-route'); } catch { return null; }
+  });
+
   // Remember the last route the user was on (persisted across app restarts), so
   // a full reload / app-open can reopen the Reader if that's where they were.
   useEffect(() => {
@@ -203,8 +209,7 @@ export default function AppLayout() {
     if (didRestoreRouteRef.current) return;
     didRestoreRouteRef.current = true;
     try {
-      const last = localStorage.getItem('kjb-last-route');
-      if (last === '/read' && pathname === '/') {
+      if (bootRoute === '/read' && pathname === '/') {
         navigate(readNavTarget(), { replace: true });
       }
     } catch {}

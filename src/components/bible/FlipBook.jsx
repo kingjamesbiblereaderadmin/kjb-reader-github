@@ -16,7 +16,7 @@ import { useSpeaking, getProgress, getCompletedWords, getWordMark, subscribeProg
 import bookFlowWords from '@/components/bible/pagination/bookFlowWords';
 import bookPageAnchor from '@/components/bible/pagination/bookPageAnchor';
 import { getVerseHighlight } from '@/lib/verseHighlights';
-import { bookRequestKey, loadBookPosition, matchesBookPosition, resolveBookPage, saveBookPosition } from '@/lib/bookPosition';
+import { bookRequestKey, isResumedJump, isSameBookChapter, loadBookPosition, resolveBookPage, saveBookPosition } from '@/lib/bookPosition';
 import './flipbook.css';
 
 
@@ -256,7 +256,9 @@ export default React.forwardRef(function FlipBook({
     setPageCount(count);
     const isNew = shownKeyRef.current !== chapterKey;
     shownKeyRef.current = chapterKey;
-    const saved = isNew && matchesBookPosition(resumeRef.current, abbr, chapter) ? resumeRef.current : null;
+    // Its URL context was checked at mount. Checking the live URL again lost
+    // the page: URL sync briefly drops ?verse= while the reader remounts.
+    const saved = isNew && isSameBookChapter(resumeRef.current, abbr, chapter) ? resumeRef.current : null;
     const typography = window.getComputedStyle(measureRef.current);
     positionLayoutRef.current = [textW, textH, gap, step, perPage, paragraphs, front.length,
       typography.font, typography.letterSpacing, document.documentElement.dataset.a11yFont,
@@ -517,7 +519,7 @@ export default React.forwardRef(function FlipBook({
     // A resumed reference still has its original highlight, but must not replay
     // that old jump after the exact sheet has already been restored.
     if (resumeRequestRef.current) {
-      if (matchesBookPosition(resumeRequestRef.current, abbr, chapter)) {
+      if (isResumedJump(resumeRequestRef.current, abbr, chapter, jumpVerse, jumpSection)) {
         handledJumpRef.current = request;
         return;
       }
