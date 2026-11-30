@@ -133,9 +133,30 @@ function fallbackPoints(w, map) {
 // first, then the stem's, then a syllable split for long words it doesn't know.
 // Anything else stays whole. At least 2 letters stay before the hyphen and 3
 // move after it.
+// Joined words break where they join ("there-of", never "the-reof").
+const JOINED = /^(there|where|here)(?=(?:of|in|to|on|at|by|with|fore|unto|upon|into|from|after|about)$|(?:with|fore|unto|upon|into|from|after|about)[a-z]+$)/;
+
+// No piece between two breaks may be a single letter or lack a vowel
+// ("under-s-tand" becomes "under-stand").
+function dropFragments(w, pts) {
+  const kept = [];
+  let from = 0;
+  for (const p of pts) {
+    const piece = w.slice(from, p);
+    if (piece.length < 2 || !/[aeiouy]/.test(piece)) continue;
+    kept.push(p);
+    from = p;
+  }
+  return kept;
+}
+
 function wordPoints(w, map) {
+  const joined = w.match(JOINED);
   const own = ownPoints(map, w);
-  const pts = own && own.length ? keepValid(own, w.length, 2) : fallbackPoints(w, map);
+  let pts;
+  if (joined) pts = keepValid([joined[1].length], w.length, 2);
+  else pts = own && own.length ? keepValid(own, w.length, 2) : fallbackPoints(w, map);
+  pts = dropFragments(w, pts);
   return pts.length ? pts : null;
 }
 
