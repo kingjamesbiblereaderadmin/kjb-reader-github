@@ -1936,6 +1936,13 @@ export default function BibleReader() {
     />
   ) : null;
 
+  // The column button shows what is actually on the page. A chapter too short
+  // for two columns falls back to one, so the button drops its highlight while
+  // that chapter is open and picks it up again the moment a chapter long enough
+  // for two columns is reached — the remembered setting is never changed.
+  const shownVerseCount = filterMode && selectedVerses.size > 0 ? selectedVerses.size : verses.length;
+  const columnActive = columnOn && !isViewingTitlePage && shownVerseCount > 6;
+
   // Keep the same working controls, assigning them to page corners and margins
   // in book view rather than rendering a toolbar across the top.
   const toolbarNode = (
@@ -1965,7 +1972,7 @@ export default function BibleReader() {
       setHighlightVerse={setHighlightVerse} setHighlightSection={setHighlightSection} setTappedVerses={setTappedVerses}
       zoomLevel={zoomLevel} adjustZoom={adjustZoom} handleZoomChange={handleZoomChange} resetZoom={resetZoom}
       fontFamily={fontFamily} a11yActive={a11yActive} a11yFont={a11yFont} handleFontChange={handleFontChange}
-      flowMode={flowMode} toggleFlow={toggleFlow} columnOn={columnOn} toggleColumn={toggleColumn}
+      flowMode={flowMode} toggleFlow={toggleFlow} columnOn={columnActive} toggleColumn={toggleColumn}
       toggleSelectMode={toggleSelectMode} paragraphMode={paragraphMode} columnMode={columnMode}
       verses={verses} searchTerm={searchTerm} gospelMode={gospelMode}
       lastReadingActive={lastReadingActive} lastReadingPos={lastReadingPos}

@@ -1315,6 +1315,21 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   }
 }
 
+/* Italic ([bracketed]) words carry a hair of space on each side so they never
+   butt against the roman text around them ("Blessed are the…"). Applied to the
+   scripture text only — the drop cap keeps its own, larger allowance. */
+.kjb-reader-content em,
+.kjb-fb-flow em,
+.kjb-verse-text em {
+  padding-inline: 0.08em;
+}
+/* The drop cap is itself inside the italic word sometimes; it must not take a
+   second helping of that padding on top of its own. */
+.kjb-reader-content em > .kjb-dropcap-group,
+.kjb-fb-flow em > .kjb-fb-dropcap-group {
+  margin-inline: -0.08em;
+}
+
 /* Italic ([bracketed]) words are never bold, in the Read view or Book view.
    Weight synthesis is off so the browser cannot thicken the glyphs itself. */
 .kjb-fb-flow em,

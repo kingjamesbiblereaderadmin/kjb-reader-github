@@ -14,6 +14,7 @@ export default function useColumnLeaderFlush(containerRef, deps) {
 
     const applied = new Set();
     const topZeroed = new Set();
+    const headingFlushed = new Set();
     let forced = null;
     const rowOf = (el) => Array.from(el.children).find((c) => c.tagName === 'SPAN' && c.classList.contains('flex')) || null;
     const clearAll = () => {
@@ -26,6 +27,8 @@ export default function useColumnLeaderFlush(containerRef, deps) {
       applied.clear();
       topZeroed.forEach((el) => { el.style.paddingTop = ''; });
       topZeroed.clear();
+      headingFlushed.forEach((el) => { el.style.marginTop = ''; });
+      headingFlushed.clear();
       if (forced) {
         forced.style.breakBefore = '';
         forced.style.webkitColumnBreakBefore = '';
@@ -36,6 +39,17 @@ export default function useColumnLeaderFlush(containerRef, deps) {
       if (el.getAttribute('data-pilcrow') !== 'true') return;
       el.style.paddingTop = '0px';
       topZeroed.add(el);
+    };
+    // A stanza name (ALEPH, BETH, LAMED…) that opens a column sits flush with
+    // the column's first line. Its top margin is the air that separates it from
+    // the verse above in the flow, and at the head of a column there is no verse
+    // above — it only pushed the name down below the other column's.
+    const flushHeading = (el) => {
+      if (!el || el.nodeType !== 1) return;
+      const heading = el.querySelector('.kjb-stanza-heading');
+      if (!heading) return;
+      heading.style.marginTop = '0px';
+      headingFlushed.add(heading);
     };
 
     const pass = () => {
@@ -57,9 +71,13 @@ export default function useColumnLeaderFlush(containerRef, deps) {
         return leader;
       };
       const left = leaderIn(false);
-      if (left && left.rects.every((r) => r.left < midX - 1)) flushTop(left.el);
+      if (left && left.rects.every((r) => r.left < midX - 1)) {
+        flushTop(left.el);
+        flushHeading(left.el);
+      }
       const right = leaderIn(true);
       if (!right) return;
+      flushHeading(right.el);
       const endsOnLeft = (el) => {
         const entry = entries.find((item) => item.el === el);
         return entry?.rects.length > 0 && entry.rects.every((r) => r.left < midX - 1);
