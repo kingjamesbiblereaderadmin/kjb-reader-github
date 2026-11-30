@@ -1290,3 +1290,16 @@ span.inline.kjb-speaking .kjb-dropcap-group {
     padding-right: 0 !important;
   }
 }
+
+/* Italic ([bracketed]) words are never bold, in the Read view or Book view.
+   Weight synthesis is off so the browser cannot thicken the glyphs itself. */
+.kjb-fb-flow em,
+.kjb-reader-content em,
+.kjb-verse-text em,
+.kjb-colophon em,
+.kjb-subscript em {
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
