@@ -305,9 +305,9 @@
        was stretched into one big gap ("Surely every     man" in Psalm 39:6).
        With the limits opened up, that word fills the line and prints with its
        dash, exactly as a longer word already did. */
-    -webkit-hyphenate-limit-before: 2;
-    -webkit-hyphenate-limit-after: 3;
-    hyphenate-limit-chars: 5 2 3;
+    -webkit-hyphenate-limit-before: 1;
+    -webkit-hyphenate-limit-after: 1;
+    hyphenate-limit-chars: 2 1 1;
     text-align: justify;
     /* Hyphenation ON for the narrow two-column layout, matching a printed
        Bible. This is what guarantees the user's rule: any word that must
@@ -1303,6 +1303,3 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
-
-/* A three-digit verse number (Psalm 119) stays on one line. */
-[data-kjb-verse-body] > sup { white-space: nowrap; }
