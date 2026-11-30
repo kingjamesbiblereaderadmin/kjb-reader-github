@@ -1282,7 +1282,7 @@ export default function SearchPage() {
           const triggerLabel = testamentValue === 'all'
             ? (otDisabled && !ntDisabled ? 'All (NT only)' : (!otDisabled && ntDisabled ? 'All (OT only)' : 'All'))
             : testamentValue === 'old' ? 'Old Testament' : 'New Testament';
-          const triggerAbbr = testamentValue === 'old' ? 'OT' : 'NT';
+          const triggerAbbr = testamentValue === 'all' ? 'All' : testamentValue === 'old' ? 'OT' : 'NT';
           return (
             <Select value={testamentValue} onValueChange={(val) => setTestamentFilter(new Set([val]))}>
               <SelectTrigger className="h-7 w-auto rounded-lg font-sans text-xs font-medium border-border bg-secondary px-2.5 py-1 gap-1">
