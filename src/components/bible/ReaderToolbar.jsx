@@ -98,11 +98,12 @@ export default function ReaderToolbar({
           <PopoverAnchor asChild>
           <button
             onClick={() => { setShowBookPicker(p => !p); setShowChapterPicker(false); setShowVersePicker(false); setShowZoomPopover(false); setShowFontPopover(false); }}
-            className="flex items-center justify-center gap-1.5 px-3 rounded-lg bg-primary text-primary-foreground font-sans text-sm font-medium hover:opacity-90 transition-all duration-200 touch-manipulation h-10 w-full"
+            className={`flex items-center justify-center gap-1.5 px-3 rounded-lg bg-primary text-primary-foreground font-sans text-sm font-medium hover:opacity-90 transition-all duration-200 touch-manipulation w-full ${bookMode ? 'h-auto min-h-10 py-1' : 'h-10'}`}
           >
-            {/* Book mode prints the book's full name on its selector ("Genesis"),
-                the Read view keeps the short form so the toolbar stays compact. */}
-            <span className="notranslate truncate text-center">{isViewingTitlePage ? 'Title Page' : (bookMode ? book.name : book.shortName)}</span>
+            {/* Book mode prints the book's full name on its selector ("The Gospel
+                According to St. Mark"), so the label wraps rather than clipping;
+                the Read view keeps the short form and stays on one line. */}
+            <span className={`notranslate text-center ${bookMode ? 'whitespace-normal leading-tight' : 'truncate'}`}>{isViewingTitlePage ? 'Title Page' : (bookMode ? book.name : book.shortName)}</span>
             <ChevronRight className={`w-3 h-3 opacity-70 transition-transform duration-200 flex-shrink-0 ${showBookPicker ? 'rotate-90' : ''}`} />
           </button>
           </PopoverAnchor>

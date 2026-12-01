@@ -311,8 +311,11 @@
 .kjb-fb-chrome button:disabled { cursor: default; opacity: 0.3; }
 .kjb-book-location { position: absolute; top: 6px; left: 12px; right: 150px; display: flex; align-items: center; gap: 2px; }
 .kjb-book-location > div { min-width: 0; }
-.kjb-book-location > div:first-child { max-width: 12rem; }
-.kjb-book-location button { height: 44px; padding-inline: 10px; }
+/* The book's name on the location bar is printed in full, so it takes the
+   space the row has rather than being cut at a fixed width; when the row is
+   too narrow the label wraps onto a second line instead of clipping. */
+.kjb-book-location > div:first-child { max-width: none; flex: 0 1 auto; }
+.kjb-book-location button { height: auto; min-height: 44px; padding-inline: 10px; }
 .kjb-book-location button span { min-width: 0; }
 .kjb-book-location > div + div { border-left: 1px solid var(--fb-rule); }
 .kjb-book-view-control { position: absolute; top: 6px; right: 12px; }
@@ -384,7 +387,7 @@
 .kjb-book-position { min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: 0.72rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
   .kjb-book-location { left: 6px; right: 52px; gap: 0; }
-  .kjb-book-location > div:first-child { max-width: 6rem; }
+  .kjb-book-location > div:first-child { max-width: 9rem; }
   .kjb-book-location button { padding-inline: 6px; gap: 3px; font-size: 0.7rem; }
   .kjb-book-view-control { right: 4px; }
   .kjb-book-view-control .kjb-book-toggle span, .kjb-book-page-step > span { display: none; }
