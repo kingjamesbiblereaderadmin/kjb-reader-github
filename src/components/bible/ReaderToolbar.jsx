@@ -100,7 +100,9 @@ export default function ReaderToolbar({
             onClick={() => { setShowBookPicker(p => !p); setShowChapterPicker(false); setShowVersePicker(false); setShowZoomPopover(false); setShowFontPopover(false); }}
             className="flex items-center justify-center gap-1.5 px-3 rounded-lg bg-primary text-primary-foreground font-sans text-sm font-medium hover:opacity-90 transition-all duration-200 touch-manipulation h-10 w-full"
           >
-            <span className="notranslate truncate text-center">{isViewingTitlePage ? 'Title Page' : book.shortName}</span>
+            {/* Book mode prints the book's full name on its selector ("Genesis"),
+                the Read view keeps the short form so the toolbar stays compact. */}
+            <span className="notranslate truncate text-center">{isViewingTitlePage ? 'Title Page' : (bookMode ? book.name : book.shortName)}</span>
             <ChevronRight className={`w-3 h-3 opacity-70 transition-transform duration-200 flex-shrink-0 ${showBookPicker ? 'rotate-90' : ''}`} />
           </button>
           </PopoverAnchor>
