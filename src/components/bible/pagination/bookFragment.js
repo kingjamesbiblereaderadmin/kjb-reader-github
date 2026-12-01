@@ -92,6 +92,20 @@ export function usedHeight(probe) {
   return Math.max(probe.scrollHeight, bottom - top);
 }
 
+// Does this fragment close on a stub — a couple of letters or one short word
+// alone on its last line? Measured in the probe, where the fragment has to be
+// attached for its line boxes to exist.
+function endsOnStub(probe, part) {
+  probe.appendChild(part);
+  const range = document.createRange();
+  range.selectNodeContents(part);
+  const rects = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
+  const width = probe.clientWidth;
+  part.remove();
+  if (rects.length < 2 || !width) return false;
+  return rects[rects.length - 1].width < width * 0.2;
+}
+
 // Measure the visible dash as part of every hyphenated candidate. The same
 // fragment is then printed, so a break cannot add an unmeasured extra line.
 export function fittingFragment(probe, element, height) {
@@ -107,6 +121,17 @@ export function fittingFragment(probe, element, height) {
     if (fits) low = mid; else high = mid - 1;
   }
   if (!low || !ends.length) return null;
-  const cut = ends[low - 1];
-  return { head: fragment(element, 0, cut), tail: cut < text.length ? fragment(element, cut, text.length) : null };
+  // A verse that carries on over the break must not leave a stub at the foot of
+  // the column: "…and" alone under a full line reads as a mistake rather than a
+  // continuation. Step the cut back over those words so a full line closes the
+  // column and the words travel on with the rest of the verse.
+  for (let index = low; index > 0; index -= 1) {
+    const cut = ends[index - 1];
+    const head = fragment(element, 0, cut);
+    const tail = cut < text.length ? fragment(element, cut, text.length) : null;
+    const first = tail && tail.firstChild;
+    const continues = !!first && first.nodeType === 1 && first.hasAttribute('data-fbv-tail');
+    if (!continues || index === 1 || !endsOnStub(probe, head)) return { head, tail };
+  }
+  return null;
 }
