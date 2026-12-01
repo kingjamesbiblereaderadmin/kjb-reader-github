@@ -62,11 +62,18 @@ export default React.forwardRef(function FlipBook({
   // A chapter beginning on the right stays there when audio crosses into it.
   const bridgeRef = useRef(null);
   const carryRef = useRef(null);
-  const carriesRef = useRef(new Map());
+  // A chapter that began part-way down a shared page is paginated around that
+  // start. Seed it from the bookmark so reopening gives the same pages. Not on
+  // the first of them: the previous chapter's text there can't be rebuilt.
+  const carriesRef = useRef(null);
   const advanceRef = useRef(null);
   const layoutRef = useRef([]);
   const [chapterLayout, setChapterLayout] = useState([]);
   const [resumePosition] = useState(() => landVerse == null ? loadBookPosition(abbr, chapter) : null);
+  if (!carriesRef.current) {
+    const kept = resumePosition?.carry && resumePosition.textPage >= 1 ? resumePosition.carry : null;
+    carriesRef.current = new Map(kept ? [[kept.toKey, kept]] : []);
+  }
   const resumeRef = useRef(resumePosition);
   const resumeRequestRef = useRef(resumePosition);
   const layoutLandingRef = useRef(null);
@@ -327,10 +334,14 @@ export default React.forwardRef(function FlipBook({
   const go = useCallback((dir) => {
     if (loading || !positionReady || turn) return;
     const to = page + dir * step;
-    if (to < firstPage) {
+    // A restored shared start has no copy of the previous chapter's text to
+    // print above it, so turning back to it opens that chapter instead.
+    const restoredStart = dir < 0 && !!carry && !carry.underlay && to - front.length <= 0;
+    if (restoredStart) carriesRef.current.delete(chapterKey);
+    if (to < firstPage || (restoredStart && onOpenPassage)) {
       if (canPrev && carry && to + carry.startPage >= 0 && onOpenPassage) {
         const [previousBook, previousChapter] = carry.fromKey.split(':');
-        pendingPageRef.current = to + carry.startPage;
+        pendingPageRef.current = Math.max(0, to + carry.startPage);
         bridgeRef.current = null;
         landOnEndRef.current = false;
         onOpenPassage(previousBook, Number(previousChapter), null);
@@ -349,7 +360,7 @@ export default React.forwardRef(function FlipBook({
     if (voicePlayingRef.current) manualTurnRef.current = true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPage(to); return; }
     setTurn({ dir, to });
-  }, [loading, positionReady, turn, page, step, pageCount, onNextChapter, onPrevChapter, onOpenPassage, canPrev, canNext, following, spread, firstPage, fillLastPage, carry]);
+  }, [loading, positionReady, turn, page, step, pageCount, onNextChapter, onPrevChapter, onOpenPassage, canPrev, canNext, following, spread, firstPage, fillLastPage, carry, chapterKey, front.length]);
 
   const pageGestures = useBookPageGestures(go);
 
@@ -663,7 +674,10 @@ export default React.forwardRef(function FlipBook({
     const destination = turn?.to ?? page;
     const savedAnchor = destination === page ? anchor
       : bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, destination - front.length, perPage, step);
+    // Everything about a shared start except its rendered text.
+    const keptCarry = carry ? { ...carry, underlay: undefined } : undefined;
     saveBookPosition({ abbr, chapter, page: destination, step, offset: pageOffsetRef.current,
+      carry: keptCarry, textPage: destination - front.length,
       layout: positionLayoutRef.current, anchor: savedAnchor, request: bookRequestKey() });
   }, [page, turn, chapterKey, loading, positionReady, pageW, flowSignature, perPage, step, front.length, abbr, chapter]);
 
