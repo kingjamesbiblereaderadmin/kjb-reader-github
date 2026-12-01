@@ -105,6 +105,45 @@ def versions_for(app, platform):
                  {"filter[platform]": platform, "limit": 200})
 
 
+def create_version(app, platform, target, log):
+    """Create the editable version record ASC is missing.
+
+    Owner 2026-12-02: a build that lands after the previous release went live
+    must open a new release. Uploads run with --skip_app_version_update, so
+    nothing creates the record; this does, cloning the previous release's
+    listing so the store page is never blank.
+    """
+    r = api("POST", "/v1/appStoreVersions", body={"data": {
+        "type": "appStoreVersions",
+        "attributes": {"platform": platform, "versionString": target},
+        "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})
+    if r.status_code not in (200, 201):
+        log(f"{platform}: create version {target} failed ({r.status_code}): {r.text[:300]}")
+        return None
+    created = r.json()["data"]
+    log(f"{platform}: created version {target} ({created['id']})")
+
+    prev = [v for v in versions_for(app, platform) if v["id"] != created["id"]]
+    prev.sort(key=lambda v: v["attributes"].get("createdDate", ""), reverse=True)
+    locs = api("GET", f"/v1/appStoreVersions/{created['id']}/appStoreVersionLocalizations",
+               params={"limit": 50}).json().get("data", [])
+    if not locs and prev:
+        plocs = api("GET", f"/v1/appStoreVersions/{prev[0]['id']}/appStoreVersionLocalizations",
+                    params={"limit": 50}).json().get("data", [])
+        for pl in plocs:
+            attrs = {k: val for k, val in pl["attributes"].items()
+                     if k in ("description", "keywords", "marketingUrl", "promotionalText",
+                              "supportUrl", "whatsNew") and val}
+            body = {"data": {"type": "appStoreVersionLocalizations",
+                             "attributes": {"locale": pl["attributes"]["locale"], **attrs},
+                             "relationships": {"appStoreVersion": {
+                                 "data": {"type": "appStoreVersions", "id": created["id"]}}}}}
+            c, _ = api("POST", "/v1/appStoreVersionLocalizations", body=body)
+            if c in (200, 201):
+                log(f"{platform}: cloned localization {pl['attributes']['locale']}")
+    return created
+
+
 def find_version(versions, target):
     """Return (version, note). version is the record to submit, or None."""
     named = [v for v in versions if v["attributes"]["versionString"] == target]
@@ -326,7 +365,12 @@ def main():
             target = version["attributes"]["versionString"]
             note = f"{target} ({version['attributes'].get('appStoreState')})"
         else:
-            version, note = find_version(versions_for(args.app, platform), target)
+            found = versions_for(args.app, platform)
+            version, note = find_version(found, target)
+            if version is None and note.startswith("no version record named") and not args.dry_run:
+                created = create_version(args.app, platform, target, log)
+                if created is not None:
+                    version, note = created, f"{target} (created)"
         if version is None:
             if "already submitted" in note:
                 log(f"{platform}: {note}")
