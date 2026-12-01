@@ -267,7 +267,12 @@ export default React.forwardRef(function FlipBook({
     // the page: URL sync briefly drops ?verse= while the reader remounts.
     const saved = isNew && isSameBookChapter(resumeRef.current, abbr, chapter) ? resumeRef.current : null;
     const typography = window.getComputedStyle(measureRef.current);
-    positionLayoutRef.current = [textW, textH, gap, step, perPage, paragraphs, front.length,
+    // The font's NAME can match while a different file renders it (offline
+    // fallback). Its measured width tells whether saved page numbers still fit.
+    const pen = document.createElement('canvas').getContext('2d');
+    if (pen) pen.font = typography.font;
+    const inkWidth = pen ? Math.round(pen.measureText('In the beginning God created the heaven and the earth.').width * 10) : 0;
+    positionLayoutRef.current = [inkWidth, textW, textH, gap, step, perPage, paragraphs, front.length,
       typography.font, typography.letterSpacing, document.documentElement.dataset.a11yFont,
       carry?.columns ?? '', carry?.top ?? '', verses.length,
       verses.reduce((sum, verse) => sum + String(verse.text || '').length, 0)].join('|');
