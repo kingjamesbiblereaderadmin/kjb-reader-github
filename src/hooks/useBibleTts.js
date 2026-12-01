@@ -742,6 +742,12 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     setIntroActive(false);
     setIndex(i);
     indexRef.current = i;
+    // The wash follows the verse the reading has moved to, not the one whose
+    // audio has begun. Waiting for the element's own "playing" event left the
+    // highlight a beat behind at every verse boundary — the breath between
+    // verses plus the clip handover all had to pass first — so the mark arrived
+    // noticeably after the voice did. Set here, it lands with the verse.
+    setAudibleIndex(i);
     lastSoundRef.current = Date.now();
     resumePoint = { chapterKey, verse: list[i].verse, time: startAtRef.current };
     // Start the requested clip before competing next-verse downloads.
