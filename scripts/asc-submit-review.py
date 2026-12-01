@@ -197,7 +197,7 @@ def attach_build(version_id, build_id):
 VERSION_IN_NOTES = re.compile(r"(app\s+version\s*:?\s*)(\d+(?:\.\d+)+)", re.I)
 
 
-def sync_whats_new(version_id, target, dry_run):
+def sync_whats_new(version_id, target, dry_run, platform="IOS"):
     """Make the What's New header carry the version being submitted.
 
     A version record can be renamed (2.419 -> 2.427) while the notes still name
@@ -225,7 +225,8 @@ def sync_whats_new(version_id, target, dry_run):
             new_first = first[:m.start(2)] + target + first[m.end(2):]
             new_text = new_first + ("\n" + rest if rest else "")
         else:
-            new_text = f"iOS/MacOS App Version: {target}\n\n{text}"
+            name = "macOS" if platform == "MAC_OS" else "iOS"
+            new_text = f"{name} App Version: {target}\n\n{text}"
         changed.append((attrs.get("locale"), first, new_text.split("\n")[0]))
         if dry_run:
             continue
@@ -395,7 +396,7 @@ def main():
                 failures += 1
                 continue
 
-        synced = sync_whats_new(version["id"], target, args.dry_run)
+        synced = sync_whats_new(version["id"], target, args.dry_run, platform)
         for locale, old_head, new_head in synced:
             print(f"- {platform}: What's New header {old_head!r} -> {new_head!r} ({locale})")
 

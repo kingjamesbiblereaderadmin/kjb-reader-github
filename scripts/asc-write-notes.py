@@ -83,11 +83,17 @@ def api(method, path, params=None, body=None):
             time.sleep(wait)
 
 
-def build_text(version, raw):
-    """Owner format: version header, blank-line-separated bullets, AI footer."""
+def build_text(version, raw, platform="IOS"):
+    """Owner format: per-platform version header, blank-line bullets, AI footer.
+
+    Owner 2026-12-02: the header is dynamic per platform -- "iOS App Version: X"
+    on iOS/iPadOS and "macOS App Version: X" on Mac -- never the combined
+    "iOS/MacOS" line on both store pages.
+    """
     lines = [ln.strip() for ln in raw.replace("\\n", "\n").splitlines()]
     lines = [ln for ln in lines if ln]
-    header = f"iOS/MacOS App Version: {version}"
+    name = "macOS" if platform == "MAC_OS" else "iOS"
+    header = f"{name} App Version: {version}"
     bullets = []
     for ln in lines:
         if ln.lower().startswith("ios/macos app version") or ln.lower().startswith("ios app version") \
@@ -130,14 +136,14 @@ def main():
         print("ASC notes: skipped (no release notes given)")
         return 0
 
-    text = build_text(version, raw)
-    if len(text) > LIMIT:
-        log(f"notes are {len(text)} characters, ASC allows {LIMIT}")
-        print(f"ASC notes: not written, {len(text)} characters exceeds the {LIMIT} limit")
-        return 1
-
     failures = 0
     for platform in PLATFORMS[args.platform]:
+        text = build_text(version, raw, platform)
+        if len(text) > LIMIT:
+            log(f"{platform}: notes are {len(text)} characters, ASC allows {LIMIT}")
+            print(f"- {platform}: notes not written, {len(text)} characters exceeds the {LIMIT} limit")
+            failures += 1
+            continue
         ver = find_version(args.app, platform, version)
         if ver is None:
             log(f"{platform}: no editable record named {version}")
