@@ -504,7 +504,7 @@ jobs:
         # still processing) is refused with an annotation and the run keeps its
         # uploaded build.
         if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
-        continue-on-error: true
+        continue-on-error: false
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -855,7 +855,7 @@ jobs:
         # still processing) is refused with an annotation and the run keeps its
         # uploaded build.
         if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
-        continue-on-error: true
+        continue-on-error: false
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
