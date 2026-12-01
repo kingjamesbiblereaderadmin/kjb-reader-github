@@ -47,6 +47,16 @@ on:
         required: false
         default: ''
         type: string
+      release_notes_ios:
+        description: 'What''s New for iOS/iPadOS only, one line per bullet (blank = use release_notes)'
+        required: false
+        default: ''
+        type: string
+      release_notes_macos:
+        description: 'What''s New for macOS only, one line per bullet (blank = use release_notes)'
+        required: false
+        default: ''
+        type: string
       release_notes_locale:
         description: 'Locale the App Store release notes are written to'
         required: false
@@ -249,14 +259,15 @@ jobs:
       - name: Write App Store release notes (iOS)
         # The App Store counterpart of the Build Android release_notes option.
         # The header and the AI footer are added by the script, so the dispatch
-        # input only carries the bullets.
-        if: ${{ inputs.release_notes != '' }}
+        # input only carries the bullets. release_notes_ios wins over the shared
+        # release_notes, so iOS and macOS can ship different notes.
+        if: ${{ inputs.release_notes_ios != '' || inputs.release_notes != '' }}
         continue-on-error: true
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_RELEASE_NOTES: ${{ inputs.release_notes }}
+          ASC_RELEASE_NOTES: ${{ inputs.release_notes_ios || inputs.release_notes }}
           TARGET: ${{ steps.nextver.outputs.version }}
           LOCALE: ${{ inputs.release_notes_locale }}
         run: |
@@ -586,14 +597,15 @@ jobs:
       - name: Write App Store release notes (macOS)
         # The App Store counterpart of the Build Android release_notes option.
         # The header and the AI footer are added by the script, so the dispatch
-        # input only carries the bullets.
-        if: ${{ inputs.release_notes != '' }}
+        # input only carries the bullets. release_notes_macos wins over the
+        # shared release_notes, so iOS and macOS can ship different notes.
+        if: ${{ inputs.release_notes_macos != '' || inputs.release_notes != '' }}
         continue-on-error: true
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_RELEASE_NOTES: ${{ inputs.release_notes }}
+          ASC_RELEASE_NOTES: ${{ inputs.release_notes_macos || inputs.release_notes }}
           TARGET: ${{ steps.nextver.outputs.version }}
           LOCALE: ${{ inputs.release_notes_locale }}
         run: |
