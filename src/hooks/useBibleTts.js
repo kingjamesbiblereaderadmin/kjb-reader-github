@@ -752,6 +752,11 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     resumePoint = { chapterKey, verse: list[i].verse, time: startAtRef.current };
     // Start the requested clip before competing next-verse downloads.
     const advance = () => {
+      // The verse has been spoken to its last word, so the reading has already
+      // moved on: hand the wash (and, in the book, the page turn) to the next
+      // verse now, instead of leaving the finished verse lit through the breath
+      // between clips and the handover that follows it.
+      if (token === tokenRef.current && list[i + 1]?.kind === 'verse') setAudibleIndex(i + 1);
       const nextClip = () => { if (token === tokenRef.current) playAtRef.current?.(i + 1, token); };
       if (list[i].kind === 'sub') versePauseRef.current.wait(nextClip, 500);
       else if (list[i].kind === 'verse') versePauseRef.current.wait(nextClip, 250);
