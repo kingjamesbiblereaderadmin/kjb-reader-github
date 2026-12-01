@@ -27,11 +27,29 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
   // Finish this column. Whatever ends it stays there — a pilcrow verse, a
   // chapter opening, a subscript or a stanza name is not pulled forward, as in
   // the printed 1611 Bible — and the column is balanced to reach the foot.
+  // The exception: an opening, subscript or stanza name with none of its text
+  // under it. The estimate made when it was placed can be wrong (a drop cap or
+  // margins need more room), so check what actually ended up at the foot.
+  const passages = new WeakMap();
+  const takeStranded = () => {
+    const placed = [...probe.children].flatMap((wrapper) => [...wrapper.children]
+      .map((block) => ({ block, passage: passages.get(wrapper) })));
+    let start = placed.length;
+    while (start && placed[start - 1].block.matches(INTRO)) start -= 1;
+    // A column holding nothing else keeps them: moving them gains no room.
+    return start ? placed.slice(start) : [];
+  };
   const nextColumn = () => {
+    const stranded = takeStranded();
+    stranded.forEach(({ block }) => block.remove());
     balanceColumn(probe, height);
     columns.push(probe.innerHTML);
     probe.replaceChildren();
     wrappers = new Map();
+    stranded.forEach(({ block, passage }, index) => {
+      if (!index) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
+      wrapperFor(passage).appendChild(block);
+    });
   };
   if (prefix?.top) {
     const spacer = document.createElement('div');
@@ -45,6 +63,7 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
       wrapper.style.display = 'contents';
       probe.appendChild(wrapper);
       wrappers.set(key, wrapper);
+      passages.set(wrapper, passage);
     }
     return wrappers.get(key);
   };
