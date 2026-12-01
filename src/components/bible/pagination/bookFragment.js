@@ -100,10 +100,12 @@ function endsOnStub(probe, part) {
   const range = document.createRange();
   range.selectNodeContents(part);
   const rects = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
-  const width = probe.clientWidth;
+  const em = parseFloat(getComputedStyle(part).fontSize) || 16;
   part.remove();
-  if (rects.length < 2 || !width) return false;
-  return rects[rects.length - 1].width < width * 0.2;
+  if (rects.length < 2) return false;
+  // "A few letters": a last line no wider than about six characters. Measured
+  // in the type itself, so the rule holds in every column of every width.
+  return rects[rects.length - 1].width < em * 3;
 }
 
 // Measure the visible dash as part of every hyphenated candidate. The same
