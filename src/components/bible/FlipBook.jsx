@@ -442,12 +442,18 @@ export default React.forwardRef(function FlipBook({
     if (!spokenAt || !speaking?.playing || loading) return undefined;
     const progress = speaking.kind === 'verse' ? getProgress(`${abbr}:${chapter}:${speaking.verse}`) : 0;
     const completed = speaking.kind === 'verse' ? getCompletedWords(`${abbr}:${chapter}:${speaking.verse}`) : null;
-    const target = spokenAt === 'intro' ? 0 : spokenAt === 'end' ? pageCount - 1 : pageOf(spokenAt, progress, completed);
+    // The chapter announcement names where the reading has arrived. When the
+    // open page already carries the next chapter on (the reading rolled over
+    // from the chapter before it), that page IS where the voice is: turning to
+    // the new chapter's opening page for the announcement pulled the book off
+    // the words being read. Stay on it.
+    const target = spokenAt === 'intro' ? (carry ? page : 0)
+      : spokenAt === 'end' ? pageCount - 1 : pageOf(spokenAt, progress, completed);
     if (target == null) return undefined;
     turnToRef.current?.(target);
     // Only when the voice moves or the pages are re-laid: turning by hand stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spokenAt, speaking?.playing, pageCount, step, loading, chapterKey]);
+  }, [spokenAt, speaking?.playing, pageCount, step, loading, chapterKey, carry]);
 
   // A verse can run past the foot of the page it starts on, and the voice reads
   // on regardless — so the book used to sit on the page holding only the first
