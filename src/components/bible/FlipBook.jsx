@@ -681,9 +681,14 @@ export default React.forwardRef(function FlipBook({
     if (landing && (landing.signature !== flowSignature || landing.page !== page)) return;
     layoutLandingRef.current = null;
     const anchor = bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, page - front.length, perPage, step);
-    if (anchor) anchorRef.current = { chapterKey, ...anchor };
+    // A reflow (rotation, type size) only re-derives the page, not what the
+    // reader was looking at: a two-page spread rounds down to its left page, so
+    // taking the anchor from it would walk the position back every turn of the
+    // phone. The anchor from before the reflow is kept until the reader moves.
+    const reflowed = !!landing && anchorRef.current?.chapterKey === chapterKey && anchorRef.current.verse != null;
+    if (anchor && !reflowed) anchorRef.current = { chapterKey, ...anchor };
     const destination = turn?.to ?? page;
-    const savedAnchor = destination === page ? anchor
+    const savedAnchor = reflowed ? { ...anchorRef.current, chapterKey: undefined } : destination === page ? anchor
       : bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, destination - front.length, perPage, step);
     // Everything about a shared start except its rendered text.
     const keptCarry = carry ? { ...carry, underlay: undefined } : undefined;
