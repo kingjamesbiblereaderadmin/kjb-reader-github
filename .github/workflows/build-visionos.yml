@@ -105,6 +105,8 @@ jobs:
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
@@ -116,6 +118,9 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             archive > /tmp/xcode-archive.log 2>&1 || {
               grep -E "error:" /tmp/xcode-archive.log | head -30
               echo "archive failed; full log below"
@@ -142,6 +147,8 @@ jobs:
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
           cat > build/exportOptions.plist <<PLIST
@@ -157,7 +164,10 @@ jobs:
           PLIST
           xcodebuild -exportArchive -archivePath build/KJBVision.xcarchive \
             -exportOptionsPlist build/exportOptions.plist -exportPath build/vision-export \
-            -allowProvisioningUpdates > /tmp/xcode-export.log 2>&1 || {
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > /tmp/xcode-export.log 2>&1 || {
               grep -E "error" /tmp/xcode-export.log | head -20
               tail -30 /tmp/xcode-export.log
               exit 1
