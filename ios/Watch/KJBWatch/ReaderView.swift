@@ -25,31 +25,32 @@ struct ReaderView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Color.clear.frame(height: 0).id(0)
                     ForEach(verses) { verse in
                         verseRow(verse)
                             .id(verse.n)
                             .onTapGesture { picked = verse }
                     }
                     if let next = store.neighbour(of: place, step: 1) {
-                        Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1, proxy) }
+                        Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
                             .padding(.top, 6)
                     }
                 }
                 .padding(.horizontal, 2)
             }
+            // A new chapter is a new scroll view, so it always opens at its top.
+            .id("\(place.abbr)-\(place.chapter)")
             .onAppear { load(proxy) }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .bottomBar) {
-                Button { move(-1, nil) } label: { Image(systemName: "chevron.left") }
+                Button { move(-1) } label: { Image(systemName: "chevron.left") }
                     .disabled(store.neighbour(of: place, step: -1) == nil)
                 Button { listen(from: nil) } label: {
                     Image(systemName: speech.active && speech.playing ? "pause.fill" : "play.fill")
                 }
-                Button { move(1, nil) } label: { Image(systemName: "chevron.right") }
+                Button { move(1) } label: { Image(systemName: "chevron.right") }
                     .disabled(store.neighbour(of: place, step: 1) == nil)
             }
         }
@@ -68,7 +69,7 @@ struct ReaderView: View {
             if let heading = verse.h {
                 Text(heading.capitalized).font(.caption.italic()).foregroundStyle(.secondary)
             }
-            body(of: verse)
+            verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)
                 .padding(.vertical, 2)
@@ -79,7 +80,7 @@ struct ReaderView: View {
         }
     }
 
-    private func body(of verse: Verse) -> Text {
+    private func verseText(_ verse: Verse) -> Text {
         let words = Text(verse.t).font(.system(size: size, design: serif ? .serif : .default))
         guard numbers else { return words }
         return Text("\(verse.n) ").font(.system(size: size * 0.6, weight: .bold)).foregroundColor(.red) + words
@@ -94,13 +95,12 @@ struct ReaderView: View {
         }
     }
 
-    private func move(_ step: Int, _ proxy: ScrollViewProxy?) {
+    private func move(_ step: Int) {
         guard let next = store.neighbour(of: place, step: step) else { return }
         let wasListening = speech.active
         speech.stop()
         place = next
-        load(proxy)
-        proxy?.scrollTo(0, anchor: .top)
+        load(nil)
         if wasListening { listen(from: nil) }
     }
 
