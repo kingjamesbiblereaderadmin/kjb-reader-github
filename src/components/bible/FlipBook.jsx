@@ -685,7 +685,7 @@ export default React.forwardRef(function FlipBook({
     // reader was looking at: a two-page spread rounds down to its left page, so
     // taking the anchor from it would walk the position back every turn of the
     // phone. The anchor from before the reflow is kept until the reader moves.
-    (window.__fbdbg ||= []).push([page, !!landing, anchorRef.current?.verse, anchor?.verse, step]);
+    (window.__fbdbg ||= []).push([page, !!landing, JSON.stringify(anchorRef.current), JSON.stringify(anchor), step]);
     const reflowed = !!landing && anchorRef.current?.chapterKey === chapterKey && anchorRef.current.verse != null;
     if (anchor && !reflowed) anchorRef.current = { chapterKey, ...anchor };
     const destination = turn?.to ?? page;
