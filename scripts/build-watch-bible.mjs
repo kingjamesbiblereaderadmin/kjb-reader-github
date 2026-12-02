@@ -64,4 +64,19 @@ for (const b of list) {
   index.push({ abbr: b.abbr, name: b.short, chapters: b.chapters, ot: index.length < 39 });
 }
 writeFileSync(path.join(out, 'books.json'), JSON.stringify(index));
+
+// The Gospel page, as text blocks the watch can page through. It is taken from
+// the app's own share text, without the web links a watch cannot open.
+const gospelSrc = readFileSync(path.join(root, 'src/components/GospelContent.jsx'), 'utf8');
+const from = gospelSrc.indexOf('return `\u271d HOW TO BE SAVED') >= 0 ? gospelSrc.indexOf('return `\u271d HOW TO BE SAVED') : gospelSrc.indexOf('return `✝ HOW TO BE SAVED');
+const to = gospelSrc.indexOf('`;', from);
+if (from < 0 || to < 0) throw new Error('Gospel text not found');
+const blocks = gospelSrc.slice(from + 8, to)
+  .split(/\n━+\n/)
+  .map((block) => block.split('\n').filter((l) => !/^\$\{link/.test(l) && !/^<https?:/.test(l) && !/^<\$\{origin\}/.test(l)).join('\n').trim())
+  .filter(Boolean);
+// The closing block is only links and calls to open the website.
+const last = blocks[blocks.length - 1];
+blocks[blocks.length - 1] = last.split('\n\n').filter((p) => !/Watch|Read the full|📖|🎬|▶/.test(p)).join('\n\n').trim();
+writeFileSync(path.join(out, 'gospel.json'), JSON.stringify(blocks.filter(Boolean)));
 console.log(`Wrote ${index.length} books to ${path.relative(root, out)}`);
