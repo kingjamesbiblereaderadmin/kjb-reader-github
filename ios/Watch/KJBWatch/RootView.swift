@@ -1,42 +1,75 @@
 import SwiftUI
 
+/// The pages of the app, in the order the phone app lists them.
+enum Route: String, Hashable, CaseIterable {
+    case contents, search, saved, gospel, resources, about, settings
+
+    var title: String {
+        switch self {
+        case .contents: return "Contents"
+        case .search: return "Search"
+        case .saved: return "Saved"
+        case .gospel: return "Gospel"
+        case .resources: return "Resources"
+        case .about: return "About"
+        case .settings: return "Settings"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .contents: return "list.bullet"
+        case .search: return "magnifyingglass"
+        case .saved: return "bookmark"
+        case .gospel: return "heart"
+        case .resources: return "books.vertical"
+        case .about: return "info.circle"
+        case .settings: return "gearshape"
+        }
+    }
+}
+
 struct RootView: View {
     @EnvironmentObject var store: BibleStore
-    @State private var path: [Place] = []
+    @State private var path = NavigationPath()
     @State private var started = false
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                if let last = store.last, let info = store.book(last.abbr) {
+                if let last = store.last {
                     NavigationLink(value: last) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Continue reading").font(.footnote).foregroundStyle(.secondary)
-                            Text("\(info.name) \(last.chapter)").font(.headline)
-                        }
+                        Label {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Read").font(.headline)
+                                Text(store.reference(last.abbr, last.chapter))
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        } icon: { Image(systemName: "book") }
+                    }
+                } else {
+                    NavigationLink(value: Place(abbr: "GEN", chapter: 1)) {
+                        Label("Read", systemImage: "book")
                     }
                 }
-                if let votd = store.verseOfTheDay() {
-                    NavigationLink(value: votd.place) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Verse of the day").font(.footnote).foregroundStyle(.secondary)
-                            Text(votd.text).font(.footnote).lineLimit(4)
-                            Text(votd.reference).font(.caption2).foregroundColor(.accentColor)
-                        }
-                    }
-                }
-                Section("Old Testament") {
-                    ForEach(store.books.filter { $0.ot }) { book in
-                        NavigationLink(book.name, value: book)
-                    }
-                }
-                Section("New Testament") {
-                    ForEach(store.books.filter { !$0.ot }) { book in
-                        NavigationLink(book.name, value: book)
+                ForEach(Route.allCases, id: \.self) { route in
+                    NavigationLink(value: route) {
+                        Label(route.title, systemImage: route.icon)
                     }
                 }
             }
-            .navigationTitle("KJB")
+            .navigationTitle("KJB Reader")
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .contents: ContentsView()
+                case .search: SearchView()
+                case .saved: SavedView()
+                case .gospel: GospelView()
+                case .resources: ResourcesView()
+                case .about: AboutView()
+                case .settings: SettingsView()
+                }
+            }
             .navigationDestination(for: BookInfo.self) { book in
                 ChapterGrid(book: book)
             }
@@ -48,8 +81,28 @@ struct RootView: View {
             // Reopen on the chapter that was being read, as the phone app does.
             guard !started else { return }
             started = true
-            if let last = store.last { path = [last] }
+            if let last = store.last { path.append(last) }
         }
+    }
+}
+
+struct ContentsView: View {
+    @EnvironmentObject var store: BibleStore
+
+    var body: some View {
+        List {
+            Section("Old Testament") {
+                ForEach(store.books.filter { $0.ot }) { book in
+                    NavigationLink(book.name, value: book)
+                }
+            }
+            Section("New Testament") {
+                ForEach(store.books.filter { !$0.ot }) { book in
+                    NavigationLink(book.name, value: book)
+                }
+            }
+        }
+        .navigationTitle("Contents")
     }
 }
 
