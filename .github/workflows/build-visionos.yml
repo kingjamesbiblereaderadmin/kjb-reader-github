@@ -110,33 +110,54 @@ jobs:
           chmod 600 "$KEY"
           head -c 27 "$KEY"; echo " (key written)"
 
-      - name: Archive visionOS app
+      - name: Build (unsigned) and assemble xcarchive
         if: ${{ github.event.inputs.mode == 'device' }}
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        # Development signing cannot work here: the account has no registered
+        # devices, so automatic signing asks Apple for a development profile and
+        # fails with "Your team has no devices from which to generate a
+        # provisioning profile". Build unsigned, assemble the archive by hand,
+        # and let -exportArchive sign it with an Apple Distribution certificate
+        # and an App Store profile, which is what the main app does.
         run: |
-          set -o pipefail
+          set -euxo pipefail
           xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
-            -configuration Release \
+            -configuration Release -sdk xros \
             -destination 'generic/platform=visionOS' \
-            -archivePath build/KJBVision.xcarchive \
+            -derivedDataPath build/kjbvision-derived \
             MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            CODE_SIGN_STYLE=Automatic \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            archive > /tmp/xcode-archive.log 2>&1 || {
-              grep -E "error:" /tmp/xcode-archive.log | head -30
-              echo "archive failed; full log below"
-              tail -40 /tmp/xcode-archive.log
-              exit 1
-            }
-          tail -10 /tmp/xcode-archive.log
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          APP=build/kjbvision-derived/Build/Products/Release-xros/KJBVision.app
+          [ -d "$APP" ] || { echo "no KJBVision.app produced"; find build -name 'KJBVision.app' | head; exit 1; }
+          VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
+          BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+          mkdir -p build/KJBVision.xcarchive/Products/Applications
+          cp -R "$APP" build/KJBVision.xcarchive/Products/Applications/
+          ARC=build/KJBVision.xcarchive/Products/Applications/KJBVision.app
+          codesign --force --sign - "$ARC"
+          cat > build/KJBVision.xcarchive/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>ApplicationProperties</key>
+            <dict>
+              <key>ApplicationPath</key><string>Applications/KJBVision.app</string>
+              <key>CFBundleIdentifier</key><string>com.kingjamesbiblereader.twa</string>
+              <key>CFBundleShortVersionString</key><string>$VER</string>
+              <key>CFBundleVersion</key><string>$BUILD</string>
+              <key>SigningIdentity</key><string></string>
+              <key>Team</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            </dict>
+            <key>ArchiveVersion</key><integer>2</integer>
+            <key>CreationDate</key><date>$(date -u +%Y-%m-%dT%H:%M:%SZ)</date>
+            <key>Name</key><string>KJBVision</string>
+            <key>SchemeName</key><string>KJBVision</string>
+            <key>Project</key><dict><key>Name</key><string>KJBVision</string></dict>
+          </dict>
+          </plist>
+          EOF
+          find build/KJBVision.xcarchive -maxdepth 3
 
       - name: Verify the archive is a visionOS app with the record's bundle id
         if: ${{ github.event.inputs.mode == 'device' }}
