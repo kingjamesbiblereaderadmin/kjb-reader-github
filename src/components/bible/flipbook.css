@@ -530,3 +530,15 @@ html[data-kjb-book-immersive] [data-kjb-app-footer] { display: none !important; 
 html[data-kjb-book-immersive] .kjb-book-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* One wash only. The player also puts .kjb-speaking (the reading view's own
+   wash and left rule) on the verse, and in book view that landed under the
+   .kjb-fb-* wash, so the floated drop-cap group - painted separately - was
+   tinted twice and looked doubled. The book's own classes paint the verse;
+   the generic one is silenced here (notes keep theirs, set above). */
+.kjb-flipbook .kjb-speaking:not(.kjb-fb-note) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  transition: none;
+}
+.kjb-flipbook .kjb-speaking .kjb-dropcap-group,
+.kjb-flipbook .kjb-speaking .kjb-dropcap-letter { background-color: transparent !important; }
