@@ -62,6 +62,12 @@ on:
         required: false
         default: 'en-GB'
         type: string
+      include_watch:
+        description: 'Embed the Apple Watch app in the iOS build (it ships with the iPhone app)'
+        required: false
+        default: 'embed'
+        type: choice
+        options: [embed, skip]
       submit_for_review:
         description: 'After uploading, sync the What''s New header, attach the build and submit to App Review'
         required: false
@@ -308,6 +314,30 @@ jobs:
           AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
         run: node scripts/fetch-audio-bundle.js ios
 
+      - name: Build the Apple Watch app for embedding
+        # Owner 2026-12-02: the watch app ships inside the iOS app. App Store
+        # Connect has no separate watch app record, so the only way it reaches
+        # users is nested in this bundle, with the same build number.
+        if: ${{ inputs.include_watch == 'embed' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          brew install xcodegen >/dev/null 2>&1 || true
+          ( cd ios/Watch && xcodegen generate )
+          xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
+            -configuration Release -destination 'generic/platform=watchOS' \
+            -derivedDataPath build/watch-device \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates build > /tmp/xcode-watch.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-watch.log | head -30
+              tail -30 /tmp/xcode-watch.log
+              exit 1
+            }
+          echo "watch app built:"; find build/watch-device -name 'KJBWatch.app' | head -1
+
       - name: Build (unsigned) and assemble xcarchive
         run: |
           set -euxo pipefail
@@ -357,6 +387,16 @@ jobs:
           </plist>
           EOF
           find build/App.xcarchive -maxdepth 3
+      - name: Embed the Apple Watch app in the archive
+        if: ${{ inputs.include_watch == 'embed' }}
+        run: |
+          set -euo pipefail
+          WATCH_APP=$(find build/watch-device -name 'KJBWatch.app' | head -1)
+          IOS_APP=$(find build -name 'App.app' -path '*.xcarchive/Products/Applications/*' | head -1)
+          [ -n "$WATCH_APP" ] || { echo "watch app missing from build/watch-device"; exit 1; }
+          [ -n "$IOS_APP" ] || { echo "App.app missing from the xcarchive"; exit 1; }
+          ./scripts/embed-watch.sh "$WATCH_APP" "$IOS_APP"
+
       - name: Verify the archive carries the Listen audio
         # A short bundle would show up as silent verses in the app, so fail the
         # build rather than ship one.
