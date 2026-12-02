@@ -343,6 +343,9 @@ def main():
                     help="report what would happen; change nothing")
     ap.add_argument("--allow-build-version-mismatch", action="store_true",
                     help="submit even when the build's own version differs from the record")
+    ap.add_argument("--attach-only", action="store_true",
+                    help="attach the build to its version record and stop, "
+                         "without opening a review submission")
     ap.add_argument("--verify", action="store_true",
                     help="create the review submission and delete it again without submitting")
     args = ap.parse_args()
@@ -459,6 +462,11 @@ def main():
             failures += 1
             continue
         log(f"{platform}: build {build_no} attached to {target}")
+
+        if args.attach_only:
+            print(f"- {platform}: build {build_no} attached to {target} "
+                  f"(not submitted)")
+            continue
 
         sub_id = open_submission(args.app, platform)
         created = False

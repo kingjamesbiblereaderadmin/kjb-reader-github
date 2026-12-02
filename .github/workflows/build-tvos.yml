@@ -36,9 +36,9 @@ on:
         options: [upload, skip]
         default: upload
       submit_for_review:
-        description: 'After upload, attach the build and submit to App Review'
+        description: 'After upload: skip, attach the build only, or attach and submit to App Review'
         type: choice
-        options: [skip, submit]
+        options: [skip, attach, submit]
         default: skip
 
 jobs:
@@ -177,7 +177,7 @@ jobs:
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
 
       - name: Submit to App Review
-        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' && github.event.inputs.submit_for_review == 'submit' }}
+        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' && (github.event.inputs.submit_for_review == 'submit' || github.event.inputs.submit_for_review == 'attach') }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -189,4 +189,5 @@ jobs:
           /tmp/ascvenv/bin/python scripts/asc-submit-review.py \
             --app "${{ github.event.inputs.asc_app_id }}" --platform TV_OS \
             --version "${{ steps.ver.outputs.version }}" --build "$BUILD_NUMBER" \
-            --wait-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"
+            --wait-minutes 45 \
+            ${{ github.event.inputs.submit_for_review == 'attach' && '--attach-only' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
