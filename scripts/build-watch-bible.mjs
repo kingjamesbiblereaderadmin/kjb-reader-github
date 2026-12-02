@@ -26,7 +26,24 @@ console.log = log;
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const clean = (t) => t.replace(/^¶\s*/, '').replace(/[\[\]]/g, '').replace(/­/g, '').replace(/\s+/g, ' ').trim();
+// The first words of a chapter are printed in capitals (IN the beginning, THE
+// LORD is my shepherd). Set them in normal case, keeping LORD and GOD as printed.
+const unshout = (t) => {
+  const words = t.split(' ');
+  const caps = (w) => /^[A-Z]{2,}[^a-z]*$/.test(w) || w === 'I';
+  if (!caps(words[0]) || words[0] === 'I') return t;
+  let i = 0;
+  while (i < words.length && caps(words[i]) && words[i] !== 'I') {
+    const bare = words[i].replace(/[^A-Za-z]/g, '');
+    if (!['LORD', 'GOD'].includes(bare) || i === 0 && bare !== 'LORD' && bare !== 'GOD') {
+      words[i] = words[i].charAt(0) + words[i].slice(1).toLowerCase();
+      if (i > 0) words[i] = words[i].toLowerCase();
+    }
+    i += 1;
+  }
+  return words.join(' ');
+};
+const clean = (t) => unshout(t.replace(/^¶\s*/, '').replace(/[\[\]]/g, '').replace(/­/g, '').replace(/\s+/g, ' ').trim());
 
 // Canonical order and short names come from the app's own book list.
 const src = readFileSync(path.join(root, 'src/lib/bibleData.js'), 'utf8');
