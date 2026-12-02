@@ -4,7 +4,7 @@ name: KJBWatch
 options:
   bundleIdPrefix: com.kingjamesbiblereader
   deploymentTarget:
-    watchOS: "9.0"
+    watchOS: "10.0"
 targets:
   KJBWatch:
     type: application
