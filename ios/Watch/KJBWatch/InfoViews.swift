@@ -20,25 +20,38 @@ struct GospelView: View {
 }
 
 struct ResourcesView: View {
+    /// The phone's Resources page, in the same order. Every row opens its link:
+    /// watchOS can hand a URL to the paired iPhone or to Safari.
     private let items: [(String, String, String)] = [
-        ("KJBI.org", "Free online Bible college", "kjbi.org"),
-        ("KJB Defence", "Materials on the King James Bible and modern versions", "kingjamesbiblereader.com/kjb-defence"),
-        ("Español", "Recursos bíblicos en español", "kingjamesbiblereader.com/espanol"),
-        ("Discord", "The KJB Reader community and bot", "kingjamesbiblereader.com/discord"),
-        ("Contact", "Questions or feedback", "kingjamesbiblereader@outlook.sg"),
+        ("KJBI.org", "Free online Bible college", "https://kjbi.org"),
+        ("KJB Defence", "Materials on the King James Bible and modern versions", "https://kingjamesbiblereader.com/kjb-defence"),
+        ("KJB SidePanel", "The browser extension for any web page", "https://chromewebstore.google.com/detail/kjb-reader-sidepanel/gbnipepkpenjgdpjfepgcgddmgbofmah"),
+        ("Bible Resources (Español)", "Recursos bíblicos en español", "https://kingjamesbiblereader.com/espanol"),
+        ("Discord", "The KJB Reader community and bot", "https://kingjamesbiblereader.com/discord"),
+        ("YouTube", "Preaching and teaching", "https://youtube.com/@shawnr325av"),
+        ("Rumble", "Preaching and teaching", "https://rumble.com/user/Godisgracious1031"),
+        ("TikTok", "Short videos", "https://www.tiktok.com/@svdbyfaithinr325av"),
+        ("Instagram", "Short videos", "https://www.instagram.com/svdbyfaithinhisbloodr325av/"),
+        ("Linktree", "Every link in one place", "https://linktr.ee/shawnr325av"),
+        ("Email", "Questions or feedback", "mailto:kingjamesbiblereader@outlook.sg"),
     ]
 
     var body: some View {
         List {
             ForEach(items, id: \.0) { item in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.0).font(.headline)
-                    Text(item.1).font(.footnote).foregroundStyle(.secondary)
-                    Text(item.2).font(.caption2).foregroundColor(.accentColor)
+                if let url = URL(string: item.2) {
+                    Link(destination: url) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.0).font(.headline)
+                            Text(item.1).font(.footnote).foregroundStyle(.secondary)
+                            Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
+                                .font(.system(size: 10))
+                                .foregroundColor(.accentColor)
+                                .lineLimit(1)
+                        }
+                    }
                 }
             }
-            Text("Open these on your iPhone or computer.")
-                .font(.caption2).foregroundStyle(.secondary)
         }
         .navigationTitle("Resources")
     }

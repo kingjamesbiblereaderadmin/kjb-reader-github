@@ -54,3 +54,19 @@ enum Pref {
     static let numbers = "kjb.numbers"       // Bool
     static let speed = "kjb.speed"           // 1 ... 9 (5 = normal)
 }
+
+/// The front matter the phone draws itself, exported by
+/// scripts/build-watch-bible.mjs from src/lib/bibleSubscripts.js: Psalm
+/// superscriptions, book colophons, the closing end markers and the two
+/// testament title pages. Keys are "<abbr>:<chapter>".
+struct FrontMatter: Codable {
+    var subscripts: [String: String] = [:]
+    var colophons: [String: String] = [:]
+    var ends: [String: String] = [:]
+    var testaments: [String: [String]] = [:]
+
+    func subscriptText(_ abbr: String, _ chapter: Int) -> String? { subscripts["\(abbr):\(chapter)"] }
+    func colophonText(_ abbr: String, _ chapter: Int) -> String? { colophons["\(abbr):\(chapter)"] }
+    func endMarker(_ abbr: String, _ chapter: Int) -> String? { ends["\(abbr):\(chapter)"] }
+    func testamentLines(_ key: String) -> [String] { testaments[key] ?? [] }
+}

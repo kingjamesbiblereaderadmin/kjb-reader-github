@@ -76,6 +76,9 @@ struct RootView: View {
             .navigationDestination(for: Place.self) { place in
                 ReaderView(place: place)
             }
+            .navigationDestination(for: TitleTarget.self) { target in
+                TitlePageView(target: target)
+            }
         }
         .onAppear {
             // Reopen on the chapter that was being read, as the phone app does.
@@ -92,11 +95,13 @@ struct ContentsView: View {
     var body: some View {
         List {
             Section("Old Testament") {
+                NavigationLink("Title Page", value: TitleTarget.testament("old"))
                 ForEach(store.books.filter { $0.ot }) { book in
                     NavigationLink(book.name, value: book)
                 }
             }
             Section("New Testament") {
+                NavigationLink("Title Page", value: TitleTarget.testament("new"))
                 ForEach(store.books.filter { !$0.ot }) { book in
                     NavigationLink(book.name, value: book)
                 }
@@ -112,7 +117,13 @@ struct ChapterGrid: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 6) {
+            VStack(spacing: 8) {
+                NavigationLink(value: TitleTarget.book(book.abbr)) {
+                    Label("Title Page", systemImage: "book.closed")
+                        .font(.footnote)
+                }
+                .buttonStyle(.bordered)
+                LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                     NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
                         Text("\(chapter)")
@@ -121,8 +132,9 @@ struct ChapterGrid: View {
                     }
                     .buttonStyle(.bordered)
                 }
+                }
+                .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 4)
         }
         .navigationTitle(book.name)
     }

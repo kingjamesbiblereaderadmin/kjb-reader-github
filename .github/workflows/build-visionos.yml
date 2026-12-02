@@ -1,0 +1,121 @@
+name: Build visionOS app
+
+# Builds the visionOS app from ios/Vision/project.yml. It shares the Bible data
+# and the platform-agnostic sources with the watch app.
+#
+# A visionOS app IS its own App Store Connect app, unlike a watch app, so it
+# needs its own ASC record (bundle id com.kingjamesbiblereader.twa.visionos).
+# App records cannot be created through the ASC API, so the record is made once
+# in App Store Connect; after that this workflow can upload and submit with the
+# same scripts/asc-submit-review.py the iOS and macOS releases use.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'simulator = compile check, device = signed visionOS app'
+        type: choice
+        options: [simulator, device]
+        default: simulator
+      build_number:
+        description: 'Build number (blank = this run number)'
+        required: false
+        default: ''
+        type: string
+      marketing_version:
+        description: 'Marketing version (blank = 1.<build_number>)'
+        required: false
+        default: ''
+        type: string
+      asc_app_id:
+        description: 'visionOS ASC app id (blank = build only, no upload)'
+        required: false
+        default: ''
+        type: string
+      submit_for_review:
+        description: 'After upload, attach the build and submit to App Review'
+        type: choice
+        options: [skip, submit]
+        default: skip
+
+jobs:
+  visionos:
+    runs-on: macos-15
+    env:
+      BUILD_NUMBER: ${{ github.event.inputs.build_number != '' && github.event.inputs.build_number || github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Resolve version
+        id: ver
+        run: |
+          V="${{ github.event.inputs.marketing_version }}"
+          [ -n "$V" ] || V="1.${BUILD_NUMBER}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "visionOS app $V (build $BUILD_NUMBER)"
+
+      - name: Generate project
+        run: cd ios/Vision && xcodegen generate
+
+      - name: Build for visionOS Simulator
+        if: ${{ github.event.inputs.mode == 'simulator' }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
+            -destination 'generic/platform=visionOS Simulator' \
+            -derivedDataPath build/vision \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Write App Store Connect API key
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: Build signed visionOS app
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
+            -configuration Release \
+            -destination 'generic/platform=visionOS' \
+            -derivedDataPath build/vision-device \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates \
+            build | tail -40
+
+      - name: Upload visionOS artifact
+        if: ${{ github.event.inputs.mode == 'device' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: KJBVision-${{ steps.ver.outputs.version }}-${{ env.BUILD_NUMBER }}
+          path: build/vision-device/**/KJBVision.app
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Submit to App Review
+        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.asc_app_id != '' && github.event.inputs.submit_for_review == 'submit' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          python3 -m venv /tmp/ascvenv
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascvenv/bin/python scripts/asc-submit-review.py \
+            --app "${{ github.event.inputs.asc_app_id }}" --platform VISION_OS \
+            --version "${{ steps.ver.outputs.version }}" --build "$BUILD_NUMBER" \
+            --wait-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"

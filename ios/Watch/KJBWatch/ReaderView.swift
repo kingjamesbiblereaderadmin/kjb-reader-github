@@ -25,10 +25,41 @@ struct ReaderView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
+                    // The Psalm's superscription sits above verse 1, italic and
+                    // centred, exactly where the phone puts it.
+                    if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                        Text(sub)
+                            .font(.system(size: size * 0.8, design: .serif).italic())
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, 2)
+                    }
                     ForEach(verses) { verse in
                         verseRow(verse)
                             .id(verse.n)
                             .onTapGesture { picked = verse }
+                    }
+                    // The book's colophon closes the last chapter, and the two
+                    // end markers close Malachi and Revelation.
+                    if let colophon = store.front.colophonText(place.abbr, place.chapter) {
+                        Text(colophon)
+                            .font(.system(size: size * 0.8, design: .serif).italic())
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 8)
+                    }
+                    if let end = store.front.endMarker(place.abbr, place.chapter) {
+                        Text(end)
+                            .font(.system(size: size * 0.75, weight: .semibold, design: .serif))
+                            .tracking(2)
+                            .textCase(.uppercase)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 10)
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }

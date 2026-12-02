@@ -8,6 +8,7 @@ import SwiftUI
 final class BibleStore: ObservableObject {
     let books: [BookInfo]
     let gospel: [String]
+    let front: FrontMatter
 
     @Published var last: Place? {
         didSet { saveLast() }
@@ -21,6 +22,7 @@ final class BibleStore: ObservableObject {
     init() {
         books = Self.load("books", as: [BookInfo].self) ?? []
         gospel = Self.load("gospel", as: [String].self) ?? []
+        front = Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter()
         if let data = UserDefaults.standard.data(forKey: Self.lastKey),
            let place = try? JSONDecoder().decode(Place.self, from: data) {
             last = place

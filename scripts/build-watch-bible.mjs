@@ -65,6 +65,46 @@ for (const b of list) {
 }
 writeFileSync(path.join(out, 'books.json'), JSON.stringify(index));
 
+// --- front matter the phone draws itself -------------------------------------
+// Psalm superscriptions, book colophons, the closing end markers and the two
+// testament title pages all live outside the verse text on the phone, so they
+// are exported here and drawn by the watch views in the same places.
+const subsMod = await import(pathToFileURL(path.join(root, 'src/lib/bibleSubscripts.js')).href);
+const byName = new Map();
+for (const b of list) { byName.set(b.short.toLowerCase(), b.abbr); byName.set(b.api.toLowerCase(), b.abbr); }
+const keyToAbbr = (key) => {
+  const [name, chapter] = [key.slice(0, key.lastIndexOf(':')), key.slice(key.lastIndexOf(':') + 1)];
+  const abbr = byName.get(name.toLowerCase());
+  return abbr ? `${abbr}:${chapter}` : null;
+};
+const remap = (source) => {
+  const outMap = {};
+  for (const [key, value] of Object.entries(source || {})) {
+    const mapped = keyToAbbr(key);
+    if (mapped) outMap[mapped] = String(value).replace(/¶\s*/g, '').trim();
+  }
+  return outMap;
+};
+const frontMatter = {
+  subscripts: remap(subsMod.SUBSCRIPTS),
+  colophons: remap(subsMod.COLOPHONS),
+  ends: { 'MAL:4': 'The End of the Prophets', 'REV:22': 'The End' },
+  testaments: {
+    old: ['THE', 'HOLY BIBLE', 'CONTAINING THE', 'OLD AND NEW TESTAMENTS',
+      'TRANSLATED OUT OF THE ORIGINAL TONGUES: AND WITH',
+      'THE FORMER TRANSLATIONS DILIGENTLY COMPARED',
+      "AND REVISED, BY HIS MAJESTY'S SPECIAL COMMAND",
+      'APPOINTED TO BE READ IN CHURCHES', 'AUTHORISED KING JAMES BIBLE'],
+    new: ['THE', 'NEW', 'TESTAMENT', 'OF', 'OUR LORD AND SAVIOUR', 'JESUS CHRIST',
+      'TRANSLATED OUT OF THE ORIGINAL GREEK: AND WITH',
+      'THE FORMER TRANSLATIONS DILIGENTLY COMPARED',
+      "AND REVISED, BY HIS MAJESTY'S SPECIAL COMMAND",
+      'APPOINTED TO BE READ IN CHURCHES'],
+  },
+};
+writeFileSync(path.join(out, 'frontmatter.json'), JSON.stringify(frontMatter));
+
+
 // The Gospel page, as text blocks the watch can page through. It is taken from
 // the app's own share text, without the web links a watch cannot open.
 const gospelSrc = readFileSync(path.join(root, 'src/components/GospelContent.jsx'), 'utf8');
@@ -73,10 +113,13 @@ const to = gospelSrc.indexOf('`;', from);
 if (from < 0 || to < 0) throw new Error('Gospel text not found');
 const blocks = gospelSrc.slice(from + 8, to)
   .split(/\n━+\n/)
-  .map((block) => block.split('\n').filter((l) => !/^\$\{link/.test(l) && !/^<https?:/.test(l) && !/^<\$\{origin\}/.test(l)).join('\n').trim())
+  .map((block) => block.split('\n').filter((l) => !/^\$\{link/.test(l) && !/^<https?:/.test(l) && !/^<\$\{origin\}/.test(l)
+    // Link labels whose URL is dropped (a watch cannot open them) would be left
+    // dangling, so the label goes with the link.
+    && !/^(📖|▶|🎬)|^(Watch the Gospel|Read the full gospel)/.test(l)).join('\n').trim())
   .filter(Boolean);
-// The closing block is only links and calls to open the website.
-const last = blocks[blocks.length - 1];
-blocks[blocks.length - 1] = last.split('\n\n').filter((p) => !/Watch|Read the full|📖|🎬|▶/.test(p)).join('\n\n').trim();
+// Owner 2026-12-02: the watch keeps the WHOLE How to be saved text. Only the
+// lines that are web links are dropped, because a watch cannot open them; the
+// closing paragraph stays so the page ends the same way it does on the phone.
 writeFileSync(path.join(out, 'gospel.json'), JSON.stringify(blocks.filter(Boolean)));
 console.log(`Wrote ${index.length} books to ${path.relative(root, out)}`);
