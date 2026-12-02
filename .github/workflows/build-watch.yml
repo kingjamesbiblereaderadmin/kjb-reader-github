@@ -82,34 +82,44 @@ jobs:
             }
           tail -10 /tmp/xcode-sim.log
 
-      - name: Build signed watchOS app
+      - name: Archive signed watchOS app
+        # Archive, not build: automatic signing during a plain build only ever
+        # produces a development signature, and a watch app nested in a
+        # distribution iOS build has to be distribution-signed. The ASC key auth
+        # is what lets xcodebuild register the watch App ID and fetch its profile.
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
             -configuration Release \
             -destination 'generic/platform=watchOS' \
-            -derivedDataPath build/watch-device \
+            -archivePath build/KJBWatch.xcarchive \
             MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGN_STYLE=Automatic \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             -allowProvisioningUpdates \
-            build > /tmp/xcode-device.log 2>&1 || {
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive > /tmp/xcode-device.log 2>&1 || {
               grep -E "error:" /tmp/xcode-device.log | head -30
-              echo "device build failed; full log below"
+              echo "device archive failed; full log below"
               tail -40 /tmp/xcode-device.log
               exit 1
             }
           tail -10 /tmp/xcode-device.log
+          codesign -dv build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app 2>&1 | grep -E 'Authority|Identifier' || true
 
       - name: Verify the bundle Apple will accept
         if: ${{ github.event.inputs.mode == 'device' }}
         run: |
           set -euo pipefail
-          APP=$(find build/watch-device -name 'KJBWatch.app' | head -1)
+          APP=$(find build/KJBWatch.xcarchive/Products/Applications -maxdepth 1 -name 'KJBWatch.app' | head -1)
           [ -n "$APP" ] || { echo "no KJBWatch.app produced"; exit 1; }
           echo "app: $APP"
           PLIST="$APP/Info.plist"
@@ -128,7 +138,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: KJBWatch-${{ steps.ver.outputs.version }}-${{ env.BUILD_NUMBER }}
-          path: build/watch-device/**/KJBWatch.app
+          path: build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app
           if-no-files-found: error
           retention-days: 14
 
