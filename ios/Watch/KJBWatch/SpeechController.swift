@@ -34,9 +34,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         stop()
         generation += 1
         self.onFinished = onFinished
+        #if !os(tvOS)
+        // AVAudioSession does not exist on tvOS; the system plays speech there.
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio)
         try? session.setActive(true)
+        #endif
 
         var utterances: [AVSpeechUtterance] = []
         func add(_ text: String, verse: Int?) {

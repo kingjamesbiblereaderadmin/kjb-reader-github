@@ -1,0 +1,37 @@
+# tvOS app. Same pattern as the visionOS one: it reuses the watch app's models,
+# store, speech controller and Bible JSON, and adds a ten-foot reading layout.
+#
+# It uses the MAIN app's bundle id (com.kingjamesbiblereader.twa) because the
+# TV_OS platform lives on the same App Store Connect record as iOS, macOS and
+# visionOS, so the build has to match that record's bundle id.
+# Generate with:  brew install xcodegen && cd ios/TV && xcodegen generate
+name: KJBTV
+options:
+  bundleIdPrefix: com.kingjamesbiblereader
+  deploymentTarget:
+    tvOS: "17.0"
+targets:
+  KJBTV:
+    type: application
+    platform: tvOS
+    sources:
+      - path: TVApp.swift
+      - path: TVRoot.swift
+      - path: ../Watch/KJBWatch/Models.swift
+      - path: ../Watch/KJBWatch/BibleStore.swift
+      - path: ../Watch/KJBWatch/SpeechController.swift
+      # The Bible text stays a plain folder so Bundle.main finds bible/GEN.json.
+      - path: ../Watch/KJBWatch/bible
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kingjamesbiblereader.twa
+        INFOPLIST_FILE: Info.plist
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "3"
+schemes:
+  KJBTV:
+    build: { targets: { KJBTV: all } }

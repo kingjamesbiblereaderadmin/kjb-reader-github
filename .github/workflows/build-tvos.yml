@@ -1,0 +1,180 @@
+name: Build tvOS app
+
+# Builds the tvOS app from ios/TV/project.yml.
+#
+# tvOS lives on the MAIN App Store Connect record (6813352869) as its own
+# platform, so the build carries that record's bundle id
+# (com.kingjamesbiblereader.twa) and uploads to the same app id as iOS and
+# macOS. Its version record is 1.0, so the marketing version defaults to 1.0 and
+# only the build number moves.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'simulator = compile check, device = archive, export and upload'
+        type: choice
+        options: [simulator, device]
+        default: simulator
+      build_number:
+        description: 'Build number (blank = this run number)'
+        required: false
+        default: ''
+        type: string
+      marketing_version:
+        description: 'Marketing version (blank = 1.0, the record already on ASC)'
+        required: false
+        default: ''
+        type: string
+      asc_app_id:
+        description: 'ASC app id (blank = 6813352869, the KJB Reader record)'
+        required: false
+        default: '6813352869'
+        type: string
+      upload:
+        description: 'Upload the exported ipa to App Store Connect'
+        type: choice
+        options: [upload, skip]
+        default: upload
+      submit_for_review:
+        description: 'After upload, attach the build and submit to App Review'
+        type: choice
+        options: [skip, submit]
+        default: skip
+
+jobs:
+  tvos:
+    runs-on: macos-15
+    env:
+      BUILD_NUMBER: ${{ github.event.inputs.build_number != '' && github.event.inputs.build_number || github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Resolve version
+        id: ver
+        run: |
+          V="${{ github.event.inputs.marketing_version }}"
+          [ -n "$V" ] || V="1.0"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tvOS app $V (build $BUILD_NUMBER)"
+
+      - name: Generate project
+        run: cd ios/TV && xcodegen generate
+
+      - name: Build for tvOS Simulator
+        if: ${{ github.event.inputs.mode == 'simulator' }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/TV/KJBTV.xcodeproj -scheme KJBTV \
+            -destination 'generic/platform=tvOS Simulator' \
+            -derivedDataPath build/tv \
+            CODE_SIGNING_ALLOWED=NO build > /tmp/xcode-sim.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-sim.log | head -30
+              echo "simulator build failed; full log below"
+              tail -40 /tmp/xcode-sim.log
+              exit 1
+            }
+          tail -10 /tmp/xcode-sim.log
+
+      - name: Write App Store Connect API key
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: Archive tvOS app
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/TV/KJBTV.xcodeproj -scheme KJBTV \
+            -configuration Release \
+            -destination 'generic/platform=tvOS' \
+            -archivePath build/KJBTV.xcarchive \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates \
+            archive > /tmp/xcode-archive.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-archive.log | head -30
+              echo "archive failed; full log below"
+              tail -40 /tmp/xcode-archive.log
+              exit 1
+            }
+          tail -10 /tmp/xcode-archive.log
+
+      - name: Verify the archive is a tvOS app with the record's bundle id
+        if: ${{ github.event.inputs.mode == 'device' }}
+        run: |
+          set -euo pipefail
+          APP=$(find build/KJBTV.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "no .app in the archive"; exit 1; }
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          echo "bundle=$BUNDLE build=$BUILD"
+          [ "$BUNDLE" = "com.kingjamesbiblereader.twa" ] || { echo "bundle id must match the ASC record"; exit 1; }
+          [ "$BUILD" = "$BUILD_NUMBER" ] || { echo "build number mismatch"; exit 1; }
+          grep -q '<string>tvOS</string>\|<string>tvos</string>' "$APP/Info.plist" \
+            || echo "note: platform key not spelled out in Info.plist; the SDK stamps it"
+
+      - name: Export ipa
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          cat > build/exportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/KJBTV.xcarchive \
+            -exportOptionsPlist build/exportOptions.plist -exportPath build/tv-export \
+            -allowProvisioningUpdates > /tmp/xcode-export.log 2>&1 || {
+              grep -E "error" /tmp/xcode-export.log | head -20
+              tail -30 /tmp/xcode-export.log
+              exit 1
+            }
+          ls -la build/tv-export
+
+      - name: Upload to App Store Connect
+        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          IPA=$(find build/tv-export -name '*.ipa' | head -1)
+          [ -n "$IPA" ] || { echo "no ipa exported"; exit 1; }
+          xcrun altool --upload-app -f "$IPA" -t appletvos \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+
+      - name: Submit to App Review
+        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' && github.event.inputs.submit_for_review == 'submit' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          python3 -m venv /tmp/ascvenv
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascvenv/bin/python scripts/asc-submit-review.py \
+            --app "${{ github.event.inputs.asc_app_id }}" --platform TV_OS \
+            --version "${{ steps.ver.outputs.version }}" --build "$BUILD_NUMBER" \
+            --wait-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"
