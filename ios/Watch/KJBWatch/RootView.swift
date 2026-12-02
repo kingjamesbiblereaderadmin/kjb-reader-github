@@ -21,7 +21,7 @@ struct RootView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Verse of the day").font(.footnote).foregroundStyle(.secondary)
                             Text(votd.text).font(.footnote).lineLimit(4)
-                            Text(votd.reference).font(.caption2).foregroundStyle(.tint)
+                            Text(votd.reference).font(.caption2).foregroundColor(.accentColor)
                         }
                     }
                 }
