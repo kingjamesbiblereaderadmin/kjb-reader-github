@@ -66,7 +66,13 @@ jobs:
           xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
             -destination 'generic/platform=visionOS Simulator' \
             -derivedDataPath build/vision \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            CODE_SIGNING_ALLOWED=NO build > /tmp/xcode-sim.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-sim.log | head -30
+              echo "simulator build failed; full log below"
+              tail -40 /tmp/xcode-sim.log
+              exit 1
+            }
+          tail -10 /tmp/xcode-sim.log
 
       - name: Write App Store Connect API key
         if: ${{ github.event.inputs.mode == 'device' }}
@@ -94,7 +100,13 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             -allowProvisioningUpdates \
-            build | tail -40
+            build > /tmp/xcode-device.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-device.log | head -30
+              echo "device build failed; full log below"
+              tail -40 /tmp/xcode-device.log
+              exit 1
+            }
+          tail -10 /tmp/xcode-device.log
 
       - name: Upload visionOS artifact
         if: ${{ github.event.inputs.mode == 'device' }}

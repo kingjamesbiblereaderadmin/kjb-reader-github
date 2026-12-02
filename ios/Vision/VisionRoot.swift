@@ -29,7 +29,7 @@ struct VisionRoot: View {
             if let book {
                 VisionChapterPicker(book: book) { place = $0 }
             } else {
-                VisionReader(place: $place)
+                VisionReader(place: place)
             }
         }
     }

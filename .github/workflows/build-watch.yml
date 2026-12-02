@@ -74,7 +74,13 @@ jobs:
           xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
             -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath build/watch \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            CODE_SIGNING_ALLOWED=NO build > /tmp/xcode-sim.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-sim.log | head -30
+              echo "simulator build failed; full log below"
+              tail -40 /tmp/xcode-sim.log
+              exit 1
+            }
+          tail -10 /tmp/xcode-sim.log
 
       - name: Build signed watchOS app
         if: ${{ github.event.inputs.mode == 'device' }}
@@ -91,7 +97,13 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             -allowProvisioningUpdates \
-            build | tail -40
+            build > /tmp/xcode-device.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-device.log | head -30
+              echo "device build failed; full log below"
+              tail -40 /tmp/xcode-device.log
+              exit 1
+            }
+          tail -10 /tmp/xcode-device.log
 
       - name: Verify the bundle Apple will accept
         if: ${{ github.event.inputs.mode == 'device' }}
