@@ -347,7 +347,16 @@ jobs:
               tail -30 /tmp/xcode-watch.log
               exit 1
             }
-          WATCH_APP=$(find build/KJBWatch.xcarchive/Products/Applications -maxdepth 1 -name 'KJBWatch.app' | head -1)
+          # xcodebuild can exit 0 without leaving the app where we expect it, so
+          # look for it and, when it is missing, show what the archive actually
+          # produced instead of failing on an empty find.
+          WATCH_APP=$(find build -name 'KJBWatch.app' -maxdepth 5 2>/dev/null | head -1)
+          if [ -z "$WATCH_APP" ]; then
+            echo "::error::no KJBWatch.app under build/ after archive"
+            echo "--- build tree:"; find build -maxdepth 3 -name '*.xcarchive' -o -maxdepth 2 -type d | head -20
+            echo "--- archive log tail:"; tail -40 /tmp/xcode-watch.log
+            exit 1
+          fi
           echo "watch app archived: $WATCH_APP"
           codesign -dv "$WATCH_APP" 2>&1 | grep -E 'Authority|Identifier' || true
 
@@ -404,7 +413,7 @@ jobs:
         if: ${{ inputs.include_watch == 'embed' }}
         run: |
           set -euo pipefail
-          WATCH_APP=$(find build/KJBWatch.xcarchive/Products/Applications -maxdepth 1 -name 'KJBWatch.app' | head -1)
+          WATCH_APP=$(find build -name 'KJBWatch.app' -maxdepth 5 2>/dev/null | head -1)
           IOS_APP=$(find build -name 'App.app' -path '*.xcarchive/Products/Applications/*' | head -1)
           [ -n "$WATCH_APP" ] || { echo "watch app missing from the watch archive"; exit 1; }
           [ -n "$IOS_APP" ] || { echo "App.app missing from the xcarchive"; exit 1; }
