@@ -1,18 +1,17 @@
 name: Build visionOS app
 
-# Builds the visionOS app from ios/Vision/project.yml. It shares the Bible data
-# and the platform-agnostic sources with the watch app.
+# Builds the visionOS app from ios/Vision/project.yml.
 #
-# A visionOS app IS its own App Store Connect app, unlike a watch app, so it
-# needs its own ASC record (bundle id com.kingjamesbiblereader.twa.visionos).
-# App records cannot be created through the ASC API, so the record is made once
-# in App Store Connect; after that this workflow can upload and submit with the
-# same scripts/asc-submit-review.py the iOS and macOS releases use.
+# visionOS lives on the MAIN App Store Connect record (6813352869) as its own
+# platform, so the build carries that record's bundle id
+# (com.kingjamesbiblereader.twa) and uploads to the same app id as iOS and
+# macOS. Its version record is 1.0, so the marketing version defaults to 1.0 and
+# only the build number moves.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'simulator = compile check, device = signed visionOS app'
+        description: 'simulator = compile check, device = archive, export and upload'
         type: choice
         options: [simulator, device]
         default: simulator
@@ -22,15 +21,20 @@ on:
         default: ''
         type: string
       marketing_version:
-        description: 'Marketing version (blank = 1.<build_number>)'
+        description: 'Marketing version (blank = 1.0, the record already on ASC)'
         required: false
         default: ''
         type: string
       asc_app_id:
-        description: 'visionOS ASC app id (blank = build only, no upload)'
+        description: 'ASC app id (blank = 6813352869, the KJB Reader record)'
         required: false
-        default: ''
+        default: '6813352869'
         type: string
+      upload:
+        description: 'Upload the exported ipa to App Store Connect'
+        type: choice
+        options: [upload, skip]
+        default: upload
       submit_for_review:
         description: 'After upload, attach the build and submit to App Review'
         type: choice
@@ -52,7 +56,7 @@ jobs:
         id: ver
         run: |
           V="${{ github.event.inputs.marketing_version }}"
-          [ -n "$V" ] || V="1.${BUILD_NUMBER}"
+          [ -n "$V" ] || V="1.0"
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "visionOS app $V (build $BUILD_NUMBER)"
 
@@ -85,7 +89,7 @@ jobs:
           printf '%s' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
 
-      - name: Build signed visionOS app
+      - name: Archive visionOS app
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -94,31 +98,74 @@ jobs:
           xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
             -configuration Release \
             -destination 'generic/platform=visionOS' \
-            -derivedDataPath build/vision-device \
+            -archivePath build/KJBVision.xcarchive \
             MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGN_STYLE=Automatic \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             -allowProvisioningUpdates \
-            build > /tmp/xcode-device.log 2>&1 || {
-              grep -E "error:" /tmp/xcode-device.log | head -30
-              echo "device build failed; full log below"
-              tail -40 /tmp/xcode-device.log
+            archive > /tmp/xcode-archive.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-archive.log | head -30
+              echo "archive failed; full log below"
+              tail -40 /tmp/xcode-archive.log
               exit 1
             }
-          tail -10 /tmp/xcode-device.log
+          tail -10 /tmp/xcode-archive.log
 
-      - name: Upload visionOS artifact
+      - name: Verify the archive is a visionOS app with the record's bundle id
         if: ${{ github.event.inputs.mode == 'device' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: KJBVision-${{ steps.ver.outputs.version }}-${{ env.BUILD_NUMBER }}
-          path: build/vision-device/**/KJBVision.app
-          if-no-files-found: error
-          retention-days: 14
+        run: |
+          set -euo pipefail
+          APP=$(find build/KJBVision.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "no .app in the archive"; exit 1; }
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          echo "bundle=$BUNDLE build=$BUILD"
+          [ "$BUNDLE" = "com.kingjamesbiblereader.twa" ] || { echo "bundle id must match the ASC record"; exit 1; }
+          [ "$BUILD" = "$BUILD_NUMBER" ] || { echo "build number mismatch"; exit 1; }
+          grep -q '<string>visionOS</string>\|<string>visionos</string>' "$APP/Info.plist" \
+            || echo "note: platform key not spelled out in Info.plist; the SDK stamps it"
+
+      - name: Export ipa
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          cat > build/exportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/KJBVision.xcarchive \
+            -exportOptionsPlist build/exportOptions.plist -exportPath build/vision-export \
+            -allowProvisioningUpdates > /tmp/xcode-export.log 2>&1 || {
+              grep -E "error" /tmp/xcode-export.log | head -20
+              tail -30 /tmp/xcode-export.log
+              exit 1
+            }
+          ls -la build/vision-export
+
+      - name: Upload to App Store Connect
+        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          IPA=$(find build/vision-export -name '*.ipa' | head -1)
+          [ -n "$IPA" ] || { echo "no ipa exported"; exit 1; }
+          xcrun altool --upload-app -f "$IPA" -t visionos \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
 
       - name: Submit to App Review
-        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.asc_app_id != '' && github.event.inputs.submit_for_review == 'submit' }}
+        if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' && github.event.inputs.submit_for_review == 'submit' }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

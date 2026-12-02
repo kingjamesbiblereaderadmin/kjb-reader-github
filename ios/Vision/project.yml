@@ -1,5 +1,9 @@
 # visionOS app. Shares the Bible data and the platform-agnostic sources with the
 # watch app, so both read the same JSON made by scripts/build-watch-bible.mjs.
+#
+# It uses the MAIN app's bundle id (com.kingjamesbiblereader.twa): the visionOS
+# platform lives on the same App Store Connect record as iOS and macOS, so the
+# build has to match that record's bundle id.
 # Generate with:  brew install xcodegen && cd ios/Vision && xcodegen generate
 name: KJBVision
 options:
@@ -21,7 +25,7 @@ targets:
         type: folder
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kingjamesbiblereader.twa.visionos
+        PRODUCT_BUNDLE_IDENTIFIER: com.kingjamesbiblereader.twa
         INFOPLIST_FILE: Info.plist
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
