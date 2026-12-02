@@ -98,8 +98,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.appstoreconnect/private_keys"
-          printf '%s' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          # The secret may be the PEM itself or base64 of it; writing the base64
+          # straight to disk is what made xcodebuild fail with
+          # CryptoKitASN1Error.invalidPEMDocument.
+          if printf '%s' "$ASC_KEY_P8" | head -c 5 | grep -q 'BEGIN'; then
+            printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 -d > "$KEY"
+          fi
+          chmod 600 "$KEY"
+          head -c 27 "$KEY"; echo " (key written)"
 
       - name: Archive tvOS app
         if: ${{ github.event.inputs.mode == 'device' }}
