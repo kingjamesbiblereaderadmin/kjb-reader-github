@@ -1,28 +1,127 @@
-name: Build Apple Watch app (check)
+name: Build Apple Watch app
 
-# Manual only. Generates the Xcode project from ios/Watch/project.yml and builds
-# the watch app for the watchOS Simulator, to prove it compiles. Nothing is
-# signed or uploaded.
+# Builds the Apple Watch app from ios/Watch/project.yml.
+#
+# mode=simulator proves it compiles (no signing).
+# mode=device produces a signed watchOS .app carrying the run's build number and
+# marketing version, and checks the two things Apple requires for it to ship
+# with the iPhone app:
+#   - CFBundleVersion matches the iOS build number (a watch app with a
+#     different build number is rejected inside the iOS bundle),
+#   - WKCompanionAppBundleIdentifier is the iOS bundle id, so App Store Connect
+#     delivers it as part of that app rather than as a stray.
+#
+# Delivery is through the iOS app: Apple Watch apps are not separate App Store
+# Connect apps, so the signed KJBWatch.app must be embedded in the iOS bundle
+# for the release that carries it. This workflow builds and verifies that
+# artifact; embedding it in ios/App/App.xcodeproj is the companion step.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'simulator = compile check, device = signed watchOS app'
+        type: choice
+        options: [simulator, device]
+        default: simulator
+      build_number:
+        description: 'Build number (blank = the run number it ships with)'
+        required: false
+        default: ''
+        type: string
+      marketing_version:
+        description: 'Marketing version (blank = 2.<build_number>)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   watch:
     runs-on: macos-15
+    env:
+      BUILD_NUMBER: ${{ github.event.inputs.build_number != '' && github.event.inputs.build_number || github.run_number }}
     steps:
       - uses: actions/checkout@v5
+
       - name: Install XcodeGen
         run: brew install xcodegen
+
+      - name: Resolve version
+        id: ver
+        run: |
+          V="${{ github.event.inputs.marketing_version }}"
+          [ -n "$V" ] || V="2.${BUILD_NUMBER}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "watch app $V (build $BUILD_NUMBER)"
+
       - name: Generate project
         run: cd ios/Watch && xcodegen generate
+
+      - name: Write App Store Connect API key
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
       - name: Build for watchOS Simulator
+        if: ${{ github.event.inputs.mode == 'simulator' }}
         run: |
           set -o pipefail
           xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
             -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath build/watch \
             CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Build signed watchOS app
+        if: ${{ github.event.inputs.mode == 'device' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
+            -configuration Release \
+            -destination 'generic/platform=watchOS' \
+            -derivedDataPath build/watch-device \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates \
+            build | tail -40
+
+      - name: Verify the bundle Apple will accept
+        if: ${{ github.event.inputs.mode == 'device' }}
+        run: |
+          set -euo pipefail
+          APP=$(find build/watch-device -name 'KJBWatch.app' | head -1)
+          [ -n "$APP" ] || { echo "no KJBWatch.app produced"; exit 1; }
+          echo "app: $APP"
+          PLIST="$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :WKApplication' "$PLIST"
+          COMPANION=$(/usr/libexec/PlistBuddy -c 'Print :WKCompanionAppBundleIdentifier' "$PLIST")
+          BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")
+          VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")
+          MKT=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")
+          echo "bundle: $BID | companion: $COMPANION | version: $MKT ($VER)"
+          test "$COMPANION" = "com.kingjamesbiblereader.twa" || { echo "companion bundle id mismatch"; exit 1; }
+          test "$VER" = "$BUILD_NUMBER" || { echo "build number $VER does not match the run ($BUILD_NUMBER)"; exit 1; }
+          du -sh "$APP"
+
+      - name: Upload watch app
+        if: ${{ github.event.inputs.mode == 'device' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: KJBWatch-${{ steps.ver.outputs.version }}-${{ env.BUILD_NUMBER }}
+          path: build/watch-device/**/KJBWatch.app
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Show bundle contents
+        if: ${{ github.event.inputs.mode == 'simulator' }}
         run: |
           APP=$(find build/watch -name 'KJBWatch.app' | head -1)
           echo "$APP"; ls "$APP" | head; du -sh "$APP"
