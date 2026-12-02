@@ -689,7 +689,7 @@ export default React.forwardRef(function FlipBook({
     const reflowed = !!landing && anchorRef.current?.chapterKey === chapterKey && anchorRef.current.verse != null;
     if (anchor && !reflowed) anchorRef.current = { chapterKey, ...anchor };
     const destination = turn?.to ?? page;
-    const savedAnchor = reflowed ? { ...anchorRef.current, chapterKey: undefined } : destination === page ? anchor
+    const savedAnchor = reflowed ? (({ chapterKey: _k, ...rest }) => rest)(anchorRef.current) : destination === page ? anchor
       : bookPageAnchor(measureRef.current, `${abbr}:${chapter}`, destination - front.length, perPage, step);
     // Everything about a shared start except its rendered text.
     const keptCarry = carry ? { ...carry, underlay: undefined } : undefined;
