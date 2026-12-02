@@ -321,17 +321,27 @@ jobs:
         if: ${{ inputs.include_watch == 'embed' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           brew install xcodegen >/dev/null 2>&1 || true
           ( cd ios/Watch && xcodegen generate )
+          # The watch target needs the same App Store Connect key auth the iOS
+          # export uses, otherwise xcodebuild has no account to create the watch
+          # App ID, its profile and a distribution signature from.
           xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
             -configuration Release -destination 'generic/platform=watchOS' \
             -derivedDataPath build/watch-device \
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            -allowProvisioningUpdates build > /tmp/xcode-watch.log 2>&1 || {
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            build > /tmp/xcode-watch.log 2>&1 || {
               grep -E "error:" /tmp/xcode-watch.log | head -30
               tail -30 /tmp/xcode-watch.log
               exit 1
