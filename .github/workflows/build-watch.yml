@@ -106,9 +106,8 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
-          xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
-            -configuration Release \
-            -destination 'generic/platform=watchOS' \
+          xcodebuild -project ios/Watch/KJBWatch.xcodeproj -target KJBWatch \
+            -configuration Release -sdk watchos \
             -archivePath build/KJBWatch.xcarchive \
             MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \

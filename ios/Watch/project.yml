@@ -28,3 +28,7 @@ targets:
 schemes:
   KJBWatch:
     build: { targets: { KJBWatch: all } }
+    # Without an archive action the generated scheme cannot be archived, which
+    # is why `xcodebuild ... -scheme KJBWatch archive` exited without writing an
+    # xcarchive.
+    archive: { config: Release }
