@@ -78,6 +78,18 @@ jobs:
             }
           tail -10 /tmp/xcode-sim.log
 
+      - name: Upload simulator app (runs in Simulator.app without Xcode)
+        # The .app alone runs in Simulator.app with no Xcode install: unzip the
+        # artifact, then `xcrun simctl install booted <Name>.app` (or drag it onto
+        # the simulator window).
+        if: ${{ github.event.inputs.mode == 'simulator' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: KJB-Reader-TV-simapp
+          path: build/**/*.app
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Write App Store Connect API key
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
