@@ -43,11 +43,20 @@ on:
 
 jobs:
   tvos:
-    runs-on: macos-15
+    runs-on: xcode-27
     env:
       BUILD_NUMBER: ${{ github.event.inputs.build_number != '' && github.event.inputs.build_number || github.run_number }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Select Xcode 27.0 (GM)
+        # App Store Connect refuses a tvOS/visionOS build made with an older SDK:
+        # "This app was built with the tvOS 18.5 SDK. tvOS apps must be built with
+        # the tvOS 26 SDK or later." The hosted macos-15 image only carries 18.5,
+        # so these jobs run on the same Xcode 27 machine the main app uses.
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.0"
 
       - name: Install XcodeGen
         run: brew install xcodegen
