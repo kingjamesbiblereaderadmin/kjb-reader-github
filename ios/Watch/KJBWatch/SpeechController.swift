@@ -1,0 +1,107 @@
+import AVFoundation
+import SwiftUI
+
+/// Reads a chapter aloud with the watch's own voice, verse by verse, and tells
+/// the reader which verse is being spoken so it can be highlighted. (The phone
+/// app's recorded voice is far too large to carry on a watch.)
+@MainActor
+final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+    @Published private(set) var playing = false
+    @Published private(set) var paused = false
+    /// The verse being spoken now (nil during the chapter announcement).
+    @Published private(set) var current: Int?
+    @Published private(set) var active = false
+
+    private let synth = AVSpeechSynthesizer()
+    private var verseOf: [ObjectIdentifier: Int?] = [:]
+    private var lastUtterance: ObjectIdentifier?
+    private var onFinished: (() -> Void)?
+    private var generation = 0
+
+    override init() {
+        super.init()
+        synth.delegate = self
+    }
+
+    private func rate(_ speed: Int) -> Float {
+        // 5 is the voice's normal pace; each step is about 10 percent.
+        let factor = 1.0 + Double(speed - 5) * 0.1
+        let value = Double(AVSpeechUtteranceDefaultSpeechRate) * factor
+        return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate), max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
+    }
+
+    func start(title: String, verses: [Verse], from verse: Int?, speed: Int, onFinished: @escaping () -> Void) {
+        stop()
+        generation += 1
+        self.onFinished = onFinished
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio)
+        try? session.setActive(true)
+
+        var utterances: [AVSpeechUtterance] = []
+        func add(_ text: String, verse: Int?) {
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.rate = rate(speed)
+            utterance.voice = AVSpeechSynthesisVoice(language: "en-GB") ?? AVSpeechSynthesisVoice(language: "en-US")
+            utterance.postUtteranceDelay = verse == nil ? 0.4 : 0.15
+            verseOf[ObjectIdentifier(utterance)] = .some(verse)
+            utterances.append(utterance)
+        }
+        if verse == nil || verse == 1 { add(title, verse: nil) }
+        for item in verses where item.n >= (verse ?? 1) {
+            add(item.t, verse: item.n)
+        }
+        guard !utterances.isEmpty else { return }
+        lastUtterance = ObjectIdentifier(utterances[utterances.count - 1])
+        active = true
+        playing = true
+        paused = false
+        utterances.forEach { synth.speak($0) }
+    }
+
+    func toggle() {
+        if synth.isPaused {
+            synth.continueSpeaking()
+            paused = false
+            playing = true
+        } else if synth.isSpeaking {
+            synth.pauseSpeaking(at: .word)
+            paused = true
+            playing = false
+        }
+    }
+
+    func stop() {
+        generation += 1
+        onFinished = nil
+        verseOf.removeAll()
+        lastUtterance = nil
+        if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
+        playing = false
+        paused = false
+        active = false
+        current = nil
+    }
+
+    // MARK: AVSpeechSynthesizerDelegate
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor in
+            if let entry = self.verseOf[id] { self.current = entry }
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor in
+            guard id == self.lastUtterance else { return }
+            let done = self.onFinished
+            self.onFinished = nil
+            self.current = nil
+            self.playing = false
+            self.active = false
+            done?()
+        }
+    }
+}

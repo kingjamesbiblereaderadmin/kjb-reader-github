@@ -1,70 +1,56 @@
 import Foundation
 import SwiftUI
 
-struct BookInfo: Codable, Identifiable, Hashable {
-    let abbr: String
-    let name: String
-    let chapters: Int
-    let ot: Bool
-    var id: String { abbr }
-}
-
-struct Verse: Codable, Identifiable, Hashable {
-    let n: Int
-    let t: String
-    let h: String?
-    var id: Int { n }
-}
-
-/// A place in the Bible. Kept as plain values so it can be saved and compared.
-struct Place: Codable, Hashable {
-    var abbr: String
-    var chapter: Int
-}
-
 /// Reads the Bible text bundled with the watch app (one small JSON file per
 /// book, made by scripts/build-watch-bible.mjs from the same PCE text the
-/// phone app uses) and remembers where the reader was.
+/// phone app uses), and keeps the reader's place, saved verses and highlights.
 @MainActor
 final class BibleStore: ObservableObject {
     let books: [BookInfo]
+    let gospel: [String]
+
     @Published var last: Place? {
-        didSet { save() }
+        didSet { saveLast() }
     }
-    @Published var fontStep: Int {
-        didSet { UserDefaults.standard.set(fontStep, forKey: "kjb.fontStep") }
-    }
+    @Published private(set) var saved: [SavedVerse] = []
 
     private var cache: [String: [[Verse]]] = [:]
     private static let lastKey = "kjb.last"
+    private static let savedKey = "kjb.saved"
 
     init() {
-        if let url = Bundle.main.url(forResource: "books", withExtension: "json", subdirectory: "bible"),
-           let data = try? Data(contentsOf: url),
-           let list = try? JSONDecoder().decode([BookInfo].self, from: data) {
-            books = list
-        } else {
-            books = []
-        }
+        books = Self.load("books", as: [BookInfo].self) ?? []
+        gospel = Self.load("gospel", as: [String].self) ?? []
         if let data = UserDefaults.standard.data(forKey: Self.lastKey),
            let place = try? JSONDecoder().decode(Place.self, from: data) {
             last = place
         }
-        fontStep = UserDefaults.standard.integer(forKey: "kjb.fontStep")
+        if let data = UserDefaults.standard.data(forKey: Self.savedKey),
+           let list = try? JSONDecoder().decode([SavedVerse].self, from: data) {
+            saved = list
+        }
     }
 
-    private func save() {
-        guard let last, let data = try? JSONEncoder().encode(last) else { return }
+    nonisolated static func load<T: Decodable>(_ name: String, as type: T.Type) -> T? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: "bible"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    private func saveLast() {
+        guard let last, let data = try? JSONEncoder().encode(Place(abbr: last.abbr, chapter: last.chapter)) else { return }
         UserDefaults.standard.set(data, forKey: Self.lastKey)
+    }
+
+    private func saveSaved() {
+        if let data = try? JSONEncoder().encode(saved) { UserDefaults.standard.set(data, forKey: Self.savedKey) }
     }
 
     func book(_ abbr: String) -> BookInfo? { books.first { $0.abbr == abbr } }
 
     func verses(_ abbr: String, chapter: Int) -> [Verse] {
         if cache[abbr] == nil {
-            guard let url = Bundle.main.url(forResource: abbr, withExtension: "json", subdirectory: "bible"),
-                  let data = try? Data(contentsOf: url),
-                  let chapters = try? JSONDecoder().decode([[Verse]].self, from: data) else { return [] }
+            guard let chapters = Self.load(abbr, as: [[Verse]].self) else { return [] }
             // Only a few books are kept in memory at once; the watch has little to spare.
             if cache.count > 3 { cache.removeAll() }
             cache[abbr] = chapters
@@ -84,21 +70,50 @@ final class BibleStore: ObservableObject {
         return Place(abbr: other.abbr, chapter: step > 0 ? 1 : other.chapters)
     }
 
-    /// One verse for the day, the same for everyone on a given date.
-    func verseOfTheDay(on date: Date = Date()) -> (reference: String, text: String, place: Place)? {
-        let picks: [(String, Int, Int)] = [
-            ("JHN", 3, 16), ("PSA", 23, 1), ("PRO", 3, 5), ("ISA", 41, 10), ("ROM", 8, 28),
-            ("PHP", 4, 13), ("JER", 29, 11), ("PSA", 46, 1), ("MAT", 11, 28), ("JOS", 1, 9),
-            ("ROM", 12, 2), ("PSA", 119, 105), ("HEB", 11, 1), ("GAL", 2, 20), ("EPH", 2, 8),
-            ("PSA", 27, 1), ("MAT", 6, 33), ("1JN", 1, 9), ("PSA", 121, 1), ("2TI", 1, 7),
-            ("ISA", 40, 31), ("JHN", 14, 6), ("ROM", 5, 8), ("PSA", 34, 8), ("MAT", 5, 16),
-            ("1CO", 13, 4), ("PRO", 16, 3), ("PHP", 4, 6), ("JAS", 1, 5), ("PSA", 91, 1),
-            ("COL", 3, 23),
-        ]
-        let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
-        let pick = picks[(day - 1) % picks.count]
-        guard let info = book(pick.0),
-              let verse = verses(pick.0, chapter: pick.1).first(where: { $0.n == pick.2 }) else { return nil }
-        return ("\(info.name) \(pick.1):\(pick.2)", verse.t, Place(abbr: pick.0, chapter: pick.1))
+    // MARK: Saved verses and highlights
+
+    func entry(_ abbr: String, _ chapter: Int, _ verse: Int) -> SavedVerse? {
+        saved.first { $0.abbr == abbr && $0.chapter == chapter && $0.verse == verse }
+    }
+
+    func mark(_ abbr: String, _ chapter: Int, _ verse: Int) -> Mark? {
+        entry(abbr, chapter, verse)?.mark
+    }
+
+    func isSaved(_ abbr: String, _ chapter: Int, _ verse: Int) -> Bool {
+        entry(abbr, chapter, verse) != nil
+    }
+
+    func toggleSaved(_ abbr: String, _ chapter: Int, _ verse: Int) {
+        if let index = saved.firstIndex(where: { $0.abbr == abbr && $0.chapter == chapter && $0.verse == verse }) {
+            saved.remove(at: index)
+        } else {
+            saved.insert(SavedVerse(abbr: abbr, chapter: chapter, verse: verse, mark: nil, date: Date()), at: 0)
+        }
+        saveSaved()
+    }
+
+    /// Highlight a verse (saving it), or clear the highlight with nil.
+    func setMark(_ mark: Mark?, _ abbr: String, _ chapter: Int, _ verse: Int) {
+        if let index = saved.firstIndex(where: { $0.abbr == abbr && $0.chapter == chapter && $0.verse == verse }) {
+            saved[index].mark = mark
+        } else if mark != nil {
+            saved.insert(SavedVerse(abbr: abbr, chapter: chapter, verse: verse, mark: mark, date: Date()), at: 0)
+        }
+        saveSaved()
+    }
+
+    func remove(at offsets: IndexSet) {
+        saved.remove(atOffsets: offsets)
+        saveSaved()
+    }
+
+    func text(of item: SavedVerse) -> String {
+        verses(item.abbr, chapter: item.chapter).first { $0.n == item.verse }?.t ?? ""
+    }
+
+    func reference(_ abbr: String, _ chapter: Int, _ verse: Int? = nil) -> String {
+        let name = book(abbr)?.name ?? abbr
+        return verse == nil ? "\(name) \(chapter)" : "\(name) \(chapter):\(verse!)"
     }
 }
