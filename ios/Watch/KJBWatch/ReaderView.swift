@@ -98,7 +98,13 @@ struct ReaderView: View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
             if let heading = verse.h {
-                Text(heading.capitalized).font(.caption.italic()).foregroundStyle(.secondary)
+                // Owner 2026-12-02: subscripts, notes and postscripts are all
+                // centred, so a section heading sits centred above its verse.
+                Text(heading.capitalized)
+                    .font(.caption.italic())
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)

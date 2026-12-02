@@ -71,6 +71,7 @@ struct VisionReader: View {
                     Text(sub)
                         .font(.system(size: 16, design: .serif).italic())
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
 
@@ -80,6 +81,8 @@ struct VisionReader: View {
                             Text(heading.capitalized)
                                 .font(.system(size: 14).italic())
                                 .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
                         }
                         Text("\(verse.n) ").font(.system(size: 13, weight: .bold)).foregroundColor(.red)
                             + Text(verse.t).font(.system(size: 20, design: .serif))
@@ -91,6 +94,7 @@ struct VisionReader: View {
                     Text(colophon)
                         .font(.system(size: 16, design: .serif).italic())
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 10)
                 }
