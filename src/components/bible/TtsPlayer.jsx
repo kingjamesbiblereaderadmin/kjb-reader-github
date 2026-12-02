@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, X, ChevronUp, ChevronRight, RotateCcw, Repeat, CloudDownload, Info } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import OutputDeviceMenu from '@/components/bible/OutputDeviceMenu';
@@ -519,7 +519,9 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
 
   useEffect(() => () => clearSpeaking(), []);
 
-  useEffect(() => {
+  // Layout effect: the book's wash is set in the same commit as the verse
+  // change, not a paint later.
+  useLayoutEffect(() => {
     publishSpeaking(tts.isActive ? { chapterKey, verse: tts.currentVerse, kind: tts.currentKind, intro: tts.introActive, playing: tts.status === 'playing', reading: tts.status === 'playing' || tts.status === 'loading' } : null);
   }, [chapterKey, tts.isActive, tts.currentVerse, tts.currentKind, tts.introActive, tts.status]);
   useEffect(() => () => publishSpeaking(null), []);

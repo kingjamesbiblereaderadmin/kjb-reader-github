@@ -620,13 +620,22 @@ export default React.forwardRef(function FlipBook({
     // The closing line ("The End", "The End of the Prophets") is read last, so
     // it lights up like the notes do while the voice is on it.
     root.querySelectorAll('.kjb-fb-endmark').forEach((el) => el.classList.toggle('kjb-fb-speaking', spokenAt === 'end'));
+  });
+
+  // The first verse that begins on the open pages. It measures text, so it runs
+  // only when the pages or their layout change - not on every render, where it
+  // was walking the chapter's verses at each verse boundary of the voice and
+  // making the reading wash arrive late in long chapters.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
     let first = '';
     for (const v of verses) {
       const at = pageOf(`[data-fbv="${v.verse}"]`);
       if (at != null && at >= page && at < page + step) { first = String(v.verse); break; }
     }
     root.dataset.firstVerse = first;
-  });
+  }, [page, step, verses, pageOf, flowSignature, pageCount]);
 
 
   useEffect(() => {
