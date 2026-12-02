@@ -1,0 +1,28 @@
+name: Build Apple Watch app (check)
+
+# Manual only. Generates the Xcode project from ios/Watch/project.yml and builds
+# the watch app for the watchOS Simulator, to prove it compiles. Nothing is
+# signed or uploaded.
+on:
+  workflow_dispatch:
+
+jobs:
+  watch:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: cd ios/Watch && xcodegen generate
+      - name: Build for watchOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath build/watch \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Show bundle contents
+        run: |
+          APP=$(find build/watch -name 'KJBWatch.app' | head -1)
+          echo "$APP"; ls "$APP" | head; du -sh "$APP"
