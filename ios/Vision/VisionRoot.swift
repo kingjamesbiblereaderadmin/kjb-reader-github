@@ -171,9 +171,9 @@ struct VisionReader: View {
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
                             }
-                            Text(AttributedString.numberedVerse(verse, size: textSize,
-                                                                numberSize: textSize * 0.65,
-                                                                serif: true))
+                            AttributedString.numberedVerse(verse, size: textSize,
+                                                          numberSize: textSize * 0.65,
+                                                          serif: true)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
