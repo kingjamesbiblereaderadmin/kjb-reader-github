@@ -6,9 +6,19 @@
       "scale": "1x"
     },
     {
+      "filename": "Layer-1@2x.png",
+      "idiom": "visionos",
+      "scale": "2x"
+    },
+    {
       "filename": "Layer-2.png",
       "idiom": "visionos",
       "scale": "1x"
+    },
+    {
+      "filename": "Layer-2@2x.png",
+      "idiom": "visionos",
+      "scale": "2x"
     }
   ],
   "info": {
