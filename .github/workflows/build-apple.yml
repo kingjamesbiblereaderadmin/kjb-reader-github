@@ -480,6 +480,26 @@ jobs:
       # signed IPA really carries the share extension and the App Group
       # entitlement on both the app and the extension. A missing extension fails
       # the job before upload; a missing App Group is reported as a warning.
+      - name: Verify the watch app is inside the IPA
+        if: ${{ inputs.include_watch == 'embed' }}
+        # ITMS-90493 'at Payload/App.app/Watch we expect to see only 1 bundle you
+        # have 0 bundles' means the folder is there but empty, which is what a
+        # copied symlink produces. Check the exported IPA itself.
+        run: |
+          set -euo pipefail
+          IPA=$(find build -name '*.ipa' | head -1)
+          echo "ipa: $IPA"
+          WORK=$(mktemp -d)
+          unzip -q "$IPA" -d "$WORK"
+          WATCH="$WORK/Payload/App.app/Watch"
+          echo "--- Payload/App.app/Watch:"
+          ls -la "$WATCH" 2>&1 || true
+          COUNT=$(find "$WATCH" -maxdepth 1 -name '*.app' -type d 2>/dev/null | wc -l | tr -d ' ')
+          echo "watch bundles: $COUNT"
+          [ "$COUNT" = "1" ] || { echo "::error::the IPA does not carry exactly one watch app in Watch/"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$WATCH/KJBWatch.app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WATCH/KJBWatch.app/Info.plist"
+
       - name: Verify share extension in IPA
         run: |
           set -u

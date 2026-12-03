@@ -14,6 +14,18 @@ WATCH_APP="${1:?path to KJBWatch.app}"
 IOS_APP="${2:?path to the iOS App.app}"
 
 [ -d "$WATCH_APP" ] || { echo "no watch app at $WATCH_APP" >&2; exit 1; }
+
+# The archive exposes the watch app through a symlink in BuildProductsPath.
+# Copy the real directory, never the link, or the IPA ends up with an empty
+# Watch folder and Apple rejects it with ITMS-90493.
+REAL_WATCH=$(cd "$(dirname "$WATCH_APP")" && pwd -P)/$(basename "$WATCH_APP")
+if [ -L "$WATCH_APP" ]; then
+  REAL_WATCH=$(readlink -f "$WATCH_APP" 2>/dev/null || python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$WATCH_APP")
+fi
+echo "watch source: $WATCH_APP -> $REAL_WATCH"
+WATCH_APP="$REAL_WATCH"
+[ -d "$WATCH_APP" ] || { echo "watch app does not resolve to a directory" >&2; exit 1; }
+[ -f "$WATCH_APP/Info.plist" ] || { echo "watch app has no Info.plist at $WATCH_APP" >&2; exit 1; }
 [ -d "$IOS_APP" ] || { echo "no iOS app at $IOS_APP" >&2; exit 1; }
 
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$2/Info.plist"; }
@@ -33,8 +45,10 @@ echo "ios:   $IOS_BUNDLE build $IOS_BUILD"
 DEST="$IOS_APP/Watch"
 mkdir -p "$DEST"
 python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$DEST/KJBWatch.app"
-cp -R "$WATCH_APP" "$DEST/KJBWatch.app"
+ditto "$WATCH_APP" "$DEST/KJBWatch.app"
 echo "embedded at $DEST/KJBWatch.app"
+[ -d "$DEST/KJBWatch.app" ] && [ ! -L "$DEST/KJBWatch.app" ] || { echo "embedded watch app is not a real directory" >&2; exit 1; }
+[ -f "$DEST/KJBWatch.app/Info.plist" ] || { echo "embedded watch app has no Info.plist" >&2; exit 1; }
 du -sh "$DEST/KJBWatch.app"
 
 # The outer signature no longer covers the new nested app, so re-sign it with the
