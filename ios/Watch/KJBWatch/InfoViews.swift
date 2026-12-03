@@ -87,6 +87,12 @@ struct AboutView: View {
                         .font(.system(size: 10))
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                Text("MORE")
+                    .font(.system(size: 8, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Text("The full app, with every feature: kingjamesbiblereader.com/download")
+                    .font(.system(size: 10))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("Version \(version)")
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)

@@ -528,6 +528,18 @@ private struct TVAboutView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .focusable(true)
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("MORE")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
+                        .font(.system(size: 22, design: .serif))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .focusable(true)
+
                 Text("Version \(version)")
                     .font(.system(size: 18))
                     .foregroundStyle(.primary)

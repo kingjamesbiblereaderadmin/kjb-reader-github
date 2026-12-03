@@ -341,6 +341,18 @@ struct VisionAboutView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                Link(destination: URL(string: "https://kingjamesbiblereader.com/download")!) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("MORE")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
+                            .font(.system(size: 16, design: .serif))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.vertical, 6)
+
                 Text("Version \(version)")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
