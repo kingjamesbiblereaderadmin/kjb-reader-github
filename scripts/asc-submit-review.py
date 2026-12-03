@@ -483,7 +483,29 @@ def main():
                 continue
             created = True
 
+        # Owner 2026-12-04: ASC answers 409 STATE_ERROR.ENTITY_STATE_INVALID
+        # ("appStoreVersions ... is not in valid state ... cannot be reviewed")
+        # when a version is added to a submission straight after its record was
+        # created or renamed by the rename job in the same run. The record
+        # settles within a minute or two, so retry with backoff instead of
+        # failing the release, and fall back to a fresh submission if an older
+        # draft keeps refusing it.
         item = add_item(sub_id, version["id"])
+        for attempt in range(1, 7):
+            if item.status_code in (200, 201) or item.status_code not in (409, 500, 502, 503):
+                break
+            wait = 15 * attempt
+            log(f"{platform}: adding the version got {item.status_code}, "
+                f"retry {attempt}/6 in {wait}s: {item.text[:160]}")
+            time.sleep(wait)
+            item = add_item(sub_id, version["id"])
+        if item.status_code not in (200, 201) and not created:
+            log(f"{platform}: submission {sub_id} still refuses the version, "
+                f"trying a fresh one")
+            fresh, resp = create_submission(args.app, platform)
+            if fresh:
+                sub_id = fresh
+                item = add_item(sub_id, version["id"])
         if item.status_code not in (200, 201):
             log(f"{platform}: adding the version failed ({item.status_code}): {item.text[:300]}")
             print(f"- {platform}: not submitted, adding the version failed ({item.status_code})")
