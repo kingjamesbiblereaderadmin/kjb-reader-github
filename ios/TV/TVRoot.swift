@@ -2,12 +2,13 @@ import SwiftUI
 
 /// The extra pages the television offers beside the Bible itself.
 enum TVPage: Hashable {
-    case gospel, resources
+    case gospel, resources, about
 
     var title: String {
         switch self {
         case .gospel: return "Gospel"
         case .resources: return "Resources"
+        case .about: return "About"
         }
     }
 
@@ -15,6 +16,7 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "heart.fill"
         case .resources: return "books.vertical.fill"
+        case .about: return "info.circle"
         }
     }
 }
@@ -42,7 +44,7 @@ struct TVRoot: View {
                 // Owner 2026-12-03: the Gospel and Resources pages the other
                 // platforms have, reachable from the home screen.
                 HStack(spacing: 24) {
-                    ForEach([TVPage.gospel, .resources], id: \.self) { item in
+                    ForEach([TVPage.gospel, .resources, .about], id: \.self) { item in
                         Button {
                             page = item
                         } label: {
@@ -88,6 +90,7 @@ struct TVRoot: View {
                 switch item {
                 case .gospel: TVGospelView()
                 case .resources: TVResourcesView()
+                case .about: TVAboutView()
                 }
             }
         }
@@ -196,6 +199,7 @@ private struct TVReader: View {
     @Environment(\.dismiss) private var dismiss
     @State var place: Place
     @State private var speed = 5
+    @AppStorage(Pref.fontStep) private var fontStep = 0
     @FocusState private var focusedVerse: Int?
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
@@ -261,6 +265,16 @@ private struct TVReader: View {
                 Label("Main Menu", systemImage: "chevron.left")
                     .font(.system(size: 22, weight: .medium))
             }
+            if let previous = store.neighbour(of: place, step: -1) {
+                Button {
+                    speech.stop()
+                    place = previous
+                    focusedVerse = nil
+                } label: {
+                    Label(store.reference(previous.abbr, previous.chapter), systemImage: "chevron.left")
+                        .font(.system(size: 22, weight: .medium))
+                }
+            }
             if let next = store.neighbour(of: place, step: 1) {
                 Button {
                     speech.stop()
@@ -325,6 +339,17 @@ private struct TVReader: View {
             }
             .disabled(speed >= 9)
 
+            Button { changeFont(-1) } label: {
+                Image(systemName: "textformat.size.smaller")
+                    .font(.system(size: 18, weight: .semibold))
+            }
+            .disabled(fontStep <= -2)
+            Button { changeFont(1) } label: {
+                Image(systemName: "textformat.size.larger")
+                    .font(.system(size: 18, weight: .semibold))
+            }
+            .disabled(fontStep >= 6)
+
             Spacer(minLength: 0)
 
             Text(speech.active
@@ -363,8 +388,15 @@ private struct TVReader: View {
         .focused($focusedVerse, equals: verse.n)
     }
 
+    /// Owner 2026-12-04: the size the reader last chose is honoured here too.
+    private var textSize: CGFloat { 30 + CGFloat(fontStep) * 2 }
+
     private func verseText(_ verse: Verse) -> Text {
-        AttributedString.numberedVerse(verse, size: 30, numberSize: 20, serif: true)
+        AttributedString.numberedVerse(verse, size: textSize, numberSize: textSize * 0.66, serif: true)
+    }
+
+    private func changeFont(_ step: Int) {
+        fontStep = min(6, max(-2, fontStep + step))
     }
 
     private func changeSpeed(_ step: Int) {
@@ -382,6 +414,66 @@ private struct TVReader: View {
     private func listen(from verse: Int?) {
         speech.start(title: store.reference(place.abbr, place.chapter),
                      verses: verses, from: verse, speed: speed) { }
+    }
+}
+
+/// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
+private struct TVAboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "\(short) (\(build))"
+    }
+
+    private let credits: [(String, String)] = [
+        ("Bible text", "King James Bible, Pure Cambridge Edition: all 66 books, 1,189 chapters and 31,102 verses, with the italics and paragraph marks kept exactly as printed."),
+        ("Verification", "Every word checked verse by verse against an independent Pure Cambridge Edition reference text."),
+        ("Reading aloud", "Uses the Apple voice built into this device."),
+        ("Made by", "Shawn Poh Hanlin, for the glory of God."),
+        ("Website", "kingjamesbiblereader.com"),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .font(.system(size: 22, weight: .medium))
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text("About")
+                    .font(.system(size: 44, weight: .semibold, design: .serif))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                Text("KJB Reader")
+                    .font(.system(size: 30, weight: .semibold, design: .serif))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                ForEach(credits, id: \.0) { item in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.0.uppercased())
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Text(item.1)
+                            .font(.system(size: 22, design: .serif))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Text("Version \(version)")
+                    .font(.system(size: 18))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .padding(50)
+        }
+        .navigationTitle("")
     }
 }
 

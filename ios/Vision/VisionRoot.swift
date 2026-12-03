@@ -9,6 +9,7 @@ struct VisionRoot: View {
     @EnvironmentObject var store: BibleStore
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
+    @State private var page: VisionPage?
 
     var body: some View {
         NavigationSplitView {
@@ -23,16 +24,41 @@ struct VisionRoot: View {
                         Button(b.name) { book = b }
                     }
                 }
+                // Owner 2026-12-04: the pages the other platforms have.
+                Section("More") {
+                    Button("Gospel") { page = .gospel }
+                    Button("Resources") { page = .resources }
+                    Button("About") { page = .about }
+                }
             }
             .navigationTitle("KJB Reader")
         } detail: {
             if let book {
-                VisionChapterPicker(book: book) { place = $0 }
+                VisionChapterPicker(book: book) { picked in
+                    place = picked
+                    self.book = nil
+                }
             } else {
-                VisionReader(place: place)
+                VisionReader(place: place) {
+                    // "Chapters" in the reader: back to this book's chapter grid.
+                    self.book = store.book(place.abbr)
+                }
+            }
+        }
+        .sheet(item: $page) { item in
+            switch item {
+            case .gospel: VisionGospelView()
+            case .resources: VisionResourcesView()
+            case .about: VisionAboutView()
             }
         }
     }
+}
+
+/// The extra pages beside the Bible itself.
+enum VisionPage: String, Identifiable, Hashable {
+    case gospel, resources, about
+    var id: String { rawValue }
 }
 
 struct VisionChapterPicker: View {
@@ -58,53 +84,263 @@ struct VisionReader: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @State var place: Place
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @State private var speed = 5
+    let chapters: () -> Void
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
+    private var textSize: CGFloat { 20 + CGFloat(fontStep) * 2 }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    // Owner 2026-12-04: the controls the other platforms have:
+                    // back to the chapter list, the chapters either side, the
+                    // voice, and the text size.
+                    HStack(spacing: 14) {
+                        Button { chapters() } label: {
+                            Label("Chapters", systemImage: "list.bullet")
+                        }
+                        if let previous = store.neighbour(of: place, step: -1) {
+                            Button {
+                                speech.stop()
+                                place = previous
+                            } label: {
+                                Label(store.reference(previous.abbr, previous.chapter),
+                                      systemImage: "chevron.left")
+                            }
+                        }
+                        if let next = store.neighbour(of: place, step: 1) {
+                            Button {
+                                speech.stop()
+                                place = next
+                            } label: {
+                                Label(store.reference(next.abbr, next.chapter),
+                                      systemImage: "chevron.right")
+                            }
+                        }
+                        Button {
+                            if speech.active { speech.toggle() } else { listen() }
+                        } label: {
+                            Label(speech.playing ? "Pause" : "Listen",
+                                  systemImage: speech.playing ? "pause.fill" : "play.fill")
+                        }
+                        Button { speech.stop() } label: {
+                            Label("Stop", systemImage: "stop.fill")
+                        }
+                        .disabled(!speech.active)
+                        Button { changeFont(-1) } label: {
+                            Image(systemName: "textformat.size.smaller")
+                        }
+                        .disabled(fontStep <= -2)
+                        Button { changeFont(1) } label: {
+                            Image(systemName: "textformat.size.larger")
+                        }
+                        .disabled(fontStep >= 6)
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.system(size: 14))
+
+                    // The book name centred, the chapter under it.
+                    VStack(spacing: 2) {
+                        Text(store.book(place.abbr)?.name ?? place.abbr)
+                            .font(.system(size: 30, weight: .semibold, design: .serif))
+                            .multilineTextAlignment(.center)
+                        Text("Chapter \(place.chapter)")
+                            .font(.system(size: 18, weight: .medium, design: .serif))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 6)
+
+                    if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                        Text(sub)
+                            .font(.system(size: textSize * 0.8, design: .serif).italic())
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+
+                    ForEach(verses) { verse in
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let heading = verse.h {
+                                Text(heading.capitalized)
+                                    .font(.system(size: 14).italic())
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            Text(AttributedString.numberedVerse(verse, size: textSize,
+                                                                numberSize: textSize * 0.65,
+                                                                serif: true))
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(speech.active && speech.current == verse.n
+                                      ? Color.accentColor.opacity(0.28) : Color.clear)
+                        )
+                        .id(verse.n)
+                    }
+
+                    if let colophon = store.front.colophonText(place.abbr, place.chapter) {
+                        Text(colophon)
+                            .font(.system(size: textSize * 0.8, design: .serif).italic())
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 10)
+                    }
+                    if let end = store.front.endMarker(place.abbr, place.chapter) {
+                        Text(end)
+                            .font(.system(size: 14, weight: .semibold, design: .serif))
+                            .tracking(3)
+                            .textCase(.uppercase)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .padding(24)
+            }
+            // Reading aloud owns the scroll here too.
+            .onChange(of: speech.current) { verse in
+                guard speech.active, let verse = verse else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
+            }
+        }
+    }
+
+    private func changeFont(_ step: Int) {
+        fontStep = min(6, max(-2, fontStep + step))
+    }
+
+    private func listen() {
+        speech.start(title: store.reference(place.abbr, place.chapter),
+                     verses: verses, from: nil, speed: speed) { }
+    }
+}
+
+/// The same "How to be saved" text the phone, watch and TV show.
+struct VisionGospelView: View {
+    @EnvironmentObject var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(store.reference(place.abbr, place.chapter))
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Button("Close") { dismiss() }
+                    Spacer(minLength: 0)
+                }
+                Text("The Gospel")
                     .font(.system(size: 28, weight: .semibold, design: .serif))
-
-                if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                    Text(sub)
-                        .font(.system(size: 16, design: .serif).italic())
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity)
+                ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
+                    if index > 0 { Divider() }
+                    Text(block)
+                        .font(.system(size: 17, design: .serif))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+            .padding(24)
+        }
+    }
+}
 
-                ForEach(verses) { verse in
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let heading = verse.h {
-                            Text(heading.capitalized)
-                                .font(.system(size: 14).italic())
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
+/// The phone's Resources list, every row opening its link.
+struct VisionResourcesView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let items: [(String, String, String)] = [
+        ("KJBI.org", "Free online Bible college", "https://kjbi.org"),
+        ("KJB Defence", "Materials on the King James Bible and modern versions", "https://kingjamesbiblereader.com/kjb-defence"),
+        ("KJB SidePanel", "The browser extension for any web page", "https://chromewebstore.google.com/detail/kjb-reader-sidepanel"),
+        ("Bible Resources (Español)", "Recursos bíblicos en español", "https://kingjamesbiblereader.com/espanol"),
+        ("Discord", "The KJB Reader community and bot", "https://kingjamesbiblereader.com/discord"),
+        ("YouTube", "Preaching and teaching", "https://youtube.com/@shawnr325av"),
+        ("Rumble", "Preaching and teaching", "https://rumble.com/user/Godisgracious1031"),
+        ("TikTok", "Short videos", "https://www.tiktok.com/@svdbyfaithinr325av"),
+        ("Instagram", "Short videos", "https://www.instagram.com/svdbyfaithinhisbloodr325av/"),
+        ("Linktree", "Every link in one place", "https://linktr.ee/shawnr325av"),
+        ("Email", "Questions or feedback", "mailto:kingjamesbiblereader@outlook.sg"),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Button("Close") { dismiss() }
+                    Spacer(minLength: 0)
+                }
+                Text("Resources")
+                    .font(.system(size: 28, weight: .semibold, design: .serif))
+                    .frame(maxWidth: .infinity)
+                ForEach(items, id: \.0) { item in
+                    if let url = URL(string: item.2) {
+                        Link(destination: url) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.0).font(.system(size: 17, weight: .semibold, design: .serif))
+                                Text(item.1).font(.system(size: 13)).foregroundStyle(.secondary)
+                                Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(.tint)
+                            }
                         }
-                        Text(AttributedString.numberedVerse(verse, size: 20, numberSize: 13, serif: true))
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+            .padding(24)
+        }
+    }
+}
 
-                if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                    Text(colophon)
-                        .font(.system(size: 16, design: .serif).italic())
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 10)
+/// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
+struct VisionAboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "\(short) (\(build))"
+    }
+
+    private let credits: [(String, String)] = [
+        ("Bible text", "King James Bible, Pure Cambridge Edition: all 66 books, 1,189 chapters and 31,102 verses, with the italics and paragraph marks kept exactly as printed."),
+        ("Verification", "Every word checked verse by verse against an independent Pure Cambridge Edition reference text."),
+        ("Reading aloud", "Uses the Apple voice built into this device."),
+        ("Made by", "Shawn Poh Hanlin, for the glory of God."),
+        ("Website", "kingjamesbiblereader.com"),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Button("Close") { dismiss() }
+                    Spacer(minLength: 0)
                 }
-                if let end = store.front.endMarker(place.abbr, place.chapter) {
-                    Text(end)
-                        .font(.system(size: 14, weight: .semibold, design: .serif))
-                        .tracking(3)
-                        .textCase(.uppercase)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
+                Text("About KJB Reader")
+                    .font(.system(size: 28, weight: .semibold, design: .serif))
+                    .frame(maxWidth: .infinity)
+                ForEach(credits, id: \.0) { item in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.0.uppercased())
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Text(item.1)
+                            .font(.system(size: 16, design: .serif))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                Text("Version \(version)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
             .padding(24)
         }
