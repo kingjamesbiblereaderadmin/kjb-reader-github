@@ -634,6 +634,13 @@ private struct TVGospelView: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
 
+    /// Owner 2026-12-04: the two addresses the phone shows as links, listed here
+    /// as a title and the address to type on another device.
+    private let more: [(String, String)] = [
+        ("The full gospel page", "kingjamesbiblereader.com/gospel"),
+        ("The teaching playlists", "youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq"),
+    ]
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
@@ -661,21 +668,37 @@ private struct TVGospelView: View {
                         .focusable(true)
                 }
 
+                Divider()
+                    .padding(.vertical, 12)
+
                 // Owner 2026-12-04: the television cannot open a browser, so the
-                // rest of the gospel page and the playlists are given as text.
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("MORE")
-                        .font(.system(size: 16, weight: .semibold))
-                    Text("The full gospel page, with the teaching playlists, is at kingjamesbiblereader.com/gospel")
-                        .font(.system(size: 22, design: .serif))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("YouTube playlist: youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq")
-                        .font(.system(size: 18))
-                        .fixedSize(horizontal: false, vertical: true)
+                // rest of the gospel page and the playlists are given as text,
+                // bulleted and spaced the way the Resources page lists them.
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("MORE:")
+                        .font(.system(size: 20, weight: .bold))
+                        .tracking(1.5)
+                        .padding(.top, 8)
+                    ForEach(more, id: \.0) { item in
+                        HStack(alignment: .top, spacing: 14) {
+                            Text("\u{2022}")
+                                .font(.system(size: 26, weight: .bold))
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.0)
+                                    .font(.system(size: 24, weight: .semibold, design: .serif))
+                                Text(item.1)
+                                    .font(.system(size: 18))
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .foregroundStyle(.primary)
+                        .focusable(true)
+                    }
                 }
-                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .focusable(true)
             }
             .padding(50)
         }
