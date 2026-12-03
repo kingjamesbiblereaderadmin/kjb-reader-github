@@ -24,6 +24,8 @@ targets:
       # The Bible text stays a plain folder so Bundle.main finds bible/GEN.json.
       - path: ../Watch/KJBWatch/bible
         type: folder
+      # The accessibility typefaces, shared by all three native apps.
+      - path: ../SharedFonts
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kingjamesbiblereader.twa

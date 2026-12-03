@@ -85,11 +85,17 @@ struct VisionReader: View {
     @EnvironmentObject var speech: SpeechController
     @State var place: Place
     @AppStorage(Pref.fontStep) private var fontStep = 0
+    // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
+    @AppStorage(Pref.face) private var faceRaw = ""
     @State private var speed = 5
     let chapters: () -> Void
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
     private var textSize: CGFloat { 20 + CGFloat(fontStep) * 2 }
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    private var faceBinding: Binding<String> {
+        Binding(get: { face.rawValue }, set: { faceRaw = $0 })
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -138,6 +144,17 @@ struct VisionReader: View {
                             Image(systemName: "textformat.size.larger")
                         }
                         .disabled(fontStep >= 6)
+                        // Owner 2026-12-04: the typeface, the accessibility
+                        // faces included.
+                        Menu {
+                            Picker("Typeface", selection: faceBinding) {
+                                ForEach(ReaderFont.allCases) { option in
+                                    Text(option.label).tag(option.rawValue)
+                                }
+                            }
+                        } label: {
+                            Label("Type: \(face.label)", systemImage: "textformat")
+                        }
                     }
                     .buttonStyle(.bordered)
                     .font(.system(size: 14))
@@ -155,7 +172,7 @@ struct VisionReader: View {
                     .padding(.bottom, 6)
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(sub, size: textSize, serif: true))
+                        Text(AttributedString.verse(sub, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
@@ -163,13 +180,13 @@ struct VisionReader: View {
                     ForEach(verses) { verse in
                         VStack(alignment: .leading, spacing: 4) {
                             if let heading = verse.h {
-                                Text(AttributedString.verse(heading.capitalized, size: textSize, serif: true))
+                                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
                             }
                             AttributedString.numberedVerse(verse, size: textSize,
                                                           numberSize: textSize * 0.65,
-                                                          serif: true)
+                                                          face: face)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
@@ -184,7 +201,7 @@ struct VisionReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(colophon, size: textSize, serif: true))
+                        Text(AttributedString.verse(colophon, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
@@ -335,6 +352,7 @@ struct VisionAboutView: View {
         ("Permissions", "This app asks for none. No microphone, camera, location, contacts or photo library access, no tracking, no advertising identifier, no analytics and no account. Nothing you read leaves the device."),
         ("Voice", "Reading aloud is powered by the built-in system voice on Apple Vision Pro. No audio is recorded, stored or sent anywhere."),
         ("Offline", "The Bible text and these pages are built in, so reading and listening work with no connection at all."),
+        ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
     ]
 
     var body: some View {

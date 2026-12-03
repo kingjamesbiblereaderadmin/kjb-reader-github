@@ -25,6 +25,15 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+<key>UIAppFonts</key>
+<array>
+	<string>OpenDyslexic-Regular.ttf</string>
+	<string>OpenDyslexic-Bold.ttf</string>
+	<string>OpenDyslexic-Italic.ttf</string>
+	<string>AtkinsonHyperlegible-Regular.ttf</string>
+	<string>AtkinsonHyperlegible-Bold.ttf</string>
+	<string>AtkinsonHyperlegible-Italic.ttf</string>
+</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

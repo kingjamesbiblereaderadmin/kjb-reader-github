@@ -4,7 +4,9 @@ struct ReaderView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @AppStorage(Pref.fontStep) private var fontStep = 0
-    @AppStorage(Pref.serif) private var serif = true
+    // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
+    @AppStorage(Pref.face) private var faceRaw = ""
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     @AppStorage(Pref.numbers) private var numbers = true
     @AppStorage(Pref.speed) private var speed = 5
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
@@ -56,7 +58,7 @@ struct ReaderView: View {
                         // Owner 2026-12-04: superscriptions are the same font
                         // and size as the verses, centred, with only the
                         // bracketed words in italic.
-                        Text(AttributedString.verse(sub, size: size, serif: serif))
+                        Text(AttributedString.verse(sub, size: size, face: face))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
@@ -77,7 +79,7 @@ struct ReaderView: View {
                     // The book's colophon closes the last chapter, and the two
                     // end markers close Malachi and Revelation.
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(colophon, size: size, serif: serif))
+                        Text(AttributedString.verse(colophon, size: size, face: face))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
@@ -176,7 +178,7 @@ struct ReaderView: View {
             if let heading = verse.h {
                 // Owner 2026-12-02: subscripts, notes and postscripts are all
                 // centred, so a section heading sits centred above its verse.
-                Text(AttributedString.verse(heading.capitalized, size: size, serif: serif))
+                Text(AttributedString.verse(heading.capitalized, size: size, face: face))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
@@ -196,8 +198,8 @@ struct ReaderView: View {
 
     private func verseText(_ verse: Verse) -> Text {
         numbers
-            ? AttributedString.numberedVerse(verse, size: size, numberSize: size * 0.6, serif: serif)
-            : Text(AttributedString.verse(verse.t, size: size, serif: serif))
+            ? AttributedString.numberedVerse(verse, size: size, numberSize: size * 0.6, face: face)
+            : Text(AttributedString.verse(verse.t, size: size, face: face))
     }
 
     private func load() {

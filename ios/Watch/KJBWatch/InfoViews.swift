@@ -76,6 +76,7 @@ struct AboutView: View {
         ("Permissions", "None asked for: no microphone, camera, location, contacts, tracking or account."),
         ("Voice", "Reading aloud is powered by the built-in Apple Watch system voice; no audio is recorded or sent."),
         ("Offline", "The text is built in, so reading works with no connection."),
+        ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
     ]
 
     var body: some View {
@@ -123,15 +124,26 @@ struct AboutView: View {
 
 struct SettingsView: View {
     @AppStorage(Pref.fontStep) private var fontStep = 0
-    @AppStorage(Pref.serif) private var serif = true
+    // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
+    @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.numbers) private var numbers = true
     @AppStorage(Pref.speed) private var speed = 5
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    private var faceBinding: Binding<String> {
+        Binding(get: { face.rawValue }, set: { faceRaw = $0 })
+    }
 
     var body: some View {
         List {
             Section("Text") {
                 Stepper("Size \(fontStep + 3)", value: $fontStep, in: -2...6)
-                Toggle("Serif font", isOn: $serif)
+                Picker("Typeface", selection: faceBinding) {
+                    ForEach(ReaderFont.allCases) { option in
+                        Text(option.label).tag(option.rawValue)
+                    }
+                }
+                Text(face.note).font(.caption2).foregroundStyle(.secondary)
                 Toggle("Verse numbers", isOn: $numbers)
             }
             Section("Listen") {

@@ -250,7 +250,11 @@ private struct TVReader: View {
     /// the end of this one.
     @State private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
+    // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
+    @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedVerse: Int?
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
 
@@ -410,6 +414,15 @@ private struct TVReader: View {
                 }
                 .disabled(fontStep >= 6)
             }
+            // Owner 2026-12-04: the typeface, cycled with the remote, so the two
+            // accessibility faces are reachable without a settings screen.
+            Button {
+                cycleFace()
+            } label: {
+                Label("Type: \(face.label)", systemImage: "textformat")
+                    .font(.system(size: 17, weight: .medium))
+            }
+            .accessibilityLabel("Typeface \(face.label). \(face.note)")
 
             Text(speech.active
                  ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
@@ -489,6 +502,12 @@ private struct TVReader: View {
         fontStep = min(6, max(-2, fontStep + step))
     }
 
+    private func cycleFace() {
+        let all = ReaderFont.allCases
+        let index = all.firstIndex(of: face) ?? 0
+        faceRaw = all[(index + 1) % all.count].rawValue
+    }
+
     private func listen(from verse: Int?) {
         // Owner 2026-12-04: announce it as "Philemon, chapter 1", not "Philemon 1".
         let announcement = "\(store.book(place.abbr)?.name ?? place.abbr), chapter \(place.chapter)"
@@ -542,6 +561,7 @@ private struct TVAboutView: View {
         ("Permissions", "This app asks for none. No microphone, camera, location, contacts or photo library access, no tracking, no advertising identifier, no analytics and no account. Nothing you read leaves the device."),
         ("Voice", "Reading aloud is powered by the built-in Apple TV system voice. No audio is recorded, stored or sent anywhere."),
         ("Offline", "The Bible text and these pages are built in, so reading and listening work with no connection at all."),
+        ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
     ]
 
     var body: some View {
