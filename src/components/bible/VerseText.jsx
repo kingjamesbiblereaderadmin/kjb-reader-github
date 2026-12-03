@@ -150,38 +150,24 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     // for chapter-wide search scanning.
     const dropCapIsActualMatch = /^(?:<[^>]+>|\s)*<mark\b/.test(html);
     const needsOwnTint = showHighlight || (highlight && (isDirectJump || !searchTerm || dropCapIsActualMatch));
-    // Exactly the classes the verse text uses, so the cap's shade matches it
-    // in both light and dark mode.
-    const dropHighlight = needsOwnTint
-      ? highlightColors.find(c => c.name === (persistedColor || highlightColor))?.bg
+    // The cap's own tint is painted over the page colour (see dropcaps.css), so
+    // the shade always matches the verse text's and can never stack with a tint
+    // the text puts behind the float into a second, darker box.
+    const dropTint = needsOwnTint
+      ? highlightColors.find(c => c.name === (persistedColor || highlightColor))
       : null;
-    // In select mode the letter gets NO tint of its own — the group below
-    // carries a single layer (see groupStyle) so the two boxes can't stack
-    // into a misaligned double edge.
-    // ONE layer only, in both modes. The letter used to carry its own tint on top
-    // of the verse band, with a page-coloured mask in between, which read as a
-    // second highlight box sitting inside the band. The group box now inherits
-    // the verse highlight (the path select mode already proved clean) and the
-    // letter stays clear.
+    // ONE tint only, carried by the group box (see dropcaps.css); the letter
+    // itself always stays clear, so the cap can never show a second highlight
+    // box inside the band.
     const letterTint = '';
     const letterStyle = '';
-    // When the letter carries its own tint, mask the inline highlight behind the
-    // float with the page background so the two layers don't stack into a
-    // darker box. The number cell stays transparent (only the letter is masked).
-    // Outside select mode, mask the inline highlight behind the float with
-    // the page background so the two tint layers don't stack into a darker
-    // box (the letter carries its own tint in that case).
-    // In select mode there is exactly ONE highlight layer instead: the group
-    // box itself (its CSS `background-color: inherit` picks up the verse
-    // highlight). The letter no longer carries a top lift, so the group box
-    // needs no compensating shift — its own padding (kjb-select-dropcap-box)
-    // already contains the letter cleanly. Two stacked boxes with mismatched
-    // edges (group bg + letter tint) is what produced the visible "leak"
-    // along the cap's top and left.
-    const groupBg = dropHighlight ? 'background-color:inherit;' : '';
+    const groupBg = dropTint
+      ? `--kjb-cap-tint:${dropTint.color};--kjb-cap-tint-dark:${dropTint.darkColor || dropTint.color};`
+      : '';
     const groupAttr = (groupBg || (dropCap && !isCursive && dropcapVars))
       ? ` style="${dropCap && !isCursive ? dropcapVars : ''}${groupBg}"`
       : '';
+    const groupTint = dropTint ? ' data-cap-tint=""' : '';
     // Match the first letter that is part of the actual TEXT, skipping any
     // leading HTML tags (e.g. <em>, <span class="pilcrow">). Using a bare
     // /[A-Za-z]/ would match the "e" inside a leading "<em>" tag and break it
@@ -194,7 +180,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
       const groupInner = paragraphMode
         ? `<span class="kjb-dropcap-num">${verse.verse}</span><span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`
         : `<span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`;
-      return `<span class="kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}"${groupAttr}>${groupInner}</span>`;
+      return `<span class="kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}"${groupAttr}${groupTint}>${groupInner}</span>`;
     });
   }
 

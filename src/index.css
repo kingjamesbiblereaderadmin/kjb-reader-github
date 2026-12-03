@@ -1047,11 +1047,15 @@ html.kjb-native-ios select {
 .kjb-speaking .kjb-dropcap-letter {
   background-color: transparent !important;
 }
+/* The wash is painted over the page colour, so if the verse's own wash also
+   reaches behind the float the cap still shows one shade, never two stacked. */
 span.inline.kjb-speaking .kjb-dropcap-group {
-  background-color: hsl(var(--accent) / 0.10) !important;
+  background-color: hsl(var(--background)) !important;
+  background-image: linear-gradient(hsl(var(--accent) / 0.10), hsl(var(--accent) / 0.10)) !important;
 }
 .dark span.inline.kjb-speaking .kjb-dropcap-group {
-  background-color: hsl(var(--accent) / 0.28) !important;
+  background-color: hsl(var(--background)) !important;
+  background-image: linear-gradient(hsl(var(--accent) / 0.28), hsl(var(--accent) / 0.28)) !important;
 }
 
 /* One highlight only while a verse is being read. The row's wash is the "this
@@ -1147,7 +1151,7 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group,
   span.inline.kjb-speaking .kjb-dropcap-group,
-  .dark span.inline.kjb-speaking .kjb-dropcap-group { background-color: transparent !important; }
+  .dark span.inline.kjb-speaking .kjb-dropcap-group { background-color: transparent !important; background-image: none !important; }
   .kjb-speaking { background-color: transparent; box-shadow: none; }
 }
 /* Two-column gap fix (Amos 1): in narrow columns every pixel of line width
