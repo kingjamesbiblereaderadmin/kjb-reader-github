@@ -185,7 +185,9 @@ jobs:
       - name: Show what the bundle actually carries
         if: ${{ github.event.inputs.mode == 'device' }}
         run: |
-          set -uo pipefail
+          # Diagnostics must never fail the job: GitHub runs this as bash -e, and
+          # a missing key or file here used to abort the step before the upload.
+          set +e
           APP=build/KJBTV.xcarchive/Products/Applications/KJBTV.app
           echo "--- bundle contents:"; ls -la "$APP"
           echo "--- asset catalog:"; ls -la "$APP/Assets.car" 2>&1
