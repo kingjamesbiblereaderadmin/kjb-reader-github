@@ -32,16 +32,9 @@
    last page, so a page with no room left under the colophon turns and the
    marker is read on the next page instead of covering the verse above it. */
 .kjb-fb-endmark { margin: 1.5em 0 0; padding: 14px 0 2px; text-align: center; font-family: Merriweather, Georgia, serif; font-size: 0.76em; letter-spacing: 0.16em; text-transform: uppercase; break-inside: avoid; }
-/* Read last, so it lights up while the voice is on it — same clear wash the
-   subscription and postscript get. */
-.kjb-flipbook .kjb-fb-endmark.kjb-fb-speaking { background: hsl(var(--accent) / 0.22); border-radius: 3px; }
 /* Hebrew stanza names (ALEPH, BETH…): printed as their own centred line above
    the verse that opens the stanza, and washed while the voice reads them. */
 .kjb-fb-heading { margin: 1em 0 0.45em; text-align: center; font-weight: 700; letter-spacing: 0.1em; font-family: Merriweather, Georgia, serif; break-inside: avoid; break-after: avoid; }
-/* The chapter line under the book name: one flat wash, no halo. A halo is a
-   second tint drawn outside the words, and around a heading that already sits
-   on a washed block it read as highlights overlapping each other. */
-.kjb-flipbook .kjb-fb-heading.kjb-fb-speaking { background: hsl(var(--accent) / 0.16); box-shadow: none; border-radius: 3px; }
 
 /* ---- Contents: one continuous, typeset book list ----------------------- */
 .kjb-fb-contents-window { flex: none; margin: 12px 0; overflow: hidden; }
@@ -184,102 +177,10 @@
 .kjb-flipbook [data-fb-colour='purple'],
 .kjb-flipbook [data-fb-colour='purple'] .kjb-fb-dropcap { background: rgba(192, 132, 252, 0.3); }
 .kjb-flipbook .kjb-fb-tapped { text-decoration: underline dotted var(--fb-red); text-underline-offset: 3px; }
-.kjb-flipbook .kjb-fb-speaking { background: hsl(var(--accent) / 0.10); }
-/* One mark per verse. When a verse owns its own printed paragraph, the wash is
-   that whole surface: number, drop cap and words share one continuous band,
-   the same mark the reading view paints, instead of a chip around the number
-   and a separate tint on the text. */
-.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking { background: hsl(var(--accent) / 0.10); border-radius: 2px; }
-.dark .kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking { background: hsl(var(--accent) / 0.28); }
-.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking [data-fbv],
-.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking [data-fbv-tail],
-.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking .kjb-verse-text,
-.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking .kjb-fb-dropcap-group,
-.kjb-flipbook .kjb-fb-verse.kjb-fb-verse-speaking .kjb-fb-dropcap { background: transparent !important; }
-/* The floated opening group escapes the inline verse wash. Paint its number
-   and letter together, with no second wash stacked on the letter. */
-.kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap-group {
-  background: hsl(var(--accent) / 0.10) !important;
-}
-.kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap {
-  background: transparent !important;
-  color: inherit !important;
-}
-/* The verse being read is marked in the accent colour, so a highlighter colour
-   stored on that verse gives way to it while the voice is on it: a yellow
-   highlight under an accent wash read as two clashing tints. */
-.kjb-flipbook [data-fb-colour].kjb-fb-speaking,
-.kjb-flipbook [data-fb-colour].kjb-fb-speaking mark { background: hsl(var(--accent) / 0.10) !important; }
-.kjb-flipbook .kjb-fb-speaking mark { background: hsl(var(--accent) / 0.32) !important; color: inherit; }
-/* The subscription and the postscript: one flat wash. A halo around it read as
-   a second highlight on the words. The player also puts .kjb-speaking on these
-   lines, so its left rule and shadow are cleared here too. */
-.kjb-flipbook .kjb-fb-note.kjb-fb-speaking,
-.kjb-flipbook .kjb-fb-note.kjb-speaking {
-  box-shadow: none;
-  border-radius: 3px;
-}
-.kjb-flipbook .kjb-fb-note.kjb-fb-speaking { background: hsl(var(--accent) / 0.14); }
-/* The chapter opening ("Chapter 27" under its book title) is a full-width block,
-   and the air above a chapter that continues mid-column is that block's own top
-   padding. Washing the block painted that air as well, so the breathing room
-   above the heading looked gone for as long as the chapter was being announced.
-   The air stays clear: the words carry the wash, with the same halo the running
-   head gets, so the heading never shifts while it is read. */
-.kjb-flipbook .kjb-fb-opening.kjb-fb-speaking,
-.dark .kjb-flipbook .kjb-fb-opening.kjb-fb-speaking {
-  background: transparent;
-  box-shadow: none;
-}
-.kjb-flipbook .kjb-fb-opening.kjb-fb-speaking .kjb-fb-heading-text {
-  background-color: hsl(var(--accent) / 0.16);
-  box-shadow: none;
-  border-radius: 0.4rem;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-/* One highlight only on the printed book name. The catch-all wash below also
-   lands on the blocks that hold the name — the title page's own wrapper and the
-   full-width section that opens a chapter — so the name sat inside a wide band
-   while its words carried a tighter wash of their own. Two tints over each
-   other is what made the title look smeared. The words carry the mark; the
-   blocks that hold them stay clear. */
-.kjb-flipbook .kjb-fb-titlewrap.kjb-fb-speaking,
-.kjb-flipbook [data-fb-sec='head'].kjb-fb-speaking {
-  background: transparent;
-  box-shadow: none;
-}
-.kjb-flipbook .kjb-fb-titlewrap.kjb-fb-speaking .kjb-fb-title,
-.kjb-flipbook [data-fb-sec='head'].kjb-fb-speaking .kjb-fb-title {
-  /* The printed book name is a heading whose words are washed by the rule
-     above. Painting a band behind the whole heading as well put a second tint
-     under the words, so the name read as doubly highlighted: the heading stays
-     clear and the words carry the single mark. */
-  background: transparent;
-  box-shadow: none;
-}
-.dark .kjb-flipbook .kjb-fb-titlewrap.kjb-fb-speaking .kjb-fb-title,
-.dark .kjb-flipbook [data-fb-sec='head'].kjb-fb-speaking .kjb-fb-title {
-  background: transparent;
-  box-shadow: none;
-}
-
-/* Book view in dark mode: same lift as the reader, so the page being read is
-   as unmistakable on a dark page as on a light one. */
-.dark .kjb-flipbook .kjb-fb-speaking { background: hsl(var(--accent) / 0.28); }
-.dark .kjb-flipbook .kjb-fb-speaking .kjb-fb-dropcap-group {
-  background: hsl(var(--accent) / 0.28) !important;
-}
-.dark .kjb-flipbook [data-fb-colour].kjb-fb-speaking,
-.dark .kjb-flipbook [data-fb-colour].kjb-fb-speaking mark { background: hsl(var(--accent) / 0.28) !important; }
-.dark .kjb-flipbook .kjb-fb-speaking mark { background: hsl(var(--accent) / 0.5) !important; }
-.dark .kjb-flipbook .kjb-fb-note.kjb-fb-speaking { background: hsl(var(--accent) / 0.34); }
-.dark .kjb-flipbook .kjb-fb-opening.kjb-fb-speaking .kjb-fb-heading-text {
-  background-color: hsl(var(--accent) / 0.34);
-  box-shadow: none;
-}
-.dark .kjb-flipbook .kjb-fb-heading.kjb-fb-speaking { background: hsl(var(--accent) / 0.42); box-shadow: none; }
-.dark .kjb-flipbook .kjb-fb-endmark.kjb-fb-speaking { background: hsl(var(--accent) / 0.42); }
+/* Playback is painted by the single full-reference rule in the book root,
+   never by a class that a retained chapter/page could keep. Old SVG copies
+   are inert too; the live rule enables only the current clip's measured layer. */
+.kjb-flipbook .kjb-dropcap-playback-layer { display: none; }
 /* The floated drop cap sits outside its verse span's background, so each verse
    state above names it too, with the same shade as the text. */
 .kjb-flipbook .kjb-fb-dropcap { border-radius: 2px; }

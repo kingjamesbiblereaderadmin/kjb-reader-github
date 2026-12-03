@@ -3,25 +3,21 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import bookStaticMarkup from '../bookStaticMarkup.js';
 
+const identitySource = await readFile(new URL('./bookSpeakingRef.js', import.meta.url), 'utf8');
+const identityUrl = `data:text/javascript,${encodeURIComponent(identitySource)}`;
 const implementation = (await readFile(new URL('./applyBookSpeaking.js', import.meta.url), 'utf8'))
-  .replace(/^import paintDropcapSpeaking[^\n]+/m, 'const paintDropcapSpeaking = () => () => {};');
+  .replace(/^import paintDropcapSpeaking[^\n]+/m, 'const paintDropcapSpeaking = (el, ref) => { el.painted = ref; return () => { delete el.painted; }; };')
+  .replace("'@/lib/tts/bookSpeakingRef'", JSON.stringify(identityUrl));
 const { default: applyBookSpeaking } = await import(`data:text/javascript,${encodeURIComponent(implementation)}`);
-const node = (dataset = {}, classes = []) => {
-  const values = new Set(classes);
-  return { dataset, classList: { add: (...names) => names.forEach((n) => values.add(n)),
-    remove: (...names) => names.forEach((n) => values.delete(n)), contains: (n) => values.has(n) },
-    closest: () => null, querySelectorAll: () => [] };
-};
-function fixture({ previous = false, hidden = false, key = 'REV:3', multi = false, tail = false } = {}) {
-  const wrapper = node({ fbCurrent: key });
-  const paragraph = node({}, ['kjb-fb-verse-speaking']);
-  const span = node(tail ? { fbvTail: '1' } : { fbv: '1' }, ['kjb-fb-speaking']);
-  paragraph.querySelectorAll = () => multi ? [span, node({ fbv: '2' })] : [span];
-  span.closest = (selector) => selector.includes('data-fb-next') ? ((previous || hidden) ? {} : null)
-    : selector === '[data-fb-current]' ? wrapper : selector === '.kjb-fb-verse' ? paragraph : null;
-  const root = { querySelectorAll: (selector) => selector.startsWith('.kjb-fb-speaking') ? [span, paragraph] : [span] };
-  return { root, paragraph, span };
-}
+const node = (ref, excluded = false) => ({
+  dataset: { fbClip: ref }, parentElement: null,
+  closest: () => excluded ? {} : null,
+  classList: { remove: () => {} },
+});
+const rootFor = (nodes) => ({ querySelectorAll: (selector) => {
+  const ref = selector.match(/^\[data-fb-clip="([^"]+)"\]$/)?.[1];
+  return ref ? nodes.filter((el) => el.dataset.fbClip === ref) : [];
+} });
 
 test('pagination materialises clean scripture, never cached playback or selections', () => {
   const raw = '<div data-fb-current="REV:2"><p class="kjb-fb-verse kjb-fb-verse-speaking"><span class="kjb-fb-speaking kjb-fb-selected" data-fb-colour="yellow" data-kjb-measured-speaking="" data-fbv="1"><em>These</em> things</span></p></div>';
@@ -30,36 +26,36 @@ test('pagination materialises clean scripture, never cached playback or selectio
   assert.equal(bookStaticMarkup(clean), clean);
 });
 
-test('a standalone verse has one paragraph paint owner, not a nested verse owner', () => {
-  const { root, span, paragraph } = fixture();
-  const clear = applyBookSpeaking(root, '[data-fbv="1"]', 'REV:3');
-  assert.equal(span.classList.contains('kjb-fb-speaking'), false);
-  assert.equal(paragraph.classList.contains('kjb-fb-speaking'), true);
+test('Revelation 6:5 never selects Revelation 5:13 or 5:5 on a shared spread', () => {
+  const oldVerse = node('REV:5:13'), sameNumber = node('REV:5:5'), active = node('REV:6:5');
+  const clear = applyBookSpeaking(rootFor([oldVerse, sameNumber, active]), '[data-fbv="5"]', 'REV:6');
+  assert.equal(oldVerse.painted, undefined);
+  assert.equal(sameNumber.painted, undefined);
+  assert.equal(active.painted, 'REV:6:5');
   clear();
-  assert.equal(paragraph.classList.contains('kjb-fb-speaking'), false);
+  assert.equal(active.painted, undefined);
 });
 
-test('a multi-verse paragraph marks only the spoken verse', () => {
-  const { root, span, paragraph } = fixture({ multi: true });
-  applyBookSpeaking(root, '[data-fbv="1"]', 'REV:3');
-  assert.equal(span.classList.contains('kjb-fb-speaking'), true);
-  assert.equal(paragraph.classList.contains('kjb-fb-speaking'), false);
+test('a standalone paragraph and its nested verse have one measured owner', () => {
+  const paragraph = node('REV:6:1'), span = node('REV:6:1');
+  span.parentElement = { closest: () => paragraph };
+  applyBookSpeaking(rootFor([paragraph, span]), '[data-fbv="1"]', 'REV:6');
+  assert.equal(paragraph.painted, 'REV:6:1');
+  assert.equal(span.painted, undefined);
 });
 
-for (const options of [{ previous: true }, { hidden: true }, { key: 'REV:2' }]) {
-  test(`stale marks are removed from excluded chapter copies: ${JSON.stringify(options)}`, () => {
-    const { root, span, paragraph } = fixture(options);
-    applyBookSpeaking(root, '[data-fbv="1"]', 'REV:3');
-    assert.equal(span.classList.contains('kjb-fb-speaking'), false);
-    assert.equal(paragraph.classList.contains('kjb-fb-verse-speaking'), false);
-  });
-}
+test('hidden and retained previous/next copies cannot own a measured highlight', () => {
+  const hidden = node('REV:6:1', true), active = node('REV:6:1');
+  applyBookSpeaking(rootFor([hidden, active]), '[data-fbv="1"]', 'REV:6');
+  assert.equal(hidden.painted, undefined);
+  assert.equal(active.painted, 'REV:6:1');
+});
 
-test('a continued verse tail also gets exactly one paint owner', () => {
-  const { root, paragraph, span } = fixture({ tail: true });
-  applyBookSpeaking(root, '[data-fbv="1"]', 'REV:3');
-  assert.equal(paragraph.classList.contains('kjb-fb-speaking'), true);
-  assert.equal(span.classList.contains('kjb-fb-speaking'), false);
+test('a continued verse uses its full reference, just like its head', () => {
+  const head = node('REV:6:5'), tail = node('REV:6:5');
+  applyBookSpeaking(rootFor([head, tail]), '[data-fbv="5"]', 'REV:6');
+  assert.equal(head.painted, 'REV:6:5');
+  assert.equal(tail.painted, 'REV:6:5');
 });
 
 test('chapter transition resolves the stored clip reference, never a new chapter index', async () => {

@@ -1,6 +1,6 @@
 // A single SVG path fills overlapping line/capital rectangles only once.
 // The layer sits behind the existing text; scripture markup is never wrapped.
-export default function paintDropcapSpeaking(target) {
+export default function paintDropcapSpeaking(target, clipRef = null) {
   if (!target.querySelector('.kjb-dropcap-group, .kjb-fb-dropcap-group')) return () => {};
   const surface = target.closest('.kjb-fb-flow, .kjb-reader-content');
   if (!surface) return () => {};
@@ -8,6 +8,7 @@ export default function paintDropcapSpeaking(target) {
   const layer = document.createElementNS(ns, 'svg');
   const path = document.createElementNS(ns, 'path');
   layer.classList.add('kjb-dropcap-playback-layer');
+  if (clipRef) layer.dataset.kjbPlaybackRef = clipRef;
   layer.setAttribute('aria-hidden', 'true');
   layer.dataset.columns = String(!!target.closest('.kjb-two-col'));
   layer.appendChild(path);

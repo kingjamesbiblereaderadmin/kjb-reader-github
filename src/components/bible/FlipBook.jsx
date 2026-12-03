@@ -17,6 +17,7 @@ import bookFlowWords from '@/components/bible/pagination/bookFlowWords';
 import bookPageAnchor from '@/components/bible/pagination/bookPageAnchor';
 import { getVerseHighlight } from '@/lib/verseHighlights';
 import applyBookSpeaking from '@/lib/tts/applyBookSpeaking';
+import bookSpeakingStyles from '@/lib/tts/bookSpeakingStyles';
 import { bookRequestKey, isResumedJump, isSameBookChapter, loadBookPosition, resolveBookPage, saveBookPosition } from '@/lib/bookPosition';
 import './flipbook.css';
 
@@ -871,6 +872,7 @@ export default React.forwardRef(function FlipBook({
       aria-label="Book view"
       data-testid="kjb-flipbook"
     >
+      <style data-kjb-book-playback>{bookSpeakingStyles(spokenAt, `${abbr}:${chapter}`)}</style>
       <div ref={setStageEl} className="kjb-fb-stage">
         {/* A continuous contents flow is measured independently of scripture. */}
         {hasContents && (

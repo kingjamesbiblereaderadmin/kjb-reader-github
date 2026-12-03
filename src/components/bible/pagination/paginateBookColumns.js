@@ -1,6 +1,7 @@
 import { fittingFragment, usedHeight } from '@/components/bible/pagination/bookFragment';
 import balanceColumn from '@/components/bible/pagination/balanceColumn';
 import bookStaticMarkup from '@/lib/bookStaticMarkup';
+import stampBookClips from '@/components/bible/pagination/stampBookClips';
 
 const cache = new Map();
 
@@ -74,6 +75,7 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
     // Sanitise the actual materialised content, not just the cache key.
     const cleanSource = source.cloneNode(false);
     cleanSource.innerHTML = markup;
+    stampBookClips(cleanSource);
     for (const passage of cleanSource.children) {
       // A new book carries on in the space left by the one before it, with its
       // printed title above its first verse, exactly as a new chapter of the

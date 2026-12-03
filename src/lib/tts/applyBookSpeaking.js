@@ -1,32 +1,20 @@
 import paintDropcapSpeaking from '@/lib/tts/paintDropcapSpeaking';
+import bookSpeakingRef from '@/lib/tts/bookSpeakingRef';
 
-// Clear every copy first, especially retained previous/next-chapter pages.
-// Only visible, current-chapter content may acquire a new playback mark.
+// CSS owns the playback colour by full reference. This only measures drop caps
+// and retires legacy mutable marks; it never adds playback classes to scripture.
 export default function applyBookSpeaking(root, spokenAt, chapterKey) {
-  const classes = ['kjb-fb-speaking', 'kjb-fb-verse-speaking', 'kjb-fb-first-speaking'];
+  const classes = ['kjb-speaking', 'kjb-fb-speaking', 'kjb-fb-verse-speaking', 'kjb-fb-first-speaking'];
   root.querySelectorAll(classes.map((name) => `.${name}`).join(','))
     .forEach((el) => el.classList.remove(...classes));
-  if (!spokenAt) return () => {};
-  const verse = /^\[data-fbv="\d+"\]$/.test(spokenAt);
-  const selector = spokenAt === 'intro' ? '[data-fb-sec="head"], .kjb-fb-titlewrap'
-    : spokenAt === 'end' ? '.kjb-fb-endmark'
-      : verse ? `${spokenAt}, ${spokenAt.replace('data-fbv=', 'data-fbv-tail=')}` : spokenAt;
-  const owners = new Set();
-  for (const el of root.querySelectorAll(selector)) {
-    if (el.closest('[data-fb-next], [data-fb-previous], [aria-hidden="true"]')) continue;
-    const passage = el.closest('[data-fb-current]');
-    if (passage && passage.dataset.fbCurrent !== chapterKey) continue;
-    const paragraph = verse ? el.closest('.kjb-fb-verse') : null;
-    const numbers = paragraph && new Set([...paragraph.querySelectorAll('[data-fbv], [data-fbv-tail]')]
-      .map((span) => span.dataset.fbv ?? span.dataset.fbvTail));
-    const owner = numbers?.size === 1 ? paragraph : el;
-    owner.classList.add('kjb-fb-speaking');
-    if (owner === paragraph) owner.classList.add('kjb-fb-verse-speaking');
-    owners.add(owner);
-  }
-  const paints = [...owners].map(paintDropcapSpeaking);
-  return () => {
-    paints.forEach((dispose) => dispose());
-    owners.forEach((el) => el.classList.remove(...classes));
-  };
+  root.querySelectorAll('.kjb-dropcap-playback-layer').forEach((el) => el.remove());
+  root.querySelectorAll('[data-kjb-measured-speaking]').forEach((el) => el.removeAttribute('data-kjb-measured-speaking'));
+  const ref = bookSpeakingRef(spokenAt, chapterKey);
+  if (!ref) return () => {};
+  const owners = [...root.querySelectorAll(`[data-fb-clip="${ref}"]`)].filter((el) => {
+    if (el.closest('[data-fb-next], [data-fb-previous], [aria-hidden="true"]')) return false;
+    return el.parentElement?.closest('[data-fb-clip]')?.dataset.fbClip !== ref;
+  });
+  const paints = owners.map((owner) => paintDropcapSpeaking(owner, ref));
+  return () => paints.forEach((dispose) => dispose());
 }
