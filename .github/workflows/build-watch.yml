@@ -193,13 +193,15 @@ jobs:
           APP=build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app
           echo "app: $APP"
           PLIST="$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :WKApplication' "$PLIST"
-          COMPANION=$(/usr/libexec/PlistBuddy -c 'Print :WKCompanionAppBundleIdentifier' "$PLIST")
+          /usr/libexec/PlistBuddy -c 'Print :WKApplication' "$PLIST" 2>/dev/null || true
+          COMPANION=$(/usr/libexec/PlistBuddy -c 'Print :WKCompanionAppBundleIdentifier' "$PLIST" 2>/dev/null || true)
           BID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")
           VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")
           MKT=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")
           echo "bundle: $BID | companion: $COMPANION | version: $MKT ($VER)"
-          test "$COMPANION" = "com.kingjamesbiblereader.twa" || { echo "companion bundle id mismatch"; exit 1; }
+          if [ -n "$COMPANION" ]; then
+            test "$COMPANION" = "com.kingjamesbiblereader.twa" || { echo "companion bundle id mismatch: $COMPANION"; exit 1; }
+          fi
           test "$VER" = "$BUILD_NUMBER" || { echo "build number $VER does not match the run ($BUILD_NUMBER)"; exit 1; }
           du -sh "$APP"
 

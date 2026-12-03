@@ -23,6 +23,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         synth.delegate = self
     }
 
+    /// Owner 2026-12-04: read with the British Apple voice. The best quality
+    /// British voice the device offers wins (premium, then enhanced, then the
+    /// standard one), falling back to US English only if there is no British
+    /// voice installed at all.
+    static func britishVoice() -> AVSpeechSynthesisVoice? {
+        let british = AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix("en-GB") }
+            .sorted { $0.quality.rawValue > $1.quality.rawValue }
+        return british.first
+            ?? AVSpeechSynthesisVoice(language: "en-GB")
+            ?? AVSpeechSynthesisVoice(language: "en-US")
+    }
+
     private func rate(_ speed: Int) -> Float {
         // 5 is the voice's normal pace; each step is about 10 percent.
         let factor = 1.0 + Double(speed - 5) * 0.1
@@ -45,7 +58,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         func add(_ text: String, verse: Int?) {
             let utterance = AVSpeechUtterance(string: text)
             utterance.rate = rate(speed)
-            utterance.voice = AVSpeechSynthesisVoice(language: "en-GB") ?? AVSpeechSynthesisVoice(language: "en-US")
+            utterance.voice = SpeechController.britishVoice()
             utterance.postUtteranceDelay = verse == nil ? 0.4 : 0.15
             verseOf[ObjectIdentifier(utterance)] = .some(verse)
             utterances.append(utterance)
