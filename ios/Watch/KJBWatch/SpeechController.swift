@@ -43,7 +43,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate), max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
     }
 
-    func start(title: String, verses: [Verse], from verse: Int?, speed: Int, onFinished: @escaping () -> Void) {
+    /// Owner 2026-12-04: the superscription, the section headings, the colophon
+    /// and the closing markers are read as well, not just the numbered verses.
+    func start(title: String, verses: [Verse], from verse: Int?, speed: Int,
+               before: [String] = [], after: [String] = [],
+               onFinished: @escaping () -> Void) {
         stop()
         generation += 1
         self.onFinished = onFinished
@@ -63,9 +67,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             verseOf[ObjectIdentifier(utterance)] = .some(verse)
             utterances.append(utterance)
         }
-        if verse == nil || verse == 1 { add(title, verse: nil) }
+        if verse == nil || verse == 1 {
+            add(title, verse: nil)
+            for line in before where !line.isEmpty { add(line, verse: nil) }
+        }
         for item in verses where item.n >= (verse ?? 1) {
+            if let heading = item.h { add(heading.capitalized, verse: item.n) }
             add(item.t.plainVerse, verse: item.n)
+        }
+        if verse == nil {
+            for line in after where !line.isEmpty { add(line, verse: nil) }
         }
         guard !utterances.isEmpty else { return }
         lastUtterance = ObjectIdentifier(utterances[utterances.count - 1])

@@ -461,8 +461,12 @@ private struct TVReader: View {
     }
 
     private func listen(from verse: Int?) {
+        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        let after = [store.front.colophonText(place.abbr, place.chapter),
+                     store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: store.reference(place.abbr, place.chapter),
-                     verses: verses, from: verse, speed: speed) {
+                     verses: verses, from: verse, speed: speed,
+                     before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
             guard let next = store.neighbour(of: place, step: 1) else { return }
@@ -503,8 +507,8 @@ private struct TVAboutView: View {
                     }
                     Spacer(minLength: 0)
                 }
-                Text("About")
-                    .font(.system(size: 44, weight: .semibold, design: .serif))
+                Text("KJB Reader for Apple TV")
+                    .font(.system(size: 40, weight: .semibold, design: .serif))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 Text("KJB Reader")

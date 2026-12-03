@@ -175,9 +175,11 @@ jobs:
           # product can sit under Intermediates' UninstalledProducts, so nothing
           # is excluded here.
           APP=""
+          # `[ -d x ] && APP=x` would exit the step under set -e when the path is
+          # missing, which is what made this fail without printing anything.
           for cand in build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app \
                       build/KJBWatch.xcarchive/Products/watchos/KJBWatch.app; do
-            [ -d "$cand" ] && APP="$cand" && break
+            if [ -d "$cand" ]; then APP="$cand"; break; fi
           done
           if [ -z "$APP" ]; then
             APP=$(find build . -name 'KJBWatch.app' -type d 2>/dev/null | head -1)

@@ -214,8 +214,12 @@ struct VisionReader: View {
     }
 
     private func listen() {
+        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        let after = [store.front.colophonText(place.abbr, place.chapter),
+                     store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: store.reference(place.abbr, place.chapter),
-                     verses: verses, from: nil, speed: speed) {
+                     verses: verses, from: nil, speed: speed,
+                     before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends.
             guard let next = store.neighbour(of: place, step: 1) else { return }
             place = next

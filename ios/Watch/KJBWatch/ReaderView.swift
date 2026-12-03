@@ -217,7 +217,11 @@ struct ReaderView: View {
     /// Start reading aloud, or pause and resume what is already playing.
     private func listen(from verse: Int?) {
         if verse == nil && speech.active { speech.toggle(); return }
-        speech.start(title: title, verses: verses, from: verse, speed: speed) {
+        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        let after = [store.front.colophonText(place.abbr, place.chapter),
+                     store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        speech.start(title: title, verses: verses, from: verse, speed: speed,
+                     before: before, after: after) {
             // The chapter is finished: carry on into the next one.
             guard let next = store.neighbour(of: place, step: 1) else { return }
             place = next
