@@ -336,8 +336,8 @@ jobs:
             -configuration Release -destination 'generic/platform=watchOS' \
             -archivePath "$PWD/build/KJBWatch.xcarchive" \
             -derivedDataPath "$PWD/build/watch-derived" \
-            MARKETING_VERSION="$MARKETING_VERSION" \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            MARKETING_VERSION="${{ steps.nextver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ steps.nextbuild.outputs.next }}" \
             CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
