@@ -4,7 +4,7 @@ import ContentsPage from '@/components/bible/ContentsPage';
 const GAP = 40;
 
 /** A window onto a single, naturally paginated contents table. */
-export default function ContentsFlow({ width, height, page = 0, onPageCount, onSelectBook, textStyle, isCursive }) {
+export default function ContentsFlow({ width, height, page = 0, onPageCount, onSelectBook, textStyle, isCursive, fullNames = false }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const flow = ref.current;
@@ -35,7 +35,7 @@ export default function ContentsFlow({ width, height, page = 0, onPageCount, onS
   return (
     <div ref={ref} className={`kjb-contents-flow notranslate${isCursive ? ' cursive-em-style' : ''}`} translate="no"
       style={{ ...textStyle, width, height, columnWidth: width, columnGap: GAP, transform: `translateX(${-page * (width + GAP)}px)` }}>
-      <ContentsPage onSelectBook={onSelectBook} />
+      <ContentsPage onSelectBook={onSelectBook} fullNames={fullNames} />
       <span className="kjb-contents-end" aria-hidden="true" />
     </div>
   );

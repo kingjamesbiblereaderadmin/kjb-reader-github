@@ -740,7 +740,7 @@ export default React.forwardRef(function FlipBook({
             </FittedPage>
           ) : (
             <div className="kjb-fb-contents-window" style={{ width: textW, height: contentsH }}>
-              <ContentsFlow width={textW} height={contentsH} page={front[index].contentsPage} onSelectBook={onSelectBook} textStyle={textStyle} isCursive={isCursive} />
+              <ContentsFlow width={textW} height={contentsH} page={front[index].contentsPage} onSelectBook={onSelectBook} textStyle={textStyle} isCursive={isCursive} fullNames />
             </div>
           )
         ) : (
@@ -896,7 +896,7 @@ export default React.forwardRef(function FlipBook({
         {/* A continuous contents flow is measured independently of scripture. */}
         {hasContents && (
           <div className="kjb-fb-measure" aria-hidden="true" style={{ width: textW, height: contentsH }}>
-            <ContentsFlow width={textW} height={contentsH} onPageCount={setContentsPageCount} textStyle={textStyle} isCursive={isCursive} />
+            <ContentsFlow width={textW} height={contentsH} onPageCount={setContentsPageCount} textStyle={textStyle} isCursive={isCursive} fullNames />
           </div>
         )}
         {/* Invisible copy used only to count pages. */}
