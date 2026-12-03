@@ -167,6 +167,8 @@ struct RootView: View {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill(Color.gray.opacity(0.22))
                     )
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(route.title)
                 }
                 .buttonStyle(.plain)
             }

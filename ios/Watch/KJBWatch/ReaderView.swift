@@ -7,6 +7,9 @@ struct ReaderView: View {
     @AppStorage(Pref.serif) private var serif = true
     @AppStorage(Pref.numbers) private var numbers = true
     @AppStorage(Pref.speed) private var speed = 5
+    // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
+    // on top of the in-app size.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State var place: Place
     @State private var verses: [Verse] = []
@@ -18,7 +21,20 @@ struct ReaderView: View {
         _jump = State(initialValue: place.verse)
     }
 
-    private var size: CGFloat { 15 + CGFloat(fontStep) * 2 }
+    private var size: CGFloat { (15 + CGFloat(fontStep) * 2) * typeScale }
+
+    /// How much the system Text Size setting stretches the text.
+    private var typeScale: CGFloat {
+        switch typeSize {
+        case .small: return 0.9
+        case .medium: return 1.0
+        case .large: return 1.1
+        case .xLarge: return 1.2
+        case .xxLarge: return 1.3
+        case .xxxLarge: return 1.4
+        default: return 1.6
+        }
+    }
     private var title: String { store.reference(place.abbr, place.chapter) }
 
     var body: some View {
@@ -52,6 +68,10 @@ struct ReaderView: View {
                             // scroll gesture. Hold instead, so dragging always
                             // scrolls and the menu still opens.
                             .onLongPressGesture(minimumDuration: 0.35) { picked = verse }
+                            // A VoiceOver reader cannot hold a verse, so the same
+                            // menu is offered as an action.
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAction(named: Text("Verse actions")) { picked = verse }
                     }
                     // The book's colophon closes the last chapter, and the two
                     // end markers close Malachi and Revelation.
@@ -128,17 +148,20 @@ struct ReaderView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .frame(width: 26, height: 24)
             }
+            .accessibilityLabel("Previous chapter")
             .disabled(store.neighbour(of: place, step: -1) == nil)
             Button { listen(from: nil) } label: {
                 Image(systemName: speech.active && speech.playing ? "pause.fill" : "play.fill")
                     .font(.system(size: 15, weight: .semibold))
                     .frame(width: 30, height: 24)
             }
+            .accessibilityLabel(speech.active && speech.playing ? "Pause reading" : "Read this chapter aloud")
             Button { move(1) } label: {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .frame(width: 26, height: 24)
             }
+            .accessibilityLabel("Next chapter")
             .disabled(store.neighbour(of: place, step: 1) == nil)
         }
         .buttonStyle(.plain)
