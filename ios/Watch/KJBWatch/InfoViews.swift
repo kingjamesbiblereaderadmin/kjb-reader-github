@@ -67,10 +67,9 @@ struct AboutView: View {
 
     /// Owner 2026-12-04: the same attribution the other platforms carry.
     private let credits: [(String, String)] = [
-        ("Bible text", "King James Bible, Pure Cambridge Edition: 66 books, 1,189 chapters, 31,102 verses, italics and paragraph marks as printed."),
-        ("Verification", "Checked verse by verse against an independent PCE reference text."),
-        ("Reading aloud", "Uses the Apple voice built into this watch."),
-        ("Made by", "Shawn Poh Hanlin, for the glory of God."),
+        ("Bible text", "The King James Bible, Pure Cambridge Edition, from our authoritative PCE source document: 66 books, 1,189 chapters, 31,102 verses, with italics and paragraph marks as printed."),
+        ("Verification", "Verified word-for-word, verse-by-verse, against an independent PCE reference text."),
+        ("Printing", "Italics as they appear in print, pilcrows kept, and small-caps LORD and GOD intact."),
         ("Website", "kingjamesbiblereader.com"),
     ]
 

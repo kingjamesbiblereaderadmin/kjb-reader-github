@@ -310,10 +310,10 @@ struct VisionAboutView: View {
     }
 
     private let credits: [(String, String)] = [
-        ("Bible text", "King James Bible, Pure Cambridge Edition: all 66 books, 1,189 chapters and 31,102 verses, with the italics and paragraph marks kept exactly as printed."),
-        ("Verification", "Every word checked verse by verse against an independent Pure Cambridge Edition reference text."),
-        ("Reading aloud", "Uses the Apple voice built into this device."),
-        ("Made by", "Shawn Poh Hanlin, for the glory of God."),
+        ("Bible text", "This app uses the King James Bible (Pure Cambridge Edition), the standard text of the preserved King James Bible. The text is taken directly from our authoritative PCE source document: all 66 books, 1,189 chapters and 31,102 verses, with italics and paragraph marks preserved exactly as printed."),
+        ("Verification", "Verified word-for-word, verse-by-verse, against an independent Pure Cambridge Edition reference text."),
+        ("Printing", "Italics shown as they appear in print, paragraph marks (pilcrows) preserved, and small-caps LORD and GOD kept intact."),
+        ("Everywhere", "The same verified text is used in the reader, search, daily verses, exports, the browser extension and the Apple apps."),
         ("Website", "kingjamesbiblereader.com"),
     ]
 
