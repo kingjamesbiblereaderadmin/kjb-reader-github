@@ -170,9 +170,23 @@ jobs:
         run: |
           set -euo pipefail
           # The archive layout differs between watchOS SDKs, so find the app
-          # wherever it landed and stage it where the later steps expect it.
-          APP=$(find . -maxdepth 8 -name 'KJBWatch.app' -not -path '*/Intermediates/*' | head -1)
-          [ -n "$APP" ] || { echo "no KJBWatch.app produced"; exit 1; }
+          # wherever it landed and stage it where the later steps expect it. The
+          # product can sit under Intermediates' UninstalledProducts, so nothing
+          # is excluded here.
+          APP=""
+          for cand in build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app \
+                      build/KJBWatch.xcarchive/Products/watchos/KJBWatch.app; do
+            [ -d "$cand" ] && APP="$cand" && break
+          done
+          if [ -z "$APP" ]; then
+            APP=$(find build . -name 'KJBWatch.app' -type d 2>/dev/null | head -1)
+          fi
+          if [ -z "$APP" ]; then
+            echo "archive layout:"
+            ls -R build 2>/dev/null | head -40
+            echo "no KJBWatch.app produced"
+            exit 1
+          fi
           mkdir -p build/KJBWatch.xcarchive/Products/Applications
           cp -R "$APP" build/KJBWatch.xcarchive/Products/Applications/
           APP=build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app

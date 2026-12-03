@@ -66,7 +66,7 @@ struct TVRoot: View {
                         VStack {
                             Text("Choose a book to begin")
                                 .font(.system(size: 30, weight: .medium, design: .serif))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -219,7 +219,7 @@ private struct TVChapterPicker: View {
                     .minimumScaleFactor(0.7)
                 Text("Choose a chapter")
                     .font(.system(size: 22))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 14)], spacing: 14) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button("\(chapter)") {
@@ -261,6 +261,9 @@ private struct TVReader: View {
         .onAppear {
             if focusedVerse == nil { focusedVerse = verses.first?.n }
         }
+        // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
+        // stops the voice that belonged to it.
+        .onDisappear { speech.stop() }
     }
 
     private var chapter: some View {
@@ -356,7 +359,7 @@ private struct TVReader: View {
                 .disabled(speed <= 1)
                 Text("Speed \(speed)")
                     .font(.system(size: 17))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                 Button { changeSpeed(1) } label: {
                     Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                 }
@@ -377,7 +380,7 @@ private struct TVReader: View {
                  ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
                  : "Press Play to hear this chapter")
                 .font(.system(size: 15, design: .serif))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
 
@@ -399,7 +402,7 @@ private struct TVReader: View {
                 .minimumScaleFactor(0.6)
             Text("Chapter \(place.chapter)")
                 .font(.system(size: 26, weight: .medium, design: .serif))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 8)
@@ -451,7 +454,13 @@ private struct TVReader: View {
 
     private func listen(from verse: Int?) {
         speech.start(title: store.reference(place.abbr, place.chapter),
-                     verses: verses, from: verse, speed: speed) { }
+                     verses: verses, from: verse, speed: speed) {
+            // Owner 2026-12-04: keep reading when a chapter ends, through the
+            // book and on into the next one, instead of stopping.
+            guard let next = store.neighbour(of: place, step: 1) else { return }
+            place = next
+            listen(from: nil)
+        }
     }
 }
 
@@ -498,7 +507,7 @@ private struct TVAboutView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                         Text(item.1)
                             .font(.system(size: 22, design: .serif))
                             .fixedSize(horizontal: false, vertical: true)
@@ -506,7 +515,7 @@ private struct TVAboutView: View {
                 }
                 Text("Version \(version)")
                     .font(.system(size: 18))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
             .padding(50)
@@ -590,7 +599,7 @@ private struct TVResourcesView: View {
                             .font(.system(size: 26, weight: .semibold, design: .serif))
                         Text(item.1)
                             .font(.system(size: 20))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                         Text(item.2)
                             .font(.system(size: 18))
                             .foregroundStyle(.tint)
