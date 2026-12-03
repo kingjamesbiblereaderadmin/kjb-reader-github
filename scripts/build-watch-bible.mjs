@@ -21,7 +21,16 @@ const { parsePceText } = await import(pathToFileURL(tmp).href + `?t=${Date.now()
 const books = (await import(pathToFileURL(path.join(root, 'src/lib/bibleData.js')).href).catch(() => null));
 
 const log = console.log; console.log = () => {};
-const data = parsePceText(readFileSync(path.join(root, 'ios/App/App/bible/pce-bible.txt'), 'utf8'));
+// The source encodes apostrophes and paragraph marks as placeholder bytes
+// (U+FFFD / U+00B6). The website turns them into ' and a pilcrow before it
+// renders; do the same here so the watch and TV show real apostrophes and
+// paragraph marks instead of a black diamond.
+const normaliseMarks = (text) => text
+  .replace(/([A-Za-z\]])[\u00B6\uFFFD\u2019](?=[A-Za-z\[])/g, "$1'")
+  .replace(/([A-Za-z\]])[\u00B6\uFFFD\u2019](?=[^A-Za-z\[]|$)/g, "$1'")
+  .replace(/[\u00B6\uFFFD]/g, '\u00B6');
+
+const data = parsePceText(normaliseMarks(readFileSync(path.join(root, 'ios/App/App/bible/pce-bible.txt'), 'utf8')));
 console.log = log;
 
 rmSync(out, { recursive: true, force: true });
@@ -47,7 +56,8 @@ const unshout = (t) => {
 // exactly as the website does, so the chapter-opening capitals stay as
 // printed and the [bracketed] supplied words keep their markers so the
 // views can set them in italic instead of printing the brackets.
-const clean = (t) => t.replace(/^¶\s*/, '').replace(/­/g, '').replace(/\s+/g, ' ').trim();
+// The paragraph mark is kept: the website prints it, so the platforms do too.
+const clean = (t) => t.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
 
 // Canonical order and short names come from the app's own book list.
 const src = readFileSync(path.join(root, 'src/lib/bibleData.js'), 'utf8');

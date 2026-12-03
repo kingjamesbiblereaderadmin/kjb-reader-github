@@ -107,6 +107,9 @@ extension AttributedString {
 extension String {
     /// The same verse without the italic markers, for searching and for speech.
     var plainVerse: String {
-        replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "")
+        replacingOccurrences(of: "[", with: "")
+            .replacingOccurrences(of: "]", with: "")
+            .replacingOccurrences(of: "\u00b6", with: "")
+            .trimmingCharacters(in: .whitespaces)
     }
 }

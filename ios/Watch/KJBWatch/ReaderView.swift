@@ -53,9 +53,10 @@ struct ReaderView: View {
                     // The Psalm's superscription sits above verse 1, italic and
                     // centred, exactly where the phone puts it.
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        Text(sub)
-                            .font(.system(size: size * 0.8, design: .serif).italic())
-                            .foregroundStyle(.secondary)
+                        // Owner 2026-12-04: superscriptions are the same font
+                        // and size as the verses, centred, with only the
+                        // bracketed words in italic.
+                        Text(AttributedString.verse(sub, size: size, serif: serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
@@ -76,9 +77,7 @@ struct ReaderView: View {
                     // The book's colophon closes the last chapter, and the two
                     // end markers close Malachi and Revelation.
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(colophon)
-                            .font(.system(size: size * 0.8, design: .serif).italic())
-                            .foregroundStyle(.secondary)
+                        Text(AttributedString.verse(colophon, size: size, serif: serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
@@ -177,10 +176,9 @@ struct ReaderView: View {
             if let heading = verse.h {
                 // Owner 2026-12-02: subscripts, notes and postscripts are all
                 // centred, so a section heading sits centred above its verse.
-                Text(heading.capitalized)
-                    .font(.caption.italic())
-                    .foregroundStyle(.secondary)
+                Text(AttributedString.verse(heading.capitalized, size: size, serif: serif))
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
             }
             verseText(verse)

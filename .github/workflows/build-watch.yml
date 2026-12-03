@@ -169,8 +169,13 @@ jobs:
         if: ${{ github.event.inputs.mode == 'device' }}
         run: |
           set -euo pipefail
-          APP=$(find build/KJBWatch.xcarchive/Products/Applications -maxdepth 1 -name 'KJBWatch.app' | head -1)
+          # The archive layout differs between watchOS SDKs, so find the app
+          # wherever it landed and stage it where the later steps expect it.
+          APP=$(find . -maxdepth 8 -name 'KJBWatch.app' -not -path '*/Intermediates/*' | head -1)
           [ -n "$APP" ] || { echo "no KJBWatch.app produced"; exit 1; }
+          mkdir -p build/KJBWatch.xcarchive/Products/Applications
+          cp -R "$APP" build/KJBWatch.xcarchive/Products/Applications/
+          APP=build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app
           echo "app: $APP"
           PLIST="$APP/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :WKApplication' "$PLIST"

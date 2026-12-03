@@ -129,19 +129,35 @@ private struct TVBookList: View {
         .scrollIndicators(.visible)
     }
 
+    /// Owner 2026-12-04: the testament headings are white, not faded grey, with
+    /// room above and below so they are not cramped against the books.
     private func header(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(.secondary)
+            .font(.system(size: 22, weight: .bold))
+            .foregroundStyle(.primary)
+            .tracking(1.5)
             .padding(.horizontal, 10)
-            .padding(.top, 6)
+            .padding(.top, 28)
+            .padding(.bottom, 12)
+    }
+
+    /// A colour per book so the contents are not a wall of grey.
+    private func colour(_ b: BookInfo) -> Color {
+        let palette: [Color] = [.orange, .pink, .purple, .blue, .teal, .green, .yellow, .red]
+        let i = store.books.firstIndex(of: b) ?? 0
+        return palette[i % palette.count]
     }
 
     private func row(_ b: BookInfo) -> some View {
         Button {
             pick(b)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
+                Text(String(b.name.prefix(1)))
+                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.black.opacity(0.75))
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(colour(b)))
                 Text(b.name)
                     .font(.system(size: 24, design: .serif))
                     .lineLimit(1)
@@ -212,9 +228,7 @@ private struct TVReader: View {
                     header
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        Text(sub)
-                            .font(.system(size: 24, design: .serif).italic())
-                            .foregroundStyle(.secondary)
+                        Text(AttributedString.verse(sub, size: textSize, serif: true))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
@@ -228,9 +242,7 @@ private struct TVReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(colophon)
-                            .font(.system(size: 22, design: .serif).italic())
-                            .foregroundStyle(.secondary)
+                        Text(AttributedString.verse(colophon, size: textSize, serif: true))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
@@ -250,20 +262,21 @@ private struct TVReader: View {
             }
         }
         .navigationTitle("")
-        .safeAreaInset(edge: .bottom) { playerBar }
         .onAppear {
             if focusedVerse == nil { focusedVerse = verses.first?.n }
         }
     }
 
+    /// Owner 2026-12-04: every control the reader needs sits in one row at the
+    /// top, including the player, so nothing is a chapter's scroll away.
     private var topRow: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: 16) {
             Button {
                 speech.stop()
                 dismiss()
             } label: {
                 Label("Main Menu", systemImage: "chevron.left")
-                    .font(.system(size: 22, weight: .medium))
+                    .font(.system(size: 19, weight: .medium))
             }
             if let previous = store.neighbour(of: place, step: -1) {
                 Button {
@@ -272,7 +285,7 @@ private struct TVReader: View {
                     focusedVerse = nil
                 } label: {
                     Label(store.reference(previous.abbr, previous.chapter), systemImage: "chevron.left")
-                        .font(.system(size: 22, weight: .medium))
+                        .font(.system(size: 19, weight: .medium))
                 }
             }
             if let next = store.neighbour(of: place, step: 1) {
@@ -282,10 +295,57 @@ private struct TVReader: View {
                     focusedVerse = nil
                 } label: {
                     Label(store.reference(next.abbr, next.chapter), systemImage: "chevron.right")
-                        .font(.system(size: 22, weight: .medium))
+                        .font(.system(size: 19, weight: .medium))
                 }
             }
+            Button {
+                if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
+            } label: {
+                Label(speech.playing ? "Pause" : "Play",
+                      systemImage: speech.playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 19, weight: .medium))
+            }
+            Button {
+                speech.stop()
+            } label: {
+                Label("Stop", systemImage: "stop.fill")
+                    .font(.system(size: 19, weight: .medium))
+            }
+            .disabled(!speech.active)
+
+            Button { changeSpeed(-1) } label: {
+                Image(systemName: "minus")
+                    .font(.system(size: 17, weight: .semibold))
+            }
+            .disabled(speed <= 1)
+            Text("Speed \(speed)")
+                .font(.system(size: 17))
+                .foregroundStyle(.secondary)
+            Button { changeSpeed(1) } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .semibold))
+            }
+            .disabled(speed >= 9)
+
+            Button { changeFont(-1) } label: {
+                Image(systemName: "textformat.size.smaller")
+                    .font(.system(size: 17, weight: .semibold))
+            }
+            .disabled(fontStep <= -2)
+            Button { changeFont(1) } label: {
+                Image(systemName: "textformat.size.larger")
+                    .font(.system(size: 17, weight: .semibold))
+            }
+            .disabled(fontStep >= 6)
+
             Spacer(minLength: 0)
+
+            Text(speech.active
+                 ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
+                 : "Press Play to hear this chapter")
+                .font(.system(size: 18, design: .serif))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
     }
 
@@ -306,71 +366,11 @@ private struct TVReader: View {
         .padding(.bottom, 8)
     }
 
-    /// Owner 2026-12-04: the television now has a player, not just a Listen
-    /// button: play and pause, stop, the speed, and what is being read.
-    private var playerBar: some View {
-        HStack(spacing: 22) {
-            Button {
-                if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
-            } label: {
-                Label(speech.playing ? "Pause" : "Play",
-                      systemImage: speech.playing ? "pause.fill" : "play.fill")
-                    .font(.system(size: 22, weight: .medium))
-            }
-            Button {
-                speech.stop()
-            } label: {
-                Label("Stop", systemImage: "stop.fill")
-                    .font(.system(size: 22, weight: .medium))
-            }
-            .disabled(!speech.active)
-
-            Button { changeSpeed(-1) } label: {
-                Image(systemName: "minus")
-                    .font(.system(size: 20, weight: .semibold))
-            }
-            .disabled(speed <= 1)
-            Text("Speed \(speed)")
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(.secondary)
-            Button { changeSpeed(1) } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .semibold))
-            }
-            .disabled(speed >= 9)
-
-            Button { changeFont(-1) } label: {
-                Image(systemName: "textformat.size.smaller")
-                    .font(.system(size: 18, weight: .semibold))
-            }
-            .disabled(fontStep <= -2)
-            Button { changeFont(1) } label: {
-                Image(systemName: "textformat.size.larger")
-                    .font(.system(size: 18, weight: .semibold))
-            }
-            .disabled(fontStep >= 6)
-
-            Spacer(minLength: 0)
-
-            Text(speech.active
-                 ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
-                 : "Press Play to hear this chapter")
-                .font(.system(size: 20, design: .serif))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 50)
-        .padding(.vertical, 14)
-        .background(Color.white.opacity(0.10))
-    }
-
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
             if let heading = verse.h {
-                Text(heading.capitalized)
-                    .font(.system(size: 22, design: .serif).italic())
-                    .foregroundStyle(.secondary)
+                Text(AttributedString.verse(heading.capitalized, size: textSize, serif: true))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }

@@ -155,9 +155,7 @@ struct VisionReader: View {
                     .padding(.bottom, 6)
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        Text(sub)
-                            .font(.system(size: textSize * 0.8, design: .serif).italic())
-                            .foregroundStyle(.secondary)
+                        Text(AttributedString.verse(sub, size: textSize, serif: true))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
@@ -165,9 +163,7 @@ struct VisionReader: View {
                     ForEach(verses) { verse in
                         VStack(alignment: .leading, spacing: 4) {
                             if let heading = verse.h {
-                                Text(heading.capitalized)
-                                    .font(.system(size: 14).italic())
-                                    .foregroundStyle(.secondary)
+                                Text(AttributedString.verse(heading.capitalized, size: textSize, serif: true))
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
                             }
@@ -188,9 +184,7 @@ struct VisionReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(colophon)
-                            .font(.system(size: textSize * 0.8, design: .serif).italic())
-                            .foregroundStyle(.secondary)
+                        Text(AttributedString.verse(colophon, size: textSize, serif: true))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
