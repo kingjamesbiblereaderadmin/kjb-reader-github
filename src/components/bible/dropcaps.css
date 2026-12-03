@@ -18,6 +18,7 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
     float: left;
     display: flex;
     align-items: flex-start;
+    height: var(--kjb-dc-height, auto);
     padding-right: 0.14em;
     /* Playback uses the verse body behind the float. Saved highlights use
        the same palette class as the adjacent copy, not a second mixed tint. */

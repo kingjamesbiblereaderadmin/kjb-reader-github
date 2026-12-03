@@ -10,7 +10,7 @@ import { nativeShare } from '@/lib/nativeShare';
 import { ensureShyMap, getShyMap, injectShyHtml, installShyCopySanitizer } from '@/lib/softHyphens';
 import VersePopover from '@/components/bible/VersePopover';
 import SaveFolderPicker from '@/components/bible/SaveFolderPicker';
-import { useDropcapVars } from '@/lib/dropcapMetrics';
+import useAlignedDropcap from '@/hooks/useAlignedDropcap';
 import renderReadDropcap from '@/components/bible/renderReadDropcap';
 
 export default function VerseText({ verse, highlight = false, id, bookName, abbr, chapter, isFirstVerse = false, paragraphMode = false, selectMode = false, highlightMode = false, activeHighlightColor = null, isSelected = false, onSelect, onActivateSelect, totalVerses = 0, colophon = null, subscript = null, isCursive = false, fontFamilyValue = null, zoomLevel = 100, hasSubscript = false, searchTerm = null, dropCap = false, columnMode = false, onVerseTap = null, isDirectJump = false }) {
@@ -38,9 +38,8 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
   const [clickPos, setClickPos] = useState(null);
   // Ticks a re-render once the soft-hyphen map finishes loading (below).
   const [, setShyTick] = useState(0);
-  // Measured drop-cap sizing for this chapter's font configuration (empty
-  // string while measuring or when unsupported — CSS fallback applies then).
-  const dropcapVars = useDropcapVars(paragraphMode);
+  // Measure the actual rendered opening, including its font and italic face.
+  const dropcapRef = useAlignedDropcap(dropCap && !isCursive);
 
   useEffect(() => {
     setCurrentText(verse.text);
@@ -132,7 +131,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     const copyClass = `box-decoration-clone rounded py-[0.1em]${isHighlighted ? ` ${highlightBg}` : hoverClass}`;
     html = renderReadDropcap(html, (first, { italic, matchColor, matchOccurrence }) => {
       const groupClass = `kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}${needsOwnTint ? ` ${highlightBg}` : hoverClass}${italic ? ' italic' : ''}`;
-      const groupStyle = `${!isCursive ? dropcapVars : ''}${matchColor ? `background-color:${matchColor};` : ''}`;
+      const groupStyle = matchColor ? `background-color:${matchColor};` : '';
       const groupAttrs = `${groupStyle ? ` style="${groupStyle}"` : ''}${needsOwnTint ? ' data-cap-tint=""' : ''}${matchColor ? ' data-cap-match=""' : ''}${matchOccurrence !== null ? ` data-cap-occ="${matchOccurrence}"` : ''}`;
       const number = paragraphMode ? `<span class="kjb-dropcap-num">${verse.verse}</span>` : '';
       return `<span class="${groupClass}"${groupAttrs}>${number}<span class="kjb-dropcap-letter">${first}</span></span>`;
@@ -486,6 +485,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
               </span>
             )}
             <span
+              ref={dropcapRef}
               className={`kjb-verse-text notranslate leading-loose [&_em]:italic [&_em]:text-inherit ${columnMode ? '' : 'break-words'} text-justify transition-colors duration-200 rounded box-decoration-clone py-[0.1em] ${isHighlighted ? hlPadX : 'pr-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${dropCap ? '' : (isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : ''))}`}
               style={isCursive ? { fontSize: `${zoomLevel / 100 * 1.125}rem` } : textStyle}
               dangerouslySetInnerHTML={{ __html: html }}
@@ -522,6 +522,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
             )}
             <span className={`kjb-dropcap-col flex-1 min-w-0 leading-relaxed ${columnMode ? '' : 'break-words'} text-justify`}>
               <span
+                ref={dropcapRef}
                 className={`kjb-verse-text notranslate inline [&_em]:italic [&_em]:text-inherit box-decoration-clone rounded transition-colors duration-200 py-[0.1em] ${isHighlighted ? hlPadX : 'px-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${dropCap ? '' : (isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : ''))}`}
                 style={{ display: 'inline', ...(isCursive ? { fontSize: `${zoomLevel / 100 * 1.125}rem` } : textStyle) }}
                 dangerouslySetInnerHTML={{ __html: html }}

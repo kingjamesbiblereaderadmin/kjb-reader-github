@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import paginateBookColumns from '@/components/bible/pagination/paginateBookColumns';
+import alignDropcaps from '@/lib/dropcapAlignment';
 
 // Each page uses measured, real columns rather than clipped CSS fragments.
 const ChapterFlow = React.forwardRef(function ChapterFlow({ blocks, continuation = null, prefix = null, passageKey, width, height, page, gap, textStyle, columnWidth, className, layoutVersion, perPage = 1 }, ref) {
@@ -7,6 +8,8 @@ const ChapterFlow = React.forwardRef(function ChapterFlow({ blocks, continuation
   const outputRef = useRef(null);
   const htmlRef = useRef('');
   useLayoutEffect(() => {
+    // Calibrate before measuring columns so displayed and measured caps agree.
+    alignDropcaps(sourceRef.current);
     const html = paginateBookColumns(sourceRef.current, columnWidth, height, gap, prefix, layoutVersion, perPage);
     if (htmlRef.current === html) return;
     outputRef.current.innerHTML = html;

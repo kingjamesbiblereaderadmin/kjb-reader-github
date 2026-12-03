@@ -121,12 +121,14 @@
    mode keeps its own paragraph gap. */
 .kjb-fb-verse:not(.kjb-fb-para) { padding-block: 0.35em; }
 .kjb-fb-verse sup { position: static; margin-right: 0.3em; font-size: 0.65em; font-weight: 700; line-height: 0; vertical-align: super; color: var(--fb-red); }
-.kjb-fb-dropcap { float: left; margin: 0.04em 0.1em 0 0; font-size: 3.25em; line-height: 0.86; font-weight: 700; font-variant-caps: normal; flex-shrink: 0; }
+/* Font-specific geometry aligns the visible top with line one and the visible
+   bottom with line two, independently of playback and saved highlights. */
+.kjb-fb-dropcap { float: left; margin: var(--kjb-dc-margin-top, 0.04em) 0.1em 0 0; font-size: var(--kjb-dc-f, 3.25em); line-height: var(--kjb-dc-lh, 0.86); position: relative; top: var(--kjb-dc-dy, 0); font-weight: 700; font-variant-caps: normal; flex-shrink: 0; }
 /* Verse 1's own number, set beside its drop cap: the number and the big letter
    float together as one unit, so the number stays to the left of the cap and
    the verse flows beside both — the arrangement every other verse's number has
    at the head of its line. */
-.kjb-fb-dropcap-group { float: left; display: flex; align-items: flex-start; }
+.kjb-fb-dropcap-group { float: left; display: flex; align-items: flex-start; height: var(--kjb-dc-height, auto); }
 .kjb-fb-dropcap-num { margin: 0.14em 0.26em 0 0; font-size: 0.65em; font-weight: 700; line-height: 1; color: var(--fb-red); font-family: 'Inter', system-ui, sans-serif; }
 .kjb-fb-flow .pilcrow { color: inherit; }
 .kjb-fb-flow em { font-style: italic; color: inherit; }
