@@ -10,12 +10,23 @@ const INTRO = '.kjb-fb-opening, .kjb-fb-heading, [data-fb-sec="sub"]';
 const isBookTitle = (block) => block.classList.contains('kjb-fb-opening')
   && !!block.querySelector('.kjb-fb-title');
 
+// Reading, tap and selection marks are not content: they must not re-paginate a
+// page, least of all one that is mid-turn and measured in 3D.
+const STATE_CLASSES = /^(kjb-speaking|kjb-fb-(speaking|tapped|selected|jumped|flush|first-speaking|verse-speaking))$/;
+
+const stableMarkup = (html) => html
+  .replace(/\sdata-fb-colour="[^"]*"/g, '')
+  .replace(/\sclass="([^"]*)"/g, (_, names) => {
+    const kept = names.split(/\s+/).filter((name) => name && !STATE_CLASSES.test(name));
+    return kept.length ? ` class="${kept.join(' ')}"` : '';
+  });
+
 // Measure normal blocks, then materialise each column. No browser multicolumn
 // fragments are translated through a clipping window, so glyphs cannot leak
 // into the gutter and a last line is never painted below its measured column.
 export default function paginateBookColumns(source, width, height, gap, prefix, layoutVersion, perPage = 1) {
   const style = getComputedStyle(source);
-  const key = [source.innerHTML, width, height, gap, perPage, prefix?.columns, prefix?.top,
+  const key = [stableMarkup(source.innerHTML), width, height, gap, perPage, prefix?.columns, prefix?.top,
     style.font, style.letterSpacing, document.documentElement.dataset.a11yFont, layoutVersion].join('|');
   if (cache.has(key)) return cache.get(key);
   const probe = source.cloneNode(false);
