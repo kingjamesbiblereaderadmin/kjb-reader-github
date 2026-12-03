@@ -1,0 +1,30 @@
+/* An inline verse cannot contain its floated capital's background. Painting
+   both the verse and a gradient on the float stacked two translucent washes.
+   For this layout only, cap and copy paint once and their parent stays clear.
+   Block verses retain the existing single, continuous verse-body wash. */
+.kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking:has(.kjb-dropcap-group) {
+  --kjb-dropcap-wash: hsl(var(--accent) / 0.10);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.kjb-two-col [data-kjb-verse-body].inline.kjb-speaking:has(.kjb-dropcap-group) {
+  --kjb-dropcap-wash: hsl(var(--accent) / 0.14);
+}
+
+.dark .kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking:has(.kjb-dropcap-group) {
+  --kjb-dropcap-wash: hsl(var(--accent) / 0.28);
+}
+
+.kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-group,
+.kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-copy {
+  background: var(--kjb-dropcap-wash) !important;
+  box-shadow: none !important;
+}
+
+@media print {
+  .kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-group,
+  .kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-copy {
+    background: transparent !important;
+  }
+}

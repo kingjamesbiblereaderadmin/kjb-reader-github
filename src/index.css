@@ -2,6 +2,7 @@
 /* Atkinson Hyperlegible — high-legibility font for low-vision readers */
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import './components/bible/dropcaps.css';
+@import './components/bible/readDropcapHighlight.css';
 
 /* OpenDyslexic — accessible font designed for readers with dyslexia.
    font-display: block — the font is preloaded in <head> and only 16KB, so it
@@ -1045,18 +1046,10 @@ html.kjb-native-ios select {
    floated number-and-letter group painted once, not just the letter. */
 .kjb-speaking .kjb-dropcap-group,
 .kjb-speaking .kjb-dropcap-letter {
-  background-color: transparent !important;
+  background: transparent !important;
 }
-/* The wash is painted over the page colour, so if the verse's own wash also
-   reaches behind the float the cap still shows one shade, never two stacked. */
-span.inline.kjb-speaking .kjb-dropcap-group {
-  background-color: hsl(var(--background)) !important;
-  background-image: linear-gradient(var(--kjb-speak, hsl(var(--accent) / 0.10)), var(--kjb-speak, hsl(var(--accent) / 0.10))) !important;
-}
-.dark span.inline.kjb-speaking .kjb-dropcap-group {
-  background-color: hsl(var(--background)) !important;
-  background-image: linear-gradient(var(--kjb-speak, hsl(var(--accent) / 0.28)), var(--kjb-speak, hsl(var(--accent) / 0.28))) !important;
-}
+/* Inline drop-cap playback has a separate paint owner in
+   readDropcapHighlight.css. No page-coloured mask or gradient is needed. */
 
 /* One highlight only while a verse is being read. The row's wash is the "this
    is playing" state, but the text inside it carried its own tint as well — the
