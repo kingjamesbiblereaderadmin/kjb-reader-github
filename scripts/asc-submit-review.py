@@ -45,7 +45,7 @@ EDITABLE_STATES = {
 ALREADY_SUBMITTED = {"WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE",
                      "PROCESSING_FOR_DISTRIBUTION", "PENDING_APPLE_RELEASE"}
 PLATFORMS = {"all": ["IOS", "MAC_OS"], "IOS": ["IOS"], "MAC_OS": ["MAC_OS"],
-             "VISION_OS": ["VISION_OS"]}
+             "VISION_OS": ["VISION_OS"], "TV_OS": ["TV_OS"]}
 
 KEY_P8 = os.environ.get("ASC_KEY_P8", "")
 if KEY_P8 and not KEY_P8.lstrip().startswith("-----BEGIN"):
