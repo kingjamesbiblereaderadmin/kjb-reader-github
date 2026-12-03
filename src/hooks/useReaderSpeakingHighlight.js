@@ -23,7 +23,7 @@ export default function useReaderSpeakingHighlight({ chapterKey, isActive, intro
       clear();
       marked = targets;
       marked.forEach((el) => el.classList.add('kjb-speaking'));
-      paints = marked.map(paintDropcapSpeaking);
+      paints = marked.map((el) => paintDropcapSpeaking(el));
     };
     update();
     const observer = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(update); });

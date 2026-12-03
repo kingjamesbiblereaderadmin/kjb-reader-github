@@ -599,7 +599,7 @@ export default React.forwardRef(function FlipBook({
       const top = el.getBoundingClientRect().top;
       el.classList.toggle('kjb-fb-flush', top <= pageEl.getBoundingClientRect().top + padTop + 6);
     });
-    return applyBookSpeaking(root, spokenAt, `${abbr}:${chapter}`);
+    return applyBookSpeaking(root);
   });
 
   // The first verse that begins on the open pages. It measures text, so it runs

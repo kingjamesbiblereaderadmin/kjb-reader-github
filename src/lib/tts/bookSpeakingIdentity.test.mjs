@@ -30,7 +30,18 @@ test('one live rule cannot retain the previous chapter or previous verse', () =>
   assert.ok(after.includes('[data-fb-previous] *'));
   assert.ok(after.includes('[data-fb-next] *'));
   assert.ok(after.includes(':not([data-fb-clip="REV:6:5"] [data-fb-clip="REV:6:5"])'));
+  assert.ok(after.includes('box-decoration-break: slice'));
   assert.equal(styles('', 'REV:6'), '');
+});
+
+test('the chapter announcement washes whole blocks, never inline heading spans', () => {
+  const intro = styles('intro', 'REV:7');
+  assert.ok(intro.includes('.kjb-fb-title'));
+  assert.ok(intro.includes('.kjb-fb-chapter'));
+  assert.ok(!intro.includes('.kjb-fb-heading-text'));
+  const verse = styles('[data-fbv="1"]', 'REV:7');
+  assert.ok(verse.includes('[data-fb-clip="REV:7:1"]'));
+  assert.ok(!verse.includes('.kjb-fb-title'));
 });
 
 test('pagination stamps adjacent chapters separately, including continued verse tails', () => {

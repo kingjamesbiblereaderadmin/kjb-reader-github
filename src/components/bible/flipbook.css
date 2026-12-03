@@ -177,9 +177,10 @@
 .kjb-flipbook [data-fb-colour='purple'],
 .kjb-flipbook [data-fb-colour='purple'] .kjb-fb-dropcap { background: rgba(192, 132, 252, 0.3); }
 .kjb-flipbook .kjb-fb-tapped { text-decoration: underline dotted var(--fb-red); text-underline-offset: 3px; }
-/* Playback is painted by the single full-reference rule in the book root,
-   never by a class that a retained chapter/page could keep. Old SVG copies
-   are inert too; the live rule enables only the current clip's measured layer. */
+/* Playback is painted by the single full-reference rule in the book root: one
+   continuous band on the verse's own paragraph, so the drop cap is covered by
+   the same wash as the words. A measured drop-cap layer would tint the cap a
+   second time, so none is ever drawn here. */
 .kjb-flipbook .kjb-dropcap-playback-layer { display: none; }
 /* The floated drop cap sits outside its verse span's background, so each verse
    state above names it too, with the same shade as the text. */
