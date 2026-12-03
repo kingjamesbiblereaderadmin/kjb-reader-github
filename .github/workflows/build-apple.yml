@@ -179,6 +179,12 @@ jobs:
         run: |
           mkdir -p /tmp/xcstage/ios /tmp/xcstage/node_modules/@capacitor /tmp/xcstage/OPEN-ME-IN-XCODE.xcworkspace
           cp -RL ios/App /tmp/xcstage/ios/App
+          # Carry the Apple Watch app too, with its project generated in place, so
+          # the delivered zip can run the watch scheme in a watch simulator as well.
+          cp -RL ios/Watch /tmp/xcstage/ios/Watch
+          if command -v xcodegen >/dev/null 2>&1 || brew install xcodegen >/dev/null 2>&1; then
+            ( cd /tmp/xcstage/ios/Watch && xcodegen generate ) || echo "::warning::watch project not generated in the staged artifact"
+          fi
           for p in ios app preferences screen-orientation share; do
             cp -RL "node_modules/@capacitor/$p" "/tmp/xcstage/node_modules/@capacitor/$p"
           done
@@ -192,6 +198,9 @@ jobs:
             "2. Pick a simulator or your device." \
             "3. Press Cmd+R." \
             "" \
+            "Apple Watch: pick the KJBWatch scheme (ios/Watch/KJBWatch.xcodeproj) and a" \
+            "watch simulator. Pair it with the app's iPhone simulator to test together." \
+            "" \
             "No pod install, no terminal. The web build is already synced in." \
             > /tmp/xcstage/README.txt
           printf '%s\n' \
@@ -200,6 +209,7 @@ jobs:
             '   version = "1.0">' \
             '   <FileRef location = "group:ios/App/App.xcodeproj"></FileRef>' \
             '   <FileRef location = "group:ios/App/Pods/Pods.xcodeproj"></FileRef>' \
+            '   <FileRef location = "group:ios/Watch/KJBWatch.xcodeproj"></FileRef>' \
             '</Workspace>' \
             > /tmp/xcstage/OPEN-ME-IN-XCODE.xcworkspace/contents.xcworkspacedata
 
