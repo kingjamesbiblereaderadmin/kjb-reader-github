@@ -9,7 +9,7 @@
 
 /* Times' optical italic reduction is useful in ordinary prose, but would
    shrink BOTH the large cap and its following letters at a chapter opening. */
-html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) em:has(.kjb-dropcap-group) {
+html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-verse-text:has(> .kjb-dropcap-group.italic) > .kjb-dropcap-copy > em:first-child {
   font-size: 1em;
 }
 
@@ -19,35 +19,26 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) em:has
     display: flex;
     align-items: flex-start;
     padding-right: 0.14em;
-    /* Never inherit the verse's own wash: the floated cap already sits on any
-       block-level wash behind it, so inheriting repainted that wash a second
-       time and the cap showed as a darker box inside the verse. A highlighter
-       tint is painted explicitly through [data-cap-tint] below. */
+    /* Playback uses the verse body behind the float. Saved highlights use
+       the same palette class as the adjacent copy, not a second mixed tint. */
     background-color: transparent;
     border-radius: 0.25rem;
     /* Natural height clears after the cap without adding a blank verse. */
   }
-  /* A highlighted cap is tinted exactly ONCE. The group paints the highlighter
-     colour over the page colour, so any tint the verse text also puts behind
-     the float cannot show through and stack into a second, darker box. Browsers
-     without color-mix keep the plain inherit above. */
-  .kjb-dropcap-group[data-cap-tint] {
-    background-color: inherit;
-    background-color: color-mix(in srgb, var(--kjb-cap-tint) var(--kjb-cap-a, 40%), hsl(var(--background)));
+  /* Cap and copy are sibling surfaces using the actual palette classes.
+     The enclosing verse text must never paint behind either one. */
+  .kjb-verse-text:has(> .kjb-dropcap-group) {
+    background: transparent !important;
   }
-  .dark .kjb-dropcap-group[data-cap-tint] {
-    --kjb-cap-a: 30%;
-    background-color: color-mix(in srgb, var(--kjb-cap-tint-dark, var(--kjb-cap-tint)) var(--kjb-cap-a), hsl(var(--background)));
-  }
-  /* The cap and its opening words are ONE highlight band, not two boxes: the
-     cap's right corners and the text's left corners are squared off, so the two
-     tints meet without a page-coloured notch between them. */
   .kjb-dropcap-group[data-cap-tint] {
     border-radius: 0.25rem 0 0 0.25rem;
   }
-  .kjb-verse-text:has(> .kjb-dropcap-group) {
+  .kjb-dropcap-copy {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
+  }
+  .kjb-verse-text:hover > .kjb-dropcap-hover:not([data-cap-match]) {
+    background-color: hsl(var(--secondary) / 0.6);
   }
   .kjb-dropcap-col { container-type: inline-size; }
   .cursive-em-style .kjb-dropcap-group {

@@ -11,7 +11,7 @@ import { ensureShyMap, getShyMap, injectShyHtml, installShyCopySanitizer } from 
 import VersePopover from '@/components/bible/VersePopover';
 import SaveFolderPicker from '@/components/bible/SaveFolderPicker';
 import { useDropcapVars } from '@/lib/dropcapMetrics';
-import renderDropcapOpening from '@/lib/renderDropcapOpening';
+import renderReadDropcap from '@/components/bible/renderReadDropcap';
 
 export default function VerseText({ verse, highlight = false, id, bookName, abbr, chapter, isFirstVerse = false, paragraphMode = false, selectMode = false, highlightMode = false, activeHighlightColor = null, isSelected = false, onSelect, onActivateSelect, totalVerses = 0, colophon = null, subscript = null, isCursive = false, fontFamilyValue = null, zoomLevel = 100, hasSubscript = false, searchTerm = null, dropCap = false, columnMode = false, onVerseTap = null, isDirectJump = false }) {
   const bookEntry = BIBLE_BOOKS.find(b => b.abbr === abbr);
@@ -79,6 +79,9 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
 
 
   const highlightColors = HIGHLIGHT_COLORS;
+  const displayColor = persistedColor || highlightColor;
+  const highlightBg = highlightColors.find(c => c.name === displayColor)?.bg;
+  const isHighlighted = showHighlight || highlight;
 
   // Intentionally no auto-highlight on navigation — the reader scrolls to the
   // verse; the highlight overlay only appears when the user taps and applies it.
@@ -120,68 +123,20 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     setSelected((s) => !s);
   };
 
-  // Drop cap: wrap the FIRST visible letter of the text in a styled span (instead
-  // of CSS ::first-letter, which doesn't work reliably in inline/paragraph flow
-  // and would otherwise enlarge the verse number). Skips any leading HTML tags
-  // (e.g. a pilcrow span) so the cap lands on the first real letter.
+  // The float and the highlighted inline copy are siblings, never nested
+  // paint surfaces. Both use the SAME palette classes, with no colour mixing.
   if (dropCap) {
-    // Float the verse number + big first letter together as one unit, so the
-    // number always sits immediately to the LEFT of the drop cap (in every mode).
-    // When highlighted, tint the big letter with the active highlight colour so
-    // the highlight visually covers it (the float sits outside the parent's
-    // inline background box, so it needs its own background).
-    // The floated drop-cap letter always sits OUTSIDE the inline highlight box
-    // (in every mode), so it needs its own tint to show the highlight.
-    // The verse number always stays clear (kjb-dropcap-num is transparent in CSS).
-    // `highlight` is a broad "this verse is relevant to the current
-    // navigation" flag -- true both for a genuine direct verse jump (e.g. a
-    // cross-reference link, or a specific search RESULT you paged to) AND for
-    // a full-chapter search view where THIS verse merely contains a match
-    // somewhere. In the second case, the match is often NOT the first word --
-    // but `highlight` alone doesn't distinguish that, so the drop cap's tint
-    // was either applying too broadly (any match anywhere in the chapter) or,
-    // after tightening it to `dropCapIsActualMatch`, not applying at all to a
-    // genuine single-verse search-result jump when the matched term wasn't
-    // the verse's first word (e.g. paging to a specific result highlights the
-    // whole verse, but the drop cap stayed untinted because `searchTerm` was
-    // still set). `isDirectJump` disambiguates: BibleReader passes it true
-    // only when THIS verse is the actual `highlightVerse` target (a real
-    // jump), not just a member of the broader `highlightedVerses` set used
-    // for chapter-wide search scanning.
     const dropCapIsActualMatch = /^(?:<[^>]+>|\s)*<mark\b/.test(html);
     const needsOwnTint = showHighlight || (highlight && (isDirectJump || !searchTerm || dropCapIsActualMatch));
-    // The cap's own tint is painted over the page colour (see dropcaps.css), so
-    // the shade always matches the verse text's and can never stack with a tint
-    // the text puts behind the float into a second, darker box.
-    const dropTint = needsOwnTint
-      ? highlightColors.find(c => c.name === (persistedColor || highlightColor))
-      : null;
-    // ONE tint only, carried by the group box (see dropcaps.css); the letter
-    // itself always stays clear, so the cap can never show a second highlight
-    // box inside the band.
-    const letterTint = '';
-    const letterStyle = '';
-    const groupBg = dropTint
-      ? `--kjb-cap-tint:${dropTint.color};--kjb-cap-tint-dark:${dropTint.darkColor || dropTint.color};`
-      : '';
-    const groupAttr = (groupBg || (dropCap && !isCursive && dropcapVars))
-      ? ` style="${dropCap && !isCursive ? dropcapVars : ''}${groupBg}"`
-      : '';
-    const groupTint = dropTint ? ' data-cap-tint=""' : '';
-    // Match the first letter that is part of the actual TEXT, skipping any
-    // leading HTML tags (e.g. <em>, <span class="pilcrow">). Using a bare
-    // /[A-Za-z]/ would match the "e" inside a leading "<em>" tag and break it
-    // into a stray "<m>" — so we capture any leading tags and re-emit them.
-    // Line/column mode renders the verse number as a normal sup in the gutter
-    // (aligned with verses 2+), so the floated group holds ONLY the big letter —
-    // its left edge then lands flush with the next verse's first word. Paragraph
-    // mode has no gutter, so the number stays inside the floated group there.
-    html = renderDropcapOpening(html, (first) => {
-      const groupInner = paragraphMode
-        ? `<span class="kjb-dropcap-num">${verse.verse}</span><span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`
-        : `<span class="kjb-dropcap-letter${letterTint}"${letterStyle}>${first}</span>`;
-      return `<span class="kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}"${groupAttr}${groupTint}>${groupInner}</span>`;
-    });
+    const hoverClass = !isHighlighted && !selectMode ? ' kjb-dropcap-hover' : '';
+    const copyClass = `box-decoration-clone rounded py-[0.1em]${isHighlighted ? ` ${highlightBg}` : hoverClass}`;
+    html = renderReadDropcap(html, (first, { italic, matchColor, matchOccurrence }) => {
+      const groupClass = `kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}${needsOwnTint ? ` ${highlightBg}` : hoverClass}${italic ? ' italic' : ''}`;
+      const groupStyle = `${!isCursive ? dropcapVars : ''}${matchColor ? `background-color:${matchColor};` : ''}`;
+      const groupAttrs = `${groupStyle ? ` style="${groupStyle}"` : ''}${needsOwnTint ? ' data-cap-tint=""' : ''}${matchColor ? ' data-cap-match=""' : ''}${matchOccurrence !== null ? ` data-cap-occ="${matchOccurrence}"` : ''}`;
+      const number = paragraphMode ? `<span class="kjb-dropcap-num">${verse.verse}</span>` : '';
+      return `<span class="${groupClass}"${groupAttrs}>${number}<span class="kjb-dropcap-letter">${first}</span></span>`;
+    }, copyClass);
   }
 
   // Psalm 119 acrostic stanza heading (ALEPH, BETH, …)
@@ -241,14 +196,8 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     url: buildVerseUrl({ abbr, chapter, verse: verse.verse, from: searchTerm ? 'search' : undefined }),
   });
 
-  // Always derive the DISPLAYED color from the freshly-read persisted value
-  // (same source showHighlight already uses), never from the local
-  // highlightColor state below — that state is only set when THIS
-  // component's own picker is used, so it goes stale (and silently keeps
-  // rendering whatever color was active at mount, usually yellow) the moment
-  // the color is changed via VerseTapBar or the select-mode bar instead.
-  const displayColor = persistedColor || highlightColor;
-  const highlightBg = highlightColors.find(c => c.name === displayColor)?.bg;
+  // The displayed palette above is derived from the persisted colour, so
+  // changes made through the toolbar also reach the cap and copy together.
   // In two-column mode, columns sit close together (column-rule divider in the
   // gap) — the highlight's own horizontal padding was pushing its background
   // past the text edge and over that divider line. Use tighter padding there.
@@ -256,8 +205,6 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
   // Full-verse background only when the user manually applies a highlight colour.
   // Navigation (highlight prop) just scrolls to the verse; the search term words
   // are already highlighted inline via <mark> tags from renderVerseText.
-  const isHighlighted = showHighlight || highlight;
-
   const handleCopy = async (e) => {
     e.stopPropagation();
     console.log('[VerseText] handleCopy called for', verseRef);
@@ -498,7 +445,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
                 </span>
               )}
               <span
-                className={`kjb-verse-text notranslate leading-relaxed [&_em]:italic [&_em]:text-inherit ${columnMode ? '' : 'break-words'} text-justify inline transition-colors duration-200 rounded box-decoration-clone py-[0.1em] ${isHighlighted ? hlPadX : 'pr-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : '')}`}
+                className={`kjb-verse-text notranslate leading-relaxed [&_em]:italic [&_em]:text-inherit ${columnMode ? '' : 'break-words'} text-justify inline transition-colors duration-200 rounded box-decoration-clone py-[0.1em] ${isHighlighted ? hlPadX : 'pr-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${dropCap ? '' : (isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : ''))}`}
                 style={isCursive ? { fontSize: `${zoomLevel / 100 * 1.125}rem` } : textStyle}
                 dangerouslySetInnerHTML={{ __html: html }}
               />
@@ -539,7 +486,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
               </span>
             )}
             <span
-              className={`kjb-verse-text notranslate leading-loose [&_em]:italic [&_em]:text-inherit ${columnMode ? '' : 'break-words'} text-justify transition-colors duration-200 rounded box-decoration-clone py-[0.1em] ${isHighlighted ? hlPadX : 'pr-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : '')}`}
+              className={`kjb-verse-text notranslate leading-loose [&_em]:italic [&_em]:text-inherit ${columnMode ? '' : 'break-words'} text-justify transition-colors duration-200 rounded box-decoration-clone py-[0.1em] ${isHighlighted ? hlPadX : 'pr-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${dropCap ? '' : (isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : ''))}`}
               style={isCursive ? { fontSize: `${zoomLevel / 100 * 1.125}rem` } : textStyle}
               dangerouslySetInnerHTML={{ __html: html }}
             />
@@ -575,7 +522,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
             )}
             <span className={`kjb-dropcap-col flex-1 min-w-0 leading-relaxed ${columnMode ? '' : 'break-words'} text-justify`}>
               <span
-                className={`kjb-verse-text notranslate inline [&_em]:italic [&_em]:text-inherit box-decoration-clone rounded transition-colors duration-200 py-[0.1em] ${isHighlighted ? hlPadX : 'px-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : '')}`}
+                className={`kjb-verse-text notranslate inline [&_em]:italic [&_em]:text-inherit box-decoration-clone rounded transition-colors duration-200 py-[0.1em] ${isHighlighted ? hlPadX : 'px-[0.3em]'} ${isCursive ? 'cursive-em-style' : ''} ${dropCap ? '' : (isHighlighted ? highlightBg : (!selectMode ? 'hover:bg-secondary/60' : ''))}`}
                 style={{ display: 'inline', ...(isCursive ? { fontSize: `${zoomLevel / 100 * 1.125}rem` } : textStyle) }}
                 dangerouslySetInnerHTML={{ __html: html }}
               />

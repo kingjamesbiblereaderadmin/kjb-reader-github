@@ -1051,11 +1051,11 @@ html.kjb-native-ios select {
    reaches behind the float the cap still shows one shade, never two stacked. */
 span.inline.kjb-speaking .kjb-dropcap-group {
   background-color: hsl(var(--background)) !important;
-  background-image: linear-gradient(hsl(var(--accent) / 0.10), hsl(var(--accent) / 0.10)) !important;
+  background-image: linear-gradient(var(--kjb-speak, hsl(var(--accent) / 0.10)), var(--kjb-speak, hsl(var(--accent) / 0.10))) !important;
 }
 .dark span.inline.kjb-speaking .kjb-dropcap-group {
   background-color: hsl(var(--background)) !important;
-  background-image: linear-gradient(hsl(var(--accent) / 0.28), hsl(var(--accent) / 0.28)) !important;
+  background-image: linear-gradient(var(--kjb-speak, hsl(var(--accent) / 0.28)), var(--kjb-speak, hsl(var(--accent) / 0.28))) !important;
 }
 
 /* One highlight only while a verse is being read. The row's wash is the "this
@@ -1069,7 +1069,9 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   color: inherit;
 }
 .kjb-speaking .kjb-verse-text,
-.kjb-speaking .kjb-verse-text:hover {
+.kjb-speaking .kjb-verse-text:hover,
+.kjb-speaking .kjb-dropcap-copy,
+.kjb-speaking .kjb-verse-text:hover > .kjb-dropcap-hover {
   background-color: transparent !important;
 }
 

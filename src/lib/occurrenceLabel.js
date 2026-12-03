@@ -26,6 +26,11 @@ export function emphasizeOccurrence(marks, occ) {
       m.style.backgroundColor = 'rgba(250, 204, 21, 0.22)';
       m.style.outline = 'none';
     }
+    const cap = m.closest('.kjb-verse-text')?.querySelector(`.kjb-dropcap-group[data-cap-occ="${m.dataset.occ}"]`);
+    if (cap) {
+      cap.style.backgroundColor = m.style.backgroundColor;
+      cap.style.outline = m.style.outline;
+    }
   });
 }
 
