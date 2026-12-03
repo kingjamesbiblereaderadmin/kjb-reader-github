@@ -192,8 +192,12 @@ jobs:
             exit 1
           fi
           mkdir -p build/KJBWatch.xcarchive/Products/Applications
-          cp -R "$APP" build/KJBWatch.xcarchive/Products/Applications/
-          APP=build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app
+          DEST=build/KJBWatch.xcarchive/Products/Applications/KJBWatch.app
+          # Owner 2026-12-04: a signed archive already places the app here, and
+          # `cp` of a file onto itself exits 1, which under `set -e` failed the
+          # step even though the archive had succeeded.
+          if [ "$APP" != "$DEST" ]; then cp -R "$APP" "$DEST"; fi
+          APP="$DEST"
           echo "app: $APP"
           PLIST="$APP/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :WKApplication' "$PLIST" 2>/dev/null || true
