@@ -938,12 +938,15 @@ jobs:
         # The App Store counterpart of the Play upload's completed status and on
         # by default: the upload step only puts the binary in ASC, so this syncs
         # the What's New header to the version being submitted, attaches the
-        # build this run uploaded and hands the version to App Review. A pair
-        # that does not match (binary version != record, nothing editable, build
-        # still processing) is refused with an annotation and the run keeps its
-        # uploaded build.
+        # build this run uploaded and hands the version to App Review.
+        #
+        # Not fatal: App Store Connect refuses to open a second macOS version
+        # while one is still in review (409 ENTITY_ERROR.RELATIONSHIP.INVALID),
+        # and that is not a build failure. The pkg is already uploaded, so the
+        # run warns and keeps it instead of painting the whole release red; the
+        # version can be created and the build attached once that review lands.
         if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
-        continue-on-error: false
+        continue-on-error: true
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

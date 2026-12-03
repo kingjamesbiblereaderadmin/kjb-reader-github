@@ -142,6 +142,34 @@ async function main() {
   }
   console.log(`chapter notes: ${noteEntries.length}`);
 
+  // The archives are 1.5 GB in total and a single dropped connection used to
+  // kill the whole build with "TypeError: terminated". Retry each archive with
+  // backoff instead, and verify the byte count every time.
+  async function downloadAsset(asset, attempts = 4) {
+    let lastErr;
+    for (let i = 1; i <= attempts; i += 1) {
+      try {
+        const res = await api(
+          `https://api.github.com/repos/${REPO}/releases/assets/${asset.id}`,
+          'application/octet-stream',
+        );
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length !== asset.size) {
+          throw new Error(`got ${buf.length} bytes, expected ${asset.size}`);
+        }
+        return buf;
+      } catch (err) {
+        lastErr = err;
+        if (i < attempts) {
+          const wait = 3000 * i;
+          console.log(`  ${asset.name}: attempt ${i} failed (${err.message}); retrying in ${wait / 1000}s`);
+          await new Promise((r) => setTimeout(r, wait));
+        }
+      }
+    }
+    throw new Error(`${asset.name}: download failed after ${attempts} attempts (${lastErr.message})`);
+  }
+
   // Android: two packs, each kept as small as possible by giving every book to
   // whichever pack currently holds less.
   const packLoad = [0, 0];
@@ -156,16 +184,25 @@ async function main() {
       packLoad[packIndex] += asset.size;
       destRoot = ANDROID_PACKS[packIndex];
     }
+    const bookDir = path.join(destRoot, book);
+    const already = fs.existsSync(bookDir)
+      && fs.readdirSync(bookDir).some((f) => f.endsWith('.mp3'));
+    if (already) {
+      // A previous run already unpacked this book; keep it so a retry is cheap.
+      const n = fs.readdirSync(bookDir).filter((f) => f.endsWith('.mp3')).length;
+      clips += n;
+      const bookNotes = notesByBook.get(book) || [];
+      const noteBytes = await writeNotes(bookDir, bookNotes);
+      noteClips += bookNotes.length;
+      if (packIndex >= 0) packLoad[packIndex] += noteBytes;
+      console.log(`  ${book}: already extracted (${n} clips), skipped`);
+      continue;
+    }
+
     const zipPath = path.join(tmp, asset.name);
-    const res = await api(
-      `https://api.github.com/repos/${REPO}/releases/assets/${asset.id}`,
-      'application/octet-stream',
-    );
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length !== asset.size) die(`${asset.name}: got ${buf.length} bytes, expected ${asset.size}`);
+    const buf = await downloadAsset(asset);
     fs.writeFileSync(zipPath, buf);
 
-    const bookDir = path.join(destRoot, book);
     fs.mkdirSync(bookDir, { recursive: true });
     extractZip(zipPath, bookDir);
     const n = fs.readdirSync(bookDir).filter((f) => f.endsWith('.mp3')).length;
