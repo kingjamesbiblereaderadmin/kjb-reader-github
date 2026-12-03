@@ -69,11 +69,11 @@ on:
         type: choice
         options: [embed, skip]
       submit_for_review:
-        description: 'After uploading, sync the What''s New header, attach the build and submit to App Review'
+        description: 'Upload only by default. Choose submit to also sync the What''s New header, attach the build and send it to App Review'
         required: false
-        default: 'submit'
+        default: 'skip'
         type: choice
-        options: [submit, skip]
+        options: [skip, submit]
 
 jobs:
 
