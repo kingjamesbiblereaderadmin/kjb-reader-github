@@ -47,23 +47,8 @@ struct TVRoot: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
-                // Owner 2026-12-03: the Gospel and Resources pages the other
-                // platforms have, reachable from the home screen.
-                HStack(spacing: 24) {
-                    ForEach([TVPage.gospel, .resources, .about], id: \.self) { item in
-                        Button {
-                            page = item
-                        } label: {
-                            Label(item.title, systemImage: item.icon)
-                                .font(.system(size: 22, weight: .medium))
-                        }
-                        .focused($focus, equals: .page(item))
-                    }
-                }
-                .frame(maxWidth: .infinity)
-
                 HStack(alignment: .top, spacing: 36) {
-                    TVBookList(selected: book?.abbr, focus: $focus) { picked in
+                    TVBookList(selected: book?.abbr, focus: $focus, open: { page = $0 }) { picked in
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
                         // the book, so the chapters could only be reached by
@@ -125,6 +110,7 @@ private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     let selected: String?
     var focus: FocusState<TVFocus?>.Binding
+    let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
 
     var body: some View {
@@ -134,6 +120,21 @@ private struct TVBookList: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
+                    // Owner 2026-12-04: the Gospel, Resources and About pages sit
+                    // at the head of this column so the remote can always reach
+                    // them; from the row under the title it could not.
+                    ForEach([TVPage.gospel, .resources, .about], id: \.self) { item in
+                        Button {
+                            open(item)
+                        } label: {
+                            Label(item.title, systemImage: item.icon)
+                                .font(.system(size: 22, weight: .medium))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 4)
+                                .padding(.horizontal, 10)
+                        }
+                        .focused(focus, equals: .page(item))
+                    }
                     header("Old Testament")
                     ForEach(store.books.filter { $0.ot }) { b in
                         row(b).id(b.abbr)
