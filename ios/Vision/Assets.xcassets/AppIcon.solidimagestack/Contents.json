@@ -2,11 +2,11 @@
   "layers": [
     {
       "filename": "Layer-1.png",
-      "idiom": "visionos"
+      "idiom": "universal"
     },
     {
       "filename": "Layer-2.png",
-      "idiom": "visionos"
+      "idiom": "universal"
     }
   ],
   "info": {
