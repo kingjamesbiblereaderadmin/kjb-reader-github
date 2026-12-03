@@ -123,7 +123,9 @@ private struct TVBookList: View {
                     // Owner 2026-12-04: the Gospel, Resources and About pages sit
                     // at the head of this column so the remote can always reach
                     // them; from the row under the title it could not.
-                    ForEach([TVPage.gospel, .resources, .about], id: \.self) { item in
+                    // Resources sits closest to the books, so one press up from
+                    // Genesis reaches it instead of two.
+                    ForEach([TVPage.gospel, .about, .resources], id: \.self) { item in
                         Button {
                             open(item)
                         } label: {
