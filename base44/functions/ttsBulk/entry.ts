@@ -14,7 +14,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { applyHeteronyms, CORRECTED_IPA } from '../../shared/heteronyms.ts';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
-import { splitVerbEndings } from '../../shared/verbEndings.ts';
+import { splitVerbEndings, splitEstVerbs } from '../../shared/verbEndings.ts';
 
 const ENGINE = 'azure';
 // The app holds no Azure key of its own: the Speech key lives in the agent app,
@@ -383,7 +383,7 @@ function splitEth(text: string) {
 function speechText(raw: string) {
   const fixed = applyHeteronyms(normalizeSpeechText(raw));
   return {
-    text: splitEth(respell(fixed.text)),
+    text: splitEstVerbs(splitEth(respell(fixed.text)), hasIpa),
     changed: fixed.changed,
     revision: fixed.revision,
   };
