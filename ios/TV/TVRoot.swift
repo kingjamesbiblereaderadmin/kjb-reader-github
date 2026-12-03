@@ -49,7 +49,7 @@ struct TVRoot: View {
                             Label(item.title, systemImage: item.icon)
                                 .font(.system(size: 22, weight: .medium))
                         }
-                        .focused(focus, equals: .page(item))
+                        .focused($focus, equals: .page(item))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -304,8 +304,7 @@ private struct TVReader: View {
     }
 
     private func verseText(_ verse: Verse) -> Text {
-        let words = Text(verse.t).font(.system(size: 30, design: .serif))
-        return Text("\(verse.n) ").font(.system(size: 20, weight: .bold)).foregroundColor(.red) + words
+        AttributedString.numberedVerse(verse, size: 30, numberSize: 20, serif: true)
     }
 
     private func listen() {

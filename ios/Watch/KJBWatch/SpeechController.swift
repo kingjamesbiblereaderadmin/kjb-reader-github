@@ -52,7 +52,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         if verse == nil || verse == 1 { add(title, verse: nil) }
         for item in verses where item.n >= (verse ?? 1) {
-            add(item.t, verse: item.n)
+            add(item.t.plainVerse, verse: item.n)
         }
         guard !utterances.isEmpty else { return }
         lastUtterance = ObjectIdentifier(utterances[utterances.count - 1])

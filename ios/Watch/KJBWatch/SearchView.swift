@@ -32,10 +32,10 @@ final class SearchModel: ObservableObject {
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
                     for verse in chapter {
-                        let lower = verse.t.lowercased()
+                        let lower = verse.t.plainVerse.lowercased()
                         if words.allSatisfy({ lower.contains($0) }) {
                             found.append(Hit(place: Place(abbr: book.abbr, chapter: index + 1, verse: verse.n),
-                                             reference: "\(book.name) \(index + 1):\(verse.n)", text: verse.t))
+                                             reference: "\(book.name) \(index + 1):\(verse.n)", text: verse.t.plainVerse))
                             if found.count >= 150 { capped = true; break outer }
                         }
                     }

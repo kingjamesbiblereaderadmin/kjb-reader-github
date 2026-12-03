@@ -174,9 +174,9 @@ struct ReaderView: View {
     }
 
     private func verseText(_ verse: Verse) -> Text {
-        let words = Text(verse.t).font(.system(size: size, design: serif ? .serif : .default))
-        guard numbers else { return words }
-        return Text("\(verse.n) ").font(.system(size: size * 0.6, weight: .bold)).foregroundColor(.red) + words
+        numbers
+            ? AttributedString.numberedVerse(verse, size: size, numberSize: size * 0.6, serif: serif)
+            : Text(AttributedString.verse(verse.t, size: size, serif: serif))
     }
 
     private func load() {

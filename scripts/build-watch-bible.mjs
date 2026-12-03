@@ -43,7 +43,11 @@ const unshout = (t) => {
   }
   return words.join(' ');
 };
-const clean = (t) => unshout(t.replace(/^¶\s*/, '').replace(/[\[\]]/g, '').replace(/­/g, '').replace(/\s+/g, ' ').trim());
+// Owner 2026-12-03: the watch, TV and vision apps must render the words
+// exactly as the website does, so the chapter-opening capitals stay as
+// printed and the [bracketed] supplied words keep their markers so the
+// views can set them in italic instead of printing the brackets.
+const clean = (t) => t.replace(/^¶\s*/, '').replace(/­/g, '').replace(/\s+/g, ' ').trim();
 
 // Canonical order and short names come from the app's own book list.
 const src = readFileSync(path.join(root, 'src/lib/bibleData.js'), 'utf8');

@@ -84,8 +84,7 @@ struct VisionReader: View {
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                         }
-                        Text("\(verse.n) ").font(.system(size: 13, weight: .bold)).foregroundColor(.red)
-                            + Text(verse.t).font(.system(size: 20, design: .serif))
+                        Text(AttributedString.numberedVerse(verse, size: 20, numberSize: 13, serif: true))
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }

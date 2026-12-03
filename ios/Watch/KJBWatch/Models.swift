@@ -70,3 +70,43 @@ struct FrontMatter: Codable {
     func endMarker(_ abbr: String, _ chapter: Int) -> String? { ends["\(abbr):\(chapter)"] }
     func testamentLines(_ key: String) -> [String] { testaments[key] ?? [] }
 }
+
+/// The PCE text marks supplied words with [brackets]. The website sets those in
+/// italic, so every platform does the same instead of printing the brackets.
+extension AttributedString {
+    static func verse(_ raw: String, size: CGFloat, serif: Bool) -> AttributedString {
+        let base: Font = .system(size: size, design: serif ? .serif : .default)
+        var out = AttributedString()
+        var inside = false
+        var buffer = ""
+        func flush() {
+            guard !buffer.isEmpty else { return }
+            var piece = AttributedString(buffer)
+            piece.font = inside ? base.italic() : base
+            out.append(piece)
+            buffer = ""
+        }
+        for ch in raw {
+            if ch == "[" { flush(); inside = true }
+            else if ch == "]" { flush(); inside = false }
+            else { buffer.append(ch) }
+        }
+        flush()
+        return out
+    }
+
+    /// A verse with its red verse number in front, as the phone prints it.
+    static func numberedVerse(_ verse: Verse, size: CGFloat, numberSize: CGFloat, serif: Bool) -> Text {
+        var number = AttributedString("\(verse.n) ")
+        number.font = .system(size: numberSize, weight: .bold)
+        number.foregroundColor = .red
+        return Text(number + Self.verse(verse.t, size: size, serif: serif))
+    }
+}
+
+extension String {
+    /// The same verse without the italic markers, for searching and for speech.
+    var plainVerse: String {
+        replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "")
+    }
+}
