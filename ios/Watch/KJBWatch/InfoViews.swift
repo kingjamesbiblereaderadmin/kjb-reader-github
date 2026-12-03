@@ -72,8 +72,9 @@ struct AboutView: View {
         ("Printing", "Italics as they appear in print, pilcrows kept, and small-caps LORD and GOD intact."),
         ("Website", "kingjamesbiblereader.com"),
         ("Licensing", "The King James Bible and the Pure Cambridge Edition text are public domain, reproduced unaltered."),
+        ("UK licensing", "In the United Kingdom the Authorized Version is Crown copyright, printed under Letters Patent with Cambridge University Press as the King's Printer. This app reproduces the Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed edition."),
         ("Permissions", "None asked for: no microphone, camera, location, contacts, tracking or account."),
-        ("Voice", "Reading aloud uses the Apple voice on the device; no audio is recorded or sent."),
+        ("Voice", "Reading aloud is powered by the built-in Apple Watch system voice; no audio is recorded or sent."),
         ("Offline", "The text is built in, so reading works with no connection."),
     ]
 
