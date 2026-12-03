@@ -65,14 +65,33 @@ struct AboutView: View {
         return "\(short) (\(build))"
     }
 
+    /// Owner 2026-12-04: the same attribution the other platforms carry.
+    private let credits: [(String, String)] = [
+        ("Bible text", "King James Bible, Pure Cambridge Edition: 66 books, 1,189 chapters, 31,102 verses, italics and paragraph marks as printed."),
+        ("Verification", "Checked verse by verse against an independent PCE reference text."),
+        ("Reading aloud", "Uses the Apple voice built into this watch."),
+        ("Made by", "Shawn Poh Hanlin, for the glory of God."),
+        ("Website", "kingjamesbiblereader.com"),
+    ]
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("KJB Reader").font(.headline)
-                Text("The King James Bible, Pure Cambridge Edition, to read and hear on your wrist. Your place, saved verses and highlights stay on this watch.")
-                    .font(.footnote)
-                Text("kingjamesbiblereader.com").font(.caption).foregroundColor(.accentColor)
-                Text("Version \(version)").font(.caption2).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 7) {
+                Text("KJB Reader")
+                    .font(.system(size: 13, weight: .semibold, design: .serif))
+                    .frame(maxWidth: .infinity)
+                ForEach(credits, id: \.0) { item in
+                    Text(item.0.uppercased())
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Text(item.1)
+                        .font(.system(size: 10))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text("Version \(version)")
+                    .font(.system(size: 9))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
             }
             .padding(.horizontal, 2)
         }
