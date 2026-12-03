@@ -357,6 +357,20 @@ struct VisionAboutView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                // Owner 2026-12-04: where to send feedback and report an issue.
+                Link(destination: URL(string: "mailto:kingjamesbiblereader@outlook.sg")!) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("CONTACT")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
+                            .font(.system(size: 16, design: .serif))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.vertical, 4)
+
                 Link(destination: URL(string: "https://kingjamesbiblereader.com/download")!) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("MORE")

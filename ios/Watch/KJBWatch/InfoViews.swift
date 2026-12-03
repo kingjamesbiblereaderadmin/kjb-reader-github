@@ -92,6 +92,18 @@ struct AboutView: View {
                         .font(.system(size: 10))
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Owner 2026-12-04: where to send feedback and report an issue.
+                Link(destination: URL(string: "mailto:kingjamesbiblereader@outlook.sg")!) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("CONTACT")
+                            .font(.system(size: 8, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Text("Feedback and issues: kingjamesbiblereader@outlook.sg")
+                            .font(.system(size: 10))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 Text("MORE")
                     .font(.system(size: 8, weight: .semibold))
                     .foregroundStyle(.secondary)

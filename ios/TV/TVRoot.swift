@@ -585,6 +585,19 @@ private struct TVAboutView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .focusable(true)
 
+                // Owner 2026-12-04: where to send feedback and report an issue.
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("CONTACT")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
+                        .font(.system(size: 22, design: .serif))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .focusable(true)
+
                 Text("Version \(version)")
                     .font(.system(size: 18))
                     .foregroundStyle(.primary)
