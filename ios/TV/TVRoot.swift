@@ -582,6 +582,22 @@ private struct TVGospelView: View {
                         // Owner 2026-12-04: focus is what lets the remote scroll.
                         .focusable(true)
                 }
+
+                // Owner 2026-12-04: the television cannot open a browser, so the
+                // rest of the gospel page and the playlists are given as text.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("MORE")
+                        .font(.system(size: 16, weight: .semibold))
+                    Text("The full gospel page, with the teaching playlists, is at kingjamesbiblereader.com/gospel")
+                        .font(.system(size: 22, design: .serif))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("YouTube playlist: youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq")
+                        .font(.system(size: 18))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .focusable(true)
             }
             .padding(50)
         }

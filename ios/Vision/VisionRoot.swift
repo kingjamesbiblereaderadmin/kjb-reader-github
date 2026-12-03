@@ -249,6 +249,15 @@ struct VisionGospelView: View {
                         .font(.system(size: 17, design: .serif))
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if let gospelPage = URL(string: "https://kingjamesbiblereader.com/gospel") {
+                    Link("The full gospel page, with the teaching playlists", destination: gospelPage)
+                        .font(.system(size: 15, weight: .semibold))
+                        .padding(.top, 6)
+                }
+                if let playlist = URL(string: "https://youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq") {
+                    Link("YouTube playlist", destination: playlist)
+                        .font(.system(size: 15, weight: .semibold))
+                }
             }
             .padding(24)
         }
