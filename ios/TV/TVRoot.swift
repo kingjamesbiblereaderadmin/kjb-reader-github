@@ -273,9 +273,13 @@ private struct TVReader: View {
                     header
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                        // Owner 2026-12-04: front matter takes focus too, so the
+                        // remote can walk down into it and on to the verses.
                         Text(AttributedString.verse(sub, size: textSize, serif: true))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .focusable(true)
                     }
 
                     // Each verse takes focus, which is what lets the remote's up
@@ -289,12 +293,16 @@ private struct TVReader: View {
                         Text(AttributedString.verse(colophon, size: textSize, serif: true))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .focusable(true)
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
                             .font(.system(size: 22, weight: .semibold, design: .serif))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .focusable(true)
                     }
                 }
                 .padding(.vertical, 30)
