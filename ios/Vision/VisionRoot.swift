@@ -214,10 +214,12 @@ struct VisionReader: View {
     }
 
     private func listen() {
+        // Owner 2026-12-04: announce it as "Philemon, chapter 1", not "Philemon 1".
+        let announcement = "\(store.book(place.abbr)?.name ?? place.abbr), chapter \(place.chapter)"
         let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
-        speech.start(title: store.reference(place.abbr, place.chapter),
+        speech.start(title: announcement,
                      verses: verses, from: nil, speed: speed,
                      before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends.

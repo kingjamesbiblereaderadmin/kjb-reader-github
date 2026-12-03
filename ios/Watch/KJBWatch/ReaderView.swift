@@ -217,10 +217,12 @@ struct ReaderView: View {
     /// Start reading aloud, or pause and resume what is already playing.
     private func listen(from verse: Int?) {
         if verse == nil && speech.active { speech.toggle(); return }
+        // Owner 2026-12-04: announce it as "Philemon, chapter 1", not "Philemon 1".
+        let announcement = "\(store.book(place.abbr)?.name ?? place.abbr), chapter \(place.chapter)"
         let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
-        speech.start(title: title, verses: verses, from: verse, speed: speed,
+        speech.start(title: announcement, verses: verses, from: verse, speed: speed,
                      before: before, after: after) {
             // The chapter is finished: carry on into the next one.
             guard let next = store.neighbour(of: place, step: 1) else { return }
