@@ -246,6 +246,9 @@ private struct TVReader: View {
     @Environment(\.dismiss) private var dismiss
     @State var place: Place
     @State private var speed = 5
+    /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
+    /// the end of this one.
+    @State private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @FocusState private var focusedVerse: Int?
 
@@ -282,6 +285,7 @@ private struct TVReader: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .focusable(true)
+                            .modifier(SpeakingGlow(on: speech.spoken == .front))
                     }
 
                     // Each verse takes focus, which is what lets the remote's up
@@ -297,6 +301,7 @@ private struct TVReader: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .focusable(true)
+                            .modifier(SpeakingGlow(on: speech.spoken == .end))
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -305,6 +310,7 @@ private struct TVReader: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .focusable(true)
+                            .modifier(SpeakingGlow(on: speech.spoken == .end))
                     }
                 }
                 .padding(.vertical, 30)
@@ -313,6 +319,18 @@ private struct TVReader: View {
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
+            }
+            // Owner 2026-12-04: a new chapter starts at the top, whether it was
+            // chosen by hand or reached by reading on.
+            .onChange(of: place) { _ in
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("top", anchor: .top) }
+            }
+            // The superscription and the closing markers are lit while spoken.
+            .onChange(of: speech.spoken) { spoken in
+                switch spoken {
+                case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("top", anchor: .top) }
+                default: break
+                }
             }
         }
     }
@@ -361,6 +379,13 @@ private struct TVReader: View {
                     .font(.system(size: 19, weight: .medium))
             }
             .disabled(!speech.active)
+            Button {
+                continueReading.toggle()
+            } label: {
+                Label(continueReading ? "Continue: On" : "Continue: Off",
+                      systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
+                    .font(.system(size: 17, weight: .medium))
+            }
 
             HStack(spacing: 12) {
                 Button { changeSpeed(-1) } label: {
@@ -416,6 +441,8 @@ private struct TVReader: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 8)
+        .id("top")
+        .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
     private func verseRow(_ verse: Verse) -> some View {
@@ -473,7 +500,7 @@ private struct TVReader: View {
                      before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
-            guard let next = store.neighbour(of: place, step: 1) else { return }
+            guard continueReading, let next = store.neighbour(of: place, step: 1) else { return }
             place = next
             listen(from: nil)
         }
@@ -481,6 +508,19 @@ private struct TVReader: View {
 }
 
 /// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
+/// Lights a block of text while the voice is on it.
+private struct SpeakingGlow: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        content.background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.accentColor.opacity(on ? 0.28 : 0.001))
+                .padding(.vertical, -6)
+                .padding(.horizontal, -12)
+        )
+    }
+}
+
 private struct TVAboutView: View {
     @Environment(\.dismiss) private var dismiss
 

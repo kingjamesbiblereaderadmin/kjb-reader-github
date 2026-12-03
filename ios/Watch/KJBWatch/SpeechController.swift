@@ -10,10 +10,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     @Published private(set) var paused = false
     /// The verse being spoken now (nil during the chapter announcement).
     @Published private(set) var current: Int?
+    /// Owner 2026-12-04: what the voice is on right now, so the reader can light
+    /// up the announcement, the superscription and the closing markers as well as
+    /// the verses.
+    @Published private(set) var spoken: Spoken?
+
+    enum Spoken: Equatable {
+        case announcement
+        case front
+        case verse(Int)
+        case end
+    }
     @Published private(set) var active = false
 
     private let synth = AVSpeechSynthesizer()
-    private var verseOf: [ObjectIdentifier: Int?] = [:]
+    private var spokenOf: [ObjectIdentifier: Spoken] = [:]
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
@@ -59,24 +70,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
 
         var utterances: [AVSpeechUtterance] = []
-        func add(_ text: String, verse: Int?) {
+        func add(_ text: String, _ tag: Spoken) {
             let utterance = AVSpeechUtterance(string: text)
             utterance.rate = rate(speed)
             utterance.voice = SpeechController.britishVoice()
-            utterance.postUtteranceDelay = verse == nil ? 0.4 : 0.15
-            verseOf[ObjectIdentifier(utterance)] = .some(verse)
+            if case .verse = tag { utterance.postUtteranceDelay = 0.15 } else { utterance.postUtteranceDelay = 0.4 }
+            spokenOf[ObjectIdentifier(utterance)] = tag
             utterances.append(utterance)
         }
         if verse == nil || verse == 1 {
-            add(title, verse: nil)
-            for line in before where !line.isEmpty { add(line, verse: nil) }
+            add(title, .announcement)
+            for line in before where !line.isEmpty { add(line, .front) }
         }
         for item in verses where item.n >= (verse ?? 1) {
-            if let heading = item.h { add(heading.capitalized, verse: item.n) }
-            add(item.t.plainVerse, verse: item.n)
+            if let heading = item.h { add(heading.capitalized, .verse(item.n)) }
+            add(item.t.plainVerse, .verse(item.n))
         }
         if verse == nil {
-            for line in after where !line.isEmpty { add(line, verse: nil) }
+            for line in after where !line.isEmpty { add(line, .end) }
         }
         guard !utterances.isEmpty else { return }
         lastUtterance = ObjectIdentifier(utterances[utterances.count - 1])
@@ -101,13 +112,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     func stop() {
         generation += 1
         onFinished = nil
-        verseOf.removeAll()
+        spokenOf.removeAll()
         lastUtterance = nil
         if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         playing = false
         paused = false
         active = false
         current = nil
+        spoken = nil
     }
 
     // MARK: AVSpeechSynthesizerDelegate
@@ -115,7 +127,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in
-            if let entry = self.verseOf[id] { self.current = entry }
+            guard let tag = self.spokenOf[id] else { return }
+            self.spoken = tag
+            if case .verse(let number) = tag { self.current = number } else { self.current = nil }
         }
     }
 
@@ -126,6 +140,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let done = self.onFinished
             self.onFinished = nil
             self.current = nil
+            self.spoken = nil
             self.playing = false
             self.active = false
             done?()
