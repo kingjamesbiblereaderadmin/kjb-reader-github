@@ -415,7 +415,11 @@ jobs:
         if: ${{ inputs.include_watch == 'embed' }}
         run: |
           set -euo pipefail
-          WATCH_APP=$(find build -name 'KJBWatch.app' -maxdepth 5 2>/dev/null | head -1)
+          # The archive keeps its product under
+          # build/watch-derived/Build/Intermediates.noindex/ArchiveIntermediates/...,
+          # which is deeper than the old -maxdepth 5 search, so search the
+          # workspace instead.
+          WATCH_APP=$(find "$PWD" -name 'KJBWatch.app' -not -path '*/node_modules/*' 2>/dev/null | head -1)
           IOS_APP=$(find build -name 'App.app' -path '*.xcarchive/Products/Applications/*' | head -1)
           [ -n "$WATCH_APP" ] || { echo "watch app missing from the watch archive"; exit 1; }
           [ -n "$IOS_APP" ] || { echo "App.app missing from the xcarchive"; exit 1; }
