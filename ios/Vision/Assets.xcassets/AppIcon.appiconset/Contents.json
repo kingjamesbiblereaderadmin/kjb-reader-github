@@ -3,7 +3,7 @@
     {
       "filename": "AppIcon-1024.png",
       "idiom": "universal",
-      "scale": "1x",
+      "platform": "visionos",
       "size": "1024x1024"
     }
   ],
