@@ -19,7 +19,11 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) em:has
     display: flex;
     align-items: flex-start;
     padding-right: 0.14em;
-    background-color: inherit;
+    /* Never inherit the verse's own wash: the floated cap already sits on any
+       block-level wash behind it, so inheriting repainted that wash a second
+       time and the cap showed as a darker box inside the verse. A highlighter
+       tint is painted explicitly through [data-cap-tint] below. */
+    background-color: transparent;
     border-radius: 0.25rem;
     /* Natural height clears after the cap without adding a blank verse. */
   }
