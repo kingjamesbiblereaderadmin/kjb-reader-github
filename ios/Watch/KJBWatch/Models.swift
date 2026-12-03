@@ -109,7 +109,7 @@ extension String {
     var plainVerse: String {
         replacingOccurrences(of: "[", with: "")
             .replacingOccurrences(of: "]", with: "")
-            .replacingOccurrences(of: "\u00b6", with: "")
+            .replacingOccurrences(of: "\u{00B6}", with: "")
             .trimmingCharacters(in: .whitespaces)
     }
 }

@@ -97,6 +97,12 @@ struct TVRoot: View {
         .onAppear {
             if focus == nil { focus = .book(store.books.first?.abbr ?? "GEN") }
         }
+        .onChange(of: open) { value in
+            // Back from a chapter: focus returns to the book that was opened.
+            if value == nil, let book {
+                DispatchQueue.main.async { focus = .book(book.abbr) }
+            }
+        }
     }
 }
 
@@ -116,17 +122,33 @@ private struct TVBookList: View {
     let pick: (BookInfo) -> Void
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 4) {
-                header("Old Testament")
-                ForEach(store.books.filter { $0.ot }) { row($0) }
-                header("New Testament").padding(.top, 18)
-                ForEach(store.books.filter { !$0.ot }) { row($0) }
+        // Owner 2026-12-04: the chosen book is scrolled to the top of its column,
+        // so the book row and the chapter grid stay on the same line and coming
+        // back from a chapter lands on the book that was actually chosen.
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    header("Old Testament")
+                    ForEach(store.books.filter { $0.ot }) { b in
+                        row(b).id(b.abbr)
+                    }
+                    header("New Testament").padding(.top, 18)
+                    ForEach(store.books.filter { !$0.ot }) { b in
+                        row(b).id(b.abbr)
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.bottom, 40)
             }
-            .padding(.horizontal, 4)
-            .padding(.bottom, 40)
+            .scrollIndicators(.visible)
+            .onAppear {
+                if let selected { proxy.scrollTo(selected, anchor: .top) }
+            }
+            .onChange(of: selected) { value in
+                guard let value else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(value, anchor: .top) }
+            }
         }
-        .scrollIndicators(.visible)
     }
 
     /// Owner 2026-12-04: the testament headings are white, not faded grey, with
