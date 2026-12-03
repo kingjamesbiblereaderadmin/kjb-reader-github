@@ -1,30 +1,28 @@
-/* An inline verse cannot contain its floated capital's background. Painting
-   both the verse and a gradient on the float stacked two translucent washes.
-   For this layout only, cap and copy paint once and their parent stays clear.
-   Block verses retain the existing single, continuous verse-body wash. */
-.kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking:has(.kjb-dropcap-group) {
-  --kjb-dropcap-wash: hsl(var(--accent) / 0.10);
+/* Drop-cap playback has one measured paint layer, not nested inline washes.
+   One SVG path uses nonzero filling, so even overlapping rectangles tint once. */
+.kjb-reader-content:has([data-kjb-measured-speaking]),
+.kjb-fb-flow:has([data-kjb-measured-speaking]) {
+  isolation: isolate;
+}
+.kjb-reader-content:has([data-kjb-measured-speaking]) { position: relative; }
+:root .kjb-reader-content [data-kjb-measured-speaking],
+:root .kjb-reader-content [data-kjb-measured-speaking] *,
+:root .kjb-flipbook .kjb-fb-flow [data-kjb-measured-speaking],
+:root .kjb-flipbook .kjb-fb-flow [data-kjb-measured-speaking] * {
   background: transparent !important;
   box-shadow: none !important;
+  transition: none;
 }
-
-.kjb-two-col [data-kjb-verse-body].inline.kjb-speaking:has(.kjb-dropcap-group) {
-  --kjb-dropcap-wash: hsl(var(--accent) / 0.14);
+.kjb-dropcap-playback-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-
-.dark .kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking:has(.kjb-dropcap-group) {
-  --kjb-dropcap-wash: hsl(var(--accent) / 0.28);
-}
-
-.kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-group,
-.kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-copy {
-  background: var(--kjb-dropcap-wash) !important;
-  box-shadow: none !important;
-}
-
-@media print {
-  .kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-group,
-  .kjb-reader-content [data-kjb-verse-body].inline.kjb-speaking .kjb-dropcap-copy {
-    background: transparent !important;
-  }
-}
+.kjb-dropcap-playback-layer path { fill: hsl(var(--accent)); fill-opacity: 0.10; fill-rule: nonzero; }
+.kjb-dropcap-playback-layer[data-columns='true'] path { fill-opacity: 0.14; }
+.dark .kjb-dropcap-playback-layer path { fill-opacity: 0.28; }
+@media print { .kjb-dropcap-playback-layer { display: none; } }

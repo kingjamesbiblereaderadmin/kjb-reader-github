@@ -1,7 +1,7 @@
 // KJB Reader Service Worker v20261130_1030
 // Cache-first loading for offline support
 
-const CACHE_NAME = 'kjb-reader-v20261203_2220';
+const CACHE_NAME = 'kjb-reader-v20261203_2340';
 const LEGACY_CACHE_NAME = 'kjb-legacy-v11';
 // On a weak connection, how long to wait for the network before serving the
 // cached app shell / manifest instead (only when a cached copy exists).

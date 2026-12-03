@@ -7,6 +7,7 @@ import { readingArea, revealElement, alignToTop, sitsLow, inRightColumn, followV
 import { isMobile } from '@/lib/readerPosition';
 import { publishMediaMetadata, clearMediaMetadata } from '@/lib/tts/mediaSession';
 import useBibleTts from '@/hooks/useBibleTts';
+import useReaderSpeakingHighlight from '@/hooks/useReaderSpeakingHighlight';
 import { hasBundledAudio } from '@/lib/tts/localAudio';
 import useOfflineBook from '@/hooks/useOfflineBook';
 import OfflineBookControl from '@/components/bible/OfflineBookControl';
@@ -28,7 +29,6 @@ import '@/components/bible/tts-player.css';
 // state: a chapter can be 176 verses, and re-rendering all of them on every clip
 // change is exactly the kind of churn that made the reader feel heavy. The
 // class is also what makes the highlight survive the reader's own re-renders.
-const SPEAKING_CLASS = 'kjb-speaking';
 
 // Books whose title opens with a numeral are named with the ordinal, the way
 // they are read aloud: "First Samuel", never "one Samuel". Everything else is
@@ -65,9 +65,6 @@ const SHELL_INLINE = 'print:hidden flex-1 min-w-0';
 // Controls share the toolbar buttons' height, shape and colours.
 const CONTROL = 'h-10 min-w-[2.5rem] flex items-center justify-center rounded-lg bg-secondary border border-border text-secondary-foreground hover:bg-accent/20 transition-colors touch-manipulation';
 
-function clearSpeaking() {
-  document.querySelectorAll(`.${SPEAKING_CLASS}`).forEach((el) => el.classList.remove(SPEAKING_CLASS));
-}
 
 // The element(s) that carry the highlight for what is being read: the verse, the
 // printed section around it, or a Hebrew stanza name (ALEPH, BETH) — which is
@@ -253,6 +250,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // start after the app was closed) names the book and chapter first.
   const chapterIntro = chapter >= 1 ? bookAnnouncement(bookKey, spokenBook(bookName || label), chapter) : null;
   const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, endMarker, onChapterEnd: handleChapterEnd, announcement: chapterIntro });
+  useReaderSpeakingHighlight({ ...tts, chapterKey, targetsFor: speakingTargets });
   // The chapter-end watch above reaches the player through this ref, because
   // the player itself is created after the callback it feeds.
   startRef.current = tts.start;
@@ -341,8 +339,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // Keep the spoken verse highlighted, and bring it into view only when it has
   // scrolled off AND the reader has not taken over scrolling themselves.
   useEffect(() => {
-    clearSpeaking();
-    let timer = 0;
+    if (!tts.isActive) return;
     const previous = lastSpokenRef.current;
     lastSpokenRef.current = { kind: tts.currentKind, verse: tts.currentVerse };
     // On a phone, a verse that follows another verse opens at the top of the
@@ -363,13 +360,11 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     const targets = speakingTargets(tts.currentKind, tts.currentVerse);
     if (!targets.length) {
       skipScrollRef.current = false;
-      return () => window.clearTimeout(timer);
+      return;
     }
-    targets.forEach((el) => el.classList.add(SPEAKING_CLASS));
-    if (skipScrollRef.current) { skipScrollRef.current = false; return () => window.clearTimeout(timer); }
+    if (skipScrollRef.current) { skipScrollRef.current = false; return; }
     reveal(targets[0]);
-    return () => window.clearTimeout(timer);
-  }, [tts.currentVerse, tts.currentKind]);
+  }, [tts.currentVerse, tts.currentKind, tts.isActive, chapterKey]);
 
   // Long passages run past the foot of the screen — a verse (Psalm 119, the
   // genealogies) or a printed note such as a long subscription — so while one is
@@ -393,18 +388,6 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     return subscribeProgress(follow);
   }, [tts.status, tts.currentVerse, tts.currentKind, chapterKey]);
 
-  // While the chapter announcement plays, the heading is what is being spoken,
-  // so the book name and chapter line carry the highlight (both the large
-  // chapter heading and the two-column running head).
-  useEffect(() => {
-    const heads = document.querySelectorAll(
-      '.kjb-book-title, .kjb-chapter-heading, .kjb-running-book, .kjb-running-chapter'
-    );
-    heads.forEach((el) => {
-      if (tts.introActive) el.classList.add(SPEAKING_CLASS);
-      else el.classList.remove(SPEAKING_CLASS);
-    });
-  }, [tts.introActive]);
 
   // Announcements belong at the chapter opening, not at a saved scroll offset.
   useEffect(() => {
@@ -477,47 +460,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     return subscribeProgress(follow);
   }, [tts.currentKind, tts.status, chapterKey]);
 
-  // Columns, font size and paragraph spacing rebuild the chapter's markup, and
-  // a rebuilt verse is a different element: the class the highlight lives on is
-  // gone while the audio plays on. Watching for new nodes puts the wash back on
-  // whatever element now carries the verse being spoken. It only adds classes
-  // and observes childList, so it can never feed itself.
-  useEffect(() => {
-    if (!tts.isActive) return undefined;
-    const reapply = () => {
-      if (tts.introActive) {
-        const heads = document.querySelectorAll(
-          '.kjb-book-title, .kjb-chapter-heading, .kjb-running-book, .kjb-running-chapter'
-        );
-        if (heads.length && !document.querySelector(`.${SPEAKING_CLASS}`)) {
-          heads.forEach((el) => el.classList.add(SPEAKING_CLASS));
-        }
-        return;
-      }
-      const targets = speakingTargets(tts.currentKind, tts.currentVerse);
-      if (!targets.length) return;
-      if (targets.every((el) => el.classList.contains(SPEAKING_CLASS))) return;
-      clearSpeaking();
-      targets.forEach((el) => el.classList.add(SPEAKING_CLASS));
-    };
-    let timer = 0;
-    const observer = new MutationObserver(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(reapply, 120);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(timer);
-    };
-  }, [tts.isActive, tts.introActive, tts.currentVerse, tts.currentKind]);
 
   // Listening owns the scroll. Tapping elsewhere or scrolling by hand no longer
   // detaches the page from the voice: when the next verse would be out of view
   // it is brought back, so the reader is never left reading a different place
   // from the one being spoken.
 
-  useEffect(() => () => clearSpeaking(), []);
 
   // Layout effect: the book's wash is set in the same commit as the verse
   // change, not a paint later.

@@ -2015,7 +2015,7 @@ export default function BibleReader() {
   );
 
   return (
-    <div onClick={(e) => { if (!e.target.closest('.kjb-flipbook, .kjb-verse-container, [id^="v"], h1, h2, h3, .kjb-subscript, .kjb-colophon, #kjb-colophon-anchor, #kjb-subscript-anchor, button, a, [role="menu"], [role="menuitem"], [data-radix-popper-content-wrapper]')) { setHighlightVerse(null); setHighlightSection(null); setTappedVerses(new Set()); if (!selectMode) setHighlightedVerses(new Set()); } }} className={`w-full kjb-frame kjb-read-page mx-auto px-5 sm:px-8 lg:px-12 pb-3 ${flipbookOpen ? 'kjb-book-mode !px-0 !pb-0' : ''}`}
+    <div onClick={(e) => { if (!e.target.closest('.kjb-flipbook, .kjb-verse-container, [id^="v"], h1, h2, h3, .kjb-subscript, .kjb-colophon, #kjb-colophon-anchor, #kjb-subscript-anchor, button, a, [role="menu"], [role="menuitem"], [data-radix-popper-content-wrapper]')) { setHighlightVerse(null); setHighlightSection(null); setTappedVerses(new Set()); if (!selectMode) setHighlightedVerses(new Set()); } }} className={`w-full kjb-frame kjb-read-page mx-auto px-5 sm:px-8 lg:px-12 pb-3 ${flipbookOpen ? 'kjb-book-mode !px-0 !pb-0' : ''}`} data-kjb-reading-chapter={`${pos.abbr}:${pos.chapter}`}
     >
       {/* Listen: reads the chapter verse by verse and highlights each verse as
           it is spoken. Audio is generated per verse and cached, so a verse is

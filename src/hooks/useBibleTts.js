@@ -230,11 +230,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const [status, setStatus] = useState('idle'); // idle | loading | playing | paused | error
   // True while the "Genesis, chapter 3" announcement plays before verse 1, so
   // the reader can highlight the book name and chapter line instead of a verse.
-  const [introActive, setIntroActive] = useState(false);
+  const [introChapterKey, setIntroChapterKey] = useState(null);
+  const introActive = introChapterKey === chapterKey;
   const [index, setIndex] = useState(-1);
   // Requested audio can still be loading. Only the media's playing event may
   // move the reader to a new verse or chapter announcement.
-  const [audibleIndex, setAudibleIndex] = useState(-1);
+  // Keep the actual clip identity, not an index into a chapter that can change.
+  const [highlightClip, setHighlightClip] = useState(null);
   const [audibleClip, setAudibleClip] = useState(null);
   const [error, setError] = useState('');
 
@@ -419,9 +421,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     publishProgress(0);
     publishWordMark(null, -1);
     setIndex(-1);
-    setAudibleIndex(-1);
+    setHighlightClip(null);
     setAudibleClip(null);
-    setIntroActive(false);
+    setIntroChapterKey(null);
     setStatus('idle');
   }, []);
 
@@ -444,7 +446,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     } catch (err) {
       if (token === tokenRef.current) {
         fetchingRef.current = false;
-        setIntroActive(false);
+        setIntroChapterKey(null);
         const raw = String(err?.message || '');
         const offline = (typeof navigator !== 'undefined' && navigator.onLine === false) || /failed to fetch|load failed|networkerror|network request failed/i.test(raw);
         setError(offline ? 'Waiting for a connection. The reading resumes on this verse.' : (raw || 'Waiting for the speech service\u2026'));
@@ -706,7 +708,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       setStatus('idle');
       setIndex(-1);
       indexRef.current = -1;
-      setAudibleIndex(-1);
+      setHighlightClip(null);
       onEndRef.current?.();
       return;
     }
@@ -722,12 +724,12 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       prefetch(list[i]);
       prefetch(list[i + 1]);
       const fallThrough = () => {
-        if (!introRef.current) setIntroActive(false);
+        if (!introRef.current) setIntroChapterKey(null);
         playAtRef.current?.(i, token);
       };
       const announced = await playClip(intro, token, fallThrough, fallThrough, () => {
-        setAudibleIndex(-1);
-        setIntroActive(true);
+        setHighlightClip(null);
+        setIntroChapterKey(chapterKey);
       });
       // A chapter announcement that cannot be fetched must never strand
       // playback on a silent "Listening": fall through to the verse itself.
@@ -739,7 +741,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     // lookup used to leave its 90%-played value attached to the new verse,
     // making the scroll follower jump straight to that verse's final lines.
     publishProgress(0, list[i].ref);
-    setIntroActive(false);
+    setIntroChapterKey(null);
     setIndex(i);
     indexRef.current = i;
     // The wash follows the verse the reading has moved to, not the one whose
@@ -747,7 +749,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     // highlight a beat behind at every verse boundary — the breath between
     // verses plus the clip handover all had to pass first — so the mark arrived
     // noticeably after the voice did. Set here, it lands with the verse.
-    setAudibleIndex(i);
+    setHighlightClip(list[i]);
     lastSoundRef.current = Date.now();
     resumePoint = { chapterKey, verse: list[i].verse, time: startAtRef.current };
     // Start the requested clip before competing next-verse downloads.
@@ -756,7 +758,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // moved on: hand the wash (and, in the book, the page turn) to the next
       // verse now, instead of leaving the finished verse lit through the breath
       // between clips and the handover that follows it.
-      if (token === tokenRef.current && list[i + 1]?.kind === 'verse') setAudibleIndex(i + 1);
+      if (token === tokenRef.current && list[i + 1]?.kind === 'verse') setHighlightClip(list[i + 1]);
       const nextClip = () => { if (token === tokenRef.current) playAtRef.current?.(i + 1, token); };
       if (list[i].kind === 'sub') versePauseRef.current.wait(nextClip, 500);
       else if (list[i].kind === 'verse') versePauseRef.current.wait(nextClip, 250);
@@ -768,7 +770,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     // Listen read "Psalms, chapter 24" and went straight to verse 1, and the
     // superscription only came out after stepping back a verse.
     const playing = playClip(list[i], token, advance, advance, () => {
-      setAudibleIndex(i);
+      setHighlightClip(list[i]);
       lastClipRef.current = { chapterKey, kind: list[i].kind, words: words(list[i]) };
     });
     prefetch(list[i + 1]);
@@ -1009,7 +1011,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     audioRef.current?.pause();
   }, []);
 
-  const current = audibleIndex >= 0 ? clipsRef.current[audibleIndex] : null;
+  const current = highlightClip?.ref?.startsWith(`${chapterKey}:`) ? highlightClip : null;
   // A verse number drives the reader's highlight; the superscription and the
   // subscription have no verse, so their kind tells the player what to wash.
   const currentVerse = current && (current.kind === 'verse' || current.kind === 'heading') ? current.verse : null;

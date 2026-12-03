@@ -16,6 +16,7 @@ import { useSpeaking, getProgress, getCompletedWords, getWordMark, subscribeProg
 import bookFlowWords from '@/components/bible/pagination/bookFlowWords';
 import bookPageAnchor from '@/components/bible/pagination/bookPageAnchor';
 import { getVerseHighlight } from '@/lib/verseHighlights';
+import applyBookSpeaking from '@/lib/tts/applyBookSpeaking';
 import { bookRequestKey, isResumedJump, isSameBookChapter, loadBookPosition, resolveBookPage, saveBookPosition } from '@/lib/bookPosition';
 import './flipbook.css';
 
@@ -572,7 +573,6 @@ export default React.forwardRef(function FlipBook({
       if (el.closest('[data-fb-next], [data-fb-previous]')) return;
       const n = Number(el.dataset.fbv ?? el.dataset.fbvTail);
       if (!Number.isFinite(n)) return;
-      el.classList.toggle('kjb-fb-speaking', spokenAt === `[data-fbv="${n}"]`);
       el.classList.toggle('kjb-fb-tapped', !!tappedVerses?.has(n));
       el.classList.toggle('kjb-fb-selected', !!(selectMode && (selectedVerses?.has(n) || selectedVerses?.has(String(n)))));
       // Book mode always prints the whole chapter, so a looked-up reference is
@@ -583,17 +583,7 @@ export default React.forwardRef(function FlipBook({
       const colour = getVerseHighlight(abbr, chapter, n);
       if (colour) el.dataset.fbColour = colour; else delete el.dataset.fbColour;
     });
-    // A verse that owns its printed paragraph (line-by-line setting) is washed
-    // as one surface, so its number, drop cap and words share a single band
-    // instead of a chip around the number and a separate tint on the text.
-    root.querySelectorAll('.kjb-fb-verse').forEach((para) => {
-      const single = para.querySelectorAll('[data-fbv]').length === 1;
-      para.classList.toggle('kjb-fb-verse-speaking', single && !!para.querySelector('.kjb-fb-speaking'));
-    });
-    root.querySelectorAll('[data-fb-heading]').forEach((el) => {
-      if (el.closest('[data-fb-next], [data-fb-previous]')) return;
-      el.classList.toggle('kjb-fb-speaking', spokenAt === `[data-fb-heading="${el.dataset.fbHeading}"]`);
-    });
+
     // The drop cap is the paragraph's ::first-letter, outside the verse span's
     // own background, so the paragraph is marked too while its verse is spoken.
     // A paragraph that opens part-way down a page keeps the blank line the Read
@@ -608,18 +598,7 @@ export default React.forwardRef(function FlipBook({
       const top = el.getBoundingClientRect().top;
       el.classList.toggle('kjb-fb-flush', top <= pageEl.getBoundingClientRect().top + padTop + 6);
     });
-    root.querySelectorAll('.kjb-fb-first').forEach((el) => {
-      el.classList.toggle('kjb-fb-first-speaking', !!el.querySelector('.kjb-fb-speaking'));
-    });
-    root.querySelectorAll('[data-fb-sec]').forEach((el) => {
-      if (el.closest('[data-fb-next], [data-fb-previous]')) return;
-      const kind = el.dataset.fbSec;
-      el.classList.toggle('kjb-fb-speaking', kind === 'head' ? spokenAt === 'intro' : spokenAt === `[data-fb-sec="${kind}"]`);
-    });
-    root.querySelectorAll('.kjb-fb-titlewrap').forEach((el) => el.classList.toggle('kjb-fb-speaking', !el.closest('[data-fb-next]') && spokenAt === 'intro'));
-    // The closing line ("The End", "The End of the Prophets") is read last, so
-    // it lights up like the notes do while the voice is on it.
-    root.querySelectorAll('.kjb-fb-endmark').forEach((el) => el.classList.toggle('kjb-fb-speaking', spokenAt === 'end'));
+    return applyBookSpeaking(root, spokenAt, `${abbr}:${chapter}`);
   });
 
   // The first verse that begins on the open pages. It measures text, so it runs
