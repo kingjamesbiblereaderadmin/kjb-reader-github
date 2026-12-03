@@ -24,7 +24,16 @@ struct ReaderView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    // Owner 2026-12-03: the chapter heading is centred and shows
+                    // the whole book name, shrinking to fit rather than clipping.
+                    Text(title)
+                        .font(.system(size: 13, weight: .semibold, design: .serif))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 2)
                     // The Psalm's superscription sits above verse 1, italic and
                     // centred, exactly where the phone puts it.
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
@@ -39,7 +48,10 @@ struct ReaderView: View {
                     ForEach(verses) { verse in
                         verseRow(verse)
                             .id(verse.n)
-                            .onTapGesture { picked = verse }
+                            // A tap used to open the verse menu, which fought the
+                            // scroll gesture. Hold instead, so dragging always
+                            // scrolls and the menu still opens.
+                            .onLongPressGesture(minimumDuration: 0.35) { picked = verse }
                     }
                     // The book's colophon closes the last chapter, and the two
                     // end markers close Malachi and Revelation.
@@ -58,39 +70,81 @@ struct ReaderView: View {
                             .tracking(2)
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
+                            .font(.system(size: 12))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity)
                             .padding(.top, 6)
                     }
+                    Text("Hold a verse to save, highlight or listen from it.")
+                        .font(.system(size: 8))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 4)
                 }
-                .padding(.horizontal, 2)
+                .padding(.horizontal, 3)
+                .padding(.bottom, 8)
             }
-            // A new chapter is a new scroll view, so it always opens at its top.
-            .id("\(place.abbr)-\(place.chapter)")
-            .onAppear { load(proxy) }
+            .scrollIndicators(.visible)
+            .task(id: "\(place.abbr)-\(place.chapter)") {
+                load()
+                guard let target = jump else { return }
+                jump = nil
+                // The rows have to exist before there is anything to scroll to.
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                withAnimation { proxy.scrollTo(target, anchor: .top) }
+            }
+            // Reading aloud owns the scroll: the verse being spoken is brought
+            // into the middle of the screen as it changes.
+            .onChange(of: speech.current) { verse in
+                guard speech.active, let verse = verse else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
+            }
         }
-        .navigationTitle(title)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { move(-1) } label: { Image(systemName: "chevron.left") }
-                    .disabled(store.neighbour(of: place, step: -1) == nil)
-                Button { listen(from: nil) } label: {
-                    Image(systemName: speech.active && speech.playing ? "pause.fill" : "play.fill")
-                }
-                Button { move(1) } label: { Image(systemName: "chevron.right") }
-                    .disabled(store.neighbour(of: place, step: 1) == nil)
-            }
-        }
+        // Owner 2026-12-03: the controls used to sit over the words. They now
+        // take their own strip at the foot of the screen, so nothing is hidden.
+        .safeAreaInset(edge: .bottom) { controls }
         .sheet(item: $picked) { verse in
             VerseActions(place: place, verse: verse) { start in
                 picked = nil
                 if start { listen(from: verse.n) }
             }
         }
+    }
+
+    private var controls: some View {
+        HStack(spacing: 14) {
+            Button { move(-1) } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 26, height: 24)
+            }
+            .disabled(store.neighbour(of: place, step: -1) == nil)
+            Button { listen(from: nil) } label: {
+                Image(systemName: speech.active && speech.playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(width: 30, height: 24)
+            }
+            Button { move(1) } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 26, height: 24)
+            }
+            .disabled(store.neighbour(of: place, step: 1) == nil)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 2)
+        .background(Color.gray.opacity(0.22))
     }
 
     private func verseRow(_ verse: Verse) -> some View {
@@ -110,11 +164,13 @@ struct ReaderView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)
                 .padding(.vertical, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: 5)
                         .fill(speaking ? Color.accentColor.opacity(0.28) : (mark?.color.opacity(0.32) ?? Color.clear))
                 )
         }
+        .contentShape(Rectangle())
     }
 
     private func verseText(_ verse: Verse) -> Text {
@@ -123,13 +179,9 @@ struct ReaderView: View {
         return Text("\(verse.n) ").font(.system(size: size * 0.6, weight: .bold)).foregroundColor(.red) + words
     }
 
-    private func load(_ proxy: ScrollViewProxy?) {
+    private func load() {
         verses = store.verses(place.abbr, chapter: place.chapter)
         store.last = Place(abbr: place.abbr, chapter: place.chapter)
-        if let target = jump {
-            jump = nil
-            DispatchQueue.main.async { proxy?.scrollTo(target, anchor: .top) }
-        }
     }
 
     private func move(_ step: Int) {
@@ -137,7 +189,7 @@ struct ReaderView: View {
         let wasListening = speech.active
         speech.stop()
         place = next
-        load(nil)
+        load()
         if wasListening { listen(from: nil) }
     }
 
@@ -148,7 +200,7 @@ struct ReaderView: View {
             // The chapter is finished: carry on into the next one.
             guard let next = store.neighbour(of: place, step: 1) else { return }
             place = next
-            load(nil)
+            load()
             listen(from: nil)
         }
     }
@@ -165,7 +217,10 @@ struct VerseActions: View {
         let saved = store.isSaved(place.abbr, place.chapter, verse.n)
         let current = store.mark(place.abbr, place.chapter, verse.n)
         List {
-            Text(store.reference(place.abbr, place.chapter, verse.n)).font(.headline)
+            Text(store.reference(place.abbr, place.chapter, verse.n))
+                .font(.system(size: 12, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             Button { done(true) } label: { Label("Listen from here", systemImage: "play.fill") }
             Button {
                 store.toggleSaved(place.abbr, place.chapter, verse.n)
