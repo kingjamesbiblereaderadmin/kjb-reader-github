@@ -1,109 +1,252 @@
 import SwiftUI
 
-/// tvOS reader. Same Bible data, models, store and speech as the phone and the
-/// watch app, laid out for a television: books on the left, the chapter on the
-/// right, with the superscription, colophon, end marker and headings centred the
-/// same way the phone centres them.
-struct TVRoot: View {
-    @EnvironmentObject var store: BibleStore
-    @State private var book: BookInfo?
+/// The extra pages the television offers beside the Bible itself.
+enum TVPage: Hashable {
+    case gospel, resources
 
-    var body: some View {
-        NavigationStack {
-            HStack(spacing: 40) {
-                TVBookList(pick: { book = $0 })
-                if let book {
-                    TVChapterPicker(book: book) { place in
-                        // Replacing the whole stack keeps the reader the top view.
-                        open = place
-                    }
-                    .id(book.abbr)
-                } else {
-                    VStack {
-                        Text("Choose a book")
-                            .font(.system(size: 34, weight: .semibold, design: .serif))
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            }
-            .navigationDestination(item: $open) { place in
-                TVReader(place: place)
-            }
+    var title: String {
+        switch self {
+        case .gospel: return "Gospel"
+        case .resources: return "Resources"
         }
     }
 
-    @State private var open: Place?
+    var icon: String {
+        switch self {
+        case .gospel: return "heart.fill"
+        case .resources: return "books.vertical.fill"
+        }
+    }
 }
 
+/// tvOS reader. Same Bible data, models, store and speech as the phone and the
+/// watch app, laid out for a television: the title centred at the top, the books
+/// in one column down the left in Bible order, the chapters to the right of them,
+/// and the chapter itself with its book name centred above the words.
+struct TVRoot: View {
+    @EnvironmentObject var store: BibleStore
+    @State private var book: BookInfo?
+    @State private var open: Place?
+    @State private var page: TVPage?
+    @FocusState private var focus: TVFocus?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                // Owner 2026-12-03: the home title is centred.
+                Text("KJB Reader")
+                    .font(.system(size: 54, weight: .bold, design: .serif))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+
+                // Owner 2026-12-03: the Gospel and Resources pages the other
+                // platforms have, reachable from the home screen.
+                HStack(spacing: 24) {
+                    ForEach([TVPage.gospel, .resources], id: \.self) { item in
+                        Button {
+                            page = item
+                        } label: {
+                            Label(item.title, systemImage: item.icon)
+                                .font(.system(size: 22, weight: .medium))
+                        }
+                        .focused(focus, equals: .page(item))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+
+                HStack(alignment: .top, spacing: 36) {
+                    TVBookList(selected: book?.abbr, focus: $focus) { picked in
+                        book = picked
+                        // Owner 2026-12-03: picking a book used to leave focus on
+                        // the book, so the chapters could only be reached by
+                        // moving up and sideways. Focus now jumps into them.
+                        DispatchQueue.main.async { focus = .chapter(1) }
+                    }
+                    .frame(width: 540)
+
+                    if let book {
+                        TVChapterPicker(book: book, focus: $focus) { place in
+                            open = place
+                        }
+                        .id(book.abbr)
+                    } else {
+                        VStack {
+                            Text("Choose a book to begin")
+                                .font(.system(size: 30, weight: .medium, design: .serif))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+            .padding(.horizontal, 40)
+            .padding(.top, 20)
+            .navigationDestination(item: $open) { place in
+                TVReader(place: place)
+            }
+            .navigationDestination(item: $page) { item in
+                switch item {
+                case .gospel: TVGospelView()
+                case .resources: TVResourcesView()
+                }
+            }
+        }
+        .onAppear {
+            if focus == nil { focus = .book(store.books.first?.abbr ?? "GEN") }
+        }
+    }
+}
+
+/// Which control holds the remote's focus.
+enum TVFocus: Hashable {
+    case book(String)
+    case chapter(Int)
+    case page(TVPage)
+}
+
+/// One column of books, in Bible order, so pressing down walks the canon rather
+/// than jumping across rows.
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
+    let selected: String?
+    var focus: FocusState<TVFocus?>.Binding
     let pick: (BookInfo) -> Void
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Text("KJB Reader")
-                    .font(.system(size: 44, weight: .bold, design: .serif))
-                section("Old Testament", store.books.filter { $0.ot })
-                section("New Testament", store.books.filter { !$0.ot })
+            LazyVStack(alignment: .leading, spacing: 4) {
+                header("Old Testament")
+                ForEach(store.books.filter { $0.ot }) { row($0) }
+                header("New Testament").padding(.top, 18)
+                ForEach(store.books.filter { !$0.ot }) { row($0) }
             }
-            .padding(40)
+            .padding(.horizontal, 4)
+            .padding(.bottom, 40)
         }
-        .frame(width: 620)
+        .scrollIndicators(.visible)
     }
 
-    private func section(_ title: String, _ books: [BookInfo]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased())
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(.secondary)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 12)], spacing: 12) {
-                ForEach(books) { b in
-                    Button(b.name) { pick(b) }
-                        .font(.system(size: 22, design: .serif))
+    private func header(_ title: String) -> some View {
+        Text(title.uppercased())
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.top, 6)
+    }
+
+    private func row(_ b: BookInfo) -> some View {
+        Button {
+            pick(b)
+        } label: {
+            HStack(spacing: 8) {
+                Text(b.name)
+                    .font(.system(size: 24, design: .serif))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                if selected == b.abbr {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 16, weight: .semibold))
                 }
             }
+            .padding(.vertical, 4)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .focused(focus, equals: .book(b.abbr))
     }
 }
 
 private struct TVChapterPicker: View {
     let book: BookInfo
+    var focus: FocusState<TVFocus?>.Binding
     let open: (Place) -> Void
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 Text(book.name)
                     .font(.system(size: 40, weight: .semibold, design: .serif))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("Choose a chapter")
+                    .font(.system(size: 22))
+                    .foregroundStyle(.secondary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 14)], spacing: 14) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button("\(chapter)") {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         }
                         .font(.system(size: 26))
+                        .focused(focus, equals: .chapter(chapter))
                     }
                 }
             }
-            .padding(40)
+            .padding(.horizontal, 4)
+            .padding(.bottom, 40)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .scrollIndicators(.visible)
     }
 }
 
 private struct TVReader: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
+    @Environment(\.dismiss) private var dismiss
     @State var place: Place
+    @FocusState private var focusedVerse: Int?
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(store.reference(place.abbr, place.chapter))
-                    .font(.system(size: 40, weight: .semibold, design: .serif))
+                // Owner 2026-12-03: the way out of the reader, on screen.
+                HStack(spacing: 24) {
+                    Button {
+                        speech.stop()
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .font(.system(size: 22, weight: .medium))
+                    }
+                    Button {
+                        speech.active ? speech.stop() : listen()
+                    } label: {
+                        Label(speech.active && speech.playing ? "Stop" : "Listen",
+                              systemImage: speech.active && speech.playing ? "stop.fill" : "play.fill")
+                            .font(.system(size: 22, weight: .medium))
+                    }
+                    if let next = store.neighbour(of: place, step: 1) {
+                        Button {
+                            speech.stop()
+                            place = next
+                            focusedVerse = nil
+                        } label: {
+                            Label(store.reference(next.abbr, next.chapter), systemImage: "chevron.right")
+                                .font(.system(size: 22, weight: .medium))
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+
+                // Owner 2026-12-03: the chapter opens with the whole book name
+                // centred and the chapter under it, instead of a left-aligned
+                // "Genesis 1" line above the verses (which also repeated the
+                // navigation title).
+                VStack(spacing: 4) {
+                    Text(store.book(place.abbr)?.name ?? place.abbr)
+                        .font(.system(size: 48, weight: .semibold, design: .serif))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text("Chapter \(place.chapter)")
+                        .font(.system(size: 26, weight: .medium, design: .serif))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 8)
 
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(sub)
@@ -113,6 +256,9 @@ private struct TVReader: View {
                         .frame(maxWidth: .infinity)
                 }
 
+                // Each verse takes focus, which is what lets the remote's up and
+                // down arrows move through the chapter and scroll it. Plain text
+                // is not focusable on tvOS, so nothing could scroll before.
                 ForEach(verses) { verse in
                     VStack(alignment: .leading, spacing: 6) {
                         if let heading = verse.h {
@@ -124,6 +270,15 @@ private struct TVReader: View {
                         }
                         verseText(verse)
                     }
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear)
+                    )
+                    .focusable(true)
+                    .focused($focusedVerse, equals: verse.n)
                 }
 
                 if let colophon = store.front.colophonText(place.abbr, place.chapter) {
@@ -139,26 +294,13 @@ private struct TVReader: View {
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
-
-                HStack(spacing: 30) {
-                    Button {
-                        speech.active ? speech.stop() : listen()
-                    } label: {
-                        Label(speech.active && speech.playing ? "Stop" : "Listen",
-                              systemImage: speech.active && speech.playing ? "stop.fill" : "play.fill")
-                    }
-                    if let next = store.neighbour(of: place, step: 1) {
-                        Button("\(store.reference(next.abbr, next.chapter))") {
-                            speech.stop()
-                            place = next
-                        }
-                    }
-                }
-                .padding(.top, 10)
             }
             .padding(50)
         }
-        .navigationTitle(store.reference(place.abbr, place.chapter))
+        .navigationTitle("")
+        .onAppear {
+            if focusedVerse == nil { focusedVerse = verses.first?.n }
+        }
     }
 
     private func verseText(_ verse: Verse) -> Text {
@@ -169,5 +311,94 @@ private struct TVReader: View {
     private func listen() {
         speech.start(title: store.reference(place.abbr, place.chapter),
                      verses: verses, from: nil, speed: 5) { }
+    }
+}
+
+/// The same "How to be saved" text the phone and watch show.
+private struct TVGospelView: View {
+    @EnvironmentObject var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .font(.system(size: 22, weight: .medium))
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text("The Gospel")
+                    .font(.system(size: 44, weight: .semibold, design: .serif))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
+                    if index > 0 { Divider() }
+                    Text(block)
+                        .font(.system(size: 26, design: .serif))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(50)
+        }
+        .navigationTitle("")
+    }
+}
+
+/// The phone's Resources list, shown as text: a television cannot open a browser,
+/// so the address is printed for the reader to use on another device.
+private struct TVResourcesView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let items: [(String, String, String)] = [
+        ("KJBI.org", "Free online Bible college", "https://kjbi.org"),
+        ("KJB Defence", "Materials on the King James Bible and modern versions", "kingjamesbiblereader.com/kjb-defence"),
+        ("KJB SidePanel", "The browser extension for any web page", "chromewebstore.google.com/detail/kjb-reader-sidepanel"),
+        ("Bible Resources (Español)", "Recursos bíblicos en español", "kingjamesbiblereader.com/espanol"),
+        ("Discord", "The KJB Reader community and bot", "kingjamesbiblereader.com/discord"),
+        ("YouTube", "Preaching and teaching", "youtube.com/@shawnr325av"),
+        ("Rumble", "Preaching and teaching", "rumble.com/user/Godisgracious1031"),
+        ("TikTok", "Short videos", "tiktok.com/@svdbyfaithinr325av"),
+        ("Instagram", "Short videos", "instagram.com/svdbyfaithinhisbloodr325av"),
+        ("Linktree", "Every link in one place", "linktr.ee/shawnr325av"),
+        ("Email", "Questions or feedback", "kingjamesbiblereader@outlook.sg"),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .font(.system(size: 22, weight: .medium))
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text("Resources")
+                    .font(.system(size: 44, weight: .semibold, design: .serif))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                ForEach(items, id: \.0) { item in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.0)
+                            .font(.system(size: 26, weight: .semibold, design: .serif))
+                        Text(item.1)
+                            .font(.system(size: 20))
+                            .foregroundStyle(.secondary)
+                        Text(item.2)
+                            .font(.system(size: 18))
+                            .foregroundStyle(.tint)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            .padding(50)
+        }
+        .navigationTitle("")
     }
 }
