@@ -334,7 +334,8 @@ jobs:
           # is what lets xcodebuild create the watch App ID and its profile.
           xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
             -configuration Release -destination 'generic/platform=watchOS' \
-            -archivePath build/KJBWatch.xcarchive \
+            -archivePath "$PWD/build/KJBWatch.xcarchive" \
+            -derivedDataPath "$PWD/build/watch-derived" \
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
@@ -347,10 +348,11 @@ jobs:
               tail -30 /tmp/xcode-watch.log
               exit 1
             }
+          echo "--- xcodebuild archive result: $(ls -d build/KJBWatch.xcarchive 2>/dev/null || echo MISSING)"
+          tail -5 /tmp/xcode-watch.log
           # xcodebuild can exit 0 without leaving the app where we expect it, so
-          # look for it and, when it is missing, show what the archive actually
-          # produced instead of failing on an empty find.
-          WATCH_APP=$(find build -name 'KJBWatch.app' -maxdepth 5 2>/dev/null | head -1)
+          # look for it anywhere in the workspace, not just under build/.
+          WATCH_APP=$(find "$PWD" -name 'KJBWatch.app' -not -path '*/node_modules/*' 2>/dev/null | head -1)
           if [ -z "$WATCH_APP" ]; then
             echo "::error::no KJBWatch.app under build/ after archive"
             echo "--- build tree:"; find build -maxdepth 3 -name '*.xcarchive' -o -maxdepth 2 -type d | head -20
