@@ -594,8 +594,8 @@ jobs:
         if: steps.uploadmode.outputs.skip == 'true'
         run: echo "Skipped the App Store Connect upload per .github/asc-upload-mode (or the dispatch input). The build+export still validated this commit."
       - name: Submit to App Store review (iOS)
-        # The App Store counterpart of the Play upload's completed status and on
-        # by default: the upload step only puts the binary in ASC, so this syncs
+        # Owner 2026-12-04: off unless submit is chosen, so an upload run stops at
+        # the upload. When chosen, this syncs
         # the What's New header to the version being submitted, attaches the
         # build this run uploaded and hands the version to App Review. A pair
         # that does not match (binary version != record, nothing editable, build
