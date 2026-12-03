@@ -182,6 +182,19 @@ jobs:
           grep -q '<string>tvOS</string>\|<string>tvos</string>' "$APP/Info.plist" \
             || echo "note: platform key not spelled out in Info.plist; the SDK stamps it"
 
+      - name: Show what the bundle actually carries
+        if: ${{ github.event.inputs.mode == 'device' }}
+        run: |
+          set -uo pipefail
+          APP=build/KJBTV.xcarchive/Products/Applications/KJBTV.app
+          echo "--- bundle contents:"; ls -la "$APP"
+          echo "--- asset catalog:"; ls -la "$APP/Assets.car" 2>&1
+          echo "--- icons in Info.plist:"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons' "$APP/Info.plist" 2>&1
+          /usr/libexec/PlistBuddy -c 'Print :TVTopShelfImage' "$APP/Info.plist" 2>&1
+          echo "--- assetutil summary:"
+          xcrun --sdk appletvos assetutil --info "$APP/Assets.car" 2>&1 | grep -i -m 8 'Name\|Icon' || true
+
       - name: Export ipa
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
