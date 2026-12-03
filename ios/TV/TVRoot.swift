@@ -195,121 +195,193 @@ private struct TVReader: View {
     @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
     @State var place: Place
+    @State private var speed = 5
     @FocusState private var focusedVerse: Int?
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                // Owner 2026-12-03: the way out of the reader, on screen.
-                HStack(spacing: 24) {
-                    Button {
-                        speech.stop()
-                        dismiss()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .font(.system(size: 22, weight: .medium))
-                    }
-                    Button {
-                        speech.active ? speech.stop() : listen()
-                    } label: {
-                        Label(speech.active && speech.playing ? "Stop" : "Listen",
-                              systemImage: speech.active && speech.playing ? "stop.fill" : "play.fill")
-                            .font(.system(size: 22, weight: .medium))
-                    }
-                    if let next = store.neighbour(of: place, step: 1) {
-                        Button {
-                            speech.stop()
-                            place = next
-                            focusedVerse = nil
-                        } label: {
-                            Label(store.reference(next.abbr, next.chapter), systemImage: "chevron.right")
-                                .font(.system(size: 22, weight: .medium))
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    topRow
+                    header
 
-                // Owner 2026-12-03: the chapter opens with the whole book name
-                // centred and the chapter under it, instead of a left-aligned
-                // "Genesis 1" line above the verses (which also repeated the
-                // navigation title).
-                VStack(spacing: 4) {
-                    Text(store.book(place.abbr)?.name ?? place.abbr)
-                        .font(.system(size: 48, weight: .semibold, design: .serif))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text("Chapter \(place.chapter)")
-                        .font(.system(size: 26, weight: .medium, design: .serif))
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, 8)
-
-                if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                    Text(sub)
-                        .font(.system(size: 24, design: .serif).italic())
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                }
-
-                // Each verse takes focus, which is what lets the remote's up and
-                // down arrows move through the chapter and scroll it. Plain text
-                // is not focusable on tvOS, so nothing could scroll before.
-                ForEach(verses) { verse in
-                    VStack(alignment: .leading, spacing: 6) {
-                        if let heading = verse.h {
-                            Text(heading.capitalized)
-                                .font(.system(size: 22, design: .serif).italic())
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
-                        }
-                        verseText(verse)
+                    if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                        Text(sub)
+                            .font(.system(size: 24, design: .serif).italic())
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
                     }
-                    .padding(.vertical, 4)
-                    .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear)
-                    )
-                    .focusable(true)
-                    .focused($focusedVerse, equals: verse.n)
-                }
 
-                if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                    Text(colophon)
-                        .font(.system(size: 22, design: .serif).italic())
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                    // Each verse takes focus, which is what lets the remote's up
+                    // and down arrows move through the chapter and scroll it.
+                    // Plain text is not focusable on tvOS, so nothing scrolled.
+                    ForEach(verses) { verse in
+                        verseRow(verse)
+                            .id(verse.n)
+                    }
+
+                    if let colophon = store.front.colophonText(place.abbr, place.chapter) {
+                        Text(colophon)
+                            .font(.system(size: 22, design: .serif).italic())
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+                    if let end = store.front.endMarker(place.abbr, place.chapter) {
+                        Text(end)
+                            .font(.system(size: 22, weight: .semibold, design: .serif))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
-                if let end = store.front.endMarker(place.abbr, place.chapter) {
-                    Text(end)
-                        .font(.system(size: 22, weight: .semibold, design: .serif))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                }
+                .padding(50)
             }
-            .padding(50)
+            // Reading aloud owns the scroll, as it does on the phone and watch.
+            .onChange(of: speech.current) { verse in
+                guard speech.active, let verse = verse else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
+            }
         }
         .navigationTitle("")
+        .safeAreaInset(edge: .bottom) { playerBar }
         .onAppear {
             if focusedVerse == nil { focusedVerse = verses.first?.n }
         }
+    }
+
+    private var topRow: some View {
+        HStack(spacing: 24) {
+            Button {
+                speech.stop()
+                dismiss()
+            } label: {
+                Label("Main Menu", systemImage: "chevron.left")
+                    .font(.system(size: 22, weight: .medium))
+            }
+            if let next = store.neighbour(of: place, step: 1) {
+                Button {
+                    speech.stop()
+                    place = next
+                    focusedVerse = nil
+                } label: {
+                    Label(store.reference(next.abbr, next.chapter), systemImage: "chevron.right")
+                        .font(.system(size: 22, weight: .medium))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// Owner 2026-12-04: the book name centred, the chapter under it, and no
+    /// duplicated left-aligned reference above the words.
+    private var header: some View {
+        VStack(spacing: 4) {
+            Text(store.book(place.abbr)?.name ?? place.abbr)
+                .font(.system(size: 48, weight: .semibold, design: .serif))
+                .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text("Chapter \(place.chapter)")
+                .font(.system(size: 26, weight: .medium, design: .serif))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 8)
+    }
+
+    /// Owner 2026-12-04: the television now has a player, not just a Listen
+    /// button: play and pause, stop, the speed, and what is being read.
+    private var playerBar: some View {
+        HStack(spacing: 22) {
+            Button {
+                if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
+            } label: {
+                Label(speech.playing ? "Pause" : "Play",
+                      systemImage: speech.playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 22, weight: .medium))
+            }
+            Button {
+                speech.stop()
+            } label: {
+                Label("Stop", systemImage: "stop.fill")
+                    .font(.system(size: 22, weight: .medium))
+            }
+            .disabled(!speech.active)
+
+            Button { changeSpeed(-1) } label: {
+                Image(systemName: "minus")
+                    .font(.system(size: 20, weight: .semibold))
+            }
+            .disabled(speed <= 1)
+            Text("Speed \(speed)")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(.secondary)
+            Button { changeSpeed(1) } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 20, weight: .semibold))
+            }
+            .disabled(speed >= 9)
+
+            Spacer(minLength: 0)
+
+            Text(speech.active
+                 ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
+                 : "Press Play to hear this chapter")
+                .font(.system(size: 20, design: .serif))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 50)
+        .padding(.vertical, 14)
+        .background(Color.white.opacity(0.10))
+    }
+
+    private func verseRow(_ verse: Verse) -> some View {
+        let speaking = speech.active && speech.current == verse.n
+        return VStack(alignment: .leading, spacing: 6) {
+            if let heading = verse.h {
+                Text(heading.capitalized)
+                    .font(.system(size: 22, design: .serif).italic())
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+            verseText(verse)
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(speaking ? Color.accentColor.opacity(0.30)
+                               : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
+        )
+        .focusable(true)
+        .focused($focusedVerse, equals: verse.n)
     }
 
     private func verseText(_ verse: Verse) -> Text {
         AttributedString.numberedVerse(verse, size: 30, numberSize: 20, serif: true)
     }
 
-    private func listen() {
+    private func changeSpeed(_ step: Int) {
+        let next = min(9, max(1, speed + step))
+        guard next != speed else { return }
+        speed = next
+        // A voice already speaking keeps its pace, so restart from where it is.
+        if speech.active {
+            let from = speech.current
+            speech.stop()
+            listen(from: from)
+        }
+    }
+
+    private func listen(from verse: Int?) {
         speech.start(title: store.reference(place.abbr, place.chapter),
-                     verses: verses, from: nil, speed: 5) { }
+                     verses: verses, from: verse, speed: speed) { }
     }
 }
 
