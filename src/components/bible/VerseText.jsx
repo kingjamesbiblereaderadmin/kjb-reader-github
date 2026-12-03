@@ -158,8 +158,13 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     // In select mode the letter gets NO tint of its own — the group below
     // carries a single layer (see groupStyle) so the two boxes can't stack
     // into a misaligned double edge.
-    const letterTint = dropHighlight && !selectMode ? ` ${dropHighlight}` : '';
-    const letterStyle = letterTint ? ' style="border-radius:0.1em;"' : '';
+    // ONE layer only, in both modes. The letter used to carry its own tint on top
+    // of the verse band, with a page-coloured mask in between, which read as a
+    // second highlight box sitting inside the band. The group box now inherits
+    // the verse highlight (the path select mode already proved clean) and the
+    // letter stays clear.
+    const letterTint = '';
+    const letterStyle = '';
     // When the letter carries its own tint, mask the inline highlight behind the
     // float with the page background so the two layers don't stack into a
     // darker box. The number cell stays transparent (only the letter is masked).
@@ -173,7 +178,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     // already contains the letter cleanly. Two stacked boxes with mismatched
     // edges (group bg + letter tint) is what produced the visible "leak"
     // along the cap's top and left.
-    const groupBg = dropHighlight && !selectMode ? `background-color:hsl(var(--background));` : '';
+    const groupBg = dropHighlight ? 'background-color:inherit;' : '';
     const groupAttr = (groupBg || (dropCap && !isCursive && dropcapVars))
       ? ` style="${dropCap && !isCursive ? dropcapVars : ''}${groupBg}"`
       : '';

@@ -20,9 +20,14 @@ export default function FittedPage({ width, height, zoom = 1, fontFamilyValue, i
     document.fonts?.ready.then(fit);
     return () => { active = false; observer.disconnect(); };
   }, [width, height, fontFamilyValue, isCursive]);
-  const scale = size.scale * zoom;
+  // A title page is centred type on paper: it must never need sideways panning,
+  // so the scale is capped at the width that fits the page. Enlarging the text
+  // setting used to push it past the paper edge and turn the whole title page
+  // into a horizontal scroll area.
+  const scale = Math.min(size.scale * zoom, width / size.width);
   return (
-    <div className="kjb-fb-titlewrap" style={{ width, height }} data-kjb-book-controls
+    <div className="kjb-fb-titlewrap"
+      style={{ width, height, overflowX: 'hidden', overflowY: 'auto' }} data-kjb-book-controls
       tabIndex={0} role="region" aria-label="Title page, scroll to read when enlarged"
       onTouchStart={(e) => { touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, left: e.currentTarget.scrollLeft }; }}
       onTouchMove={(e) => {
