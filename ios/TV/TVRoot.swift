@@ -284,7 +284,7 @@ private struct TVReader: View {
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                         // Owner 2026-12-04: front matter takes focus too, so the
                         // remote can walk down into it and on to the verses.
-                        Text(AttributedString.verse(sub, size: textSize, serif: true))
+                        Text(AttributedString.verse(sub, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -300,7 +300,7 @@ private struct TVReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(colophon, size: textSize, serif: true))
+                        Text(AttributedString.verse(colophon, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -462,7 +462,7 @@ private struct TVReader: View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
             if let heading = verse.h {
-                Text(AttributedString.verse(heading.capitalized, size: textSize, serif: true))
+                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
@@ -484,7 +484,7 @@ private struct TVReader: View {
     private var textSize: CGFloat { 30 + CGFloat(fontStep) * 2 }
 
     private func verseText(_ verse: Verse) -> Text {
-        AttributedString.numberedVerse(verse, size: textSize, numberSize: textSize * 0.66, serif: true)
+        AttributedString.numberedVerse(verse, size: textSize, numberSize: textSize * 0.66, face: face)
     }
 
     private func changeSpeed(_ step: Int) {

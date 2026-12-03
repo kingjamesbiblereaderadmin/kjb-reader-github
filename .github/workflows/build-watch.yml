@@ -97,6 +97,7 @@ jobs:
           rm -rf "$stage" "$stage.zip"
           mkdir -p "$stage/ios"
           cp -RL ios/Watch "$stage/ios/Watch"
+          cp -RL ios/SharedFonts "$stage/ios/SharedFonts"
           rm -rf "$stage"/ios/*/build
           ( cd "$stage/ios/Watch" && xcodegen generate )
           cat > "$stage/README.txt" <<'TXT'

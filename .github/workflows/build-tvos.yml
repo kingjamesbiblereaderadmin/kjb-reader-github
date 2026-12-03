@@ -99,6 +99,7 @@ jobs:
           mkdir -p "$stage/ios"
           cp -RL ios/TV "$stage/ios/TV"
           cp -RL ios/Watch "$stage/ios/Watch"
+          cp -RL ios/SharedFonts "$stage/ios/SharedFonts"
           rm -rf "$stage"/ios/*/build
           ( cd "$stage/ios/TV" && xcodegen generate )
           cat > "$stage/README.txt" <<'TXT'
