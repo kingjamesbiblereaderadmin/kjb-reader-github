@@ -106,12 +106,6 @@ struct RootView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text("Pure Cambridge Edition")
-                .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
