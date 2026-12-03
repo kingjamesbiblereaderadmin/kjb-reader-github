@@ -36,8 +36,14 @@ struct TVRoot: View {
         NavigationStack {
             VStack(spacing: 14) {
                 // Owner 2026-12-03: the home title is centred.
+                // Owner 2026-12-04: the home title is brighter and colourful.
                 Text("KJB Reader")
-                    .font(.system(size: 54, weight: .bold, design: .serif))
+                    .font(.system(size: 58, weight: .heavy, design: .serif))
+                    .foregroundStyle(
+                        LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
+                                       startPoint: .leading, endPoint: .trailing)
+                    )
+                    .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
@@ -243,10 +249,23 @@ private struct TVReader: View {
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
 
     var body: some View {
+        // Owner 2026-12-04: the controls sit in a column beside the chapter, so
+        // the remote presses left to reach them and right to return to the words,
+        // instead of scrolling a whole chapter back to the top.
+        HStack(alignment: .top, spacing: 28) {
+            controlColumn
+            chapter
+        }
+        .navigationTitle("")
+        .onAppear {
+            if focusedVerse == nil { focusedVerse = verses.first?.n }
+        }
+    }
+
+    private var chapter: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    topRow
                     header
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
@@ -257,7 +276,6 @@ private struct TVReader: View {
 
                     // Each verse takes focus, which is what lets the remote's up
                     // and down arrows move through the chapter and scroll it.
-                    // Plain text is not focusable on tvOS, so nothing scrolled.
                     ForEach(verses) { verse in
                         verseRow(verse)
                             .id(verse.n)
@@ -275,24 +293,18 @@ private struct TVReader: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(50)
+                .padding(.vertical, 30)
+                .padding(.trailing, 40)
             }
-            // Reading aloud owns the scroll, as it does on the phone and watch.
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
             }
         }
-        .navigationTitle("")
-        .onAppear {
-            if focusedVerse == nil { focusedVerse = verses.first?.n }
-        }
     }
 
-    /// Owner 2026-12-04: every control the reader needs sits in one row at the
-    /// top, including the player, so nothing is a chapter's scroll away.
-    private var topRow: some View {
-        HStack(spacing: 16) {
+    private var controlColumn: some View {
+        VStack(alignment: .leading, spacing: 12) {
             Button {
                 speech.stop()
                 dismiss()
@@ -320,6 +332,7 @@ private struct TVReader: View {
                         .font(.system(size: 19, weight: .medium))
                 }
             }
+            Divider().padding(.vertical, 2)
             Button {
                 if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
             } label: {
@@ -335,40 +348,43 @@ private struct TVReader: View {
             }
             .disabled(!speech.active)
 
-            Button { changeSpeed(-1) } label: {
-                Image(systemName: "minus")
-                    .font(.system(size: 17, weight: .semibold))
+            HStack(spacing: 12) {
+                Button { changeSpeed(-1) } label: {
+                    Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                }
+                .disabled(speed <= 1)
+                Text("Speed \(speed)")
+                    .font(.system(size: 17))
+                    .foregroundStyle(.secondary)
+                Button { changeSpeed(1) } label: {
+                    Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                }
+                .disabled(speed >= 9)
             }
-            .disabled(speed <= 1)
-            Text("Speed \(speed)")
-                .font(.system(size: 17))
-                .foregroundStyle(.secondary)
-            Button { changeSpeed(1) } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .semibold))
+            HStack(spacing: 12) {
+                Button { changeFont(-1) } label: {
+                    Image(systemName: "textformat.size.smaller").font(.system(size: 17, weight: .semibold))
+                }
+                .disabled(fontStep <= -2)
+                Button { changeFont(1) } label: {
+                    Image(systemName: "textformat.size.larger").font(.system(size: 17, weight: .semibold))
+                }
+                .disabled(fontStep >= 6)
             }
-            .disabled(speed >= 9)
-
-            Button { changeFont(-1) } label: {
-                Image(systemName: "textformat.size.smaller")
-                    .font(.system(size: 17, weight: .semibold))
-            }
-            .disabled(fontStep <= -2)
-            Button { changeFont(1) } label: {
-                Image(systemName: "textformat.size.larger")
-                    .font(.system(size: 17, weight: .semibold))
-            }
-            .disabled(fontStep >= 6)
-
-            Spacer(minLength: 0)
 
             Text(speech.active
                  ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
                  : "Press Play to hear this chapter")
-                .font(.system(size: 18, design: .serif))
+                .font(.system(size: 15, design: .serif))
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+
+            Spacer(minLength: 0)
         }
+        .frame(width: 250, alignment: .leading)
+        .padding(.leading, 44)
+        .padding(.top, 30)
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
@@ -417,20 +433,19 @@ private struct TVReader: View {
         AttributedString.numberedVerse(verse, size: textSize, numberSize: textSize * 0.66, serif: true)
     }
 
-    private func changeFont(_ step: Int) {
-        fontStep = min(6, max(-2, fontStep + step))
-    }
-
     private func changeSpeed(_ step: Int) {
         let next = min(9, max(1, speed + step))
         guard next != speed else { return }
         speed = next
-        // A voice already speaking keeps its pace, so restart from where it is.
         if speech.active {
             let from = speech.current
             speech.stop()
             listen(from: from)
         }
+    }
+
+    private func changeFont(_ step: Int) {
+        fontStep = min(6, max(-2, fontStep + step))
     }
 
     private func listen(from verse: Int?) {
