@@ -520,6 +520,9 @@ private struct TVAboutView: View {
                             .font(.system(size: 22, design: .serif))
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .focusable(true)
                 }
                 Text("Version \(version)")
                     .font(.system(size: 18))
@@ -558,6 +561,10 @@ private struct TVGospelView: View {
                     Text(block)
                         .font(.system(size: 26, design: .serif))
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // Owner 2026-12-04: focus is what lets the remote scroll.
+                        .focusable(true)
                 }
             }
             .padding(50)
@@ -571,23 +578,35 @@ private struct TVGospelView: View {
 private struct TVResourcesView: View {
     @Environment(\.dismiss) private var dismiss
 
-    private let items: [(String, String, String)] = [
-        ("KJBI.org", "Free online Bible college", "https://kjbi.org"),
-        ("KJB Defence", "Materials on the King James Bible and modern versions", "kingjamesbiblereader.com/kjb-defence"),
-        ("KJB SidePanel", "The browser extension for any web page", "chromewebstore.google.com/detail/kjb-reader-sidepanel"),
-        ("Bible Resources (Español)", "Recursos bíblicos en español", "kingjamesbiblereader.com/espanol"),
-        ("Discord", "The KJB Reader community and bot", "kingjamesbiblereader.com/discord"),
-        ("YouTube", "Preaching and teaching", "youtube.com/@shawnr325av"),
-        ("Rumble", "Preaching and teaching", "rumble.com/user/Godisgracious1031"),
-        ("TikTok", "Short videos", "tiktok.com/@svdbyfaithinr325av"),
-        ("Instagram", "Short videos", "instagram.com/svdbyfaithinhisbloodr325av"),
-        ("Linktree", "Every link in one place", "linktr.ee/shawnr325av"),
-        ("Email", "Questions or feedback", "kingjamesbiblereader@outlook.sg"),
+    /// Owner 2026-12-04: every resource the phone lists, grouped into sections
+    /// and bulleted, with each row taking focus so the remote can scroll them.
+    private let sections: [(String, [(String, String, String)])] = [
+        ("Bible study", [
+            ("KJBI.org", "Free online Bible college", "kjbi.org"),
+            ("KJB Defence", "Materials on the King James Bible and modern versions", "kingjamesbiblereader.com/kjb-defence"),
+        ]),
+        ("Tools", [
+            ("KJB SidePanel", "The browser extension for any web page", "chromewebstore.google.com/detail/kjb-reader-sidepanel"),
+            ("Linktree", "Every link in one place", "linktr.ee/shawnr325av"),
+        ]),
+        ("Community", [
+            ("Discord", "The KJB Reader community and bot", "kingjamesbiblereader.com/discord"),
+            ("Email", "Questions or feedback", "kingjamesbiblereader@outlook.sg"),
+        ]),
+        ("Watch and listen", [
+            ("YouTube", "Preaching and teaching", "youtube.com/@shawnr325av"),
+            ("Rumble", "Preaching and teaching", "rumble.com/user/Godisgracious1031"),
+            ("TikTok", "Short videos", "tiktok.com/@svdbyfaithinr325av"),
+            ("Instagram", "Short videos", "instagram.com/svdbyfaithinhisbloodr325av"),
+        ]),
+        ("En español", [
+            ("Recursos bíblicos", "Bible resources in Spanish", "kingjamesbiblereader.com/espanol"),
+        ]),
     ]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 22) {
                 HStack {
                     Button {
                         dismiss()
@@ -601,18 +620,33 @@ private struct TVResourcesView: View {
                     .font(.system(size: 44, weight: .semibold, design: .serif))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                ForEach(items, id: \.0) { item in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.0)
-                            .font(.system(size: 26, weight: .semibold, design: .serif))
-                        Text(item.1)
-                            .font(.system(size: 20))
-                            .foregroundStyle(.primary)
-                        Text(item.2)
-                            .font(.system(size: 18))
-                            .foregroundStyle(.tint)
+
+                ForEach(sections, id: \.0) { section in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(section.0.uppercased())
+                            .font(.system(size: 20, weight: .bold))
+                            .tracking(1.5)
+                            .padding(.top, 10)
+                        ForEach(section.1, id: \.0) { item in
+                            HStack(alignment: .top, spacing: 12) {
+                                Text("\u{2022}")
+                                    .font(.system(size: 24, weight: .bold))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.0)
+                                        .font(.system(size: 24, weight: .semibold, design: .serif))
+                                    Text(item.1)
+                                        .font(.system(size: 18))
+                                    Text(item.2)
+                                        .font(.system(size: 16))
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .focusable(true)
+                        }
                     }
-                    .padding(.vertical, 4)
                 }
             }
             .padding(50)
