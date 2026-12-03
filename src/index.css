@@ -1195,3 +1195,9 @@ span.inline.kjb-speaking .kjb-dropcap-group {
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
+/* A verse that opens with an italic word puts its drop-cap group, number
+   included, inside that <em>. The verse number itself is never italic. */
+.kjb-dropcap-num,
+.kjb-fb-dropcap-num {
+  font-style: normal !important;
+}
