@@ -11,7 +11,7 @@
 	<key>CFBundleIcons</key>
 	<dict>
 		<key>CFBundlePrimaryIcon</key>
-		<string>AppIcon</string>
+		<string>App Icon &amp; Top Shelf Image</string>
 	</dict>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
@@ -27,8 +27,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>TVTopShelfImage</key>
 	<dict>
+		<key>TVTopShelfPrimaryImage</key>
+		<string>Top Shelf Image</string>
 		<key>TVTopShelfPrimaryImageWide</key>
-		<string>TopShelf</string>
+		<string>Top Shelf Image Wide</string>
 	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
