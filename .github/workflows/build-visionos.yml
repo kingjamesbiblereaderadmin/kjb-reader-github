@@ -228,6 +228,15 @@ jobs:
             }
           ls -la build/vision-export
 
+      - name: Upload archive (opens in Xcode, runs in the simulator)
+        if: ${{ github.event.inputs.mode == 'device' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: KJBVision-xcarchive
+          path: build/KJBVision.xcarchive
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload to App Store Connect
         if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' }}
         env:
