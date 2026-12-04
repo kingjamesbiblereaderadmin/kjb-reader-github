@@ -329,6 +329,10 @@ enum TestamentScope: String, CaseIterable, Identifiable {
 final class BibleSearch: ObservableObject {
     @Published var hits: [SearchHit] = []
     @Published var searching = false
+    /// Owner 2026-12-04: which run is the current one. An older run finishing
+    /// late used to clear the spinner the moment a new search began, so the
+    /// spinner was only ever seen on the first search.
+    private var runID = 0
     @Published var searched = false
     @Published var capped = false
     private var task: Task<Void, Never>?
@@ -342,7 +346,9 @@ final class BibleSearch: ObservableObject {
         // flag inside the background pass.
         let wantOld = scope != .new
         let wantNew = scope != .old
-        guard !groups.isEmpty else { hits = []; searched = false; return }
+        runID += 1
+        let thisRun = runID
+        guard !groups.isEmpty else { hits = []; searched = false; searching = false; return }
         searching = true
         searched = true
         hits = []
@@ -404,7 +410,7 @@ final class BibleSearch: ObservableObject {
             }
             if Task.isCancelled { return }
             await MainActor.run {
-                guard let self else { return }
+                guard let self, self.runID == thisRun else { return }
                 self.hits = result
                 self.capped = false
                 self.searching = false
