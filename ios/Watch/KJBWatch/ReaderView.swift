@@ -21,6 +21,7 @@ private struct RowHeight: PreferenceKey {
 struct ReaderView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
+    @EnvironmentObject private var nav: Nav
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -37,6 +38,10 @@ struct ReaderView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State var place: Place
+    /// Owner 2026-12-05: set when Continue on a title page opens this chapter, so
+    /// the voice carries on from the page instead of stopping on its last line.
+    var carryOn: Bool = false
+    @State private var startedCarry = false
     /// Owner 2026-12-04: the search term, marked in the verses it matched.
     @AppStorage(Pref.search) private var lastSearch = ""
     /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
@@ -529,6 +534,13 @@ struct ReaderView: View {
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
+                // Owner 2026-12-05: a chapter opened by Continue on a title page
+                // begins reading at once, the way the page carried on into it.
+                if (carryOn || nav.carryOn), !startedCarry {
+                    startedCarry = true
+                    nav.carryOn = false
+                    listen(from: nil)
+                }
                 guard let target = jump else {
                     // Owner 2026-12-04: a new chapter opens at its head, whether
                     // it was reached from the strip or from the foot of the

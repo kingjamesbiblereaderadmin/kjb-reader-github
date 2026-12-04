@@ -47,6 +47,10 @@ enum Route: String, Hashable, CaseIterable {
 /// it, so Main Menu always goes home instead of back one screen.
 final class Nav: ObservableObject {
     @Published var path = NavigationPath()
+    /// Owner 2026-12-05: a title page hands the reading on to the chapter it
+    /// opens. The reader takes the flag as it appears and clears it, so the
+    /// chapter starts speaking instead of arriving silent.
+    @Published var carryOn = false
 
     func home() { path = NavigationPath() }
 }

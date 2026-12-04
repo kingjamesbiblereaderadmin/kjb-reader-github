@@ -44,6 +44,7 @@ struct TitlePageView: View {
         speech.read(lines: lines, speed: speed, numbered: true) {
             // Owner 2026-12-05: the page is followed by the book it opens.
             guard continueOn, let first = firstChapter else { return }
+            nav.carryOn = true
             nav.path.append(first)
         }
     }
@@ -114,7 +115,7 @@ struct TitlePageView: View {
                     .font(.system(size: 12))
             }
             if let first = firstChapter {
-                NavigationLink { ReaderView(place: first) } label: {
+                NavigationLink { ReaderView(place: first, carryOn: true) } label: {
                     Text("Continue").font(.system(size: 12))
                 }
             }
