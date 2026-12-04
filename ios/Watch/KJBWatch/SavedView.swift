@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SavedView: View {
     @EnvironmentObject var store: BibleStore
+    @Environment(\.readerFace) private var face
+    @Environment(\.readerScale) private var scale
 
     var body: some View {
         List {
@@ -17,7 +19,13 @@ struct SavedView: View {
                             Text(store.reference(item.abbr, item.chapter, item.verse))
                                 .font(.footnote.weight(.semibold)).foregroundColor(.red)
                         }
-                        Text(store.text(of: item)).font(.footnote).lineLimit(3)
+                        // Owner 2026-12-04: the saved verse is set as the
+                        // reader sets it, supplied words in italic and no
+                        // brackets, and it wraps to its whole length so
+                        // nothing is clipped.
+                        Text(AttributedString.verse(store.text(of: item),
+                                                    size: 11 * scale, face: face))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
