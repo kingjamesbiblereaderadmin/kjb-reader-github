@@ -67,6 +67,8 @@ enum Pref {
     static let speed = "kjb.speed"           // 1 ... 9 (5 = normal)
     static let welcome = "kjb.welcome"       // Bool, set once the welcome is done
     static let search = "kjb.search"         // the last search, marked in the reader
+    // Owner 2026-12-04: whether the voice carries on into the next chapter.
+    static let continueOn = "kjb.continueOn"
 }
 
 /// The front matter the phone draws itself, exported by

@@ -211,6 +211,7 @@ struct SettingsView: View {
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var faceBinding: Binding<String> {
@@ -223,6 +224,22 @@ struct SettingsView: View {
                 Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
             }
             .buttonStyle(.plain)
+
+            // Owner 2026-12-04: a button that decides whether the voice carries
+            // on into the next chapter or stops at the end of this one.
+            Section("Reading") {
+                Button { continueOn.toggle() } label: {
+                    HStack {
+                        Text("Continue").kjbFont(11, bold: true)
+                        Spacer()
+                        Text(continueOn ? "On" : "Off")
+                            .kjbFont(11, bold: true)
+                            .foregroundStyle(continueOn ? Color.green : Color.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Continue into the next chapter, \(continueOn ? "on" : "off")")
+            }
 
             Section("Text") {
                 // Owner 2026-12-04: the size steps are their own compact bar, so

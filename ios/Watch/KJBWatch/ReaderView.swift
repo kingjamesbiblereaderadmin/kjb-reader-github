@@ -17,6 +17,7 @@ struct ReaderView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.continueOn) private var continueOn = true
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
     // on top of the in-app size.
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -555,7 +556,10 @@ struct ReaderView: View {
         playingPlace = place
         speech.start(title: announcement, verses: verses, from: verse, speed: speed,
                      before: before, after: after) {
-            // The chapter is finished: carry on into the next one.
+            // The chapter is finished: carry on into the next one, unless the
+            // owner has switched Continue off in Settings, in which case the
+            // reading stops at the end of the chapter.
+            guard continueOn else { return }
             // Owner 2026-12-04: Malachi 4 is followed by the New Testament title
             // page, read aloud, and then by Matthew 1.
             if place.abbr == "MAL", place.chapter == 4 {
