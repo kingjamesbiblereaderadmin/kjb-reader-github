@@ -62,7 +62,7 @@ struct RootView: View {
                     tileGrid
                     NavigationLink(value: Route.about) {
                         Label(Route.about.title, systemImage: Route.about.icon)
-                            .font(.system(size: 10))
+                            .kjbFont(10)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -101,11 +101,15 @@ struct RootView: View {
     /// edition, so the opening screen is not just a bare list.
     private var heading: some View {
         VStack(spacing: 2) {
+            // Owner 2026-12-04: the home title is centred and colourful, in the
+            // typeface chosen in Settings.
             Text("KJB Reader")
-                .font(.system(size: 18, weight: .semibold, design: .serif))
+                .kjbFont(19, bold: true)
+                .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
+                                                startPoint: .leading, endPoint: .trailing))
                 .multilineTextAlignment(.center)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.5)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
@@ -122,12 +126,12 @@ struct RootView: View {
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
-                        .font(.system(size: 9, weight: .semibold))
+                        .kjbFont(9, bold: true)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Text(store.reference(resume.abbr, resume.chapter))
-                        .font(.system(size: 13, weight: .semibold, design: .serif))
+                        .kjbFont(12, bold: true)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -156,7 +160,7 @@ struct RootView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(route.tint)
                         Text(route.title)
-                            .font(.system(size: 10, weight: .medium))
+                            .kjbFont(10)
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -178,20 +182,42 @@ struct RootView: View {
 
 struct ContentsView: View {
     @EnvironmentObject var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
+    // Owner 2026-12-04: the testaments start closed, so the page is two buttons
+    // and a way back rather than a wall of sixty-six names.
+    @State private var openOld = false
+    @State private var openNew = false
 
     var body: some View {
         List {
-            Section("Old Testament") {
+            Button { dismiss() } label: {
+                Label("Main Menu", systemImage: "chevron.left")
+                    .kjbFont(11, bold: true)
+            }
+            .buttonStyle(.plain)
+
+            DisclosureGroup(isExpanded: $openOld) {
                 NavigationLink("Title Page", value: TitleTarget.testament("old"))
+                    .kjbFont(11)
                 ForEach(store.books.filter { $0.ot }) { book in
                     NavigationLink(book.name, value: book)
+                        .kjbFont(11)
                 }
+            } label: {
+                Label("Old Testament", systemImage: "books.vertical.fill")
+                    .kjbFont(11, bold: true)
             }
-            Section("New Testament") {
+
+            DisclosureGroup(isExpanded: $openNew) {
                 NavigationLink("Title Page", value: TitleTarget.testament("new"))
+                    .kjbFont(11)
                 ForEach(store.books.filter { !$0.ot }) { book in
                     NavigationLink(book.name, value: book)
+                        .kjbFont(11)
                 }
+            } label: {
+                Label("New Testament", systemImage: "book.fill")
+                    .kjbFont(11, bold: true)
             }
         }
         .navigationTitle("Contents")
@@ -208,14 +234,14 @@ struct ChapterGrid: View {
                 // Owner 2026-12-04: the whole book name above the grid, so it is
                 // not left to the navigation bar to shorten.
                 Text(book.fullName)
-                    .font(.system(size: 12, weight: .semibold, design: .serif))
+                    .kjbFont(12, bold: true)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity)
                 NavigationLink(value: TitleTarget.book(book.abbr)) {
                     Label("Title Page", systemImage: "book.closed")
-                        .font(.system(size: 10))
+                        .kjbFont(10)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -224,7 +250,7 @@ struct ChapterGrid: View {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
                             Text("\(chapter)")
-                                .font(.system(size: 12, weight: .semibold))
+                                .kjbFont(12, bold: true)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .frame(maxWidth: .infinity, minHeight: 30)

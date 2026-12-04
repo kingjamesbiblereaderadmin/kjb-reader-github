@@ -66,6 +66,7 @@ enum Pref {
     static let numbers = "kjb.numbers"       // Bool
     static let speed = "kjb.speed"           // 1 ... 9 (5 = normal)
     static let welcome = "kjb.welcome"       // Bool, set once the welcome is done
+    static let search = "kjb.search"         // the last search, marked in the reader
 }
 
 /// The front matter the phone draws itself, exported by
@@ -164,6 +165,47 @@ extension EnvironmentValues {
     var readerScale: CGFloat {
         get { self[ReaderScaleKey.self] }
         set { self[ReaderScaleKey.self] = newValue }
+    }
+}
+
+extension AttributedString {
+    /// Owner 2026-12-04: marks the searched words inside a verse, so a result
+    /// can still be seen once it is open in the reader. The verse keeps its own
+    /// attributes, italics included.
+    func marking(_ query: String) -> AttributedString {
+        let words = query.lowercased()
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
+        guard !words.isEmpty else { return self }
+        var out = self
+        let plain = String(self.characters)
+        let lower = plain.lowercased()
+        var marks: [Range<Int>] = []
+        for word in words {
+            var from = 0
+            while from < lower.count,
+                  let r = lower.range(of: word,
+                                      range: lower.index(lower.startIndex, offsetBy: from)..<lower.endIndex) {
+                let start = lower.distance(from: lower.startIndex, to: r.lowerBound)
+                let end = lower.distance(from: lower.startIndex, to: r.upperBound)
+                marks.append(start..<end)
+                from = max(end, start + 1)
+            }
+        }
+        guard !marks.isEmpty else { return self }
+        for mark in marks {
+            guard let start = out.index(out.startIndex, offsetBy: mark.lowerBound, limitedBy: out.endIndex),
+                  let end = out.index(out.startIndex, offsetBy: mark.upperBound, limitedBy: out.endIndex),
+                  start < end else { continue }
+            out[start..<end].backgroundColor = Color.yellow.opacity(0.45)
+            out[start..<end].foregroundColor = Color.black
+        }
+        return out
+    }
+
+    /// The same marking for plain text, as the search results use.
+    static func marked(_ text: String, _ query: String) -> AttributedString {
+        AttributedString(text).marking(query)
     }
 }
 

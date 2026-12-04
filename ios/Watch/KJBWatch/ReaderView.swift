@@ -14,6 +14,11 @@ struct ReaderView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @State var place: Place
+    /// Owner 2026-12-04: the search term, marked in the verses it matched.
+    @AppStorage(Pref.search) private var lastSearch = ""
+    /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
+    /// chapter being read rather than resuming another one.
+    @State private var playingPlace: Place?
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -37,11 +42,6 @@ struct ReaderView: View {
         default: return 1.6
         }
     }
-    /// Owner 2026-12-04: the PCE title with the chapter under it.
-    private var title: String {
-        let name = store.book(place.abbr)?.fullName ?? place.abbr
-        return "\(name) \(place.chapter)"
-    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -49,13 +49,19 @@ struct ReaderView: View {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     // Owner 2026-12-03: the chapter heading is centred and shows
                     // the whole book name, shrinking to fit rather than clipping.
-                    Text(title)
-                        .font(.system(size: 13, weight: .semibold, design: .serif))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 2)
+                    VStack(spacing: 1) {
+                        Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                            .kjbFont(13, bold: true)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.6)
+                        // Owner 2026-12-04: Chapter X sits under the book name.
+                        Text("Chapter \(place.chapter)")
+                            .kjbFont(10)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 2)
                     // The Psalm's superscription sits above verse 1, italic and
                     // centred, exactly where the phone puts it.
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
@@ -158,12 +164,12 @@ struct ReaderView: View {
             }
             .accessibilityLabel("Previous chapter")
             .disabled(store.neighbour(of: place, step: -1) == nil)
-            Button { listen(from: nil) } label: {
-                Image(systemName: speech.active && speech.playing ? "pause.fill" : "play.fill")
+            Button { toggleListen() } label: {
+                Image(systemName: isPlayingHere && speech.playing ? "pause.fill" : "play.fill")
                     .font(.system(size: 15, weight: .semibold))
                     .frame(width: 30, height: 24)
             }
-            .accessibilityLabel(speech.active && speech.playing ? "Pause reading" : "Read this chapter aloud")
+            .accessibilityLabel(isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud")
             Button { move(1) } label: {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
@@ -204,9 +210,22 @@ struct ReaderView: View {
     }
 
     private func verseText(_ verse: Verse) -> Text {
-        numbers
+        let words: AttributedString = numbers
             ? AttributedString.numberedVerse(verse, size: size, numberSize: size * 0.6, face: face)
-            : Text(AttributedString.verse(verse.t, size: size, face: face))
+            : AttributedString.verse(verse.t, size: size, face: face)
+        guard !lastSearch.isEmpty else { return Text(words) }
+        return Text(words.marking(lastSearch))
+    }
+
+    /// Owner 2026-12-04: true when the voice belongs to the chapter on screen.
+    private var isPlayingHere: Bool { speech.active && playingPlace == place }
+
+    /// Play reads this chapter; Pause only pauses this chapter. A voice left
+    /// over from another chapter is stopped first, so Play never plays elsewhere.
+    private func toggleListen() {
+        if isPlayingHere { speech.toggle(); return }
+        speech.stop()
+        listen(from: nil)
     }
 
     private func load() {
@@ -235,6 +254,7 @@ struct ReaderView: View {
         if place.chapter == 1 { before = store.titlePageLines(place.abbr) + before }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        playingPlace = place
         speech.start(title: announcement, verses: verses, from: verse, speed: speed,
                      before: before, after: after) {
             // The chapter is finished: carry on into the next one.

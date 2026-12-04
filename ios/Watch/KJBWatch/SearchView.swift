@@ -57,12 +57,17 @@ struct SearchView: View {
     @EnvironmentObject var store: BibleStore
     @StateObject private var model = SearchModel()
     @State private var query = ""
+    // Owner 2026-12-04: the term is kept, so the reader marks it too.
+    @AppStorage(Pref.search) private var lastSearch = ""
 
     var body: some View {
         List {
             TextField("Search the Bible", text: $query)
                 .submitLabel(.search)
-                .onSubmit { model.run(query, books: store.books) }
+                .onSubmit {
+                    lastSearch = query
+                    model.run(query, books: store.books)
+                }
             if model.searching {
                 HStack { ProgressView(); Text("Searching…").foregroundStyle(.secondary) }
             } else if model.searched && model.hits.isEmpty {
@@ -71,8 +76,14 @@ struct SearchView: View {
             ForEach(model.hits) { hit in
                 NavigationLink(value: hit.place) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(hit.reference).font(.footnote.weight(.semibold)).foregroundColor(.red)
-                        Text(hit.text).font(.footnote).lineLimit(4)
+                        Text(hit.reference)
+                            .kjbFont(11, bold: true)
+                            .foregroundColor(.red)
+                        // Owner 2026-12-04: the searched words stand out in the
+                        // result itself, not only in the verse once opened.
+                        Text(AttributedString.marked(hit.text, query))
+                            .kjbFont(11)
+                            .lineLimit(4)
                     }
                 }
             }

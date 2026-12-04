@@ -2,21 +2,46 @@ import SwiftUI
 
 struct GospelView: View {
     @EnvironmentObject var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var scale: CGFloat { ReaderType.scale(fontStep) }
 
+    /// Owner 2026-12-04: the addresses the phone shows, as buttons rather than
+    /// bare text.
+    private let links: [(String, String)] = [
+        ("The full gospel page", "https://kingjamesbiblereader.com/gospel"),
+        ("The teaching playlist", "https://youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq"),
+    ]
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                Button { dismiss() } label: {
+                    Label("Main Menu", systemImage: "chevron.left").kjbFont(10)
+                }
+                .buttonStyle(.plain)
+
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words stay italic.
                     Text(AttributedString.verse(block, size: 13 * scale, face: face))
-                        .font(.system(size: 14, design: .serif))
                         .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Divider()
+                Text("More").kjbFont(10, bold: true)
+                ForEach(links, id: \.0) { item in
+                    if let url = URL(string: item.1) {
+                        Link(destination: url) {
+                            Label(item.0, systemImage: "play.rectangle.fill")
+                                .kjbFont(10)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(.bordered)
+                    }
                 }
             }
             .padding(.horizontal, 2)
@@ -26,40 +51,94 @@ struct GospelView: View {
 }
 
 struct ResourcesView: View {
-    /// The phone's Resources page, in the same order. Every row opens its link:
-    /// watchOS can hand a URL to the paired iPhone or to Safari.
-    private let items: [(String, String, String)] = [
-        ("KJBI.org", "Free online Bible college", "https://kjbi.org"),
-        ("KJB Defence", "Materials on the King James Bible and modern versions", "https://kingjamesbiblereader.com/kjb-defence"),
-        ("KJB SidePanel", "The browser extension for any web page", "https://chromewebstore.google.com/detail/kjb-reader-sidepanel/gbnipepkpenjgdpjfepgcgddmgbofmah"),
-        ("Bible Resources (Español)", "Recursos bíblicos en español", "https://kingjamesbiblereader.com/espanol"),
-        ("Discord", "The KJB Reader community and bot", "https://kingjamesbiblereader.com/discord"),
-        ("YouTube", "Preaching and teaching", "https://youtube.com/@shawnr325av"),
-        ("Rumble", "Preaching and teaching", "https://rumble.com/user/Godisgracious1031"),
-        ("TikTok", "Short videos", "https://www.tiktok.com/@svdbyfaithinr325av"),
-        ("Instagram", "Short videos", "https://www.instagram.com/svdbyfaithinhisbloodr325av/"),
-        ("Linktree", "Every link in one place", "https://linktr.ee/shawnr325av"),
-        ("Email", "Questions or feedback", "mailto:kingjamesbiblereader@outlook.sg"),
+    @Environment(\.dismiss) private var dismiss
+
+    /// Owner 2026-12-04: every resource the phone lists, in the phone's own
+    /// categories, with the full verified preacher list. Each row opens its
+    /// address as a button, since watchOS can hand a URL to the paired iPhone.
+    private let sections: [(String, [(String, String, String)])] = [
+        ("Verified KJB preachers", [
+            ("Robert Breaker", "KJB missionary evangelist, rightly dividing the word of truth. Also preaches in Spanish.", "youtube.com/@Robertbreaker3"),
+            ("Robert Potthoff", "Big Red Preacher, KJB soul winner.", "mission1611.com"),
+            ("Ryan Poff", "Seed of Hope Church, KJB pastor and preacher.", "seedofhopechurch.org"),
+            ("Skyler (AV1611 Ministry)", "AV1611 Ministry, KJB defence and preaching.", "youtube.com/@av1611ministries"),
+            ("Crown of Thorns", "KJB preaching ministry on YouTube.", "youtube.com/@CrownOfThorns"),
+            ("Paul Johnson", "Biblical Salvation, KJB preaching and Bible teaching.", "youtube.com/@biblicalsalvation"),
+            ("CPR Missions", "Church Planting and Revival Missions, soul winning and church planting.", "youtube.com/channel/UCWBR5DmAi2XPMFRtb-wqHwg"),
+            ("James Bray", "KJB preacher and Bible teacher.", "youtube.com/@jamesbrayall3"),
+            ("Evangelist Joshua Michael", "Bible Believer AV1611 Gospel, KJB evangelist and preacher.", "youtube.com/@biblebeliever1611avgospel"),
+            ("Zach Pina", "Faith in the Blood, KJB preacher.", "youtube.com/@FaithintheBlood777"),
+            ("Pastor Jim Hunsucker", "KJB pastor and preacher.", "youtube.com/@PastorJimHunsucker"),
+        ]),
+        ("Bible study", [
+            ("KJBI.org", "Free online Bible college", "kjbi.org"),
+            ("KJB Defence", "Materials on the King James Bible and modern versions", "kingjamesbiblereader.com/kjb-defence"),
+        ]),
+        ("Tools", [
+            ("KJB SidePanel", "The browser extension for any web page", "chromewebstore.google.com/detail/kjb-reader-sidepanel"),
+            ("Linktree", "Every link in one place", "linktr.ee/shawnr325av"),
+        ]),
+        ("Community", [
+            ("Discord", "The KJB Reader community and bot", "kingjamesbiblereader.com/discord"),
+            ("Email", "Questions or feedback", "mailto:kingjamesbiblereader@outlook.sg"),
+        ]),
+        ("Watch and listen", [
+            ("YouTube", "Preaching and teaching", "youtube.com/@shawnr325av"),
+            ("Rumble", "Preaching and teaching", "rumble.com/user/Godisgracious1031"),
+            ("TikTok", "Short videos", "tiktok.com/@svdbyfaithinr325av"),
+            ("Instagram", "Short videos", "instagram.com/svdbyfaithinhisbloodr325av"),
+        ]),
+        ("Ministry", [
+            ("God is Gracious 1031 Ministries", "Ministry website", "godisgracious1031ministriescom.odoo.com"),
+        ]),
+        ("En español", [
+            ("Recursos bíblicos", "Bible resources in Spanish", "kingjamesbiblereader.com/espanol"),
+        ]),
     ]
 
     var body: some View {
         List {
-            ForEach(items, id: \.0) { item in
-                if let url = URL(string: item.2) {
-                    Link(destination: url) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.0).font(.headline)
-                            Text(item.1).font(.footnote).foregroundStyle(.secondary)
-                            Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
-                                .font(.system(size: 10))
-                                .foregroundColor(.accentColor)
-                                .lineLimit(1)
+            // Owner 2026-12-04: a way straight back to the main menu.
+            Button { dismiss() } label: {
+                Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
+            }
+            .buttonStyle(.plain)
+
+            ForEach(sections, id: \.0) { section in
+                Section(section.0) {
+                    ForEach(section.1, id: \.0) { item in
+                        if let url = address(item.2) {
+                            Link(destination: url) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(item.0).kjbFont(11, bold: true)
+                                    Text(item.1)
+                                        .kjbFont(9)
+                                        .foregroundStyle(.secondary)
+                                    Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
+                                        .kjbFont(9)
+                                        .foregroundColor(.accentColor)
+                                        .lineLimit(1)
+                                }
+                            }
+                        } else {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.0).kjbFont(11, bold: true)
+                                Text(item.1).kjbFont(9).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
             }
         }
         .navigationTitle("Resources")
+    }
+
+    /// The address as a URL, adding https:// where the phone leaves it off.
+    private func address(_ text: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        if trimmed.hasPrefix("mailto:") { return URL(string: trimmed) }
+        return URL(string: trimmed.hasPrefix("http") ? trimmed : "https://" + trimmed)
     }
 }
 
@@ -88,38 +167,37 @@ struct AboutView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text("KJB Reader")
-                    .font(.system(size: 13, weight: .semibold, design: .serif))
+                    .kjbFont(13, bold: true)
                     .frame(maxWidth: .infinity)
                 ForEach(credits, id: \.0) { item in
                     Text(item.0.uppercased())
-                        .font(.system(size: 8, weight: .semibold))
+                        .kjbFont(9, bold: true)
                         .foregroundStyle(.secondary)
                     Text(item.1)
-                        .font(.system(size: 10))
+                        .kjbFont(10)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                // Owner 2026-12-04: where to send feedback and report an issue.
-                Link(destination: URL(string: "mailto:kingjamesbiblereader@outlook.sg")!) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("CONTACT")
-                            .font(.system(size: 8, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                        Text("Feedback and issues: kingjamesbiblereader@outlook.sg")
-                            .font(.system(size: 10))
-                            .fixedSize(horizontal: false, vertical: true)
+                // Owner 2026-12-04: feedback is a button, not a block of text.
+                if let mail = URL(string: "mailto:kingjamesbiblereader@outlook.sg?subject=KJB%20Reader%20Apple%20Watch") {
+                    Link(destination: mail) {
+                        Label("Send feedback", systemImage: "envelope.fill")
+                            .kjbFont(10, bold: true)
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .buttonStyle(.borderedProminent)
+                    .padding(.top, 4)
                 }
                 Text("MORE")
-                    .font(.system(size: 8, weight: .semibold))
+                    .kjbFont(9, bold: true)
                     .foregroundStyle(.secondary)
+                    .padding(.top, 4)
                 Text("The full app, with every feature: kingjamesbiblereader.com/download")
-                    .font(.system(size: 10))
+                    .kjbFont(10)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Version \(version)")
-                    .font(.system(size: 9))
+                    .kjbFont(9)
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
             }
@@ -130,6 +208,7 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -143,21 +222,70 @@ struct SettingsView: View {
 
     var body: some View {
         List {
+            Button { dismiss() } label: {
+                Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
+            }
+            .buttonStyle(.plain)
+
             Section("Text") {
-                Stepper("Size \(fontStep + 3)", value: $fontStep, in: -2...6)
+                // Owner 2026-12-04: the size steps are their own compact bar, so
+                // the minus is never sitting on the words and always tappable.
+                HStack(spacing: 6) {
+                    Button { fontStep = max(-2, fontStep - 1) } label: {
+                        Image(systemName: "minus").font(.system(size: 11, weight: .bold))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Smaller text")
+
+                    Text("Size \(fontStep + 3)")
+                        .kjbFont(11, bold: true)
+                        .frame(maxWidth: .infinity)
+
+                    Button { fontStep = min(6, fontStep + 1) } label: {
+                        Image(systemName: "plus").font(.system(size: 11, weight: .bold))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Larger text")
+                }
+
                 Picker("Typeface", selection: faceBinding) {
                     ForEach(ReaderFont.allCases) { option in
-                        Text(option.label).tag(option.rawValue)
+                        Text(option.label).kjbFont(11).tag(option.rawValue)
                     }
                 }
-                Text(face.note).font(.caption2).foregroundStyle(.secondary)
+                .kjbFont(11)
+
+                Text(face.note)
+                    .kjbFont(9)
+                    .foregroundStyle(.secondary)
+
                 Toggle("Verse numbers", isOn: $numbers)
+                    .kjbFont(11)
             }
+
             Section("Listen") {
-                Stepper("Speed \(speed)", value: $speed, in: 1...9)
+                HStack(spacing: 6) {
+                    Button { speed = max(1, speed - 1) } label: {
+                        Image(systemName: "minus").font(.system(size: 11, weight: .bold))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Slower")
+
+                    Text("Speed \(speed)")
+                        .kjbFont(11, bold: true)
+                        .frame(maxWidth: .infinity)
+
+                    Button { speed = min(9, speed + 1) } label: {
+                        Image(systemName: "plus").font(.system(size: 11, weight: .bold))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Faster")
+                }
             }
+
             Text("Reading aloud uses the watch's voice. Connect Bluetooth headphones to hear it.")
-                .font(.caption2).foregroundStyle(.secondary)
+                .kjbFont(9)
+                .foregroundStyle(.secondary)
         }
         .navigationTitle("Settings")
     }
