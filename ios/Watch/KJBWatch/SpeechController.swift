@@ -82,6 +82,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Owner 2026-12-04: on the watch, take the system's own British voice.
         // The quality-sorted pick can land on a premium voice that was never
         // downloaded to the watch, and a missing voice speaks nothing at all.
+        #if os(visionOS)
+        // Owner 2026-12-05: on visionOS the app's own session is the system's and
+        // can leave the voice reporting that it started with nothing coming out.
+        // The synthesizer is given its own output session instead.
+        synth.usesApplicationAudioSession = false
+        #endif
         #if os(watchOS) || os(visionOS)
         // Owner 2026-12-04: on the watch and in the headset, take the system's own
         // British voice. The quality-sorted pick can land on a premium voice that
@@ -282,6 +288,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
+            // Owner 2026-12-05: one more attempt with the system's own voice and no
+            // session of ours at all, which is the only combination the headset
+            // has never been silent on.
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_600_000_000)
+                guard self.generation == stamp, self.playing,
+                      !self.synth.isSpeaking, !self.synth.isPaused else { return }
+                self.note("still quiet, speaking with the system voice")
+                #if os(visionOS)
+                self.synth.usesApplicationAudioSession = false
+                #endif
+                let last = AVSpeechUtterance(string: plainChapter)
+                last.rate = keptRate
+                last.voice = nil
+                self.lastUtterance = ObjectIdentifier(last)
+                self.synth.speak(last)
+            }
         }
     }
 

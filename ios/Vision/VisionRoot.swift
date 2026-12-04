@@ -593,6 +593,17 @@ struct VisionReader: View {
         }
     }
 
+    /// Owner 2026-12-05: one press takes the next face, Serif to Legible and
+    /// round again, and every page follows because the face is a stored setting.
+    private func cycleFont() {
+        let all = ReaderFont.allCases
+        guard let at = all.firstIndex(of: face) else {
+            faceRaw = all.first?.rawValue ?? ""
+            return
+        }
+        faceRaw = all[(at + 1) % all.count].rawValue
+    }
+
     private func changeFont(_ step: Int) {
         fontStep = min(4, max(-2, fontStep + step))
     }
@@ -652,13 +663,10 @@ struct VisionReader: View {
                 .help("Larger text")
                 .keyboardShortcut("=", modifiers: .command)
 
-            Menu {
-                Picker("Typeface", selection: faceBinding) {
-                    ForEach(ReaderFont.allCases) { option in
-                        Text(option.label).tag(option.rawValue)
-                    }
-                }
-            } label: { barIcon("textformat") }
+            // Owner 2026-12-05: the typeface is one button that cycles the faces,
+            // the way the television and the watch do it. The menu did not open
+            // under the eyes, so the pinch had nothing to land on.
+            Button { cycleFont() } label: { barIcon("textformat") }
                 .help("Typeface: \(face.label)")
                 .keyboardShortcut("t", modifiers: .command)
         }
