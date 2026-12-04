@@ -599,6 +599,13 @@ private struct TVReader: View {
         .onAppear {
             if let chosen = highlightVerse { focusedVerse = chosen }
             else if focusedVerse == nil { focusedVerse = verses.first?.n }
+            // Owner 2026-12-04: the rows are not in place at the first frame, so
+            // the focus is set again a beat later; otherwise the first press
+            // after the chapter opens was swallowed and had to be repeated.
+            DispatchQueue.main.async {
+                if let chosen = highlightVerse { focusedVerse = chosen }
+                else if focusedVerse == nil { focusedVerse = verses.first?.n }
+            }
             // Owner 2026-12-04: coming from a title page with Continue on, the
             // chapter speaks by itself rather than waiting for Play. Only once:
             // the hand-over is used up, so a paused chapter, or one opened after
