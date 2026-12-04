@@ -205,6 +205,10 @@ struct VisionReader: View {
     /// Owner 2026-12-04: the verse a search result opened, washed on its own,
     /// with the way back to the results.
     var highlightVerse: Int? = nil
+    // Owner 2026-12-04: the term a search opened this chapter with, so only the
+    // words searched for are marked. (The build broke because this line was
+    // missing: the marking helper below reads it.)
+    @AppStorage(Pref.search) private var lastSearch = ""
     @Environment(\.dismiss) private var dismiss
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
