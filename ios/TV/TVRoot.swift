@@ -58,6 +58,22 @@ struct TVRoot: View {
 
     /// Owner 2026-12-04: leaves the resting focus for the book list, so the
     /// first press of the remote goes straight to the menu.
+    /// Owner 2026-12-04: the home takes the focus at once when a page or a
+    /// chapter closes, so the first press works instead of the remote needing
+    /// a few tries. It is set again a beat later, in case the closing screen
+    /// carried the focus off with it.
+    private func land(_ target: TVFocus?) {
+        resting = false
+        focus = target
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            if let target {
+                focus = target
+            } else {
+                resting = true
+            }
+        }
+    }
+
     private func enterList() {
         guard resting || focus == nil else { return }
         resting = false
@@ -193,20 +209,12 @@ struct TVRoot: View {
             // nothing focused, so up and down did nothing. The focus is cleared
             // and set again a beat later, which gives the remote somewhere to
             // land, and with no page to return to the resting target takes it.
-            resting = false
-            focus = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                if let lastPage {
-                    focus = .page(lastPage)
-                } else {
-                    resting = true
-                }
-            }
+            land(lastPage.map { .page($0) })
         }
         .onChange(of: open) { value in
             // Back from a chapter: focus returns to the book that was opened.
             if value == nil, let book {
-                DispatchQueue.main.async { focus = .book(book.abbr) }
+                land(.book(book.abbr))
             }
             // Owner 2026-12-04: the title page reading is a one-time handover.
             if value == nil { skipTestamentPage = false }
