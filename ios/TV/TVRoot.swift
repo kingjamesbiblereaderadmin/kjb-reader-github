@@ -554,7 +554,8 @@ private struct TVReader: View {
                     resumeAfterPage = play
                     testamentPage = false
                 }
-                .background(Color.black)
+                // Owner 2026-12-04: the page takes the reader's own background,
+                // not a black panel of its own.
             } else {
                 HStack(alignment: .top, spacing: 18) {
                     controlColumn
