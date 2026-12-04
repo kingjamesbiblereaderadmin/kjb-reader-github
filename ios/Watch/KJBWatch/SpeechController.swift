@@ -62,7 +62,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
         engine.attach(player)
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1) else {
+        // Owner 2026-12-04: the tone takes the format the watch's own output asks
+        // for. A made-up 44.1 kHz mono format is rejected outright (CoreAudio
+        // -10851), which says nothing about whether the speaker works.
+        let out = engine.outputNode.outputFormat(forBus: 0)
+        let rate = out.sampleRate > 0 ? out.sampleRate : 48_000
+        let channels = out.channelCount > 0 ? out.channelCount : 1
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: channels) else {
             note("tone: no audio format")
             return
         }
@@ -73,19 +79,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             note("tone could not start: \(error.localizedDescription)")
             return
         }
-        let frames = AVAudioFrameCount(44_100 / 2)
+        let frames = AVAudioFrameCount(rate / 2)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { return }
         buffer.frameLength = frames
         if let samples = buffer.floatChannelData?[0] {
             for i in 0..<Int(frames) {
-                samples[i] = Float(0.25 * sin(2 * Double.pi * 440 * Double(i) / 44_100))
+                samples[i] = Float(0.25 * sin(2 * Double.pi * 440 * Double(i) / rate))
             }
         }
         player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
         player.play()
         toneEngine = engine
         tonePlayer = player
-        note("tone played: route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(trouble)")
+        note("tone played: route \(route.isEmpty ? "none" : route) out \(Int(rate)) Hz \(channels) ch volume \(String(format: "%.2f", session.outputVolume)) \(trouble)")
     }
 
     private func note(_ line: String) {
