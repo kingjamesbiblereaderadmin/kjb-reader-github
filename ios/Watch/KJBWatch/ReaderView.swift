@@ -423,9 +423,13 @@ struct ReaderView: View {
                           systemImage: speech.playing ? "pause.fill" : "play.fill")
                         .font(.system(size: 12))
                 }
+                // Owner 2026-12-05: the way on is an arrow beside the way back, so
+                // the two buttons read as one pair and no word is needed.
                 Button { openFirstChapter(key) } label: {
-                    Text("Continue").font(.system(size: 12))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
                 }
+                .accessibilityLabel("Continue to \(store.reference(key == "old" ? "GEN" : "MAT", 1))")
             }
             .padding(.bottom, 2)
         }
