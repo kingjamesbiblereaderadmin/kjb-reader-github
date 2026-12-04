@@ -1207,20 +1207,28 @@ private struct TVTestamentPageView: View {
     }
 
     private var pageText: some View {
-        VStack(spacing: 26) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+        // Owner 2026-12-04: the lines are spread down the whole page rather than
+        // stacked at the top, so the title stands tall and the gaps between the
+        // lines grow with the screen.
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Text(line)
-                    .kjbFont(line.count <= 6 ? 74 : (line.count <= 16 ? 48 : 26),
+                    .kjbFont(line.count <= 6 ? 84 : (line.count <= 16 ? 54 : 28),
                             bold: line.count <= 16)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                if index < lines.count - 1 {
+                    Spacer(minLength: 46)
+                }
             }
             Rectangle()
                 .fill(Color.accentColor)
                 .frame(width: 200, height: 2)
-                .padding(.top, 18)
+                .padding(.top, 30)
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 40)
