@@ -48,8 +48,8 @@ struct ReaderView: View {
                     Text(title)
                         .font(.system(size: 13, weight: .semibold, design: .serif))
                         .multilineTextAlignment(.center)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.55)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 2)
                     // The Psalm's superscription sits above verse 1, italic and

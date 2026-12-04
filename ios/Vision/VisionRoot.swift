@@ -67,11 +67,21 @@ struct VisionChapterPicker: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
-                ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
-                    Button("\(chapter)") { open(Place(abbr: book.abbr, chapter: chapter)) }
-                        .buttonStyle(.bordered)
-                        .frame(minHeight: 44)
+            VStack(alignment: .leading, spacing: 8) {
+                // Owner 2026-12-04: the whole book name, shown in the panel
+                // itself rather than only in the shrunken window title.
+                Text(book.name)
+                    .font(.system(size: 26, weight: .semibold, design: .serif))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Choose a chapter")
+                    .font(.system(size: 15))
+                    .foregroundStyle(.secondary)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
+                    ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
+                        Button("\(chapter)") { open(Place(abbr: book.abbr, chapter: chapter)) }
+                            .buttonStyle(.bordered)
+                            .frame(minHeight: 44)
+                    }
                 }
             }
             .padding()

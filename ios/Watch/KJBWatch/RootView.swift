@@ -205,6 +205,14 @@ struct ChapterGrid: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
+                // Owner 2026-12-04: the whole book name above the grid, so it is
+                // not left to the navigation bar to shorten.
+                Text(book.name)
+                    .font(.system(size: 13, weight: .semibold, design: .serif))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
                 NavigationLink(value: TitleTarget.book(book.abbr)) {
                     Label("Title Page", systemImage: "book.closed")
                         .font(.system(size: 10))

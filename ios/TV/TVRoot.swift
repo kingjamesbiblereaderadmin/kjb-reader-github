@@ -218,10 +218,13 @@ private struct TVChapterPicker: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Owner 2026-12-04: the whole book name, wrapped onto a second
+                // line rather than shortened, so 2 Thessalonians reads in full.
                 Text(book.name)
                     .kjbFont(40, bold: true)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("Choose a chapter")
                     .kjbFont(22)
                     .foregroundStyle(.primary)
@@ -482,8 +485,9 @@ private struct TVReader: View {
             Text(store.book(place.abbr)?.name ?? place.abbr)
                 .kjbFont(48, bold: true)
                 .multilineTextAlignment(.center)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Chapter \(place.chapter)")
                 .kjbFont(26)
                 .foregroundStyle(.primary)
