@@ -1107,7 +1107,7 @@ private struct TVReader: View {
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,
-                     verses: verses, from: verse, speed: tvVoiceSpeed(speed),
+                     verses: verses, from: verse, speed: speed,
                      before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
@@ -1131,14 +1131,6 @@ private struct TVReader: View {
 
 /// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
 /// Lights a block of text while the voice is on it.
-/// Owner 2026-12-05: the television offers four speed steps, 4 the fastest, and
-/// they are spread across the shared six so that 4 reaches the pace 6 gives on
-/// the watch and the headset rather than falling a step short of it.
-private func tvVoiceSpeed(_ step: Int) -> Int {
-    let capped = min(4, max(1, step))
-    return min(6, max(1, 1 + Int((Double(capped - 1) * 5.0 / 3.0).rounded())))
-}
-
 private struct SpeakingGlow: ViewModifier {
     let on: Bool
     func body(content: Content) -> some View {
@@ -1703,7 +1695,7 @@ private struct TVTestamentPageView: View {
             speech.toggle()
             return
         }
-        speech.read(lines: lines, speed: tvVoiceSpeed(speed)) {
+        speech.read(lines: lines, speed: speed) {
             guard continueReading else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 open(firstChapter, true)
