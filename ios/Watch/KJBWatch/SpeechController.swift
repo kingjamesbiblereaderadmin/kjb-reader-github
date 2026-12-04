@@ -120,7 +120,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // blazing (0.8, against the voice's own 0.5). Step 4 keeps exactly the
         // pace the television already gives it, 5 is a step above that, and 6 is
         // still the fastest the voice allows.
-        let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
+        // Owner 2026-12-05: step 3 was 0.50, which dragged on the television.
+        // It is now 0.55, so the three steps below 4 are 0.30, 0.40, 0.55, and
+        // 4 keeps the pace it already gave.
+        let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
         let value = table[speed - 1]
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
                          max(Double(AVSpeechUtteranceMinimumSpeechRate), Double(value))))
