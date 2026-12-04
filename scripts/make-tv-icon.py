@@ -39,7 +39,7 @@ BASE = (152, 207, 248, 215)
 FEATURES = [
     "The whole Bible, offline",
     "Listen, verse by verse",
-    "Larger text and typefaces",
+    "Dyslexia-friendly typefaces",
     "The Gospel and resources",
 ]
 LOGO_W = 96          # design units
@@ -92,13 +92,22 @@ def back(size):
     return img.convert("RGB")
 
 
-def middle(size):
-    """The television: bezel, screen, stand, with the app logo on the screen."""
+def middle(size, plain=False):
+    """The app icon. Plain: the logo alone, which is what the dock shows. With
+    the features: the logo inside a television, for the big landscape icon."""
     w, h = size
     sx, sy = scaled(size)
     s = min(sx, sy)
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
+
+    if plain:
+        # Owner 2026-12-04: the dock icon is the main app icon on its own.
+        side = round(min(w, h) - 2 * 26 * s)
+        logo = Image.open(LOGO).convert("RGBA").resize((side, side), Image.LANCZOS)
+        logo.putalpha(rounded((side, side), max(3, round(side * 0.10))))
+        layer.paste(logo, ((w - side) // 2, (h - side) // 2), logo)
+        return layer, (0, 0, w, h), Image.new("L", size, 0)
 
     x0, y0, x1, y1 = (round(v * (sx if i % 2 == 0 else sy)) for i, v in enumerate(TV))
 
@@ -152,8 +161,10 @@ def middle(size):
     return layer, sc, screen_mask
 
 
-def front(size, screen, screen_mask):
+def front(size, screen, screen_mask, plain=False):
     """Glass: diagonal highlight over the screen, plus a lit top edge."""
+    if plain:
+        return Image.new("RGBA", size, (0, 0, 0, 0))
     w, h = size
     sx, sy = scaled(size)
     s = min(sx, sy)
@@ -172,15 +183,15 @@ def front(size, screen, screen_mask):
     return layer
 
 
-def build(size):
+def build(size, plain=False):
     b = back(size)
-    m, screen, screen_mask = middle(size)
-    f = front(size, screen, screen_mask)
+    m, screen, screen_mask = middle(size, plain=plain)
+    f = front(size, screen, screen_mask, plain=plain)
     return b, m, f
 
 
-def composite(size):
-    b, m, f = build(size)
+def composite(size, plain=False):
+    b, m, f = build(size, plain=plain)
     out = b.convert("RGBA")
     out = Image.alpha_composite(out, m)
     out = Image.alpha_composite(out, f)
@@ -210,13 +221,13 @@ def write_shelf():
             print(f"wrote {os.path.relpath(path, ROOT)}  {target[0]}x{target[1]}")
 
 
-def write(size, stack):
+def write(size, stack, plain=False):
     """Draw every layer of one imagestack at its own resolution."""
     base = os.path.join(BRAND, stack)
     folders = {"Back": "Back.imagestacklayer", "Middle": "Middle.imagestacklayer",
                "Front": "Front.imagestacklayer"}
     for suffix, target in (("", size), ("@2x", (size[0] * 2, size[1] * 2))):
-        layers = dict(zip(("Back", "Middle", "Front"), build(target)))
+        layers = dict(zip(("Back", "Middle", "Front"), build(target, plain=plain)))
         for key, folder in folders.items():
             path = os.path.join(base, folder, "Content.imageset", f"Layer 1{suffix}.png")
             if not os.path.exists(path):
@@ -237,7 +248,9 @@ def main():
         composite((800, 480)).save(args.preview, optimize=True)
         print(f"preview {args.preview}")
         return
-    write((400, 240), "App Icon.imagestack")
+    # The dock icon is the app icon alone; the big landscape one is the set
+    # with the features listed inside it.
+    write((400, 240), "App Icon.imagestack", plain=True)
     write((1280, 768), "App Icon - App Store.imagestack")
     write_shelf()
 

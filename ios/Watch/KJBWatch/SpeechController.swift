@@ -106,6 +106,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterances.forEach { synth.speak($0) }
     }
 
+    /// Owner 2026-12-04: read a page of text on its own, the way a title page
+    /// is read before the book it opens.
+    func read(lines: [String], speed: Int = 5, onFinished: @escaping () -> Void = {}) {
+        let spoken = lines.filter { !$0.isEmpty }
+        guard !spoken.isEmpty else { return }
+        start(title: spoken[0], verses: [], from: nil, speed: speed,
+              before: Array(spoken.dropFirst()), after: [], onFinished: onFinished)
+    }
+
     func toggle() {
         if synth.isPaused {
             synth.continueSpeaking()

@@ -55,6 +55,8 @@ struct TVRoot: View {
                     .frame(maxWidth: .infinity)
 
                 HStack(alignment: .top, spacing: 36) {
+                    // Owner 2026-12-04: each column is its own focus section,
+                    // so left and right always step between them.
                     TVBookList(selected: book?.abbr, focus: $focus, open: { page = $0 }) { picked in
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
@@ -63,12 +65,14 @@ struct TVRoot: View {
                         DispatchQueue.main.async { focus = .chapter(1) }
                     }
                     .frame(width: 540)
+                    .focusSection()
 
                     if let book {
                         TVChapterPicker(book: book, focus: $focus) { place in
                             open = place
                         }
                         .id(book.abbr)
+                        .focusSection()
                     } else {
                         VStack {
                             Text("Choose a book to begin")
@@ -147,12 +151,12 @@ private struct TVBookList: View {
                         .focused(focus, equals: .page(item))
                     }
                     header("Old Testament")
-                    titleRow("old", "The Old Testament")
+                    titleRow("old", "Title Page")
                     ForEach(store.books.filter { $0.ot }) { b in
                         row(b).id(b.abbr)
                     }
                     header("New Testament").padding(.top, 18)
-                    titleRow("new", "The New Testament")
+                    titleRow("new", "Title Page")
                     ForEach(store.books.filter { !$0.ot }) { b in
                         row(b).id(b.abbr)
                     }
@@ -293,7 +297,9 @@ private struct TVReader: View {
         // instead of scrolling a whole chapter back to the top.
         HStack(alignment: .top, spacing: 28) {
             controlColumn
+                .focusSection()
             chapter
+                .focusSection()
         }
         .navigationTitle("")
         .onAppear {
@@ -910,41 +916,70 @@ private struct TVTextSettingsView: View {
 private struct TVTestamentPageView: View {
     let key: String
     @EnvironmentObject var store: BibleStore
+    @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
 
     private var lines: [String] { store.front.testamentLines(key) }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label("Back", systemImage: "chevron.left")
-                            .kjbFont(22)
+        // Owner 2026-12-04: the page is set large and centred in the whole
+        // screen, not gathered at the top.
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 18) {
+                    HStack {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Label("Back", systemImage: "chevron.left")
+                                .kjbFont(22)
+                        }
+                        Spacer(minLength: 0)
                     }
                     Spacer(minLength: 0)
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                        // Short lines are the display words, so they are set
+                        // large; the long translation lines stay smaller.
+                        Text(line)
+                            .kjbFont(line.count <= 6 ? 68 : (line.count <= 16 ? 46 : 26),
+                                    bold: line.count <= 16)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .focusable(true)
+                    }
+                    Rectangle()
+                        .fill(Color.accentColor)
+                        .frame(width: 180, height: 2)
+                        .padding(.top, 14)
+                    // Owner 2026-12-04: the page has its own player, so it can
+                    // be heard without opening a chapter first.
+                    HStack(spacing: 18) {
+                        Button {
+                            if speech.active { speech.toggle() } else { speech.read(lines: lines) }
+                        } label: {
+                            Label(speech.playing ? "Pause" : "Play",
+                                  systemImage: speech.playing ? "pause.fill" : "play.fill")
+                                .kjbFont(22)
+                        }
+                        Button {
+                            speech.stop()
+                        } label: {
+                            Label("Stop", systemImage: "stop.fill")
+                                .kjbFont(22)
+                        }
+                        .disabled(!speech.active)
+                    }
+                    .padding(.top, 6)
+                    Spacer(minLength: 0)
                 }
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    // Short lines are the display words, so they are set large;
-                    // the long translation lines stay small, as on the phone.
-                    Text(line)
-                        .kjbFont(line.count <= 6 ? 44 : (line.count <= 16 ? 32 : 20),
-                                bold: line.count <= 16)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                        .focusable(true)
-                }
-                Rectangle()
-                    .fill(Color.accentColor)
-                    .frame(width: 140, height: 2)
-                    .padding(.top, 12)
+                .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 60))
+                .padding(50)
             }
-            .padding(50)
         }
         .navigationTitle("")
+        // Owner 2026-12-04: leaving the page stops its voice.
+        .onDisappear { speech.stop() }
     }
 }
 
