@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 
-const LAST_UPDATED = 'September 18th, 2026';
+const LAST_UPDATED = 'December 4th, 2026';
 
 function AIDisclaimer() {
   return (
@@ -186,6 +186,24 @@ export default function PrivacyPolicyPage() {
             their own privacy policies.
           </p>
         )}
+      </Section>
+
+      <Section title="Apple TV App">
+        <p>
+          The KJB Reader app for Apple TV is a separate native app, and this section applies
+          to it. It does not collect, share or sell any personal information. No account is
+          needed, and there is no advertising or tracking.
+        </p>
+        <p>
+          The Bible text and fonts are included in the app, so you can read offline. Your
+          preferences, such as font, text size, listening speed, last search and reading
+          position, are stored on your Apple TV. Deleting the app removes them.
+        </p>
+        <p>
+          Listen uses the speech voices provided by Apple TV. Web addresses shown in the app
+          lead to websites with their own privacy practices. Apple handles download and App
+          Store account information under its own privacy policy.
+        </p>
       </Section>
 
       <Section title="Device Permissions">
