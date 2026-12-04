@@ -42,6 +42,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     override init() {
         super.init()
         synth.delegate = self
+        #if os(watchOS)
+        // Owner 2026-12-04: the watch does not always let the app activate its
+        // own audio session, and a session that never went active is exactly what
+        // leaves the watch silent. The voice keeps its own session there instead.
+        synth.usesApplicationAudioSession = false
+        #endif
     }
 
     /// Owner 2026-12-04: read with the British Apple voice. The best quality
@@ -49,8 +55,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// standard one), falling back to US English only if there is no British
     /// voice installed at all.
     static func britishVoice() -> AVSpeechSynthesisVoice? {
+        // Owner 2026-12-04: on the watch, take the system's own British voice.
+        // The quality-sorted pick can land on a premium voice that was never
+        // downloaded to the watch, and a missing voice speaks nothing at all.
+        #if os(watchOS)
+        if let plain = AVSpeechSynthesisVoice(language: "en-GB") { return plain }
+        if let american = AVSpeechSynthesisVoice(language: "en-US") { return american }
+        #endif
         let british = AVSpeechSynthesisVoice.speechVoices()
-            .filter { $0.language.hasPrefix("en-GB") }
+            .filter { $0.language.hasPrefix("en-GB") && !$0.voiceTraits.contains(.isNoveltyVoice) }
             .sorted { $0.quality.rawValue > $1.quality.rawValue }
         return british.first
             ?? AVSpeechSynthesisVoice(language: "en-GB")
@@ -72,8 +85,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         stop()
         generation += 1
         self.onFinished = onFinished
-        #if !os(tvOS)
-        // AVAudioSession does not exist on tvOS; the system plays speech there.
+        #if os(iOS) || os(visionOS)
+        // tvOS has no AVAudioSession and the watch leaves the session to the
+        // voice, so only the phone and Vision set one up.
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio)
         try? session.setActive(true)
@@ -136,6 +150,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         playing = true
         paused = false
         synth.speak(utterance)
+        // Owner 2026-12-04: a quiet first attempt is retried once, plainly, so a
+        // voice that refuses the words cannot leave Play with no sound at all.
+        let plainChapter = plain
+        let stamp = generation
+        let keptRate = utterance.rate
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard self.generation == stamp, self.playing,
+                  !self.synth.isSpeaking, !self.synth.isPaused else { return }
+            let retry = AVSpeechUtterance(string: plainChapter)
+            retry.rate = keptRate
+            retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
+            self.lastUtterance = ObjectIdentifier(retry)
+            self.synth.speak(retry)
+        }
     }
 
     /// Owner 2026-12-04: read a page of text on its own, the way a title page
