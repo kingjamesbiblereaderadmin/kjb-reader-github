@@ -54,6 +54,14 @@ struct TVRoot: View {
     @FocusState private var resting: Bool
     @AppStorage(Pref.welcome) private var welcomed = false
 
+    /// Owner 2026-12-04: leaves the resting focus for the book list, so the
+    /// first press of the remote goes straight to the menu.
+    private func enterList() {
+        guard resting || focus == nil else { return }
+        resting = false
+        focus = .book(book?.abbr ?? store.books.first?.abbr ?? "GEN")
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 14) {
@@ -244,14 +252,6 @@ private struct TVBookList: View {
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(value, anchor: .top) }
             }
         }
-    }
-
-    /// Owner 2026-12-04: leaves the resting focus for the book list, so the
-    /// first press of the remote goes straight to the menu.
-    private func enterList() {
-        guard resting || focus == nil else { return }
-        resting = false
-        focus = .book(book?.abbr ?? store.books.first?.abbr ?? "GEN")
     }
 
     /// Owner 2026-12-04: the testament headings are white, not faded grey, with
