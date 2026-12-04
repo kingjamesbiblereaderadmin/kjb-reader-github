@@ -325,7 +325,9 @@ struct ReaderView: View {
     /// The section heading that owns the verse on screen, or the verse being read
     /// aloud, so the strip follows the reader down the chapter.
     private var currentStanza: String? {
-        let n = speech.active ? (speech.current ?? topVerse) : topVerse
+        // Owner 2026-12-05: while reading, the name is the stanza reached, and
+        // the opening one during the announcement, so only one name is ever up.
+        let n = speech.active ? (speech.current ?? verses.first?.n) : topVerse
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }?.h
     }

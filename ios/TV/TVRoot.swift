@@ -564,7 +564,11 @@ private struct TVReader: View {
     /// The Hebrew name that owns the verse at the remote's position, or the verse
     /// being read aloud, so the docked head names the stanza in view.
     private var currentStanza: String? {
-        let n = speech.active ? (speech.current ?? focusedVerse ?? verses.first?.n)
+        // Owner 2026-12-05: while the chapter is read, the name in the head is
+        // the one the reading has reached. During the announcement it is the
+        // opening stanza, never whatever the remote last rested on, so the head
+        // and the page can never name two stanzas at once.
+        let n = speech.active ? (speech.current ?? verses.first?.n)
                               : (focusedVerse ?? verses.first?.n)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }?.h
