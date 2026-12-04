@@ -17,7 +17,7 @@ upscaled. Run from the repo root:
 import argparse
 import os
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRAND = os.path.join(ROOT, "ios", "TV", "Assets.xcassets",
@@ -33,6 +33,21 @@ BODY_RADIUS = 13
 LOGO_INSET = 13
 NECK = (188, 196, 212, 207)
 BASE = (152, 207, 248, 215)
+
+# Owner 2026-12-04: inside the screen, the logo sits on the left with the
+# features listed beside it, so the icon says what the app does.
+FEATURES = [
+    "The whole Bible, offline",
+    "Listen, verse by verse",
+    "Larger text and typefaces",
+    "The Gospel and resources",
+]
+LOGO_W = 96          # design units
+FEATURE_PT = 13
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+TEXT_COLOUR = (238, 243, 255)
+BULLET_COLOUR = (255, 206, 64)
 
 BG_TOP = (5, 9, 18)
 BG_BOTTOM = (14, 36, 87)
@@ -106,14 +121,34 @@ def middle(size):
         sc, radius=max(1, round(SCREEN_RADIUS * s)), fill=255)
     layer.paste(Image.new("RGBA", size, (4, 6, 10, 255)), (0, 0), screen_mask)
 
-    # Logo, square, centred on the screen, corners eased so it reads as a screen.
+    # Logo on the left of the screen, the features listed beside it.
     inset = round(LOGO_INSET * s)
-    side = min(sc[2] - sc[0], sc[3] - sc[1]) - inset * 2
+    side = round(LOGO_W * s)
+    top = sc[1] + (sc[3] - sc[1] - side) // 2
     logo = Image.open(LOGO).convert("RGBA").resize((side, side), Image.LANCZOS)
     logo.putalpha(rounded((side, side), max(2, round(side * 0.10))))
-    lx = (sc[0] + sc[2] - side) // 2
-    ly = (sc[1] + sc[3] - side) // 2
-    layer.paste(logo, (lx, ly), logo)
+    lx = sc[0] + inset
+    layer.paste(logo, (lx, top), logo)
+
+    # Feature list, shrunk to fit the column beside the logo.
+    text_x = lx + side + round(14 * s)
+    text_w = sc[2] - inset - text_x
+    size_pt = max(6, round(FEATURE_PT * s))
+    line_h = round(size_pt * 1.55)
+    total = line_h * len(FEATURES)
+    ty = sc[1] + (sc[3] - sc[1] - total) // 2
+    bullet = "\u2022"
+    for line in FEATURES:
+        font = ImageFont.truetype(FONT_REGULAR, size_pt)
+        # Shrink this line until it clears the bullet and fits the column.
+        while size_pt > 6 and (draw.textlength(bullet + "  " + line, font=font)
+                               > text_w - round(2 * s)):
+            size_pt -= 1
+            font = ImageFont.truetype(FONT_REGULAR, size_pt)
+        draw.text((text_x, ty), bullet, font=font, fill=BULLET_COLOUR + (255,))
+        draw.text((text_x + draw.textlength(bullet + " ", font=font), ty), line,
+                  font=font, fill=TEXT_COLOUR + (255,))
+        ty += line_h
     return layer, sc, screen_mask
 
 
@@ -152,6 +187,29 @@ def composite(size):
     return out.convert("RGB")
 
 
+def shelf(size):
+    """The top shelf banner: the same set and feature list, centred on the wash."""
+    w, h = size
+    s = min(w / DESIGN_W, h / DESIGN_H)
+    inner = (round(DESIGN_W * s), round(DESIGN_H * s))
+    art = composite(inner)
+    canvas = gradient(size, BG_TOP, BG_BOTTOM).convert("RGB")
+    canvas.paste(art, ((w - inner[0]) // 2, (h - inner[1]) // 2))
+    return canvas
+
+
+def write_shelf():
+    base = BRAND
+    for imageset, size in (("Top Shelf Image.imageset", (1920, 720)),
+                           ("Top Shelf Image Wide.imageset", (2320, 720))):
+        for suffix, target in (("", size), ("@2x", (size[0] * 2, size[1] * 2))):
+            path = os.path.join(base, imageset, f"shelf{suffix}.png")
+            if not os.path.exists(path):
+                continue
+            shelf(target).save(path, optimize=True)
+            print(f"wrote {os.path.relpath(path, ROOT)}  {target[0]}x{target[1]}")
+
+
 def write(size, stack):
     """Draw every layer of one imagestack at its own resolution."""
     base = os.path.join(BRAND, stack)
@@ -181,6 +239,7 @@ def main():
         return
     write((400, 240), "App Icon.imagestack")
     write((1280, 768), "App Icon - App Store.imagestack")
+    write_shelf()
 
 
 if __name__ == "__main__":

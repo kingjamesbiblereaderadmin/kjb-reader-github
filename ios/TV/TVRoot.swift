@@ -38,52 +38,20 @@ struct TVRoot: View {
     @State private var page: TVPage?
     @FocusState private var focus: TVFocus?
 
-    /// Owner 2026-12-04: the app icon inside a television, with the features
-    /// listed beside it, at the top of the home.
-    private var hero: some View {
-        HStack(alignment: .center, spacing: 34) {
-            TVIconTile()
-                .frame(width: 250, height: 150)
-                .fixedSize()
-
-            VStack(alignment: .leading, spacing: 8) {
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                // Owner 2026-12-04: the home carries the title alone, centred;
+                // the icon with the features lives in the television's own icon.
                 Text("KJB Reader")
-                    .kjbFont(44, bold: true)
+                    .kjbFont(58, bold: true)
                     .foregroundStyle(
                         LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
                                        startPoint: .leading, endPoint: .trailing)
                     )
                     .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                ForEach(features, id: \.self) { line in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("\u{2022}")
-                            .kjbFont(18, bold: true)
-                        Text(line)
-                            .kjbFont(18)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 6)
-    }
-
-    /// What this television app actually does, so the home says it plainly.
-    private let features = [
-        "The whole Bible in the King James text, offline",
-        "Listen to any chapter, verse by verse",
-        "Larger text and dyslexia-friendly typefaces",
-        "The Gospel, the preachers and every resource",
-    ]
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 14) {
-                hero
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
 
                 HStack(alignment: .top, spacing: 36) {
                     TVBookList(selected: book?.abbr, focus: $focus, open: { page = $0 }) { picked in
@@ -925,76 +893,6 @@ private struct TVTextSettingsView: View {
 
     private func changeSize(_ step: Int) {
         fontStep = min(6, max(-2, fontStep + step))
-    }
-}
-
-/// The main app icon, drawn inside a television set.
-private struct TVIconTile: View {
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let bezel = max(6, w * 0.035)
-            VStack(spacing: 0) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: w * 0.05, style: .continuous)
-                        .fill(Color(white: 0.11))
-                    Image("AppIconArt")
-                        .resizable()
-                        .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: w * 0.02, style: .continuous))
-                        .padding(bezel)
-                }
-                .frame(width: w, height: h * 0.76)
-                .overlay(
-                    RoundedRectangle(cornerRadius: w * 0.05, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                )
-                Rectangle()
-                    .fill(Color(white: 0.16))
-                    .frame(width: w * 0.10, height: h * 0.10)
-                Capsule()
-                    .fill(Color(white: 0.16))
-                    .frame(width: w * 0.34, height: max(5, h * 0.05))
-            }
-        }
-    }
-}
-
-/// A book's title page, the same words the phone and the watch show.
-private struct TVTitlePageView: View {
-    let abbr: String
-    @EnvironmentObject var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label("Back", systemImage: "chevron.left")
-                            .kjbFont(22)
-                    }
-                    Spacer(minLength: 0)
-                }
-                ForEach(Array(store.titlePageLines(abbr).enumerated()), id: \.offset) { index, line in
-                    Text(line)
-                        .kjbFont(index == 1 ? 36 : 20, bold: index == 1)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                        .focusable(true)
-                }
-                Rectangle()
-                    .fill(Color.accentColor)
-                    .frame(width: 140, height: 2)
-                    .padding(.top, 10)
-            }
-            .padding(50)
-        }
-        .navigationTitle("")
     }
 }
 
