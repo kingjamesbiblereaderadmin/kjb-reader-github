@@ -421,6 +421,16 @@ struct VisionReader: View {
                 guard speech.active, let verse = verse else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
             }
+            // Owner 2026-12-05: a verse taller than the window is followed down
+            // as it is read, the way the watch follows one, instead of leaving the
+            // voice below the bottom of the screen.
+            .onReceive(speech.meter.$value) { value in
+                guard speech.active, !speech.onHeading, let verse = speech.current,
+                      value > 0.02, value < 0.98 else { return }
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
+                }
+            }
             .onDisappear { speech.stop() }
             .toolbar {
                 if highlightVerse != nil {

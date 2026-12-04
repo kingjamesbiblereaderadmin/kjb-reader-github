@@ -790,6 +790,15 @@ private struct TVReader: View {
                     proxy.scrollTo(verse, anchor: opensStanza ? .top : .center)
                 }
             }
+            // Owner 2026-12-05: a verse taller than the screen is followed down
+            // as it is read, so a long verse is not read past the bottom edge.
+            .onReceive(speech.meter.$value) { value in
+                guard speech.active, !speech.onHeading, let verse = speech.current,
+                      value > 0.02, value < 0.98 else { return }
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
+                }
+            }
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
             .onChange(of: place) { _ in
