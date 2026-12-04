@@ -893,6 +893,13 @@ private struct TVReader: View {
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
                             speech.stop()
+                            // Owner 2026-12-05: back from Matthew 1 returns to the
+                            // New Testament title page, the page Malachi 4 leads to,
+                            // so going forward and going back pass the same page.
+                            if place.abbr == "MAT", place.chapter == 1 {
+                                testamentPage = true
+                                return
+                            }
                             place = previous
                             focusedVerse = nil
                         } label: {

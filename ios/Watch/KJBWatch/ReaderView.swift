@@ -743,6 +743,13 @@ struct ReaderView: View {
     }
 
     private func move(_ step: Int) {
+        // Owner 2026-12-05: back from Matthew 1 returns to the New Testament title
+        // page, the page Malachi 4 leads to, instead of skipping it into Malachi.
+        if step < 0, place.abbr == "MAT", place.chapter == 1 {
+            speech.stop()
+            testamentPage = "new"
+            return
+        }
         // Owner 2026-12-04: the end of the Old Testament shows the New Testament
         // title page, as the phone does, and Matthew 1 follows it.
         if step > 0, place.abbr == "MAL", place.chapter == 4 {

@@ -94,6 +94,9 @@ struct VisionRoot: View {
                                  testament = key == "old" ? "old" : "new"
                                  testamentCarry = true
                              },
+                             showTestament: { key in
+                                 testament = key == "old" ? "old" : "new"
+                             },
                              // Owner 2026-12-05: a title page hands the reading
                              // on, so the chapter it opens speaks at once.
                              carryOn: carryOnOpen,
@@ -485,6 +488,9 @@ struct VisionReader: View {
     /// Owner 2026-12-05: after Malachi the testament's own title page is shown
     /// before Matthew, as the printed Bible has it.
     var openTestament: (String) -> Void = { _ in }
+    /// Owner 2026-12-05: shows a title page without asking it to read, which is
+    /// what going back from Matthew 1 does.
+    var showTestament: (String) -> Void = { _ in }
     /// Owner 2026-12-04: the verse a search result opened, washed on its own,
     /// with the way back to the results.
     var highlightVerse: Int? = nil
@@ -771,6 +777,14 @@ struct VisionReader: View {
             Divider().frame(height: 16)
 
             Button {
+                // Owner 2026-12-05: back from Matthew 1 returns to the New Testament
+                // title page, the page Malachi 4 leads to, so going forward and going
+                // back pass the same page. That page does not read itself here.
+                if place.abbr == "MAT", place.chapter == 1 {
+                    speech.stop()
+                    showTestament("new")
+                    return
+                }
                 guard let previous = previous else { return }
                 speech.stop()
                 place = previous
