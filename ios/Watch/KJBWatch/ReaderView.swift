@@ -175,6 +175,19 @@ struct ReaderView: View {
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
+            // Owner 2026-12-04: the subscript sits in the strip with the book
+            // name and chapter, so the chapter's opening line stays in view
+            // instead of scrolling away, and the body of the text does not
+            // repeat it. Bracketed words stay italic.
+            if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                Text(AttributedString.frontMatter(sub, size: 9, face: face))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 1)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 1)
@@ -238,16 +251,6 @@ struct ReaderView: View {
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 2)
-                    if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        // Owner 2026-12-04: superscriptions are the same font
-                        // and size as the verses, centred, with only the
-                        // bracketed words in italic.
-                        Text(AttributedString.frontMatter(sub, size: size, face: face))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity)
-                            .padding(.bottom, 2)
-                    }
                     ForEach(verses) { verse in
                         verseRow(verse)
                             // Owner 2026-12-04: the paragraph gap sits above a
