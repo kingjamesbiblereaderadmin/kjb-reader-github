@@ -624,7 +624,12 @@ private struct TVReader: View {
         .onChange(of: testamentPage) { showing in
             guard !showing, resumeAfterPage else { return }
             resumeAfterPage = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { listen(from: nil) }
+            // Owner 2026-12-05: only if nothing is already speaking. A chapter
+            // opened from a title page can be started by both hand-overs, and a
+            // second start stops the first and says the chapter again.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                if !speech.active { listen(from: nil) }
+            }
         }
         .onAppear {
             if let chosen = highlightVerse { focusedVerse = chosen }
@@ -645,7 +650,9 @@ private struct TVReader: View {
                 arrivingWash = true
                 onAutoPlayDone()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    listen(from: nil)
+                    // Owner 2026-12-05: never start a second time over a chapter
+                    // that is already being read.
+                    if !speech.active { listen(from: nil) }
                     arrivingWash = false
                 }
             }
