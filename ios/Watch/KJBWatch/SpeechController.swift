@@ -24,11 +24,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     @Published private(set) var active = false
 
     private let synth = AVSpeechSynthesizer()
-    private var spokenOf: [ObjectIdentifier: Spoken] = [:]
+    /// One part of what is being read: the stretch of the utterance that carries
+    /// it, and what it is, so the highlight can follow the voice inside a single
+    /// utterance.
+    private struct Segment {
+        let range: NSRange
+        let spoken: Spoken
+    }
+    private var segments: [Segment] = []
     private var lastUtterance: ObjectIdentifier?
-    /// Owner 2026-12-04: what comes after each utterance, so the highlight can
-    /// move on the moment a verse ends instead of waiting for the next to start.
-    private var nextOf: [ObjectIdentifier: Spoken] = [:]
     private var onFinished: (() -> Void)?
     private var generation = 0
 
@@ -72,24 +76,37 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         try? session.setActive(true)
         #endif
 
-        var utterances: [AVSpeechUtterance] = []
-        func add(_ text: String, _ tag: Spoken) {
+        // Owner 2026-12-04: the chapter goes to the voice as one utterance, its
+        // parts joined by a full stop and a space. A separate utterance per verse
+        // left an audible click at every join; one utterance has no joins, and
+        // the ranges below still say which verse is being spoken.
+        var combined = AttributedString()
+        var plain = ""
+        var parts: [(NSRange, Spoken)] = []
+        func add(_ piece: String, _ tag: Spoken) {
+            let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return }
             // Owner 2026-12-04: the device voice gets the app's own
             // pronunciation corrections, the same ones the recorded clips are
             // built from, before it is handed the words.
-            let utterance = AVSpeechUtterance(attributedString: Pronunciation.utterance(text))
-            utterance.rate = rate(speed)
-            utterance.voice = SpeechController.britishVoice()
-            // Owner 2026-12-04: a short silence either side of a verse keeps the
-            // click out of the join between one utterance and the next.
-            if case .verse = tag {
-                utterance.preUtteranceDelay = 0.06
-                utterance.postUtteranceDelay = 0.18
-            } else {
-                utterance.postUtteranceDelay = 0.4
+            let spoken = Pronunciation.utterance(trimmed)
+            let spokenPlain = String(spoken.characters)
+            guard !spokenPlain.isEmpty else { return }
+            if !plain.isEmpty {
+                combined.append(AttributedString(" "))
+                plain += " "
             }
-            spokenOf[ObjectIdentifier(utterance)] = tag
-            utterances.append(utterance)
+            let location = (plain as NSString).length
+            combined.append(spoken)
+            plain += spokenPlain
+            // A full stop between parts gives the voice somewhere to breathe,
+            // unless the part already ends in punctuation of its own.
+            if let last = plain.last, !".!?;:,".contains(last) {
+                combined.append(AttributedString("."))
+                plain += "."
+            }
+            parts.append((NSRange(location: location,
+                                  length: (spokenPlain as NSString).length), tag))
         }
         if verse == nil || verse == 1 {
             add(title, .announcement)
@@ -102,18 +119,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if verse == nil {
             for line in after where !line.isEmpty { add(line, .end) }
         }
-        guard !utterances.isEmpty else { return }
-        nextOf.removeAll()
-        for (index, utterance) in utterances.enumerated() where index + 1 < utterances.count {
-            if let nextTag = spokenOf[ObjectIdentifier(utterances[index + 1])] {
-                nextOf[ObjectIdentifier(utterance)] = nextTag
-            }
-        }
-        lastUtterance = ObjectIdentifier(utterances[utterances.count - 1])
+        guard !parts.isEmpty else { return }
+        let utterance = AVSpeechUtterance(attributedString: combined)
+        utterance.rate = rate(speed)
+        utterance.voice = SpeechController.britishVoice()
+        utterance.postUtteranceDelay = 0.2
+        segments = parts.map { Segment(range: $0.0, spoken: $0.1) }
+        lastUtterance = ObjectIdentifier(utterance)
         active = true
         playing = true
         paused = false
-        utterances.forEach { synth.speak($0) }
+        synth.speak(utterance)
     }
 
     /// Owner 2026-12-04: read a page of text on its own, the way a title page
@@ -140,8 +156,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     func stop() {
         generation += 1
         onFinished = nil
-        spokenOf.removeAll()
-        nextOf.removeAll()
+        segments.removeAll()
         lastUtterance = nil
         if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         playing = false
@@ -153,29 +168,29 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     // MARK: AVSpeechSynthesizerDelegate
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
-        let id = ObjectIdentifier(utterance)
+    /// Owner 2026-12-04: the voice reports where it is inside the chapter, so
+    /// the highlight moves from verse to verse without the audio ever breaking.
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       willSpeakRangeOfSpeechString characterRange: NSRange,
+                                       utterance: AVSpeechUtterance) {
         Task { @MainActor in
-            guard let tag = self.spokenOf[id] else { return }
-            self.spoken = tag
-            if case .verse(let number) = tag { self.current = number } else { self.current = nil }
+            guard let segment = self.segments.last(where: { $0.range.location <= characterRange.location }),
+                  segment.spoken != self.spoken else { return }
+            self.spoken = segment.spoken
+            if case .verse(let number) = segment.spoken {
+                self.current = number
+            } else {
+                self.current = nil
+            }
         }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        let id = ObjectIdentifier(utterance)
         Task { @MainActor in
-            guard id == self.lastUtterance else {
-                // Owner 2026-12-04: hand the highlight straight to the next
-                // verse as this one finishes, so the two never drift apart.
-                if let next = self.nextOf[id] {
-                    self.spoken = next
-                    if case .verse(let number) = next { self.current = number } else { self.current = nil }
-                }
-                return
-            }
+            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
             let done = self.onFinished
             self.onFinished = nil
+            self.segments.removeAll()
             self.current = nil
             self.spoken = nil
             self.playing = false
