@@ -180,30 +180,17 @@ struct ReaderView: View {
         // back button, so the words keep the whole screen below it.
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                HStack(spacing: 8) {
-                    Button { move(-1) } label: {
-                        Image(systemName: "backward.end.fill")
-                    }
-                    .accessibilityLabel("Previous chapter")
-                    .disabled(store.neighbour(of: place, step: -1) == nil)
-                    Button { toggleListen() } label: {
-                        Image(systemName: isPlayingHere && speech.playing ? "pause.fill" : "play.fill")
-                    }
-                    .accessibilityLabel(isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud")
-                    Button { move(1) } label: {
-                        Image(systemName: "forward.end.fill")
-                    }
-                    .accessibilityLabel("Next chapter")
-                    .disabled(store.neighbour(of: place, step: 1) == nil)
+                HStack(spacing: 6) {
+                    barButton("backward.end.fill", label: "Previous chapter",
+                              disabled: store.neighbour(of: place, step: -1) == nil) { move(-1) }
+                    barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                              label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
+                    barButton("forward.end.fill", label: "Next chapter",
+                              disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
                     // Owner 2026-12-04: a visible way into saving a verse, since
                     // holding one was not something Shawn could find.
-                    Button { verseActions() } label: {
-                        Image(systemName: "bookmark")
-                    }
-                    .accessibilityLabel("Save, highlight or listen from a verse")
+                    barButton("bookmark", label: "Save, highlight or listen from a verse") { verseActions() }
                 }
-                .font(.system(size: 13, weight: .semibold))
-                .buttonStyle(.plain)
             }
         }
         .sheet(item: $picked) { verse in
@@ -244,6 +231,23 @@ struct ReaderView: View {
                 Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
             }
         )
+    }
+
+    /// Owner 2026-12-04: the top-bar buttons wear the same glass as the system
+    /// back button beside them, instead of sitting bare on the bar.
+    private func barButton(_ systemName: String, label: String,
+                           disabled: Bool = false,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 13, weight: .semibold))
+                .frame(width: 30, height: 30)
+                .background(.ultraThinMaterial, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
     }
 
     /// Owner 2026-12-04: the bookmark opens the verse actions for the verse
