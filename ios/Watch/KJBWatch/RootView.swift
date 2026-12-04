@@ -196,28 +196,44 @@ struct ContentsView: View {
             }
             .buttonStyle(.plain)
 
-            DisclosureGroup(isExpanded: $openOld) {
+            // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
+            // the testaments open and close with a button of their own.
+            Button { openOld.toggle() } label: {
+                HStack {
+                    Label("Old Testament", systemImage: "books.vertical.fill")
+                        .kjbFont(11, bold: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: openOld ? "chevron.down" : "chevron.right")
+                }
+            }
+            .buttonStyle(.plain)
+
+            if openOld {
                 NavigationLink("Title Page", value: TitleTarget.testament("old"))
                     .kjbFont(11)
                 ForEach(store.books.filter { $0.ot }) { book in
                     NavigationLink(book.name, value: book)
                         .kjbFont(11)
                 }
-            } label: {
-                Label("Old Testament", systemImage: "books.vertical.fill")
-                    .kjbFont(11, bold: true)
             }
 
-            DisclosureGroup(isExpanded: $openNew) {
+            Button { openNew.toggle() } label: {
+                HStack {
+                    Label("New Testament", systemImage: "book.fill")
+                        .kjbFont(11, bold: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: openNew ? "chevron.down" : "chevron.right")
+                }
+            }
+            .buttonStyle(.plain)
+
+            if openNew {
                 NavigationLink("Title Page", value: TitleTarget.testament("new"))
                     .kjbFont(11)
                 ForEach(store.books.filter { !$0.ot }) { book in
                     NavigationLink(book.name, value: book)
                         .kjbFont(11)
                 }
-            } label: {
-                Label("New Testament", systemImage: "book.fill")
-                    .kjbFont(11, bold: true)
             }
         }
         .navigationTitle("Contents")
