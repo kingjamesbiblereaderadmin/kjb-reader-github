@@ -144,44 +144,36 @@ struct ReaderView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        // Owner 2026-12-03: the controls used to sit over the words. They now
-        // take their own strip at the foot of the screen, so nothing is hidden.
-        .safeAreaInset(edge: .bottom) { controls }
+        // Owner 2026-12-04: the player sits at the top of the screen beside the
+        // back button, so the words keep the whole screen below it.
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                HStack(spacing: 8) {
+                    Button { move(-1) } label: {
+                        Image(systemName: "backward.end.fill")
+                    }
+                    .accessibilityLabel("Previous chapter")
+                    .disabled(store.neighbour(of: place, step: -1) == nil)
+                    Button { toggleListen() } label: {
+                        Image(systemName: isPlayingHere && speech.playing ? "pause.fill" : "play.fill")
+                    }
+                    .accessibilityLabel(isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud")
+                    Button { move(1) } label: {
+                        Image(systemName: "forward.end.fill")
+                    }
+                    .accessibilityLabel("Next chapter")
+                    .disabled(store.neighbour(of: place, step: 1) == nil)
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .buttonStyle(.plain)
+            }
+        }
         .sheet(item: $picked) { verse in
             VerseActions(place: place, verse: verse) { start in
                 picked = nil
                 if start { listen(from: verse.n) }
             }
         }
-    }
-
-    private var controls: some View {
-        HStack(spacing: 14) {
-            Button { move(-1) } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(width: 26, height: 24)
-            }
-            .accessibilityLabel("Previous chapter")
-            .disabled(store.neighbour(of: place, step: -1) == nil)
-            Button { toggleListen() } label: {
-                Image(systemName: isPlayingHere && speech.playing ? "pause.fill" : "play.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 30, height: 24)
-            }
-            .accessibilityLabel(isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud")
-            Button { move(1) } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(width: 26, height: 24)
-            }
-            .accessibilityLabel("Next chapter")
-            .disabled(store.neighbour(of: place, step: 1) == nil)
-        }
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 2)
-        .background(Color.gray.opacity(0.22))
     }
 
     private func verseRow(_ verse: Verse) -> some View {

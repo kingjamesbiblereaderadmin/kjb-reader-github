@@ -50,7 +50,10 @@ struct SearchView: View {
                         }
                         // Owner 2026-12-04: the searched words stand out in the
                         // result itself, not only in the verse once opened.
-                        Text(AttributedString.marked(hit.text, query))
+                        // Owner 2026-12-04: a long verse is shown from around
+                        // the word searched for, with an ellipsis either side,
+                        // so the word itself is never cut off.
+                        Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
                             .kjbFont(11)
                             .lineLimit(4)
                     }

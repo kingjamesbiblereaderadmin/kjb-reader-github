@@ -112,7 +112,9 @@ struct VisionSearchView: View {
                                     .kjbFont(12)
                                     .foregroundStyle(.secondary)
                             }
-                            Text(AttributedString.marked(hit.text, query))
+                            // Owner 2026-12-04: a long verse is shown from around the word
+                            // searched for, with an ellipsis either side.
+                            Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
                                 .kjbFont(15)
                                 .lineLimit(4)
                         }

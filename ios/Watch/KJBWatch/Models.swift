@@ -435,6 +435,32 @@ extension AttributedString {
         return out
     }
 
+    /// Owner 2026-12-04: the part of a long verse around the searched words, so
+    /// a keyword is never trimmed off the end of a result. An ellipsis shows
+    /// where the verse was cut, before and after.
+    static func snippet(_ text: String, _ query: String, before: Int = 45, after: Int = 95) -> String {
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]
+        var found: Range<String.Index>?
+        for word in SearchText.words(query) {
+            guard let r = text.range(of: word, options: options) else { continue }
+            if found == nil || r.lowerBound < found!.lowerBound { found = r }
+        }
+        guard let hit = found else { return text }
+        let from = text.index(hit.lowerBound, offsetBy: -before, limitedBy: text.startIndex) ?? text.startIndex
+        let to = text.index(hit.upperBound, offsetBy: after, limitedBy: text.endIndex) ?? text.endIndex
+        var out = String(text[from..<to])
+        // Cut at whole words, so the snippet never starts or ends mid-word.
+        if from != text.startIndex, let space = out.firstIndex(of: " ") {
+            out = String(out[out.index(after: space)...])
+        }
+        if to != text.endIndex, let space = out.lastIndex(of: " ") {
+            out = String(out[..<space])
+        }
+        if from != text.startIndex { out = "…" + out }
+        if to != text.endIndex { out = out + "…" }
+        return out
+    }
+
     /// The same marking for plain text, as the search results use.
     static func marked(_ text: String, _ query: String) -> AttributedString {
         AttributedString(text).marking(query)
