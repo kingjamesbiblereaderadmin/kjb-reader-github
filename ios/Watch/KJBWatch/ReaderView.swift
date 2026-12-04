@@ -73,14 +73,20 @@ struct ReaderView: View {
                     // The book name and chapter sit above the player, in the
                     // strip and nowhere in the body of the text, and they step
                     // aside while a testament title page is the thing read.
-                    headingRow
+                    if testamentPage == nil { heading }
                     topBar
                     stripOptions
                 }
                 .padding(.horizontal, 1)
+                // Owner 2026-12-04: watchOS keeps its own clock and offers no
+                // way to hide it, so the strip runs to the very top beneath it
+                // rather than leaving a blank band, and the words scroll under
+                // both.
+                .padding(.top, 20)
                 .padding(.bottom, 2)
                 .background(.ultraThinMaterial)
             }
+            .ignoresSafeArea(edges: .top)
         // Owner 2026-12-04: the New Testament title page takes the screen after
         // Malachi 4, and Matthew 1 follows it.
         .overlay {
@@ -212,48 +218,15 @@ struct ReaderView: View {
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
     /// above the words so it stays in view while the chapter scrolls.
-    /// Owner 2026-12-04: the clock is drawn by the app, so the words can run
-    /// under it with the strip instead of a system bar holding that height.
-    /// Owner 2026-12-04: the drawn clock reads in 24-hour form, whatever the
-    /// watch's own clock setting is.
-    private static let clockFormat: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_GB")
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }()
-
-    private var clock: some View {
-        TimelineView(.periodic(from: .now, by: 20)) { context in
-            Text(Self.clockFormat.string(from: context.date))
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// The heading with the clock at the trailing edge, kept clear of the name.
-    private var headingRow: some View {
-        ZStack {
-            if testamentPage == nil {
-                heading.padding(.horizontal, 44)
-            }
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                clock
-            }
-            .padding(.trailing, 6)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
     private var heading: some View {
         VStack(spacing: 0) {
             Text(store.book(place.abbr)?.fullName ?? place.abbr)
                 .kjbFont(12, bold: true)
-                .lineLimit(1)
+                // Owner 2026-12-04: the full book name is never clipped, so it
+                // takes a second line and shrinks only if it must.
+                .lineLimit(2)
                 .minimumScaleFactor(0.5)
+                .multilineTextAlignment(.center)
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
@@ -446,8 +419,8 @@ struct ReaderView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        // Owner 2026-12-04: the system bar goes, because the app draws its own
-        // clock in the strip and the words run under both.
+        // Owner 2026-12-04: the system bar goes, so the words run up under the
+        // watch's own clock instead of a reserved bar holding that height.
         .toolbar(.hidden, for: .navigationBar)
         // Owner 2026-12-04: the player sits at the top of the screen beside the
         // back button, so the words keep the whole screen below it.
