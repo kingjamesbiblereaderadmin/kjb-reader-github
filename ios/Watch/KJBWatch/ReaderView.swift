@@ -214,9 +214,18 @@ struct ReaderView: View {
     /// above the words so it stays in view while the chapter scrolls.
     /// Owner 2026-12-04: the clock is drawn by the app, so the words can run
     /// under it with the strip instead of a system bar holding that height.
+    /// Owner 2026-12-04: the drawn clock reads in 24-hour form, whatever the
+    /// watch's own clock setting is.
+    private static let clockFormat: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
     private var clock: some View {
         TimelineView(.periodic(from: .now, by: 20)) { context in
-            Text(context.date, format: .dateTime.hour().minute())
+            Text(Self.clockFormat.string(from: context.date))
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
