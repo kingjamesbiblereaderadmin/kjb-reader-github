@@ -92,9 +92,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Owner 2026-12-04: the device voice gets the app's own
             // pronunciation corrections, the same ones the recorded clips are
             // built from, before it is handed the words.
-            // Owner 2026-12-04: the built-in voice reads the words, with the
-            // respellings kept and the phonetic pins left off.
-            let spoken = Pronunciation.utterance(trimmed, pinIPA: false)
+            // Owner 2026-12-04: the voice is handed the words exactly as they
+            // are printed. No respelling and no phonetic pins, so nothing stands
+            // between the text and the device's own reading of it.
+            let spoken = NSAttributedString(string: trimmed)
             let spokenPlain = spoken.string
             guard !spokenPlain.isEmpty else { return }
             if !plain.isEmpty {
