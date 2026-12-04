@@ -55,7 +55,9 @@ export default function TitlePage({ type, book }) {
           </p>
           
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight">
-            NEW<br />TESTAMENT
+            {/* Owner 2026-12-04: the printed editions set NEW TESTAMENT on one
+                line, side by side, rather than stacking the two words. */}
+            NEW TESTAMENT
           </h1>
           
           <p className="text-base md:text-lg font-normal text-foreground leading-relaxed">
