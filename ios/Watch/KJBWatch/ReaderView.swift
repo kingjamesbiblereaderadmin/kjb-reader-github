@@ -273,6 +273,14 @@ struct ReaderView: View {
         VStack(spacing: 0) {
             Text(store.book(place.abbr)?.fullName ?? place.abbr)
                 .kjbFont(12, bold: true)
+                // Owner 2026-12-05: the book name and the chapter light while
+                // the voice announces them, as the television's docked head
+                // does. In Psalm 119 the stanza name took the light instead, so
+                // the announcement had none and the strip looked wrong.
+                .background(
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
                 // Owner 2026-12-04: the book name is centred and fits on one
                 // line when it can; a name too long for the width wraps at whole
                 // words onto a second row, never broken mid-word, and only a
@@ -286,6 +294,10 @@ struct ReaderView: View {
             // the book name's colour, not a faded grey.
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
+                .background(
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
             // Owner 2026-12-04: the Hebrew name that opens the section being
             // read sits in the strip, so the stanza is named without taking a
             // line away from the verses.
@@ -300,9 +312,11 @@ struct ReaderView: View {
                     .padding(.top, 1)
                     // Owner 2026-12-05: the stanza in the strip lights while the
                     // chapter is read, the way the television's docked head does.
+                    // Owner 2026-12-05: one light at a time. The stanza takes
+                    // the strip once the announcement is done, never during it.
                     .background(
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(speech.active ? Color.accentColor.opacity(0.30) : Color.clear)
+                            .fill(speech.active && !announcing ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
@@ -320,6 +334,12 @@ struct ReaderView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 1)
+    }
+
+    /// Owner 2026-12-05: the voice is on the book name and chapter, so the strip
+    /// lights those two and nothing else.
+    private var announcing: Bool {
+        speech.active && speech.spoken == .announcement
     }
 
     /// The section heading that owns the verse on screen, or the verse being read
