@@ -31,6 +31,8 @@ struct VisionRoot: View {
                         .keyboardShortcut("i", modifiers: .command)
                 }
                 Section("Old Testament") {
+                    Button("Title Page") { page = .testamentOld }
+                        .visionTap()
                     ForEach(store.books.filter { $0.ot }) { b in
                         Button(b.name) { book = b }
                             .lineLimit(1)
@@ -38,6 +40,8 @@ struct VisionRoot: View {
                     }
                 }
                 Section("New Testament") {
+                    Button("Title Page") { page = .testamentNew }
+                        .visionTap()
                     ForEach(store.books.filter { !$0.ot }) { b in
                         Button(b.name) { book = b }
                             .lineLimit(1)
@@ -70,7 +74,10 @@ struct VisionRoot: View {
                     self.book = nil
                 }, close: { self.book = nil })
             } else {
-                VisionReader(place: place) {
+                VisionReader(place: place,
+                             openTestament: { key in
+                                 page = key == "old" ? .testamentOld : .testamentNew
+                             }) {
                     // "Chapters" in the reader: back to this book's chapter grid.
                     self.book = store.book(place.abbr)
                 }
@@ -89,6 +96,12 @@ struct VisionRoot: View {
             case .gospel: VisionGospelView()
             case .resources: VisionResourcesView()
             case .about: VisionAboutView()
+            case .testamentOld: VisionTestamentView(key: "old") { picked in
+                page = nil; book = nil; place = picked
+            }
+            case .testamentNew: VisionTestamentView(key: "new") { picked in
+                page = nil; book = nil; place = picked
+            }
             }
         }
     }
@@ -196,9 +209,89 @@ struct VisionSearchView: View {
     }
 }
 
+
+/// The testament title page: the front matter printed before Genesis and before
+/// Matthew, read aloud line by line and followed as it is read.
+struct VisionTestamentView: View {
+    let key: String
+    let open: (Place) -> Void
+    @EnvironmentObject var store: BibleStore
+    @EnvironmentObject var speech: SpeechController
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.continueOn) private var continueOn = true
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    private var lines: [String] { store.front.testamentLines(key) }
+    private var first: Place { Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1) }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 12) {
+                    HStack(spacing: 16) {
+                        Button("Close") { speech.stop(); dismiss() }
+                            .frame(minHeight: 44)
+                        Spacer(minLength: 0)
+                        Button(speech.playing ? "Pause" : "Read aloud") { read() }
+                            .frame(minHeight: 44)
+                        Button("Continue to \(store.reference(first.abbr, first.chapter))") {
+                            speech.stop()
+                            dismiss()
+                            open(first)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    Text(key == "old" ? "The Old Testament" : "The New Testament")
+                        .kjbFont(30, bold: true)
+                        .padding(.top, 10)
+                    ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                        Text(AttributedString.frontMatter(line,
+                                                          size: 20 * ReaderType.scale(fontStep),
+                                                          face: face))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .id(index)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(speech.spoken == .frontLine(index)
+                                          ? Color.accentColor.opacity(0.28) : Color.clear)
+                            )
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(24)
+            }
+            .scrollIndicators(.visible)
+            .onChange(of: speech.spoken) { spoken in
+                guard case .frontLine(let index) = spoken else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+            }
+        }
+        .navigationTitle("Title Page")
+        .onDisappear { speech.stop() }
+    }
+
+    private func read() {
+        if speech.playing { speech.toggle(); return }
+        speech.stop()
+        speech.read(lines: lines, speed: speed, numbered: true) {
+            guard continueOn else { return }
+            dismiss()
+            open(first)
+        }
+    }
+}
+
 /// The extra pages beside the Bible itself.
 enum VisionPage: String, Identifiable, Hashable {
     case gospel, search, resources, about
+    /// Owner 2026-12-05: the front matter printed before Genesis and before
+    /// Matthew, which the headset did not carry at all.
+    case testamentOld, testamentNew
     var id: String { rawValue }
 }
 
@@ -249,6 +342,9 @@ struct VisionReader: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     @State private var speed = 5
     let chapters: () -> Void
+    /// Owner 2026-12-05: after Malachi the testament's own title page is shown
+    /// before Matthew, as the printed Bible has it.
+    var openTestament: (String) -> Void = { _ in }
     /// Owner 2026-12-04: the verse a search result opened, washed on its own,
     /// with the way back to the results.
     var highlightVerse: Int? = nil
@@ -564,6 +660,12 @@ struct VisionReader: View {
                      before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends.
             guard let next = store.neighbour(of: place, step: 1) else { return }
+            // Owner 2026-12-05: the end of Malachi hands over to the New
+            // Testament's title page rather than to Matthew.
+            if place.abbr == "MAL", next.abbr == "MAT", next.chapter == 1 {
+                openTestament("new")
+                return
+            }
             let sameBook = next.abbr == place.abbr
             place = next
             listen(announceBook: !sameBook)
