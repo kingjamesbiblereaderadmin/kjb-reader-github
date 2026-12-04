@@ -306,6 +306,14 @@ struct VisionReader: View {
                                 Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
+                                    // Owner 2026-12-05: the stanza's printed name
+                                    // lights while the voice is on it, and the
+                                    // verse under it waits until its own turn.
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(speech.active && speech.spoken == .heading(verse.n)
+                                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    )
                             }
                             Text(marked[verse.n] ?? markedVerse(verse))
                         }
@@ -318,7 +326,7 @@ struct VisionReader: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
                             RoundedRectangle(cornerRadius: 6)
-                                .fill(speech.active && speech.current == verse.n
+                                .fill(speech.active && speech.current == verse.n && !speech.onHeading
                                       ? Color.accentColor.opacity(0.28) : Color.clear)
                         )
                         .id(verse.n)

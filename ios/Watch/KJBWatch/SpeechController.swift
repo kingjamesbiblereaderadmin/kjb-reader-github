@@ -18,10 +18,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     enum Spoken: Equatable {
         case announcement
         case front
+        /// Owner 2026-12-05: a stanza or section heading, carrying the verse it
+        /// opens, so the reader can light the stanza and the verse together.
+        case heading(Int)
         case verse(Int)
         case end
     }
     @Published private(set) var active = false
+    /// Owner 2026-12-05: true while the voice is on a stanza or section heading,
+    /// so the stanza is the only thing lit and the verse under it waits its turn.
+    var onHeading: Bool {
+        if case .heading = spoken { return true }
+        return false
+    }
     /// Owner 2026-12-04: how far the voice is through the verse being spoken, so
     /// a verse taller than the screen can be followed down as it is read.
     @Published private(set) var progress: Double = 0
@@ -38,6 +47,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
+    /// Owner 2026-12-05: where the voice has already held still for a heading,
+    /// and whether the beat after that heading is still owed.
+    private var dweltAt: Int?
+    private var awaitingAfterHeading = false
     /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
     /// show it, so a silent watch can say why it is silent.
     @Published private(set) var lastEvent: String =
@@ -160,7 +173,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             for line in before where !line.isEmpty { add(line, .front) }
         }
         for item in verses where item.n >= (verse ?? 1) {
-            if let heading = item.h { add(heading.capitalized, .verse(item.n)) }
+            if let heading = item.h { add(heading.capitalized, .heading(item.n)) }
             add(item.t.plainVerse, .verse(item.n))
         }
         if verse == nil {
@@ -184,6 +197,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.voice = SpeechController.britishVoice()
         utterance.postUtteranceDelay = 0.2
         segments = parts.map { Segment(range: $0.0, spoken: $0.1) }
+        dweltAt = nil
+        awaitingAfterHeading = false
         lastUtterance = ObjectIdentifier(utterance)
         active = true
         playing = true
@@ -217,6 +232,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
               before: Array(spoken.dropFirst()), after: [], onFinished: onFinished)
     }
 
+    /// Owner 2026-12-05: the reading holds still for a moment. The chapter is one
+    /// utterance, so the beat is made by pausing the voice where it stands and
+    /// letting it go again, which keeps the words and the highlight together.
+    private func dwell() {
+        guard synth.isSpeaking, !synth.isPaused else { return }
+        synth.pauseSpeaking(at: .immediate)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard self.playing, !self.paused else { return }
+            self.synth.continueSpeaking()
+        }
+    }
+
     func toggle() {
         if synth.isPaused {
             synth.continueSpeaking()
@@ -234,6 +262,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         onFinished = nil
         segments.removeAll()
         lastUtterance = nil
+        dweltAt = nil
+        awaitingAfterHeading = false
         if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         playing = false
         paused = false
@@ -261,11 +291,34 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             } else {
                 self.progress = 0
             }
+            // Owner 2026-12-05: the reading has reached a stanza. Its name is
+            // lit first, the voice holds for a moment, the name is said, it holds
+            // again, and only then does it go on to the verse. Both holds belong
+            // to the heading, so a stanza always gets the same beat.
+            let heading = { () -> Int? in
+                if case .heading(let number) = segment.spoken { return number }
+                return nil
+            }()
+            if self.playing, !self.paused {
+                if let number = heading, self.dweltAt != segment.range.location {
+                    self.dweltAt = segment.range.location
+                    self.awaitingAfterHeading = true
+                    self.current = number
+                    self.spoken = segment.spoken
+                    self.dwell()
+                    return
+                }
+                if heading == nil, self.awaitingAfterHeading {
+                    self.awaitingAfterHeading = false
+                    self.dwell()
+                }
+            }
             guard segment.spoken != self.spoken else { return }
             self.spoken = segment.spoken
-            if case .verse(let number) = segment.spoken {
+            switch segment.spoken {
+            case .verse(let number), .heading(let number):
                 self.current = number
-            } else {
+            default:
                 self.current = nil
             }
         }

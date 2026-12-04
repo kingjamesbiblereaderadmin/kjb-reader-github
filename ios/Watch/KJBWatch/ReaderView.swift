@@ -298,6 +298,12 @@ struct ReaderView: View {
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
+                    // Owner 2026-12-05: the stanza in the strip lights while the
+                    // chapter is read, the way the television's docked head does.
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(speech.active ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
@@ -531,7 +537,8 @@ struct ReaderView: View {
 
     private func verseRow(_ verse: Verse) -> some View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
-        let speaking = speech.active && speech.current == verse.n
+        // Owner 2026-12-05: the stanza's name is lit on its own while it is said.
+        let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         return VStack(alignment: .leading, spacing: 2) {
             // Owner 2026-12-04: the stanza being read is named in the strip, under
             // the chapter number, so its heading is not printed in the body; every

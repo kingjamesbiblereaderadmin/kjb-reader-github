@@ -925,7 +925,9 @@ private struct TVReader: View {
     }
 
     private func verseRow(_ verse: Verse) -> some View {
-        let speaking = speech.active && speech.current == verse.n
+        // Owner 2026-12-05: while the stanza's name is being said, the stanza is
+        // the light on the page and the verse below it waits its turn.
+        let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         return VStack(alignment: .leading, spacing: 6) {
             // Owner 2026-12-04: the stanza in view is named in the docked head,
             // under the chapter number, so its heading is not printed in the body;
