@@ -929,7 +929,7 @@ private struct TVReader: View {
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
-                        .disabled(speed >= 9)
+                        .disabled(speed >= 6)
                     }
                 }
 
@@ -1058,7 +1058,7 @@ private struct TVReader: View {
     }
 
     private func changeSpeed(_ step: Int) {
-        let next = min(9, max(1, speed + step))
+        let next = min(6, max(1, speed + step))
         guard next != speed else { return }
         speed = next
         if speech.active {
@@ -1569,7 +1569,7 @@ private struct TVTestamentPageView: View {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focus, equals: "faster")
-                        .disabled(speed >= 9)
+                        .disabled(speed >= 6)
                     }
                 }
 
@@ -1688,7 +1688,7 @@ private struct TVTestamentPageView: View {
     }
 
     private func changeSpeed(_ step: Int) {
-        let next = min(9, max(1, speed + step))
+        let next = min(6, max(1, speed + step))
         guard next != speed else { return }
         speed = next
         if speech.active {

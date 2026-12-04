@@ -97,19 +97,20 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
-    private func rate(_ speed: Int) -> Float {
+    private func rate(_ speedAsked: Int) -> Float {
+        // Owner 2026-12-05: a speed stored above six, from before the range was
+        // narrowed, is read as six rather than running past the scale.
+        let speed = min(6, max(1, speedAsked))
         // Owner 2026-12-05: 5 is the voice's own pace. A step down is gentle, a
         // step up is twice as wide, because the top of the range is where the
         // reading actually feels quick: 10 reaches the fastest the voice allows,
         // twice the normal pace, instead of the 1.5 times the old steps gave.
         let base = Double(AVSpeechUtteranceDefaultSpeechRate)
-        // Owner 2026-12-05: the watch offers six steps where the other platforms
-        // offer ten, so its steps are spread across the same range: step 6 is the
-        // same pace as step 10 elsewhere, the fastest the voice allows.
-        var step10 = speed
-        #if os(watchOS)
-        step10 = 1 + Int((Double(speed - 1) * 9.0 / 5.0).rounded())
-        #endif
+        // Owner 2026-12-05: every platform offers six steps, and they are spread
+        // across the range the ten old steps covered: step 6 is the fastest the
+        // voice allows, twice the normal pace, so the top of the scale is not a
+        // step short of it and 5 stays close to the voice's own pace.
+        let step10 = 1 + Int((Double(speed - 1) * 9.0 / 5.0).rounded())
         let step = step10 <= 5 ? 0.05 : 0.10
         let value = base + Double(step10 - 5) * step
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
