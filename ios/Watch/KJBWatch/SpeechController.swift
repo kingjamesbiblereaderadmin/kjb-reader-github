@@ -59,6 +59,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
+    /// Owner 2026-12-05: whether the voice has reported that it began. The
+    /// headset can take a second to start, and isSpeaking is false until it does,
+    /// so the retry used to fire on a voice that was already on its way and
+    /// queue a second reading behind it, which was heard as a long silence.
+    private var voiceStarted = false
     /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
     /// show it, so a silent watch can say why it is silent.
     @Published private(set) var lastEvent: String =
@@ -128,6 +133,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                onFinished: @escaping () -> Void) {
         stop()
         generation += 1
+        voiceStarted = false
         self.onFinished = onFinished
         var sessionInfo = "none"
         #if os(iOS) || os(visionOS) || os(watchOS)
@@ -283,7 +289,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard self.generation == stamp, self.playing,
-                  !self.synth.isSpeaking, !self.synth.isPaused else { return }
+                  !self.synth.isSpeaking, !self.synth.isPaused,
+                  !self.voiceStarted else { return }
             self.note("quiet after 0.9s, trying the plain voice")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
@@ -296,7 +303,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 1_600_000_000)
                 guard self.generation == stamp, self.playing,
-                      !self.synth.isSpeaking, !self.synth.isPaused else { return }
+                      !self.synth.isSpeaking, !self.synth.isPaused,
+                  !self.voiceStarted else { return }
                 self.note("still quiet, speaking with the system voice")
                 #if os(visionOS)
                 self.synth.usesApplicationAudioSession = false
@@ -401,6 +409,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         Task { @MainActor in
+            self.voiceStarted = true
             self.note("voice started")
         }
     }
