@@ -52,6 +52,9 @@ struct ReaderView: View {
     /// having its beginning hidden above the middle.
     @State private var screenHeight: CGFloat = 0
     @State private var rowHeights: [Int: CGFloat] = [:]
+    /// Owner 2026-12-05: where each verse row sits, so the screen can tell
+    /// whether the verse being read is already in view.
+    @State private var rowTops: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
     /// The testament title page standing over the reader: "new" after Malachi 4.
@@ -517,6 +520,7 @@ struct ReaderView: View {
                 rowHeights.merge(heights) { _, new in new }
             }
             .onPreferenceChange(RowTop.self) { tops in
+                rowTops = tops
                 // The verse nearest the top of the screen names the stanza.
                 let above = tops.filter { $0.value <= 24 }
                 let top = above.max { $0.value < $1.value }?.key
@@ -565,14 +569,16 @@ struct ReaderView: View {
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 followed = 0
-                // Owner 2026-12-04: a stanza's first verse comes in at the top of
-                // the text, so the Hebrew name printed above it stays in view
-                // while that verse is read. Once the reading moves on, the
-                // heading has scrolled away and the strip carries the stanza.
-                let startsStanza = verses.first { $0.n == verse }?.h != nil
-                let tall = (rowHeights[verse] ?? 0) > screenHeight * 0.8
+                // Owner 2026-12-05: the screen only moves within the verse being
+                // read. A verse already whole on the screen is read where it
+                // stands, and when the screen does move it brings that verse's
+                // first line to the top, so it never travels up into the verses
+                // behind or down into the ones below.
+                let top = rowTops[verse] ?? 0
+                let height = rowHeights[verse] ?? 0
+                if screenHeight > 0, top >= -1, top + height <= screenHeight + 1 { return }
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: (startsStanza || tall) ? .top : .center)
+                    proxy.scrollTo(verse, anchor: .top)
                 }
             }
             // Owner 2026-12-04: a verse taller than the screen used to sit stuck
