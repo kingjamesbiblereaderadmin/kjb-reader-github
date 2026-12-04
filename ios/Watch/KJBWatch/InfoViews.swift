@@ -305,6 +305,9 @@ struct SettingsView: View {
             Button("Test the voice") {
                 probe.read(lines: ["Genesis, chapter one. In the beginning God created the heaven and the earth."])
             }
+            Button("Test the tone") {
+                probe.playTone()
+            }
             Text("Voice check: \(lastVoiceEvent)")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

@@ -43,6 +43,51 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     @Published private(set) var lastEvent: String =
         UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
 
+    /// Owner 2026-12-04: a plain tone, played by the app itself rather than by
+    /// the voice, so a watch that stays quiet can be asked one question: can this
+    /// app make any sound at all?
+    private var toneEngine: AVAudioEngine?
+    private var tonePlayer: AVAudioPlayerNode?
+
+    func playTone() {
+        let session = AVAudioSession.sharedInstance()
+        var trouble = "no error"
+        do {
+            try session.setCategory(.playback, mode: .default, options: [])
+            try session.setActive(true, options: [])
+        } catch {
+            trouble = "session error \(error.localizedDescription)"
+        }
+        let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
+        let engine = AVAudioEngine()
+        let player = AVAudioPlayerNode()
+        engine.attach(player)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1) else {
+            note("tone: no audio format")
+            return
+        }
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        do {
+            try engine.start()
+        } catch {
+            note("tone could not start: \(error.localizedDescription)")
+            return
+        }
+        let frames = AVAudioFrameCount(44_100 / 2)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { return }
+        buffer.frameLength = frames
+        if let samples = buffer.floatChannelData?[0] {
+            for i in 0..<Int(frames) {
+                samples[i] = Float(0.25 * sin(2 * Double.pi * 440 * Double(i) / 44_100))
+            }
+        }
+        player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        player.play()
+        toneEngine = engine
+        tonePlayer = player
+        note("tone played: route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(trouble)")
+    }
+
     private func note(_ line: String) {
         lastEvent = line
         UserDefaults.standard.set(line, forKey: "voice.lastEvent")
