@@ -204,7 +204,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             note("nothing to say: \(verses.count) verses, \(before.count) front, title \(title.count) chars")
             return
         }
-        let utterance = AVSpeechUtterance(attributedString: combined)
+        // Owner 2026-12-04: nothing attributed is left to carry, so the
+        // utterance is built from a plain string again, the way it was before the
+        // pronunciation tags were tried. The watch stayed silent on the
+        // attributed form while the voice still reported that it had started.
+        let utterance: AVSpeechUtterance
+        if combined.length == (plain as NSString).length {
+            utterance = AVSpeechUtterance(string: plain)
+        } else {
+            utterance = AVSpeechUtterance(attributedString: combined)
+        }
         utterance.rate = rate(speed)
         utterance.voice = SpeechController.britishVoice()
         utterance.postUtteranceDelay = 0.2
