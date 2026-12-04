@@ -338,7 +338,9 @@ struct VisionReader: View {
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
-    @State private var speed = 5
+    // Owner 2026-12-05: the saved pace, not a fixed 5. The reader was reading at
+    // step 5 whatever the reader had chosen, which is why it sounded blazing.
+    @AppStorage(Pref.speed) private var speed = 5
     let chapters: () -> Void
     /// Owner 2026-12-05: after Malachi the testament's own title page is shown
     /// before Matthew, as the printed Bible has it.
@@ -666,6 +668,17 @@ struct VisionReader: View {
             Button { cycleFont() } label: { barIcon("textformat") }
                 .help("Typeface: \(face.label)")
                 .keyboardShortcut("t", modifiers: .command)
+
+            // Owner 2026-12-05: the pace can be changed here, one step at a time,
+            // and it is the same stored step the other platforms use.
+            Button { speed = speed >= 6 ? 1 : speed + 1 } label: {
+                Text("\(speed)")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .help("Speed: \(speed) of 6")
+            .keyboardShortcut("s", modifiers: .command)
         }
         // Owner 2026-12-05: the bar uses the system's own button style. A glow
         // we painted ourselves was lighting the controls while the pinch went

@@ -110,11 +110,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // across the range the ten old steps covered: step 6 is the fastest the
         // voice allows, twice the normal pace, so the top of the scale is not a
         // step short of it and 5 stays close to the voice's own pace.
-        let step10 = 1 + Int((Double(speed - 1) * 9.0 / 5.0).rounded())
-        let step = step10 <= 5 ? 0.05 : 0.10
-        let value = base + Double(step10 - 5) * step
+        // Owner 2026-12-05: an explicit table, because the arithmetic that spread
+        // six steps across the old ten made step 5 fast enough to be called
+        // blazing (0.8, against the voice's own 0.5). Step 4 keeps exactly the
+        // pace the television already gives it, 5 is a step above that, and 6 is
+        // still the fastest the voice allows.
+        let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
+        let value = table[speed - 1]
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
-                         max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
+                         max(Double(AVSpeechUtteranceMinimumSpeechRate), Double(value))))
     }
 
     /// Owner 2026-12-04: the superscription, the section headings, the colophon
