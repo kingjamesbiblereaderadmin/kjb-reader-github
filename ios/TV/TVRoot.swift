@@ -532,7 +532,9 @@ private struct TVReader: View {
         // Owner 2026-12-04: the controls sit in a column beside the chapter, so
         // the remote presses left to reach them and right to return to the words,
         // instead of scrolling a whole chapter back to the top.
-        HStack(alignment: .top, spacing: 28) {
+        // Owner 2026-12-04: the words run closer to both edges of the screen,
+        // with the control column narrowed and the gap between them tightened.
+        HStack(alignment: .top, spacing: 18) {
             controlColumn
                 .focusSection()
             chapter
@@ -780,8 +782,10 @@ private struct TVReader: View {
         }
         // Owner 2026-12-04: the column sits closer to the edge and is wider, so
         // its labels are not cramped and the chapter keeps the room.
-        .frame(width: 330, alignment: .leading)
-        .padding(.leading, 16)
+        // Owner 2026-12-04: a narrower column leaves the words more of the
+        // width of the screen.
+        .frame(width: 300, alignment: .leading)
+        .padding(.leading, 10)
         .padding(.top, 20)
     }
 
@@ -816,7 +820,6 @@ private struct TVReader: View {
             verseText(verse)
         }
         .padding(.vertical, 4)
-        .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 8)
@@ -1363,8 +1366,10 @@ private struct TVTestamentPageView: View {
             }
             .padding(.bottom, 40)
         }
-        .frame(width: 330, alignment: .leading)
-        .padding(.leading, 16)
+        // Owner 2026-12-04: a narrower column leaves the words more of the
+        // width of the screen.
+        .frame(width: 300, alignment: .leading)
+        .padding(.leading, 10)
         .padding(.top, 20)
     }
 
