@@ -1005,6 +1005,9 @@ private struct SpeakingGlow: ViewModifier {
 
 private struct TVAboutView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Owner 2026-12-04: the page holds focus on its first entry as it opens, so
+    /// the first down press scrolls instead of being swallowed.
+    @FocusState private var focused: String?
 
     /// Owner 2026-12-04: the version is the version, with no build number in
     /// brackets after it.
@@ -1057,6 +1060,7 @@ private struct TVAboutView: View {
                     .padding(.vertical, 6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .focusable(true)
+                    .focused($focused, equals: "credit-\(item.0)")
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("MORE")
@@ -1091,6 +1095,14 @@ private struct TVAboutView: View {
             .padding(50)
         }
         .navigationTitle("")
+        // Owner 2026-12-04: the first entry takes focus on appearance and again a
+        // beat later, so scrolling starts on the first press.
+        .onAppear {
+            guard let first = credits.first?.0 else { return }
+            let target = "credit-\(first)"
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { focused = target }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { focused = target }
+        }
     }
 }
 
@@ -1098,6 +1110,9 @@ private struct TVAboutView: View {
 private struct TVGospelView: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    /// Owner 2026-12-04: the page holds focus on its first block as it opens, so
+    /// the first down press moves the page instead of being swallowed.
+    @FocusState private var focused: String?
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -1137,6 +1152,7 @@ private struct TVGospelView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         // Owner 2026-12-04: focus is what lets the remote scroll.
                         .focusable(true)
+                        .focused($focused, equals: "block-\(index)")
                 }
 
                 Divider()
@@ -1167,6 +1183,7 @@ private struct TVGospelView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .foregroundStyle(.primary)
                         .focusable(true)
+                        .focused($focused, equals: "more-\(item.0)")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1174,6 +1191,12 @@ private struct TVGospelView: View {
             .padding(50)
         }
         .navigationTitle("")
+        // Owner 2026-12-04: the first block takes focus on appearance and again a
+        // beat later, so scrolling starts on the first press.
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { focused = "block-0" }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { focused = "block-0" }
+        }
     }
 }
 
@@ -1705,6 +1728,9 @@ private struct TVSearchView: View {
 /// so the address is printed for the reader to use on another device.
 private struct TVResourcesView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Owner 2026-12-04: the page holds focus on its first row as it opens, so
+    /// the first down press scrolls instead of being swallowed.
+    @FocusState private var focused: String?
 
     /// Owner 2026-12-04: every resource the phone lists, grouped into sections
     /// and bulleted, with each row taking focus so the remote can scroll them.
@@ -1789,6 +1815,7 @@ private struct TVResourcesView: View {
                             .padding(.horizontal, 10)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .focusable(true)
+                            .focused($focused, equals: "res-\(section.0)-\(item.0)")
                         }
                     }
                 }
@@ -1796,6 +1823,14 @@ private struct TVResourcesView: View {
             .padding(50)
         }
         .navigationTitle("")
+        // Owner 2026-12-04: the first row takes focus on appearance and again a
+        // beat later, so scrolling starts on the first press.
+        .onAppear {
+            guard let section = sections.first, let item = section.1.first else { return }
+            let target = "res-\(section.0)-\(item.0)"
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { focused = target }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { focused = target }
+        }
     }
 }
 
