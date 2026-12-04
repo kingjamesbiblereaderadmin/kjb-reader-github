@@ -719,13 +719,10 @@ private struct TVReader: View {
         let name = store.book(place.abbr)?.fullName ?? place.abbr
         let announcement = announceBook ? "\(name), chapter \(place.chapter)"
                                         : "Chapter \(place.chapter)"
-        // Owner 2026-12-04: the testament's title page is read at its head, as
-        // the phone prints it before Genesis and before Matthew.
+        // Owner 2026-12-04: a title page is read from its own page, not again
+        // at the head of Genesis 1 or Matthew 1. Only the superscript is read
+        // before the verses here.
         var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        if place.chapter == 1, !skipTestamentPage {
-            let testament: String? = place.abbr == "GEN" ? "old" : (place.abbr == "MAT" ? "new" : nil)
-            if let testament { before = store.front.testamentLines(testament) + before }
-        }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,

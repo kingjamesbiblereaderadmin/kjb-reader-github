@@ -87,7 +87,16 @@ for (const b of list) {
   const total = chapters.reduce((s, c) => s + c.length, 0);
   if (!keys || !total) throw new Error(`No text for ${b.short} (${keys})`);
   writeFileSync(path.join(out, `${b.abbr}.json`), JSON.stringify(chapters));
-  index.push({ abbr: b.abbr, name: b.short, chapters: b.chapters, ot: index.length < 39 });
+  // Owner 2026-12-04: the book's own PCE title travels with the list, so the
+  // reader can head a chapter and announce it as the source prints it. A
+  // rebuild used to drop it and leave only the plain name.
+  index.push({
+    abbr: b.abbr,
+    name: b.short,
+    chapters: b.chapters,
+    ot: index.length < 39,
+    ...(b.name && b.name !== b.short ? { full: b.name } : {}),
+  });
 }
 writeFileSync(path.join(out, 'books.json'), JSON.stringify(index));
 
