@@ -109,8 +109,11 @@ struct VisionSearchView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .frame(minHeight: 44)
                 .onChange(of: scope) { _ in rerun() }
                 Toggle("Whole words", isOn: $wholeWords)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                     .onChange(of: wholeWords) { _ in rerun() }
                 if search.searching {
                     Text("Searching…").foregroundStyle(.secondary)
@@ -138,6 +141,7 @@ struct VisionSearchView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    .visionTap()
                 }
                 if search.searched && !search.hits.isEmpty {
                     Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
@@ -504,6 +508,7 @@ struct VisionGospelView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Button("Close") { dismiss() }
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
                 }
@@ -519,11 +524,13 @@ struct VisionGospelView: View {
                 if let gospelPage = URL(string: "https://kingjamesbiblereader.com/gospel") {
                     Link("The full gospel page, with the teaching playlists", destination: gospelPage)
                         .font(.system(size: 15, weight: .semibold))
+                        .visionTap()
                         .padding(.top, 6)
                 }
                 if let playlist = URL(string: "https://youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq") {
                     Link("YouTube playlist", destination: playlist)
                         .font(.system(size: 15, weight: .semibold))
+                        .visionTap()
                 }
             }
             .padding(24)
@@ -554,6 +561,7 @@ struct VisionResourcesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Button("Close") { dismiss() }
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
                 }
@@ -624,6 +632,7 @@ struct VisionAboutView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Button("Close") { dismiss() }
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
                 }
@@ -652,6 +661,7 @@ struct VisionAboutView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .visionTap()
                 .padding(.vertical, 4)
 
                 Link(destination: URL(string: "https://kingjamesbiblereader.com/download")!) {
@@ -664,6 +674,7 @@ struct VisionAboutView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .visionTap()
                 .padding(.vertical, 6)
 
                 Text("Version \(version)")
@@ -674,4 +685,21 @@ struct VisionAboutView: View {
             .padding(24)
         }
     }
+}
+
+/// Owner 2026-12-04: every row and link on the Vision pages answers anywhere it is
+/// looked at, with a glow under the eyes, so nothing needs a second pinch and the
+/// page never feels dead.
+private struct VisionTap: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .hoverEffect(.highlight)
+    }
+}
+
+private extension View {
+    func visionTap() -> some View { modifier(VisionTap()) }
 }
