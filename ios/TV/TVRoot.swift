@@ -583,12 +583,12 @@ private struct TVReader: View {
     /// One stanza line's height, so the head does not change as stanzas change.
     private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
 
-    /// Owner 2026-12-05: the stanzas are done here the way the watch does them.
-    /// The name of the stanza being read is carried in the docked head, unlit,
-    /// and its own heading is not printed in the body at all, so a stanza is
-    /// named once and nothing lights but the verse being read.
+    /// Owner 2026-12-05: the stanzas are done here exactly as the watch does them.
+    /// While the voice is on a stanza's name, the name is printed in the page and
+    /// lit, and the docked head's stanza line steps aside; once the verses begin
+    /// the name moves up into the head, unlit. The docked head is never lit.
     private var namingNow: Bool {
-        false
+        speech.active && speech.onHeading
     }
 
     var body: some View {
@@ -695,7 +695,7 @@ private struct TVReader: View {
                 // Owner 2026-12-05: while the voice is on the name, the page
                 // carries it, lit, and this line steps aside so the stanza is
                 // never shown twice at once.
-                if let stanza = currentStanza {
+                if let stanza = currentStanza, !namingNow {
                     Text(AttributedString.verse(stanza.capitalized, size: textSize * 0.85, face: face))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -973,31 +973,23 @@ private struct TVReader: View {
         // Owner 2026-12-05: while the stanza's name is being said, the stanza is
         // the light on the page and the verse below it waits its turn.
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
-        // Owner 2026-12-05: a stanza's first verse keeps a clear break above it
-        // once its printed name has moved up into the docked head. Without it the
-        // end of the previous stanza ran straight into the new one, with nothing
-        // between them to show where one ended and the next began.
-        // Owner 2026-12-05: the stanza's printed name is the light. While the
-        // voice is on it the name stays in the page and glows; the moment the
-        // verses begin it moves up into the docked head, unlit.
-        let opensDockedStanza = verse.h != nil && verse.h == currentStanza
+        // Owner 2026-12-05: the watch draws no rule above a stanza's first verse,
+        // and neither does this now: the rule under the docked head sits right
+        // above the stanza the reading has reached, so a second line there read
+        // as a double rule with an empty band between them.
+        let namingThis = namingNow && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
-            if opensDockedStanza {
-                Rectangle()
-                    .fill(Color.white.opacity(0.18))
-                    .frame(height: 1)
-                    .padding(.bottom, 10)
-            }
             // Owner 2026-12-04: the stanza in view is named in the docked head,
             // under the chapter number, so its heading is not printed in the body;
             // every stanza still ahead keeps its heading in the text.
             // Owner 2026-12-04: the stanza named in the docked head is never
             // printed again in the body, not even while its first verse is read,
             // so the name is not shown twice when a stanza begins.
-            if let heading = verse.h, heading != currentStanza {
+            if let heading = verse.h, heading != currentStanza || namingThis {
                 Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+                    .modifier(SpeakingGlow(on: namingThis))
             }
             verseText(verse)
         }
