@@ -456,11 +456,11 @@ struct VisionReader: View {
             } label: { barIcon("textformat") }
                 .help("Typeface: \(face.label)")
         }
-        .buttonStyle(.plain)
-        // Owner 2026-12-05: the glow is on each control (barIcon), never on the
-        // bar itself. A hover effect on the container makes the container the
-        // one thing the eyes can light up, so a pinch landed on the bar and the
-        // button under it never fired, which is why the controls felt dead.
+        // Owner 2026-12-05: the bar uses the system's own button style. A glow
+        // we painted ourselves was lighting the controls while the pinch went
+        // nowhere, because on visionOS the hovered view is the one that gets
+        // pressed, and ours was not the button.
+        .buttonStyle(.borderless)
         .font(.system(size: 17))
         .padding(.horizontal, 16)
         .padding(.vertical, 7)
@@ -476,9 +476,6 @@ struct VisionReader: View {
             .font(.system(size: 17, weight: .semibold))
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
-            // Owner 2026-12-05: each control lights up on its own, so the eyes
-            // know what the pinch will press.
-            .hoverEffect(.highlight)
     }
 
     private func listen(announceBook: Bool = true) {
@@ -519,9 +516,6 @@ struct VisionGospelView: View {
                     Button("Close") { dismiss() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
-                        // Owner 2026-12-05: the Close on each page lights up
-                        // under the eyes like every other control.
-                        .hoverEffect(.highlight)
                     Spacer(minLength: 0)
                 }
                 Text("The Gospel")
@@ -575,9 +569,6 @@ struct VisionResourcesView: View {
                     Button("Close") { dismiss() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
-                        // Owner 2026-12-05: the Close on each page lights up
-                        // under the eyes like every other control.
-                        .hoverEffect(.highlight)
                     Spacer(minLength: 0)
                 }
                 Text("Resources")
@@ -649,9 +640,6 @@ struct VisionAboutView: View {
                     Button("Close") { dismiss() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
-                        // Owner 2026-12-05: the Close on each page lights up
-                        // under the eyes like every other control.
-                        .hoverEffect(.highlight)
                     Spacer(minLength: 0)
                 }
                 Text("About KJB Reader")
@@ -714,7 +702,6 @@ private struct VisionTap: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-            .hoverEffect(.highlight)
     }
 }
 
