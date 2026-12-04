@@ -128,3 +128,10 @@ One set per platform, landscape unless noted.
 Everything above assumes ASC still lists the same classes. Re-check the sizes at
 upload time: Apple changed the required iPhone class to 6.3" and added the Duo
 slots in 2026, so this table is a snapshot, not a contract.
+
+### Apple TV home layout
+
+`asc/tv-home-1920x1080/01-home.png` and `asc/tv-home-3840x2160/01-home.png` are
+the Apple TV listing's home layout: the app icon inside a television with the
+feature list beside it, drawn by `scripts/make-tv-icon.py`'s shelf() on the blue
+wash. The dock icon and the tvOS App Store icon stay the plain main app icon.
