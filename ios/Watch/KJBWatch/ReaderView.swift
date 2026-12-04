@@ -1,5 +1,14 @@
 import SwiftUI
 
+/// Owner 2026-12-04: the height of a verse row, so a verse taller than the
+/// screen can be brought in from its top.
+private struct RowHeight: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 struct ReaderView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
@@ -22,6 +31,11 @@ struct ReaderView: View {
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
+    /// Owner 2026-12-04: how tall the screen is and how tall each verse row is,
+    /// so a verse taller than the screen is brought in from its top instead of
+    /// having its beginning hidden above the middle.
+    @State private var screenHeight: CGFloat = 0
+    @State private var rowHeights: [Int: CGFloat] = [:]
 
     init(place: Place) {
         _place = State(initialValue: place)
@@ -127,6 +141,16 @@ struct ReaderView: View {
                 .padding(.bottom, 8)
             }
             .scrollIndicators(.visible)
+            .background(
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { screenHeight = g.size.height }
+                        .onChange(of: g.size.height) { screenHeight = $0 }
+                }
+            )
+            .onPreferenceChange(RowHeight.self) { heights in
+                rowHeights.merge(heights) { _, new in new }
+            }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
                 guard let target = jump else { return }
@@ -136,10 +160,15 @@ struct ReaderView: View {
                 withAnimation { proxy.scrollTo(target, anchor: .top) }
             }
             // Reading aloud owns the scroll: the verse being spoken is brought
-            // into the middle of the screen as it changes.
+            // into the middle of the screen as it changes. A verse taller than
+            // the screen is brought in from its top instead, so its beginning is
+            // never hidden above the middle.
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
+                let tall = (rowHeights[verse] ?? 0) > screenHeight * 0.8
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(verse, anchor: tall ? .top : .center)
+                }
             }
         }
         .navigationTitle("")
@@ -199,6 +228,13 @@ struct ReaderView: View {
                 )
         }
         .contentShape(Rectangle())
+        // Owner 2026-12-04: the row reports its own height, so the reader knows
+        // whether the verse fits on the screen.
+        .background(
+            GeometryReader { g in
+                Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
+            }
+        )
     }
 
     private func verseText(_ verse: Verse) -> Text {
