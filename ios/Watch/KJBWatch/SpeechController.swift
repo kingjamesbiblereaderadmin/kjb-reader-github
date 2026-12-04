@@ -22,6 +22,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         case end
     }
     @Published private(set) var active = false
+    /// Owner 2026-12-04: how far the voice is through the verse being spoken, so
+    /// a verse taller than the screen can be followed down as it is read.
+    @Published private(set) var progress: Double = 0
 
     private let synth = AVSpeechSynthesizer()
     /// One part of what is being read: the stretch of the utterance that carries
@@ -174,8 +177,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
         Task { @MainActor in
-            guard let segment = self.segments.last(where: { $0.range.location <= characterRange.location }),
-                  segment.spoken != self.spoken else { return }
+            guard let segment = self.segments.last(where: { $0.range.location <= characterRange.location })
+            else { return }
+            // Owner 2026-12-04: the position inside the verse is reported every
+            // few words, not only when the verse changes.
+            if case .verse = segment.spoken {
+                let span = Double(max(1, segment.range.length))
+                let done = Double(max(0, characterRange.location - segment.range.location))
+                self.progress = min(1, max(0, done / span))
+            } else {
+                self.progress = 0
+            }
+            guard segment.spoken != self.spoken else { return }
             self.spoken = segment.spoken
             if case .verse(let number) = segment.spoken {
                 self.current = number
@@ -193,6 +206,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.segments.removeAll()
             self.current = nil
             self.spoken = nil
+            self.progress = 0
             self.playing = false
             self.active = false
             done?()

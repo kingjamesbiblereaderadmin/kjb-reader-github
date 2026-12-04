@@ -36,6 +36,8 @@ struct ReaderView: View {
     /// having its beginning hidden above the middle.
     @State private var screenHeight: CGFloat = 0
     @State private var rowHeights: [Int: CGFloat] = [:]
+    /// Owner 2026-12-04: how far the tall verse on screen has been followed.
+    @State private var followed: Double = 0
 
     init(place: Place) {
         _place = State(initialValue: place)
@@ -168,9 +170,23 @@ struct ReaderView: View {
             // never hidden above the middle.
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
+                followed = 0
                 let tall = (rowHeights[verse] ?? 0) > screenHeight * 0.8
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: tall ? .top : .center)
+                }
+            }
+            // Owner 2026-12-04: a verse taller than the screen used to sit stuck
+            // on its top half while the voice read on. The screen now follows the
+            // voice down the verse, a step at a time.
+            .onChange(of: speech.progress) { value in
+                guard speech.active, let verse = speech.current else { return }
+                let height = rowHeights[verse] ?? 0
+                guard height > screenHeight * 0.8, screenHeight > 0 else { return }
+                guard abs(value - followed) > 0.04 else { return }
+                followed = value
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
                 }
             }
         }
