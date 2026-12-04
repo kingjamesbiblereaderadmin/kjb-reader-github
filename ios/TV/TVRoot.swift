@@ -883,8 +883,14 @@ private struct TVReader: View {
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
-            // Owner 2026-12-04: the Hebrew name is docked in the head instead of
-            // printed here, so the words start at the verse itself.
+            // Owner 2026-12-04: the Hebrew name is printed where the section
+            // opens, as the printed edition has it, and the docked head names the
+            // stanza in view as well.
+            if let heading = verse.h {
+                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
             verseText(verse)
         }
         .padding(.vertical, 4)

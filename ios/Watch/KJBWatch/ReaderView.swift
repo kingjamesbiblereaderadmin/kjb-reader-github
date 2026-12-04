@@ -490,9 +490,14 @@ struct ReaderView: View {
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 followed = 0
+                // Owner 2026-12-04: a stanza's first verse comes in at the top of
+                // the text, so the Hebrew name printed above it stays in view
+                // while that verse is read. Once the reading moves on, the
+                // heading has scrolled away and the strip carries the stanza.
+                let startsStanza = verses.first { $0.n == verse }?.h != nil
                 let tall = (rowHeights[verse] ?? 0) > screenHeight * 0.8
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: tall ? .top : .center)
+                    proxy.scrollTo(verse, anchor: (startsStanza || tall) ? .top : .center)
                 }
             }
             // Owner 2026-12-04: a verse taller than the screen used to sit stuck
@@ -528,9 +533,15 @@ struct ReaderView: View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
-            // Owner 2026-12-04: the Hebrew name heading is not printed in the
-            // body. It is named in the strip, which follows the stanza down the
-            // chapter, so the words start at the verse itself.
+            // Owner 2026-12-04: the Hebrew name heading is printed in the body
+            // where the section opens. The strip names the stanza too, so while
+            // the stanza's first verse is read the name sits in both places.
+            if let heading = verse.h {
+                Text(AttributedString.verse(heading.capitalized, size: size, face: face))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)
