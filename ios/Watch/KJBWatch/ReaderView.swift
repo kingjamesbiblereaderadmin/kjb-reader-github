@@ -534,9 +534,15 @@ struct ReaderView: View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
-            // Owner 2026-12-04: the Hebrew name is not printed in the body. It is
-            // named in the strip, under the chapter number, and changes as the
-            // reader scrolls or the voice reaches the next stanza's first verse.
+            // Owner 2026-12-04: the stanza being read is named in the strip, under
+            // the chapter number, so its heading is not printed in the body; every
+            // stanza still ahead keeps its heading in the text.
+            if let heading = verse.h, heading != currentStanza {
+                Text(AttributedString.verse(heading.capitalized, size: size, face: face))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)

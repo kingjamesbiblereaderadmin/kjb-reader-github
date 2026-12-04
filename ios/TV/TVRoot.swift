@@ -907,9 +907,14 @@ private struct TVReader: View {
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
-            // Owner 2026-12-04: the Hebrew name is not printed in the body. The
-            // docked head names it under the chapter number, and it changes as the
-            // remote moves or the voice reaches the next stanza's first verse.
+            // Owner 2026-12-04: the stanza in view is named in the docked head,
+            // under the chapter number, so its heading is not printed in the body;
+            // every stanza still ahead keeps its heading in the text.
+            if let heading = verse.h, heading != currentStanza {
+                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
             verseText(verse)
         }
         .padding(.vertical, 4)
