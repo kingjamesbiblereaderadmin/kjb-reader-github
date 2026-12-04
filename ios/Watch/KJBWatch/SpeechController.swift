@@ -80,7 +80,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // parts joined by a full stop and a space. A separate utterance per verse
         // left an audible click at every join; one utterance has no joins, and
         // the ranges below still say which verse is being spoken.
-        var combined = AttributedString()
+        var combined = NSMutableAttributedString()
         var plain = ""
         var parts: [(NSRange, Spoken)] = []
         func add(_ piece: String, _ tag: Spoken) {
@@ -90,10 +90,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // pronunciation corrections, the same ones the recorded clips are
             // built from, before it is handed the words.
             let spoken = Pronunciation.utterance(trimmed)
-            let spokenPlain = String(spoken.characters)
+            let spokenPlain = spoken.string
             guard !spokenPlain.isEmpty else { return }
             if !plain.isEmpty {
-                combined.append(AttributedString(" "))
+                combined.append(NSAttributedString(string: " "))
                 plain += " "
             }
             let location = (plain as NSString).length
@@ -102,7 +102,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // A full stop between parts gives the voice somewhere to breathe,
             // unless the part already ends in punctuation of its own.
             if let last = plain.last, !".!?;:,".contains(last) {
-                combined.append(AttributedString("."))
+                combined.append(NSAttributedString(string: "."))
                 plain += "."
             }
             parts.append((NSRange(location: location,
