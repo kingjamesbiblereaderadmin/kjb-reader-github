@@ -573,6 +573,13 @@ private struct TVReader: View {
     /// One stanza line's height, so the head does not change as stanzas change.
     private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
 
+    /// Owner 2026-12-04: true while the voice is on the verse that carries the
+    /// docked stanza's name, which is where the Hebrew name is spoken.
+    private var stanzaSpeaking: Bool {
+        guard speech.active, let stanza = currentStanza else { return false }
+        return verses.first { $0.h == stanza }?.n == speech.current
+    }
+
     var body: some View {
         // Owner 2026-12-04: the controls sit in a column beside the chapter, so
         // the remote presses left to reach them and right to return to the words,
@@ -675,6 +682,11 @@ private struct TVReader: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: stanzaLine, alignment: .center)
                         .padding(.horizontal, 8)
+                        // Owner 2026-12-04: the voice reads the Hebrew name at the
+                        // head of its first verse, so the docked line is washed
+                        // while that verse is read, as the subscript is washed
+                        // while the voice is on it.
+                        .modifier(SpeakingGlow(on: stanzaSpeaking))
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
