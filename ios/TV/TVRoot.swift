@@ -95,7 +95,7 @@ struct TVRoot: View {
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
-                case .testament(let key): TVTestamentPageView(key: key)
+                case .testament(let key): TVTestamentPageView(key: key, open: { open = $0 })
                 }
             }
         }
@@ -331,27 +331,30 @@ private struct TVReader: View {
     }
 
     private var chapter: some View {
+        // Owner 2026-12-04: the book, the chapter and the superscription are
+        // docked at the head of the column, so they stay in view while the
+        // verses scroll underneath them.
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
+                header
+                if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                    Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 8)
+                        .modifier(SpeakingGlow(on: speech.spoken == .front))
+                }
+            }
+            .padding(.bottom, 4)
+            Rectangle()
+                .fill(Color.white.opacity(0.14))
+                .frame(height: 1)
+
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    header
-
-                    if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        // Owner 2026-12-04: front matter takes focus too, so the
-                        // remote can walk down into it and on to the verses.
-                        Text(AttributedString.frontMatter(sub, size: textSize, face: face))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 8)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(focusedBlock == "front" ? Color.white.opacity(0.12) : Color.clear)
-                            )
-                            .focusable(true)
-                            .focused($focusedBlock, equals: "front")
-                            .modifier(SpeakingGlow(on: speech.spoken == .front))
-                    }
+                    // The scroll target for the top of the chapter.
+                    Color.clear.frame(height: 1).id("top")
 
                     // Each verse takes focus, which is what lets the remote's up
                     // and down arrows move through the chapter and scroll it.
@@ -409,6 +412,7 @@ private struct TVReader: View {
                 default: break
                 }
             }
+        }
         }
     }
 
@@ -956,68 +960,117 @@ private struct TVTextSettingsView: View {
 /// Matthew, in the same words the front matter carries.
 private struct TVTestamentPageView: View {
     let key: String
+    let open: (Place) -> Void
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var focus: String?
+    @State private var speed = 5
 
     private var lines: [String] { store.front.testamentLines(key) }
 
+    /// The chapter this page stands in front of: Genesis 1 or Matthew 1.
+    private var firstChapter: Place {
+        Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+    }
+
     var body: some View {
-        // Owner 2026-12-04: the page is set large and centred in the whole
-        // screen, not gathered at the top.
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 18) {
-                    HStack {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Label("Back", systemImage: "chevron.left")
-                                .kjbFont(22)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    Spacer(minLength: 0)
-                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                        // Short lines are the display words, so they are set
-                        // large; the long translation lines stay smaller.
-                        Text(line)
-                            .kjbFont(line.count <= 6 ? 68 : (line.count <= 16 ? 46 : 26),
-                                    bold: line.count <= 16)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity)
-                            .focusable(true)
-                    }
-                    Rectangle()
-                        .fill(Color.accentColor)
-                        .frame(width: 180, height: 2)
-                        .padding(.top, 14)
-                    // Owner 2026-12-04: the page has its own player, so it can
-                    // be heard without opening a chapter first.
-                    HStack(spacing: 18) {
-                        Button {
-                            if speech.active { speech.toggle() } else { speech.read(lines: lines) }
-                        } label: {
-                            Label(speech.playing ? "Pause" : "Play",
-                                  systemImage: speech.playing ? "pause.fill" : "play.fill")
-                                .kjbFont(22)
-                        }
+        // Owner 2026-12-04: the page fills the screen from top to bottom, and
+        // the player sits at the foot of it, reachable with the remote.
+        VStack(spacing: 0) {
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                        .kjbFont(22)
+                }
+                .focused($focus, equals: "back")
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 50)
+            .padding(.top, 36)
+
+            VStack(spacing: 30) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .kjbFont(line.count <= 6 ? 82 : (line.count <= 16 ? 54 : 28),
+                                bold: line.count <= 16)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.6)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                }
+                Rectangle()
+                    .fill(Color.accentColor)
+                    .frame(width: 200, height: 2)
+                    .padding(.top, 18)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 80)
+
+            // Owner 2026-12-04: the page carries the whole player, chapter
+            // arrows and speed included, not just play and stop.
+            VStack(spacing: 14) {
+                HStack(spacing: 26) {
+                    if let previous = store.neighbour(of: firstChapter, step: -1) {
                         Button {
                             speech.stop()
+                            open(previous)
                         } label: {
-                            Label("Stop", systemImage: "stop.fill")
+                            Label(store.reference(previous.abbr, previous.chapter),
+                                  systemImage: "chevron.left")
                                 .kjbFont(22)
                         }
-                        .disabled(!speech.active)
+                        .focused($focus, equals: "previous")
                     }
-                    .padding(.top, 6)
-                    Spacer(minLength: 0)
+
+                    Button {
+                        if speech.active { speech.toggle() } else { speech.read(lines: lines, speed: speed) }
+                    } label: {
+                        Label(speech.playing ? "Pause" : "Play",
+                              systemImage: speech.playing ? "pause.fill" : "play.fill")
+                            .kjbFont(22)
+                    }
+                    .focused($focus, equals: "play")
+
+                    Button {
+                        speech.stop()
+                    } label: {
+                        Label("Stop", systemImage: "stop.fill")
+                            .kjbFont(22)
+                    }
+                    .focused($focus, equals: "stop")
+                    .disabled(!speech.active)
+
+                    Button {
+                        speech.stop()
+                        open(firstChapter)
+                    } label: {
+                        Label("Chapter 1", systemImage: "chevron.right")
+                            .kjbFont(22)
+                    }
+                    .focused($focus, equals: "next")
                 }
-                .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 60))
-                .padding(50)
+
+                HStack(spacing: 18) {
+                    Button { if speed > 1 { speed -= 1 } } label: {
+                        Image(systemName: "minus").font(.system(size: 20, weight: .semibold))
+                    }
+                    .focused($focus, equals: "slower")
+                    .disabled(speed <= 1)
+                    Text("Speed \(speed)")
+                        .kjbFont(20)
+                    Button { if speed < 9 { speed += 1 } } label: {
+                        Image(systemName: "plus").font(.system(size: 20, weight: .semibold))
+                    }
+                    .focused($focus, equals: "faster")
+                    .disabled(speed >= 9)
+                }
             }
+            .padding(.bottom, 40)
         }
+        .defaultFocus($focus, "play")
         .navigationTitle("")
         // Owner 2026-12-04: leaving the page stops its voice.
         .onDisappear { speech.stop() }
