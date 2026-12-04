@@ -16,6 +16,10 @@ struct VisionRoot: View {
     /// Owner 2026-12-05: set when a title page sends the reading into the chapter
     /// it opens; the reader takes it once and clears it.
     @State private var carryOnOpen = false
+    /// Owner 2026-12-05: a title page reached from the end of Malachi reads
+    /// itself, the way the page's own Read aloud does, lighting and following
+    /// each line. Opened by hand it did nothing but stand there.
+    @State private var testamentCarry = false
 
     var body: some View {
         NavigationSplitView {
@@ -71,6 +75,8 @@ struct VisionRoot: View {
                 }, close: { self.book = nil })
             } else if let key = testament {
                 VisionTestamentView(key: key,
+                                    carryOn: testamentCarry,
+                                    carryDone: { testamentCarry = false },
                                     close: { testament = nil },
                                     open: { picked in
                                         testament = nil
@@ -86,6 +92,7 @@ struct VisionRoot: View {
                 },
                              openTestament: { key in
                                  testament = key == "old" ? "old" : "new"
+                                 testamentCarry = true
                              },
                              // Owner 2026-12-05: a title page hands the reading
                              // on, so the chapter it opens speaks at once.
@@ -334,6 +341,9 @@ struct VisionSearchView: View {
 /// Matthew, read aloud line by line and followed as it is read.
 struct VisionTestamentView: View {
     let key: String
+    /// Owner 2026-12-05: whether the reading was handed to this page.
+    var carryOn: Bool = false
+    var carryDone: () -> Void = {}
     let close: () -> Void
     let open: (Place) -> Void
     @EnvironmentObject var store: BibleStore
@@ -392,6 +402,15 @@ struct VisionTestamentView: View {
             }
         }
         .navigationTitle("Title Page")
+        // Owner 2026-12-05: a page the reading was handed to speaks its own
+        // lines, so each line lights and is followed as it is said.
+        .onAppear {
+            guard carryOn else { return }
+            carryDone()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                if !speech.active { read() }
+            }
+        }
         .onDisappear { speech.stop() }
     }
 
