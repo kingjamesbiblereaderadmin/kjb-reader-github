@@ -660,13 +660,6 @@ private struct TVReader: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 6) {
                 header
-                if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                    Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 8)
-                        .modifier(SpeakingGlow(on: speech.spoken == .front))
-                }
                 // Owner 2026-12-04: the Hebrew name that opens the section being
                 // read is docked with the book, the chapter and the subscript, so
                 // the stanza is named without taking a line from the verses.
@@ -682,6 +675,13 @@ private struct TVReader: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: stanzaLine, alignment: .center)
                         .padding(.horizontal, 8)
+                }
+                if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                    Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 8)
+                        .modifier(SpeakingGlow(on: speech.spoken == .front))
                 }
             }
             .padding(.bottom, 4)
@@ -907,14 +907,9 @@ private struct TVReader: View {
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
-            // Owner 2026-12-04: the Hebrew name is printed where the section
-            // opens, as the printed edition has it, and the docked head names the
-            // stanza in view as well.
-            if let heading = verse.h {
-                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
+            // Owner 2026-12-04: the Hebrew name is not printed in the body. The
+            // docked head names it under the chapter number, and it changes as the
+            // remote moves or the voice reaches the next stanza's first verse.
             verseText(verse)
         }
         .padding(.vertical, 4)

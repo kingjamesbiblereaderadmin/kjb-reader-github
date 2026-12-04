@@ -285,19 +285,6 @@ struct ReaderView: View {
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
-            // Owner 2026-12-04: the subscript sits in the strip with the book
-            // name and chapter, so the chapter's opening line stays in view
-            // instead of scrolling away, and the body of the text does not
-            // repeat it. Bracketed words stay italic.
-            if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                Text(AttributedString.frontMatter(sub, size: 9, face: face))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 1)
-            }
             // Owner 2026-12-04: the Hebrew name that opens the section being
             // read sits in the strip, so the stanza is named without taking a
             // line away from the verses.
@@ -309,6 +296,19 @@ struct ReaderView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 1)
+            }
+            // Owner 2026-12-04: the subscript sits in the strip with the book
+            // name and chapter, so the chapter's opening line stays in view
+            // instead of scrolling away, and the body of the text does not
+            // repeat it. Bracketed words stay italic.
+            if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                Text(AttributedString.frontMatter(sub, size: 9, face: face))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
             }
@@ -534,15 +534,9 @@ struct ReaderView: View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
-            // Owner 2026-12-04: the Hebrew name heading is printed in the body
-            // where the section opens. The strip names the stanza too, so while
-            // the stanza's first verse is read the name sits in both places.
-            if let heading = verse.h {
-                Text(AttributedString.verse(heading.capitalized, size: size, face: face))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-            }
+            // Owner 2026-12-04: the Hebrew name is not printed in the body. It is
+            // named in the strip, under the chapter number, and changes as the
+            // reader scrolls or the voice reaches the next stanza's first verse.
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)
