@@ -80,7 +80,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let utterance = AVSpeechUtterance(attributedString: Pronunciation.utterance(text))
             utterance.rate = rate(speed)
             utterance.voice = SpeechController.britishVoice()
-            if case .verse = tag { utterance.postUtteranceDelay = 0.15 } else { utterance.postUtteranceDelay = 0.4 }
+            // Owner 2026-12-04: a short silence either side of a verse keeps the
+            // click out of the join between one utterance and the next.
+            if case .verse = tag {
+                utterance.preUtteranceDelay = 0.06
+                utterance.postUtteranceDelay = 0.18
+            } else {
+                utterance.postUtteranceDelay = 0.4
+            }
             spokenOf[ObjectIdentifier(utterance)] = tag
             utterances.append(utterance)
         }

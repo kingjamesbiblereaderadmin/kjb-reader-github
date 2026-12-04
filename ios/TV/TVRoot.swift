@@ -500,6 +500,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: how Main Menu leaves, when the reader was opened on top
     /// of the search results rather than straight from the home.
     var onMainMenu: (() -> Void)? = nil
+    /// Owner 2026-12-04: the New Testament title page, shown over the chapter
+    /// after Malachi 4 so the hand-over never passes through the main menu.
+    @State private var testamentPage = false
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -534,6 +537,17 @@ private struct TVReader: View {
         .onMoveCommand { direction in
             guard direction == .left || direction == .right else { return }
             if focusedVerse == nil && focusedBlock == nil { focusedVerse = verses.first?.n }
+        }
+        .fullScreenCover(isPresented: $testamentPage) {
+            // Owner 2026-12-04: the page reads itself, then Matthew 1 opens in
+            // this same reader.
+            TVTestamentPageView(key: "new", autoPlay: true) { next, play in
+                testamentPage = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    place = next
+                    if play { listen(from: nil) }
+                }
+            }
         }
         .onAppear {
             if let chosen = highlightVerse { focusedVerse = chosen }
@@ -870,9 +884,11 @@ private struct TVReader: View {
             guard continueReading else { return }
             // Owner 2026-12-04: the end of Malachi goes to the New Testament
             // title page, which reads itself and then carries on into Matthew.
-            if place.abbr == "MAL", place.chapter == 4, let openPage {
+            if place.abbr == "MAL", place.chapter == 4 {
+                // Owner 2026-12-04: the New Testament title page opens over the
+                // chapter itself, so the main menu never flashes past.
                 speech.stop()
-                openPage(.testament("new"))
+                testamentPage = true
                 return
             }
             guard let next = store.neighbour(of: place, step: 1) else { return }
@@ -1347,12 +1363,16 @@ private struct TVTestamentPageView: View {
         // Owner 2026-12-04: the lines are spread down the whole page rather than
         // stacked at the top, so the title stands tall and the gaps between the
         // lines grow with the screen.
+        GeometryReader { geo in
+        ScrollView {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Text(line)
-                    .kjbFont(line.count <= 6 ? 84 : (line.count <= 16 ? 54 : 28),
-                            bold: line.count <= 16)
+                    // Owner 2026-12-04: the page is already large, so its size is
+                    // capped; growing it with the text setting pushed lines off
+                    // the screen where they could not be seen or followed.
+                    .kjbFont(titleSize(for: line), bold: line.count <= 16)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1367,10 +1387,20 @@ private struct TVTestamentPageView: View {
                 .padding(.top, 30)
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: geo.size.height)
         .padding(.horizontal, 40)
         .padding(.top, 24)
         .padding(.bottom, 40)
+        }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The size a title line is set at, capped so the whole page always fits.
+    private func titleSize(for line: String) -> CGFloat {
+        let base: CGFloat = line.count <= 6 ? 84 : (line.count <= 16 ? 54 : 28)
+        let scale = max(1, ReaderType.scale(fontStep))
+        return base * min(1.25, scale) / scale
     }
 
     /// Reads the page, and with Continue on it reads on into the chapter.
