@@ -82,12 +82,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Owner 2026-12-04: on the watch, take the system's own British voice.
         // The quality-sorted pick can land on a premium voice that was never
         // downloaded to the watch, and a missing voice speaks nothing at all.
-        #if os(visionOS)
-        // Owner 2026-12-05: on visionOS the app's own session is the system's and
-        // can leave the voice reporting that it started with nothing coming out.
-        // The synthesizer is given its own output session instead.
-        synth.usesApplicationAudioSession = false
-        #endif
         #if os(watchOS) || os(visionOS)
         // Owner 2026-12-04: on the watch and in the headset, take the system's own
         // British voice. The quality-sorted pick can land on a premium voice that
@@ -139,6 +133,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let session = AVAudioSession.sharedInstance()
         var trouble = "no error"
         #if os(visionOS)
+        // Owner 2026-12-05: on visionOS the app's own session is the system's and
+        // can leave the voice reporting that it started with nothing coming out,
+        // so the synthesizer is given its own output session.
+        synth.usesApplicationAudioSession = false
         // Owner 2026-12-04: visionOS runs the audio session for the app itself.
         // Asking for a spoken-audio category in the headset raises an exception
         // Swift cannot catch, which closed the app the moment Listen was pressed,
