@@ -168,9 +168,9 @@ struct VisionReader: View {
     /// Owner 2026-12-04: the verse with the searched words marked, when a search
     /// is what brought the reader here.
     private func markedVerse(_ verse: Verse) -> AttributedString {
-        let words = AttributedString.numberedVerse(verse, size: textSize,
-                                                   numberSize: textSize * 0.65,
-                                                   face: face)
+        let words = AttributedString.numberedVerseText(verse, size: textSize,
+                                                       numberSize: textSize * 0.65,
+                                                       face: face)
         let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
         return term.isEmpty ? words : words.marking(term)
     }

@@ -211,7 +211,7 @@ struct ReaderView: View {
 
     private func verseText(_ verse: Verse) -> Text {
         let words: AttributedString = numbers
-            ? AttributedString.numberedVerse(verse, size: size, numberSize: size * 0.6, face: face)
+            ? AttributedString.numberedVerseText(verse, size: size, numberSize: size * 0.6, face: face)
             : AttributedString.verse(verse.t, size: size, face: face)
         guard !lastSearch.isEmpty else { return Text(words) }
         return Text(words.marking(lastSearch))

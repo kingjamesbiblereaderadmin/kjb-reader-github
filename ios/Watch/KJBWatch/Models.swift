@@ -249,10 +249,13 @@ extension AttributedString {
             }
         }
         guard !marks.isEmpty else { return self }
+        let length = out.characters.count
         for mark in marks {
-            guard let start = out.index(out.startIndex, offsetBy: mark.lowerBound, limitedBy: out.endIndex),
-                  let end = out.index(out.startIndex, offsetBy: mark.upperBound, limitedBy: out.endIndex),
-                  start < end else { continue }
+            let lower = min(max(mark.lowerBound, 0), length)
+            let upper = min(max(mark.upperBound, 0), length)
+            guard lower < upper else { continue }
+            let start = out.index(out.startIndex, offsetBy: lower)
+            let end = out.index(out.startIndex, offsetBy: upper)
             out[start..<end].backgroundColor = Color.yellow.opacity(0.45)
             out[start..<end].foregroundColor = Color.black
         }
@@ -327,10 +330,17 @@ extension AttributedString {
     /// A verse with its red verse number in front, as the phone prints it.
     static func numberedVerse(_ verse: Verse, size: CGFloat, numberSize: CGFloat,
                               face: ReaderFont = .serif) -> Text {
+        Text(numberedVerseText(verse, size: size, numberSize: numberSize, face: face))
+    }
+
+    /// Owner 2026-12-04: the same numbered verse, still an AttributedString, so
+    /// the searched words can be marked inside it.
+    static func numberedVerseText(_ verse: Verse, size: CGFloat, numberSize: CGFloat,
+                                  face: ReaderFont = .serif) -> AttributedString {
         var number = AttributedString("\(verse.n) ")
         number.font = face.font(numberSize, bold: true)
         number.foregroundColor = .red
-        return Text(number + Self.verse(verse.t, size: size, face: face))
+        return number + Self.verse(verse.t, size: size, face: face)
     }
 }
 

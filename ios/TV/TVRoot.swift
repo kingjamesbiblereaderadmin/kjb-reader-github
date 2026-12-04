@@ -733,8 +733,8 @@ private struct TVReader: View {
     private var textSize: CGFloat { 30 * ReaderType.scale(fontStep) }
 
     private func verseText(_ verse: Verse) -> Text {
-        let words = AttributedString.numberedVerse(verse, size: textSize,
-                                                   numberSize: textSize * 0.66, face: face)
+        let words = AttributedString.numberedVerseText(verse, size: textSize,
+                                                       numberSize: textSize * 0.66, face: face)
         // Owner 2026-12-04: a verse opened from search keeps its words marked.
         let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
         return Text(term.isEmpty ? words : words.marking(term))
