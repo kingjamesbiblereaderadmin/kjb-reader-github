@@ -70,13 +70,21 @@ struct ReaderView: View {
         // Owner 2026-12-04: the system bar is hidden so the player and the back
         // button share one row above the words instead of crowding the text.
         .toolbar(.hidden, for: .navigationBar)
+        // Owner 2026-12-04: leaving the reader, by the back button or by the
+        // swipe, stops the voice. Opening the verse sheet is not leaving.
+        .onDisappear {
+            if picked == nil { speech.stop() }
+        }
     }
 
     /// The back button and the player, side by side in the same glass, above the
     /// chapter and never over it.
     private var topBar: some View {
         HStack(spacing: 4) {
-            Button { dismiss() } label: {
+            Button {
+                speech.stop()
+                dismiss()
+            } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 12, weight: .semibold))
                     .frame(width: 28, height: 28)
