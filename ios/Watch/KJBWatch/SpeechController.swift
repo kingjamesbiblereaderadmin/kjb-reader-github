@@ -61,7 +61,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Owner 2026-12-04: on the watch, take the system's own British voice.
         // The quality-sorted pick can land on a premium voice that was never
         // downloaded to the watch, and a missing voice speaks nothing at all.
-        #if os(watchOS)
+        #if os(watchOS) || os(visionOS)
+        // Owner 2026-12-04: on the watch and in the headset, take the system's own
+        // British voice. The quality-sorted pick can land on a premium voice that
+        // was never downloaded, and a missing voice speaks nothing at all.
         if let plain = AVSpeechSynthesisVoice(language: "en-GB") { return plain }
         if let american = AVSpeechSynthesisVoice(language: "en-US") { return american }
         #endif
@@ -95,6 +98,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // say whether the sound had a route to leave by.
         let session = AVAudioSession.sharedInstance()
         var trouble = "no error"
+        #if os(visionOS)
+        // Owner 2026-12-04: visionOS runs the audio session for the app itself.
+        // Asking for a spoken-audio category in the headset raises an exception
+        // Swift cannot catch, which closed the app the moment Listen was pressed,
+        // so the session is left exactly as the system set it.
+        trouble = "left to the system"
+        #else
         do {
             #if os(watchOS)
             try session.setCategory(.playback, mode: .default, options: [])
@@ -105,6 +115,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         } catch {
             trouble = "error \(error.localizedDescription)"
         }
+        #endif
         let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
         sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(trouble)"
         #endif
