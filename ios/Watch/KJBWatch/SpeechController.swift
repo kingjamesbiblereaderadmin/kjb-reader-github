@@ -94,10 +94,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     private func rate(_ speed: Int) -> Float {
-        // 5 is the voice's normal pace; each step is about 10 percent.
-        let factor = 1.0 + Double(speed - 5) * 0.1
-        let value = Double(AVSpeechUtteranceDefaultSpeechRate) * factor
-        return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate), max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
+        // Owner 2026-12-05: 5 is the voice's own pace. A step down is gentle, a
+        // step up is twice as wide, because the top of the range is where the
+        // reading actually feels quick: 10 reaches the fastest the voice allows,
+        // twice the normal pace, instead of the 1.5 times the old steps gave.
+        let base = Double(AVSpeechUtteranceDefaultSpeechRate)
+        let step = speed <= 5 ? 0.05 : 0.10
+        let value = base + Double(speed - 5) * step
+        return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
+                         max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
     }
 
     /// Owner 2026-12-04: the superscription, the section headings, the colophon
