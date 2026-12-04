@@ -208,9 +208,13 @@ struct ReaderView: View {
                 load()
                 guard let target = jump else { return }
                 jump = nil
-                // The rows have to exist before there is anything to scroll to.
-                try? await Task.sleep(nanoseconds: 150_000_000)
-                withAnimation { proxy.scrollTo(target, anchor: .top) }
+                // The rows have to exist before there is anything to scroll to,
+                // and a long chapter lays them out over a beat, so the jump is
+                // made again a couple of times rather than once.
+                for step in [150, 400, 700] {
+                    try? await Task.sleep(nanoseconds: UInt64(step) * 1_000_000)
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                }
             }
             // Reading aloud owns the scroll: the verse being spoken is brought
             // into the middle of the screen as it changes. A verse taller than
