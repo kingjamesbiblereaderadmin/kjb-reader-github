@@ -68,7 +68,8 @@ struct TVRoot: View {
                     .focusSection()
 
                     if let book {
-                        TVChapterPicker(book: book, focus: $focus) { place in
+                        TVChapterPicker(book: book, focus: $focus,
+                                        showMenu: { focus = .page(.gospel) }) { place in
                             open = place
                         }
                         .id(book.abbr)
@@ -115,6 +116,9 @@ enum TVFocus: Hashable {
     case book(String)
     case chapter(Int)
     case page(TVPage)
+    /// Owner 2026-12-04: the way out of the chapter column, so the menu rows
+    /// at the head of the book column can always be reached.
+    case menu
 }
 
 /// One column of books, in Bible order, so pressing down walks the canon rather
@@ -240,11 +244,21 @@ private struct TVBookList: View {
 private struct TVChapterPicker: View {
     let book: BookInfo
     var focus: FocusState<TVFocus?>.Binding
+    let showMenu: () -> Void
     let open: (Place) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Owner 2026-12-04: a way back to the menu rows from here, so
+                // the chapter column is never a trap.
+                Button {
+                    showMenu()
+                } label: {
+                    Label("Main Menu", systemImage: "chevron.left")
+                        .kjbFont(20)
+                }
+                .focused(focus, equals: .menu)
                 // Owner 2026-12-04: the book's own title as the PCE source
                 // prints it, wrapped rather than shortened.
                 Text(book.fullName)
@@ -270,6 +284,9 @@ private struct TVChapterPicker: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .scrollIndicators(.visible)
+        // Owner 2026-12-04: the remote's Menu button steps back to the menu
+        // rows rather than closing the app.
+        .onExitCommand(perform: showMenu)
     }
 }
 
