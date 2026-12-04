@@ -490,7 +490,8 @@ struct ReaderView: View {
                             .font(.system(size: size * 0.75, weight: .semibold, design: .serif))
                             .tracking(2)
                             .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
+                            // Owner 2026-12-05: the closing marker is the
+                            // text's own colour, not a faded grey.
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)

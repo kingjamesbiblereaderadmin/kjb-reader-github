@@ -645,7 +645,8 @@ struct VisionReader: View {
                             .kjbFont(14, bold: true)
                             .tracking(3)
                             .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
+                            // Owner 2026-12-05: the closing marker is the
+                            // text's own colour, not a faded grey.
                             .frame(maxWidth: .infinity)
                             .background(
                                 RoundedRectangle(cornerRadius: 6)

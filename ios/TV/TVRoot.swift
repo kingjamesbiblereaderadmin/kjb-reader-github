@@ -1687,6 +1687,7 @@ private struct TVTestamentPageView: View {
         // Owner 2026-12-04: the page shrinks its own type until the whole page
         // fits the screen, so nothing is ever cut off and nothing has to scroll.
         let fit = fitScale(width: geo.size.width, height: geo.size.height)
+        ScrollViewReader { proxy in
         ScrollView {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
@@ -1700,6 +1701,14 @@ private struct TVTestamentPageView: View {
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                    // Owner 2026-12-05: each line of the page is lit as it is said
+                    // and kept in view, the same as the phone and the watch.
+                    .id(index)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(speech.spoken == .frontLine(index)
+                                  ? Color.accentColor.opacity(0.28) : Color.clear)
+                    )
                 if index < lines.count - 1 {
                     Spacer(minLength: 46 * fit)
                 }
@@ -1716,6 +1725,11 @@ private struct TVTestamentPageView: View {
         .padding(.horizontal, 0)
         .padding(.top, 24)
         .padding(.bottom, 40)
+        }
+            .onChange(of: speech.spoken) { spoken in
+                guard case .frontLine(let index) = spoken else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+            }
         }
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
@@ -1758,7 +1772,9 @@ private struct TVTestamentPageView: View {
             speech.toggle()
             return
         }
-        speech.read(lines: lines, speed: speed) {
+        // Owner 2026-12-05: every line of the page is its own part of the reading,
+        // so each line is lit as it is said and followed down the page.
+        speech.read(lines: lines, speed: speed, numbered: true) {
             guard continueReading else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 // Owner 2026-12-05: the page is leaving as the chapter starts, and
