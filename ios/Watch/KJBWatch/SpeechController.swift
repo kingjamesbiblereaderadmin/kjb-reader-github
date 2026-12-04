@@ -190,9 +190,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             if let heading = item.h { add(heading.capitalized + "\u{2026}", .heading(item.n)) }
             add(item.t.plainVerse, .verse(item.n))
         }
-        if verse == nil {
-            for line in after where !line.isEmpty { add(line, .end) }
-        }
+        // Owner 2026-12-05: the reading always runs to the end of the chapter, so
+        // the colophon and the closing marker belong to it however it began. They
+        // were added only when the chapter started at no verse at all, and the
+        // television always starts from the verse the remote rests on, so a book's
+        // last words and its closing marker were never read there.
+        for line in after where !line.isEmpty { add(line, .end) }
         guard !parts.isEmpty else {
             note("nothing to say: \(verses.count) verses, \(before.count) front, title \(title.count) chars")
             return
