@@ -69,6 +69,9 @@ struct VisionSearchView: View {
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
+    /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
+    /// returns to them rather than closing the whole sheet.
+    @State private var opened: Place?
 
     var body: some View {
         NavigationStack {
@@ -82,7 +85,7 @@ struct VisionSearchView: View {
                     Text("No verses found").foregroundStyle(.secondary)
                 }
                 ForEach(search.hits) { hit in
-                    Button { open(hit.place) } label: {
+                    Button { opened = hit.place } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(hit.reference)
                                 .kjbFont(15, bold: true)
@@ -98,6 +101,9 @@ struct VisionSearchView: View {
                         .kjbFont(13)
                         .foregroundStyle(.secondary)
                 }
+            }
+            .navigationDestination(item: $opened) { place in
+                VisionReader(place: place, chapters: {}, highlightVerse: place.verse)
             }
             .navigationTitle("Search")
             .toolbar {
@@ -161,6 +167,10 @@ struct VisionReader: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     @State private var speed = 5
     let chapters: () -> Void
+    /// Owner 2026-12-04: the verse a search result opened, washed on its own,
+    /// with the way back to the results.
+    var highlightVerse: Int? = nil
+    @Environment(\.dismiss) private var dismiss
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
     private var textSize: CGFloat { 20 + CGFloat(fontStep) * 2 }
@@ -171,6 +181,10 @@ struct VisionReader: View {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                        numberSize: textSize * 0.65,
                                                        face: face)
+        // Owner 2026-12-04: from search, only the chosen verse is washed.
+        if let chosen = highlightVerse {
+            return verse.n == chosen ? words.washing() : words
+        }
         let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
         return term.isEmpty ? words : words.marking(term)
     }
@@ -306,6 +320,18 @@ struct VisionReader: View {
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
             }
             .onDisappear { speech.stop() }
+            .toolbar {
+                if highlightVerse != nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            speech.stop()
+                            dismiss()
+                        } label: {
+                            Label("Back to Search", systemImage: "magnifyingglass")
+                        }
+                    }
+                }
+            }
         }
     }
 

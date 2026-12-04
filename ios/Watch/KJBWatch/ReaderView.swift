@@ -213,6 +213,11 @@ struct ReaderView: View {
         let words: AttributedString = numbers
             ? AttributedString.numberedVerseText(verse, size: size, numberSize: size * 0.6, face: face)
             : AttributedString.verse(verse.t, size: size, face: face)
+        // Owner 2026-12-04: a verse opened from search is washed on its own, so
+        // the reader shows the verse that was clicked rather than every match.
+        if let chosen = place.verse {
+            return Text(verse.n == chosen ? words.washing() : words)
+        }
         guard !lastSearch.isEmpty else { return Text(words) }
         return Text(words.marking(lastSearch))
     }

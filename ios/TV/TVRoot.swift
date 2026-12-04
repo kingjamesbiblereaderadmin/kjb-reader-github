@@ -497,6 +497,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: true when a title page has just been read aloud, so
     /// the chapter does not read it a second time.
     var skipTestamentPage = false
+    /// Owner 2026-12-04: the verse a search result opened. It alone is washed,
+    /// and the column offers the way back to the results.
+    var highlightVerse: Int? = nil
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -543,7 +546,8 @@ private struct TVReader: View {
             }
         }
         .onAppear {
-            if focusedVerse == nil { focusedVerse = verses.first?.n }
+            if let chosen = highlightVerse { focusedVerse = chosen }
+            else if focusedVerse == nil { focusedVerse = verses.first?.n }
             // Owner 2026-12-04: coming from a title page with Continue on, the
             // chapter speaks by itself rather than waiting for Play. Only once:
             // the hand-over is used up, so a paused chapter, or one opened after
@@ -659,6 +663,16 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($onControls, equals: true)
+
+                    if highlightVerse != nil {
+                        Button {
+                            speech.stop()
+                            dismiss()
+                        } label: {
+                            Label("Back to Search", systemImage: "magnifyingglass")
+                                .kjbFont(19)
+                        }
+                    }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
                             speech.stop()
@@ -803,7 +817,11 @@ private struct TVReader: View {
     private func verseText(_ verse: Verse) -> Text {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                        numberSize: textSize * 0.66, face: face)
-        // Owner 2026-12-04: a verse opened from search keeps its words marked.
+        // Owner 2026-12-04: from search, only the chosen verse is washed, so the
+        // reader shows the verse that was clicked rather than every match.
+        if let chosen = highlightVerse {
+            return Text(verse.n == chosen ? words.washing() : words)
+        }
         let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
         return Text(term.isEmpty ? words : words.marking(term))
     }
@@ -1402,6 +1420,9 @@ private struct TVSearchView: View {
     @AppStorage(Pref.search) private var lastSearch = ""
     @FocusState private var typing: Bool
     let open: (Place) -> Void
+    /// Owner 2026-12-04: the verse opens on top of the results, so Back to
+    /// Search returns to them with the list still in place.
+    @State private var opened: Place?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -1428,7 +1449,7 @@ private struct TVSearchView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(search.hits) { hit in
-                        Button { open(hit.place) } label: {
+                        Button { opened = hit.place } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(hit.reference)
                                     .kjbFont(20, bold: true)
@@ -1455,6 +1476,11 @@ private struct TVSearchView: View {
         }
         .padding(.horizontal, 60)
         .padding(.top, 28)
+        .navigationDestination(item: $opened) { place in
+            // Owner 2026-12-04: the verse opens on top of the results, so Back
+            // to Search returns to them.
+            TVReader(place: place, highlightVerse: place.verse)
+        }
         .navigationTitle("")
         .onAppear { typing = true }
     }

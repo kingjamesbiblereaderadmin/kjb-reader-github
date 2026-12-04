@@ -262,6 +262,17 @@ extension AttributedString {
         return out
     }
 
+    /// Owner 2026-12-04: the whole verse washed, for the one verse a search
+    /// result opened. Every other verse in the chapter stays plain.
+    func washing() -> AttributedString {
+        var out = self
+        guard !out.characters.isEmpty else { return out }
+        let all = out.startIndex..<out.endIndex
+        out[all].backgroundColor = Color.yellow.opacity(0.45)
+        out[all].foregroundColor = Color.black
+        return out
+    }
+
     /// The same marking for plain text, as the search results use.
     static func marked(_ text: String, _ query: String) -> AttributedString {
         AttributedString(text).marking(query)
