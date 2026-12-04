@@ -160,6 +160,7 @@ struct AboutView: View {
         ("Voice", "Reading aloud is powered by the built-in Apple Watch system voice; no audio is recorded or sent."),
         ("Offline", "The text is built in, so reading works with no connection."),
         ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
+        ("Reading aloud", "Reading aloud uses the device's own voice, Apple's speech synthesis built into the device, not a recording. It is generally clear, but it is not always exact: some words, and especially the older names, may be said differently from how you would say them."),
         ("Trademarks", "Apple Watch and watchOS are trademarks of Apple Inc. Apple, the Apple logo, App Store, iOS and macOS are trademarks of Apple Inc., registered in the U.S. and other countries. Used only to say what this app runs on; King James Bible Reader is not affiliated with or endorsed by Apple."),
     ]
 
@@ -296,7 +297,7 @@ struct SettingsView: View {
             }
 
             // Owner 2026-12-04: the settings say why headphones are worth it.
-            Text("Reading aloud uses the watch's voice. Wear headphones to be able to listen better.")
+            Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
         }

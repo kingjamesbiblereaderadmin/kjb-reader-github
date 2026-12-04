@@ -521,6 +521,7 @@ struct VisionAboutView: View {
         ("Voice", "Reading aloud is powered by the built-in system voice on Apple Vision Pro. No audio is recorded, stored or sent anywhere."),
         ("Offline", "The Bible text and these pages are built in, so reading and listening work with no connection at all."),
         ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
+        ("Reading aloud", "Reading aloud uses the device's own voice, Apple's speech synthesis built into the device, not a recording. It is generally clear, but it is not always exact: some words, and especially the older names, may be said differently from how you would say them."),
         ("Trademarks", "Apple Vision Pro and visionOS are trademarks of Apple Inc. Apple, the Apple logo, App Store, iOS and macOS are trademarks of Apple Inc., registered in the U.S. and other countries. Used only to say what this app runs on; King James Bible Reader is not affiliated with or endorsed by Apple."),
     ]
 
