@@ -66,6 +66,7 @@ struct ReaderView: View {
     var body: some View {
         VStack(spacing: 2) {
             topBar
+            stripOptions
             heading
             reading
         }
@@ -112,6 +113,52 @@ struct ReaderView: View {
             barButton("bookmark", label: "Save, highlight or listen from a verse") { verseActions() }
         }
         .padding(.horizontal, 2)
+    }
+
+    /// Owner 2026-12-04: text size and reading speed sit in the strip as well,
+    /// and change the same settings the rest of the app reads, so a change here
+    /// is the change everywhere.
+    private var stripOptions: some View {
+        HStack(spacing: 6) {
+            Button { changeText() } label: {
+                HStack(spacing: 3) {
+                    Image(systemName: "textformat.size")
+                    Text(fontStep > 0 ? "+\(fontStep)" : "\(fontStep)")
+                }
+                .font(.system(size: 10, weight: .semibold))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(.ultraThinMaterial, in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Text size, \(size) points. Tap to change")
+
+            Button { changeSpeed() } label: {
+                HStack(spacing: 3) {
+                    Image(systemName: "speedometer")
+                    Text("\(speed)")
+                }
+                .font(.system(size: 10, weight: .semibold))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(.ultraThinMaterial, in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Reading speed, \(speed). Tap to change")
+        }
+        .padding(.bottom, 1)
+    }
+
+    /// Steps the text size on, wrapping back to the smallest.
+    private func changeText() {
+        fontStep = fontStep >= 6 ? -2 : fontStep + 1
+    }
+
+    /// Steps the reading speed on, wrapping back to the slowest.
+    private func changeSpeed() {
+        speed = speed >= 10 ? 1 : speed + 1
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
