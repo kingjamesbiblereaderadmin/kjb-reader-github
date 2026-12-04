@@ -218,8 +218,9 @@ struct ReaderView: View {
         if let chosen = place.verse {
             return Text(verse.n == chosen ? words.washing() : words)
         }
-        guard !lastSearch.isEmpty else { return Text(words) }
-        return Text(words.marking(lastSearch))
+        // Owner 2026-12-04: nothing is washed outside a search, so a term left
+        // over from an earlier search never lights the chapter up again.
+        return Text(words)
     }
 
     /// Owner 2026-12-04: true when the voice belongs to the chapter on screen.

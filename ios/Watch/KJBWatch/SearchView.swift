@@ -92,5 +92,7 @@ struct SearchView: View {
             }
         }
         .navigationTitle("Search")
+        // Owner 2026-12-04: the term goes with the results.
+        .onDisappear { lastSearch = "" }
     }
 }

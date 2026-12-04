@@ -822,8 +822,9 @@ private struct TVReader: View {
         if let chosen = highlightVerse {
             return Text(verse.n == chosen ? words.washing() : words)
         }
-        let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
-        return Text(term.isEmpty ? words : words.marking(term))
+        // Owner 2026-12-04: nothing is washed outside a search, so a term left
+        // over from an earlier search never lights the chapter up again.
+        return Text(words)
     }
 
     private func changeSpeed(_ step: Int) {
@@ -1483,6 +1484,9 @@ private struct TVSearchView: View {
         }
         .navigationTitle("")
         .onAppear { typing = true }
+        // Owner 2026-12-04: the term goes with the results, so returning to a
+        // chapter later finds it plain.
+        .onDisappear { lastSearch = "" }
     }
 
     private func run() {

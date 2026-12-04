@@ -106,6 +106,9 @@ struct VisionSearchView: View {
                 VisionReader(place: place, chapters: {}, highlightVerse: place.verse)
             }
             .navigationTitle("Search")
+            // Owner 2026-12-04: the term goes with the results, so returning to
+            // a chapter later finds it plain.
+            .onDisappear { lastSearch = "" }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
@@ -185,8 +188,9 @@ struct VisionReader: View {
         if let chosen = highlightVerse {
             return verse.n == chosen ? words.washing() : words
         }
-        let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
-        return term.isEmpty ? words : words.marking(term)
+        // Owner 2026-12-04: nothing is washed outside a search, so a term left
+        // over from an earlier search never lights the chapter up again.
+        return words
     }
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var faceBinding: Binding<String> {
