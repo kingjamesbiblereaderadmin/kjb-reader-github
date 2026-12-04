@@ -748,6 +748,12 @@ struct ReaderView: View {
         if step > 0, place.abbr == "MAL", place.chapter == 4 {
             speech.stop()
             testamentPage = "new"
+            // Owner 2026-12-05: the page is read as soon as it takes the screen,
+            // line by line with each line lit and followed. It used to arrive
+            // silent, so the reading stopped dead after Malachi.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                if !speech.active { readTestament("new") }
+            }
             return
         }
         guard let next = store.neighbour(of: place, step: step) else { return }
