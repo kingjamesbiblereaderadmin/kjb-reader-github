@@ -522,6 +522,9 @@ struct VisionAboutView: View {
         ("Offline", "The Bible text and these pages are built in, so reading and listening work with no connection at all."),
         ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
         ("Reading aloud", "Reading aloud uses the device's own voice, Apple's speech synthesis built into the device, not a recording. It is generally clear, but it is not always exact: some words, and especially the older names, may be said differently from how you would say them."),
+        // Owner 2026-12-04: the website's privacy section for this app, word for
+        // word, as the TV and Watch About pages carry their own.
+        ("Apple Vision Pro app", "The KJB Reader app for Apple Vision Pro is a separate native app, and this section applies to it. It does not collect, share or sell any personal information. No account is needed, and there is no advertising or tracking. The Bible text and fonts are included in the app, so you can read offline. Your preferences, such as font, text size, listening speed, last search and reading position, are stored on your Apple Vision Pro. Deleting the app removes them. Listen uses the speech voices provided by Apple Vision Pro. Web addresses shown in the app lead to websites with their own privacy practices. Apple handles download and App Store account information under its own privacy policy."),
         ("Trademarks", "Apple Vision Pro and visionOS are trademarks of Apple Inc. Apple, the Apple logo, App Store, iOS and macOS are trademarks of Apple Inc., registered in the U.S. and other countries. Used only to say what this app runs on; King James Bible Reader is not affiliated with or endorsed by Apple."),
     ]
 
