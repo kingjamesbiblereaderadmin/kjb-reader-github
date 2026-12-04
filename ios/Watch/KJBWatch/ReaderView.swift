@@ -312,11 +312,13 @@ struct ReaderView: View {
                     .padding(.top, 1)
                     // Owner 2026-12-05: the stanza in the strip lights while the
                     // chapter is read, the way the television's docked head does.
-                    // Owner 2026-12-05: one light at a time. The stanza takes
-                    // the strip once the announcement is done, never during it.
+                    // Owner 2026-12-05: one light at a time. The book name and
+                    // chapter light while they are announced, the stanza lights
+                    // for its own beat, and the verse is the light while the
+                    // words are read.
                     .background(
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(speech.active && !announcing ? Color.accentColor.opacity(0.30) : Color.clear)
+                            .fill(speech.active && speech.onHeading ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
