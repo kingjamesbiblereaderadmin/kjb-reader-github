@@ -758,7 +758,14 @@ private struct TVReader: View {
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
+                // Owner 2026-12-04: the first verse of a stanza brings the whole
+                // page to the top, so the stanza's printed heading sits at the head
+                // of the screen while its name is read; every other verse keeps
+                // the usual centred landing.
+                let opensStanza = verses.first { $0.n == verse }?.h != nil
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(verse, anchor: opensStanza ? .top : .center)
+                }
             }
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
