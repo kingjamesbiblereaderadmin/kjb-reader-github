@@ -248,10 +248,11 @@ def main():
         composite((800, 480)).save(args.preview, optimize=True)
         print(f"preview {args.preview}")
         return
-    # Owner 2026-12-04: the App Store icon is the same app icon the dock shows,
-    # so the build and the store listing carry one icon, not two. The set with
-    # the features stays on the top shelf banner, which is landscape artwork.
-    write((400, 240), "App Icon.imagestack", plain=True)
+    # Owner 2026-12-04: App Store Connect lists two layered assets for the Apple
+    # TV build, the App Store Icon and the Home Screen, and they differ. The App
+    # Store Icon is the plain main app icon; the Home Screen asset is the icon in
+    # a television with the features beside it, the same artwork as the top shelf.
+    write((400, 240), "App Icon.imagestack", plain=False)
     write((1280, 768), "App Icon - App Store.imagestack", plain=True)
     write_shelf()
 
