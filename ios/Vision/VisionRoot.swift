@@ -27,6 +27,7 @@ struct VisionRoot: View {
                 // Owner 2026-12-04: the pages the other platforms have.
                 Section("More") {
                     Button("Gospel") { page = .gospel }
+                    Button("Search") { page = .search }
                     Button("Resources") { page = .resources }
                     Button("About") { page = .about }
                 }
@@ -47,6 +48,11 @@ struct VisionRoot: View {
         }
         .sheet(item: $page) { item in
             switch item {
+            case .search: VisionSearchView { picked in
+                page = nil
+                book = nil
+                place = picked
+            }
             case .gospel: VisionGospelView()
             case .resources: VisionResourcesView()
             case .about: VisionAboutView()
@@ -55,9 +61,65 @@ struct VisionRoot: View {
     }
 }
 
+/// Owner 2026-12-04: search in the headset, the same engine the television uses.
+struct VisionSearchView: View {
+    @EnvironmentObject private var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var search = BibleSearch()
+    @State private var query = ""
+    @AppStorage(Pref.search) private var lastSearch = ""
+    let open: (Place) -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                TextField("Search the Bible", text: $query)
+                    .kjbFont(17)
+                    .onSubmit { run() }
+                if search.searching {
+                    Text("Searching…").foregroundStyle(.secondary)
+                } else if search.searched && search.hits.isEmpty {
+                    Text("No verses found").foregroundStyle(.secondary)
+                }
+                ForEach(search.hits) { hit in
+                    Button { open(hit.place) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(hit.reference)
+                                .kjbFont(15, bold: true)
+                                .foregroundStyle(.red)
+                            Text(AttributedString.marked(hit.text, query))
+                                .kjbFont(15)
+                                .lineLimit(4)
+                        }
+                    }
+                }
+                if search.capped {
+                    Text("Showing the first 150. Add a word to narrow it.")
+                        .kjbFont(13)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Search")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Search") { run() }
+                }
+            }
+        }
+    }
+
+    private func run() {
+        lastSearch = query
+        search.run(query, books: store.books)
+    }
+}
+
 /// The extra pages beside the Bible itself.
 enum VisionPage: String, Identifiable, Hashable {
-    case gospel, resources, about
+    case gospel, search, resources, about
     var id: String { rawValue }
 }
 
@@ -102,6 +164,16 @@ struct VisionReader: View {
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
     private var textSize: CGFloat { 20 + CGFloat(fontStep) * 2 }
+
+    /// Owner 2026-12-04: the verse with the searched words marked, when a search
+    /// is what brought the reader here.
+    private func markedVerse(_ verse: Verse) -> AttributedString {
+        let words = AttributedString.numberedVerse(verse, size: textSize,
+                                                   numberSize: textSize * 0.65,
+                                                   face: face)
+        let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
+        return term.isEmpty ? words : words.marking(term)
+    }
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var faceBinding: Binding<String> {
         Binding(get: { face.rawValue }, set: { faceRaw = $0 })
@@ -194,9 +266,7 @@ struct VisionReader: View {
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
                             }
-                            AttributedString.numberedVerse(verse, size: textSize,
-                                                          numberSize: textSize * 0.65,
-                                                          face: face)
+                            Text(markedVerse(verse))
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)

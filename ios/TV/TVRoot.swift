@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The extra pages the television offers beside the Bible itself.
 enum TVPage: Hashable {
-    case gospel, text, resources, about
+    case gospel, search, text, resources, about
     /// A testament's title page: the one printed before Genesis and before
     /// Matthew, keyed "old" or "new".
     case testament(String)
@@ -10,6 +10,7 @@ enum TVPage: Hashable {
     var title: String {
         switch self {
         case .gospel: return "Gospel"
+        case .search: return "Search"
         case .text: return "Text"
         case .resources: return "Resources"
         case .about: return "About"
@@ -20,6 +21,7 @@ enum TVPage: Hashable {
     var icon: String {
         switch self {
         case .gospel: return "heart.fill"
+        case .search: return "magnifyingglass"
         case .text: return "textformat.size"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
@@ -141,6 +143,12 @@ struct TVRoot: View {
             .navigationDestination(item: $page) { item in
                 switch item {
                 case .gospel: TVGospelView()
+                case .search: TVSearchView { place in
+                    // Owner 2026-12-04: the verse opens in the reader, with the
+                    // searched words still marked in it.
+                    page = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { open = place }
+                }
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
@@ -217,7 +225,7 @@ private struct TVBookList: View {
                     // them; from the row under the title it could not.
                     // Resources sits closest to the books, so one press up from
                     // Genesis reaches it instead of two.
-                    ForEach([TVPage.gospel, .text, .about, .resources], id: \.self) { item in
+                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                         Button {
                             open(item)
                         } label: {
@@ -712,7 +720,11 @@ private struct TVReader: View {
     private var textSize: CGFloat { 30 * ReaderType.scale(fontStep) }
 
     private func verseText(_ verse: Verse) -> Text {
-        AttributedString.numberedVerse(verse, size: textSize, numberSize: textSize * 0.66, face: face)
+        let words = AttributedString.numberedVerse(verse, size: textSize,
+                                                   numberSize: textSize * 0.66, face: face)
+        // Owner 2026-12-04: a verse opened from search keeps its words marked.
+        let term = UserDefaults.standard.string(forKey: Pref.search) ?? ""
+        return Text(term.isEmpty ? words : words.marking(term))
     }
 
     private func changeSpeed(_ step: Int) {
@@ -1289,6 +1301,79 @@ private struct TVTestamentPageView: View {
         let all = ReaderFont.allCases
         let index = all.firstIndex(of: face) ?? 0
         faceRaw = all[(index + 1) % all.count].rawValue
+    }
+}
+
+/// Owner 2026-12-04: search on the television. The remote's keyboard types, the
+/// words are marked in each result, and choosing one opens the reader at it.
+private struct TVSearchView: View {
+    @EnvironmentObject private var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var search = BibleSearch()
+    @State private var query = ""
+    @AppStorage(Pref.search) private var lastSearch = ""
+    @FocusState private var typing: Bool
+    let open: (Place) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 22) {
+                Button { dismiss() } label: {
+                    Label("Main Menu", systemImage: "chevron.left").kjbFont(22)
+                }
+                TextField("Search the Bible", text: $query)
+                    .textFieldStyle(.plain)
+                    .kjbFont(26)
+                    .focused($typing)
+                    .onSubmit { run() }
+                Button { run() } label: {
+                    Label("Search", systemImage: "magnifyingglass").kjbFont(22)
+                }
+            }
+
+            if search.searching {
+                Text("Searching…").kjbFont(22).foregroundStyle(.secondary)
+            } else if search.searched && search.hits.isEmpty {
+                Text("No verses found").kjbFont(22).foregroundStyle(.secondary)
+            }
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    ForEach(search.hits) { hit in
+                        Button { open(hit.place) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(hit.reference)
+                                    .kjbFont(20, bold: true)
+                                    .foregroundStyle(.red)
+                                Text(AttributedString.marked(hit.text, query))
+                                    .kjbFont(20)
+                                    .lineLimit(3)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                        }
+                        .buttonStyle(.card)
+                    }
+                    if search.capped {
+                        Text("Showing the first 150. Add a word to narrow it.")
+                            .kjbFont(18)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 6)
+                    }
+                }
+                .padding(.bottom, 40)
+            }
+        }
+        .padding(.horizontal, 60)
+        .padding(.top, 28)
+        .navigationTitle("")
+        .onAppear { typing = true }
+    }
+
+    private func run() {
+        lastSearch = query
+        search.run(query, books: store.books)
     }
 }
 

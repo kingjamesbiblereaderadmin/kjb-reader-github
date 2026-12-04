@@ -168,6 +168,64 @@ extension EnvironmentValues {
     }
 }
 
+/// Owner 2026-12-04: one verse found by a search, for the television and the
+/// headset. The watch keeps its own lighter copy.
+struct SearchHit: Identifiable, Hashable {
+    let id = UUID()
+    let place: Place
+    let reference: String
+    let text: String
+}
+
+@MainActor
+final class BibleSearch: ObservableObject {
+    @Published var hits: [SearchHit] = []
+    @Published var searching = false
+    @Published var searched = false
+    @Published var capped = false
+    private var task: Task<Void, Never>?
+
+    func run(_ query: String, books: [BookInfo]) {
+        task?.cancel()
+        let words = query.lowercased()
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" })
+            .map(String.init)
+        guard !words.isEmpty else { hits = []; searched = false; return }
+        searching = true
+        searched = true
+        hits = []
+        task = Task.detached(priority: .userInitiated) { [weak self] in
+            var found: [SearchHit] = []
+            var capped = false
+            outer: for book in books {
+                if Task.isCancelled { return }
+                guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
+                for (index, chapter) in chapters.enumerated() {
+                    for verse in chapter {
+                        let lower = verse.t.plainVerse.lowercased()
+                        if words.allSatisfy({ lower.contains($0) }) {
+                            found.append(SearchHit(place: Place(abbr: book.abbr,
+                                                                chapter: index + 1,
+                                                                verse: verse.n),
+                                                   reference: "\(book.name) \(index + 1):\(verse.n)",
+                                                   text: verse.t.plainVerse))
+                            if found.count >= 150 { capped = true; break outer }
+                        }
+                    }
+                }
+            }
+            let result = found
+            let wasCapped = capped
+            await MainActor.run {
+                guard let self else { return }
+                self.hits = result
+                self.capped = wasCapped
+                self.searching = false
+            }
+        }
+    }
+}
+
 extension AttributedString {
     /// Owner 2026-12-04: marks the searched words inside a verse, so a result
     /// can still be seen once it is open in the reader. The verse keeps its own
