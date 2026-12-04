@@ -528,14 +528,9 @@ struct ReaderView: View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
-            if let heading = verse.h {
-                // Owner 2026-12-02: subscripts, notes and postscripts are all
-                // centred, so a section heading sits centred above its verse.
-                Text(AttributedString.verse(heading.capitalized, size: size, face: face))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-            }
+            // Owner 2026-12-04: the Hebrew name heading is not printed in the
+            // body. It is named in the strip, which follows the stanza down the
+            // chapter, so the words start at the verse itself.
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)
