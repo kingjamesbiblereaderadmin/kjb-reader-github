@@ -303,6 +303,9 @@ private struct TVReader: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedVerse: Int?
+    /// Owner 2026-12-04: the superscription, the colophon and the closing
+    /// marker take focus as well, and light up like a verse when they do.
+    @FocusState private var focusedBlock: String?
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -339,8 +342,14 @@ private struct TVReader: View {
                         Text(AttributedString.frontMatter(sub, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(focusedBlock == "front" ? Color.white.opacity(0.12) : Color.clear)
+                            )
                             .focusable(true)
+                            .focused($focusedBlock, equals: "front")
                             .modifier(SpeakingGlow(on: speech.spoken == .front))
                     }
 
@@ -355,8 +364,14 @@ private struct TVReader: View {
                         Text(AttributedString.frontMatter(colophon, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(focusedBlock == "end" ? Color.white.opacity(0.12) : Color.clear)
+                            )
                             .focusable(true)
+                            .focused($focusedBlock, equals: "end")
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
@@ -364,8 +379,14 @@ private struct TVReader: View {
                             .kjbFont(22, bold: true)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(focusedBlock == "marker" ? Color.white.opacity(0.12) : Color.clear)
+                            )
                             .focusable(true)
+                            .focused($focusedBlock, equals: "marker")
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
                     }
                 }
