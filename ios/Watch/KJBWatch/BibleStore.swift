@@ -114,6 +114,15 @@ final class BibleStore: ObservableObject {
         verses(item.abbr, chapter: item.chapter).first { $0.n == item.verse }?.t ?? ""
     }
 
+    /// Owner 2026-12-04: a book's title page as the phone prints it: the
+    /// testament, the PCE title and how many chapters follow.
+    func titlePageLines(_ abbr: String) -> [String] {
+        guard let book = book(abbr) else { return [] }
+        return [book.ot ? "Old Testament" : "New Testament",
+                book.fullName,
+                "\(book.chapters) \(book.chapters == 1 ? "Chapter" : "Chapters")"]
+    }
+
     func reference(_ abbr: String, _ chapter: Int, _ verse: Int? = nil) -> String {
         let name = book(abbr)?.name ?? abbr
         return verse == nil ? "\(name) \(chapter)" : "\(name) \(chapter):\(verse!)"

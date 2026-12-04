@@ -221,20 +221,25 @@ struct ReaderView: View {
     }
 
     /// Start reading aloud, or pause and resume what is already playing.
-    private func listen(from verse: Int?) {
+    private func listen(from verse: Int?, announceBook: Bool = true) {
         if verse == nil && speech.active { speech.toggle(); return }
-        // Owner 2026-12-04: announce it as "Philemon, chapter 1", not "Philemon 1".
-        let announcement = "\(store.book(place.abbr)?.name ?? place.abbr), chapter \(place.chapter)"
-        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        // Owner 2026-12-04: the PCE title at the start of a book, and only the
+        // chapter when the reading carries on inside it.
+        let name = store.book(place.abbr)?.fullName ?? place.abbr
+        let announcement = announceBook ? "\(name), chapter \(place.chapter)"
+                                        : "Chapter \(place.chapter)"
+        var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        if place.chapter == 1 { before = store.titlePageLines(place.abbr) + before }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement, verses: verses, from: verse, speed: speed,
                      before: before, after: after) {
             // The chapter is finished: carry on into the next one.
             guard let next = store.neighbour(of: place, step: 1) else { return }
+            let sameBook = next.abbr == place.abbr
             place = next
             load()
-            listen(from: nil)
+            listen(from: nil, announceBook: !sameBook)
         }
     }
 }

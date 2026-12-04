@@ -26,6 +26,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private let synth = AVSpeechSynthesizer()
     private var spokenOf: [ObjectIdentifier: Spoken] = [:]
     private var lastUtterance: ObjectIdentifier?
+    /// Owner 2026-12-04: what comes after each utterance, so the highlight can
+    /// move on the moment a verse ends instead of waiting for the next to start.
+    private var nextOf: [ObjectIdentifier: Spoken] = [:]
     private var onFinished: (() -> Void)?
     private var generation = 0
 
@@ -90,6 +93,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             for line in after where !line.isEmpty { add(line, .end) }
         }
         guard !utterances.isEmpty else { return }
+        nextOf.removeAll()
+        for (index, utterance) in utterances.enumerated() where index + 1 < utterances.count {
+            if let nextTag = spokenOf[ObjectIdentifier(utterances[index + 1])] {
+                nextOf[ObjectIdentifier(utterance)] = nextTag
+            }
+        }
         lastUtterance = ObjectIdentifier(utterances[utterances.count - 1])
         active = true
         playing = true
@@ -113,6 +122,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         generation += 1
         onFinished = nil
         spokenOf.removeAll()
+        nextOf.removeAll()
         lastUtterance = nil
         if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         playing = false
@@ -136,7 +146,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in
-            guard id == self.lastUtterance else { return }
+            guard id == self.lastUtterance else {
+                // Owner 2026-12-04: hand the highlight straight to the next
+                // verse as this one finishes, so the two never drift apart.
+                if let next = self.nextOf[id] {
+                    self.spoken = next
+                    if case .verse(let number) = next { self.current = number } else { self.current = nil }
+                }
+                return
+            }
             let done = self.onFinished
             self.onFinished = nil
             self.current = nil

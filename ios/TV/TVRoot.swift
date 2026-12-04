@@ -3,6 +3,8 @@ import SwiftUI
 /// The extra pages the television offers beside the Bible itself.
 enum TVPage: Hashable {
     case gospel, text, resources, about
+    /// A book's own title page, e.g. "The First Book of Moses, Called Genesis".
+    case title(String)
 
     var title: String {
         switch self {
@@ -10,6 +12,7 @@ enum TVPage: Hashable {
         case .text: return "Text"
         case .resources: return "Resources"
         case .about: return "About"
+        case .title: return "Title Page"
         }
     }
 
@@ -19,6 +22,7 @@ enum TVPage: Hashable {
         case .text: return "textformat.size"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
+        case .title: return "book.closed"
         }
     }
 }
@@ -92,7 +96,8 @@ struct TVRoot: View {
                     .frame(width: 540)
 
                     if let book {
-                        TVChapterPicker(book: book, focus: $focus) { place in
+                        TVChapterPicker(book: book, focus: $focus,
+                                        showTitle: { page = .title($0) }) { place in
                             open = place
                         }
                         .id(book.abbr)
@@ -117,6 +122,7 @@ struct TVRoot: View {
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
+                case .title(let abbr): TVTitlePageView(abbr: abbr)
                 }
             }
         }
@@ -245,6 +251,7 @@ private struct TVBookList: View {
 private struct TVChapterPicker: View {
     let book: BookInfo
     var focus: FocusState<TVFocus?>.Binding
+    let showTitle: (String) -> Void
     let open: (Place) -> Void
 
     var body: some View {
@@ -257,6 +264,14 @@ private struct TVChapterPicker: View {
                     .lineLimit(4)
                     .minimumScaleFactor(0.5)
                     .fixedSize(horizontal: false, vertical: true)
+                // Owner 2026-12-04: the book's title page, as the phone and
+                // the watch show it before the chapters.
+                Button {
+                    showTitle(book.abbr)
+                } label: {
+                    Label("Title Page", systemImage: "book.closed")
+                        .kjbFont(20)
+                }
                 Text("Choose a chapter")
                     .kjbFont(22)
                     .foregroundStyle(.primary)
@@ -586,10 +601,15 @@ private struct TVReader: View {
         faceRaw = all[(index + 1) % all.count].rawValue
     }
 
-    private func listen(from verse: Int?) {
-        // Owner 2026-12-04: announce it as "Philemon, chapter 1", not "Philemon 1".
-        let announcement = "\(store.book(place.abbr)?.name ?? place.abbr), chapter \(place.chapter)"
-        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+    private func listen(from verse: Int?, announceBook: Bool = true) {
+        // Owner 2026-12-04: the voice reads the book's own PCE title, and says
+        // only the chapter when the reading carries on inside the same book.
+        let name = store.book(place.abbr)?.fullName ?? place.abbr
+        let announcement = announceBook ? "\(name), chapter \(place.chapter)"
+                                        : "Chapter \(place.chapter)"
+        // A book opens with its title page, read aloud before verse one.
+        var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        if place.chapter == 1 { before = store.titlePageLines(place.abbr) + before }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,
@@ -598,8 +618,9 @@ private struct TVReader: View {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
             guard continueReading, let next = store.neighbour(of: place, step: 1) else { return }
+            let sameBook = next.abbr == place.abbr
             place = next
-            listen(from: nil)
+            listen(from: nil, announceBook: !sameBook)
         }
     }
 }
@@ -833,9 +854,9 @@ private struct TVTextSettingsView: View {
                         .kjbFont(16, bold: true)
                         .foregroundStyle(.primary)
                     ForEach(sample) { verse in
-                        Text(AttributedString.numberedVerse(verse, size: sampleSize,
-                                                           numberSize: sampleSize * 0.66,
-                                                           face: face))
+                        AttributedString.numberedVerse(verse, size: sampleSize,
+                                                       numberSize: sampleSize * 0.66,
+                                                       face: face)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -937,6 +958,43 @@ private struct TVIconTile: View {
                     .frame(width: w * 0.34, height: max(5, h * 0.05))
             }
         }
+    }
+}
+
+/// A book's title page, the same words the phone and the watch show.
+private struct TVTitlePageView: View {
+    let abbr: String
+    @EnvironmentObject var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Back", systemImage: "chevron.left")
+                            .kjbFont(22)
+                    }
+                    Spacer(minLength: 0)
+                }
+                ForEach(Array(store.titlePageLines(abbr).enumerated()), id: \.offset) { index, line in
+                    Text(line)
+                        .kjbFont(index == 1 ? 36 : 20, bold: index == 1)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .focusable(true)
+                }
+                Rectangle()
+                    .fill(Color.accentColor)
+                    .frame(width: 140, height: 2)
+                    .padding(.top, 10)
+            }
+            .padding(50)
+        }
+        .navigationTitle("")
     }
 }
 

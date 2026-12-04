@@ -240,10 +240,14 @@ struct VisionReader: View {
         fontStep = min(6, max(-2, fontStep + step))
     }
 
-    private func listen() {
-        // Owner 2026-12-04: announce it as "Philemon, chapter 1", not "Philemon 1".
-        let announcement = "\(store.book(place.abbr)?.name ?? place.abbr), chapter \(place.chapter)"
-        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+    private func listen(announceBook: Bool = true) {
+        // Owner 2026-12-04: the PCE title at the start of a book, and only the
+        // chapter when the reading carries on inside it.
+        let name = store.book(place.abbr)?.fullName ?? place.abbr
+        let announcement = announceBook ? "\(name), chapter \(place.chapter)"
+                                        : "Chapter \(place.chapter)"
+        var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        if place.chapter == 1 { before = store.titlePageLines(place.abbr) + before }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,
@@ -251,8 +255,9 @@ struct VisionReader: View {
                      before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends.
             guard let next = store.neighbour(of: place, step: 1) else { return }
+            let sameBook = next.abbr == place.abbr
             place = next
-            listen()
+            listen(announceBook: !sameBook)
         }
     }
 }
