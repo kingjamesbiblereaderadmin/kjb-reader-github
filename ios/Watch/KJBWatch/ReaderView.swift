@@ -208,11 +208,17 @@ struct ReaderView: View {
                 load()
                 guard let target = jump else { return }
                 jump = nil
-                // The rows have to exist before there is anything to scroll to,
-                // and a long chapter lays them out over a beat, so the jump is
-                // made again a couple of times rather than once.
-                for step in [150, 400, 700] {
-                    try? await Task.sleep(nanoseconds: UInt64(step) * 1_000_000)
+                // Owner 2026-12-04: the jump is made again until the verse row
+                // has actually been laid out, however many tries that takes, and
+                // a few more after that in case the scroll did not take.
+                var tries = 0
+                while rowHeights[target] == nil && tries < 40 {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    tries += 1
+                }
+                for _ in 0..<3 {
+                    try? await Task.sleep(nanoseconds: 250_000_000)
                     withAnimation { proxy.scrollTo(target, anchor: .top) }
                 }
             }
