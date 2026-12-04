@@ -363,17 +363,33 @@ struct ReaderView: View {
     /// The testament title page: read it, or carry on into its first chapter.
     private func testamentOverlay(_ key: String) -> some View {
         VStack(spacing: 6) {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 6) {
-                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { _, line in
+                    // Owner 2026-12-05: this copy of the title page follows the
+                    // voice down its lines too, so both ways of opening it behave
+                    // the same and neither reads off the bottom of the watch.
+                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 2)
+                            .id(index)
+                            .background(
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(speech.spoken == .frontLine(index)
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
+            }
+            .onChange(of: speech.spoken) { spoken in
+                guard case .frontLine(let index) = spoken else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+            }
             }
             HStack(spacing: 8) {
                 Button { readTestament(key) } label: {
@@ -393,7 +409,7 @@ struct ReaderView: View {
     private func readTestament(_ key: String) {
         if speech.playing { speech.toggle(); return }
         speech.stop()
-        speech.read(lines: store.front.testamentLines(key), speed: speed)
+        speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true)
     }
 
     private func openFirstChapter(_ key: String) {
