@@ -8,11 +8,6 @@
 	<string>KJB Reader</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIcons</key>
-	<dict>
-		<key>CFBundlePrimaryIcon</key>
-		<string>AppIcon</string>
-	</dict>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -25,15 +20,15 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-<key>UIAppFonts</key>
-<array>
-	<string>OpenDyslexic-Regular.ttf</string>
-	<string>OpenDyslexic-Bold.ttf</string>
-	<string>OpenDyslexic-Italic.ttf</string>
-	<string>AtkinsonHyperlegible-Regular.ttf</string>
-	<string>AtkinsonHyperlegible-Bold.ttf</string>
-	<string>AtkinsonHyperlegible-Italic.ttf</string>
-</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>OpenDyslexic-Regular.ttf</string>
+		<string>OpenDyslexic-Bold.ttf</string>
+		<string>OpenDyslexic-Italic.ttf</string>
+		<string>AtkinsonHyperlegible-Regular.ttf</string>
+		<string>AtkinsonHyperlegible-Bold.ttf</string>
+		<string>AtkinsonHyperlegible-Italic.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -43,5 +38,7 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict/>
 </dict>
 </plist>
