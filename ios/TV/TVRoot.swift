@@ -576,6 +576,9 @@ private struct TVReader: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 8)
+        // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
+        // above it rather than beside the mark.
+        .padding(.top, verse.startsParagraph ? 20 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 8)

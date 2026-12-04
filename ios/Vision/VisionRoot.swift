@@ -201,6 +201,9 @@ struct VisionReader: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
+                        // Owner 2026-12-04: the paragraph gap sits above a
+                        // pilcrow verse, not beside the mark.
+                        .padding(.top, verse.startsParagraph ? 14 : 0)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
                             RoundedRectangle(cornerRadius: 6)

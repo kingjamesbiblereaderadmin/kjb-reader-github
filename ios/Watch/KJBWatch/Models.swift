@@ -18,6 +18,12 @@ struct Verse: Codable, Identifiable, Hashable {
     let t: String
     let h: String?
     var id: Int { n }
+
+    /// Owner 2026-12-04: a verse that opens with a pilcrow begins a paragraph,
+    /// so the reader puts a paragraph gap above it.
+    var startsParagraph: Bool {
+        t.trimmingCharacters(in: .whitespaces).hasPrefix("\u{00B6}")
+    }
 }
 
 /// A place in the Bible; `verse` is only set when jumping to a verse.
@@ -182,11 +188,12 @@ extension View {
 /// The PCE text marks supplied words with [brackets]. The website sets those in
 /// italic, so every platform does the same instead of printing the brackets.
 extension AttributedString {
-    /// Owner 2026-12-04: a pilcrow stands on its own, with one space either
-    /// side, so it never runs into the verse number or the words around it.
+    /// Owner 2026-12-04: the pilcrow sits at the head of the verse with a space
+    /// after it. The paragraph break it stands for is the gap above the verse,
+    /// not a gap beside the mark.
     static func pilcrowSpaced(_ text: String) -> String {
         guard text.contains("\u{00B6}") else { return text }
-        var out = text.replacingOccurrences(of: "\u{00B6}", with: " \u{00B6} ")
+        var out = text.replacingOccurrences(of: "\u{00B6}", with: "\u{00B6} ")
         while out.contains("  ") { out = out.replacingOccurrences(of: "  ", with: " ") }
         return out.trimmingCharacters(in: .whitespaces)
     }

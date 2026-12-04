@@ -70,6 +70,9 @@ struct ReaderView: View {
                     }
                     ForEach(verses) { verse in
                         verseRow(verse)
+                            // Owner 2026-12-04: the paragraph gap sits above a
+                            // pilcrow verse, not beside the mark.
+                            .padding(.top, verse.startsParagraph ? 10 : 0)
                             .id(verse.n)
                             // A tap used to open the verse menu, which fought the
                             // scroll gesture. Hold instead, so dragging always
