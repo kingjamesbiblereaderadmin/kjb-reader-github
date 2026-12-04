@@ -49,10 +49,24 @@ struct TVRoot: View {
     /// chapter it opens does not repeat it.
     @State private var skipTestamentPage = false
     @FocusState private var focus: TVFocus?
+    /// Owner 2026-12-04: the home opens with nothing selected, and the very
+    /// first launch opens on a welcome screen instead of the book list.
+    @FocusState private var resting: Bool
+    @AppStorage(Pref.welcome) private var welcomed = false
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 14) {
+                // Owner 2026-12-04: nothing on the home is selected on arrival.
+                // This invisible target holds the default focus, so no row
+                // lights up until the remote is first used.
+                Button(action: {}) { Color.clear.frame(width: 1, height: 1) }
+                    .buttonStyle(.plain)
+                    .opacity(0.02)
+                    .accessibilityHidden(true)
+                    .focused($resting, equals: true)
+                    .defaultFocus($resting, true)
+
                 // Owner 2026-12-04: the home carries the title alone, centred;
                 // the icon with the features lives in the television's own icon.
                 Text("KJB Reader")
@@ -127,7 +141,15 @@ struct TVRoot: View {
             }
         }
         .onAppear {
-            if focus == nil { focus = .book(store.books.first?.abbr ?? "GEN") }
+            // Owner 2026-12-04: the home starts with nothing selected. The
+            // first row lights when the remote is first used, not before.
+            if focus == nil { resting = true }
+        }
+        // Owner 2026-12-04: the first launch opens on a welcome screen, so the
+        // app introduces itself once and the home is entered from there.
+        .fullScreenCover(isPresented: Binding(get: { !welcomed },
+                                              set: { done in if !done { welcomed = true } })) {
+            TVWelcome { welcomed = true }
         }
         .onChange(of: page) { value in
             // Owner 2026-12-04: back from the Gospel, Resources, About, Text or
@@ -1336,5 +1358,75 @@ private struct TVResourcesView: View {
             .padding(50)
         }
         .navigationTitle("")
+    }
+}
+
+/// Owner 2026-12-04: what the app says the first time it is opened. The icon
+/// sits inside a television, as it does on the top shelf, and the features are
+/// listed beside it in the chosen typeface.
+private struct TVWelcome: View {
+    var start: () -> Void
+    @FocusState private var ready: Bool
+
+    private let features = [
+        "The Authorised Version, King James Bible, 1611",
+        "Read or listen, chapter by chapter",
+        "The words of Christ in red, italics as printed",
+        "Paragraph marks and supplied words kept",
+        "Works offline, on the television",
+    ]
+
+    var body: some View {
+        VStack(spacing: 34) {
+            Text("KJB Reader")
+                .kjbFont(64, bold: true)
+                .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
+                                                startPoint: .leading, endPoint: .trailing))
+                .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
+
+            HStack(alignment: .center, spacing: 64) {
+                television
+                VStack(alignment: .leading, spacing: 18) {
+                    ForEach(features, id: \.self) { line in
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Text("•")
+                                .kjbFont(26)
+                                .foregroundStyle(.yellow)
+                            Text(line).kjbFont(26)
+                        }
+                    }
+                }
+            }
+
+            Button(action: start) {
+                Text("Get Started")
+                    .kjbFont(30, bold: true)
+                    .padding(.horizontal, 46)
+                    .padding(.vertical, 16)
+            }
+            .buttonStyle(.card)
+            .focused($ready, equals: true)
+            .defaultFocus($ready, true)
+        }
+        .padding(70)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
+    }
+
+    private var television: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 26).fill(Color.white.opacity(0.10))
+                RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.45), lineWidth: 5)
+                Image("AppIconArt")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 300, height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .frame(width: 460, height: 300)
+            Rectangle().fill(Color.white.opacity(0.35)).frame(width: 130, height: 12)
+            RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.35)).frame(width: 220, height: 10)
+        }
     }
 }

@@ -65,6 +65,7 @@ enum Pref {
     static let face = "kjb.face"             // ReaderFont rawValue
     static let numbers = "kjb.numbers"       // Bool
     static let speed = "kjb.speed"           // 1 ... 9 (5 = normal)
+    static let welcome = "kjb.welcome"       // Bool, set once the welcome is done
 }
 
 /// The front matter the phone draws itself, exported by
