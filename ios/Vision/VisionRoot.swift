@@ -46,6 +46,9 @@ struct VisionRoot: View {
                 }
             }
             .navigationSplitViewColumnWidth(min: 250, ideal: 290, max: 400)
+            // Owner 2026-12-05: the contents show a scroll bar the eyes can take
+            // hold of and drag, instead of one that only appears while scrolling.
+            .scrollIndicators(.visible)
             .navigationTitle("KJB Reader")
         } detail: {
             if let book {
@@ -150,6 +153,7 @@ struct VisionSearchView: View {
             .navigationDestination(item: $opened) { place in
                 VisionReader(place: place, chapters: {}, highlightVerse: place.verse)
             }
+            .scrollIndicators(.visible)
             .navigationTitle("Search")
             // Owner 2026-12-04: the term goes with the results, so returning to
             // a chapter later finds it plain.
@@ -574,6 +578,8 @@ struct VisionGospelView: View {
             }
             .padding(24)
         }
+        // Owner 2026-12-05: the page shows a scroll bar the eyes can take hold of.
+        .scrollIndicators(.visible)
     }
 }
 
@@ -634,6 +640,8 @@ struct VisionResourcesView: View {
             }
             .padding(24)
         }
+        // Owner 2026-12-05: the page shows a scroll bar the eyes can take hold of.
+        .scrollIndicators(.visible)
     }
 }
 
@@ -723,6 +731,8 @@ struct VisionAboutView: View {
             }
             .padding(24)
         }
+        // Owner 2026-12-05: the page shows a scroll bar the eyes can take hold of.
+        .scrollIndicators(.visible)
     }
 }
 

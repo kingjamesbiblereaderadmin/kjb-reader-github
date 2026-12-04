@@ -125,7 +125,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Asking for a spoken-audio category in the headset raises an exception
         // Swift cannot catch, which closed the app the moment Listen was pressed,
         // so the session is left exactly as the system set it.
-        trouble = "left to the system"
+        // Owner 2026-12-05: the category is left to the system, because asking
+        // for a spoken-audio category in the headset raises an exception Swift
+        // cannot catch. The session is still woken, though: left asleep the voice
+        // reported that it had started and nothing came out of the headset.
+        do {
+            try session.setActive(true, options: [])
+            trouble = "session woken"
+        } catch {
+            trouble = "activation error \(error.localizedDescription)"
+        }
         #else
         do {
             #if os(watchOS)
