@@ -147,12 +147,9 @@ struct TVRoot: View {
             .navigationDestination(item: $page) { item in
                 switch item {
                 case .gospel: TVGospelView()
-                case .search: TVSearchView { place in
-                    // Owner 2026-12-04: the verse opens in the reader, with the
-                    // searched words still marked in it.
-                    page = nil
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { open = place }
-                }
+                // Owner 2026-12-04: the search view opens the reader itself, so
+                // it hands back only the way to the main menu.
+                case .search: TVSearchView(goHome: { page = nil })
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
@@ -500,6 +497,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the verse a search result opened. It alone is washed,
     /// and the column offers the way back to the results.
     var highlightVerse: Int? = nil
+    /// Owner 2026-12-04: how Main Menu leaves, when the reader was opened on top
+    /// of the search results rather than straight from the home.
+    var onMainMenu: (() -> Void)? = nil
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -667,7 +667,10 @@ private struct TVReader: View {
                 playerPanel("Navigate") {
                     Button {
                         speech.stop()
-                        dismiss()
+                        // Owner 2026-12-04: Main Menu always goes to the main
+                        // menu itself, even when the reader sits on top of the
+                        // search results. Back to Search is the way to those.
+                        if let onMainMenu { onMainMenu() } else { dismiss() }
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
@@ -1430,7 +1433,8 @@ private struct TVSearchView: View {
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     @FocusState private var typing: Bool
-    let open: (Place) -> Void
+    /// Owner 2026-12-04: how the page sends the remote back to the main menu.
+    let goHome: () -> Void
     /// Owner 2026-12-04: the verse opens on top of the results, so Back to
     /// Search returns to them with the list still in place.
     @State private var opened: Place?
@@ -1490,7 +1494,7 @@ private struct TVSearchView: View {
         .navigationDestination(item: $opened) { place in
             // Owner 2026-12-04: the verse opens on top of the results, so Back
             // to Search returns to them.
-            TVReader(place: place, highlightVerse: place.verse)
+            TVReader(place: place, highlightVerse: place.verse, onMainMenu: goHome)
         }
         .navigationTitle("")
         .onAppear { typing = true }
