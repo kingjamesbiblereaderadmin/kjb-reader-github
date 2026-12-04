@@ -75,11 +75,13 @@ enum Pronunciation {
         // C\u00e6sarea and their kin. The engine reads it off the letters, so it is
         // spelled out here, which is also the spelling the pinned forms are
         // keyed by ("judaea" is joo-DEE-uh).
+        // Swift spells a character escape with braces; the ligature is written
+        // out plainly here, which is also easier to read.
         out = out
-            .replacingOccurrences(of: "\u00e6", with: "ae")
-            .replacingOccurrences(of: "\u00c6", with: "Ae")
-            .replacingOccurrences(of: "\u0153", with: "oe")
-            .replacingOccurrences(of: "\u0152", with: "Oe")
+            .replacingOccurrences(of: "æ", with: "ae")
+            .replacingOccurrences(of: "Æ", with: "Ae")
+            .replacingOccurrences(of: "œ", with: "oe")
+            .replacingOccurrences(of: "Œ", with: "Oe")
         out = out.replacingOccurrences(of: "(their\\s+)desert", with: "$1dih-zurt",
                                        options: [.regularExpression, .caseInsensitive])
 
