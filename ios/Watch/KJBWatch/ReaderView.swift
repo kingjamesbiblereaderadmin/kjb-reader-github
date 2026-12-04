@@ -222,12 +222,15 @@ struct ReaderView: View {
         VStack(spacing: 0) {
             Text(store.book(place.abbr)?.fullName ?? place.abbr)
                 .kjbFont(12, bold: true)
-                // Owner 2026-12-04: the book name stays on one line, as it was,
-                // now across the full width since the clock left the row, and
-                // shrinks far enough that the longest name is never clipped.
-                .lineLimit(1)
-                .minimumScaleFactor(0.3)
+                // Owner 2026-12-04: the book name is centred and fits on one
+                // line when it can; a name too long for the width wraps to a
+                // second row instead of being clipped, and shrinks only if even
+                // two rows cannot hold it.
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.4)
                 .allowsTightening(true)
+                .frame(maxWidth: .infinity)
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
