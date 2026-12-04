@@ -7,9 +7,17 @@ struct KJBVisionApp: App {
 
     var body: some Scene {
         WindowGroup {
-            VisionLaunch()
-                .environmentObject(store)
-                .environmentObject(speech)
+            Group {
+                // Owner 2026-12-05: the probe app is built with this condition, so
+                // one run says whether a press reaches the app at all.
+                #if KJB_PRESS_PROBE
+                PressProbe()
+                #else
+                VisionLaunch()
+                #endif
+            }
+            .environmentObject(store)
+            .environmentObject(speech)
         }
         // Owner 2026-12-04: the window opens wide enough for the sidebar and the
         // reading column side by side, and cannot be dragged narrower than that,
