@@ -15,7 +15,14 @@ struct SavedView: View {
                 NavigationLink(value: Place(abbr: item.abbr, chapter: item.chapter, verse: item.verse)) {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 5) {
-                            if let mark = item.mark { Circle().fill(mark.color).frame(width: 9, height: 9) }
+                            // Owner 2026-12-04: every saved verse carries the
+                            // same dot, filled with its highlight colour when it
+                            // has one, so the list reads evenly instead of only
+                            // the coloured verse having a mark.
+                            Circle()
+                                .fill(item.mark?.color ?? Color.clear)
+                                .overlay(Circle().strokeBorder(item.mark == nil ? Color.secondary.opacity(0.5) : Color.clear))
+                                .frame(width: 9, height: 9)
                             Text(store.reference(item.abbr, item.chapter, item.verse))
                                 .font(.footnote.weight(.semibold)).foregroundColor(.red)
                         }

@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 shadow-lg shadow-slate-500/30 mb-4">
           <Shield className="w-7 h-7 text-white" />
         </div>
-        <h1 className="font-serif text-4xl font-bold text-foreground mb-2">Privacy Policy</h1>
+        <h1 className="font-serif text-4xl font-bold text-foreground mb-2">App User Policy</h1>
         <p className="font-sans text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
         <div className="mt-4 w-16 h-px bg-accent mx-auto" />
         </div>
