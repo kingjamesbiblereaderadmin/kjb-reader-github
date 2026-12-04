@@ -1506,6 +1506,9 @@ private struct TVSearchView: View {
     /// Owner 2026-12-04: the verse opens on top of the results, so Back to
     /// Search returns to them with the list still in place.
     @State private var opened: Place?
+    /// Owner 2026-12-04: whole words only, and which testament to look in.
+    @State private var wholeWords = false
+    @State private var scope: TestamentScope = .all
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -1521,6 +1524,31 @@ private struct TVSearchView: View {
                 Button { run() } label: {
                     Label("Search", systemImage: "magnifyingglass").kjbFont(22)
                 }
+            }
+
+            // Owner 2026-12-04: All, the Old Testament or the New, and whole
+            // words on their own rather than inside longer ones.
+            HStack(spacing: 16) {
+                ForEach(TestamentScope.allCases) { option in
+                    Button {
+                        scope = option
+                        rerun()
+                    } label: {
+                        Label(option.title,
+                              systemImage: scope == option ? "largecircle.fill.circle" : "circle")
+                            .kjbFont(20)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Button {
+                    wholeWords.toggle()
+                    rerun()
+                } label: {
+                    Label("Whole words",
+                          systemImage: wholeWords ? "checkmark.square.fill" : "square")
+                        .kjbFont(20)
+                }
+                .buttonStyle(.bordered)
             }
 
             if search.searching {
@@ -1585,7 +1613,15 @@ private struct TVSearchView: View {
 
     private func run() {
         lastSearch = query
-        search.run(query, books: store.books, front: store.front)
+        search.run(query, books: store.books, front: store.front,
+                   wholeWords: wholeWords, scope: scope)
+    }
+
+    /// A change of option searches again, so the list matches the options
+    /// without the reader having to type the words a second time.
+    private func rerun() {
+        guard !query.isEmpty else { return }
+        run()
     }
 }
 

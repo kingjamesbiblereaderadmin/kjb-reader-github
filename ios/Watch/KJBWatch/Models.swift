@@ -252,6 +252,27 @@ enum SearchText {
         "chaldeans": "chaldaeans",
     ]
 
+    /// Owner 2026-12-04: whether the words are there. With whole words asked
+    /// for, a hit only counts where it stands on its own, so "love" no longer
+    /// finds "beloved" or "loveth".
+    static func contains(_ haystack: String, _ needle: String, wholeWords: Bool) -> Bool {
+        guard wholeWords else { return haystack.contains(needle) }
+        func letterish(_ c: Character?) -> Bool {
+            guard let c = c else { return false }
+            return c.isLetter || c.isNumber || c == "'"
+        }
+        var from = haystack.startIndex
+        while from < haystack.endIndex,
+              let found = haystack.range(of: needle, range: from..<haystack.endIndex) {
+            let before = found.lowerBound > haystack.startIndex
+                ? haystack[haystack.index(before: found.lowerBound)] : nil
+            let after = found.upperBound < haystack.endIndex ? haystack[found.upperBound] : nil
+            if !letterish(before) && !letterish(after) { return true }
+            from = haystack.index(after: found.lowerBound)
+        }
+        return false
+    }
+
     /// Each word of the query with every spelling that counts as that word, so
     /// the search asks for a word rather than one way of spelling it.
     static func wordGroups(_ query: String) -> [[String]] {
@@ -263,6 +284,26 @@ enum SearchText {
 }
 
 @MainActor
+/// Owner 2026-12-04: which half of the Bible a search looks in.
+enum TestamentScope: String, CaseIterable, Identifiable {
+    case all, old, new
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .old: return "Old Testament"
+        case .new: return "New Testament"
+        }
+    }
+    func admits(_ book: BookInfo) -> Bool {
+        switch self {
+        case .all: return true
+        case .old: return book.ot
+        case .new: return !book.ot
+        }
+    }
+}
+
 final class BibleSearch: ObservableObject {
     @Published var hits: [SearchHit] = []
     @Published var searching = false
@@ -270,7 +311,8 @@ final class BibleSearch: ObservableObject {
     @Published var capped = false
     private var task: Task<Void, Never>?
 
-    func run(_ query: String, books: [BookInfo], front: FrontMatter = FrontMatter()) {
+    func run(_ query: String, books: [BookInfo], front: FrontMatter = FrontMatter(),
+             wholeWords: Bool = false, scope: TestamentScope = .all) {
         task?.cancel()
         let groups = SearchText.wordGroups(query)
         guard !groups.isEmpty else { hits = []; searched = false; return }
@@ -282,12 +324,13 @@ final class BibleSearch: ObservableObject {
             func says(_ text: String) -> Bool {
                 let plain = SearchText.normalized(text)
                 return groups.allSatisfy { group in
-                    group.contains { plain.contains($0) }
+                    group.contains { SearchText.contains(plain, $0, wholeWords: wholeWords) }
                 }
             }
             // Owner 2026-12-04: every match is returned, not the first 150.
             for book in books {
                 if Task.isCancelled { return }
+                guard scope.admits(book) else { continue }
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
                     let number = index + 1

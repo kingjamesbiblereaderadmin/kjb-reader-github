@@ -72,6 +72,9 @@ struct VisionSearchView: View {
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
     /// returns to them rather than closing the whole sheet.
     @State private var opened: Place?
+    /// Owner 2026-12-04: whole words only, and which testament to look in.
+    @State private var wholeWords = false
+    @State private var scope: TestamentScope = .all
 
     var body: some View {
         NavigationStack {
@@ -79,6 +82,17 @@ struct VisionSearchView: View {
                 TextField("Search the Bible", text: $query)
                     .kjbFont(17)
                     .onSubmit { run() }
+                // Owner 2026-12-04: All, the Old Testament or the New, and
+                // whole words on their own rather than inside longer ones.
+                Picker("Testament", selection: $scope) {
+                    ForEach(TestamentScope.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: scope) { _ in rerun() }
+                Toggle("Whole words", isOn: $wholeWords)
+                    .onChange(of: wholeWords) { _ in rerun() }
                 if search.searching {
                     Text("Searching…").foregroundStyle(.secondary)
                 } else if search.searched && search.hits.isEmpty {
@@ -130,7 +144,15 @@ struct VisionSearchView: View {
 
     private func run() {
         lastSearch = query
-        search.run(query, books: store.books, front: store.front)
+        search.run(query, books: store.books, front: store.front,
+                   wholeWords: wholeWords, scope: scope)
+    }
+
+    /// A change of option searches again, so the list matches the options
+    /// without the reader having to type the words a second time.
+    private func rerun() {
+        guard !query.isEmpty else { return }
+        run()
     }
 }
 

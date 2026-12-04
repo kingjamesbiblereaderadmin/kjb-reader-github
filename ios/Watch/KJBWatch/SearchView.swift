@@ -9,15 +9,26 @@ struct SearchView: View {
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
     @AppStorage(Pref.search) private var lastSearch = ""
+    /// Owner 2026-12-04: the search asks only for whole words when wanted, and
+    /// only in the testament chosen.
+    @State private var wholeWords = false
+    @State private var scope: TestamentScope = .all
 
     var body: some View {
         List {
             TextField("Search the Bible", text: $query)
                 .submitLabel(.search)
-                .onSubmit {
-                    lastSearch = query
-                    model.run(query, books: store.books, front: store.front)
+                .onSubmit { run() }
+            // Owner 2026-12-04: All, the Old Testament or the New, and whole
+            // words on their own rather than inside longer ones.
+            Picker("Testament", selection: $scope) {
+                ForEach(TestamentScope.allCases) { option in
+                    Text(option.title).tag(option)
                 }
+            }
+            .onChange(of: scope) { _ in rerun() }
+            Toggle("Whole words", isOn: $wholeWords)
+                .onChange(of: wholeWords) { _ in rerun() }
             if model.searching {
                 HStack { ProgressView(); Text("Searching…").foregroundStyle(.secondary) }
             } else if model.searched && model.hits.isEmpty {
@@ -54,5 +65,18 @@ struct SearchView: View {
         .navigationTitle("Search")
         // Owner 2026-12-04: the term goes with the results.
         .onDisappear { lastSearch = "" }
+    }
+
+    private func run() {
+        lastSearch = query
+        model.run(query, books: store.books, front: store.front,
+                  wholeWords: wholeWords, scope: scope)
+    }
+
+    /// A change of option searches again, so the list matches the options
+    /// without the reader having to type the words a second time.
+    private func rerun() {
+        guard !query.isEmpty else { return }
+        run()
     }
 }
