@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GospelView: View {
+    @EnvironmentObject private var nav: Nav
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
@@ -19,7 +20,7 @@ struct GospelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Button { dismiss() } label: {
+                Button { nav.home() } label: {
                     Label("Main Menu", systemImage: "chevron.left").kjbFont(10)
                 }
                 .buttonStyle(.plain)
@@ -51,6 +52,7 @@ struct GospelView: View {
 }
 
 struct ResourcesView: View {
+    @EnvironmentObject private var nav: Nav
     @Environment(\.dismiss) private var dismiss
 
     /// Owner 2026-12-04: every resource the phone lists, in the phone's own
@@ -99,7 +101,7 @@ struct ResourcesView: View {
     var body: some View {
         List {
             // Owner 2026-12-04: a way straight back to the main menu.
-            Button { dismiss() } label: {
+            Button { nav.home() } label: {
                 Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
             }
             .buttonStyle(.plain)
@@ -142,6 +144,7 @@ struct ResourcesView: View {
 }
 
 struct AboutView: View {
+    @EnvironmentObject private var nav: Nav
     /// Owner 2026-12-04: the version is the version, with no build number in
     /// brackets after it.
     private var version: String {
@@ -221,7 +224,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Button { dismiss() } label: {
+            Button { nav.home() } label: {
                 Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
             }
             .buttonStyle(.plain)

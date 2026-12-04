@@ -43,9 +43,17 @@ enum Route: String, Hashable, CaseIterable {
     }
 }
 
+/// Owner 2026-12-04: the reader's whole stack, held where every page can reach
+/// it, so Main Menu always goes home instead of back one screen.
+final class Nav: ObservableObject {
+    @Published var path = NavigationPath()
+
+    func home() { path = NavigationPath() }
+}
+
 struct RootView: View {
     @EnvironmentObject var store: BibleStore
-    @State private var path = NavigationPath()
+    @EnvironmentObject private var nav: Nav
 
     /// The pages shown as tiles, two to a row. About stays a small link at the
     /// foot of the screen so the tiles keep their size.
@@ -54,7 +62,7 @@ struct RootView: View {
     private var resume: Place { store.last ?? Place(abbr: "GEN", chapter: 1) }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack(path: $nav.path) {
             ScrollView {
                 VStack(spacing: 8) {
                     heading
@@ -182,6 +190,7 @@ struct RootView: View {
 
 struct ContentsView: View {
     @EnvironmentObject var store: BibleStore
+    @EnvironmentObject private var nav: Nav
     @Environment(\.dismiss) private var dismiss
     // Owner 2026-12-04: the testaments start closed, so the page is two buttons
     // and a way back rather than a wall of sixty-six names.
@@ -190,7 +199,7 @@ struct ContentsView: View {
 
     var body: some View {
         List {
-            Button { dismiss() } label: {
+            Button { nav.home() } label: {
                 Label("Main Menu", systemImage: "chevron.left")
                     .kjbFont(11, bold: true)
             }
@@ -242,6 +251,7 @@ struct ContentsView: View {
 
 struct ChapterGrid: View {
     let book: BookInfo
+    @EnvironmentObject var store: BibleStore
     private let columns = [GridItem(.adaptive(minimum: 34), spacing: 5)]
 
     var body: some View {
@@ -275,5 +285,10 @@ struct ChapterGrid: View {
         }
         .navigationTitle(book.name)
         .navigationBarTitleDisplayMode(.inline)
+        // Owner 2026-12-04: choosing a book makes it the book being read, so the
+        // home screen's Continue card names it.
+        .onAppear {
+            store.last = Place(abbr: book.abbr, chapter: 1)
+        }
     }
 }
