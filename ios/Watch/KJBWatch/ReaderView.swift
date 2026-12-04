@@ -79,10 +79,10 @@ struct ReaderView: View {
                 }
                 .padding(.horizontal, 1)
                 // Owner 2026-12-04: watchOS keeps its own clock and offers no
-                // way to hide it, so the strip runs to the very top beneath it
-                // rather than leaving a blank band, and the words scroll under
-                // both.
-                .padding(.top, 20)
+                // way to hide it. The material still runs to the very top so no
+                // blank band appears, but the heading starts below the clock
+                // rather than under it, so the two never overlap.
+                .padding(.top, 34)
                 .padding(.bottom, 2)
                 .background(.ultraThinMaterial)
             }
@@ -226,7 +226,8 @@ struct ReaderView: View {
                 // now across the full width since the clock left the row, and
                 // shrinks far enough that the longest name is never clipped.
                 .lineLimit(1)
-                .minimumScaleFactor(0.35)
+                .minimumScaleFactor(0.3)
+                .allowsTightening(true)
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
