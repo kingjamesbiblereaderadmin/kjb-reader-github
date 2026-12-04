@@ -506,12 +506,18 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the verse a search result opened. It alone is washed,
     /// and the column offers the way back to the results.
     var highlightVerse: Int? = nil
+    /// Owner 2026-12-04: the words that were searched for, so the reader marks
+    /// the term itself rather than washing the whole verse.
+    var markTerm: String? = nil
     /// Owner 2026-12-04: how Main Menu leaves, when the reader was opened on top
     /// of the search results rather than straight from the home.
     var onMainMenu: (() -> Void)? = nil
     /// Owner 2026-12-04: the New Testament title page, shown over the chapter
     /// after Malachi 4 so the hand-over never passes through the main menu.
     @State private var testamentPage = false
+    /// Owner 2026-12-04: true while the reader is landing on a chapter that will
+    /// start speaking by itself, so verse 1 never flashes as selected.
+    @State private var arrivingWash = false
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -565,8 +571,12 @@ private struct TVReader: View {
             // it, stays silent until Play is pressed.
             if autoPlay, !autoPlayUsed {
                 autoPlayUsed = true
+                arrivingWash = true
                 onAutoPlayDone()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { listen(from: nil) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    listen(from: nil)
+                    arrivingWash = false
+                }
             }
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
@@ -827,7 +837,7 @@ private struct TVReader: View {
                 // wash is hidden, so the only light on the page is the verse
                 // being spoken; the remote still moves through the chapter.
                 .fill(speaking ? Color.accentColor.opacity(0.30)
-                               : (speech.playing ? Color.clear
+                               : ((speech.playing || arrivingWash) ? Color.clear
                                   : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear)))
         )
         // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
@@ -848,7 +858,11 @@ private struct TVReader: View {
         // Owner 2026-12-04: from search, only the chosen verse is washed, so the
         // reader shows the verse that was clicked rather than every match.
         if let chosen = highlightVerse {
-            return Text(verse.n == chosen ? words.washing() : words)
+            guard verse.n == chosen else { return Text(words) }
+            // Owner 2026-12-04: in the reader only the search term is marked,
+            // the same way the results mark it, instead of the whole verse.
+            if let term = markTerm, !term.isEmpty { return Text(words.marking(term)) }
+            return Text(words.washing())
         }
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.
@@ -1378,6 +1392,9 @@ private struct TVTestamentPageView: View {
         // stacked at the top, so the title stands tall and the gaps between the
         // lines grow with the screen.
         GeometryReader { geo in
+        // Owner 2026-12-04: the page shrinks its own type until the whole page
+        // fits the screen, so nothing is ever cut off and nothing has to scroll.
+        let fit = fitScale(width: geo.size.width, height: geo.size.height)
         ScrollView {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
@@ -1386,19 +1403,19 @@ private struct TVTestamentPageView: View {
                     // Owner 2026-12-04: the page is already large, so its size is
                     // capped; growing it with the text setting pushed lines off
                     // the screen where they could not be seen or followed.
-                    .kjbFont(titleSize(for: line), bold: line.count <= 16)
+                    .kjbFont(titleSize(for: line) * fit, bold: line.count <= 16)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                 if index < lines.count - 1 {
-                    Spacer(minLength: 46)
+                    Spacer(minLength: 46 * fit)
                 }
             }
             Rectangle()
                 .fill(Color.accentColor)
                 .frame(width: 200, height: 2)
-                .padding(.top, 30)
+                .padding(.top, 30 * fit)
             Spacer(minLength: 0)
         }
         // Owner 2026-12-04: the page runs edge to edge, the same width the
@@ -1419,6 +1436,25 @@ private struct TVTestamentPageView: View {
         let base: CGFloat = line.count <= 6 ? 104 : (line.count <= 16 ? 72 : 44)
         let scale = max(1, ReaderType.scale(fontStep))
         return base * min(1.25, scale) / scale
+    }
+
+    /// How far the page's type has to shrink for the whole page to fit the
+    /// screen, worked out from the lines themselves. One when it already fits.
+    private func fitScale(width: CGFloat, height: CGFloat) -> CGFloat {
+        let usableW = max(240, width - 24)
+        let usableH = max(240, height - 64)
+        var needed: CGFloat = 0
+        for (index, line) in lines.enumerated() {
+            let size = titleSize(for: line)
+            // About two characters to every point of type at this width.
+            let perRow = max(1, Int(usableW / (size * 0.52)))
+            let rows = max(1, Int(ceil(Double(line.count) / Double(perRow))))
+            needed += CGFloat(rows) * size * 1.32
+            if index < lines.count - 1 { needed += 46 }
+        }
+        needed += 36
+        guard needed > 0 else { return 1 }
+        return min(1, usableH / needed)
     }
 
     /// Reads the page, and with Continue on it reads on into the chapter.
@@ -1470,6 +1506,9 @@ private struct TVSearchView: View {
     /// Owner 2026-12-04: the verse opens on top of the results, so Back to
     /// Search returns to them with the list still in place.
     @State private var opened: Place?
+    /// Owner 2026-12-04: the result the remote is on, so its edge lights and the
+    /// words stay unmarked except for the search term.
+    @FocusState private var focusedHit: Place?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -1516,8 +1555,18 @@ private struct TVSearchView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
+                            // Owner 2026-12-04: the remote lights the edge of the
+                            // result, never the words, so the only mark on the
+                            // verse is the search term itself.
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .strokeBorder(focusedHit == hit.place
+                                                  ? Color.accentColor : Color.clear,
+                                                  lineWidth: 3)
+                            )
                         }
-                        .buttonStyle(.card)
+                        .buttonStyle(.plain)
+                        .focused($focusedHit, equals: hit.place)
                     }
                     if search.searched && !search.hits.isEmpty {
                         Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
@@ -1534,7 +1583,8 @@ private struct TVSearchView: View {
         .navigationDestination(item: $opened) { place in
             // Owner 2026-12-04: the verse opens on top of the results, so Back
             // to Search returns to them.
-            TVReader(place: place, highlightVerse: place.verse, onMainMenu: goHome)
+            TVReader(place: place, highlightVerse: place.verse, markTerm: query,
+                     onMainMenu: goHome)
         }
         .navigationTitle("")
         .onAppear { typing = true }
