@@ -790,16 +790,17 @@ private struct TVReader: View {
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 readVerse = verse
-                // Owner 2026-12-05: the page only moves for a verse that is not
-                // already wholly in view. A verse sitting in plain sight is read
-                // where it stands, instead of the page shifting under the words.
-                if let frame = rows[verse], pageHeight > 0,
-                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 // Owner 2026-12-04: the first verse of a stanza brings the whole
                 // page to the top, so the stanza's printed heading sits at the head
                 // of the screen while its name is read; every other verse keeps
                 // the usual centred landing.
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
+                // Owner 2026-12-05: the page only moves for a verse that is not
+                // already wholly in view, except at a stanza's first verse, which
+                // always comes to the top: a new stanza is a new page, and its
+                // name belongs at the head even when the verse was in sight.
+                if !opensStanza, let frame = rows[verse], pageHeight > 0,
+                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)

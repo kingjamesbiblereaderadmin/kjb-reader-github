@@ -576,7 +576,12 @@ struct ReaderView: View {
                 // behind or down into the ones below.
                 let top = rowTops[verse] ?? 0
                 let height = rowHeights[verse] ?? 0
-                if screenHeight > 0, top >= -1, top + height <= screenHeight + 1 { return }
+                // A stanza's first verse always comes to the top, so its printed
+                // name is at the head of the screen even when the verse was
+                // already in sight; every other verse is left alone while whole.
+                let startsStanza = verses.first { $0.n == verse }?.h != nil
+                if !startsStanza, screenHeight > 0,
+                   top >= -1, top + height <= screenHeight + 1 { return }
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: .top)
                 }

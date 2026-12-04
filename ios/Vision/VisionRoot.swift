@@ -540,11 +540,15 @@ struct VisionReader: View {
                 // Owner 2026-12-05: the page only moves for a verse that is not
                 // already wholly in view, so the words do not shift under the eye
                 // while a verse in plain sight is being read.
-                if let frame = rows[verse], pageHeight > 0,
+                // A stanza's first verse always comes to the top, so its printed
+                // name is at the head of the page; every other verse is left
+                // alone while it is whole in view.
+                let opensStanza = verses.first { $0.n == verse }?.h != nil
+                if !opensStanza, let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: tallerThanPage ? .top : .center)
+                    proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
                 }
             }
             // Owner 2026-12-05: verses are not scrolled through at all. A verse
