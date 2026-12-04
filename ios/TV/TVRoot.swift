@@ -1355,8 +1355,8 @@ private struct TVSearchView: View {
                         }
                         .buttonStyle(.card)
                     }
-                    if search.capped {
-                        Text("Showing the first 150. Add a word to narrow it.")
+                    if search.searched && !search.hits.isEmpty {
+                        Text("\(search.hits.count) verses")
                             .kjbFont(18)
                             .foregroundStyle(.secondary)
                             .padding(.top, 6)

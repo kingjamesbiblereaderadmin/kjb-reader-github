@@ -196,8 +196,8 @@ final class BibleSearch: ObservableObject {
         hits = []
         task = Task.detached(priority: .userInitiated) { [weak self] in
             var found: [SearchHit] = []
-            var capped = false
-            outer: for book in books {
+            // Owner 2026-12-04: every match is returned, not the first 150.
+            for book in books {
                 if Task.isCancelled { return }
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
@@ -209,17 +209,15 @@ final class BibleSearch: ObservableObject {
                                                                 verse: verse.n),
                                                    reference: "\(book.name) \(index + 1):\(verse.n)",
                                                    text: verse.t.plainVerse))
-                            if found.count >= 150 { capped = true; break outer }
                         }
                     }
                 }
             }
             let result = found
-            let wasCapped = capped
             await MainActor.run {
                 guard let self else { return }
                 self.hits = result
-                self.capped = wasCapped
+                self.capped = false
                 self.searching = false
             }
         }

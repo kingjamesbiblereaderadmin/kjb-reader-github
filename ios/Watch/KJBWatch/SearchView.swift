@@ -26,8 +26,8 @@ final class SearchModel: ObservableObject {
         hits = []
         task = Task.detached(priority: .userInitiated) { [weak self] in
             var found: [Hit] = []
-            var capped = false
-            outer: for book in books {
+            // Owner 2026-12-04: every match is returned, not the first 150.
+            for book in books {
                 if Task.isCancelled { return }
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
@@ -36,17 +36,15 @@ final class SearchModel: ObservableObject {
                         if words.allSatisfy({ lower.contains($0) }) {
                             found.append(Hit(place: Place(abbr: book.abbr, chapter: index + 1, verse: verse.n),
                                              reference: "\(book.name) \(index + 1):\(verse.n)", text: verse.t.plainVerse))
-                            if found.count >= 150 { capped = true; break outer }
                         }
                     }
                 }
             }
             let result = found
-            let wasCapped = capped
             await MainActor.run {
                 guard let self else { return }
                 self.hits = result
-                self.capped = wasCapped
+                self.capped = false
                 self.searching = false
             }
         }
@@ -87,9 +85,10 @@ struct SearchView: View {
                     }
                 }
             }
-            if model.capped {
-                Text("Showing the first 150. Add a word to narrow it.")
-                    .font(.caption2).foregroundStyle(.secondary)
+            if model.searched && !model.hits.isEmpty {
+                Text("\(model.hits.count) verses")
+                    .kjbFont(10)
+                    .foregroundStyle(.secondary)
             }
         }
         .navigationTitle("Search")
