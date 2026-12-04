@@ -216,9 +216,10 @@ struct VisionReader: View {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                        numberSize: textSize * 0.65,
                                                        face: face)
-        // Owner 2026-12-04: from search, only the chosen verse is washed.
-        if let chosen = highlightVerse {
-            return verse.n == chosen ? words.washing() : words
+        // Owner 2026-12-04: from search, the chosen verse marks the words
+        // searched for and nothing else; the verse itself is left plain.
+        if let chosen = highlightVerse, verse.n == chosen, !lastSearch.isEmpty {
+            return words.marking(lastSearch)
         }
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.

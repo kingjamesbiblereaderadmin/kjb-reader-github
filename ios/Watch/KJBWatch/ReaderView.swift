@@ -205,10 +205,10 @@ struct ReaderView: View {
         let words: AttributedString = numbers
             ? AttributedString.numberedVerseText(verse, size: size, numberSize: size * 0.6, face: face)
             : AttributedString.verse(verse.t, size: size, face: face)
-        // Owner 2026-12-04: a verse opened from search is washed on its own, so
-        // the reader shows the verse that was clicked rather than every match.
-        if let chosen = place.verse {
-            return Text(verse.n == chosen ? words.washing() : words)
+        // Owner 2026-12-04: a verse opened from search marks the words searched
+        // for and nothing else; the verse itself is left plain.
+        if let chosen = place.verse, verse.n == chosen, !lastSearch.isEmpty {
+            return Text(words.marking(lastSearch))
         }
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.
