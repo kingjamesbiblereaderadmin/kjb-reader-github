@@ -2,6 +2,15 @@ import SwiftUI
 
 /// Owner 2026-12-04: the height of a verse row, so a verse taller than the
 /// screen can be brought in from its top.
+/// Owner 2026-12-04: where each verse row sits in the scroll, so the strip can
+/// name the stanza at the top of the screen.
+private struct RowTop: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 private struct RowHeight: PreferenceKey {
     static var defaultValue: [Int: CGFloat] = [:]
     static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
@@ -31,6 +40,8 @@ struct ReaderView: View {
     /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
     /// chapter being read rather than resuming another one.
     @State private var playingPlace: Place?
+    /// The verse at the top of the screen, used to name the stanza in the strip.
+    @State private var topVerse: Int?
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -287,9 +298,30 @@ struct ReaderView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
             }
+            // Owner 2026-12-04: the Hebrew name that opens the section being
+            // read sits in the strip, so the stanza is named without taking a
+            // line away from the verses.
+            if let stanza = currentStanza {
+                Text(stanza)
+                    .kjbFont(8)
+                    .italic()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 1)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 1)
+    }
+
+    /// The section heading that owns the verse on screen, or the verse being read
+    /// aloud, so the strip follows the reader down the chapter.
+    private var currentStanza: String? {
+        let n = speech.active ? (speech.current ?? topVerse) : topVerse
+        guard let n else { return nil }
+        return verses.last { $0.n <= n && $0.h != nil }?.h
     }
 
     /// The testament title page: read it, or carry on into its first chapter.
@@ -401,6 +433,7 @@ struct ReaderView: View {
                 .padding(.bottom, 8)
             }
             .scrollIndicators(.visible)
+            .coordinateSpace(name: "kjbScroll")
             .background(
                 GeometryReader { g in
                     Color.clear
@@ -410,6 +443,13 @@ struct ReaderView: View {
             )
             .onPreferenceChange(RowHeight.self) { heights in
                 rowHeights.merge(heights) { _, new in new }
+            }
+            .onPreferenceChange(RowTop.self) { tops in
+                // The verse nearest the top of the screen names the stanza.
+                let above = tops.filter { $0.value <= 24 }
+                let top = above.max { $0.value < $1.value }?.key
+                    ?? tops.min { $0.value < $1.value }?.key
+                if let top, top != topVerse { topVerse = top }
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
@@ -512,6 +552,8 @@ struct ReaderView: View {
         .background(
             GeometryReader { g in
                 Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
+                Color.clear.preference(key: RowTop.self,
+                                       value: [verse.n: g.frame(in: .named("kjbScroll")).minY])
             }
         )
     }
