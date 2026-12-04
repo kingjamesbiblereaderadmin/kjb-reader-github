@@ -1490,7 +1490,7 @@ private struct TVSearchView: View {
             if search.searching {
                 Text("Searching…").kjbFont(22).foregroundStyle(.secondary)
             } else if search.searched && search.hits.isEmpty {
-                Text("No verses found").kjbFont(22).foregroundStyle(.secondary)
+                Text("Nothing found").kjbFont(22).foregroundStyle(.secondary)
             }
 
             ScrollView {
@@ -1501,6 +1501,14 @@ private struct TVSearchView: View {
                                 Text(hit.reference)
                                     .kjbFont(20, bold: true)
                                     .foregroundStyle(.red)
+                                // Owner 2026-12-04: a superscription or a
+                                // colophon is named as such, so a result with
+                                // no verse number is not read as a verse.
+                                if let note = hit.note {
+                                    Text(note)
+                                        .kjbFont(16)
+                                        .foregroundStyle(.secondary)
+                                }
                                 Text(AttributedString.marked(hit.text, query))
                                     .kjbFont(20)
                                     .lineLimit(3)
@@ -1512,7 +1520,7 @@ private struct TVSearchView: View {
                         .buttonStyle(.card)
                     }
                     if search.searched && !search.hits.isEmpty {
-                        Text("\(search.hits.count) verses")
+                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
                             .kjbFont(18)
                             .foregroundStyle(.secondary)
                             .padding(.top, 6)
@@ -1537,7 +1545,7 @@ private struct TVSearchView: View {
 
     private func run() {
         lastSearch = query
-        search.run(query, books: store.books)
+        search.run(query, books: store.books, front: store.front)
     }
 }
 

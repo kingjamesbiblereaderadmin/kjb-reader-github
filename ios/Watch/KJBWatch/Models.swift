@@ -168,13 +168,76 @@ extension EnvironmentValues {
     }
 }
 
-/// Owner 2026-12-04: one verse found by a search, for the television and the
-/// headset. The watch keeps its own lighter copy.
+/// Owner 2026-12-04: one match found by a search. Every platform shares this
+/// and the engine below, so the watch, the television and the headset find the
+/// same words in the same places.
 struct SearchHit: Identifiable, Hashable {
+    /// What a search found. A Psalm's superscription is printed above verse 1
+    /// and a book's colophon under its last verse, so each carries the verse it
+    /// is printed beside and opens there.
+    enum Kind: Hashable {
+        case verse, superscription, colophon
+    }
     let id = UUID()
     let place: Place
     let reference: String
     let text: String
+    var kind: Kind = .verse
+
+    /// The word printed beside a result that is not a verse.
+    var note: String? {
+        switch kind {
+        case .verse: return nil
+        case .superscription: return "Superscription"
+        case .colophon: return "Colophon"
+        }
+    }
+}
+
+/// Owner 2026-12-04: the printed text and the typed query are compared in one
+/// plain form, so the letters a reader cannot easily type still find their
+/// words. "Judea" finds "Judæa", "Aeneas" finds "Æneas", "Beersheba" finds
+/// "Beer-sheba", and a typed apostrophe matches the printed one. It also keeps
+/// a word's letters together across a ligature, which used to split "Judæa"
+/// into "jud" and "a" and return half the Bible.
+enum SearchText {
+    private static let fold: String.CompareOptions = [.diacriticInsensitive, .widthInsensitive, .caseInsensitive]
+    private static let locale = Locale(identifier: "en_US_POSIX")
+
+    /// One character as the search compares it. A ligature becomes its two
+    /// letters; a paragraph mark, an italic bracket and a soft hyphen become a
+    /// space; a hyphen or a dash joins the words either side of it; the printed
+    /// apostrophes become the plain one.
+    static func pieces(_ ch: Character) -> String {
+        var out = ""
+        for c in String(ch).folding(options: fold, locale: locale) {
+            switch c {
+            case "\u{00E6}", "\u{00C6}": out += "ae"
+            case "[", "]", "\u{00B6}", "\u{00AD}": out += " "
+            case "-", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}": continue
+            case "\u{2018}", "\u{2019}", "\u{02BC}", "`", "\u{00B4}": out += "'"
+            default: out.append(c)
+            }
+        }
+        return out
+    }
+
+    /// A whole line in the form the search compares it.
+    static func normalized(_ text: String) -> String {
+        var out = ""
+        out.reserveCapacity(text.count)
+        for ch in text { out += pieces(ch) }
+        while out.contains("  ") { out = out.replacingOccurrences(of: "  ", with: " ") }
+        return out
+    }
+
+    /// The words a query asks for, in the same form.
+    static func words(_ query: String) -> [String] {
+        normalized(query)
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" })
+            .map(String.init)
+            .filter { !$0.isEmpty }
+    }
 }
 
 @MainActor
@@ -185,31 +248,53 @@ final class BibleSearch: ObservableObject {
     @Published var capped = false
     private var task: Task<Void, Never>?
 
-    func run(_ query: String, books: [BookInfo]) {
+    func run(_ query: String, books: [BookInfo], front: FrontMatter = FrontMatter()) {
         task?.cancel()
-        let words = query.lowercased()
-            .split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" })
-            .map(String.init)
+        let words = SearchText.words(query)
         guard !words.isEmpty else { hits = []; searched = false; return }
         searching = true
         searched = true
         hits = []
         task = Task.detached(priority: .userInitiated) { [weak self] in
             var found: [SearchHit] = []
+            func says(_ text: String) -> Bool {
+                let plain = SearchText.normalized(text)
+                return words.allSatisfy { plain.contains($0) }
+            }
             // Owner 2026-12-04: every match is returned, not the first 150.
             for book in books {
                 if Task.isCancelled { return }
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
+                    let number = index + 1
+                    // Owner 2026-12-04: a Psalm's superscription is printed
+                    // with the chapter, above verse 1, so the search reads it
+                    // too and the result opens at verse 1.
+                    if let sub = front.subscriptText(book.abbr, number), says(sub) {
+                        found.append(SearchHit(place: Place(abbr: book.abbr, chapter: number, verse: 1),
+                                               reference: "\(book.name) \(number)",
+                                               text: sub.plainVerse,
+                                               kind: .superscription))
+                    }
                     for verse in chapter {
-                        let lower = verse.t.plainVerse.lowercased()
-                        if words.allSatisfy({ lower.contains($0) }) {
+                        if says(verse.t) {
                             found.append(SearchHit(place: Place(abbr: book.abbr,
-                                                                chapter: index + 1,
+                                                                chapter: number,
                                                                 verse: verse.n),
-                                                   reference: "\(book.name) \(index + 1):\(verse.n)",
+                                                   reference: "\(book.name) \(number):\(verse.n)",
                                                    text: verse.t.plainVerse))
                         }
+                    }
+                    // Owner 2026-12-04: a book's colophon closes its last
+                    // chapter, so it is searched with that chapter and opens at
+                    // the last verse, which the colophon sits under.
+                    if let colophon = front.colophonText(book.abbr, number), says(colophon) {
+                        found.append(SearchHit(place: Place(abbr: book.abbr,
+                                                            chapter: number,
+                                                            verse: chapter.last?.n),
+                                               reference: "\(book.name) \(number)",
+                                               text: colophon.plainVerse,
+                                               kind: .colophon))
                     }
                 }
             }
@@ -229,22 +314,32 @@ extension AttributedString {
     /// can still be seen once it is open in the reader. The verse keeps its own
     /// attributes, italics included.
     func marking(_ query: String) -> AttributedString {
-        let words = query.lowercased()
-            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .map(String.init)
+        let words = SearchText.words(query)
         guard !words.isEmpty else { return self }
         var out = self
         let plain = String(self.characters)
-        let lower = plain.lowercased()
+        // The line in the form the search compares, with every letter
+        // remembering the printed character it came from, so the mark lands on
+        // the word itself even when a ligature was spelled out to compare it.
+        var norm = ""
+        var origin: [Int] = []
+        for (index, ch) in plain.enumerated() {
+            for c in SearchText.pieces(ch) {
+                norm.append(c)
+                origin.append(index)
+            }
+        }
         var marks: [Range<Int>] = []
         for word in words {
             var from = 0
-            while from < lower.count,
-                  let r = lower.range(of: word,
-                                      range: lower.index(lower.startIndex, offsetBy: from)..<lower.endIndex) {
-                let start = lower.distance(from: lower.startIndex, to: r.lowerBound)
-                let end = lower.distance(from: lower.startIndex, to: r.upperBound)
-                marks.append(start..<end)
+            while from < norm.count,
+                  let r = norm.range(of: word,
+                                     range: norm.index(norm.startIndex, offsetBy: from)..<norm.endIndex) {
+                let start = norm.distance(from: norm.startIndex, to: r.lowerBound)
+                let end = norm.distance(from: norm.startIndex, to: r.upperBound)
+                if end > start, start < origin.count, end <= origin.count {
+                    marks.append(origin[start]..<(origin[end - 1] + 1))
+                }
                 from = max(end, start + 1)
             }
         }

@@ -82,7 +82,7 @@ struct VisionSearchView: View {
                 if search.searching {
                     Text("Searching…").foregroundStyle(.secondary)
                 } else if search.searched && search.hits.isEmpty {
-                    Text("No verses found").foregroundStyle(.secondary)
+                    Text("Nothing found").foregroundStyle(.secondary)
                 }
                 ForEach(search.hits) { hit in
                     Button { opened = hit.place } label: {
@@ -90,6 +90,14 @@ struct VisionSearchView: View {
                             Text(hit.reference)
                                 .kjbFont(15, bold: true)
                                 .foregroundStyle(.red)
+                            // Owner 2026-12-04: a superscription or a colophon
+                            // is named as such, so a result with no verse
+                            // number is not read as a verse.
+                            if let note = hit.note {
+                                Text(note)
+                                    .kjbFont(12)
+                                    .foregroundStyle(.secondary)
+                            }
                             Text(AttributedString.marked(hit.text, query))
                                 .kjbFont(15)
                                 .lineLimit(4)
@@ -97,7 +105,7 @@ struct VisionSearchView: View {
                     }
                 }
                 if search.searched && !search.hits.isEmpty {
-                    Text("\(search.hits.count) verses")
+                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
                         .kjbFont(13)
                         .foregroundStyle(.secondary)
                 }
@@ -122,7 +130,7 @@ struct VisionSearchView: View {
 
     private func run() {
         lastSearch = query
-        search.run(query, books: store.books)
+        search.run(query, books: store.books, front: store.front)
     }
 }
 
