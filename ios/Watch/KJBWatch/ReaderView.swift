@@ -137,7 +137,9 @@ struct ReaderView: View {
     /// is the change everywhere.
     private var stripOptions: some View {
         HStack(spacing: 5) {
-            stepper("textformat.size", fontStep > 0 ? "+\(fontStep)" : "\(fontStep)",
+            // Owner 2026-12-04: no numbers on the text-size pill, so nothing
+            // ever reads as a negative. The words themselves show the change.
+            stepper("textformat.size", "",
                     down: { changeText(-1) }, up: { changeText(1) },
                     downOff: fontStep <= -2, upOff: fontStep >= 6,
                     label: "Text size")
@@ -168,9 +170,11 @@ struct ReaderView: View {
 
             Image(systemName: symbol)
                 .font(.system(size: 9, weight: .semibold))
-            Text(value)
-                .font(.system(size: 10, weight: .semibold))
-                .frame(minWidth: 11)
+            if !value.isEmpty {
+                Text(value)
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(minWidth: 11)
+            }
 
             Button(action: up) {
                 Image(systemName: "plus")
