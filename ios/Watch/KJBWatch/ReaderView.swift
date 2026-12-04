@@ -65,12 +65,12 @@ struct ReaderView: View {
 
     var body: some View {
         VStack(spacing: 2) {
+            // Owner 2026-12-04: the book name and chapter sit above the player,
+            // in the strip and nowhere in the body of the text, and they step
+            // aside while a testament title page is the thing being read.
+            if testamentPage == nil { heading }
             topBar
             stripOptions
-            // Owner 2026-12-04: the book name and chapter live here in the strip
-            // and nowhere in the body of the text, and they step aside while a
-            // testament title page is the thing being read.
-            if testamentPage == nil { heading }
             reading
         }
         // Owner 2026-12-04: the New Testament title page takes the screen after
@@ -122,46 +122,66 @@ struct ReaderView: View {
     /// and change the same settings the rest of the app reads, so a change here
     /// is the change everywhere.
     private var stripOptions: some View {
-        HStack(spacing: 6) {
-            Button { changeText() } label: {
-                HStack(spacing: 3) {
-                    Image(systemName: "textformat.size")
-                    Text(fontStep > 0 ? "+\(fontStep)" : "\(fontStep)")
-                }
-                .font(.system(size: 10, weight: .semibold))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(.ultraThinMaterial, in: Capsule())
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Text size, \(size) points. Tap to change")
-
-            Button { changeSpeed() } label: {
-                HStack(spacing: 3) {
-                    Image(systemName: "speedometer")
-                    Text("\(speed)")
-                }
-                .font(.system(size: 10, weight: .semibold))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(.ultraThinMaterial, in: Capsule())
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Reading speed, \(speed). Tap to change")
+        HStack(spacing: 5) {
+            stepper("textformat.size", fontStep > 0 ? "+\(fontStep)" : "\(fontStep)",
+                    down: { changeText(-1) }, up: { changeText(1) },
+                    downOff: fontStep <= -2, upOff: fontStep >= 6,
+                    label: "Text size")
+            stepper("speedometer", "\(speed)",
+                    down: { changeSpeed(-1) }, up: { changeSpeed(1) },
+                    downOff: speed <= 1, upOff: speed >= 10,
+                    label: "Reading speed")
         }
         .padding(.bottom, 1)
     }
 
-    /// Steps the text size on, wrapping back to the smallest.
-    private func changeText() {
-        fontStep = fontStep >= 6 ? -2 : fontStep + 1
+    /// Owner 2026-12-04: a minus and a plus either side of the current value, so
+    /// the size and the speed go down as well as up.
+    private func stepper(_ symbol: String, _ value: String,
+                         down: @escaping () -> Void, up: @escaping () -> Void,
+                         downOff: Bool, upOff: Bool, label: String) -> some View {
+        HStack(spacing: 2) {
+            Button(action: down) {
+                Image(systemName: "minus")
+                    .font(.system(size: 9, weight: .bold))
+                    .frame(width: 15, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(downOff)
+            .opacity(downOff ? 0.35 : 1)
+            .accessibilityLabel("\(label) down")
+
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+            Text(value)
+                .font(.system(size: 10, weight: .semibold))
+                .frame(minWidth: 11)
+
+            Button(action: up) {
+                Image(systemName: "plus")
+                    .font(.system(size: 9, weight: .bold))
+                    .frame(width: 15, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(upOff)
+            .opacity(upOff ? 0.35 : 1)
+            .accessibilityLabel("\(label) up")
+        }
+        .padding(.horizontal, 5)
+        .padding(.vertical, 2)
+        .background(.ultraThinMaterial, in: Capsule())
     }
 
-    /// Steps the reading speed on, wrapping back to the slowest.
-    private func changeSpeed() {
-        speed = speed >= 10 ? 1 : speed + 1
+    /// Steps the text size by one, inside the range the app offers.
+    private func changeText(_ by: Int) {
+        fontStep = min(6, max(-2, fontStep + by))
+    }
+
+    /// Steps the reading speed by one, inside the range the app offers.
+    private func changeSpeed(_ by: Int) {
+        speed = min(10, max(1, speed + by))
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
