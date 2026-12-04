@@ -220,11 +220,19 @@ private struct TVBookList: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
-                    // Owner 2026-12-04: the Gospel, Resources and About pages sit
-                    // at the head of this column so the remote can always reach
-                    // them; from the row under the title it could not.
-                    // Resources sits closest to the books, so one press up from
-                    // Genesis reaches it instead of two.
+                    // Owner 2026-12-04: the app's own pages are grouped under a
+                    // Menu heading with a rule beneath them, so Gospel, Search,
+                    // Text, About and Resources read as one set and are not
+                    // mistaken for books. Resources still sits closest to the
+                    // books, so one press up from Genesis reaches it.
+                    Text("MENU")
+                        .kjbFont(20, bold: true)
+                        .foregroundStyle(.secondary)
+                        .tracking(1.5)
+                        .padding(.horizontal, 10)
+                        .padding(.top, 4)
+                        .padding(.bottom, 4)
+
                     ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                         Button {
                             open(item)
@@ -237,6 +245,11 @@ private struct TVBookList: View {
                         }
                         .focused(focus, equals: .page(item))
                     }
+
+                    Divider()
+                        .padding(.horizontal, 10)
+                        .padding(.top, 12)
+
                     header("Old Testament")
                     titleRow("old", "Title Page")
                     ForEach(store.books.filter { $0.ot }) { b in
