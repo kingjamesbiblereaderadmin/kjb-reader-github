@@ -61,9 +61,11 @@ struct SearchView: View {
                         // Owner 2026-12-04: a long verse is shown from around
                         // the word searched for, with an ellipsis either side,
                         // so the word itself is never cut off.
+                        // Owner 2026-12-04: the result wraps to its whole
+                        // length, so no part of the verse is clipped.
                         Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
                             .kjbFont(11)
-                            .lineLimit(4)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

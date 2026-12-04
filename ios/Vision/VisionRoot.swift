@@ -116,7 +116,7 @@ struct VisionSearchView: View {
                             // searched for, with an ellipsis either side.
                             Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
                                 .kjbFont(15)
-                                .lineLimit(4)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }

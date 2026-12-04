@@ -1626,7 +1626,7 @@ private struct TVSearchView: View {
                                 // searched for, with an ellipsis either side.
                                 Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
                                     .kjbFont(20)
-                                    .lineLimit(3)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 12)
