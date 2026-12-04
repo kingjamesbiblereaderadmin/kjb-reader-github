@@ -208,8 +208,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // where the page waits on the name.
             switch tag {
             case .heading, .frontLine:
-                combined.append(NSAttributedString(string: " \u{2026}"))
-                plain += " \u{2026}"
+                // Owner 2026-12-05: an ellipsis is not silent. The voice says
+                // "horizontal ellipsis" out loud, which is what was heard after
+                // a title-page line and after a verse. The hold is a second full
+                // stop, which is never voiced as words.
+                combined.append(NSAttributedString(string: " ."))
+                plain += " ."
             default:
                 break
             }

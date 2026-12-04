@@ -1463,6 +1463,9 @@ private struct TVTextSettingsView: View {
 /// The testament title page the phone prints before Genesis and before
 /// Matthew, in the same words the front matter carries.
 private struct TVTestamentPageView: View {
+    /// Owner 2026-12-05: set while the page hands the reading to the chapter it
+    /// opens, so the page leaving does not stop what it just started.
+    @State private var handedOver = false
     let key: String
     /// Owner 2026-12-04: read the page as soon as it appears, as after
     /// Malachi 4.
@@ -1505,7 +1508,7 @@ private struct TVTestamentPageView: View {
             guard autoPlay else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
-        .onDisappear { speech.stop() }
+        .onDisappear { if !handedOver { speech.stop() } }
     }
 
     private var playerColumn: some View {
@@ -1698,6 +1701,9 @@ private struct TVTestamentPageView: View {
         speech.read(lines: lines, speed: speed) {
             guard continueReading else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                // Owner 2026-12-05: the page is leaving as the chapter starts, and
+                // its own stop would cut the new reading off after a few words.
+                handedOver = true
                 open(firstChapter, true)
             }
         }
