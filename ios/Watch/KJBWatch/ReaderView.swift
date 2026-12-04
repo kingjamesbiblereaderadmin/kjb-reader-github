@@ -408,6 +408,16 @@ struct ReaderView: View {
             }
             }
             HStack(spacing: 8) {
+                // Owner 2026-12-05: the page has a way back, so the New Testament
+                // title page returns to Malachi 4 instead of being a one-way door.
+                if let previous = store.neighbour(of: Place(abbr: key == "old" ? "GEN" : "MAT",
+                                                           chapter: 1), step: -1) {
+                    Button { openPrevious(previous) } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 12))
+                    }
+                    .accessibilityLabel("Previous chapter, \(store.reference(previous.abbr, previous.chapter))")
+                }
                 Button { readTestament(key) } label: {
                     Label(speech.playing ? "Pause" : "Listen",
                           systemImage: speech.playing ? "pause.fill" : "play.fill")
@@ -426,6 +436,15 @@ struct ReaderView: View {
         if speech.playing { speech.toggle(); return }
         speech.stop()
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true)
+    }
+
+    /// Owner 2026-12-05: back out of a title page into the chapter that stands
+    /// before it, so the page can be left the way it was entered.
+    private func openPrevious(_ previous: Place) {
+        speech.stop()
+        testamentPage = nil
+        place = previous
+        load()
     }
 
     private func openFirstChapter(_ key: String) {
