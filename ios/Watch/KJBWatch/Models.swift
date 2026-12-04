@@ -283,7 +283,6 @@ enum SearchText {
     }
 }
 
-@MainActor
 /// Owner 2026-12-04: which half of the Bible a search looks in.
 enum TestamentScope: String, CaseIterable, Identifiable {
     case all, old, new
@@ -295,15 +294,9 @@ enum TestamentScope: String, CaseIterable, Identifiable {
         case .new: return "New Testament"
         }
     }
-    func admits(_ book: BookInfo) -> Bool {
-        switch self {
-        case .all: return true
-        case .old: return book.ot
-        case .new: return !book.ot
-        }
-    }
 }
 
+@MainActor
 final class BibleSearch: ObservableObject {
     @Published var hits: [SearchHit] = []
     @Published var searching = false
@@ -315,6 +308,11 @@ final class BibleSearch: ObservableObject {
              wholeWords: Bool = false, scope: TestamentScope = .all) {
         task?.cancel()
         let groups = SearchText.wordGroups(query)
+        // Owner 2026-12-04: which testaments to look in is settled here, before
+        // the search leaves the main actor, so the books are filtered by a plain
+        // flag inside the background pass.
+        let wantOld = scope != .new
+        let wantNew = scope != .old
         guard !groups.isEmpty else { hits = []; searched = false; return }
         searching = true
         searched = true
@@ -330,7 +328,7 @@ final class BibleSearch: ObservableObject {
             // Owner 2026-12-04: every match is returned, not the first 150.
             for book in books {
                 if Task.isCancelled { return }
-                guard scope.admits(book) else { continue }
+                guard book.ot ? wantOld : wantNew else { continue }
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
                     let number = index + 1
