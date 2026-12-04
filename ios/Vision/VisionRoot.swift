@@ -659,9 +659,12 @@ struct VisionReader: View {
                     }
                 }
                 guard let chosen = highlightVerse else { return }
+                // Owner 2026-12-05: a verse opened from search lands at the top of
+                // the page, not centred, so the verse clicked is the head of the
+                // reading rather than a line in the middle of it.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(chosen, anchor: .center)
+                        proxy.scrollTo(chosen, anchor: .top)
                     }
                 }
             }
