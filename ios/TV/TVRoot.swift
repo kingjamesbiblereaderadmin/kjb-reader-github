@@ -45,6 +45,9 @@ struct TVRoot: View {
     /// Owner 2026-12-04: true when a title page is read on arrival, as after
     /// Malachi 4.
     @State private var autoPlayPage = false
+    /// Owner 2026-12-04: set when a title page has just been read, so the
+    /// chapter it opens does not repeat it.
+    @State private var skipTestamentPage = false
     @FocusState private var focus: TVFocus?
 
     var body: some View {
@@ -98,7 +101,8 @@ struct TVRoot: View {
             .padding(.horizontal, 40)
             .padding(.top, 20)
             .navigationDestination(item: $open) { place in
-                TVReader(place: place, autoPlay: autoPlayChapter) { item in
+                TVReader(place: place, autoPlay: autoPlayChapter,
+                         skipTestamentPage: skipTestamentPage) { item in
                     // Owner 2026-12-04: leave the chapter and show the page.
                     autoPlayPage = true
                     autoPlayChapter = true
@@ -115,6 +119,7 @@ struct TVRoot: View {
                 case .testament(let key): TVTestamentPageView(key: key, autoPlay: autoPlayPage,
                                                               open: { place, play in
                     autoPlayChapter = play
+                    skipTestamentPage = play
                     open = place
                 })
                 }
@@ -139,6 +144,8 @@ struct TVRoot: View {
             if value == nil, let book {
                 DispatchQueue.main.async { focus = .book(book.abbr) }
             }
+            // Owner 2026-12-04: the title page reading is a one-time handover.
+            if value == nil { skipTestamentPage = false }
         }
     }
 }
@@ -375,6 +382,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: hands the reading over to a title page at the seam
     /// between the testaments.
     var openPage: ((TVPage) -> Void)? = nil
+    /// Owner 2026-12-04: true when a title page has just been read aloud, so
+    /// the chapter does not read it a second time.
+    var skipTestamentPage = false
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -688,7 +698,7 @@ private struct TVReader: View {
         // Owner 2026-12-04: the testament's title page is read at its head, as
         // the phone prints it before Genesis and before Matthew.
         var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        if place.chapter == 1 {
+        if place.chapter == 1, !skipTestamentPage {
             let testament: String? = place.abbr == "GEN" ? "old" : (place.abbr == "MAT" ? "new" : nil)
             if let testament { before = store.front.testamentLines(testament) + before }
         }
