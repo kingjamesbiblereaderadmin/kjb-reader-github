@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, ArrowRight, Download, ExternalLink, Puzzle, Smartphone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, ExternalLink, Puzzle, ShieldCheck, Smartphone } from 'lucide-react';
 import { InstallOptionCards } from '@/components/GetAppOptions';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 import { ChromeIcon, EdgeIcon, FirefoxIcon, OperaIcon, SafariIcon } from '@/components/BrowserIcons';
@@ -201,6 +201,21 @@ export default function DownloadPage() {
             </Link>
           </div>
         </section>
+
+        {/* Privacy policy quick card */}
+        <Link
+          to="/privacy"
+          className="group flex items-center gap-3 px-3.5 py-3 rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 hover:border-sky-300 dark:hover:border-sky-800/60"
+        >
+          <span className="flex items-center justify-center w-11 h-11 rounded-xl shrink-0 bg-gradient-to-br from-sky-500 to-indigo-600 shadow-sm">
+            <ShieldCheck className="w-5 h-5 text-white" />
+          </span>
+          <span className="flex flex-col min-w-0 text-left">
+            <span className="font-sans text-sm font-semibold text-foreground leading-tight">Privacy Policy</span>
+            <span className="font-sans text-xs text-muted-foreground leading-tight">Including the Apple TV app</span>
+          </span>
+          <ArrowRight className="w-4 h-4 ml-auto shrink-0 text-muted-foreground" />
+        </Link>
 
         {/* Trademarks */}
         <section className="rounded-2xl border border-border bg-muted px-4 py-3.5 space-y-2">
