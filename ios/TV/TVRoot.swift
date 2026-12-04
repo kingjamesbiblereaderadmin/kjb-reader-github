@@ -40,6 +40,8 @@ struct TVRoot: View {
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
+    /// Owner 2026-12-04: true when a title page is reading on into a chapter.
+    @State private var autoPlayChapter = false
     @FocusState private var focus: TVFocus?
 
     var body: some View {
@@ -93,7 +95,7 @@ struct TVRoot: View {
             .padding(.horizontal, 40)
             .padding(.top, 20)
             .navigationDestination(item: $open) { place in
-                TVReader(place: place)
+                TVReader(place: place, autoPlay: autoPlayChapter)
             }
             .navigationDestination(item: $page) { item in
                 switch item {
@@ -101,7 +103,10 @@ struct TVRoot: View {
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
-                case .testament(let key): TVTestamentPageView(key: key, open: { open = $0 })
+                case .testament(let key): TVTestamentPageView(key: key, open: { place, play in
+                    autoPlayChapter = play
+                    open = place
+                })
                 }
             }
         }
@@ -306,12 +311,37 @@ private struct TVChapterPicker: View {
     }
 }
 
+/// One titled box in the player column, shared by the reader and the title
+/// page so both carry the same player.
+private func playerPanel<Content: View>(_ title: String,
+                                        @ViewBuilder content: () -> Content) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+        Text(title.uppercased())
+            .kjbFont(14, bold: true)
+            .tracking(1.4)
+            .foregroundStyle(.primary)
+        content()
+    }
+    // Owner 2026-12-04: at a larger text size the panel grows with its words
+    // instead of cutting them off.
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.vertical, 12)
+    .padding(.horizontal, 14)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(Color.white.opacity(0.06))
+    )
+}
+
 private struct TVReader: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
     @State var place: Place
-    @State private var speed = 5
+    /// Owner 2026-12-04: set when a title page reads on into this chapter.
+    var autoPlay = false
+    @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
     @State private var continueReading = true
@@ -340,6 +370,11 @@ private struct TVReader: View {
         .navigationTitle("")
         .onAppear {
             if focusedVerse == nil { focusedVerse = verses.first?.n }
+            // Owner 2026-12-04: coming from a title page with Continue on, the
+            // chapter speaks by itself rather than waiting for Play.
+            if autoPlay {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { listen(from: nil) }
+            }
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
@@ -437,7 +472,7 @@ private struct TVReader: View {
     private var controlColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                panel("Navigate") {
+                playerPanel("Navigate") {
                     Button {
                         speech.stop()
                         dismiss()
@@ -469,7 +504,7 @@ private struct TVReader: View {
                     }
                 }
 
-                panel("Listen") {
+                playerPanel("Listen") {
                     Button {
                         if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
                     } label: {
@@ -506,7 +541,7 @@ private struct TVReader: View {
                     }
                 }
 
-                panel("Text") {
+                playerPanel("Text") {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
@@ -539,29 +574,6 @@ private struct TVReader: View {
         .frame(width: 330, alignment: .leading)
         .padding(.leading, 16)
         .padding(.top, 20)
-    }
-
-    /// One titled box, so the column reads as separate sections rather than a
-    /// single run of buttons.
-    private func panel<Content: View>(_ title: String,
-                                      @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased())
-                .kjbFont(14, bold: true)
-                .tracking(1.4)
-                .foregroundStyle(.primary)
-            content()
-        }
-        // Owner 2026-12-04: at a larger text size the panel grows with its
-        // words instead of cutting them off.
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.06))
-        )
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
@@ -976,13 +988,18 @@ private struct TVTextSettingsView: View {
 /// Matthew, in the same words the front matter carries.
 private struct TVTestamentPageView: View {
     let key: String
-    let open: (Place) -> Void
+    /// Opens a chapter; the flag asks it to start speaking on its own.
+    let open: (Place, Bool) -> Void
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: String?
-    @State private var speed = 5
+    @AppStorage(Pref.speed) private var speed = 5
+    @State private var continueReading = true
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
 
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var lines: [String] { store.front.testamentLines(key) }
 
     /// The chapter this page stands in front of: Genesis 1 or Matthew 1.
@@ -991,62 +1008,60 @@ private struct TVTestamentPageView: View {
     }
 
     var body: some View {
-        // Owner 2026-12-04: the page fills the screen from top to bottom, and
-        // the player sits at the foot of it, reachable with the remote.
-        VStack(spacing: 0) {
-            HStack {
-                Button {
-                    dismiss()
-                } label: {
-                    Label("Back", systemImage: "chevron.left")
-                        .kjbFont(22)
-                }
-                .focused($focus, equals: "back")
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 50)
-            .padding(.top, 36)
+        // Owner 2026-12-04: the player is the reader's own, on the left, so the
+        // page is read and heard from the same controls as a chapter.
+        HStack(alignment: .top, spacing: 28) {
+            playerColumn
+            pageText
+        }
+        .defaultFocus($focus, "play")
+        .navigationTitle("")
+        .onDisappear { speech.stop() }
+    }
 
-            VStack(spacing: 30) {
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .kjbFont(line.count <= 6 ? 82 : (line.count <= 16 ? 54 : 28),
-                                bold: line.count <= 16)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.6)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                }
-                Rectangle()
-                    .fill(Color.accentColor)
-                    .frame(width: 200, height: 2)
-                    .padding(.top, 18)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.horizontal, 80)
+    private var playerColumn: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                playerPanel("Navigate") {
+                    Button {
+                        speech.stop()
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .kjbFont(19)
+                    }
+                    .focused($focus, equals: "menu")
 
-            // Owner 2026-12-04: the page carries the whole player, chapter
-            // arrows and speed included, not just play and stop.
-            VStack(spacing: 14) {
-                HStack(spacing: 26) {
                     if let previous = store.neighbour(of: firstChapter, step: -1) {
                         Button {
                             speech.stop()
-                            open(previous)
+                            open(previous, false)
                         } label: {
                             Label(store.reference(previous.abbr, previous.chapter),
                                   systemImage: "chevron.left")
-                                .kjbFont(22)
+                                .kjbFont(19)
                         }
                         .focused($focus, equals: "previous")
                     }
 
                     Button {
-                        if speech.active { speech.toggle() } else { speech.read(lines: lines, speed: speed) }
+                        speech.stop()
+                        open(firstChapter, false)
+                    } label: {
+                        Label(store.reference(firstChapter.abbr, firstChapter.chapter),
+                              systemImage: "chevron.right")
+                            .kjbFont(19)
+                    }
+                    .focused($focus, equals: "next")
+                }
+
+                playerPanel("Listen") {
+                    Button {
+                        play()
                     } label: {
                         Label(speech.playing ? "Pause" : "Play",
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
-                            .kjbFont(22)
+                            .kjbFont(19)
                     }
                     .focused($focus, equals: "play")
 
@@ -1054,42 +1069,124 @@ private struct TVTestamentPageView: View {
                         speech.stop()
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
-                            .kjbFont(22)
+                            .kjbFont(19)
                     }
                     .focused($focus, equals: "stop")
                     .disabled(!speech.active)
 
                     Button {
-                        speech.stop()
-                        open(firstChapter)
+                        continueReading.toggle()
                     } label: {
-                        Label("Chapter 1", systemImage: "chevron.right")
-                            .kjbFont(22)
+                        Label(continueReading ? "Continue: On" : "Continue: Off",
+                              systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
+                            .kjbFont(17)
                     }
-                    .focused($focus, equals: "next")
+                    .focused($focus, equals: "continue")
+
+                    HStack(spacing: 12) {
+                        Button { changeSpeed(-1) } label: {
+                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focus, equals: "slower")
+                        .disabled(speed <= 1)
+                        Text("Speed \(speed)")
+                            .kjbFont(17)
+                            .foregroundStyle(.primary)
+                        Button { changeSpeed(1) } label: {
+                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focus, equals: "faster")
+                        .disabled(speed >= 9)
+                    }
                 }
 
-                HStack(spacing: 18) {
-                    Button { if speed > 1 { speed -= 1 } } label: {
-                        Image(systemName: "minus").font(.system(size: 20, weight: .semibold))
+                playerPanel("Text") {
+                    HStack(spacing: 14) {
+                        Button { changeFont(-1) } label: {
+                            Image(systemName: "textformat.size.smaller")
+                                .font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focus, equals: "smaller")
+                        .disabled(fontStep <= -2)
+                        Button { changeFont(1) } label: {
+                            Image(systemName: "textformat.size.larger")
+                                .font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focus, equals: "larger")
+                        .disabled(fontStep >= 6)
                     }
-                    .focused($focus, equals: "slower")
-                    .disabled(speed <= 1)
-                    Text("Speed \(speed)")
-                        .kjbFont(20)
-                    Button { if speed < 9 { speed += 1 } } label: {
-                        Image(systemName: "plus").font(.system(size: 20, weight: .semibold))
+                    Button {
+                        cycleFace()
+                    } label: {
+                        Label("Type: \(face.label)", systemImage: "textformat")
+                            .kjbFont(17)
                     }
-                    .focused($focus, equals: "faster")
-                    .disabled(speed >= 9)
+                    .focused($focus, equals: "type")
                 }
+
+                Spacer(minLength: 0)
             }
             .padding(.bottom, 40)
         }
-        .defaultFocus($focus, "play")
-        .navigationTitle("")
-        // Owner 2026-12-04: leaving the page stops its voice.
-        .onDisappear { speech.stop() }
+        .frame(width: 330, alignment: .leading)
+        .padding(.leading, 16)
+        .padding(.top, 20)
+    }
+
+    private var pageText: some View {
+        VStack(spacing: 26) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(line)
+                    .kjbFont(line.count <= 6 ? 74 : (line.count <= 16 ? 48 : 26),
+                            bold: line.count <= 16)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
+            Rectangle()
+                .fill(Color.accentColor)
+                .frame(width: 200, height: 2)
+                .padding(.top, 18)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 40)
+        .padding(.top, 24)
+        .padding(.bottom, 40)
+    }
+
+    /// Reads the page, and with Continue on it reads on into the chapter.
+    private func play() {
+        if speech.active {
+            speech.toggle()
+            return
+        }
+        speech.read(lines: lines, speed: speed) {
+            guard continueReading else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                open(firstChapter, true)
+            }
+        }
+    }
+
+    private func changeSpeed(_ step: Int) {
+        let next = min(9, max(1, speed + step))
+        guard next != speed else { return }
+        speed = next
+        if speech.active {
+            speech.stop()
+            play()
+        }
+    }
+
+    private func changeFont(_ step: Int) {
+        fontStep = min(6, max(-2, fontStep + step))
+    }
+
+    private func cycleFace() {
+        let all = ReaderFont.allCases
+        let index = all.firstIndex(of: face) ?? 0
+        faceRaw = all[(index + 1) % all.count].rawValue
     }
 }
 
