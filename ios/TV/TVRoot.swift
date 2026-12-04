@@ -276,14 +276,46 @@ private struct TVBookList: View {
                 guard let value else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(value, anchor: .top) }
             }
-            // Owner 2026-12-04: right from the books steps into the chapter
-            // column even when the focus engine finds no neighbour.
+            // Owner 2026-12-04: up, down and right all have a guaranteed path
+            // through the contents, so the remote is never stuck mid-list.
             .onMoveCommand { direction in
-                if direction == .right, selected != nil {
-                    focus.wrappedValue = .chapter(1)
+                switch direction {
+                case .up, .down:
+                    guard let current = focus.wrappedValue,
+                          let index = order.firstIndex(of: current) else {
+                        focus.wrappedValue = .book(selected ?? store.books.first?.abbr ?? "GEN")
+                        return
+                    }
+                    let step = direction == .down ? 1 : -1
+                    let next = min(max(index + step, 0), order.count - 1)
+                    guard next != index else { return }
+                    focus.wrappedValue = order[next]
+                case .right:
+                    if selected != nil { focus.wrappedValue = .chapter(1) }
+                default:
+                    break
                 }
             }
+            // Owner 2026-12-04: the row focus lands on is scrolled into the
+            // middle of the column, so up and down never move out of sight.
+            .onChange(of: focus.wrappedValue) { value in
+                guard case .book(let abbr)? = value else { return }
+                withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(abbr, anchor: .center) }
+            }
         }
+    }
+
+    /// Owner 2026-12-04: every row of the contents in the order it appears, so
+    /// up and down always step to the next one even where the focus engine
+    /// cannot find a neighbour.
+    private var order: [TVFocus] {
+        var rows: [TVFocus] = [.page(.gospel), .page(.search), .page(.text),
+                               .page(.about), .page(.resources)]
+        rows.append(.page(.testament("old")))
+        rows += store.books.filter { $0.ot }.map { .book($0.abbr) }
+        rows.append(.page(.testament("new")))
+        rows += store.books.filter { !$0.ot }.map { .book($0.abbr) }
+        return rows
     }
 
     /// Owner 2026-12-04: the testament headings are white, not faded grey, with
