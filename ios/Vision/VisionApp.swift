@@ -23,6 +23,10 @@ struct VisionLaunch: View {
     @EnvironmentObject private var store: BibleStore
 
     var body: some View {
+        // Owner 2026-12-04: a line in the Xcode console the moment the window is
+        // built, so a run that shows the room and no app says how far it got.
+        let _ = print("KJB launch: window built, books \(store.books.count), "
+                      + "gospel \(store.gospel.count), testaments \(store.front.testaments.count)")
         if store.books.isEmpty {
             VStack(spacing: 16) {
                 Text("KJB Reader").font(.largeTitle.bold())
