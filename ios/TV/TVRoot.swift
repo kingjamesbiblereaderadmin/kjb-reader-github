@@ -60,7 +60,7 @@ struct TVRoot: View {
                 // Owner 2026-12-04: nothing on the home is selected on arrival.
                 // This invisible target holds the default focus, so no row
                 // lights up until the remote is first used.
-                Button(action: {}) { Color.clear.frame(width: 1, height: 1) }
+                Button(action: { enterList() }) { Color.clear.frame(width: 1, height: 1) }
                     .buttonStyle(.plain)
                     .opacity(0.02)
                     .accessibilityHidden(true)
@@ -114,6 +114,10 @@ struct TVRoot: View {
             }
             .padding(.horizontal, 40)
             .padding(.top, 20)
+            // Owner 2026-12-04: nothing is selected on arrival, but the remote
+            // is never stuck. The first press in any direction leaves the
+            // resting focus and lands in the book list.
+            .onMoveCommand { _ in enterList() }
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
                          onAutoPlayDone: { autoPlayChapter = false },
@@ -240,6 +244,14 @@ private struct TVBookList: View {
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(value, anchor: .top) }
             }
         }
+    }
+
+    /// Owner 2026-12-04: leaves the resting focus for the book list, so the
+    /// first press of the remote goes straight to the menu.
+    private func enterList() {
+        guard resting || focus == nil else { return }
+        resting = false
+        focus = .book(book?.abbr ?? store.books.first?.abbr ?? "GEN")
     }
 
     /// Owner 2026-12-04: the testament headings are white, not faded grey, with
