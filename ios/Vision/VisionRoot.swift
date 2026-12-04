@@ -82,7 +82,7 @@ struct VisionRoot: View {
                     self.book = store.book(place.abbr)
                 },
                              openTestament: { key in
-                                 page = key == "old" ? .testamentOld : .testamentNew
+                                 testament = key == "old" ? "old" : "new"
                              },
                              // Owner 2026-12-05: a title page hands the reading
                              // on, so the chapter it opens speaks at once.
@@ -290,9 +290,6 @@ struct VisionTestamentView: View {
 /// The extra pages beside the Bible itself.
 enum VisionPage: String, Identifiable, Hashable {
     case gospel, search, resources, about
-    /// Owner 2026-12-05: the front matter printed before Genesis and before
-    /// Matthew, which the headset did not carry at all.
-    case testamentOld, testamentNew
     var id: String { rawValue }
 }
 
