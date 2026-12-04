@@ -51,12 +51,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     override init() {
         super.init()
         synth.delegate = self
-        #if os(watchOS)
-        // Owner 2026-12-04: the watch does not always let the app activate its
-        // own audio session, and a session that never went active is exactly what
-        // leaves the watch silent. The voice keeps its own session there instead.
-        synth.usesApplicationAudioSession = false
-        #endif
     }
 
     /// Owner 2026-12-04: read with the British Apple voice. The best quality
@@ -94,12 +88,25 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         stop()
         generation += 1
         self.onFinished = onFinished
-        #if os(iOS) || os(visionOS)
-        // tvOS has no AVAudioSession and the watch leaves the session to the
-        // voice, so only the phone and Vision set one up.
+        var sessionInfo = "none"
+        #if os(iOS) || os(visionOS) || os(watchOS)
+        // tvOS has no AVAudioSession. Everywhere else the app sets the session up
+        // itself and records what it was given, so a watch that stays quiet can
+        // say whether the sound had a route to leave by.
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio)
-        try? session.setActive(true)
+        var trouble = "no error"
+        do {
+            #if os(watchOS)
+            try session.setCategory(.playback, mode: .default, options: [])
+            #else
+            try session.setCategory(.playback, mode: .spokenAudio, options: [])
+            #endif
+            try session.setActive(true, options: [])
+        } catch {
+            trouble = "error \(error.localizedDescription)"
+        }
+        let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
+        sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(trouble)"
         #endif
 
         // Owner 2026-12-04: the chapter goes to the voice as one utterance, its
@@ -161,7 +168,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         active = true
         playing = true
         paused = false
-        note("asked the voice: \(parts.count) parts, \(combined.length) chars, voice \(utterance.voice?.name ?? "none"), rate \(String(format: "%.2f", utterance.rate))")
+        note("asked the voice: \(parts.count) parts, \(combined.length) chars, voice \(utterance.voice?.name ?? "none"), rate \(String(format: "%.2f", utterance.rate)), session \(sessionInfo)")
         synth.speak(utterance)
         // Owner 2026-12-04: a quiet first attempt is retried once, plainly, so a
         // voice that refuses the words cannot leave Play with no sound at all.
