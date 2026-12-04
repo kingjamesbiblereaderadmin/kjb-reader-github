@@ -189,8 +189,18 @@ struct TVRoot: View {
             guard value == nil else { return }
             autoPlayPage = false
             book = nil
-            if let lastPage {
-                DispatchQueue.main.async { focus = .page(lastPage) }
+            // Owner 2026-12-04: coming back from Search left the home with
+            // nothing focused, so up and down did nothing. The focus is cleared
+            // and set again a beat later, which gives the remote somewhere to
+            // land, and with no page to return to the resting target takes it.
+            resting = false
+            focus = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                if let lastPage {
+                    focus = .page(lastPage)
+                } else {
+                    resting = true
+                }
             }
         }
         .onChange(of: open) { value in
@@ -1529,7 +1539,7 @@ private struct TVSearchView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 22) {
-                Button { dismiss() } label: {
+                Button { goHome() } label: {
                     Label("Main Menu", systemImage: "chevron.left").kjbFont(22)
                 }
                 TextField("Search the Bible", text: $query)
