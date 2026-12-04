@@ -4,6 +4,12 @@ import SwiftUI
 /// Reads a chapter aloud with the watch's own voice, verse by verse, and tells
 /// the reader which verse is being spoken so it can be highlighted. (The phone
 /// app's recorded voice is far too large to carry on a watch.)
+/// Owner 2026-12-05: the word-by-word position of the voice, kept apart from the
+/// rest of the speech state so only the view that follows it redraws.
+final class SpeechMeter: ObservableObject {
+    @Published var value: Double = 0
+}
+
 @MainActor
 final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published private(set) var playing = false
@@ -31,9 +37,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if case .heading = spoken { return true }
         return false
     }
-    /// Owner 2026-12-04: how far the voice is through the verse being spoken, so
-    /// a verse taller than the screen can be followed down as it is read.
-    @Published private(set) var progress: Double = 0
+    /// Owner 2026-12-05: how far the voice is through the verse being spoken.
+    /// It changes several times a second, so it lives in its own object: a reader
+    /// that does not follow the voice inside a verse is never redrawn for it,
+    /// which is what made every press on the headset feel slow while reading.
+    let meter = SpeechMeter()
 
     private let synth = AVSpeechSynthesizer()
     /// One part of what is being read: the stretch of the utterance that carries
@@ -271,9 +279,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             if case .verse = segment.spoken {
                 let span = Double(max(1, segment.range.length))
                 let done = Double(max(0, characterRange.location - segment.range.location))
-                self.progress = min(1, max(0, done / span))
+                self.meter.value = min(1, max(0, done / span))
             } else {
-                self.progress = 0
+                self.meter.value = 0
             }
             guard segment.spoken != self.spoken else { return }
             self.spoken = segment.spoken
@@ -307,7 +315,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.segments.removeAll()
             self.current = nil
             self.spoken = nil
-            self.progress = 0
+            self.meter.value = 0
             self.playing = false
             self.active = false
             done?()

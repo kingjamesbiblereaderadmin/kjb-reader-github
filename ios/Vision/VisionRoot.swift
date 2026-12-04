@@ -19,12 +19,16 @@ struct VisionRoot: View {
                 Section("Pages") {
                     Button("Gospel") { page = .gospel }
                         .visionTap()
+                        .keyboardShortcut("g", modifiers: .command)
                     Button("Resources") { page = .resources }
                         .visionTap()
+                        .keyboardShortcut("r", modifiers: .command)
                     Button("Search") { page = .search }
                         .visionTap()
+                        .keyboardShortcut("f", modifiers: .command)
                     Button("About") { page = .about }
                         .visionTap()
+                        .keyboardShortcut("i", modifiers: .command)
                 }
                 Section("Old Testament") {
                     ForEach(store.books.filter { $0.ot }) { b in
@@ -409,6 +413,7 @@ struct VisionReader: View {
         return HStack(spacing: 10) {
             Button { chapters() } label: { barIcon("list.bullet") }
                 .help("Chapters")
+                .keyboardShortcut("l", modifiers: .command)
 
             Divider().frame(height: 16)
 
@@ -419,15 +424,18 @@ struct VisionReader: View {
             } label: { barIcon("chevron.left") }
                 .disabled(previous == nil)
                 .help("Previous chapter")
+                .keyboardShortcut(.leftArrow, modifiers: .command)
 
             Button {
                 if speech.active { speech.toggle() } else { listen() }
             } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .help(speech.playing ? "Pause" : "Listen")
+                .keyboardShortcut(.space, modifiers: [])
 
             Button { speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
+                .keyboardShortcut(".", modifiers: .command)
 
             Button {
                 guard let next = next else { return }
@@ -436,16 +444,19 @@ struct VisionReader: View {
             } label: { barIcon("chevron.right") }
                 .disabled(next == nil)
                 .help("Next chapter")
+                .keyboardShortcut(.rightArrow, modifiers: .command)
 
             Divider().frame(height: 16)
 
             Button { changeFont(-1) } label: { barIcon("textformat.size.smaller") }
                 .disabled(fontStep <= -2)
                 .help("Smaller text")
+                .keyboardShortcut("-", modifiers: .command)
 
             Button { changeFont(1) } label: { barIcon("textformat.size.larger") }
                 .disabled(fontStep >= 4)
                 .help("Larger text")
+                .keyboardShortcut("=", modifiers: .command)
 
             Menu {
                 Picker("Typeface", selection: faceBinding) {
@@ -455,6 +466,7 @@ struct VisionReader: View {
                 }
             } label: { barIcon("textformat") }
                 .help("Typeface: \(face.label)")
+                .keyboardShortcut("t", modifiers: .command)
         }
         // Owner 2026-12-05: the bar uses the system's own button style. A glow
         // we painted ourselves was lighting the controls while the pinch went
