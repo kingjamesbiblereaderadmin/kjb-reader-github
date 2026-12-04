@@ -18,32 +18,26 @@ struct VisionRoot: View {
                 // found first, instead of under all sixty-six.
                 Section("Pages") {
                     Button("Gospel") { page = .gospel }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .visionTap()
                     Button("Resources") { page = .resources }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .visionTap()
                     Button("Search") { page = .search }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .visionTap()
                     Button("About") { page = .about }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .visionTap()
                 }
                 Section("Old Testament") {
                     ForEach(store.books.filter { $0.ot }) { b in
                         Button(b.name) { book = b }
                             .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+                            .visionTap()
                     }
                 }
                 Section("New Testament") {
                     ForEach(store.books.filter { !$0.ot }) { b in
                         Button(b.name) { book = b }
                             .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+                            .visionTap()
                     }
                 }
             }
@@ -345,8 +339,11 @@ struct VisionReader: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(24)
-                .frame(maxWidth: 760)
+                // Owner 2026-12-05: the words fill the window. The column was
+                // capped at 760pt and centred, which left a wide empty margin
+                // either side and made the page read like a narrow strip.
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
                 .frame(maxWidth: .infinity)
             }
             // Owner 2026-12-04: the controls are one compact bar pinned above the
@@ -452,9 +449,10 @@ struct VisionReader: View {
                 .help("Typeface: \(face.label)")
         }
         .buttonStyle(.plain)
-        // Owner 2026-12-04: a plain button keeps no hover glow on its own, and
-        // without the glow the bar felt dead under the eyes.
-        .hoverEffect(.highlight)
+        // Owner 2026-12-05: the glow is on each control (barIcon), never on the
+        // bar itself. A hover effect on the container makes the container the
+        // one thing the eyes can light up, so a pinch landed on the bar and the
+        // button under it never fired, which is why the controls felt dead.
         .font(.system(size: 17))
         .padding(.horizontal, 16)
         .padding(.vertical, 7)
@@ -470,6 +468,9 @@ struct VisionReader: View {
             .font(.system(size: 17, weight: .semibold))
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
+            // Owner 2026-12-05: each control lights up on its own, so the eyes
+            // know what the pinch will press.
+            .hoverEffect(.highlight)
     }
 
     private func listen(announceBook: Bool = true) {
@@ -510,6 +511,9 @@ struct VisionGospelView: View {
                     Button("Close") { dismiss() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
+                        // Owner 2026-12-05: the Close on each page lights up
+                        // under the eyes like every other control.
+                        .hoverEffect(.highlight)
                     Spacer(minLength: 0)
                 }
                 Text("The Gospel")
@@ -563,6 +567,9 @@ struct VisionResourcesView: View {
                     Button("Close") { dismiss() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
+                        // Owner 2026-12-05: the Close on each page lights up
+                        // under the eyes like every other control.
+                        .hoverEffect(.highlight)
                     Spacer(minLength: 0)
                 }
                 Text("Resources")
@@ -634,6 +641,9 @@ struct VisionAboutView: View {
                     Button("Close") { dismiss() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
+                        // Owner 2026-12-05: the Close on each page lights up
+                        // under the eyes like every other control.
+                        .hoverEffect(.highlight)
                     Spacer(minLength: 0)
                 }
                 Text("About KJB Reader")
