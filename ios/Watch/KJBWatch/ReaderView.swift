@@ -319,6 +319,9 @@ struct ReaderView: View {
                     // Owner 2026-12-04: the hint is at the head of the chapter,
                     // where it is seen, not at the foot below everything else.
                     Text("Hold a verse, or tap the bookmark, to save, highlight or listen.")
+                        // The head of the chapter, so a new chapter can be
+                        // scrolled to its very top.
+                        .id(0)
                         .font(.system(size: 8))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -384,7 +387,13 @@ struct ReaderView: View {
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
-                guard let target = jump else { return }
+                guard let target = jump else {
+                    // Owner 2026-12-04: a new chapter opens at its head, whether
+                    // it was reached from the strip or from the foot of the
+                    // chapter, instead of holding the old scroll position.
+                    proxy.scrollTo(0, anchor: .top)
+                    return
+                }
                 jump = nil
                 // Owner 2026-12-04: the jump is made again until the verse row
                 // has actually been laid out, however many tries that takes, and
