@@ -64,6 +64,9 @@ struct ReaderView: View {
     @State private var followed: Double = 0
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
+    /// Owner 2026-12-05: set when the page took the screen by itself, so the page
+    /// starts its own reading from onAppear instead of a timer fired behind it.
+    @State private var pageCarry = false
 
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
@@ -434,7 +437,22 @@ struct ReaderView: View {
             .padding(.bottom, 2)
         }
         .background(Color.black)
-    }
+            // Owner 2026-12-05: the page starts its own reading the moment it takes
+        // the screen, line by line, instead of relying on a timer fired from the
+        // chapter behind it. A stop from that chapter can land just after, so if
+        // the page is still silent a moment later it starts once more; a page
+        // already speaking is never started twice.
+        .onAppear {
+            guard pageCarry else { return }
+            pageCarry = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                readTestament(key, force: true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    if !speech.active { readTestament(key, force: true) }
+                }
+            }
+        }
+}
 
     /// Owner 2026-12-05: a page that took the screen by itself reads even if the
     /// voice still reports itself busy from the chapter just finished. That stale
@@ -775,6 +793,7 @@ struct ReaderView: View {
         // page, the page Malachi 4 leads to, instead of skipping it into Malachi.
         if step < 0, place.abbr == "MAT", place.chapter == 1 {
             speech.stop()
+            pageCarry = true
             testamentPage = "new"
             return
         }
@@ -786,13 +805,7 @@ struct ReaderView: View {
             // Owner 2026-12-05: the page is read as soon as it takes the screen,
             // line by line with each line lit and followed. It used to arrive
             // silent, so the reading stopped dead after Malachi.
-            // Owner 2026-12-05: the page reads itself once it is on the screen,
-            // line by line, whether it was reached by reading Malachi to its end
-            // or by pressing on past it. It starts even if the finished chapter's
-            // state has not cleared yet.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                readTestament("new", force: true)
-            }
+
             return
         }
         guard let next = store.neighbour(of: place, step: step) else { return }
