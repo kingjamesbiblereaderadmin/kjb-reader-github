@@ -257,12 +257,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// Owner 2026-12-04: read a page of text on its own, the way a title page
     /// is read before the book it opens.
-    func read(lines: [String], speed: Int = 5, onFinished: @escaping () -> Void = {}) {
+    func read(lines: [String], speed: Int = 5, numbered: Bool = false,
+              onFinished: @escaping () -> Void = {}) {
         let spoken = lines.filter { !$0.isEmpty }
         guard !spoken.isEmpty else { return }
-        start(title: spoken[0], verses: [], from: nil, speed: speed,
-              before: Array(spoken.dropFirst()), after: [], numberedFront: true,
-              onFinished: onFinished)
+        if numbered {
+            // Owner 2026-12-05: every line of the page is read as a line of the
+            // page, the first one included. Passing the first as the announcement
+            // left it unlit and shifted every other line by one, so the page lit
+            // the line above the one being said.
+            start(title: "", verses: [], from: nil, speed: speed,
+                  before: spoken, after: [], numberedFront: true,
+                  onFinished: onFinished)
+        } else {
+            start(title: spoken[0], verses: [], from: nil, speed: speed,
+                  before: Array(spoken.dropFirst()), after: [],
+                  onFinished: onFinished)
+        }
     }
 
     func toggle() {

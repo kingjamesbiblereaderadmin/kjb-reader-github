@@ -41,7 +41,7 @@ struct TitlePageView: View {
     private func readPage() {
         if speech.playing { speech.toggle(); return }
         speech.stop()
-        speech.read(lines: lines, speed: speed) {
+        speech.read(lines: lines, speed: speed, numbered: true) {
             // Owner 2026-12-05: the page is followed by the book it opens.
             guard continueOn, let first = firstChapter else { return }
             nav.path.append(first)
