@@ -558,6 +558,14 @@ private struct TVReader: View {
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
 
+    /// The Hebrew name that owns the verse at the remote's position, or the verse
+    /// being read aloud, so the docked head names the stanza in view.
+    private var currentStanza: String? {
+        let n = speech.active ? (speech.current ?? focusedVerse) : focusedVerse
+        guard let n else { return nil }
+        return verses.last { $0.n <= n && $0.h != nil }?.h
+    }
+
     var body: some View {
         // Owner 2026-12-04: the controls sit in a column beside the chapter, so
         // the remote presses left to reach them and right to return to the words,
@@ -641,6 +649,15 @@ private struct TVReader: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 8)
                         .modifier(SpeakingGlow(on: speech.spoken == .front))
+                }
+                // Owner 2026-12-04: the Hebrew name that opens the section being
+                // read is docked with the book, the chapter and the subscript, so
+                // the stanza is named without taking a line from the verses.
+                if let stanza = currentStanza {
+                    Text(AttributedString.verse(stanza.capitalized, size: textSize * 0.85, face: face))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 8)
                 }
             }
             .padding(.bottom, 4)
@@ -866,11 +883,8 @@ private struct TVReader: View {
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
-            if let heading = verse.h {
-                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
+            // Owner 2026-12-04: the Hebrew name is docked in the head instead of
+            // printed here, so the words start at the verse itself.
             verseText(verse)
         }
         .padding(.vertical, 4)
