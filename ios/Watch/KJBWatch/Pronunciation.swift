@@ -1,0 +1,216 @@
+import Foundation
+import AVFoundation
+
+/// Owner 2026-12-04: the app's own pronunciation corrections, the same tables
+/// the recorded library is built from, handed to the device voice.
+///
+/// The verse on screen keeps its printed spelling. Only the words given to the
+/// engine are rewritten, and only where the verse settles the sense, so
+/// "whoso readeth" is the present "reed" and "have ye not read" is the past
+/// "red". Words the engine reads off the letters whatever the sentence says
+/// around them are pinned in IPA, exactly as the recorded clips are.
+enum Pronunciation {
+    private struct Tables: Decodable {
+        let respelled: [String: String]
+        let ipa: [String: String]
+        let revision: String
+    }
+
+    /// The tables travel with the Bible text, so all three apps load the same
+    /// corrections from one file.
+    private static let tables: Tables = {
+        for folder in ["bible", nil] as [String?] {
+            guard let url = Bundle.main.url(forResource: "pronunciation",
+                                            withExtension: "json",
+                                            subdirectory: folder) else { continue }
+            if let data = try? Data(contentsOf: url),
+               let decoded = try? JSONDecoder().decode(Tables.self, from: data) {
+                return decoded
+            }
+        }
+        return Tables(respelled: [:], ipa: [:], revision: "")
+    }()
+
+    static var revision: String { tables.revision }
+
+    /// The words the Authorised Version spells the same but says differently.
+    private static let senseWords: Set<String> = [
+        "lead", "leadeth", "leadest", "leading", "leads",
+        "bow", "bows", "bowed", "boweth", "bowing",
+        "sow", "soweth", "sowest", "sowed",
+        "tear", "tears", "read", "readeth", "readest", "reading",
+        "live", "wound", "wounds", "blessed", "blessedness",
+        "learned", "naked", "cursed", "aged", "crooked", "beloved",
+    ]
+
+    private static let modal: Set<String> = ["shall", "shalt", "will", "wilt", "would", "may", "might", "must", "can", "could", "should", "to", "let", "do", "doth", "dost", "didst"]
+    private static let pastMark: Set<String> = ["have", "hast", "has", "hath", "had", "having", "did", "never", "not", "ye", "we", "they", "he", "she", "it", "i", "thou", "and", "then", "when", "after", "afterward", "also", "which", "that", "who", "whosoever", "as", "so", "thus", "but", "if", "because", "wherefore", "for", "therefore"]
+    private static let objectAfter: Set<String> = ["it", "in", "all", "before", "therein", "them", "out", "the", "unto", "from", "their", "his", "her", "this", "that", "of", "thereout", "thereof"]
+
+    private static let ipaKeys: [String] = tables.ipa.keys.sorted { $0.count > $1.count }
+    private static let ipaRegex: NSRegularExpression? = {
+        guard !ipaKeys.isEmpty else { return nil }
+        let body = ipaKeys.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        return try? NSRegularExpression(pattern: "\\b(?:" + body + ")\\b", options: [.caseInsensitive])
+    }()
+
+    private static let hyphenRegex: NSRegularExpression? = try? NSRegularExpression(pattern: "([A-Z][a-z]+)-(?=[a-z])")
+
+    // MARK: - The words handed to the engine
+
+    /// The verse as the voice should say it.
+    static func spoken(_ text: String) -> String {
+        guard !text.isEmpty else { return text }
+        var out = text
+        // The Authorised Version hyphenates compound names ("Beth-lehem",
+        // "En-gedi"). A hyphen makes the voice read two words, so it is dropped
+        // and the name is spoken as one, which is what lets its pinned form
+        // (BETH-li-hem) apply.
+        if let hyphenRegex {
+            out = hyphenRegex.stringByReplacingMatches(in: out,
+                                                       range: NSRange(out.startIndex..., in: out),
+                                                       withTemplate: "$1")
+        }
+        out = out.replacingOccurrences(of: "(their\\s+)desert", with: "$1dih-zurt",
+                                       options: [.regularExpression, .caseInsensitive])
+
+        let tokens = tokenise(out)
+        let words = tokens.filter { $0.word }.map { $0.text.lowercased() }
+        var result = ""
+        var index = 0
+        for token in tokens {
+            guard token.word else {
+                result += token.text
+                continue
+            }
+            let lower = token.text.lowercased()
+            let prev = index > 0 ? words[index - 1] : ""
+            let next = index + 1 < words.count ? words[index + 1] : ""
+            let next2 = index + 2 < words.count ? words[index + 2] : ""
+            var said: String? = tables.respelled[lower]
+            if said == nil, senseWords.contains(lower) {
+                let candidate = say(lower, prev, next, next2)
+                if candidate != lower { said = candidate }
+            }
+            if let said {
+                result += matchCase(of: token.text, said)
+            } else {
+                result += token.text
+            }
+            index += 1
+        }
+        return result
+    }
+
+    /// The same words, with the pinned pronunciations attached to their ranges
+    /// so the engine says NAY-kid and ee-LY-juh rather than guessing.
+    static func utterance(_ text: String) -> NSAttributedString {
+        let prepared = spoken(text)
+        let attributed = NSMutableAttributedString(string: prepared)
+        guard let ipaRegex else { return attributed }
+        let ns = prepared as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        for match in ipaRegex.matches(in: prepared, range: full) {
+            let word = ns.substring(with: match.range).lowercased()
+            guard let ipa = tables.ipa[word] else { continue }
+            attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
+                                    value: ipa,
+                                    range: match.range)
+        }
+        return attributed
+    }
+
+    // MARK: - Helpers
+
+    private static func tokenise(_ text: String) -> [(text: String, word: Bool)] {
+        var out: [(text: String, word: Bool)] = []
+        var current = ""
+        var currentIsWord: Bool?
+        for character in text {
+            let isWord = character.isLetter || character == "'"
+            if currentIsWord == nil || isWord == currentIsWord {
+                current.append(character)
+                currentIsWord = isWord
+            } else {
+                out.append((current, currentIsWord ?? false))
+                current = String(character)
+                currentIsWord = isWord
+            }
+        }
+        if !current.isEmpty { out.append((current, currentIsWord ?? false)) }
+        return out
+    }
+
+    /// The respelling is returned in the case of the printed word, so a word
+    /// that opens a sentence stays a capital and is never spelled out.
+    private static func matchCase(of original: String, _ replacement: String) -> String {
+        guard let first = original.first, first.isUppercase else { return replacement }
+        return replacement.prefix(1).uppercased() + replacement.dropFirst()
+    }
+
+    /// Which sense the verse settles, from the words either side.
+    private static func say(_ word: String, _ prev: String, _ next: String, _ next2: String) -> String {
+        switch word {
+        // read: present "reed", past "red"
+        case "read":
+            if modal.contains(prev) { return "reed" }
+            if pastMark.contains(prev) { return "red" }
+            if objectAfter.contains(next) { return "red" }
+            return "reed"
+        case "readeth", "readest", "reading":
+            return "reed" + String(word.dropFirst(4))
+        // live: the verb is liv, the adjective in "a live coal" is lyve
+        case "live":
+            return ["coal", "coals"].contains(next) ? "lyve" : "liv"
+        // lead: the metal is led, the verb is leed
+        case "lead":
+            if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }
+            if ["and", "or"].contains(prev),
+               !["the", "a", "an", "his", "her", "their", "thy", "my", "your", "our", "them", "me", "thee", "you", "him", "it", "us", "forth", "away", "up", "out", "into", "unto", "to", "through", "in", "about"].contains(next) {
+                return "led"
+            }
+            return "leed"
+        case "leadeth", "leadest", "leading", "leads":
+            return "leed" + String(word.dropFirst(4))
+        // bow: bending is bough, the weapon and the rainbow are boh
+        case "bow":
+            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves", "unto", "to", "before", "at"].contains(next) { return "bough" }
+            if next == "the", ["knee", "knees"].contains(next2) { return "bau" }
+            if ["my", "his", "her", "their", "thy", "our", "your", "the", "a", "this", "that", "with", "whose"].contains(prev) { return "boh" }
+            return "bough"
+        case "bows": return "bohz"
+        case "bowed": return "boughd"
+        case "boweth", "bowing": return "bough" + String(word.dropFirst(3))
+        // sow: scattering seed is soh, the pig is sau
+        case "sow":
+            return ["a", "the", "that"].contains(prev) ? "sau" : "soh"
+        case "sowed": return "sohd"
+        case "soweth", "sowest": return "soh" + String(word.dropFirst(3))
+        // tear: weeping is teer, rending is tair
+        case "tears": return "teers"
+        case "tear": return "tair"
+        // wound: an injury is woond, "wound about" is the past of wind
+        case "wound": return ["about", "round", "roundabout"].contains(next) ? "wownd" : "woond"
+        case "wounds": return "woondz"
+        // -ed words the AV gives a syllable of their own
+        case "blessed":
+            return ["have", "hast", "has", "hath", "had", "having"].contains(prev) ? "blest" : "bless-ed"
+        case "blessedness": return "bless-ed-ness"
+        case "learned":
+            if ["have", "hast", "has", "hath", "had", "having", "never", "ye", "we", "they", "he", "she", "i", "thou"].contains(prev) { return "learnd" }
+            if ["a", "an", "the", "was", "were", "is", "are", "being", "most", "very", "more"].contains(prev) { return "learn-ed" }
+            if ["in", "of", "man", "men"].contains(next) { return "learn-ed" }
+            return "learnd"
+        // Keep the spelling intact so the pinned NAY-kid supplies the sound.
+        case "naked": return word
+        case "cursed":
+            let past = ["he", "she", "they", "we", "ye", "i", "thou", "it", "had", "have", "hath", "hast"].contains(prev)
+            let object = ["the", "his", "her", "their", "thy", "my", "your", "our", "him", "them", "me", "thee", "this", "that", "a"].contains(next)
+            return past && object ? word : "curs-ed"
+        case "aged": return "ay-jed"
+        case "crooked": return "crook-ed"
+        case "beloved": return "be-lov-ed"
+        default: return word
+        }
+    }
+}

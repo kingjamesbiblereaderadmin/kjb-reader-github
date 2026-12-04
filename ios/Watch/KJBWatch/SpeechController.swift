@@ -74,7 +74,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         var utterances: [AVSpeechUtterance] = []
         func add(_ text: String, _ tag: Spoken) {
-            let utterance = AVSpeechUtterance(string: text)
+            // Owner 2026-12-04: the device voice gets the app's own
+            // pronunciation corrections, the same ones the recorded clips are
+            // built from, before it is handed the words.
+            let utterance = AVSpeechUtterance(attributedString: Pronunciation.utterance(text))
             utterance.rate = rate(speed)
             utterance.voice = SpeechController.britishVoice()
             if case .verse = tag { utterance.postUtteranceDelay = 0.15 } else { utterance.postUtteranceDelay = 0.4 }

@@ -21,6 +21,7 @@ targets:
       - path: ../Watch/KJBWatch/Models.swift
       - path: ../Watch/KJBWatch/BibleStore.swift
       - path: ../Watch/KJBWatch/SpeechController.swift
+      - path: ../Watch/KJBWatch/Pronunciation.swift
       # The Bible text stays a plain folder so Bundle.main finds bible/GEN.json.
       - path: ../Watch/KJBWatch/bible
         type: folder
