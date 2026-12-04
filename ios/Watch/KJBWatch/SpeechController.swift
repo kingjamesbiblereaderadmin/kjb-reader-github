@@ -92,7 +92,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Owner 2026-12-04: the device voice gets the app's own
             // pronunciation corrections, the same ones the recorded clips are
             // built from, before it is handed the words.
-            let spoken = Pronunciation.utterance(trimmed)
+            // Owner 2026-12-04: the built-in voice reads the words, with the
+            // respellings kept and the phonetic pins left off.
+            let spoken = Pronunciation.utterance(trimmed, pinIPA: false)
             let spokenPlain = spoken.string
             guard !spokenPlain.isEmpty else { return }
             if !plain.isEmpty {
@@ -132,15 +134,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         active = true
         playing = true
         paused = false
-        // Owner 2026-12-04: a safety net for the pinned pronunciations. If the
-        // voice takes nothing from the corrected words, the same chapter is
-        // spoken again with the respellings alone, so Play can never fall silent.
-        let fallback = NSMutableAttributedString(attributedString: combined)
-        fallback.removeAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
-                                 range: NSRange(location: 0, length: fallback.length))
-        let stamp = generation
-        let keptVoice = utterance.voice
-        let keptRate = utterance.rate
         synth.speak(utterance)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 700_000_000)

@@ -115,10 +115,13 @@ enum Pronunciation {
 
     /// The same words, with the pinned pronunciations attached to their ranges
     /// so the engine says NAY-kid and ee-LY-juh rather than guessing.
-    static func utterance(_ text: String) -> NSAttributedString {
+    /// Owner 2026-12-04: the phonetic pins are optional. With pinIPA false the
+    /// words still get the respellings, but the built-in voice reads them its own
+    /// way, which is the plain, always-audible default.
+    static func utterance(_ text: String, pinIPA: Bool = true) -> NSAttributedString {
         let prepared = spoken(text)
         let attributed = NSMutableAttributedString(string: prepared)
-        guard let ipaRegex else { return attributed }
+        guard pinIPA, let ipaRegex else { return attributed }
         let ns = prepared as NSString
         let full = NSRange(location: 0, length: ns.length)
         for match in ipaRegex.matches(in: prepared, range: full) {
