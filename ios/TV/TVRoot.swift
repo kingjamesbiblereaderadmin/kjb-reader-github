@@ -476,6 +476,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
+    /// Owner 2026-12-04: the control column has a named focus of its own, so a
+    /// left press can always put the remote on the controls.
+    @FocusState private var onControls: Bool
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -495,8 +498,16 @@ private struct TVReader: View {
         // Owner 2026-12-04: if the remote ever loses its place, the next press
         // puts focus back on the words instead of doing nothing.
         .onMoveCommand { direction in
-            if direction == .right, focusedVerse == nil, focusedBlock == nil {
-                focusedVerse = verses.first?.n
+            // Owner 2026-12-04: left always lands on the controls and right
+            // always returns to the words, so neither side can trap the remote.
+            switch direction {
+            case .left:
+                onControls = true
+            case .right:
+                onControls = false
+                if focusedVerse == nil && focusedBlock == nil { focusedVerse = verses.first?.n }
+            default:
+                break
             }
         }
         .onAppear {
@@ -615,6 +626,7 @@ private struct TVReader: View {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
                     }
+                    .focused($onControls, equals: true)
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
                             speech.stop()
@@ -1156,9 +1168,16 @@ private struct TVTestamentPageView: View {
         // page is read and heard from the same controls as a chapter.
         HStack(alignment: .top, spacing: 28) {
             playerColumn
+                .focusSection()
             pageText
+                .focusSection()
         }
         .defaultFocus($focus, "play")
+        // Owner 2026-12-04: on the title page too, left always lands on the
+        // player, so the remote is never left without a neighbour.
+        .onMoveCommand { direction in
+            if direction == .left { focus = "menu" }
+        }
         .navigationTitle("")
         .onAppear {
             guard autoPlay else { return }
