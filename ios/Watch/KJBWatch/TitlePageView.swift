@@ -124,6 +124,10 @@ struct TitlePageView: View {
         }
         .navigationTitle("Title Page")
         // The page's own voice belongs to the page.
-        .onDisappear { speech.stop() }
+        // Owner 2026-12-05: a page that handed the reading to a chapter must not
+        // stop it on the way out, however late its disappearance arrives. The
+        // flag is cleared the next time the page is opened.
+        .onAppear { nav.carryOn = false }
+        .onDisappear { if !nav.carryOn { speech.stop() } }
     }
 }
