@@ -313,13 +313,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             else { return }
             // Owner 2026-12-04: the position inside the verse is reported every
             // few words, not only when the verse changes.
-            if case .verse = segment.spoken {
-                let span = Double(max(1, segment.range.length))
-                let done = Double(max(0, characterRange.location - segment.range.location))
-                self.meter.value = min(1, max(0, done / span))
-            } else {
-                self.meter.value = 0
-            }
+            // Owner 2026-12-05: every part reports how far through it the voice
+            // is, not only a verse. A colophon or a title line taller than the
+            // screen can then be followed instead of being read off the bottom.
+            let span = Double(max(1, segment.range.length))
+            let done = Double(max(0, characterRange.location - segment.range.location))
+            self.meter.value = min(1, max(0, done / span))
             guard segment.spoken != self.spoken else { return }
             self.spoken = segment.spoken
             switch segment.spoken {

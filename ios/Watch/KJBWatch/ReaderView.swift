@@ -451,6 +451,7 @@ struct ReaderView: View {
                                     .fill(speech.active && speech.spoken == .end
                                           ? Color.accentColor.opacity(0.30) : Color.clear)
                             )
+                            .id("end")
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -467,6 +468,7 @@ struct ReaderView: View {
                                     .fill(speech.active && speech.spoken == .end
                                           ? Color.accentColor.opacity(0.30) : Color.clear)
                             )
+                            .id("end")
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
@@ -560,6 +562,15 @@ struct ReaderView: View {
                 followed = value
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
+                }
+            }
+            // Owner 2026-12-05: the colophon and the closing marker are followed
+            // too, so a colophon taller than the screen is read to its end with
+            // the words still in view.
+            .onReceive(speech.meter.$value) { value in
+                guard speech.active, speech.spoken == .end else { return }
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
         }

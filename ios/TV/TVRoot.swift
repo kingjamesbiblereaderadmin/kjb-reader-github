@@ -748,6 +748,9 @@ private struct TVReader: View {
                             .focusable(true)
                             .focused($focusedBlock, equals: "end")
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
+                            // Owner 2026-12-05: the page can find the closing
+                            // words by this name and follow them down.
+                            .id("end")
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -763,6 +766,9 @@ private struct TVReader: View {
                             .focusable(true)
                             .focused($focusedBlock, equals: "marker")
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
+                            // Owner 2026-12-05: the page can find the closing
+                            // words by this name and follow them down.
+                            .id("end")
                     }
                 }
                 .padding(.vertical, 30)
@@ -797,6 +803,15 @@ private struct TVReader: View {
                       value > 0.02, value < 0.98 else { return }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
+                }
+            }
+            // Owner 2026-12-05: the colophon and the closing marker are followed
+            // too, so a colophon taller than the screen is read to its end with
+            // the words still in view.
+            .onReceive(speech.meter.$value) { value in
+                guard speech.active, speech.spoken == .end else { return }
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
             // Owner 2026-12-04: a new chapter starts at the top, whether it was

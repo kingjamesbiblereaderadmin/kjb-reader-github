@@ -374,6 +374,7 @@ struct VisionReader: View {
                                     .fill(speech.active && speech.spoken == .end
                                           ? Color.accentColor.opacity(0.30) : Color.clear)
                             )
+                            .id("end")
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -387,6 +388,7 @@ struct VisionReader: View {
                                     .fill(speech.active && speech.spoken == .end
                                           ? Color.accentColor.opacity(0.30) : Color.clear)
                             )
+                            .id("end")
                     }
                 }
                 // Owner 2026-12-05: the words fill the window. The column was
@@ -429,6 +431,15 @@ struct VisionReader: View {
                       value > 0.02, value < 0.98 else { return }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
+                }
+            }
+            // Owner 2026-12-05: the colophon and the closing marker are followed
+            // too, so a colophon taller than the screen is read to its end with
+            // the words still in view.
+            .onReceive(speech.meter.$value) { value in
+                guard speech.active, speech.spoken == .end else { return }
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
             .onDisappear { speech.stop() }
