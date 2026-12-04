@@ -58,17 +58,17 @@ struct ResourcesView: View {
     /// address as a button, since watchOS can hand a URL to the paired iPhone.
     private let sections: [(String, [(String, String, String)])] = [
         ("Verified KJB preachers", [
-            ("Robert Breaker", "KJB missionary evangelist, rightly dividing the word of truth. Also preaches in Spanish.", "youtube.com/@Robertbreaker3"),
-            ("Robert Potthoff", "Big Red Preacher, KJB soul winner.", "mission1611.com"),
-            ("Ryan Poff", "Seed of Hope Church, KJB pastor and preacher.", "seedofhopechurch.org"),
+            ("Robert Breaker", "KJB missionary evangelist, rightly dividing the word of truth. Also preaches in Spanish.", "youtube.com/@Robertbreaker3 · instagram.com/robertbreaker3 · tiktok.com/@robertbreaker3 · x.com/Robert_Breaker · facebook.com/thecloudchurch.org · thecloudchurch.org · laiglesiadelanube.com · spanishbibleissue.com"),
+            ("Robert Potthoff", "Big Red Preacher, KJB soul winner.", "facebook.com/people/Mission-1611/61570948244190 · instagram.com/big_red_preacher · tiktok.com/@bigredpreacher87 · mission1611.com"),
+            ("Ryan Poff", "Seed of Hope Church, KJB pastor and preacher.", "seedofhopechurch.org · youtube.com/@ryan_poff · tiktok.com/@ryan_sohc · m.facebook.com/profile.php?id=61590619977678"),
             ("Skyler (AV1611 Ministry)", "AV1611 Ministry, KJB defence and preaching.", "youtube.com/@av1611ministries"),
             ("Crown of Thorns", "KJB preaching ministry on YouTube.", "youtube.com/@CrownOfThorns"),
-            ("Paul Johnson", "Biblical Salvation, KJB preaching and Bible teaching.", "youtube.com/@biblicalsalvation"),
-            ("CPR Missions", "Church Planting and Revival Missions, soul winning and church planting.", "youtube.com/channel/UCWBR5DmAi2XPMFRtb-wqHwg"),
-            ("James Bray", "KJB preacher and Bible teacher.", "youtube.com/@jamesbrayall3"),
-            ("Evangelist Joshua Michael", "Bible Believer AV1611 Gospel, KJB evangelist and preacher.", "youtube.com/@biblebeliever1611avgospel"),
-            ("Zach Pina", "Faith in the Blood, KJB preacher.", "youtube.com/@FaithintheBlood777"),
-            ("Pastor Jim Hunsucker", "KJB pastor and preacher.", "youtube.com/@PastorJimHunsucker"),
+            ("Paul Johnson", "Biblical Salvation, KJB preaching and Bible teaching.", "tiktok.com/@pauljohnson9632 · youtube.com/@biblicalsalvation"),
+            ("CPR Missions", "Church Planting and Revival Missions, soul winning and church planting.", "youtube.com/channel/UCWBR5DmAi2XPMFRtb-wqHwg · tiktok.com/@cprmissions · facebook.com/CPRmission · instagram.com/cprmissions"),
+            ("James Bray", "KJB preacher and Bible teacher.", "youtube.com/@jamesbrayall3 · tiktok.com/@james.brayall.iii7"),
+            ("Evangelist Joshua Michael", "Bible Believer AV1611 Gospel, KJB evangelist and preacher.", "youtube.com/@biblebeliever1611avgospel · tiktok.com/@biblebelieverav1611 · instagram.com/evan.gelistjoshuamichael · facebook.com/share/19fDBL25qe"),
+            ("Zach Pina", "Faith in the Blood, KJB preacher.", "youtube.com/@FaithintheBlood777 · instagram.com/zach.pina · tiktok.com/@zachpina0"),
+            ("Pastor Jim Hunsucker", "KJB pastor and preacher.", "youtube.com/@PastorJimHunsucker · tiktok.com/@jimhunsucker · facebook.com/profile.php?id=100088127371765"),
         ]),
         ("Bible study", [
             ("KJBI.org", "Free online Bible college", "kjbi.org"),
@@ -107,23 +107,22 @@ struct ResourcesView: View {
             ForEach(sections, id: \.0) { section in
                 Section(section.0) {
                     ForEach(section.1, id: \.0) { item in
-                        if let url = address(item.2) {
-                            Link(destination: url) {
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(item.0).kjbFont(11, bold: true)
-                                    Text(item.1)
-                                        .kjbFont(9)
-                                        .foregroundStyle(.secondary)
-                                    Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
-                                        .kjbFont(9)
-                                        .foregroundColor(.accentColor)
-                                        .lineLimit(1)
+                        // Owner 2026-12-04: a preacher with several addresses
+                        // lists every one, each opening on the paired iPhone,
+                        // instead of only the first.
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(item.0).kjbFont(11, bold: true)
+                            Text(item.1)
+                                .kjbFont(9)
+                                .foregroundStyle(.secondary)
+                            ForEach(item.2.components(separatedBy: " · "), id: \.self) { link in
+                                if let url = address(link) {
+                                    Link(destination: url) {
+                                        Text(link.replacingOccurrences(of: "mailto:", with: ""))
+                                            .kjbFont(9)
+                                            .foregroundColor(.accentColor)
+                                    }
                                 }
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(item.0).kjbFont(11, bold: true)
-                                Text(item.1).kjbFont(9).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -283,7 +282,8 @@ struct SettingsView: View {
                 }
             }
 
-            Text("Reading aloud uses the watch's voice. Connect Bluetooth headphones to hear it.")
+            // Owner 2026-12-04: the settings say why headphones are worth it.
+            Text("Reading aloud uses the watch's voice. Wear headphones to be able to listen better.")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
         }
