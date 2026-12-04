@@ -41,6 +41,8 @@ struct ReaderView: View {
     @State private var rowHeights: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
+    /// The testament title page standing over the reader: "new" after Malachi 4.
+    @State private var testamentPage: String?
 
     init(place: Place) {
         _place = State(initialValue: place)
@@ -65,7 +67,13 @@ struct ReaderView: View {
     var body: some View {
         VStack(spacing: 2) {
             topBar
+            heading
             reading
+        }
+        // Owner 2026-12-04: the New Testament title page takes the screen after
+        // Malachi 4, and Matthew 1 follows it.
+        .overlay {
+            if let key = testamentPage { testamentOverlay(key) }
         }
         // Owner 2026-12-04: the system bar is hidden so the player and the back
         // button share one row above the words instead of crowding the text.
@@ -107,25 +115,70 @@ struct ReaderView: View {
         .padding(.horizontal, 2)
     }
 
+    /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
+    /// above the words so it stays in view while the chapter scrolls.
+    private var heading: some View {
+        VStack(spacing: 0) {
+            Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                .kjbFont(12, bold: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text("Chapter \(place.chapter)")
+                .kjbFont(9)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 1)
+    }
+
+    /// The testament title page: read it, or carry on into its first chapter.
+    private func testamentOverlay(_ key: String) -> some View {
+        VStack(spacing: 6) {
+            ScrollView {
+                VStack(spacing: 6) {
+                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+            }
+            HStack(spacing: 8) {
+                Button { readTestament(key) } label: {
+                    Label(speech.playing ? "Pause" : "Listen",
+                          systemImage: speech.playing ? "pause.fill" : "play.fill")
+                        .font(.system(size: 12))
+                }
+                Button { openFirstChapter(key) } label: {
+                    Text("Continue").font(.system(size: 12))
+                }
+            }
+            .padding(.bottom, 2)
+        }
+        .background(Color.black)
+    }
+
+    private func readTestament(_ key: String) {
+        if speech.playing { speech.toggle(); return }
+        speech.stop()
+        speech.read(lines: store.front.testamentLines(key), speed: speed)
+    }
+
+    private func openFirstChapter(_ key: String) {
+        speech.stop()
+        testamentPage = nil
+        place = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+        load()
+        listen(from: nil)
+    }
+
     private var reading: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
-                    // Owner 2026-12-03: the chapter heading is centred and shows
-                    // the whole book name, shrinking to fit rather than clipping.
-                    VStack(spacing: 1) {
-                        Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                            .kjbFont(13, bold: true)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.6)
-                        // Owner 2026-12-04: Chapter X sits under the book name.
-                        Text("Chapter \(place.chapter)")
-                            .kjbFont(10)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, 2)
                     // The Psalm's superscription sits above verse 1, italic and
                     // centred, exactly where the phone puts it.
                     // Owner 2026-12-04: the hint is at the head of the chapter,
@@ -348,6 +401,13 @@ struct ReaderView: View {
     }
 
     private func move(_ step: Int) {
+        // Owner 2026-12-04: the end of the Old Testament shows the New Testament
+        // title page, as the phone does, and Matthew 1 follows it.
+        if step > 0, place.abbr == "MAL", place.chapter == 4 {
+            speech.stop()
+            testamentPage = "new"
+            return
+        }
         guard let next = store.neighbour(of: place, step: step) else { return }
         let wasListening = speech.active
         speech.stop()
@@ -372,6 +432,15 @@ struct ReaderView: View {
         speech.start(title: announcement, verses: verses, from: verse, speed: speed,
                      before: before, after: after) {
             // The chapter is finished: carry on into the next one.
+            // Owner 2026-12-04: Malachi 4 is followed by the New Testament title
+            // page, read aloud, and then by Matthew 1.
+            if place.abbr == "MAL", place.chapter == 4 {
+                testamentPage = "new"
+                speech.read(lines: store.front.testamentLines("new"), speed: speed) {
+                    openFirstChapter("new")
+                }
+                return
+            }
             guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
             place = next

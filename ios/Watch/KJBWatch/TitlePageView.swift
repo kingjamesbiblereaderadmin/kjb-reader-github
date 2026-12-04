@@ -13,8 +13,35 @@ enum TitleTarget: Hashable {
 struct TitlePageView: View {
     let target: TitleTarget
     @EnvironmentObject var store: BibleStore
+    // Owner 2026-12-04: the title pages are read aloud, as on the phone, and
+    // Continue carries on into the first chapter.
+    @EnvironmentObject var speech: SpeechController
+    @AppStorage(Pref.speed) private var speed = 5
+
+    /// The lines this page prints, in the words of the front matter.
+    private var lines: [String] {
+        switch target {
+        case .testament(let key): return store.front.testamentLines(key)
+        case .book(let abbr): return store.titlePageLines(abbr)
+        }
+    }
+
+    /// The chapter the page stands in front of.
+    private var firstChapter: Place? {
+        switch target {
+        case .testament(let key): return Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+        case .book(let abbr): return Place(abbr: abbr, chapter: 1)
+        }
+    }
+
+    private func readPage() {
+        if speech.playing { speech.toggle(); return }
+        speech.stop()
+        speech.read(lines: lines, speed: speed)
+    }
 
     var body: some View {
+        VStack(spacing: 4) {
         ScrollView {
             VStack(spacing: 8) {
                 switch target {
@@ -50,6 +77,22 @@ struct TitlePageView: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 12)
         }
+        HStack(spacing: 8) {
+            Button { readPage() } label: {
+                Label(speech.playing ? "Pause" : "Listen",
+                      systemImage: speech.playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 12))
+            }
+            if let first = firstChapter {
+                NavigationLink { ReaderView(place: first) } label: {
+                    Text("Continue").font(.system(size: 12))
+                }
+            }
+        }
+        .padding(.bottom, 2)
+        }
         .navigationTitle("Title Page")
+        // The page's own voice belongs to the page.
+        .onDisappear { speech.stop() }
     }
 }
