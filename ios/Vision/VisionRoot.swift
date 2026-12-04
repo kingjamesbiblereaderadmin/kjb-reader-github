@@ -369,7 +369,7 @@ struct VisionAboutView: View {
         ("Printing", "Italics shown as they appear in print, paragraph marks (pilcrows) preserved, and small-caps LORD and GOD kept intact."),
         ("Everywhere", "The same verified text is used in the reader, search, daily verses, exports, the browser extension and the Apple apps."),
         ("Website", "kingjamesbiblereader.com"),
-        ("Licensing", "The King James Bible is in the public domain, and so is the Pure Cambridge Edition text used here. It is reproduced unaltered and may be quoted freely. The app itself, its design and its code belong to King James Bible Reader."),
+        ("Licensing", "The King James Bible is in the public domain, and so is the Pure Cambridge Edition text used here. It is reproduced unaltered and may be quoted freely. The name Pure Cambridge Edition is used descriptively, to identify the text edition this app reproduces, and no claim is made to it. The app itself, its design and its code belong to King James Bible Reader."),
         ("UK licensing", "In the United Kingdom the Authorized Version is Crown copyright, printed under Letters Patent with Cambridge University Press as the King's Printer. This app reproduces the Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed edition."),
         ("Permissions", "This app asks for none. No microphone, camera, location, contacts or photo library access, no tracking, no advertising identifier, no analytics and no account. Nothing you read leaves the device."),
         ("Voice", "Reading aloud is powered by the built-in system voice on Apple Vision Pro. No audio is recorded, stored or sent anywhere."),

@@ -787,7 +787,7 @@ private struct TVAboutView: View {
         ("Printing", "Italics shown as they appear in print, paragraph marks (pilcrows) preserved, and small-caps LORD and GOD kept intact."),
         ("Everywhere", "The same verified text is used in the reader, search, daily verses, exports, the browser extension and the Apple apps."),
         ("Website", "kingjamesbiblereader.com"),
-        ("Licensing", "The King James Bible is in the public domain, and so is the Pure Cambridge Edition text used here. It is reproduced unaltered and may be quoted freely. The app itself, its design and its code belong to King James Bible Reader."),
+        ("Licensing", "The King James Bible is in the public domain, and so is the Pure Cambridge Edition text used here. It is reproduced unaltered and may be quoted freely. The name Pure Cambridge Edition is used descriptively, to identify the text edition this app reproduces, and no claim is made to it. The app itself, its design and its code belong to King James Bible Reader."),
         ("UK licensing", "In the United Kingdom the Authorized Version is Crown copyright, printed under Letters Patent with Cambridge University Press as the King's Printer. This app reproduces the Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed edition."),
         ("Permissions", "This app asks for none. No microphone, camera, location, contacts or photo library access, no tracking, no advertising identifier, no analytics and no account. Nothing you read leaves the device."),
         ("Voice", "Reading aloud is powered by the built-in Apple TV system voice. No audio is recorded, stored or sent anywhere."),
@@ -1386,10 +1386,9 @@ private struct TVWelcome: View {
     @FocusState private var ready: Bool
 
     private let features = [
-        "The Authorised Version, King James Bible, 1611",
+        "Authorised Version, Pure Cambridge Edition",
         "Read or listen, chapter by chapter",
-        "The words of Christ in red, italics as printed",
-        "Paragraph marks and supplied words kept",
+        "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible, set on the menu",
         "Works offline, on the television",
     ]
 
@@ -1402,7 +1401,11 @@ private struct TVWelcome: View {
                 .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
 
             HStack(alignment: .center, spacing: 64) {
-                television
+                Image("AppIconArt")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 320, height: 320)
+                    .clipShape(RoundedRectangle(cornerRadius: 26))
                 VStack(alignment: .leading, spacing: 18) {
                     ForEach(features, id: \.self) { line in
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
@@ -1430,20 +1433,4 @@ private struct TVWelcome: View {
         .background(Color.black)
     }
 
-    private var television: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 26).fill(Color.white.opacity(0.10))
-                RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.45), lineWidth: 5)
-                Image("AppIconArt")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 300, height: 300)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
-            .frame(width: 460, height: 300)
-            Rectangle().fill(Color.white.opacity(0.35)).frame(width: 130, height: 12)
-            RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.35)).frame(width: 220, height: 10)
-        }
-    }
 }
