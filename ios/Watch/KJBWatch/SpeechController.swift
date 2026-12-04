@@ -132,7 +132,28 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         active = true
         playing = true
         paused = false
+        // Owner 2026-12-04: a safety net for the pinned pronunciations. If the
+        // voice takes nothing from the corrected words, the same chapter is
+        // spoken again with the respellings alone, so Play can never fall silent.
+        let fallback = NSMutableAttributedString(attributedString: combined)
+        fallback.removeAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
+                                 range: NSRange(location: 0, length: fallback.length))
+        let stamp = generation
+        let keptVoice = utterance.voice
+        let keptRate = utterance.rate
         synth.speak(utterance)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard self.generation == stamp, self.playing,
+                  !self.synth.isSpeaking, !self.synth.isPaused else { return }
+            guard fallback.length > 0 else { return }
+            let retry = AVSpeechUtterance(attributedString: fallback)
+            retry.rate = keptRate
+            retry.voice = keptVoice
+            retry.postUtteranceDelay = 0.2
+            self.lastUtterance = ObjectIdentifier(retry)
+            self.synth.speak(retry)
+        }
     }
 
     /// Owner 2026-12-04: read a page of text on its own, the way a title page
