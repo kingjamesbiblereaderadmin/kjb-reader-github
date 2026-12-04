@@ -302,9 +302,10 @@ struct ReaderView: View {
             // read sits in the strip, so the stanza is named without taking a
             // line away from the verses.
             if let stanza = currentStanza {
-                Text(stanza)
-                    .kjbFont(8)
-                    .italic()
+                // Owner 2026-12-04: the Hebrew name is upright, as the printed
+                // edition sets it. Only a bracketed supplied word is italic, and
+                // that is handled by the text builder, never by this line.
+                Text(AttributedString.verse(stanza.capitalized, size: 8, face: face))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
