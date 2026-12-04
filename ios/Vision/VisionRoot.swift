@@ -39,10 +39,10 @@ struct VisionRoot: View {
             .navigationTitle("KJB Reader")
         } detail: {
             if let book {
-                VisionChapterPicker(book: book) { picked in
+                VisionChapterPicker(book: book, open: { picked in
                     place = picked
                     self.book = nil
-                }
+                }, close: { self.book = nil })
             } else {
                 VisionReader(place: place) {
                     // "Chapters" in the reader: back to this book's chapter grid.
@@ -174,6 +174,9 @@ enum VisionPage: String, Identifiable, Hashable {
 struct VisionChapterPicker: View {
     let book: BookInfo
     let open: (Place) -> Void
+    /// Owner 2026-12-04: a way back to the page being read, so the picker is not
+    /// a one-way door.
+    let close: () -> Void
 
     var body: some View {
         ScrollView {
@@ -197,6 +200,11 @@ struct VisionChapterPicker: View {
             .padding()
         }
         .navigationTitle(book.name)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { close() } label: { Label("Back to reading", systemImage: "chevron.left") }
+            }
+        }
     }
 }
 
@@ -356,44 +364,48 @@ struct VisionReader: View {
     /// Owner 2026-12-04: one compact bar of small controls, pinned above the text
     /// instead of a row of large bordered buttons inside the reading column.
     private var controls: some View {
-        HStack(spacing: 12) {
-            Button { chapters() } label: { Image(systemName: "list.bullet") }
+        // Owner 2026-12-04: the neighbours are looked up once per draw, not twice
+        // per button, so the bar answers a pinch at once.
+        let previous = store.neighbour(of: place, step: -1)
+        let next = store.neighbour(of: place, step: 1)
+        return HStack(spacing: 10) {
+            Button { chapters() } label: { barIcon("list.bullet") }
                 .help("Chapters")
 
             Divider().frame(height: 16)
 
             Button {
-                guard let previous = store.neighbour(of: place, step: -1) else { return }
+                guard let previous = previous else { return }
                 speech.stop()
                 place = previous
-            } label: { Image(systemName: "chevron.left") }
-                .disabled(store.neighbour(of: place, step: -1) == nil)
+            } label: { barIcon("chevron.left") }
+                .disabled(previous == nil)
                 .help("Previous chapter")
 
             Button {
                 if speech.active { speech.toggle() } else { listen() }
-            } label: { Image(systemName: speech.playing ? "pause.fill" : "play.fill") }
+            } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .help(speech.playing ? "Pause" : "Listen")
 
-            Button { speech.stop() } label: { Image(systemName: "stop.fill") }
+            Button { speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
 
             Button {
-                guard let next = store.neighbour(of: place, step: 1) else { return }
+                guard let next = next else { return }
                 speech.stop()
                 place = next
-            } label: { Image(systemName: "chevron.right") }
-                .disabled(store.neighbour(of: place, step: 1) == nil)
+            } label: { barIcon("chevron.right") }
+                .disabled(next == nil)
                 .help("Next chapter")
 
             Divider().frame(height: 16)
 
-            Button { changeFont(-1) } label: { Image(systemName: "textformat.size.smaller") }
+            Button { changeFont(-1) } label: { barIcon("textformat.size.smaller") }
                 .disabled(fontStep <= -2)
                 .help("Smaller text")
 
-            Button { changeFont(1) } label: { Image(systemName: "textformat.size.larger") }
+            Button { changeFont(1) } label: { barIcon("textformat.size.larger") }
                 .disabled(fontStep >= 4)
                 .help("Larger text")
 
@@ -403,16 +415,28 @@ struct VisionReader: View {
                         Text(option.label).tag(option.rawValue)
                     }
                 }
-            } label: { Image(systemName: "textformat") }
+            } label: { barIcon("textformat") }
                 .help("Typeface: \(face.label)")
         }
-        .buttonStyle(.borderless)
-        .font(.system(size: 15))
+        .buttonStyle(.plain)
+        // Owner 2026-12-04: a plain button keeps no hover glow on its own, and
+        // without the glow the bar felt dead under the eyes.
+        .hoverEffect(.highlight)
+        .font(.system(size: 17))
         .padding(.horizontal, 16)
         .padding(.vertical, 7)
         .background(.ultraThinMaterial, in: Capsule())
         .padding(.top, 10)
         .padding(.bottom, 4)
+    }
+
+    /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
+    /// disc, so the pinch lands on the button it is aimed at.
+    private func barIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 17, weight: .semibold))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 
     private func listen(announceBook: Bool = true) {
@@ -509,13 +533,24 @@ struct VisionResourcesView: View {
                     if let url = URL(string: item.2) {
                         Link(destination: url) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.0).font(.system(size: 17, weight: .semibold, design: .serif))
-                                Text(item.1).font(.system(size: 13)).foregroundStyle(.secondary)
+                                // Owner 2026-12-04: a link's label takes the tint
+                                // colour, which turned the whole Resources page
+                                // blue. Each line is set in the page's own colours
+                                // and the address in a quiet grey.
+                                Text(item.0)
+                                    .font(.system(size: 17, weight: .semibold, design: .serif))
+                                    .foregroundStyle(.primary)
+                                Text(item.1)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.secondary)
                                 Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
                                     .font(.system(size: 12))
-                                    .foregroundStyle(.tint)
+                                    .foregroundStyle(.secondary)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
