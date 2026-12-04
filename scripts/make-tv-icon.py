@@ -248,10 +248,11 @@ def main():
         composite((800, 480)).save(args.preview, optimize=True)
         print(f"preview {args.preview}")
         return
-    # The dock icon is the app icon alone; the big landscape one is the set
-    # with the features listed inside it.
+    # Owner 2026-12-04: the App Store icon is the same app icon the dock shows,
+    # so the build and the store listing carry one icon, not two. The set with
+    # the features stays on the top shelf banner, which is landscape artwork.
     write((400, 240), "App Icon.imagestack", plain=True)
-    write((1280, 768), "App Icon - App Store.imagestack")
+    write((1280, 768), "App Icon - App Store.imagestack", plain=True)
     write_shelf()
 
 
