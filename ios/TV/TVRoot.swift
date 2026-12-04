@@ -1078,7 +1078,9 @@ private struct TVReader: View {
             // Owner 2026-12-04: in the reader only the search term is marked,
             // the same way the results mark it, instead of the whole verse.
             if let term = markTerm, !term.isEmpty { return Text(words.marking(term)) }
-            return Text(words.washing())
+            // Owner 2026-12-05: the keyword is the mark. With no term to mark,
+            // the verse stays plain rather than being washed whole.
+            return Text(words)
         }
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.
