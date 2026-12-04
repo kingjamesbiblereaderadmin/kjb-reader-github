@@ -436,8 +436,12 @@ struct ReaderView: View {
         .background(Color.black)
     }
 
-    private func readTestament(_ key: String) {
-        if speech.playing { speech.toggle(); return }
+    /// Owner 2026-12-05: a page that took the screen by itself reads even if the
+    /// voice still reports itself busy from the chapter just finished. That stale
+    /// state was why the page sometimes sat silent after Malachi and sometimes
+    /// read: the tap turned into a pause instead of a start.
+    private func readTestament(_ key: String, force: Bool = false) {
+        if !force, speech.playing { speech.toggle(); return }
         speech.stop()
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true)
     }
@@ -782,8 +786,12 @@ struct ReaderView: View {
             // Owner 2026-12-05: the page is read as soon as it takes the screen,
             // line by line with each line lit and followed. It used to arrive
             // silent, so the reading stopped dead after Malachi.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                if !speech.active { readTestament("new") }
+            // Owner 2026-12-05: the page reads itself once it is on the screen,
+            // line by line, whether it was reached by reading Malachi to its end
+            // or by pressing on past it. It starts even if the finished chapter's
+            // state has not cleared yet.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                readTestament("new", force: true)
             }
             return
         }
