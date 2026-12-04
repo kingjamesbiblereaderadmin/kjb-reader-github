@@ -539,14 +539,10 @@ private struct TVReader: View {
                 .focusSection()
         }
         .navigationTitle("")
-        // Owner 2026-12-04: left and right move to the button that sits level
-        // with the verse that is lit, because the controls and the words are
-        // focus sections of their own. This only catches a lost focus, so a
-        // press is never wasted and the remote never jumps to the top.
-        .onMoveCommand { direction in
-            guard direction == .left || direction == .right else { return }
-            if focusedVerse == nil && focusedBlock == nil { focusedVerse = verses.first?.n }
-        }
+        // Owner 2026-12-04: left and right are left to the focus engine, which
+        // moves between the controls and the words by position. Catching them
+        // here pulled the page back to verse 1 whenever a button held the
+        // focus, because no verse was lit while the controls had it.
         .fullScreenCover(isPresented: $testamentPage) {
             // Owner 2026-12-04: the page reads itself, then Matthew 1 opens in
             // this same reader.
