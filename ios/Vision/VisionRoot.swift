@@ -70,8 +70,8 @@ struct VisionChapterPicker: View {
             VStack(alignment: .leading, spacing: 8) {
                 // Owner 2026-12-04: the whole book name, shown in the panel
                 // itself rather than only in the shrunken window title.
-                Text(book.name)
-                    .font(.system(size: 26, weight: .semibold, design: .serif))
+                Text(book.fullName)
+                    .font(.system(size: 22, weight: .semibold, design: .serif))
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Choose a chapter")
                     .font(.system(size: 15))
@@ -171,7 +171,7 @@ struct VisionReader: View {
 
                     // The book name centred, the chapter under it.
                     VStack(spacing: 2) {
-                        Text(store.book(place.abbr)?.name ?? place.abbr)
+                        Text(store.book(place.abbr)?.fullName ?? place.abbr)
                             .font(.system(size: 30, weight: .semibold, design: .serif))
                             .multilineTextAlignment(.center)
                         Text("Chapter \(place.chapter)")
@@ -261,6 +261,10 @@ struct VisionReader: View {
 struct VisionGospelView: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
     var body: some View {
         ScrollView {
@@ -274,8 +278,8 @@ struct VisionGospelView: View {
                     .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
-                    Text(block)
-                        .font(.system(size: 17, design: .serif))
+                    // Owner 2026-12-04: the supplied words stay italic.
+                    Text(AttributedString.verse(block, size: 17 * ReaderType.scale(fontStep), face: face))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let gospelPage = URL(string: "https://kingjamesbiblereader.com/gospel") {

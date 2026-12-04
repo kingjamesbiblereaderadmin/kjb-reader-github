@@ -2,13 +2,19 @@ import SwiftUI
 
 struct GospelView: View {
     @EnvironmentObject var store: BibleStore
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    private var scale: CGFloat { ReaderType.scale(fontStep) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
-                    Text(block)
+                    // Owner 2026-12-04: the supplied words stay italic.
+                    Text(AttributedString.verse(block, size: 13 * scale, face: face))
                         .font(.system(size: 14, design: .serif))
                         .fixedSize(horizontal: false, vertical: true)
                 }

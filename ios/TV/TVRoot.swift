@@ -34,20 +34,52 @@ struct TVRoot: View {
     @State private var page: TVPage?
     @FocusState private var focus: TVFocus?
 
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 14) {
-                // Owner 2026-12-03: the home title is centred.
-                // Owner 2026-12-04: the home title is brighter and colourful.
+    /// Owner 2026-12-04: the app icon inside a television, with the features
+    /// listed beside it, at the top of the home.
+    private var hero: some View {
+        HStack(alignment: .center, spacing: 34) {
+            TVIconTile()
+                .frame(width: 250, height: 150)
+                .fixedSize()
+
+            VStack(alignment: .leading, spacing: 8) {
                 Text("KJB Reader")
-                    .kjbFont(58, bold: true)
+                    .kjbFont(44, bold: true)
                     .foregroundStyle(
                         LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
                                        startPoint: .leading, endPoint: .trailing)
                     )
                     .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                ForEach(features, id: \.self) { line in
+                    HStack(alignment: .top, spacing: 10) {
+                        Text("\u{2022}")
+                            .kjbFont(18, bold: true)
+                        Text(line)
+                            .kjbFont(18)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 6)
+    }
+
+    /// What this television app actually does, so the home says it plainly.
+    private let features = [
+        "The whole Bible in the King James text, offline",
+        "Listen to any chapter, verse by verse",
+        "Larger text and dyslexia-friendly typefaces",
+        "The Gospel, the preachers and every resource",
+    ]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                hero
 
                 HStack(alignment: .top, spacing: 36) {
                     TVBookList(selected: book?.abbr, focus: $focus, open: { page = $0 }) { picked in
@@ -218,11 +250,11 @@ private struct TVChapterPicker: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // Owner 2026-12-04: the whole book name, wrapped onto a second
-                // line rather than shortened, so 2 Thessalonians reads in full.
-                Text(book.name)
-                    .kjbFont(40, bold: true)
-                    .lineLimit(2)
+                // Owner 2026-12-04: the book's own title as the PCE source
+                // prints it, wrapped rather than shortened.
+                Text(book.fullName)
+                    .kjbFont(28, bold: true)
+                    .lineLimit(4)
                     .minimumScaleFactor(0.5)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Choose a chapter")
@@ -453,9 +485,11 @@ private struct TVReader: View {
             }
             .padding(.bottom, 40)
         }
-        .frame(width: 280, alignment: .leading)
-        .padding(.leading, 44)
-        .padding(.top, 26)
+        // Owner 2026-12-04: the column sits closer to the edge and is wider, so
+        // its labels are not cramped and the chapter keeps the room.
+        .frame(width: 330, alignment: .leading)
+        .padding(.leading, 16)
+        .padding(.top, 20)
     }
 
     /// One titled box, so the column reads as separate sections rather than a
@@ -469,6 +503,9 @@ private struct TVReader: View {
                 .foregroundStyle(.primary)
             content()
         }
+        // Owner 2026-12-04: at a larger text size the panel grows with its
+        // words instead of cutting them off.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 12)
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -482,11 +519,11 @@ private struct TVReader: View {
     /// duplicated left-aligned reference above the words.
     private var header: some View {
         VStack(spacing: 4) {
-            Text(store.book(place.abbr)?.name ?? place.abbr)
-                .kjbFont(48, bold: true)
+            Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                .kjbFont(34, bold: true)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
+                .lineLimit(3)
+                .minimumScaleFactor(0.45)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Chapter \(place.chapter)")
                 .kjbFont(26)
@@ -674,6 +711,11 @@ private struct TVAboutView: View {
 private struct TVGospelView: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+
+    private var gospelFace: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    private var gospelSize: CGFloat { 26 * ReaderType.scale(fontStep) }
 
     /// Owner 2026-12-04: the two addresses the phone shows as links, listed here
     /// as a title and the address to type on another device.
@@ -700,8 +742,9 @@ private struct TVGospelView: View {
                     .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
-                    Text(block)
-                        .kjbFont(26)
+                    // Owner 2026-12-04: the supplied words in the quoted verses
+                    // stay italic, as they are in the text.
+                    Text(AttributedString.verse(block, size: gospelSize, face: gospelFace))
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -756,7 +799,17 @@ private struct TVTextSettingsView: View {
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
-    private let sample = "In the beginning God created the heaven and the earth."
+    @EnvironmentObject var store: BibleStore
+
+    /// Owner 2026-12-04: Romans 3:25 and 1 Corinthians 15:1-4, the verses the
+    /// gospel turns on, so the sample shows italics and verse numbers too.
+    private var sample: [Verse] {
+        var out = store.verses("ROM", chapter: 3).filter { $0.n == 25 }
+        out += store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }
+        return out
+    }
+
+    private var sampleSize: CGFloat { 26 * ReaderType.scale(fontStep) }
 
     var body: some View {
         ScrollView {
@@ -775,12 +828,20 @@ private struct TVTextSettingsView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
-                Text(sample)
-                    .kjbFont(30)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 8)
-                    .focusable(true)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Romans 3:25 and 1 Corinthians 15:1-4")
+                        .kjbFont(16, bold: true)
+                        .foregroundStyle(.primary)
+                    ForEach(sample) { verse in
+                        Text(AttributedString.numberedVerse(verse, size: sampleSize,
+                                                           numberSize: sampleSize * 0.66,
+                                                           face: face))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+                .focusable(true)
 
                 VStack(alignment: .leading, spacing: 14) {
                     Text("SIZE")
@@ -843,6 +904,39 @@ private struct TVTextSettingsView: View {
 
     private func changeSize(_ step: Int) {
         fontStep = min(6, max(-2, fontStep + step))
+    }
+}
+
+/// The main app icon, drawn inside a television set.
+private struct TVIconTile: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let bezel = max(6, w * 0.035)
+            VStack(spacing: 0) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: w * 0.05, style: .continuous)
+                        .fill(Color(white: 0.11))
+                    Image("AppIconArt")
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: w * 0.02, style: .continuous))
+                        .padding(bezel)
+                }
+                .frame(width: w, height: h * 0.76)
+                .overlay(
+                    RoundedRectangle(cornerRadius: w * 0.05, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                )
+                Rectangle()
+                    .fill(Color(white: 0.16))
+                    .frame(width: w * 0.10, height: h * 0.10)
+                Capsule()
+                    .fill(Color(white: 0.16))
+                    .frame(width: w * 0.34, height: max(5, h * 0.05))
+            }
+        }
     }
 }
 

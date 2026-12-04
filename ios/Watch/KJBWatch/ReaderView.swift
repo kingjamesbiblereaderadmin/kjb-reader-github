@@ -37,7 +37,11 @@ struct ReaderView: View {
         default: return 1.6
         }
     }
-    private var title: String { store.reference(place.abbr, place.chapter) }
+    /// Owner 2026-12-04: the PCE title with the chapter under it.
+    private var title: String {
+        let name = store.book(place.abbr)?.fullName ?? place.abbr
+        return "\(name) \(place.chapter)"
+    }
 
     var body: some View {
         ScrollViewReader { proxy in

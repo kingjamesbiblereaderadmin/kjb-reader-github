@@ -5,7 +5,12 @@ struct BookInfo: Codable, Identifiable, Hashable {
     let name: String
     let chapters: Int
     let ot: Bool
+    /// Owner 2026-12-04: the book's own title as the PCE source prints it, e.g.
+    /// "The First Book of Samuel, Otherwise Called, the First Book of the Kings".
+    let full: String?
     var id: String { abbr }
+    /// The title to show where the whole book name belongs.
+    var fullName: String { full ?? name }
 }
 
 struct Verse: Codable, Identifiable, Hashable {
@@ -177,7 +182,17 @@ extension View {
 /// The PCE text marks supplied words with [brackets]. The website sets those in
 /// italic, so every platform does the same instead of printing the brackets.
 extension AttributedString {
-    static func verse(_ raw: String, size: CGFloat, face: ReaderFont = .serif) -> AttributedString {
+    /// Owner 2026-12-04: a pilcrow stands on its own, with one space either
+    /// side, so it never runs into the verse number or the words around it.
+    static func pilcrowSpaced(_ text: String) -> String {
+        guard text.contains("\u{00B6}") else { return text }
+        var out = text.replacingOccurrences(of: "\u{00B6}", with: " \u{00B6} ")
+        while out.contains("  ") { out = out.replacingOccurrences(of: "  ", with: " ") }
+        return out.trimmingCharacters(in: .whitespaces)
+    }
+
+    static func verse(_ text: String, size: CGFloat, face: ReaderFont = .serif) -> AttributedString {
+        let raw = pilcrowSpaced(text)
         var out = AttributedString()
         var inside = false
         var buffer = ""
@@ -216,9 +231,10 @@ extension AttributedString {
 extension String {
     /// The same verse without the italic markers, for searching and for speech.
     var plainVerse: String {
-        replacingOccurrences(of: "[", with: "")
+        var out = replacingOccurrences(of: "[", with: "")
             .replacingOccurrences(of: "]", with: "")
-            .replacingOccurrences(of: "\u{00B6}", with: "")
-            .trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "\u{00B6}", with: " ")
+        while out.contains("  ") { out = out.replacingOccurrences(of: "  ", with: " ") }
+        return out.trimmingCharacters(in: .whitespaces)
     }
 }
