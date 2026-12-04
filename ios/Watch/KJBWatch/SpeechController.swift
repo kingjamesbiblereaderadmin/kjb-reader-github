@@ -38,6 +38,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
+    /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
+    /// show it, so a silent watch can say why it is silent.
+    @Published private(set) var lastEvent: String =
+        UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
+
+    private func note(_ line: String) {
+        lastEvent = line
+        UserDefaults.standard.set(line, forKey: "voice.lastEvent")
+    }
 
     override init() {
         super.init()
@@ -139,7 +148,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if verse == nil {
             for line in after where !line.isEmpty { add(line, .end) }
         }
-        guard !parts.isEmpty else { return }
+        guard !parts.isEmpty else {
+            note("nothing to say: \(verses.count) verses, \(before.count) front, title \(title.count) chars")
+            return
+        }
         let utterance = AVSpeechUtterance(attributedString: combined)
         utterance.rate = rate(speed)
         utterance.voice = SpeechController.britishVoice()
@@ -149,6 +161,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         active = true
         playing = true
         paused = false
+        note("asked the voice: \(parts.count) parts, \(combined.length) chars, voice \(utterance.voice?.name ?? "none"), rate \(String(format: "%.2f", utterance.rate))")
         synth.speak(utterance)
         // Owner 2026-12-04: a quiet first attempt is retried once, plainly, so a
         // voice that refuses the words cannot leave Play with no sound at all.
@@ -159,6 +172,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard self.generation == stamp, self.playing,
                   !self.synth.isSpeaking, !self.synth.isPaused else { return }
+            self.note("quiet after 0.9s, trying the plain voice")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
             retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
@@ -230,11 +244,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        Task { @MainActor in
+            self.note("voice started")
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in
+            self.note("voice cancelled")
+        }
+    }
+
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor in
             guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
             let done = self.onFinished
             self.onFinished = nil
+            self.note("voice finished")
             self.segments.removeAll()
             self.current = nil
             self.spoken = nil

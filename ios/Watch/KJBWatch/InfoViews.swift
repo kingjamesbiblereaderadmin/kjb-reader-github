@@ -207,6 +207,10 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
+    /// Owner 2026-12-04: a way to hear the voice on its own, and to read what it
+    /// last did, so a silent watch can be told apart from a silent chapter.
+    @StateObject private var probe = SpeechController()
+    @AppStorage("voice.lastEvent") private var lastVoiceEvent = "none yet"
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
@@ -298,6 +302,12 @@ struct SettingsView: View {
 
             // Owner 2026-12-04: the settings say why headphones are worth it.
             Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
+            Button("Test the voice") {
+                probe.read(lines: ["Genesis, chapter one. In the beginning God created the heaven and the earth."])
+            }
+            Text("Voice check: \(lastVoiceEvent)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
         }
