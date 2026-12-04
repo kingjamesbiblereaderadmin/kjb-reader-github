@@ -2,6 +2,12 @@ name: Build Android
 on:
   workflow_dispatch:
     inputs:
+      confirm:
+        description: 'Type yes to build. Anything else skips, which is how the publish hook stops starting builds'
+        required: false
+        default: 'no'
+        type: choice
+        options: [no, yes]
       play_track:
         description: 'Upload the AAB to Google Play (needs the PLAY_SERVICE_ACCOUNT_JSON secret)'
         type: choice
@@ -24,6 +30,7 @@ on:
         type: string
 jobs:
   build:
+    if: ${{ inputs.confirm == 'yes' }}
     runs-on: ubuntu-26.04
     env:
       ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/release.keystore

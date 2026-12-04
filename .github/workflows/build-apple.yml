@@ -9,6 +9,12 @@ concurrency:
 on:
   workflow_dispatch:
     inputs:
+      confirm:
+        description: 'Type yes to build. Anything else skips, which is how the publish hook stops starting builds'
+        required: false
+        default: 'no'
+        type: choice
+        options: [no, yes]
       upload:
         description: 'Override the .github/asc-upload-mode repo toggle'
         required: false
@@ -87,7 +93,7 @@ jobs:
   # already WAITING_FOR_REVIEW, or the name is not above the highest closed
   # version) logs a warning and the build continues.
   asc-rename-version:
-    if: ${{ inputs.rename_asc_version == 'rename' }}
+    if: ${{ inputs.confirm == 'yes' && inputs.rename_asc_version == 'rename' }}
     runs-on: ubuntu-latest
     continue-on-error: true
     outputs:
@@ -146,7 +152,7 @@ jobs:
 
   ios:
     needs: asc-rename-version
-    if: ${{ !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
+    if: ${{ inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
@@ -627,7 +633,7 @@ jobs:
           retention-days: 14
   macos:
     needs: asc-rename-version
-    if: ${{ !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
+    if: ${{ inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
     runs-on: xcode-27
     env:
       APP_NAME: KJB Reader
@@ -986,6 +992,7 @@ jobs:
   # version is under review ASC refuses locale deletions app-wide (409);
   # the next run after the review clears performs the cleanup.
   asc-uk-only-metadata:
+    if: ${{ inputs.confirm == 'yes' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
