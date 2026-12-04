@@ -78,6 +78,14 @@ struct ReaderView: View {
                     .padding(.bottom, 2)
                     // The Psalm's superscription sits above verse 1, italic and
                     // centred, exactly where the phone puts it.
+                    // Owner 2026-12-04: the hint is at the head of the chapter,
+                    // where it is seen, not at the foot below everything else.
+                    Text("Hold a verse, or tap the bookmark, to save, highlight or listen.")
+                        .font(.system(size: 8))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 2)
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                         // Owner 2026-12-04: superscriptions are the same font
                         // and size as the verses, centred, with only the
@@ -130,12 +138,7 @@ struct ReaderView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top, 6)
                     }
-                    Text("Hold a verse to save, highlight or listen from it.")
-                        .font(.system(size: 8))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 4)
+
                 }
                 .padding(.horizontal, 3)
                 .padding(.bottom, 8)
@@ -192,6 +195,12 @@ struct ReaderView: View {
                     }
                     .accessibilityLabel("Next chapter")
                     .disabled(store.neighbour(of: place, step: 1) == nil)
+                    // Owner 2026-12-04: a visible way into saving a verse, since
+                    // holding one was not something Shawn could find.
+                    Button { verseActions() } label: {
+                        Image(systemName: "bookmark")
+                    }
+                    .accessibilityLabel("Save, highlight or listen from a verse")
                 }
                 .font(.system(size: 13, weight: .semibold))
                 .buttonStyle(.plain)
@@ -235,6 +244,14 @@ struct ReaderView: View {
                 Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
             }
         )
+    }
+
+    /// Owner 2026-12-04: the bookmark opens the verse actions for the verse
+    /// being read, or for the first verse when nothing is playing.
+    private func verseActions() {
+        let number = (speech.active ? speech.current : nil) ?? verses.first?.n
+        guard let number = number, let verse = verses.first(where: { $0.n == number }) else { return }
+        picked = verse
     }
 
     private func verseText(_ verse: Verse) -> Text {
