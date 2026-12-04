@@ -342,104 +342,137 @@ private struct TVReader: View {
         }
     }
 
+    /// Owner 2026-12-04: the remote's left column is three separate panels, so
+    /// going back to the menu is never mixed in with the player's controls.
     private var controlColumn: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button {
-                speech.stop()
-                dismiss()
-            } label: {
-                Label("Main Menu", systemImage: "chevron.left")
-                    .kjbFont(19)
-            }
-            if let previous = store.neighbour(of: place, step: -1) {
-                Button {
-                    speech.stop()
-                    place = previous
-                    focusedVerse = nil
-                } label: {
-                    Label(store.reference(previous.abbr, previous.chapter), systemImage: "chevron.left")
-                        .kjbFont(19)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                panel("Navigate") {
+                    Button {
+                        speech.stop()
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .kjbFont(19)
+                    }
+                    if let previous = store.neighbour(of: place, step: -1) {
+                        Button {
+                            speech.stop()
+                            place = previous
+                            focusedVerse = nil
+                        } label: {
+                            Label(store.reference(previous.abbr, previous.chapter),
+                                  systemImage: "chevron.left")
+                                .kjbFont(19)
+                        }
+                    }
+                    if let next = store.neighbour(of: place, step: 1) {
+                        Button {
+                            speech.stop()
+                            place = next
+                            focusedVerse = nil
+                        } label: {
+                            Label(store.reference(next.abbr, next.chapter),
+                                  systemImage: "chevron.right")
+                                .kjbFont(19)
+                        }
+                    }
                 }
-            }
-            if let next = store.neighbour(of: place, step: 1) {
-                Button {
-                    speech.stop()
-                    place = next
-                    focusedVerse = nil
-                } label: {
-                    Label(store.reference(next.abbr, next.chapter), systemImage: "chevron.right")
-                        .kjbFont(19)
-                }
-            }
-            Divider().padding(.vertical, 2)
-            Button {
-                if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
-            } label: {
-                Label(speech.playing ? "Pause" : "Play",
-                      systemImage: speech.playing ? "pause.fill" : "play.fill")
-                    .kjbFont(19)
-            }
-            Button {
-                speech.stop()
-            } label: {
-                Label("Stop", systemImage: "stop.fill")
-                    .kjbFont(19)
-            }
-            .disabled(!speech.active)
-            Button {
-                continueReading.toggle()
-            } label: {
-                Label(continueReading ? "Continue: On" : "Continue: Off",
-                      systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
-                    .kjbFont(17)
-            }
 
-            HStack(spacing: 12) {
-                Button { changeSpeed(-1) } label: {
-                    Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                panel("Listen") {
+                    Button {
+                        if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
+                    } label: {
+                        Label(speech.playing ? "Pause" : "Play",
+                              systemImage: speech.playing ? "pause.fill" : "play.fill")
+                            .kjbFont(19)
+                    }
+                    Button {
+                        speech.stop()
+                    } label: {
+                        Label("Stop", systemImage: "stop.fill")
+                            .kjbFont(19)
+                    }
+                    .disabled(!speech.active)
+                    Button {
+                        continueReading.toggle()
+                    } label: {
+                        Label(continueReading ? "Continue: On" : "Continue: Off",
+                              systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
+                            .kjbFont(17)
+                    }
+                    HStack(spacing: 12) {
+                        Button { changeSpeed(-1) } label: {
+                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .disabled(speed <= 1)
+                        Text("Speed \(speed)")
+                            .kjbFont(17)
+                            .foregroundStyle(.primary)
+                        Button { changeSpeed(1) } label: {
+                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .disabled(speed >= 9)
+                    }
+                    Text(speech.active
+                         ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
+                         : "Press Play to hear this chapter")
+                        .kjbFont(15)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .disabled(speed <= 1)
-                Text("Speed \(speed)")
-                    .kjbFont(17)
-                    .foregroundStyle(.primary)
-                Button { changeSpeed(1) } label: {
-                    Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
-                }
-                .disabled(speed >= 9)
-            }
-            HStack(spacing: 12) {
-                Button { changeFont(-1) } label: {
-                    Image(systemName: "textformat.size.smaller").font(.system(size: 17, weight: .semibold))
-                }
-                .disabled(fontStep <= -2)
-                Button { changeFont(1) } label: {
-                    Image(systemName: "textformat.size.larger").font(.system(size: 17, weight: .semibold))
-                }
-                .disabled(fontStep >= 6)
-            }
-            // Owner 2026-12-04: the typeface, cycled with the remote, so the two
-            // accessibility faces are reachable without a settings screen.
-            Button {
-                cycleFace()
-            } label: {
-                Label("Type: \(face.label)", systemImage: "textformat")
-                    .kjbFont(17)
-            }
-            .accessibilityLabel("Typeface \(face.label). \(face.note)")
 
-            Text(speech.active
-                 ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
-                 : "Press Play to hear this chapter")
-                .kjbFont(15)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
+                panel("Text") {
+                    HStack(spacing: 14) {
+                        Button { changeFont(-1) } label: {
+                            Image(systemName: "textformat.size.smaller")
+                                .font(.system(size: 17, weight: .semibold))
+                        }
+                        .disabled(fontStep <= -2)
+                        Button { changeFont(1) } label: {
+                            Image(systemName: "textformat.size.larger")
+                                .font(.system(size: 17, weight: .semibold))
+                        }
+                        .disabled(fontStep >= 6)
+                    }
+                    // Owner 2026-12-04: the typeface, cycled with the remote, so
+                    // the two accessibility faces are reachable while reading.
+                    Button {
+                        cycleFace()
+                    } label: {
+                        Label("Type: \(face.label)", systemImage: "textformat")
+                            .kjbFont(17)
+                    }
+                    .accessibilityLabel("Typeface \(face.label). \(face.note)")
+                }
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
+            }
+            .padding(.bottom, 40)
         }
-        .frame(width: 250, alignment: .leading)
+        .frame(width: 280, alignment: .leading)
         .padding(.leading, 44)
-        .padding(.top, 30)
+        .padding(.top, 26)
+    }
+
+    /// One titled box, so the column reads as separate sections rather than a
+    /// single run of buttons.
+    private func panel<Content: View>(_ title: String,
+                                      @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title.uppercased())
+                .kjbFont(14, bold: true)
+                .tracking(1.4)
+                .foregroundStyle(.primary)
+            content()
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.white.opacity(0.06))
+        )
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
