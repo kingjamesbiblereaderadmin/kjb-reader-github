@@ -189,8 +189,11 @@ struct TVRoot: View {
         }
         .onAppear {
             // Owner 2026-12-04: the home starts with nothing selected. The
-            // first row lights when the remote is first used, not before.
+            // first row lights when the remote is first used, not before, and
+            // the resting target takes the focus at once so the first press
+            // always goes somewhere.
             if focus == nil { resting = true }
+            DispatchQueue.main.async { if focus == nil { resting = true } }
         }
         // Owner 2026-12-04: the first launch opens on a welcome screen, so the
         // app introduces itself once and the home is entered from there.
@@ -1311,6 +1314,10 @@ private struct TVTestamentPageView: View {
         .defaultFocus($focus, "play")
         .navigationTitle("")
         .onAppear {
+            // Owner 2026-12-04: the focus is set again once the page is on
+            // screen, so the first press reaches the player instead of being
+            // swallowed by the transition.
+            DispatchQueue.main.async { focus = "play" }
             guard autoPlay else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
@@ -1648,7 +1655,12 @@ private struct TVSearchView: View {
                      onMainMenu: goHome)
         }
         .navigationTitle("")
-        .onAppear { typing = true }
+        .onAppear {
+            typing = true
+            // Owner 2026-12-04: set again once the screen is up, so the first
+            // press does not have to be repeated.
+            DispatchQueue.main.async { typing = true }
+        }
         // Owner 2026-12-04: the term goes with the results, so returning to a
         // chapter later finds it plain.
         .onDisappear { lastSearch = "" }
@@ -1819,6 +1831,8 @@ private struct TVWelcome: View {
         .padding(70)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
+        // Owner 2026-12-04: Get Started takes the focus as the screen arrives.
+        .onAppear { DispatchQueue.main.async { ready = true } }
     }
 
 }
