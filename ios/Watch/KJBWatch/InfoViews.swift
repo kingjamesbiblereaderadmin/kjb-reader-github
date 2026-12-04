@@ -210,6 +210,7 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
+    @EnvironmentObject private var nav: Nav
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
