@@ -567,12 +567,12 @@ struct ReaderView: View {
     private func listen(from verse: Int?, announceBook: Bool = true) {
         if verse == nil && speech.active { speech.toggle(); return }
         // Owner 2026-12-04: the PCE title at the start of a book, and only the
-        // chapter when the reading carries on inside it.
+        // chapter when the reading carries on inside it. A book has no title
+        // page of its own, so only the testament's page is read.
         let name = store.book(place.abbr)?.fullName ?? place.abbr
         let announcement = announceBook ? "\(name), chapter \(place.chapter)"
                                         : "Chapter \(place.chapter)"
-        var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        if place.chapter == 1 { before = store.titlePageLines(place.abbr) + before }
+        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         playingPlace = place

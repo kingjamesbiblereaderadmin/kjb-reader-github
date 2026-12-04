@@ -255,13 +255,8 @@ struct ChapterGrid: View {
                     .lineLimit(3)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity)
-                NavigationLink(value: TitleTarget.book(book.abbr)) {
-                    Label("Title Page", systemImage: "book.closed")
-                        .kjbFont(10)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .buttonStyle(.bordered)
+                // Owner 2026-12-04: a book has no title page of its own, so the
+                // chapter grid opens the book directly.
                 LazyVGrid(columns: columns, spacing: 5) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
