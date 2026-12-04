@@ -358,6 +358,10 @@ struct VisionReader: View {
     /// per chapter, size, face and search, and kept. Rebuilding every verse on
     /// each state change was what made a press feel slow.
     @State private var marked: [Int: AttributedString] = [:]
+    /// Owner 2026-12-05: where each verse sits and how tall the page is, so a
+    /// verse already in view is read where it stands.
+    @State private var rows: [Int: CGRect] = [:]
+    @State private var pageHeight: CGFloat = 0
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
 
@@ -457,6 +461,12 @@ struct VisionReader: View {
                                       ? Color.accentColor.opacity(0.28) : Color.clear)
                         )
                         .id(verse.n)
+                        .background(
+                            GeometryReader { g in
+                                Color.clear.preference(key: PageRows.self,
+                                                       value: [verse.n: g.frame(in: .named("page"))])
+                            }
+                        )
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
@@ -516,8 +526,22 @@ struct VisionReader: View {
                     }
                 }
             }
+            .coordinateSpace(name: "page")
+            .onPreferenceChange(PageRows.self) { rows = $0 }
+            .background(
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { pageHeight = g.size.height }
+                        .onChange(of: g.size.height) { pageHeight = $0 }
+                }
+            )
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
+                // Owner 2026-12-05: the page only moves for a verse that is not
+                // already wholly in view, so the words do not shift under the eye
+                // while a verse in plain sight is being read.
+                if let frame = rows[verse], pageHeight > 0,
+                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
             }
             // Owner 2026-12-05: a verse taller than the window is followed down

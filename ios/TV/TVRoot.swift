@@ -587,6 +587,9 @@ private struct TVReader: View {
     /// While the voice is on a stanza's name, the name is printed in the page and
     /// lit, and the docked head's stanza line steps aside; once the verses begin
     /// the name moves up into the head, unlit. The docked head is never lit.
+    @State private var rows: [Int: CGRect] = [:]
+    @State private var pageHeight: CGFloat = 0
+
     private var namingNow: Bool {
         speech.active && speech.onHeading
     }
@@ -787,6 +790,11 @@ private struct TVReader: View {
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 readVerse = verse
+                // Owner 2026-12-05: the page only moves for a verse that is not
+                // already wholly in view. A verse sitting in plain sight is read
+                // where it stands, instead of the page shifting under the words.
+                if let frame = rows[verse], pageHeight > 0,
+                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 // Owner 2026-12-04: the first verse of a stanza brings the whole
                 // page to the top, so the stanza's printed heading sits at the head
                 // of the screen while its name is read; every other verse keeps
@@ -814,6 +822,17 @@ private struct TVReader: View {
                     proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
+            // Owner 2026-12-05: the page measures itself and keeps where each
+            // verse sits, which is what lets it leave a verse already in view.
+            .coordinateSpace(name: "page")
+            .onPreferenceChange(PageRows.self) { rows = $0 }
+            .background(
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { pageHeight = g.size.height }
+                        .onChange(of: g.size.height) { pageHeight = $0 }
+                }
+            )
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
             .onChange(of: place) { _ in
@@ -1010,6 +1029,14 @@ private struct TVReader: View {
         .padding(.top, verse.startsParagraph ? 20 : 0)
         .focusable(true)
         .focused($focusedVerse, equals: verse.n)
+        // Owner 2026-12-05: the row reports where it sits on the page, so the
+        // reader knows whether the verse being read is already in view.
+        .background(
+            GeometryReader { g in
+                Color.clear.preference(key: PageRows.self,
+                                       value: [verse.n: g.frame(in: .named("page"))])
+            }
+        )
     }
 
     /// Owner 2026-12-04: the size the reader last chose is honoured here too,

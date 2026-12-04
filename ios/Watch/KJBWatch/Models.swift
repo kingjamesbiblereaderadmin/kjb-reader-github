@@ -13,6 +13,17 @@ struct BookInfo: Codable, Identifiable, Hashable {
     var fullName: String { full ?? name }
 }
 
+
+/// Owner 2026-12-05: where each verse sits on the page, so the reader can tell
+/// whether the verse being read is already wholly in view and leave the page
+/// still instead of moving it for words the reader can already see.
+struct PageRows: PreferenceKey {
+    static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 struct Verse: Codable, Identifiable, Hashable {
     let n: Int
     let t: String
