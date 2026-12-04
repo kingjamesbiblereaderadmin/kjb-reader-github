@@ -16,15 +16,6 @@ struct ReaderView: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    /// A three-letter tag for the typeface pill, short enough for the strip.
-    private var faceShort: String {
-        switch face {
-        case .serif: return "Ser"
-        case .sans: return "San"
-        case .dyslexic: return "Dys"
-        case .legible: return "Leg"
-        }
-    }
     @AppStorage(Pref.speed) private var speed = 5
     @AppStorage(Pref.continueOn) private var continueOn = true
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
@@ -160,68 +151,48 @@ struct ReaderView: View {
     /// and change the same settings the rest of the app reads, so a change here
     /// is the change everywhere.
     private var stripOptions: some View {
-        VStack(spacing: 3) {
-            // Owner 2026-12-04: the typeface and Continue join the size and
-            // speed in the strip. Every one of these writes the same stored
-            // preference Settings shows, so a change in either place shows in
-            // both straight away.
-            HStack(spacing: 4) {
-                facePill
-                continuePill
-            }
-            HStack(spacing: 4) {
-                // Owner 2026-12-04: the size reads 1 and up, the same scale
-                // Settings shows, so it never reads as a negative.
-                stepper("textformat.size", "\(fontStep + 3)",
-                        down: { changeText(-1) }, up: { changeText(1) },
-                        downOff: fontStep <= -2, upOff: fontStep >= 6,
-                        label: "Text size")
-                stepper("speedometer", "\(speed)",
-                        down: { changeSpeed(-1) }, up: { changeSpeed(1) },
-                        downOff: speed <= 1, upOff: speed >= 10,
-                        label: "Reading speed")
-            }
+        // Owner 2026-12-04: the typeface and Continue are small round icons that
+        // cycle on each tap, so the strip keeps one row: typeface, size, speed,
+        // Continue. Each writes the same stored preference Settings shows.
+        HStack(spacing: 4) {
+            faceIcon
+            // The size reads 1 and up, the same scale Settings shows, so it
+            // never reads as a negative.
+            stepper("textformat.size", "\(fontStep + 3)",
+                    down: { changeText(-1) }, up: { changeText(1) },
+                    downOff: fontStep <= -2, upOff: fontStep >= 6,
+                    label: "Text size")
+            stepper("speedometer", "\(speed)",
+                    down: { changeSpeed(-1) }, up: { changeSpeed(1) },
+                    downOff: speed <= 1, upOff: speed >= 10,
+                    label: "Reading speed")
+            continueIcon
         }
         .padding(.bottom, 1)
     }
 
-    /// The typeface, cycled Serif, Sans, Dyslexic, Legible on each tap.
-    private var facePill: some View {
+    /// The typeface as one small round icon: a tap steps Serif, Sans, Dyslexic,
+    /// Legible, writing the same stored choice Settings shows.
+    private var faceIcon: some View {
         Button { cycleFace() } label: {
-            HStack(spacing: 3) {
-                Image(systemName: "textformat")
-                    .font(.system(size: 10, weight: .bold))
-                Text(faceShort)
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 5)
-            .padding(.vertical, 3)
-            .frame(maxWidth: .infinity)
-            .background(.quaternary, in: Capsule())
+            Image(systemName: "textformat")
+                .font(.system(size: 11, weight: .bold))
+                .frame(width: 27, height: 22)
+                .background(.quaternary, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Typeface, \(face.label)")
     }
 
-    /// Continue: whether the voice carries on into the next chapter. The same
-    /// stored switch the Settings button flips.
-    private var continuePill: some View {
+    /// Continue as one small round icon: an arrow when the voice carries on into
+    /// the next chapter, a stop sign when it stops at the end of this one.
+    private var continueIcon: some View {
         Button { continueOn.toggle() } label: {
-            HStack(spacing: 3) {
-                Image(systemName: continueOn ? "arrow.right.circle.fill" : "stop.circle")
-                    .font(.system(size: 10, weight: .bold))
-                Text("Cont")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                Text(continueOn ? "On" : "Off")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .foregroundStyle(continueOn ? Color.green : Color.secondary)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 5)
-            .padding(.vertical, 3)
-            .frame(maxWidth: .infinity)
-            .background(.quaternary, in: Capsule())
+            Image(systemName: continueOn ? "arrow.right.circle.fill" : "stop.circle")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(continueOn ? Color.green : Color.secondary)
+                .frame(width: 27, height: 22)
+                .background(.quaternary, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Continue into the next chapter, \(continueOn ? "on" : "off")")
