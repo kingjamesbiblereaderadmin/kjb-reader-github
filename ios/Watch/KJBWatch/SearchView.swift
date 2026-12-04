@@ -34,11 +34,14 @@ struct SearchView: View {
             .onChange(of: scope) { _ in rerun() }
             Toggle("Whole words", isOn: $wholeWords)
                 .onChange(of: wholeWords) { _ in rerun() }
+            // Owner 2026-12-04: the searching box stays where it was, as its
+            // own row in the list, and is now held up on every search.
             if busy || model.searching {
                 HStack(spacing: 6) {
                     ProgressView()
                     Text("Searching…").foregroundStyle(.secondary)
                 }
+                .padding(.vertical, 2)
             } else if model.searched && model.hits.isEmpty {
                 Text("Nothing found").foregroundStyle(.secondary)
             }
@@ -76,20 +79,6 @@ struct SearchView: View {
             }
         }
         .navigationTitle("Search")
-        // Owner 2026-12-04: the spinner is pinned at the top of the screen while
-        // a search runs, so scrolling the results cannot hide it.
-        .overlay(alignment: .top) {
-            if busy || model.searching {
-                HStack(spacing: 6) {
-                    ProgressView()
-                    Text("Searching…").kjbFont(10)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.thinMaterial, in: Capsule())
-                .padding(.top, 2)
-                .allowsHitTesting(false)
-            }
         }
         // Owner 2026-12-04: the term stays while a result is open in the
         // reader, so the verse marks the word that was searched for. A chapter
