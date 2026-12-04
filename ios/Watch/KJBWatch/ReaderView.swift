@@ -21,6 +21,9 @@ struct ReaderView: View {
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
     // on top of the in-app size.
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Owner 2026-12-04: the reader draws its own top row, so the back button is
+    /// the app's own and the player sits beside it, out of the words.
+    @Environment(\.dismiss) private var dismiss
 
     @State var place: Place
     /// Owner 2026-12-04: the search term, marked in the verses it matched.
@@ -60,6 +63,43 @@ struct ReaderView: View {
     }
 
     var body: some View {
+        VStack(spacing: 2) {
+            topBar
+            reading
+        }
+        // Owner 2026-12-04: the system bar is hidden so the player and the back
+        // button share one row above the words instead of crowding the text.
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// The back button and the player, side by side in the same glass, above the
+    /// chapter and never over it.
+    private var topBar: some View {
+        HStack(spacing: 4) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 12, weight: .semibold))
+                    .frame(width: 28, height: 28)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back")
+            Spacer(minLength: 0)
+            barButton("backward.end.fill", label: "Previous chapter",
+                      disabled: store.neighbour(of: place, step: -1) == nil) { move(-1) }
+            barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                      label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
+            barButton("forward.end.fill", label: "Next chapter",
+                      disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+            // Owner 2026-12-04: a visible way into saving a verse, since holding
+            // one was not something Shawn could find.
+            barButton("bookmark", label: "Save, highlight or listen from a verse") { verseActions() }
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private var reading: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
@@ -194,21 +234,6 @@ struct ReaderView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Owner 2026-12-04: the player sits at the top of the screen beside the
         // back button, so the words keep the whole screen below it.
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                HStack(spacing: 6) {
-                    barButton("backward.end.fill", label: "Previous chapter",
-                              disabled: store.neighbour(of: place, step: -1) == nil) { move(-1) }
-                    barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                              label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
-                    barButton("forward.end.fill", label: "Next chapter",
-                              disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-                    // Owner 2026-12-04: a visible way into saving a verse, since
-                    // holding one was not something Shawn could find.
-                    barButton("bookmark", label: "Save, highlight or listen from a verse") { verseActions() }
-                }
-            }
-        }
         .sheet(item: $picked) { verse in
             VerseActions(place: place, verse: verse) { start in
                 picked = nil
@@ -256,8 +281,8 @@ struct ReaderView: View {
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .semibold))
-                .frame(width: 30, height: 30)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 26, height: 26)
                 .background(.ultraThinMaterial, in: Circle())
                 .contentShape(Circle())
         }
