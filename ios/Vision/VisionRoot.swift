@@ -35,6 +35,9 @@ struct VisionRoot: View {
                     Button("About") { page = .about }
                         .visionTap()
                         .keyboardShortcut("i", modifiers: .command)
+                    Button("Text") { page = .text }
+                        .visionTap()
+                        .keyboardShortcut(",", modifiers: .command)
                 }
                 Section("Old Testament") {
                     Button("Title Page") { testament = "old" }
@@ -103,8 +106,123 @@ struct VisionRoot: View {
             case .gospel: VisionGospelView()
             case .resources: VisionResourcesView()
             case .about: VisionAboutView()
+            case .text: VisionTextView()
             }
         }
+    }
+}
+
+/// Owner 2026-12-05: one page for everything that changes how the text looks and
+/// sounds, so the bar can stay small. Each choice applies as it is made, because
+/// every control writes the same stored setting the reader reads.
+struct VisionTextView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+    @AppStorage(Pref.speed) private var speed = 5
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    private let sample = "In the beginning God created the heaven and the earth."
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                HStack {
+                    Text("Text").kjbFont(34, bold: true)
+                    Spacer(minLength: 0)
+                    Button("Done") { dismiss() }
+                        .visionTap()
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Text size").kjbFont(20, bold: true)
+                    HStack(spacing: 16) {
+                        Button { fontStep = max(-2, fontStep - 1) } label: {
+                            disc("textformat.size.smaller")
+                        }
+                        .buttonStyle(.plain)
+                        .hoverEffect(.highlight)
+                        .disabled(fontStep <= -2)
+                        Text("Aa")
+                            .font(face.font(26 * ReaderType.scale(fontStep)))
+                            .frame(minWidth: 64)
+                        Button { fontStep = min(6, fontStep + 1) } label: {
+                            disc("textformat.size.larger")
+                        }
+                        .buttonStyle(.plain)
+                        .hoverEffect(.highlight)
+                        .disabled(fontStep >= 6)
+                        Text(fontStep == 0 ? "Default" : "Step \(fontStep)")
+                            .kjbFont(16)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Typeface").kjbFont(20, bold: true)
+                    ForEach(ReaderFont.allCases) { option in
+                        Button { faceRaw = option.rawValue } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(option.label)
+                                        .font(option.font(23, bold: true))
+                                    Text(option.note)
+                                        .font(option.font(15))
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 0)
+                                if option == face {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                        }
+                        .buttonStyle(.plain)
+                        .visionTap()
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Reading speed").kjbFont(20, bold: true)
+                    HStack(spacing: 10) {
+                        ForEach(1...6, id: \.self) { step in
+                            Button { speed = step } label: {
+                                Text("\(step)")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .frame(width: 48, height: 44)
+                                    .background(step == min(6, max(1, speed))
+                                                ? Color.accentColor.opacity(0.3) : Color.clear,
+                                                in: RoundedRectangle(cornerRadius: 10))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .hoverEffect(.highlight)
+                        }
+                    }
+                    Text("5 is the voice\u{2019}s own pace, 6 the fastest.")
+                        .kjbFont(15)
+                        .foregroundStyle(.secondary)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Preview").kjbFont(20, bold: true)
+                    Text(sample)
+                        .font(face.font(20 * ReaderType.scale(fontStep)))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollIndicators(.visible)
+    }
+
+    private func disc(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 17, weight: .semibold))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }
 
@@ -290,6 +408,8 @@ struct VisionTestamentView: View {
 /// The extra pages beside the Bible itself.
 enum VisionPage: String, Identifiable, Hashable {
     case gospel, search, resources, about
+    /// Owner 2026-12-05: one place for the size, the typeface and the pace.
+    case text
     var id: String { rawValue }
 }
 
@@ -780,14 +900,10 @@ struct VisionGospelView: View {
 struct VisionResourcesView: View {
     @Environment(\.dismiss) private var dismiss
 
-    /// The short name of an address, the way the site names a link.
+    /// Owner 2026-12-05: the whole address is printed under each name, not a
+    /// shortened host, so the reader can see and copy where a link goes.
     static func label(_ address: String) -> String {
-        var text = address.replacingOccurrences(of: "https://", with: "")
-            .replacingOccurrences(of: "http://", with: "")
-            .replacingOccurrences(of: "www.", with: "")
-        if text.hasPrefix("mailto:") { return text.replacingOccurrences(of: "mailto:", with: "") }
-        if let cut = text.firstIndex(of: "/") { text = String(text[..<cut]) }
-        return text
+        address.replacingOccurrences(of: "mailto:", with: "")
     }
 
     private let items: [(String, String, String)] = [
