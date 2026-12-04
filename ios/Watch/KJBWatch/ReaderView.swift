@@ -97,25 +97,39 @@ struct ReaderView: View {
                 dismiss()
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 28, height: 28)
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 24, height: 24)
                     .background(.ultraThinMaterial, in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
+            // Owner 2026-12-04: Contents sits in the reader, so a reader can go
+            // straight to the book list without backing out to the main menu.
+            NavigationLink(value: Route.contents) {
+                Image(systemName: "list.bullet")
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 24, height: 24)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Contents")
+            // Owner 2026-12-04: the voice stops when Contents is opened, because
+            // leaving the reader counts as leaving.
+            .simultaneousGesture(TapGesture().onEnded { speech.stop() })
             Spacer(minLength: 0)
-            barButton("backward.end.fill", label: "Previous chapter",
+            barButton("chevron.left.2", label: "Previous chapter",
                       disabled: store.neighbour(of: place, step: -1) == nil) { move(-1) }
             barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
                       label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
-            barButton("forward.end.fill", label: "Next chapter",
+            barButton("chevron.right.2", label: "Next chapter",
                       disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
             // Owner 2026-12-04: a visible way into saving a verse, since holding
             // one was not something Shawn could find.
             barButton("bookmark", label: "Save, highlight or listen from a verse") { verseActions() }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 1)
     }
 
     /// Owner 2026-12-04: text size and reading speed sit in the strip as well,
@@ -426,8 +440,8 @@ struct ReaderView: View {
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 12, weight: .semibold))
-                .frame(width: 26, height: 26)
+                .font(.system(size: 11, weight: .semibold))
+                .frame(width: 24, height: 24)
                 .background(.ultraThinMaterial, in: Circle())
                 .contentShape(Circle())
         }
