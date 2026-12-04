@@ -1506,9 +1506,6 @@ private struct TVSearchView: View {
     /// Owner 2026-12-04: the verse opens on top of the results, so Back to
     /// Search returns to them with the list still in place.
     @State private var opened: Place?
-    /// Owner 2026-12-04: the result the remote is on, so its edge lights and the
-    /// words stay unmarked except for the search term.
-    @FocusState private var focusedHit: Place?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -1555,18 +1552,11 @@ private struct TVSearchView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            // Owner 2026-12-04: the remote lights the edge of the
-                            // result, never the words, so the only mark on the
-                            // verse is the search term itself.
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .strokeBorder(focusedHit == hit.place
-                                                  ? Color.accentColor : Color.clear,
-                                                  lineWidth: 3)
-                            )
                         }
-                        .buttonStyle(.plain)
-                        .focused($focusedHit, equals: hit.place)
+                        // Owner 2026-12-04: back to the card style the results
+                        // had, so a result lights the way it always did rather
+                        // than turning white as the list scrolls.
+                        .buttonStyle(.card)
                     }
                     if search.searched && !search.hits.isEmpty {
                         Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
