@@ -296,7 +296,8 @@ struct VisionSearchView: View {
                 }
             }
             .navigationDestination(item: $opened) { place in
-                VisionReader(place: place, chapters: {}, highlightVerse: place.verse)
+                VisionReader(place: place, chapters: {}, highlightVerse: place.verse,
+                                 highlightTerm: lastSearch)
             }
             .scrollIndicators(.visible)
             .navigationTitle("Search")
@@ -468,6 +469,10 @@ struct VisionReader: View {
     /// Owner 2026-12-04: the verse a search result opened, washed on its own,
     /// with the way back to the results.
     var highlightVerse: Int? = nil
+    /// Owner 2026-12-05: the term to wash travels with the verse that was clicked,
+    /// so the wash no longer depends on the stored search still being there when
+    /// the reader builds its text. That is why a clicked result opened unlit.
+    var highlightTerm: String = ""
     /// Owner 2026-12-05: set when a title page hands the reading on, so this
     /// chapter begins speaking instead of arriving silent.
     var carryOn: Bool = false
@@ -490,7 +495,7 @@ struct VisionReader: View {
 
     /// What the kept text was built from: when any of it changes, it is rebuilt.
     private var renderKey: String {
-        "\(place.abbr)-\(place.chapter)-\(fontStep)-\(faceRaw)-\(highlightVerse ?? 0)-\(lastSearch)"
+        "\(place.abbr)-\(place.chapter)-\(fontStep)-\(faceRaw)-\(highlightVerse ?? 0)-\(highlightTerm)"
     }
     /// Owner 2026-12-04: the bundled accessibility faces are drawn larger than the
     /// system serif at the same point size, which made the words tall and uneven,
@@ -509,8 +514,8 @@ struct VisionReader: View {
                                                        face: face)
         // Owner 2026-12-04: from search, the chosen verse marks the words
         // searched for and nothing else; the verse itself is left plain.
-        if let chosen = highlightVerse, verse.n == chosen, !lastSearch.isEmpty {
-            return words.marking(lastSearch)
+        if let chosen = highlightVerse, verse.n == chosen, !highlightTerm.isEmpty {
+            return words.marking(highlightTerm)
         }
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.
