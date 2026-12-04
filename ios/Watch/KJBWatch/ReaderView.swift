@@ -65,9 +65,12 @@ struct ReaderView: View {
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
 
-    init(place: Place) {
+    /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
+    /// too, or the title page's Continue cannot hand the reading on.
+    init(place: Place, carryOn: Bool = false) {
         _place = State(initialValue: place)
         _jump = State(initialValue: place.verse)
+        self.carryOn = carryOn
     }
 
     private var size: CGFloat { (15 + CGFloat(fontStep) * 2) * typeScale }
