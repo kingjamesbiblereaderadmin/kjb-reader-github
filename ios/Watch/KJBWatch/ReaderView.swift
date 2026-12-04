@@ -58,7 +58,7 @@ struct ReaderView: View {
                         // Owner 2026-12-04: superscriptions are the same font
                         // and size as the verses, centred, with only the
                         // bracketed words in italic.
-                        Text(AttributedString.verse(sub, size: size, face: face))
+                        Text(AttributedString.frontMatter(sub, size: size, face: face))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
@@ -79,7 +79,7 @@ struct ReaderView: View {
                     // The book's colophon closes the last chapter, and the two
                     // end markers close Malachi and Revelation.
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(colophon, size: size, face: face))
+                        Text(AttributedString.frontMatter(colophon, size: size, face: face))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)

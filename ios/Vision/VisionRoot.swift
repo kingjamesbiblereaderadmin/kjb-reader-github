@@ -172,7 +172,7 @@ struct VisionReader: View {
                     .padding(.bottom, 6)
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(sub, size: textSize, face: face))
+                        Text(AttributedString.frontMatter(sub, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
@@ -201,7 +201,7 @@ struct VisionReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(colophon, size: textSize, face: face))
+                        Text(AttributedString.frontMatter(colophon, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)

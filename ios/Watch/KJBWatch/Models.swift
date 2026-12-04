@@ -133,6 +133,47 @@ enum ReaderFont: String, CaseIterable, Identifiable {
     }
 }
 
+/// Owner 2026-12-04: the text size the reader picks, as a multiplier, so one
+/// setting scales every screen and not only the verses.
+enum ReaderType {
+    static func scale(_ step: Int) -> CGFloat { 1 + CGFloat(step) * 0.08 }
+}
+
+private struct ReaderFaceKey: EnvironmentKey { static let defaultValue: ReaderFont = .serif }
+private struct ReaderScaleKey: EnvironmentKey { static let defaultValue: CGFloat = 1 }
+
+extension EnvironmentValues {
+    /// The typeface chosen in Settings, including the accessibility faces.
+    var readerFace: ReaderFont {
+        get { self[ReaderFaceKey.self] }
+        set { self[ReaderFaceKey.self] = newValue }
+    }
+    /// The text size multiplier chosen in Settings.
+    var readerScale: CGFloat {
+        get { self[ReaderScaleKey.self] }
+        set { self[ReaderScaleKey.self] = newValue }
+    }
+}
+
+/// Type set in the reader's chosen face at the chosen size. Every screen uses it,
+/// so a reader who needs OpenDyslexic or larger words gets them everywhere.
+private struct KJBFont: ViewModifier {
+    @Environment(\.readerFace) private var face
+    @Environment(\.readerScale) private var scale
+    let size: CGFloat
+    let bold: Bool
+
+    func body(content: Content) -> some View {
+        content.font(face.font(size * scale, bold: bold))
+    }
+}
+
+extension View {
+    func kjbFont(_ size: CGFloat, bold: Bool = false) -> some View {
+        modifier(KJBFont(size: size, bold: bold))
+    }
+}
+
 /// The PCE text marks supplied words with [brackets]. The website sets those in
 /// italic, so every platform does the same instead of printing the brackets.
 extension AttributedString {
@@ -154,6 +195,12 @@ extension AttributedString {
         }
         flush()
         return out
+    }
+
+    /// Owner 2026-12-04: a superscription or colophon, which the printed King
+    /// James opens with a pilcrow. The bracketed words stay italic inside.
+    static func frontMatter(_ raw: String, size: CGFloat, face: ReaderFont = .serif) -> AttributedString {
+        Self.verse("\u{00B6} " + raw, size: size, face: face)
     }
 
     /// A verse with its red verse number in front, as the phone prints it.

@@ -2,11 +2,12 @@ import SwiftUI
 
 /// The extra pages the television offers beside the Bible itself.
 enum TVPage: Hashable {
-    case gospel, resources, about
+    case gospel, text, resources, about
 
     var title: String {
         switch self {
         case .gospel: return "Gospel"
+        case .text: return "Text"
         case .resources: return "Resources"
         case .about: return "About"
         }
@@ -15,6 +16,7 @@ enum TVPage: Hashable {
     var icon: String {
         switch self {
         case .gospel: return "heart.fill"
+        case .text: return "textformat.size"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
         }
@@ -38,7 +40,7 @@ struct TVRoot: View {
                 // Owner 2026-12-03: the home title is centred.
                 // Owner 2026-12-04: the home title is brighter and colourful.
                 Text("KJB Reader")
-                    .font(.system(size: 58, weight: .heavy, design: .serif))
+                    .kjbFont(58, bold: true)
                     .foregroundStyle(
                         LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
                                        startPoint: .leading, endPoint: .trailing)
@@ -65,7 +67,7 @@ struct TVRoot: View {
                     } else {
                         VStack {
                             Text("Choose a book to begin")
-                                .font(.system(size: 30, weight: .medium, design: .serif))
+                                .kjbFont(30)
                                 .foregroundStyle(.primary)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -80,6 +82,7 @@ struct TVRoot: View {
             .navigationDestination(item: $page) { item in
                 switch item {
                 case .gospel: TVGospelView()
+                case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
                 }
@@ -125,12 +128,12 @@ private struct TVBookList: View {
                     // them; from the row under the title it could not.
                     // Resources sits closest to the books, so one press up from
                     // Genesis reaches it instead of two.
-                    ForEach([TVPage.gospel, .about, .resources], id: \.self) { item in
+                    ForEach([TVPage.gospel, .text, .about, .resources], id: \.self) { item in
                         Button {
                             open(item)
                         } label: {
                             Label(item.title, systemImage: item.icon)
-                                .font(.system(size: 22, weight: .medium))
+                                .kjbFont(22)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.vertical, 4)
                                 .padding(.horizontal, 10)
@@ -164,7 +167,7 @@ private struct TVBookList: View {
     /// room above and below so they are not cramped against the books.
     private func header(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 22, weight: .bold))
+            .kjbFont(22, bold: true)
             .foregroundStyle(.primary)
             .tracking(1.5)
             .padding(.horizontal, 10)
@@ -185,18 +188,18 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 12) {
                 Text(String(b.name.prefix(1)))
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .kjbFont(15, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .font(.system(size: 24, design: .serif))
+                    .kjbFont(24)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if selected == b.abbr {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 16, weight: .semibold))
+                        .kjbFont(16, bold: true)
                 }
             }
             .padding(.vertical, 4)
@@ -216,18 +219,18 @@ private struct TVChapterPicker: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(book.name)
-                    .font(.system(size: 40, weight: .semibold, design: .serif))
+                    .kjbFont(40, bold: true)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text("Choose a chapter")
-                    .font(.system(size: 22))
+                    .kjbFont(22)
                     .foregroundStyle(.primary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 14)], spacing: 14) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button("\(chapter)") {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         }
-                        .font(.system(size: 26))
+                        .kjbFont(26)
                         .focused(focus, equals: .chapter(chapter))
                     }
                 }
@@ -284,7 +287,7 @@ private struct TVReader: View {
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                         // Owner 2026-12-04: front matter takes focus too, so the
                         // remote can walk down into it and on to the verses.
-                        Text(AttributedString.verse(sub, size: textSize, face: face))
+                        Text(AttributedString.frontMatter(sub, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -300,7 +303,7 @@ private struct TVReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.verse(colophon, size: textSize, face: face))
+                        Text(AttributedString.frontMatter(colophon, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -309,7 +312,7 @@ private struct TVReader: View {
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
-                            .font(.system(size: 22, weight: .semibold, design: .serif))
+                            .kjbFont(22, bold: true)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -346,7 +349,7 @@ private struct TVReader: View {
                 dismiss()
             } label: {
                 Label("Main Menu", systemImage: "chevron.left")
-                    .font(.system(size: 19, weight: .medium))
+                    .kjbFont(19)
             }
             if let previous = store.neighbour(of: place, step: -1) {
                 Button {
@@ -355,7 +358,7 @@ private struct TVReader: View {
                     focusedVerse = nil
                 } label: {
                     Label(store.reference(previous.abbr, previous.chapter), systemImage: "chevron.left")
-                        .font(.system(size: 19, weight: .medium))
+                        .kjbFont(19)
                 }
             }
             if let next = store.neighbour(of: place, step: 1) {
@@ -365,7 +368,7 @@ private struct TVReader: View {
                     focusedVerse = nil
                 } label: {
                     Label(store.reference(next.abbr, next.chapter), systemImage: "chevron.right")
-                        .font(.system(size: 19, weight: .medium))
+                        .kjbFont(19)
                 }
             }
             Divider().padding(.vertical, 2)
@@ -374,13 +377,13 @@ private struct TVReader: View {
             } label: {
                 Label(speech.playing ? "Pause" : "Play",
                       systemImage: speech.playing ? "pause.fill" : "play.fill")
-                    .font(.system(size: 19, weight: .medium))
+                    .kjbFont(19)
             }
             Button {
                 speech.stop()
             } label: {
                 Label("Stop", systemImage: "stop.fill")
-                    .font(.system(size: 19, weight: .medium))
+                    .kjbFont(19)
             }
             .disabled(!speech.active)
             Button {
@@ -388,7 +391,7 @@ private struct TVReader: View {
             } label: {
                 Label(continueReading ? "Continue: On" : "Continue: Off",
                       systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
-                    .font(.system(size: 17, weight: .medium))
+                    .kjbFont(17)
             }
 
             HStack(spacing: 12) {
@@ -397,7 +400,7 @@ private struct TVReader: View {
                 }
                 .disabled(speed <= 1)
                 Text("Speed \(speed)")
-                    .font(.system(size: 17))
+                    .kjbFont(17)
                     .foregroundStyle(.primary)
                 Button { changeSpeed(1) } label: {
                     Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
@@ -420,14 +423,14 @@ private struct TVReader: View {
                 cycleFace()
             } label: {
                 Label("Type: \(face.label)", systemImage: "textformat")
-                    .font(.system(size: 17, weight: .medium))
+                    .kjbFont(17)
             }
             .accessibilityLabel("Typeface \(face.label). \(face.note)")
 
             Text(speech.active
                  ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
                  : "Press Play to hear this chapter")
-                .font(.system(size: 15, design: .serif))
+                .kjbFont(15)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
@@ -444,12 +447,12 @@ private struct TVReader: View {
     private var header: some View {
         VStack(spacing: 4) {
             Text(store.book(place.abbr)?.name ?? place.abbr)
-                .font(.system(size: 48, weight: .semibold, design: .serif))
+                .kjbFont(48, bold: true)
                 .multilineTextAlignment(.center)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text("Chapter \(place.chapter)")
-                .font(.system(size: 26, weight: .medium, design: .serif))
+                .kjbFont(26)
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
@@ -480,8 +483,9 @@ private struct TVReader: View {
         .focused($focusedVerse, equals: verse.n)
     }
 
-    /// Owner 2026-12-04: the size the reader last chose is honoured here too.
-    private var textSize: CGFloat { 30 + CGFloat(fontStep) * 2 }
+    /// Owner 2026-12-04: the size the reader last chose is honoured here too,
+    /// through the same multiplier the rest of the app uses.
+    private var textSize: CGFloat { 30 * ReaderType.scale(fontStep) }
 
     private func verseText(_ verse: Verse) -> Text {
         AttributedString.numberedVerse(verse, size: textSize, numberSize: textSize * 0.66, face: face)
@@ -572,21 +576,21 @@ private struct TVAboutView: View {
                         dismiss()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .font(.system(size: 22, weight: .medium))
+                            .kjbFont(22)
                     }
                     Spacer(minLength: 0)
                 }
                 Text("KJB Reader for Apple TV")
-                    .font(.system(size: 40, weight: .semibold, design: .serif))
+                    .kjbFont(40, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
-                            .font(.system(size: 16, weight: .semibold))
+                            .kjbFont(16, bold: true)
                             .foregroundStyle(.primary)
                         Text(item.1)
-                            .font(.system(size: 22, design: .serif))
+                            .kjbFont(22)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.vertical, 6)
@@ -595,10 +599,10 @@ private struct TVAboutView: View {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("MORE")
-                        .font(.system(size: 16, weight: .semibold))
+                        .kjbFont(16, bold: true)
                         .foregroundStyle(.primary)
                     Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
-                        .font(.system(size: 22, design: .serif))
+                        .kjbFont(22)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -608,10 +612,10 @@ private struct TVAboutView: View {
                 // Owner 2026-12-04: where to send feedback and report an issue.
                 VStack(alignment: .leading, spacing: 4) {
                     Text("CONTACT")
-                        .font(.system(size: 16, weight: .semibold))
+                        .kjbFont(16, bold: true)
                         .foregroundStyle(.primary)
                     Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
-                        .font(.system(size: 22, design: .serif))
+                        .kjbFont(22)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -619,7 +623,7 @@ private struct TVAboutView: View {
                 .focusable(true)
 
                 Text("Version \(version)")
-                    .font(.system(size: 18))
+                    .kjbFont(18)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
@@ -649,18 +653,18 @@ private struct TVGospelView: View {
                         dismiss()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .font(.system(size: 22, weight: .medium))
+                            .kjbFont(22)
                     }
                     Spacer(minLength: 0)
                 }
                 Text("The Gospel")
-                    .font(.system(size: 44, weight: .semibold, design: .serif))
+                    .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     Text(block)
-                        .font(.system(size: 26, design: .serif))
+                        .kjbFont(26)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -676,18 +680,18 @@ private struct TVGospelView: View {
                 // bulleted and spaced the way the Resources page lists them.
                 VStack(alignment: .leading, spacing: 14) {
                     Text("MORE:")
-                        .font(.system(size: 20, weight: .bold))
+                        .kjbFont(20, bold: true)
                         .tracking(1.5)
                         .padding(.top, 8)
                     ForEach(more, id: \.0) { item in
                         HStack(alignment: .top, spacing: 14) {
                             Text("\u{2022}")
-                                .font(.system(size: 26, weight: .bold))
+                                .kjbFont(26, bold: true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.0)
-                                    .font(.system(size: 24, weight: .semibold, design: .serif))
+                                    .kjbFont(24, bold: true)
                                 Text(item.1)
-                                    .font(.system(size: 18))
+                                    .kjbFont(18)
                             }
                             Spacer(minLength: 0)
                         }
@@ -706,6 +710,105 @@ private struct TVGospelView: View {
     }
 }
 
+/// Owner 2026-12-04: the text size and typeface for the whole app, so a reader
+/// who needs larger words or an accessibility face sets it once, here.
+private struct TVTextSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+
+    private let sample = "In the beginning God created the heaven and the earth."
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .kjbFont(22)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text("Text")
+                    .kjbFont(44, bold: true)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+
+                Text(sample)
+                    .kjbFont(30)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 8)
+                    .focusable(true)
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("SIZE")
+                        .kjbFont(20, bold: true)
+                        .tracking(1.5)
+                    HStack(spacing: 22) {
+                        Button {
+                            changeSize(-1)
+                        } label: {
+                            Label("Smaller", systemImage: "textformat.size.smaller")
+                                .kjbFont(22)
+                        }
+                        .disabled(fontStep <= -2)
+                        Button {
+                            changeSize(1)
+                        } label: {
+                            Label("Larger", systemImage: "textformat.size.larger")
+                                .kjbFont(22)
+                        }
+                        .disabled(fontStep >= 6)
+                        Text("Size \(fontStep + 3) of 9")
+                            .kjbFont(20)
+                            .foregroundStyle(.primary)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("TYPEFACE")
+                        .kjbFont(20, bold: true)
+                        .tracking(1.5)
+                    ForEach(ReaderFont.allCases) { option in
+                        Button {
+                            faceRaw = option.rawValue
+                        } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                                Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
+                                    .font(.system(size: 20))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    // Each name is set in its own face, so the
+                                    // choice can be judged before it is made.
+                                    Text(option.label)
+                                        .font(option.font(24, bold: true))
+                                    Text(option.note)
+                                        .kjbFont(17)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .foregroundStyle(.primary)
+                    }
+                }
+            }
+            .padding(50)
+        }
+        .navigationTitle("")
+    }
+
+    private func changeSize(_ step: Int) {
+        fontStep = min(6, max(-2, fontStep + step))
+    }
+}
+
 /// The phone's Resources list, shown as text: a television cannot open a browser,
 /// so the address is printed for the reader to use on another device.
 private struct TVResourcesView: View {
@@ -714,6 +817,19 @@ private struct TVResourcesView: View {
     /// Owner 2026-12-04: every resource the phone lists, grouped into sections
     /// and bulleted, with each row taking focus so the remote can scroll them.
     private let sections: [(String, [(String, String, String)])] = [
+        ("Verified KJB preachers", [
+            ("Robert Breaker", "KJB missionary evangelist, rightly dividing the word of truth. Also preaches in Spanish.", "youtube.com/@Robertbreaker3 · instagram.com/robertbreaker3 · tiktok.com/@robertbreaker3 · x.com/Robert_Breaker · facebook.com/thecloudchurch.org · thecloudchurch.org · laiglesiadelanube.com · spanishbibleissue.com"),
+            ("Robert Potthoff", "Big Red Preacher, KJB soul winner.", "facebook.com/people/Mission-1611/61570948244190 · instagram.com/big_red_preacher · tiktok.com/@bigredpreacher87 · mission1611.com"),
+            ("Ryan Poff", "Seed of Hope Church, KJB pastor and preacher.", "seedofhopechurch.org · youtube.com/@ryan_poff · tiktok.com/@ryan_sohc · m.facebook.com/profile.php?id=61590619977678"),
+            ("Skyler (AV1611 Ministry)", "AV1611 Ministry, KJB defence and preaching.", "youtube.com/@av1611ministries"),
+            ("Crown of Thorns", "KJB preaching ministry on YouTube.", "youtube.com/@CrownOfThorns"),
+            ("Paul Johnson", "Biblical Salvation — KJB preaching and Bible teaching.", "tiktok.com/@pauljohnson9632 · youtube.com/@biblicalsalvation"),
+            ("CPR Missions", "Church Planting and Revival Missions, soul winning and church planting.", "youtube.com/channel/UCWBR5DmAi2XPMFRtb-wqHwg · tiktok.com/@cprmissions · facebook.com/CPRmission · instagram.com/cprmissions"),
+            ("James Bray", "KJB preacher and Bible teacher.", "youtube.com/@jamesbrayall3 · tiktok.com/@james.brayall.iii7"),
+            ("Evangelist Joshua Michael", "Bible Believer AV1611 Gospel, KJB evangelist and preacher.", "youtube.com/@biblebeliever1611avgospel · tiktok.com/@biblebelieverav1611 · instagram.com/evan.gelistjoshuamichael · facebook.com/share/19fDBL25qe"),
+            ("Zach Pina", "Faith in the Blood, KJB preacher.", "youtube.com/@FaithintheBlood777 · instagram.com/zach.pina · tiktok.com/@zachpina0"),
+            ("Pastor Jim Hunsucker", "KJB pastor and preacher.", "youtube.com/@PastorJimHunsucker · tiktok.com/@jimhunsucker · facebook.com/profile.php?id=100088127371765"),
+        ]),
         ("Bible study", [
             ("KJBI.org", "Free online Bible college", "kjbi.org"),
             ("KJB Defence", "Materials on the King James Bible and modern versions", "kingjamesbiblereader.com/kjb-defence"),
@@ -732,6 +848,9 @@ private struct TVResourcesView: View {
             ("TikTok", "Short videos", "tiktok.com/@svdbyfaithinr325av"),
             ("Instagram", "Short videos", "instagram.com/svdbyfaithinhisbloodr325av"),
         ]),
+        ("Ministry", [
+            ("God is Gracious 1031 Ministries", "Ministry website", "godisgracious1031ministriescom.odoo.com"),
+        ]),
         ("En español", [
             ("Recursos bíblicos", "Bible resources in Spanish", "kingjamesbiblereader.com/espanol"),
         ]),
@@ -745,32 +864,32 @@ private struct TVResourcesView: View {
                         dismiss()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .font(.system(size: 22, weight: .medium))
+                            .kjbFont(22)
                     }
                     Spacer(minLength: 0)
                 }
                 Text("Resources")
-                    .font(.system(size: 44, weight: .semibold, design: .serif))
+                    .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
                 ForEach(sections, id: \.0) { section in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(section.0.uppercased())
-                            .font(.system(size: 20, weight: .bold))
+                            .kjbFont(20, bold: true)
                             .tracking(1.5)
                             .padding(.top, 10)
                         ForEach(section.1, id: \.0) { item in
                             HStack(alignment: .top, spacing: 12) {
                                 Text("\u{2022}")
-                                    .font(.system(size: 24, weight: .bold))
+                                    .kjbFont(24, bold: true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.0)
-                                        .font(.system(size: 24, weight: .semibold, design: .serif))
+                                        .kjbFont(24, bold: true)
                                     Text(item.1)
-                                        .font(.system(size: 18))
+                                        .kjbFont(18)
                                     Text(item.2)
-                                        .font(.system(size: 16))
+                                        .kjbFont(16)
                                 }
                                 Spacer(minLength: 0)
                             }
