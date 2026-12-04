@@ -536,20 +536,11 @@ struct ReaderView: View {
             // Owner 2026-12-04: the stanza being read is named in the strip, under
             // the chapter number, so its heading is not printed in the body; every
             // stanza still ahead keeps its heading in the text.
-            // Owner 2026-12-04: the stanza ahead keeps its printed heading, and
-            // while the voice is on that verse the heading stays in the text and
-            // is washed with it, so the upcoming stanza lights up where it is
-            // printed as its name is spoken.
-            if let heading = verse.h, heading != currentStanza || speaking {
+            if let heading = verse.h, heading != currentStanza {
                 Text(AttributedString.verse(heading.capitalized, size: size, face: face))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 2)
-                    .background(
-                        RoundedRectangle(cornerRadius: 5)
-                            .fill(speaking ? Color.accentColor.opacity(0.28) : Color.clear)
-                    )
             }
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
