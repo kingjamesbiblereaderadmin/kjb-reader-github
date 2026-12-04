@@ -312,9 +312,6 @@ struct ReaderView: View {
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
-                    // Owner 2026-12-05: the stanza in the strip lights while the
-                    // chapter is read, the way the television's docked head does.
-
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
@@ -327,6 +324,14 @@ struct ReaderView: View {
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
+                    // Owner 2026-12-05: the Psalm's superscription lights while
+                    // the voice reads it, as it already does on the television,
+                    // so every part of the chapter answers the voice in turn.
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(speech.active && speech.spoken == .front
+                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
             }
         }
         .frame(maxWidth: .infinity)

@@ -302,6 +302,15 @@ struct VisionReader: View {
                         Text(AttributedString.frontMatter(sub, size: textSize, face: face))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
+                            // Owner 2026-12-05: the Psalm's superscription lights
+                            // while the voice reads it, the way the stanza name
+                            // and the verse do, so the reading always has one
+                            // light on the page.
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(speech.active && speech.spoken == .front
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
 
                     ForEach(verses) { verse in
