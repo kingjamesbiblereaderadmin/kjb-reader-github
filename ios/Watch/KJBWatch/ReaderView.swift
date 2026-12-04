@@ -67,7 +67,10 @@ struct ReaderView: View {
         VStack(spacing: 2) {
             topBar
             stripOptions
-            heading
+            // Owner 2026-12-04: the book name and chapter live here in the strip
+            // and nowhere in the body of the text, and they step aside while a
+            // testament title page is the thing being read.
+            if testamentPage == nil { heading }
             reading
         }
         // Owner 2026-12-04: the New Testament title page takes the screen after
