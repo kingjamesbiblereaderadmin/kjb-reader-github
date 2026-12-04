@@ -573,12 +573,12 @@ private struct TVReader: View {
     /// One stanza line's height, so the head does not change as stanzas change.
     private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
 
-    /// Owner 2026-12-04: true only while the voice is on a verse of the stanza
-    /// named in the docked head. It used to light the moment the chapter was
-    /// announced, so the name lit up before the book and chapter were spoken.
+    /// Owner 2026-12-05: one of the two stanza names is always lit while the
+    /// chapter is being read, and it is this docked one, from the announcement
+    /// through every verse of the stanza. The printed heading in the body is never
+    /// lit at the same time, because the stanza in the head is not printed there.
     private var stanzaSpeaking: Bool {
-        guard speech.active, let stanza = currentStanza, let n = speech.current else { return false }
-        return verses.first { $0.n == n }?.h == stanza
+        speech.active && currentStanza != nil
     }
 
     var body: some View {
