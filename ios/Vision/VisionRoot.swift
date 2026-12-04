@@ -319,6 +319,16 @@ struct VisionReader: View {
                 .padding(24)
             }
             // Reading aloud owns the scroll here too.
+            // Owner 2026-12-04: a verse opened from search is brought into
+            // view at once, so the reader lands on it rather than the top.
+            .onAppear {
+                guard let chosen = highlightVerse else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(chosen, anchor: .center)
+                    }
+                }
+            }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(verse, anchor: .center) }
