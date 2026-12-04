@@ -573,11 +573,10 @@ private struct TVReader: View {
     /// One stanza line's height, so the head does not change as stanzas change.
     private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
 
-    /// Owner 2026-12-04: true while the voice is on the verse that carries the
-    /// docked stanza's name, which is where the Hebrew name is spoken.
+    /// Owner 2026-12-04: true while the voice is anywhere in the stanza named in
+    /// the docked head, so the name stays lit for as long as that stanza is read.
     private var stanzaSpeaking: Bool {
-        guard speech.active, let stanza = currentStanza else { return false }
-        return verses.first { $0.h == stanza }?.n == speech.current
+        speech.active && currentStanza != nil
     }
 
     var body: some View {
@@ -922,7 +921,11 @@ private struct TVReader: View {
             // Owner 2026-12-04: the stanza in view is named in the docked head,
             // under the chapter number, so its heading is not printed in the body;
             // every stanza still ahead keeps its heading in the text.
-            if let heading = verse.h, heading != currentStanza {
+            // Owner 2026-12-04: the stanza ahead keeps its printed heading, and
+            // while the voice is on that verse the heading stays in the text and
+            // is washed with it, so the upcoming stanza lights up where it is
+            // printed as its name is spoken.
+            if let heading = verse.h, heading != currentStanza || speaking {
                 Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
