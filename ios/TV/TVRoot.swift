@@ -550,6 +550,9 @@ private struct TVReader: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedVerse: Int?
+    /// Owner 2026-12-04: the page is laid out before it is shown, so opening a
+    /// chapter never rearranges in front of the reader.
+    @State private var laidOut = false
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -561,10 +564,14 @@ private struct TVReader: View {
     /// The Hebrew name that owns the verse at the remote's position, or the verse
     /// being read aloud, so the docked head names the stanza in view.
     private var currentStanza: String? {
-        let n = speech.active ? (speech.current ?? focusedVerse) : focusedVerse
+        let n = speech.active ? (speech.current ?? focusedVerse ?? verses.first?.n)
+                              : (focusedVerse ?? verses.first?.n)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }?.h
     }
+
+    /// One stanza line's height, so the head does not change as stanzas change.
+    private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
 
     var body: some View {
         // Owner 2026-12-04: the controls sit in a column beside the chapter, so
@@ -631,6 +638,16 @@ private struct TVReader: View {
                 }
             }
         }
+        .onAppear {
+            laidOut = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { laidOut = true }
+            // Owner 2026-12-04: focus is taken again once the page is shown, so
+            // the first press is never swallowed while the page is being laid out.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                if focusedVerse == nil { focusedVerse = highlightVerse ?? verses.first?.n }
+            }
+        }
+        .opacity(laidOut ? 1 : 0)
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
         .onDisappear { speech.stop() }
@@ -653,10 +670,17 @@ private struct TVReader: View {
                 // Owner 2026-12-04: the Hebrew name that opens the section being
                 // read is docked with the book, the chapter and the subscript, so
                 // the stanza is named without taking a line from the verses.
+                // Owner 2026-12-04: the stanza line is one line of one fixed
+                // height, so Psalm 119's twenty-two stanzas never rearrange the
+                // head as they change, and a chapter without a heading keeps no
+                // empty gap where the line would be.
                 if let stanza = currentStanza {
                     Text(AttributedString.verse(stanza.capitalized, size: textSize * 0.85, face: face))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
+                        .frame(height: stanzaLine, alignment: .center)
                         .padding(.horizontal, 8)
                 }
             }
