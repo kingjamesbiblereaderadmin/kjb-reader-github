@@ -137,9 +137,9 @@ struct ReaderView: View {
     /// is the change everywhere.
     private var stripOptions: some View {
         HStack(spacing: 5) {
-            // Owner 2026-12-04: no numbers on the text-size pill, so nothing
-            // ever reads as a negative. The words themselves show the change.
-            stepper("textformat.size", "",
+            // Owner 2026-12-04: the size reads 1 and up, the same scale Settings
+            // shows, so it never goes below one and never reads as a negative.
+            stepper("textformat.size", "\(fontStep + 3)",
                     down: { changeText(-1) }, up: { changeText(1) },
                     downOff: fontStep <= -2, upOff: fontStep >= 6,
                     label: "Text size")
