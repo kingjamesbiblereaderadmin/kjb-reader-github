@@ -444,6 +444,13 @@ struct ReaderView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 8)
+                            // Owner 2026-12-05: the colophon lights while the
+                            // voice reads it, as the verse and the stanza do.
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(speech.active && speech.spoken == .end
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -454,6 +461,12 @@ struct ReaderView: View {
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
+                            // Owner 2026-12-05: the closing marker lights too.
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(speech.active && speech.spoken == .end
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }

@@ -350,6 +350,13 @@ struct VisionReader: View {
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
+                            // Owner 2026-12-05: the colophon and the closing
+                            // marker light while the voice reads them.
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(speech.active && speech.spoken == .end
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -358,6 +365,11 @@ struct VisionReader: View {
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(speech.active && speech.spoken == .end
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
                 }
                 // Owner 2026-12-05: the words fill the window. The column was
