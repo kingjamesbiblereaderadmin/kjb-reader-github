@@ -1401,9 +1401,10 @@ private struct TVTestamentPageView: View {
                 .padding(.top, 30)
             Spacer(minLength: 0)
         }
+        // Owner 2026-12-04: the page runs edge to edge, the same width the
+        // reader's own text has, so the title lines reach both sides.
         .frame(maxWidth: .infinity, minHeight: geo.size.height)
-        // Owner 2026-12-04: the page runs almost to both edges.
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 0)
         .padding(.top, 24)
         .padding(.bottom, 40)
         }
@@ -1415,7 +1416,7 @@ private struct TVTestamentPageView: View {
     /// Owner 2026-12-04: the lines are set larger than before, so the page
     /// reaches out to the sides instead of sitting in a narrow column.
     private func titleSize(for line: String) -> CGFloat {
-        let base: CGFloat = line.count <= 6 ? 104 : (line.count <= 16 ? 66 : 38)
+        let base: CGFloat = line.count <= 6 ? 104 : (line.count <= 16 ? 72 : 44)
         let scale = max(1, ReaderType.scale(fontStep))
         return base * min(1.25, scale) / scale
     }
