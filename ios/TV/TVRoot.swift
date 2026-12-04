@@ -556,6 +556,9 @@ private struct TVReader: View {
     /// Owner 2026-12-05: the last verse the voice was on, kept so the docked
     /// stanza is never lost when a part of the reading carries no verse.
     @State private var readVerse: Int?
+    /// Owner 2026-12-05: Stop puts the chapter back where it opened, so the page
+    /// is asked to return to its first verse.
+    @State private var resetToTop = 0
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -787,6 +790,12 @@ private struct TVReader: View {
                     }
                 }
             }
+            // Owner 2026-12-05: Stop returns the page to its first verse.
+            .onChange(of: resetToTop) {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo("top", anchor: .top)
+                }
+            }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 readVerse = verse
@@ -905,7 +914,14 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     Button {
+                        // Owner 2026-12-05: Stop leaves nothing over from where
+                        // the reading reached. The head names the opening stanza
+                        // again, the remote rests on the first verse and the page
+                        // goes back to it.
                         speech.stop()
+                        readVerse = nil
+                        focusedVerse = verses.first?.n
+                        resetToTop += 1
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)

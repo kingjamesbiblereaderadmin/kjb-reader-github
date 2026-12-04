@@ -200,8 +200,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // the voice ran straight on into the next part while the wash still
             // sat on the last words of the one before, so the voice was heard
             // ahead of the light. The ellipsis is not spoken; it is the pause.
-            combined.append(NSAttributedString(string: " \u{2026}"))
-            plain += " \u{2026}"
+            // Owner 2026-12-05: the ellipsis is a long stall, and after every
+            // verse it held the voice back longer than the light needed, which
+            // was heard as an ellipsis at the end of each one. After a verse, a
+            // colophon line or a closing marker the full stop above is the whole
+            // beat; only a stanza name and a title-page line keep the long hold,
+            // where the page waits on the name.
+            switch tag {
+            case .heading, .frontLine:
+                combined.append(NSAttributedString(string: " \u{2026}"))
+                plain += " \u{2026}"
+            default:
+                break
+            }
             parts.append((NSRange(location: location,
                                   length: (spokenPlain as NSString).length), tag))
         }
