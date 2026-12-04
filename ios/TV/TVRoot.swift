@@ -76,6 +76,11 @@ struct TVRoot: View {
                     .accessibilityHidden(true)
                     .focused($resting, equals: true)
                     .defaultFocus($resting, true)
+                    // Owner 2026-12-04: the press that leaves the resting target
+                    // is caught here and only here. Catching it on the whole home
+                    // swallowed every up and down press, so the rows stopped
+                    // moving once a row held the focus.
+                    .onMoveCommand { _ in enterList() }
                     // Owner 2026-12-04: its own focus section, so a left or
                     // right press leaves the invisible target for the columns
                     // instead of going nowhere.
@@ -131,7 +136,11 @@ struct TVRoot: View {
             // Owner 2026-12-04: nothing is selected on arrival, but the remote
             // is never stuck. The first press in any direction leaves the
             // resting focus and lands in the book list.
-            .onMoveCommand { _ in enterList() }
+            // Owner 2026-12-04: coming back from the reader, the home starts
+            // from the resting target again, so the remote has somewhere to go.
+            .onAppear {
+                if focus == nil { resting = true }
+            }
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
                          onAutoPlayDone: { autoPlayChapter = false },
