@@ -18,20 +18,32 @@ struct VisionRoot: View {
                 // found first, instead of under all sixty-six.
                 Section("Pages") {
                     Button("Gospel") { page = .gospel }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     Button("Resources") { page = .resources }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     Button("Search") { page = .search }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     Button("About") { page = .about }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 Section("Old Testament") {
                     ForEach(store.books.filter { $0.ot }) { b in
                         Button(b.name) { book = b }
                             .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                 }
                 Section("New Testament") {
                     ForEach(store.books.filter { !$0.ot }) { b in
                         Button(b.name) { book = b }
                             .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                 }
             }
@@ -193,7 +205,8 @@ struct VisionChapterPicker: View {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button("\(chapter)") { open(Place(abbr: book.abbr, chapter: chapter)) }
                             .buttonStyle(.bordered)
-                            .frame(minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                 }
             }
@@ -225,8 +238,17 @@ struct VisionReader: View {
     // missing: the marking helper below reads it.)
     @AppStorage(Pref.search) private var lastSearch = ""
     @Environment(\.dismiss) private var dismiss
+    /// Owner 2026-12-04: the chapter's verses are turned into their set text once
+    /// per chapter, size, face and search, and kept. Rebuilding every verse on
+    /// each state change was what made a press feel slow.
+    @State private var marked: [Int: AttributedString] = [:]
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
+
+    /// What the kept text was built from: when any of it changes, it is rebuilt.
+    private var renderKey: String {
+        "\(place.abbr)-\(place.chapter)-\(fontStep)-\(faceRaw)-\(highlightVerse ?? 0)-\(lastSearch)"
+    }
     /// Owner 2026-12-04: the bundled accessibility faces are drawn larger than the
     /// system serif at the same point size, which made the words tall and uneven,
     /// so they are set a little smaller to sit like the serif.
@@ -287,7 +309,7 @@ struct VisionReader: View {
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
                             }
-                            Text(markedVerse(verse))
+                            Text(marked[verse.n] ?? markedVerse(verse))
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
@@ -326,6 +348,13 @@ struct VisionReader: View {
             // Owner 2026-12-04: the controls are one compact bar pinned above the
             // text, so the page is not cluttered and the words keep their width.
             .safeAreaInset(edge: .top, spacing: 0) { controls }
+            // Owner 2026-12-04: the set text is built once for this chapter, size,
+            // face and search, so the buttons answer at once afterwards.
+            .task(id: renderKey) {
+                var built: [Int: AttributedString] = [:]
+                for verse in verses { built[verse.n] = markedVerse(verse) }
+                marked = built
+            }
             // Reading aloud owns the scroll here too.
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
@@ -475,6 +504,7 @@ struct VisionGospelView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Button("Close") { dismiss() }
+                        .contentShape(Rectangle())
                     Spacer(minLength: 0)
                 }
                 Text("The Gospel")
@@ -524,6 +554,7 @@ struct VisionResourcesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Button("Close") { dismiss() }
+                        .contentShape(Rectangle())
                     Spacer(minLength: 0)
                 }
                 Text("Resources")
@@ -593,6 +624,7 @@ struct VisionAboutView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Button("Close") { dismiss() }
+                        .contentShape(Rectangle())
                     Spacer(minLength: 0)
                 }
                 Text("About KJB Reader")
