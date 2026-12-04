@@ -238,6 +238,28 @@ enum SearchText {
             .map(String.init)
             .filter { !$0.isEmpty }
     }
+
+    /// Owner 2026-12-04: the modern spellings a reader types for the words the
+    /// PCE prints with the ae ligature, and the printed spelling in the plain
+    /// form above. The website carries the same list (LIGATURE_WORD_MAP in
+    /// src/lib/bibleApi.js), so "Judea" finds "Judæa" on every platform.
+    private static let ligatureSpellings: [String: String] = [
+        "judea": "judaea",
+        "enon": "aenon",
+        "galilean": "galilaean",
+        "galileans": "galilaeans",
+        "thaddeus": "thaddaeus",
+        "chaldeans": "chaldaeans",
+    ]
+
+    /// Each word of the query with every spelling that counts as that word, so
+    /// the search asks for a word rather than one way of spelling it.
+    static func wordGroups(_ query: String) -> [[String]] {
+        words(query).map { word in
+            guard let printed = ligatureSpellings[word], printed != word else { return [word] }
+            return [word, printed]
+        }
+    }
 }
 
 @MainActor
@@ -250,8 +272,8 @@ final class BibleSearch: ObservableObject {
 
     func run(_ query: String, books: [BookInfo], front: FrontMatter = FrontMatter()) {
         task?.cancel()
-        let words = SearchText.words(query)
-        guard !words.isEmpty else { hits = []; searched = false; return }
+        let groups = SearchText.wordGroups(query)
+        guard !groups.isEmpty else { hits = []; searched = false; return }
         searching = true
         searched = true
         hits = []
@@ -259,7 +281,9 @@ final class BibleSearch: ObservableObject {
             var found: [SearchHit] = []
             func says(_ text: String) -> Bool {
                 let plain = SearchText.normalized(text)
-                return words.allSatisfy { plain.contains($0) }
+                return groups.allSatisfy { group in
+                    group.contains { plain.contains($0) }
+                }
             }
             // Owner 2026-12-04: every match is returned, not the first 150.
             for book in books {
@@ -314,7 +338,9 @@ extension AttributedString {
     /// can still be seen once it is open in the reader. The verse keeps its own
     /// attributes, italics included.
     func marking(_ query: String) -> AttributedString {
-        let words = SearchText.words(query)
+        // Every spelling of the asked word is marked, so a result found through
+        // the modern spelling shows the printed one standing out.
+        let words = SearchText.wordGroups(query).flatMap { $0 }
         guard !words.isEmpty else { return self }
         var out = self
         let plain = String(self.characters)
