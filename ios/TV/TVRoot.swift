@@ -815,8 +815,12 @@ private struct TVReader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 8)
+                // Owner 2026-12-04: while the voice is reading, the faded focus
+                // wash is hidden, so the only light on the page is the verse
+                // being spoken; the remote still moves through the chapter.
                 .fill(speaking ? Color.accentColor.opacity(0.30)
-                               : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
+                               : (speech.playing ? Color.clear
+                                  : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear)))
         )
         // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
         // above it. It is applied outside the highlight, so the wash covers the
