@@ -647,15 +647,16 @@ private struct TVReader: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 8)
-        // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
-        // above it rather than beside the mark.
-        .padding(.top, verse.startsParagraph ? 20 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 8)
                 .fill(speaking ? Color.accentColor.opacity(0.30)
                                : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
         )
+        // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
+        // above it. It is applied outside the highlight, so the wash covers the
+        // words and never the empty space above a paragraph.
+        .padding(.top, verse.startsParagraph ? 20 : 0)
         .focusable(true)
         .focused($focusedVerse, equals: verse.n)
     }
