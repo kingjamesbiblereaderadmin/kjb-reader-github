@@ -528,7 +528,11 @@ struct VisionReader: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            // Owner 2026-12-05: the bar sits above the page in its own space
+            // rather than floating over it, so no verse ever passes under it.
+            VStack(spacing: 0) {
+                controls
+                        ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
 
                     // The book name centred, the chapter under it.
@@ -633,9 +637,7 @@ struct VisionReader: View {
                 .padding(.vertical, 24)
                 .frame(maxWidth: .infinity)
             }
-            // Owner 2026-12-04: the controls are one compact bar pinned above the
-            // text, so the page is not cluttered and the words keep their width.
-            .safeAreaInset(edge: .top, spacing: 0) { controls }
+            }
             // Owner 2026-12-04: the set text is built once for this chapter, size,
             // face and search, so the buttons answer at once afterwards.
             .task(id: renderKey) {
