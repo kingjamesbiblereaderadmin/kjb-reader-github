@@ -334,26 +334,23 @@ private func playerPanel<Content: View>(_ title: String,
     )
 }
 
-/// Owner 2026-12-04: the typefaces as their own named buttons, so the face is
-/// chosen rather than cycled, in the reader and on the title page alike.
-private struct TVFaceOptions: View {
+/// Owner 2026-12-04: one circle button cycles the typefaces, showing the face
+/// in use, in the reader and on the title page alike.
+private struct TVFaceCycle: View {
     @AppStorage(Pref.face) private var faceRaw = ""
 
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(ReaderFont.allCases, id: \.self) { option in
-                Button {
-                    faceRaw = option.rawValue
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: option.rawValue == faceRaw
-                              ? "checkmark.circle.fill" : "circle")
-                        Text(option.label)
-                            .font(option.font(17, italic: false))
-                    }
-                }
-            }
+        Button {
+            let all = ReaderFont.allCases
+            let index = all.firstIndex(of: face) ?? 0
+            faceRaw = all[(index + 1) % all.count].rawValue
+        } label: {
+            Label("Type: \(face.label)", systemImage: "arrow.triangle.2.circlepath")
+                .kjbFont(17)
         }
+        .accessibilityLabel("Typeface \(face.label). \(face.note)")
     }
 }
 
@@ -579,7 +576,7 @@ private struct TVReader: View {
                     }
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
-                    TVFaceOptions()
+                    TVFaceCycle()
                     .accessibilityLabel("Typeface \(face.label). \(face.note)")
                 }
 
@@ -1133,7 +1130,7 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "larger")
                         .disabled(fontStep >= 6)
                     }
-                    TVFaceOptions()
+                    TVFaceCycle()
                     .focused($focus, equals: "type")
                 }
 
