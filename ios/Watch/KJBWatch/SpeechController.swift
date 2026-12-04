@@ -195,6 +195,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 combined.append(NSAttributedString(string: "."))
                 plain += "."
             }
+            // Owner 2026-12-05: every verse, heading, colophon line and closing
+            // marker is followed by a beat before the next one begins. Without it
+            // the voice ran straight on into the next part while the wash still
+            // sat on the last words of the one before, so the voice was heard
+            // ahead of the light. The ellipsis is not spoken; it is the pause.
+            combined.append(NSAttributedString(string: " \u{2026}"))
+            plain += " \u{2026}"
             parts.append((NSRange(location: location,
                                   length: (spokenPlain as NSString).length), tag))
         }
