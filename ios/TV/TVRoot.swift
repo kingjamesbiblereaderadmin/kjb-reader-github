@@ -3,8 +3,9 @@ import SwiftUI
 /// The extra pages the television offers beside the Bible itself.
 enum TVPage: Hashable {
     case gospel, text, resources, about
-    /// A book's own title page, e.g. "The First Book of Moses, Called Genesis".
-    case title(String)
+    /// A testament's title page: the one printed before Genesis and before
+    /// Matthew, keyed "old" or "new".
+    case testament(String)
 
     var title: String {
         switch self {
@@ -12,7 +13,7 @@ enum TVPage: Hashable {
         case .text: return "Text"
         case .resources: return "Resources"
         case .about: return "About"
-        case .title: return "Title Page"
+        case .testament: return "Title Page"
         }
     }
 
@@ -22,7 +23,7 @@ enum TVPage: Hashable {
         case .text: return "textformat.size"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
-        case .title: return "book.closed"
+        case .testament: return "book.closed"
         }
     }
 }
@@ -64,8 +65,7 @@ struct TVRoot: View {
                     .frame(width: 540)
 
                     if let book {
-                        TVChapterPicker(book: book, focus: $focus,
-                                        showTitle: { page = .title($0) }) { place in
+                        TVChapterPicker(book: book, focus: $focus) { place in
                             open = place
                         }
                         .id(book.abbr)
@@ -90,7 +90,7 @@ struct TVRoot: View {
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
-                case .title(let abbr): TVTitlePageView(abbr: abbr)
+                case .testament(let key): TVTestamentPageView(key: key)
                 }
             }
         }
@@ -147,10 +147,12 @@ private struct TVBookList: View {
                         .focused(focus, equals: .page(item))
                     }
                     header("Old Testament")
+                    titleRow("old", "The Old Testament")
                     ForEach(store.books.filter { $0.ot }) { b in
                         row(b).id(b.abbr)
                     }
                     header("New Testament").padding(.top, 18)
+                    titleRow("new", "The New Testament")
                     ForEach(store.books.filter { !$0.ot }) { b in
                         row(b).id(b.abbr)
                     }
@@ -179,6 +181,21 @@ private struct TVBookList: View {
             .padding(.horizontal, 10)
             .padding(.top, 28)
             .padding(.bottom, 12)
+    }
+
+    /// Owner 2026-12-04: the testament's own title page, the one printed
+    /// before Genesis and before Matthew.
+    private func titleRow(_ key: String, _ label: String) -> some View {
+        Button {
+            open(.testament(key))
+        } label: {
+            Label(label, systemImage: "book.closed")
+                .kjbFont(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 4)
+                .padding(.horizontal, 10)
+        }
+        .focused(focus, equals: .page(.testament(key)))
     }
 
     /// A colour per book so the contents are not a wall of grey.
@@ -219,7 +236,6 @@ private struct TVBookList: View {
 private struct TVChapterPicker: View {
     let book: BookInfo
     var focus: FocusState<TVFocus?>.Binding
-    let showTitle: (String) -> Void
     let open: (Place) -> Void
 
     var body: some View {
@@ -232,14 +248,6 @@ private struct TVChapterPicker: View {
                     .lineLimit(4)
                     .minimumScaleFactor(0.5)
                     .fixedSize(horizontal: false, vertical: true)
-                // Owner 2026-12-04: the book's title page, as the phone and
-                // the watch show it before the chapters.
-                Button {
-                    showTitle(book.abbr)
-                } label: {
-                    Label("Title Page", systemImage: "book.closed")
-                        .kjbFont(20)
-                }
                 Text("Choose a chapter")
                     .kjbFont(22)
                     .foregroundStyle(.primary)
@@ -432,12 +440,6 @@ private struct TVReader: View {
                         }
                         .disabled(speed >= 9)
                     }
-                    Text(speech.active
-                         ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
-                         : "Press Play to hear this chapter")
-                        .kjbFont(15)
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 panel("Text") {
@@ -575,9 +577,13 @@ private struct TVReader: View {
         let name = store.book(place.abbr)?.fullName ?? place.abbr
         let announcement = announceBook ? "\(name), chapter \(place.chapter)"
                                         : "Chapter \(place.chapter)"
-        // A book opens with its title page, read aloud before verse one.
+        // Owner 2026-12-04: the testament's title page is read at its head, as
+        // the phone prints it before Genesis and before Matthew.
         var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        if place.chapter == 1 { before = store.titlePageLines(place.abbr) + before }
+        if place.chapter == 1 {
+            let testament: String? = place.abbr == "GEN" ? "old" : (place.abbr == "MAT" ? "new" : nil)
+            if let testament { before = store.front.testamentLines(testament) + before }
+        }
         let after = [store.front.colophonText(place.abbr, place.chapter),
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,
@@ -790,12 +796,11 @@ private struct TVTextSettingsView: View {
 
     @EnvironmentObject var store: BibleStore
 
-    /// Owner 2026-12-04: Romans 3:25 and 1 Corinthians 15:1-4, the verses the
-    /// gospel turns on, so the sample shows italics and verse numbers too.
-    private var sample: [Verse] {
-        var out = store.verses("ROM", chapter: 3).filter { $0.n == 25 }
-        out += store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }
-        return out
+    /// Owner 2026-12-04: the verses the gospel turns on, each passage under its
+    /// own reference, with Romans 3:25 beneath the Corinthians verses.
+    private var samples: [(String, [Verse])] {
+        [("1 Corinthians 15:1-4", store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }),
+         ("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
     }
 
     private var sampleSize: CGFloat { 26 * ReaderType.scale(fontStep) }
@@ -817,15 +822,19 @@ private struct TVTextSettingsView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Romans 3:25 and 1 Corinthians 15:1-4")
-                        .kjbFont(16, bold: true)
-                        .foregroundStyle(.primary)
-                    ForEach(sample) { verse in
-                        AttributedString.numberedVerse(verse, size: sampleSize,
-                                                       numberSize: sampleSize * 0.66,
-                                                       face: face)
-                            .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(group.0)
+                                .kjbFont(16, bold: true)
+                                .foregroundStyle(.primary)
+                            ForEach(group.1) { verse in
+                                AttributedString.numberedVerse(verse, size: sampleSize,
+                                                               numberSize: sampleSize * 0.66,
+                                                               face: face)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -893,6 +902,49 @@ private struct TVTextSettingsView: View {
 
     private func changeSize(_ step: Int) {
         fontStep = min(6, max(-2, fontStep + step))
+    }
+}
+
+/// The testament title page the phone prints before Genesis and before
+/// Matthew, in the same words the front matter carries.
+private struct TVTestamentPageView: View {
+    let key: String
+    @EnvironmentObject var store: BibleStore
+    @Environment(\.dismiss) private var dismiss
+
+    private var lines: [String] { store.front.testamentLines(key) }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Back", systemImage: "chevron.left")
+                            .kjbFont(22)
+                    }
+                    Spacer(minLength: 0)
+                }
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    // Short lines are the display words, so they are set large;
+                    // the long translation lines stay small, as on the phone.
+                    Text(line)
+                        .kjbFont(line.count <= 6 ? 44 : (line.count <= 16 ? 32 : 20),
+                                bold: line.count <= 16)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .focusable(true)
+                }
+                Rectangle()
+                    .fill(Color.accentColor)
+                    .frame(width: 140, height: 2)
+                    .padding(.top, 12)
+            }
+            .padding(50)
+        }
+        .navigationTitle("")
     }
 }
 
