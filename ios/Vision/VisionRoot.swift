@@ -10,6 +10,9 @@ struct VisionRoot: View {
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
+    /// Owner 2026-12-05: set when a title page sends the reading into the chapter
+    /// it opens; the reader takes it once and clears it.
+    @State private var carryOnOpen = false
 
     var body: some View {
         NavigationSplitView {
@@ -81,7 +84,11 @@ struct VisionRoot: View {
                 },
                              openTestament: { key in
                                  page = key == "old" ? .testamentOld : .testamentNew
-                             })
+                             },
+                             // Owner 2026-12-05: a title page hands the reading
+                             // on, so the chapter it opens speaks at once.
+                             carryOn: carryOnOpen,
+                             carryDone: { carryOnOpen = false })
             }
         }
         // Owner 2026-12-04: a floor under the whole window, so the sidebar and the
@@ -98,10 +105,10 @@ struct VisionRoot: View {
             case .resources: VisionResourcesView()
             case .about: VisionAboutView()
             case .testamentOld: VisionTestamentView(key: "old") { picked in
-                page = nil; book = nil; place = picked
+                page = nil; book = nil; place = picked; carryOnOpen = true
             }
             case .testamentNew: VisionTestamentView(key: "new") { picked in
-                page = nil; book = nil; place = picked
+                page = nil; book = nil; place = picked; carryOnOpen = true
             }
             }
         }
@@ -349,6 +356,10 @@ struct VisionReader: View {
     /// Owner 2026-12-04: the verse a search result opened, washed on its own,
     /// with the way back to the results.
     var highlightVerse: Int? = nil
+    /// Owner 2026-12-05: set when a title page hands the reading on, so this
+    /// chapter begins speaking instead of arriving silent.
+    var carryOn: Bool = false
+    var carryDone: () -> Void = {}
     // Owner 2026-12-04: the term a search opened this chapter with, so only the
     // words searched for are marked. (The build broke because this line was
     // missing: the marking helper below reads it.)
@@ -519,6 +530,15 @@ struct VisionReader: View {
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
             .onAppear {
+                // Owner 2026-12-05: a chapter opened by a title page begins
+                // reading once the page has left, so the page's own stop cannot
+                // cut the new reading short.
+                if carryOn {
+                    carryDone()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        if !speech.active { listen() }
+                    }
+                }
                 guard let chosen = highlightVerse else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     withAnimation(.easeInOut(duration: 0.25)) {

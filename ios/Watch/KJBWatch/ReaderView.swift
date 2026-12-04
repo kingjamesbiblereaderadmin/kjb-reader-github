@@ -539,7 +539,10 @@ struct ReaderView: View {
                 if (carryOn || nav.carryOn), !startedCarry {
                     startedCarry = true
                     nav.carryOn = false
-                    listen(from: nil)
+                    // The page's own stop runs as it leaves, so the chapter starts
+                    // just after it rather than being cut off by it.
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    if !speech.active { listen(from: nil) }
                 }
                 guard let target = jump else {
                     // Owner 2026-12-04: a new chapter opens at its head, whether
