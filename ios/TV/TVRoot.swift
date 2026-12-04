@@ -295,6 +295,9 @@ private struct TVBookList: View {
                 .padding(.horizontal, 4)
                 .padding(.bottom, 40)
             }
+            // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+            // so the room can always see how much is left to scroll.
+            .scrollIndicators(.visible)
             .scrollIndicators(.visible)
             .onAppear {
                 if let selected { proxy.scrollTo(selected, anchor: .top) }
@@ -448,6 +451,9 @@ private struct TVChapterPicker: View {
             .padding(.horizontal, 4)
             .padding(.bottom, 40)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         .frame(maxWidth: .infinity, alignment: .leading)
         .scrollIndicators(.visible)
         // Owner 2026-12-04: left from anywhere in the chapter column hands the
@@ -780,6 +786,9 @@ private struct TVReader: View {
                 .padding(.vertical, 30)
                 .padding(.trailing, 40)
             }
+            // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+            // so the room can always see how much is left to scroll.
+            .scrollIndicators(.visible)
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
             .onAppear {
@@ -972,6 +981,9 @@ private struct TVReader: View {
             }
             .padding(.bottom, 40)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         // Owner 2026-12-04: the column sits closer to the edge and is wider, so
         // its labels are not cramped and the chapter keeps the room.
         // Owner 2026-12-04: a narrower column leaves the words more of the
@@ -1234,6 +1246,9 @@ private struct TVAboutView: View {
             }
             .padding(50)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         .navigationTitle("")
         // Owner 2026-12-04: the first entry takes focus on appearance and again a
         // beat later, so scrolling starts on the first press.
@@ -1330,6 +1345,9 @@ private struct TVGospelView: View {
             }
             .padding(50)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         .navigationTitle("")
         // Owner 2026-12-04: the first block takes focus on appearance and again a
         // beat later, so scrolling starts on the first press.
@@ -1452,6 +1470,9 @@ private struct TVTextSettingsView: View {
             }
             .padding(50)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         .navigationTitle("")
     }
 
@@ -1615,6 +1636,9 @@ private struct TVTestamentPageView: View {
             }
             .padding(.bottom, 40)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         // Owner 2026-12-04: a narrower column leaves the words more of the
         // width of the screen.
         .frame(width: 300, alignment: .leading)
@@ -1660,6 +1684,9 @@ private struct TVTestamentPageView: View {
         .padding(.top, 24)
         .padding(.bottom, 40)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -1835,6 +1862,9 @@ private struct TVSearchView: View {
                 }
                 .padding(.bottom, 40)
             }
+            // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+            // so the room can always see how much is left to scroll.
+            .scrollIndicators(.visible)
         }
         .padding(.horizontal, 60)
         .padding(.top, 28)
@@ -1968,6 +1998,9 @@ private struct TVResourcesView: View {
             }
             .padding(50)
         }
+        // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+        // so the room can always see how much is left to scroll.
+        .scrollIndicators(.visible)
         .navigationTitle("")
         // Owner 2026-12-04: the first row takes focus on appearance and again a
         // beat later, so scrolling starts on the first press.

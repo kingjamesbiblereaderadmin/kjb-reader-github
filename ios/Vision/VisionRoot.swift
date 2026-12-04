@@ -10,6 +10,9 @@ struct VisionRoot: View {
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
+    /// Owner 2026-12-05: a testament title page opens in the reading column
+    /// rather than over it, so it is a page of the app and not a popup.
+    @State private var testament: String?
     /// Owner 2026-12-05: set when a title page sends the reading into the chapter
     /// it opens; the reader takes it once and clears it.
     @State private var carryOnOpen = false
@@ -34,7 +37,7 @@ struct VisionRoot: View {
                         .keyboardShortcut("i", modifiers: .command)
                 }
                 Section("Old Testament") {
-                    Button("Title Page") { page = .testamentOld }
+                    Button("Title Page") { testament = "old" }
                         .visionTap()
                     ForEach(store.books.filter { $0.ot }) { b in
                         Button(b.name) { book = b }
@@ -43,7 +46,7 @@ struct VisionRoot: View {
                     }
                 }
                 Section("New Testament") {
-                    Button("Title Page") { page = .testamentNew }
+                    Button("Title Page") { testament = "new" }
                         .visionTap()
                     ForEach(store.books.filter { !$0.ot }) { b in
                         Button(b.name) { book = b }
@@ -56,19 +59,6 @@ struct VisionRoot: View {
             // Owner 2026-12-05: the contents show a scroll bar the eyes can take
             // hold of and drag, instead of one that only appears while scrolling.
             .scrollIndicators(.visible)
-            // Owner 2026-12-05: the app's name sits at the head of the contents
-            // in the same bright colours the other platforms use, so the window
-            // is named in the app's own voice rather than the system's grey.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                Text("KJB Reader")
-                    .kjbFont(30, bold: true)
-                    .foregroundStyle(
-                        LinearGradient(colors: [.orange, .pink, .purple, .blue],
-                                       startPoint: .leading, endPoint: .trailing)
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
             .navigationTitle("KJB Reader")
         } detail: {
             if let book {
@@ -76,6 +66,15 @@ struct VisionRoot: View {
                     place = picked
                     self.book = nil
                 }, close: { self.book = nil })
+            } else if let key = testament {
+                VisionTestamentView(key: key,
+                                    close: { testament = nil },
+                                    open: { picked in
+                                        testament = nil
+                                        book = nil
+                                        place = picked
+                                        carryOnOpen = true
+                                    })
             } else {
                 VisionReader(place: place,
                              chapters: {
@@ -104,12 +103,6 @@ struct VisionRoot: View {
             case .gospel: VisionGospelView()
             case .resources: VisionResourcesView()
             case .about: VisionAboutView()
-            case .testamentOld: VisionTestamentView(key: "old") { picked in
-                page = nil; book = nil; place = picked; carryOnOpen = true
-            }
-            case .testamentNew: VisionTestamentView(key: "new") { picked in
-                page = nil; book = nil; place = picked; carryOnOpen = true
-            }
             }
         }
     }
@@ -222,10 +215,10 @@ struct VisionSearchView: View {
 /// Matthew, read aloud line by line and followed as it is read.
 struct VisionTestamentView: View {
     let key: String
+    let close: () -> Void
     let open: (Place) -> Void
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
-    @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 5
@@ -240,14 +233,14 @@ struct VisionTestamentView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     HStack(spacing: 16) {
-                        Button("Close") { speech.stop(); dismiss() }
+                        Button("Close") { speech.stop(); close() }
                             .frame(minHeight: 44)
                         Spacer(minLength: 0)
                         Button(speech.playing ? "Pause" : "Read aloud") { read() }
                             .frame(minHeight: 44)
                         Button("Continue to \(store.reference(first.abbr, first.chapter))") {
                             speech.stop()
-                            dismiss()
+                            close()
                             open(first)
                         }
                         .frame(minHeight: 44)
@@ -288,7 +281,7 @@ struct VisionTestamentView: View {
         speech.stop()
         speech.read(lines: lines, speed: speed, numbered: true) {
             guard continueOn else { return }
-            dismiss()
+            close()
             open(first)
         }
     }

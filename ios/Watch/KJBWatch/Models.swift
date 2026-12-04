@@ -95,7 +95,15 @@ struct FrontMatter: Codable {
     func subscriptText(_ abbr: String, _ chapter: Int) -> String? { subscripts["\(abbr):\(chapter)"] }
     func colophonText(_ abbr: String, _ chapter: Int) -> String? { colophons["\(abbr):\(chapter)"] }
     func endMarker(_ abbr: String, _ chapter: Int) -> String? { ends["\(abbr):\(chapter)"] }
-    func testamentLines(_ key: String) -> [String] { testaments[key] ?? [] }
+    /// Owner 2026-12-05: a title page is printed without paragraph marks, and
+    /// the voice would say "pilcrow" out loud, so the mark is dropped from the
+    /// lines the pages show and read.
+    func testamentLines(_ key: String) -> [String] {
+        (testaments[key] ?? []).map {
+            $0.replacingOccurrences(of: "\u{00B6}", with: "")
+                .trimmingCharacters(in: .whitespaces)
+        }
+    }
 }
 
 /// Owner 2026-12-04: the reading typefaces, the same four the phone app offers.
