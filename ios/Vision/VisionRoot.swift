@@ -600,6 +600,16 @@ struct VisionGospelView: View {
 struct VisionResourcesView: View {
     @Environment(\.dismiss) private var dismiss
 
+    /// The short name of an address, the way the site names a link.
+    static func label(_ address: String) -> String {
+        var text = address.replacingOccurrences(of: "https://", with: "")
+            .replacingOccurrences(of: "http://", with: "")
+            .replacingOccurrences(of: "www.", with: "")
+        if text.hasPrefix("mailto:") { return text.replacingOccurrences(of: "mailto:", with: "") }
+        if let cut = text.firstIndex(of: "/") { text = String(text[..<cut]) }
+        return text
+    }
+
     private let items: [(String, String, String)] = [
         ("KJBI.org", "Free online Bible college", "https://kjbi.org"),
         ("KJB Defence", "Materials on the King James Bible and modern versions", "https://kingjamesbiblereader.com/kjb-defence"),
@@ -614,6 +624,67 @@ struct VisionResourcesView: View {
         ("Email", "Questions or feedback", "mailto:kingjamesbiblereader@outlook.sg"),
     ]
 
+    private let preachers: [(name: String, note: String, links: [String])] = [
+        ("Robert Breaker", "KJB missionary evangelist, rightly dividing the word of truth. Also preaches in Spanish.", [
+            "https://www.youtube.com/@Robertbreaker3",
+            "https://www.instagram.com/robertbreaker3/",
+            "https://www.tiktok.com/@robertbreaker3",
+            "https://x.com/Robert_Breaker",
+            "https://www.facebook.com/thecloudchurch.org/",
+            "https://thecloudchurch.org/",
+            "https://laiglesiadelanube.com/",
+            "https://spanishbibleissue.com/",
+        ]),
+        ("Robert Potthoff", "Big Red Preacher, KJB soul winner.", [
+            "https://www.facebook.com/people/Mission-1611/61570948244190/",
+            "https://www.instagram.com/big_red_preacher",
+            "https://www.tiktok.com/@bigredpreacher87",
+            "https://mission1611.com/",
+        ]),
+        ("Ryan Poff", "Seed of Hope Church, KJB pastor and preacher.", [
+            "https://www.seedofhopechurch.org/",
+            "https://youtube.com/@ryan_poff",
+            "https://www.tiktok.com/@ryan_sohc",
+            "https://m.facebook.com/profile.php?id=61590619977678",
+        ]),
+        ("Skyler (AV1611 Ministry)", "AV1611 Ministry, KJB defence and preaching.", [
+            "https://youtube.com/@av1611ministries",
+        ]),
+        ("Crown of Thorns", "KJB preaching ministry on YouTube.", [
+            "https://www.youtube.com/@CrownOfThorns",
+        ]),
+        ("Paul Johnson", "Biblical Salvation — KJB preaching and Bible teaching.", [
+            "https://www.tiktok.com/@pauljohnson9632",
+            "https://youtube.com/@biblicalsalvation",
+        ]),
+        ("CPR Missions", "Church Planting and Revival Missions, soul winning and church planting.", [
+            "https://www.youtube.com/channel/UCWBR5DmAi2XPMFRtb-wqHwg",
+            "https://www.tiktok.com/@cprmissions",
+            "https://www.facebook.com/CPRmission/",
+            "https://www.instagram.com/cprmissions/",
+        ]),
+        ("James Bray", "KJB preacher and Bible teacher.", [
+            "https://youtube.com/@jamesbrayall3",
+            "https://www.tiktok.com/@james.brayall.iii7",
+        ]),
+        ("Evangelist Joshua Michael", "Bible Believer AV1611 Gospel, KJB evangelist and preacher.", [
+            "https://youtube.com/@biblebeliever1611avgospel",
+            "https://www.tiktok.com/@biblebelieverav1611",
+            "https://www.instagram.com/evan.gelistjoshuamichael",
+            "https://www.facebook.com/share/19fDBL25qe/",
+        ]),
+        ("Zach Pina", "Faith in the Blood, KJB preacher.", [
+            "https://www.youtube.com/@FaithintheBlood777",
+            "https://www.instagram.com/zach.pina/",
+            "https://www.tiktok.com/@zachpina0",
+        ]),
+        ("Pastor Jim Hunsucker", "KJB pastor and preacher.", [
+            "https://www.youtube.com/@PastorJimHunsucker",
+            "https://www.tiktok.com/@jimhunsucker",
+            "https://www.facebook.com/profile.php?id=100088127371765",
+        ]),
+    ]
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -626,6 +697,41 @@ struct VisionResourcesView: View {
                 Text("Resources")
                     .kjbFont(28, bold: true)
                     .frame(maxWidth: .infinity)
+                // Owner 2026-12-05: the preachers the website lists, with every
+                // link each of them has, so the headset carries the same shelf of
+                // teaching the phone and the site do instead of a short list.
+                Text("Preachers")
+                    .kjbFont(22, bold: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+                ForEach(preachers, id: \.name) { preacher in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(preacher.name)
+                            .kjbFont(18, bold: true)
+                        if !preacher.note.isEmpty {
+                            Text(preacher.note)
+                                .font(.system(size: 13))
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(preacher.links, id: \.self) { address in
+                            if let url = URL(string: address) {
+                                Link(destination: url) {
+                                    Text(VisionResourcesView.label(address))
+                                        .kjbFont(15)
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 4)
+                }
+                Text("Study and community")
+                    .kjbFont(22, bold: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
                 ForEach(items, id: \.0) { item in
                     if let url = URL(string: item.2) {
                         Link(destination: url) {
