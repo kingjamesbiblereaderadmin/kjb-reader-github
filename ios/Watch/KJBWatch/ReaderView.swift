@@ -282,9 +282,10 @@ struct ReaderView: View {
                 .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
+            // Owner 2026-12-04: the chapter, the stanza and the subscript are
+            // the book name's colour, not a faded grey.
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
-                .foregroundStyle(.secondary)
             // Owner 2026-12-04: the Hebrew name that opens the section being
             // read sits in the strip, so the stanza is named without taking a
             // line away from the verses.
@@ -293,7 +294,6 @@ struct ReaderView: View {
                 // edition sets it. Only a bracketed supplied word is italic, and
                 // that is handled by the text builder, never by this line.
                 Text(AttributedString.verse(stanza.capitalized, size: 8, face: face))
-                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
@@ -308,7 +308,6 @@ struct ReaderView: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
             }

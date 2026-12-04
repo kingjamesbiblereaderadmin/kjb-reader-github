@@ -301,9 +301,10 @@ struct VisionReader: View {
                         Text(store.book(place.abbr)?.fullName ?? place.abbr)
                             .font(.system(size: 30, weight: .semibold, design: .serif))
                             .multilineTextAlignment(.center)
+                        // Owner 2026-12-04: the chapter is the book name's
+                        // colour, not a faded grey.
                         Text("Chapter \(place.chapter)")
                             .font(.system(size: 18, weight: .medium, design: .serif))
-                            .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 6)
