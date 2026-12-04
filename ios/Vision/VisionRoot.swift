@@ -25,14 +25,17 @@ struct VisionRoot: View {
                 Section("Old Testament") {
                     ForEach(store.books.filter { $0.ot }) { b in
                         Button(b.name) { book = b }
+                            .lineLimit(1)
                     }
                 }
                 Section("New Testament") {
                     ForEach(store.books.filter { !$0.ot }) { b in
                         Button(b.name) { book = b }
+                            .lineLimit(1)
                     }
                 }
             }
+            .navigationSplitViewColumnWidth(min: 250, ideal: 290, max: 400)
             .navigationTitle("KJB Reader")
         } detail: {
             if let book {
@@ -47,6 +50,9 @@ struct VisionRoot: View {
                 }
             }
         }
+        // Owner 2026-12-04: a floor under the whole window, so the sidebar and the
+        // text never squeeze each other.
+        .frame(minWidth: 960, minHeight: 640)
         .sheet(item: $page) { item in
             switch item {
             case .search: VisionSearchView { picked in

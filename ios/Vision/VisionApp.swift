@@ -11,7 +11,11 @@ struct KJBVisionApp: App {
                 .environmentObject(store)
                 .environmentObject(speech)
         }
-        .defaultSize(width: 1000, height: 720)
+        // Owner 2026-12-04: the window opens wide enough for the sidebar and the
+        // reading column side by side, and cannot be dragged narrower than that,
+        // so a book name never breaks across lines ("Gen / esis").
+        .defaultSize(width: 1280, height: 860)
+        .windowResizability(.contentMinSize)
     }
 }
 
