@@ -76,6 +76,10 @@ struct TVRoot: View {
                     .accessibilityHidden(true)
                     .focused($resting, equals: true)
                     .defaultFocus($resting, true)
+                    // Owner 2026-12-04: its own focus section, so a left or
+                    // right press leaves the invisible target for the columns
+                    // instead of going nowhere.
+                    .focusSection()
 
                 // Owner 2026-12-04: the home carries the title alone, centred;
                 // the icon with the features lives in the television's own icon.
@@ -272,6 +276,13 @@ private struct TVBookList: View {
                 guard let value else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(value, anchor: .top) }
             }
+            // Owner 2026-12-04: right from the books steps into the chapter
+            // column even when the focus engine finds no neighbour.
+            .onMoveCommand { direction in
+                if direction == .right, selected != nil {
+                    focus.wrappedValue = .chapter(1)
+                }
+            }
         }
     }
 
@@ -380,6 +391,12 @@ private struct TVChapterPicker: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .scrollIndicators(.visible)
+        // Owner 2026-12-04: left from anywhere in the chapter column hands the
+        // remote back to the book list, so the column can never trap it when the
+        // focus engine finds no neighbour.
+        .onMoveCommand { direction in
+            if direction == .left { focus.wrappedValue = .book(book.abbr) }
+        }
         // Owner 2026-12-04: the remote's Menu button steps back to the menu
         // rows rather than closing the app.
         .onExitCommand(perform: showMenu)
@@ -475,6 +492,13 @@ private struct TVReader: View {
                 .focusSection()
         }
         .navigationTitle("")
+        // Owner 2026-12-04: if the remote ever loses its place, the next press
+        // puts focus back on the words instead of doing nothing.
+        .onMoveCommand { direction in
+            if direction == .right, focusedVerse == nil, focusedBlock == nil {
+                focusedVerse = verses.first?.n
+            }
+        }
         .onAppear {
             if focusedVerse == nil { focusedVerse = verses.first?.n }
             // Owner 2026-12-04: coming from a title page with Continue on, the
