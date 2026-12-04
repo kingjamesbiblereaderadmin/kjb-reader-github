@@ -37,6 +37,9 @@ struct TVRoot: View {
     @State private var book: BookInfo?
     @State private var open: Place?
     @State private var page: TVPage?
+    /// Owner 2026-12-04: which page was opened last, so coming back lands the
+    /// remote on the row that opened it.
+    @State private var lastPage: TVPage?
     @FocusState private var focus: TVFocus?
 
     var body: some View {
@@ -57,7 +60,10 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, focus: $focus, open: { page = $0 }) { picked in
+                    TVBookList(selected: book?.abbr, focus: $focus, open: { item in
+                        lastPage = item
+                        page = item
+                    }) { picked in
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
                         // the book, so the chapters could only be reached by
@@ -101,6 +107,16 @@ struct TVRoot: View {
         }
         .onAppear {
             if focus == nil { focus = .book(store.books.first?.abbr ?? "GEN") }
+        }
+        .onChange(of: page) { value in
+            // Owner 2026-12-04: back from the Gospel, Resources, About, Text or
+            // a title page returns focus to that row, and the book selector is
+            // left deselected.
+            guard value == nil else { return }
+            book = nil
+            if let lastPage {
+                DispatchQueue.main.async { focus = .page(lastPage) }
+            }
         }
         .onChange(of: open) { value in
             // Back from a chapter: focus returns to the book that was opened.
