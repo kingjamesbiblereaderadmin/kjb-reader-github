@@ -34,7 +34,6 @@ enum TVPage: Hashable {
 /// and the chapter itself with its book name centred above the words.
 struct TVRoot: View {
     @EnvironmentObject var store: BibleStore
-    @EnvironmentObject var speech: SpeechController
     @State private var book: BookInfo?
     @State private var open: Place?
     @State private var page: TVPage?
@@ -102,8 +101,7 @@ struct TVRoot: View {
             .padding(.horizontal, 40)
             .padding(.top, 20)
             .navigationDestination(item: $open) { place in
-                TVReader(store: store, speech: speech, place: place,
-                         autoPlay: autoPlayChapter,
+                TVReader(place: place, autoPlay: autoPlayChapter,
                          openPage: { item in
                              // Owner 2026-12-04: leave the chapter and show the page.
                              autoPlayPage = true
@@ -376,8 +374,8 @@ private struct TVFaceCycle: View {
 }
 
 private struct TVReader: View {
-    @EnvironmentObject var store: BibleStore
-    @EnvironmentObject var speech: SpeechController
+    @EnvironmentObject private var store: BibleStore
+    @EnvironmentObject private var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
     @State var place: Place
     /// Owner 2026-12-04: set when a title page reads on into this chapter.
