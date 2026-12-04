@@ -518,6 +518,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: true while the reader is landing on a chapter that will
     /// start speaking by itself, so verse 1 never flashes as selected.
     @State private var arrivingWash = false
+    /// Owner 2026-12-04: the title page asked for the chapter to be read, so it
+    /// starts speaking once the page has gone.
+    @State private var resumeAfterPage = false
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -540,27 +543,39 @@ private struct TVReader: View {
         // instead of scrolling a whole chapter back to the top.
         // Owner 2026-12-04: the words run closer to both edges of the screen,
         // with the control column narrowed and the gap between them tightened.
-        HStack(alignment: .top, spacing: 18) {
-            controlColumn
-                .focusSection()
-            chapter
-                .focusSection()
+        // Owner 2026-12-04: after Malachi 4 the New Testament title page takes
+        // the whole screen in place of the chapter, so the verses never show
+        // through it, and the chapter it hands over to is read once the page is
+        // off the screen.
+        Group {
+            if testamentPage {
+                TVTestamentPageView(key: "new", autoPlay: true) { next, play in
+                    place = next
+                    resumeAfterPage = play
+                    testamentPage = false
+                }
+                .background(Color.black)
+            } else {
+                HStack(alignment: .top, spacing: 18) {
+                    controlColumn
+                        .focusSection()
+                    chapter
+                        .focusSection()
+                }
+            }
         }
         .navigationTitle("")
         // Owner 2026-12-04: left and right are left to the focus engine, which
         // moves between the controls and the words by position. Catching them
         // here pulled the page back to verse 1 whenever a button held the
         // focus, because no verse was lit while the controls had it.
-        .fullScreenCover(isPresented: $testamentPage) {
-            // Owner 2026-12-04: the page reads itself, then Matthew 1 opens in
-            // this same reader.
-            TVTestamentPageView(key: "new", autoPlay: true) { next, play in
-                testamentPage = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    place = next
-                    if play { listen(from: nil) }
-                }
-            }
+        // Owner 2026-12-04: the page's own stop runs as it leaves, so the
+        // chapter waits for it to go before it starts speaking; otherwise the
+        // stop cut Matthew off a moment after it began.
+        .onChange(of: testamentPage) { showing in
+            guard !showing, resumeAfterPage else { return }
+            resumeAfterPage = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { listen(from: nil) }
         }
         .onAppear {
             if let chosen = highlightVerse { focusedVerse = chosen }
