@@ -75,12 +75,13 @@ struct VisionRoot: View {
                 }, close: { self.book = nil })
             } else {
                 VisionReader(place: place,
-                             openTestament: { key in
-                                 page = key == "old" ? .testamentOld : .testamentNew
-                             }) {
+                             chapters: {
                     // "Chapters" in the reader: back to this book's chapter grid.
                     self.book = store.book(place.abbr)
-                }
+                },
+                             openTestament: { key in
+                                 page = key == "old" ? .testamentOld : .testamentNew
+                             })
             }
         }
         // Owner 2026-12-04: a floor under the whole window, so the sidebar and the
