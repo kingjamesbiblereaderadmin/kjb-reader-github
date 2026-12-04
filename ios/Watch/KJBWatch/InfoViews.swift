@@ -142,11 +142,10 @@ struct ResourcesView: View {
 }
 
 struct AboutView: View {
+    /// Owner 2026-12-04: the version is the version, with no build number in
+    /// brackets after it.
     private var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = info?["CFBundleVersion"] as? String ?? "1"
-        return "\(short) (\(build))"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     }
 
     /// Owner 2026-12-04: the same attribution the other platforms carry.

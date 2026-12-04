@@ -375,6 +375,10 @@ struct ReaderView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        // Owner 2026-12-04: the empty system bar above the strip was reserved
+        // space doing nothing, since this row already carries the back button
+        // and the player. Hiding it gives that height back to the words.
+        .toolbar(.hidden, for: .navigationBar)
         // Owner 2026-12-04: the player sits at the top of the screen beside the
         // back button, so the words keep the whole screen below it.
         .sheet(item: $picked) { verse in
