@@ -83,6 +83,7 @@ struct AboutView: View {
         ("Voice", "Reading aloud is powered by the built-in Apple Watch system voice; no audio is recorded or sent."),
         ("Offline", "The text is built in, so reading works with no connection."),
         ("Typefaces", "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible. The two accessibility faces are built in and work offline, used under the SIL Open Font License."),
+        ("Trademarks", "Apple Watch and watchOS are trademarks of Apple Inc. Apple, the Apple logo, App Store, iOS and macOS are trademarks of Apple Inc., registered in the U.S. and other countries. Used only to say what this app runs on; King James Bible Reader is not affiliated with or endorsed by Apple."),
     ]
 
     var body: some View {
