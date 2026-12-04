@@ -541,9 +541,7 @@ struct ReaderView: View {
                 // begins reading at once, the way the page carried on into it.
                 if (carryOn || nav.carryOn), !startedCarry {
                     startedCarry = true
-                    // The flag is left standing until the page is opened again,
-                    // so the page's own stop can tell it is handing the reading on
-                    // rather than being left, however late that stop arrives.
+                    nav.carryOn = false
                     // The page's own stop runs as it leaves, so the chapter starts
                     // just after it rather than being cut off by it, and any stop
                     // that arrives late is ignored while the handover is open.

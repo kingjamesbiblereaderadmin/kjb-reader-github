@@ -45,6 +45,7 @@ struct TitlePageView: View {
             // Owner 2026-12-05: the page is followed by the book it opens.
             guard continueOn, let first = firstChapter else { return }
             nav.carryOn = true
+            nav.handover = true
             nav.path.append(first)
         }
     }
@@ -125,9 +126,9 @@ struct TitlePageView: View {
         .navigationTitle("Title Page")
         // The page's own voice belongs to the page.
         // Owner 2026-12-05: a page that handed the reading to a chapter must not
-        // stop it on the way out, however late its disappearance arrives. The
-        // flag is cleared the next time the page is opened.
-        .onAppear { nav.carryOn = false }
-        .onDisappear { if !nav.carryOn { speech.stop() } }
+        // stop it on the way out, however late its disappearance arrives.
+        .onDisappear {
+            if nav.handover { nav.handover = false } else { speech.stop() }
+        }
     }
 }

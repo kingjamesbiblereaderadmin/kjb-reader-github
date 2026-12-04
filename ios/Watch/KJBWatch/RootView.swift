@@ -51,6 +51,10 @@ final class Nav: ObservableObject {
     /// opens. The reader takes the flag as it appears and clears it, so the
     /// chapter starts speaking instead of arriving silent.
     @Published var carryOn = false
+    /// Owner 2026-12-05: set by a title page as it hands the reading to the
+    /// chapter it opens, so its own disappearance does not stop that reading.
+    /// Only the page reads it, so a stale flag can never start a chapter.
+    @Published var handover = false
 
     func home() { path = NavigationPath() }
 }
