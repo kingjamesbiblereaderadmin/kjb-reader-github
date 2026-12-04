@@ -254,8 +254,8 @@ extension AttributedString {
             let lower = min(max(mark.lowerBound, 0), length)
             let upper = min(max(mark.upperBound, 0), length)
             guard lower < upper else { continue }
-            let start = out.index(out.startIndex, offsetBy: lower)
-            let end = out.index(out.startIndex, offsetBy: upper)
+            let start = out.index(out.startIndex, offsetByCharacters: lower)
+            let end = out.index(out.startIndex, offsetByCharacters: upper)
             out[start..<end].backgroundColor = Color.yellow.opacity(0.45)
             out[start..<end].foregroundColor = Color.black
         }
