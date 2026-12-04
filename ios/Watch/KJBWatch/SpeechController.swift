@@ -120,10 +120,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // blazing (0.8, against the voice's own 0.5). Step 4 keeps exactly the
         // pace the television already gives it, 5 is a step above that, and 6 is
         // still the fastest the voice allows.
-        // Owner 2026-12-05: step 3 was 0.50, which dragged on the television.
-        // It is now 0.55, so the three steps below 4 are 0.30, 0.40, 0.55, and
-        // 4 keeps the pace it already gave.
+        // Owner 2026-12-05: the pace is each app's own, not shared. Only the
+        // television's third step was too slow, so only the television is a tenth
+        // faster there; the watch and the headset keep 0.50 and are untouched.
+        #if os(tvOS)
         let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
+        #else
+        let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
+        #endif
         let value = table[speed - 1]
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
                          max(Double(AVSpeechUtteranceMinimumSpeechRate), Double(value))))
