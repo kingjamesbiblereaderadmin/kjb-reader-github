@@ -14,6 +14,14 @@ struct VisionRoot: View {
     var body: some View {
         NavigationSplitView {
             List {
+                // Owner 2026-12-04: the pages sit above the books, where they are
+                // found first, instead of under all sixty-six.
+                Section("Pages") {
+                    Button("Gospel") { page = .gospel }
+                    Button("Resources") { page = .resources }
+                    Button("Search") { page = .search }
+                    Button("About") { page = .about }
+                }
                 Section("Old Testament") {
                     ForEach(store.books.filter { $0.ot }) { b in
                         Button(b.name) { book = b }
@@ -23,13 +31,6 @@ struct VisionRoot: View {
                     ForEach(store.books.filter { !$0.ot }) { b in
                         Button(b.name) { book = b }
                     }
-                }
-                // Owner 2026-12-04: the pages the other platforms have.
-                Section("More") {
-                    Button("Gospel") { page = .gospel }
-                    Button("Search") { page = .search }
-                    Button("Resources") { page = .resources }
-                    Button("About") { page = .about }
                 }
             }
             .navigationTitle("KJB Reader")
@@ -212,7 +213,14 @@ struct VisionReader: View {
     @Environment(\.dismiss) private var dismiss
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
-    private var textSize: CGFloat { 20 + CGFloat(fontStep) * 2 }
+    /// Owner 2026-12-04: the bundled accessibility faces are drawn larger than the
+    /// system serif at the same point size, which made the words tall and uneven,
+    /// so they are set a little smaller to sit like the serif.
+    private var faceScale: CGFloat {
+        (face == .dyslexic || face == .legible) ? 0.86 : 1
+    }
+
+    private var textSize: CGFloat { (18 + CGFloat(fontStep) * 2) * faceScale }
 
     /// Owner 2026-12-04: the verse with the searched words marked, when a search
     /// is what brought the reader here.
@@ -238,63 +246,6 @@ struct VisionReader: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    // Owner 2026-12-04: the controls the other platforms have:
-                    // back to the chapter list, the chapters either side, the
-                    // voice, and the text size.
-                    HStack(spacing: 14) {
-                        Button { chapters() } label: {
-                            Label("Chapters", systemImage: "list.bullet")
-                        }
-                        if let previous = store.neighbour(of: place, step: -1) {
-                            Button {
-                                speech.stop()
-                                place = previous
-                            } label: {
-                                Label(store.reference(previous.abbr, previous.chapter),
-                                      systemImage: "chevron.left")
-                            }
-                        }
-                        if let next = store.neighbour(of: place, step: 1) {
-                            Button {
-                                speech.stop()
-                                place = next
-                            } label: {
-                                Label(store.reference(next.abbr, next.chapter),
-                                      systemImage: "chevron.right")
-                            }
-                        }
-                        Button {
-                            if speech.active { speech.toggle() } else { listen() }
-                        } label: {
-                            Label(speech.playing ? "Pause" : "Listen",
-                                  systemImage: speech.playing ? "pause.fill" : "play.fill")
-                        }
-                        Button { speech.stop() } label: {
-                            Label("Stop", systemImage: "stop.fill")
-                        }
-                        .disabled(!speech.active)
-                        Button { changeFont(-1) } label: {
-                            Image(systemName: "textformat.size.smaller")
-                        }
-                        .disabled(fontStep <= -2)
-                        Button { changeFont(1) } label: {
-                            Image(systemName: "textformat.size.larger")
-                        }
-                        .disabled(fontStep >= 6)
-                        // Owner 2026-12-04: the typeface, the accessibility
-                        // faces included.
-                        Menu {
-                            Picker("Typeface", selection: faceBinding) {
-                                ForEach(ReaderFont.allCases) { option in
-                                    Text(option.label).tag(option.rawValue)
-                                }
-                            }
-                        } label: {
-                            Label("Type: \(face.label)", systemImage: "textformat")
-                        }
-                    }
-                    .buttonStyle(.bordered)
-                    .font(.system(size: 14))
 
                     // The book name centred, the chapter under it.
                     VStack(spacing: 2) {
@@ -355,7 +306,12 @@ struct VisionReader: View {
                     }
                 }
                 .padding(24)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
             }
+            // Owner 2026-12-04: the controls are one compact bar pinned above the
+            // text, so the page is not cluttered and the words keep their width.
+            .safeAreaInset(edge: .top, spacing: 0) { controls }
             // Reading aloud owns the scroll here too.
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
@@ -388,7 +344,69 @@ struct VisionReader: View {
     }
 
     private func changeFont(_ step: Int) {
-        fontStep = min(6, max(-2, fontStep + step))
+        fontStep = min(4, max(-2, fontStep + step))
+    }
+
+    /// Owner 2026-12-04: one compact bar of small controls, pinned above the text
+    /// instead of a row of large bordered buttons inside the reading column.
+    private var controls: some View {
+        HStack(spacing: 12) {
+            Button { chapters() } label: { Image(systemName: "list.bullet") }
+                .help("Chapters")
+
+            Divider().frame(height: 16)
+
+            Button {
+                guard let previous = store.neighbour(of: place, step: -1) else { return }
+                speech.stop()
+                place = previous
+            } label: { Image(systemName: "chevron.left") }
+                .disabled(store.neighbour(of: place, step: -1) == nil)
+                .help("Previous chapter")
+
+            Button {
+                if speech.active { speech.toggle() } else { listen() }
+            } label: { Image(systemName: speech.playing ? "pause.fill" : "play.fill") }
+                .help(speech.playing ? "Pause" : "Listen")
+
+            Button { speech.stop() } label: { Image(systemName: "stop.fill") }
+                .disabled(!speech.active)
+                .help("Stop")
+
+            Button {
+                guard let next = store.neighbour(of: place, step: 1) else { return }
+                speech.stop()
+                place = next
+            } label: { Image(systemName: "chevron.right") }
+                .disabled(store.neighbour(of: place, step: 1) == nil)
+                .help("Next chapter")
+
+            Divider().frame(height: 16)
+
+            Button { changeFont(-1) } label: { Image(systemName: "textformat.size.smaller") }
+                .disabled(fontStep <= -2)
+                .help("Smaller text")
+
+            Button { changeFont(1) } label: { Image(systemName: "textformat.size.larger") }
+                .disabled(fontStep >= 4)
+                .help("Larger text")
+
+            Menu {
+                Picker("Typeface", selection: faceBinding) {
+                    ForEach(ReaderFont.allCases) { option in
+                        Text(option.label).tag(option.rawValue)
+                    }
+                }
+            } label: { Image(systemName: "textformat") }
+                .help("Typeface: \(face.label)")
+        }
+        .buttonStyle(.borderless)
+        .font(.system(size: 15))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 7)
+        .background(.ultraThinMaterial, in: Capsule())
+        .padding(.top, 10)
+        .padding(.bottom, 4)
     }
 
     private func listen(announceBook: Bool = true) {
