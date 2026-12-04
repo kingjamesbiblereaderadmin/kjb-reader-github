@@ -223,14 +223,14 @@ struct ReaderView: View {
             Text(store.book(place.abbr)?.fullName ?? place.abbr)
                 .kjbFont(12, bold: true)
                 // Owner 2026-12-04: the book name is centred and fits on one
-                // line when it can; a name too long for the width wraps to a
-                // second row instead of being clipped, and shrinks only if even
-                // two rows cannot hold it.
+                // line when it can; a name too long for the width wraps at whole
+                // words onto a second row, never broken mid-word, and only a
+                // name too long for two rows shrinks a little.
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .minimumScaleFactor(0.4)
-                .allowsTightening(true)
+                .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Chapter \(place.chapter)")
                 .kjbFont(9)
                 .foregroundStyle(.secondary)
