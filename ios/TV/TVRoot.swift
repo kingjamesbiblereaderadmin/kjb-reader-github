@@ -583,14 +583,11 @@ private struct TVReader: View {
     /// One stanza line's height, so the head does not change as stanzas change.
     private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
 
-    /// Owner 2026-12-05: the stanza name lights for its own beat only, while the
-    /// voice is on it, and goes dark once the verses of the stanza are read. It
-    /// used to stay lit for the whole stanza, and it lit the moment Play was
-    /// pressed, before the book name had even been announced, so the page showed
-    /// two lights and in the wrong order. Now the announcement lights the book
-    /// name, the stanza lights when its name is said, and the verse alone is lit
-    /// while the words are read.
-    private var stanzaSpeaking: Bool {
+    /// Owner 2026-12-05: the docked stanza is never lit. The light belongs to the
+    /// printed name in the page, which glows while the voice says it; once the
+    /// verses begin the name moves up into the docked head unlit, so nothing is
+    /// ever lit twice.
+    private var namingNow: Bool {
         speech.active && speech.onHeading
     }
 
@@ -695,7 +692,10 @@ private struct TVReader: View {
                 // height, so Psalm 119's twenty-two stanzas never rearrange the
                 // head as they change, and a chapter without a heading keeps no
                 // empty gap where the line would be.
-                if let stanza = currentStanza {
+                // Owner 2026-12-05: while the voice is on the name, the page
+                // carries it, lit, and this line steps aside so the stanza is
+                // never shown twice at once.
+                if let stanza = currentStanza, !namingNow {
                     Text(AttributedString.verse(stanza.capitalized, size: textSize * 0.85, face: face))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -707,7 +707,7 @@ private struct TVReader: View {
                         // head of its first verse, so the docked line is washed
                         // while that verse is read, as the subscript is washed
                         // while the voice is on it.
-                        .modifier(SpeakingGlow(on: stanzaSpeaking))
+
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -953,7 +953,11 @@ private struct TVReader: View {
         // once its printed name has moved up into the docked head. Without it the
         // end of the previous stanza ran straight into the new one, with nothing
         // between them to show where one ended and the next began.
-        let opensDockedStanza = verse.h != nil && verse.h == currentStanza
+        // Owner 2026-12-05: the stanza's printed name is the light. While the
+        // voice is on it the name stays in the page and glows; the moment the
+        // verses begin it moves up into the docked head, unlit.
+        let namingThis = namingNow && speech.current == verse.n
+        let opensDockedStanza = verse.h != nil && verse.h == currentStanza && !namingThis
         return VStack(alignment: .leading, spacing: 6) {
             if opensDockedStanza {
                 Rectangle()
@@ -967,10 +971,11 @@ private struct TVReader: View {
             // Owner 2026-12-04: the stanza named in the docked head is never
             // printed again in the body, not even while its first verse is read,
             // so the name is not shown twice when a stanza begins.
-            if let heading = verse.h, heading != currentStanza {
+            if let heading = verse.h, heading != currentStanza || namingThis {
                 Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+                    .modifier(SpeakingGlow(on: namingThis))
             }
             verseText(verse)
         }

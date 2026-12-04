@@ -301,7 +301,9 @@ struct ReaderView: View {
             // Owner 2026-12-04: the Hebrew name that opens the section being
             // read sits in the strip, so the stanza is named without taking a
             // line away from the verses.
-            if let stanza = currentStanza {
+            // Owner 2026-12-05: the strip never lights, and while the voice is on
+            // the name the page carries it lit, so this line steps aside.
+            if let stanza = currentStanza, !namingNow {
                 // Owner 2026-12-04: the Hebrew name is upright, as the printed
                 // edition sets it. Only a bracketed supplied word is italic, and
                 // that is handled by the text builder, never by this line.
@@ -312,14 +314,7 @@ struct ReaderView: View {
                     .padding(.top, 1)
                     // Owner 2026-12-05: the stanza in the strip lights while the
                     // chapter is read, the way the television's docked head does.
-                    // Owner 2026-12-05: one light at a time. The book name and
-                    // chapter light while they are announced, the stanza lights
-                    // for its own beat, and the verse is the light while the
-                    // words are read.
-                    .background(
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(speech.active && speech.onHeading ? Color.accentColor.opacity(0.30) : Color.clear)
-                    )
+
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
@@ -342,6 +337,12 @@ struct ReaderView: View {
     /// lights those two and nothing else.
     private var announcing: Bool {
         speech.active && speech.spoken == .announcement
+    }
+
+    /// Owner 2026-12-05: the voice is on a stanza name, which the page carries and
+    /// lights; the strip never lights.
+    private var namingNow: Bool {
+        speech.active && speech.onHeading
     }
 
     /// The section heading that owns the verse on screen, or the verse being read
@@ -563,15 +564,21 @@ struct ReaderView: View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         // Owner 2026-12-05: the stanza's name is lit on its own while it is said.
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
+        // Owner 2026-12-05: this verse carries the stanza name the voice is on.
+        let namingThis = namingNow && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
             // Owner 2026-12-04: the stanza being read is named in the strip, under
             // the chapter number, so its heading is not printed in the body; every
             // stanza still ahead keeps its heading in the text.
-            if let heading = verse.h, heading != currentStanza {
+            if let heading = verse.h, heading != currentStanza || namingThis {
                 Text(AttributedString.verse(heading.capitalized, size: size, face: face))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(namingThis ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
             }
             verseText(verse)
                 .fixedSize(horizontal: false, vertical: true)
