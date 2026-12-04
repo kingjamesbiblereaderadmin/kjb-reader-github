@@ -800,19 +800,15 @@ private struct TVReader: View {
                 // of the screen while its name is read; every other verse keeps
                 // the usual centred landing.
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
+                let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: opensStanza ? .top : .center)
+                    proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
                 }
             }
-            // Owner 2026-12-05: a verse taller than the screen is followed down
-            // as it is read, so a long verse is not read past the bottom edge.
-            .onReceive(speech.meter.$value) { value in
-                guard speech.active, !speech.onHeading, let verse = speech.current,
-                      value > 0.02, value < 0.98 else { return }
-                withAnimation(.linear(duration: 0.3)) {
-                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
-                }
-            }
+            // Owner 2026-12-05: verses are not scrolled through at all. A verse
+            // is read as a whole where it sits; the page moves only to bring a
+            // verse into view, and lands on its first line when the verse is
+            // taller than the screen so its beginning is never lost above it.
             // Owner 2026-12-05: the colophon and the closing marker are followed
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
