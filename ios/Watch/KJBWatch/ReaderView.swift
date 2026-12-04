@@ -543,7 +543,9 @@ struct ReaderView: View {
                     startedCarry = true
                     nav.carryOn = false
                     // The page's own stop runs as it leaves, so the chapter starts
-                    // just after it rather than being cut off by it.
+                    // just after it rather than being cut off by it, and any stop
+                    // that arrives late is ignored while the handover is open.
+                    speech.beginHandover()
                     try? await Task.sleep(nanoseconds: 350_000_000)
                     if !speech.active { listen(from: nil) }
                 }

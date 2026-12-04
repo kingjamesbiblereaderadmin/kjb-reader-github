@@ -318,7 +318,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
+    /// Owner 2026-12-05: a title page hands the reading to the chapter it opens,
+    /// and the page's own stop can land just after the chapter has begun, cutting
+    /// it off after a few words. While a handover is open that stop is ignored.
+    private var handoverUntil: Date?
+    func beginHandover(seconds: TimeInterval = 2.5) {
+        handoverUntil = Date().addingTimeInterval(seconds)
+    }
+
     func stop() {
+        if let until = handoverUntil, Date() < until {
+            handoverUntil = nil
+            note("ignored a stop: the page is handing the reading on")
+            return
+        }
+        handoverUntil = nil
         generation += 1
         onFinished = nil
         segments.removeAll()
