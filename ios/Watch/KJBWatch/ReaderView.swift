@@ -26,6 +26,8 @@ struct ReaderView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     @AppStorage(Pref.speed) private var speed = 5
+        // (see onAppear: a speed stored above six is brought back inside the
+        // watch's range)
     @AppStorage(Pref.continueOn) private var continueOn = true
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
     // on top of the in-app size.
@@ -175,7 +177,7 @@ struct ReaderView: View {
                     label: "Text size")
             stepper("speedometer", "\(speed)",
                     down: { changeSpeed(-1) }, up: { changeSpeed(1) },
-                    downOff: speed <= 1, upOff: speed >= 10,
+                    downOff: speed <= 1, upOff: speed >= 6,
                     label: "Reading speed")
             continueIcon
         }
@@ -264,7 +266,10 @@ struct ReaderView: View {
     }
 
     private func changeSpeed(_ by: Int) {
-        speed = min(10, max(1, speed + by))
+        // Owner 2026-12-05: the watch offers six steps, and they cover the whole
+        // range the other platforms spread over ten, so the top of the watch's
+        // scale is the fastest the voice allows rather than a step short of it.
+        speed = min(6, max(1, speed + by))
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
@@ -549,6 +554,9 @@ struct ReaderView: View {
             // Owner 2026-12-04: a new speed is heard at once. The voice cannot
             // change pace mid-utterance, so the chapter starts again from the
             // verse being read, with no announcement in the way.
+            // Owner 2026-12-05: a speed stored above six is brought back inside
+            // the watch's range as the chapter opens.
+            .onAppear { speed = min(6, max(1, speed)) }
             .onChange(of: speed) { _ in
                 guard speech.playing, playingPlace == place, let verse = speech.current else { return }
                 speech.stop()

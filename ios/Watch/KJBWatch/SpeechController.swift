@@ -103,8 +103,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // reading actually feels quick: 10 reaches the fastest the voice allows,
         // twice the normal pace, instead of the 1.5 times the old steps gave.
         let base = Double(AVSpeechUtteranceDefaultSpeechRate)
-        let step = speed <= 5 ? 0.05 : 0.10
-        let value = base + Double(speed - 5) * step
+        // Owner 2026-12-05: the watch offers six steps where the other platforms
+        // offer ten, so its steps are spread across the same range: step 6 is the
+        // same pace as step 10 elsewhere, the fastest the voice allows.
+        var step10 = speed
+        #if os(watchOS)
+        step10 = 1 + Int((Double(speed - 1) * 9.0 / 5.0).rounded())
+        #endif
+        let step = step10 <= 5 ? 0.05 : 0.10
+        let value = base + Double(step10 - 5) * step
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
                          max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
     }
