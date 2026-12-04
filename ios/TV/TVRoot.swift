@@ -42,6 +42,9 @@ struct TVRoot: View {
     @State private var lastPage: TVPage?
     /// Owner 2026-12-04: true when a title page is reading on into a chapter.
     @State private var autoPlayChapter = false
+    /// Owner 2026-12-04: true when a title page is read on arrival, as after
+    /// Malachi 4.
+    @State private var autoPlayPage = false
     @FocusState private var focus: TVFocus?
 
     var body: some View {
@@ -95,7 +98,13 @@ struct TVRoot: View {
             .padding(.horizontal, 40)
             .padding(.top, 20)
             .navigationDestination(item: $open) { place in
-                TVReader(place: place, autoPlay: autoPlayChapter)
+                TVReader(place: place, autoPlay: autoPlayChapter) { item in
+                    // Owner 2026-12-04: leave the chapter and show the page.
+                    autoPlayPage = true
+                    autoPlayChapter = true
+                    open = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { page = item }
+                }
             }
             .navigationDestination(item: $page) { item in
                 switch item {
@@ -103,7 +112,8 @@ struct TVRoot: View {
                 case .text: TVTextSettingsView()
                 case .resources: TVResourcesView()
                 case .about: TVAboutView()
-                case .testament(let key): TVTestamentPageView(key: key, open: { place, play in
+                case .testament(let key): TVTestamentPageView(key: key, autoPlay: autoPlayPage,
+                                                              open: { place, play in
                     autoPlayChapter = play
                     open = place
                 })
@@ -118,6 +128,7 @@ struct TVRoot: View {
             // a title page returns focus to that row, and the book selector is
             // left deselected.
             guard value == nil else { return }
+            autoPlayPage = false
             book = nil
             if let lastPage {
                 DispatchQueue.main.async { focus = .page(lastPage) }
@@ -361,6 +372,9 @@ private struct TVReader: View {
     @State var place: Place
     /// Owner 2026-12-04: set when a title page reads on into this chapter.
     var autoPlay = false
+    /// Owner 2026-12-04: hands the reading over to a title page at the seam
+    /// between the testaments.
+    var openPage: ((TVPage) -> Void)? = nil
     @AppStorage(Pref.speed) private var speed = 5
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -685,7 +699,15 @@ private struct TVReader: View {
                      before: before, after: after) {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
-            guard continueReading, let next = store.neighbour(of: place, step: 1) else { return }
+            guard continueReading else { return }
+            // Owner 2026-12-04: the end of Malachi goes to the New Testament
+            // title page, which reads itself and then carries on into Matthew.
+            if place.abbr == "MAL", place.chapter == 4, let openPage {
+                speech.stop()
+                openPage(.testament("new"))
+                return
+            }
+            guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
             place = next
             listen(from: nil, announceBook: !sameBook)
@@ -1003,6 +1025,9 @@ private struct TVTextSettingsView: View {
 /// Matthew, in the same words the front matter carries.
 private struct TVTestamentPageView: View {
     let key: String
+    /// Owner 2026-12-04: read the page as soon as it appears, as after
+    /// Malachi 4.
+    var autoPlay = false
     /// Opens a chapter; the flag asks it to start speaking on its own.
     let open: (Place, Bool) -> Void
     @EnvironmentObject var store: BibleStore
@@ -1031,6 +1056,10 @@ private struct TVTestamentPageView: View {
         }
         .defaultFocus($focus, "play")
         .navigationTitle("")
+        .onAppear {
+            guard autoPlay else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
+        }
         .onDisappear { speech.stop() }
     }
 
