@@ -16,7 +16,11 @@ struct TitlePageView: View {
     // Owner 2026-12-04: the title pages are read aloud, as on the phone, and
     // Continue carries on into the first chapter.
     @EnvironmentObject var speech: SpeechController
+    // Owner 2026-12-05: Continue carries the page on into the first chapter of
+    // the book it stands in front of, the way the reader carries on.
+    @EnvironmentObject private var nav: Nav
     @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.continueOn) private var continueOn = true
 
     /// The lines this page prints, in the words of the front matter.
     private var lines: [String] {
@@ -37,20 +41,34 @@ struct TitlePageView: View {
     private func readPage() {
         if speech.playing { speech.toggle(); return }
         speech.stop()
-        speech.read(lines: lines, speed: speed)
+        speech.read(lines: lines, speed: speed) {
+            // Owner 2026-12-05: the page is followed by the book it opens.
+            guard continueOn, let first = firstChapter else { return }
+            nav.path.append(first)
+        }
     }
 
     var body: some View {
         VStack(spacing: 4) {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 8) {
                 switch target {
                 case .testament(let key):
-                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { _, line in
+                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 2)
+                            .id(index)
+                            // Owner 2026-12-05: the line being read lights, so the
+                            // eye knows where the voice is on the page.
+                            .background(
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(speech.spoken == .frontLine(index)
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                     }
                 case .book(let abbr):
                     if let book = store.book(abbr) {
@@ -81,6 +99,14 @@ struct TitlePageView: View {
         // title can always be read.
         .scrollIndicators(.visible)
         .defaultScrollAnchor(.top)
+        // Owner 2026-12-05: the page keeps the line being read on screen, so a
+        // title taller than the watch is followed to its end instead of being
+        // read while the screen sits still at the top.
+        .onChange(of: speech.spoken) { spoken in
+            guard case .frontLine(let index) = spoken else { return }
+            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+        }
+        }
         HStack(spacing: 8) {
             Button { readPage() } label: {
                 Label(speech.playing ? "Pause" : "Listen",

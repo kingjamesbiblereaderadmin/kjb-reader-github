@@ -27,6 +27,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         /// Owner 2026-12-05: a stanza or section heading, carrying the verse it
         /// opens, so the reader can light the stanza and the verse together.
         case heading(Int)
+        /// Owner 2026-12-05: one line of a title page, numbered, so the page can
+        /// follow the voice down its own lines instead of sitting still while it
+        /// is read.
+        case frontLine(Int)
         case verse(Int)
         case end
     }
@@ -108,7 +112,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// Owner 2026-12-04: the superscription, the section headings, the colophon
     /// and the closing markers are read as well, not just the numbered verses.
     func start(title: String, verses: [Verse], from verse: Int?, speed: Int,
-               before: [String] = [], after: [String] = [],
+               before: [String] = [], after: [String] = [], numberedFront: Bool = false,
                onFinished: @escaping () -> Void) {
         stop()
         generation += 1
@@ -188,7 +192,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         if verse == nil || verse == 1 {
             add(title, .announcement)
-            for line in before where !line.isEmpty { add(line, .front) }
+            // Owner 2026-12-05: a title page numbers its lines, so the page can
+            // scroll to the one being read.
+            for (index, line) in before.enumerated() where !line.isEmpty {
+                add(line, numberedFront ? .frontLine(index) : .front)
+            }
         }
         for item in verses where item.n >= (verse ?? 1) {
             // Owner 2026-12-05: a stanza name is said as its own sentence and
@@ -253,7 +261,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let spoken = lines.filter { !$0.isEmpty }
         guard !spoken.isEmpty else { return }
         start(title: spoken[0], verses: [], from: nil, speed: speed,
-              before: Array(spoken.dropFirst()), after: [], onFinished: onFinished)
+              before: Array(spoken.dropFirst()), after: [], numberedFront: true,
+              onFinished: onFinished)
     }
 
     func toggle() {
