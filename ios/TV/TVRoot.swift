@@ -553,6 +553,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the page is laid out before it is shown, so opening a
     /// chapter never rearranges in front of the reader.
     @State private var laidOut = false
+    /// Owner 2026-12-05: the last verse the voice was on, kept so the docked
+    /// stanza is never lost when a part of the reading carries no verse.
+    @State private var readVerse: Int?
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -568,7 +571,10 @@ private struct TVReader: View {
         // the one the reading has reached. During the announcement it is the
         // opening stanza, never whatever the remote last rested on, so the head
         // and the page can never name two stanzas at once.
-        let n = speech.active ? (speech.current ?? verses.first?.n)
+        // Owner 2026-12-05: the last verse the voice actually read, so the name
+        // never falls back to verse 1 between parts (the end marker clears
+        // current) and shows the opening stanza over the closing one.
+        let n = speech.active ? (speech.current ?? readVerse ?? verses.first?.n)
                               : (focusedVerse ?? verses.first?.n)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }?.h
@@ -774,6 +780,7 @@ private struct TVReader: View {
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
+                readVerse = verse
                 // Owner 2026-12-04: the first verse of a stanza brings the whole
                 // page to the top, so the stanza's printed heading sits at the head
                 // of the screen while its name is read; every other verse keeps
@@ -942,7 +949,18 @@ private struct TVReader: View {
         // Owner 2026-12-05: while the stanza's name is being said, the stanza is
         // the light on the page and the verse below it waits its turn.
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
+        // Owner 2026-12-05: a stanza's first verse keeps a clear break above it
+        // once its printed name has moved up into the docked head. Without it the
+        // end of the previous stanza ran straight into the new one, with nothing
+        // between them to show where one ended and the next began.
+        let opensDockedStanza = verse.h != nil && verse.h == currentStanza
         return VStack(alignment: .leading, spacing: 6) {
+            if opensDockedStanza {
+                Rectangle()
+                    .fill(Color.white.opacity(0.18))
+                    .frame(height: 1)
+                    .padding(.bottom, 10)
+            }
             // Owner 2026-12-04: the stanza in view is named in the docked head,
             // under the chapter number, so its heading is not printed in the body;
             // every stanza still ahead keeps its heading in the text.
