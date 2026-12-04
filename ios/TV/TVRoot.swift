@@ -334,6 +334,29 @@ private func playerPanel<Content: View>(_ title: String,
     )
 }
 
+/// Owner 2026-12-04: the typefaces as their own named buttons, so the face is
+/// chosen rather than cycled, in the reader and on the title page alike.
+private struct TVFaceOptions: View {
+    @AppStorage(Pref.face) private var faceRaw = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(ReaderFont.allCases, id: \.self) { option in
+                Button {
+                    faceRaw = option.rawValue
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: option.rawValue == faceRaw
+                              ? "checkmark.circle.fill" : "circle")
+                        Text(option.label)
+                            .font(option.font(17, italic: false))
+                    }
+                }
+            }
+        }
+    }
+}
+
 private struct TVReader: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
@@ -556,12 +579,7 @@ private struct TVReader: View {
                     }
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
-                    Button {
-                        cycleFace()
-                    } label: {
-                        Label("Type: \(face.label)", systemImage: "textformat")
-                            .kjbFont(17)
-                    }
+                    TVFaceOptions()
                     .accessibilityLabel("Typeface \(face.label). \(face.note)")
                 }
 
@@ -1115,12 +1133,7 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "larger")
                         .disabled(fontStep >= 6)
                     }
-                    Button {
-                        cycleFace()
-                    } label: {
-                        Label("Type: \(face.label)", systemImage: "textformat")
-                            .kjbFont(17)
-                    }
+                    TVFaceOptions()
                     .focused($focus, equals: "type")
                 }
 
