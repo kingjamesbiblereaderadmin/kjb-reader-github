@@ -77,6 +77,10 @@ struct TitlePageView: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 12)
         }
+        // Owner 2026-12-04: a page taller than the screen scrolls, so the whole
+        // title can always be read.
+        .scrollIndicators(.visible)
+        .defaultScrollAnchor(.top)
         HStack(spacing: 8) {
             Button { readPage() } label: {
                 Label(speech.playing ? "Pause" : "Listen",

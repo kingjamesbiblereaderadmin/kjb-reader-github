@@ -573,7 +573,9 @@ struct ReaderView: View {
             return
         }
         guard let next = store.neighbour(of: place, step: step) else { return }
-        let wasListening = speech.active
+        // Owner 2026-12-04: only a chapter that was actually sounding carries on
+        // into the new one. A paused chapter stays paused.
+        let wasListening = speech.playing
         speech.stop()
         place = next
         load()
