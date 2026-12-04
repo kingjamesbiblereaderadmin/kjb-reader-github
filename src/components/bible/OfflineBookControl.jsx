@@ -9,8 +9,11 @@ import { Check, CloudDownload, Loader2, X } from 'lucide-react';
 // steps aside and the play button carries the explanation instead.
 
 const PILL = 'h-10 flex items-center gap-1.5 px-2.5 rounded-lg border border-border font-sans text-xs font-medium whitespace-nowrap touch-manipulation';
-const ACTION = `${PILL} bg-secondary text-secondary-foreground hover:bg-accent/20 transition-colors`;
-const DONE = `${PILL} bg-accent/20 border-accent/40 text-accent`;
+// Same neutral face as the other player buttons. Hover is limited to devices
+// with a real pointer, so a tap on a phone leaves no tint stuck behind.
+const ACTION = `${PILL} justify-center bg-secondary text-secondary-foreground [@media(hover:hover)]:hover:bg-accent/20 transition-colors`;
+// Downloaded is marked by the accent tick alone, not a washed background.
+const DONE = ACTION;
 const REMOVE = `${PILL} bg-destructive/10 border-destructive/40 text-destructive`;
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
@@ -71,7 +74,7 @@ export default function OfflineBookControl({ offline, online, compact = false })
         className={DONE}
         data-testid="tts-downloaded-btn"
       >
-        <Check className="w-3.5 h-3.5 flex-shrink-0" />
+        <Check className="w-4 h-4 flex-shrink-0 text-accent" strokeWidth={2.5} />
         {!compact && <span className="kjb-tts-label">Downloaded</span>}
       </button>
     );
@@ -87,7 +90,7 @@ export default function OfflineBookControl({ offline, online, compact = false })
       className={ACTION}
       data-testid="tts-download-book-btn"
     >
-      <CloudDownload className="w-3.5 h-3.5 flex-shrink-0" />
+      <CloudDownload className="w-4 h-4 flex-shrink-0" />
       {!compact && <span className="kjb-tts-label">Download book</span>}
     </button>
   );
