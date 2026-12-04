@@ -116,6 +116,7 @@ struct TVRoot: View {
             .padding(.top, 20)
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
+                         onAutoPlayDone: { autoPlayChapter = false },
                          openPage: { item in
                              // Owner 2026-12-04: leave the chapter and show the page.
                              autoPlayPage = true
@@ -402,6 +403,12 @@ private struct TVReader: View {
     @State var place: Place
     /// Owner 2026-12-04: set when a title page reads on into this chapter.
     var autoPlay = false
+    /// Owner 2026-12-04: called once the hand-over has played, so the chapter
+    /// opened after it stays silent.
+    var onAutoPlayDone: () -> Void = {}
+    /// Owner 2026-12-04: the hand-over plays once per chapter, never again when
+    /// the reader reappears after a pause or a stop.
+    @State private var autoPlayUsed = false
     /// Owner 2026-12-04: hands the reading over to a title page at the seam
     /// between the testaments.
     var openPage: ((TVPage) -> Void)? = nil
@@ -438,8 +445,12 @@ private struct TVReader: View {
         .onAppear {
             if focusedVerse == nil { focusedVerse = verses.first?.n }
             // Owner 2026-12-04: coming from a title page with Continue on, the
-            // chapter speaks by itself rather than waiting for Play.
-            if autoPlay {
+            // chapter speaks by itself rather than waiting for Play. Only once:
+            // the hand-over is used up, so a paused chapter, or one opened after
+            // it, stays silent until Play is pressed.
+            if autoPlay, !autoPlayUsed {
+                autoPlayUsed = true
+                onAutoPlayDone()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { listen(from: nil) }
             }
         }
