@@ -211,7 +211,6 @@ struct SettingsView: View {
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
     @AppStorage(Pref.face) private var faceRaw = ""
-    @AppStorage(Pref.numbers) private var numbers = true
     @AppStorage(Pref.speed) private var speed = 5
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
@@ -258,8 +257,6 @@ struct SettingsView: View {
                     .kjbFont(9)
                     .foregroundStyle(.secondary)
 
-                Toggle("Verse numbers", isOn: $numbers)
-                    .kjbFont(11)
             }
 
             Section("Listen") {

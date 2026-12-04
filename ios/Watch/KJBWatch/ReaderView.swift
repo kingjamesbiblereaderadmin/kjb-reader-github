@@ -16,7 +16,6 @@ struct ReaderView: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    @AppStorage(Pref.numbers) private var numbers = true
     @AppStorage(Pref.speed) private var speed = 5
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
     // on top of the in-app size.
@@ -371,9 +370,10 @@ struct ReaderView: View {
     }
 
     private func verseText(_ verse: Verse) -> Text {
-        let words: AttributedString = numbers
-            ? AttributedString.numberedVerseText(verse, size: size, numberSize: size * 0.6, face: face)
-            : AttributedString.verse(verse.t, size: size, face: face)
+        // Owner 2026-12-04: verse numbers are always shown; there is no setting
+        // to hide them, as in the printed edition.
+        let words = AttributedString.numberedVerseText(verse, size: size,
+                                                      numberSize: size * 0.6, face: face)
         // Owner 2026-12-04: a verse opened from search marks the words searched
         // for and nothing else; the verse itself is left plain.
         if let chosen = place.verse, verse.n == chosen, !lastSearch.isEmpty {
