@@ -25,12 +25,24 @@ const log = console.log; console.log = () => {};
 // (U+FFFD / U+00B6). The website turns them into ' and a pilcrow before it
 // renders; do the same here so the watch and TV show real apostrophes and
 // paragraph marks instead of a black diamond.
-const normaliseMarks = (text) => text
-  .replace(/([A-Za-z\]])[\u00B6\uFFFD\u2019](?=[A-Za-z\[])/g, "$1'")
-  .replace(/([A-Za-z\]])[\u00B6\uFFFD\u2019](?=[^A-Za-z\[]|$)/g, "$1'")
-  .replace(/[\u00B6\uFFFD]/g, '\u00B6');
+// Owner 2026-12-04: the source is a windows-1252 file. Read as UTF-8, every
+// byte above 127 arrived as U+FFFD — the ae ligature of "Jud\u00e6a" and the
+// curly apostrophe alike — and the old placeholder rule then printed the
+// ligature as an apostrophe, so the apps showed and said "Jud'a". Decode the
+// file as what it is: the ligature is kept as the KJB prints it, and only the
+// curly quotes become plain apostrophes.
+const sourceText = new TextDecoder('windows-1252')
+  .decode(readFileSync(path.join(root, 'ios/App/App/bible/pce-bible.txt')));
 
-const data = parsePceText(normaliseMarks(readFileSync(path.join(root, 'ios/App/App/bible/pce-bible.txt'), 'utf8')));
+// Node decodes some of the windows-1252 punctuation to its C1 control code
+// (0x92 arrives as U+0092, not U+2019), so both spellings are set here.
+const normaliseMarks = (text) => text
+  .replace(/[\u2018\u2019\u0091\u0092]/g, "'")
+  .replace(/[\u201C\u201D\u0093\u0094]/g, '"')
+  .replace(/\u0097/g, '\u2014')
+  .replace(/\uFFFD/g, '');
+
+const data = parsePceText(normaliseMarks(sourceText));
 console.log = log;
 
 rmSync(out, { recursive: true, force: true });

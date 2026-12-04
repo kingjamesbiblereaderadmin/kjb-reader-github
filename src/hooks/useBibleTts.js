@@ -511,6 +511,28 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       onDone();
     };
 
+    // Owner 2026-12-04: a verse clip is cut short once only its closing silence
+    // is left, and stopping a waveform dead at full amplitude is what makes the
+    // small click heard after some verses. A few milliseconds of fade removes
+    // it without touching the words, and the volume is put back for the next
+    // verse before that one starts.
+    let cutting = false;
+    const cutShort = () => {
+      if (cutting || finished) return;
+      cutting = true;
+      const from = el.volume;
+      const steps = 5;
+      let i = 0;
+      const tick = () => {
+        i += 1;
+        el.volume = Math.max(0, from * (1 - i / steps));
+        if (i < steps) { setTimeout(tick, 3); return; }
+        finish();
+        el.volume = from;
+      };
+      setTimeout(tick, 3);
+    };
+
     // A clip that will not load must never leave the chapter silent. Its
     // remembered URL is dropped and the very same verse is asked for again —
     // never stepped over — until it sounds.
@@ -591,7 +613,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // short clip (a stanza letter, say) from being stepped over entirely.
       if (trim && trim.tail > 0 && el.duration && el.duration - el.currentTime <= trim.tail
           && el.currentTime - startOffset > 0.25) {
-        finish();
+        cutShort();
         return;
       }
       const lead = trim?.lead || 0;
