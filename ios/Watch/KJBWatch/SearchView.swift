@@ -6,6 +6,11 @@ import SwiftUI
 struct SearchView: View {
     @EnvironmentObject var store: BibleStore
     @StateObject private var model = BibleSearch()
+    /// Owner 2026-12-04: the page holds the spinner itself for a moment on every
+    /// search. After the first search the books are already in memory, so the
+    /// search finished in a few milliseconds and the spinner had nothing to show.
+    @State private var busy = false
+    @State private var busyRun = 0
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
     @AppStorage(Pref.search) private var lastSearch = ""
@@ -29,8 +34,11 @@ struct SearchView: View {
             .onChange(of: scope) { _ in rerun() }
             Toggle("Whole words", isOn: $wholeWords)
                 .onChange(of: wholeWords) { _ in rerun() }
-            if model.searching {
-                HStack { ProgressView(); Text("Searching…").foregroundStyle(.secondary) }
+            if busy || model.searching {
+                HStack(spacing: 6) {
+                    ProgressView()
+                    Text("Searching…").foregroundStyle(.secondary)
+                }
             } else if model.searched && model.hits.isEmpty {
                 Text("Nothing found").foregroundStyle(.secondary)
             }
@@ -66,6 +74,21 @@ struct SearchView: View {
             }
         }
         .navigationTitle("Search")
+        // Owner 2026-12-04: the spinner is pinned at the top of the screen while
+        // a search runs, so scrolling the results cannot hide it.
+        .overlay(alignment: .top) {
+            if busy || model.searching {
+                HStack(spacing: 6) {
+                    ProgressView()
+                    Text("Searching…").kjbFont(10)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.thinMaterial, in: Capsule())
+                .padding(.top, 2)
+                .allowsHitTesting(false)
+            }
+        }
         // Owner 2026-12-04: the term stays while a result is open in the
         // reader, so the verse marks the word that was searched for. A chapter
         // opened on its own carries no verse, so it never lights up.
@@ -73,8 +96,17 @@ struct SearchView: View {
 
     private func run() {
         lastSearch = query
+        busyRun += 1
+        let thisRun = busyRun
+        busy = true
         model.run(query, books: store.books, front: store.front,
                   wholeWords: wholeWords, scope: scope)
+        // Owner 2026-12-04: the spinner stays up long enough to be seen, and a
+        // later search cannot be cut short by an earlier one.
+        Task {
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            if thisRun == busyRun { busy = false }
+        }
     }
 
     /// A change of option searches again, so the list matches the options
