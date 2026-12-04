@@ -49,6 +49,19 @@ struct VisionRoot: View {
             // Owner 2026-12-05: the contents show a scroll bar the eyes can take
             // hold of and drag, instead of one that only appears while scrolling.
             .scrollIndicators(.visible)
+            // Owner 2026-12-05: the app's name sits at the head of the contents
+            // in the same bright colours the other platforms use, so the window
+            // is named in the app's own voice rather than the system's grey.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Text("KJB Reader")
+                    .kjbFont(30, bold: true)
+                    .foregroundStyle(
+                        LinearGradient(colors: [.orange, .pink, .purple, .blue],
+                                       startPoint: .leading, endPoint: .trailing)
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
             .navigationTitle("KJB Reader")
         } detail: {
             if let book {
@@ -202,7 +215,7 @@ struct VisionChapterPicker: View {
                 // Owner 2026-12-04: the whole book name, shown in the panel
                 // itself rather than only in the shrunken window title.
                 Text(book.fullName)
-                    .font(.system(size: 22, weight: .semibold, design: .serif))
+                    .kjbFont(22, bold: true)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Choose a chapter")
                     .font(.system(size: 15))
@@ -292,12 +305,12 @@ struct VisionReader: View {
                     // The book name centred, the chapter under it.
                     VStack(spacing: 2) {
                         Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                            .font(.system(size: 30, weight: .semibold, design: .serif))
+                            .kjbFont(30, bold: true)
                             .multilineTextAlignment(.center)
                         // Owner 2026-12-04: the chapter is the book name's
                         // colour, not a faded grey.
                         Text("Chapter \(place.chapter)")
-                            .font(.system(size: 18, weight: .medium, design: .serif))
+                            .kjbFont(18, bold: false)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 6)
@@ -364,7 +377,7 @@ struct VisionReader: View {
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
-                            .font(.system(size: 14, weight: .semibold, design: .serif))
+                            .kjbFont(14, bold: true)
                             .tracking(3)
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
@@ -556,7 +569,7 @@ struct VisionGospelView: View {
                     Spacer(minLength: 0)
                 }
                 Text("The Gospel")
-                    .font(.system(size: 28, weight: .semibold, design: .serif))
+                    .kjbFont(28, bold: true)
                     .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
@@ -611,7 +624,7 @@ struct VisionResourcesView: View {
                     Spacer(minLength: 0)
                 }
                 Text("Resources")
-                    .font(.system(size: 28, weight: .semibold, design: .serif))
+                    .kjbFont(28, bold: true)
                     .frame(maxWidth: .infinity)
                 ForEach(items, id: \.0) { item in
                     if let url = URL(string: item.2) {
@@ -622,7 +635,7 @@ struct VisionResourcesView: View {
                                 // blue. Each line is set in the page's own colours
                                 // and the address in a quiet grey.
                                 Text(item.0)
-                                    .font(.system(size: 17, weight: .semibold, design: .serif))
+                                    .kjbFont(17, bold: true)
                                     .foregroundStyle(.primary)
                                 Text(item.1)
                                     .font(.system(size: 13))
@@ -684,7 +697,7 @@ struct VisionAboutView: View {
                     Spacer(minLength: 0)
                 }
                 Text("About KJB Reader")
-                    .font(.system(size: 28, weight: .semibold, design: .serif))
+                    .kjbFont(28, bold: true)
                     .frame(maxWidth: .infinity)
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 3) {
@@ -692,7 +705,7 @@ struct VisionAboutView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text(item.1)
-                            .font(.system(size: 16, design: .serif))
+                            .kjbFont(16, bold: false)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -703,7 +716,7 @@ struct VisionAboutView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
-                            .font(.system(size: 16, design: .serif))
+                            .kjbFont(16, bold: false)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -717,7 +730,7 @@ struct VisionAboutView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
-                            .font(.system(size: 16, design: .serif))
+                            .kjbFont(16, bold: false)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

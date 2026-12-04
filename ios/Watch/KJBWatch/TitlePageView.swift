@@ -60,7 +60,7 @@ struct TitlePageView: View {
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
                         Text(book.name)
-                            .font(.system(size: 20, weight: .semibold, design: .serif))
+                            .kjbFont(20, bold: true)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(book.chapters) \(book.chapters == 1 ? "Chapter" : "Chapters")")
