@@ -549,6 +549,11 @@ struct ReaderView: View {
                     proxy.scrollTo(0, anchor: .top)
                 }
             }
+            .onChange(of: jumpToTopRequest) { _ in
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(0, anchor: .top)
+                }
+            }
             .onChange(of: speech.spoken) { spoken in
                 guard case .frontLine(let index) = spoken else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
