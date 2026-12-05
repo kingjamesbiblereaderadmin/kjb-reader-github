@@ -192,12 +192,16 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Each active contents heading is pinned to the top edge of the
-        // scroll viewport. The next section replaces it as that section arrives.
+        // Keep one fixed, three-line heading band above the scrolling contents.
+        // Do not use multiple pinned Section headers: tvOS stacks them as the
+        // remote moves into the next section, which caused MENU and OLD TESTAMENT
+        // to remain over the Title Page and Genesis rows.
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
-                    Section {
+            VStack(spacing: 0) {
+                contentsSectionHeaders
+
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 14) {
                         contentsSectionBody {
                             ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                                 Button {
@@ -212,11 +216,7 @@ private struct TVBookList: View {
                                 .focused(focus, equals: .page(item))
                             }
                         }
-                    } header: {
-                        contentsSectionHeader("MENU")
-                    }
 
-                    Section {
                         contentsSectionBody {
                             titleRow("old", "Title Page")
                                 .id("section-start-old")
@@ -224,11 +224,7 @@ private struct TVBookList: View {
                                 row(b).id(b.abbr)
                             }
                         }
-                    } header: {
-                        contentsSectionHeader("OLD TESTAMENT")
-                    }
 
-                    Section {
                         contentsSectionBody {
                             titleRow("new", "Title Page")
                                 .id("section-start-new")
@@ -236,24 +232,22 @@ private struct TVBookList: View {
                                 row(b).id(b.abbr)
                             }
                         }
-                    } header: {
-                        contentsSectionHeader("NEW TESTAMENT")
                     }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 40)
-            }
-            .coordinateSpace(name: "tvContentsScroll")
-            .frame(maxHeight: .infinity)
-            .scrollIndicators(.visible)
-            // Keep the relevant testament section in view when its title page
-            // receives focus, without animating the whole contents list.
-            .onChange(of: focus.wrappedValue) { value in
-                guard case .page(.testament(let key))? = value else { return }
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) {
-                    proxy.scrollTo("section-start-\(key)", anchor: .top)
+                .coordinateSpace(name: "tvContentsScroll")
+                .frame(maxHeight: .infinity)
+                .scrollIndicators(.visible)
+                // Keep the selected testament title page visible without
+                // animating the contents list.
+                .onChange(of: focus.wrappedValue) { value in
+                    guard case .page(.testament(let key))? = value else { return }
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo("section-start-\\(key)", anchor: .top)
+                    }
                 }
             }
         }
