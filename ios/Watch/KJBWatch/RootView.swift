@@ -95,6 +95,24 @@ extension View {
     }
 }
 
+/// A visible, consistently coloured heading inside each Watch section.
+/// This keeps the section name and its home-card colour unmistakable.
+struct RoutePageHeading: View {
+    let route: Route
+
+    var body: some View {
+        HStack {
+            Text(route.title)
+                .kjbFont(14, bold: true)
+                .foregroundColor(route.tint)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
 struct RootView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
@@ -255,8 +273,8 @@ struct RootView: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(route.tint)
             Text(route.title)
-                .kjbFont(10)
-                .foregroundStyle(.primary)
+                .kjbFont(10, bold: true)
+                .foregroundColor(route.tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -295,6 +313,8 @@ struct ContentsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
+                RoutePageHeading(route: .contents)
+                    .listRowBackground(Color.clear)
                 // The Main Menu row is also the scroll-to-top destination,
                 // avoiding an otherwise visible empty List card.
                 Button { nav.home() } label: {
