@@ -408,6 +408,11 @@ struct ReaderView: View {
             }
             }
             HStack(spacing: 8) {
+                // Back to Malachi 4, without playing.
+                Button { move(-1) } label: {
+                    Image(systemName: "chevron.left.2").font(.system(size: 12))
+                }
+                .accessibilityLabel("Previous chapter")
                 Button { readTestament(key) } label: {
                     Label(speech.playing ? "Pause" : "Listen",
                           systemImage: speech.playing ? "pause.fill" : "play.fill")
