@@ -388,13 +388,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
-        DispatchQueue.main.async { [weak self] in
+        // AVSpeechSynthesizer commonly delivers word callbacks on the main
+        // thread. Apply them immediately in that case instead of adding another
+        // main-queue turn, which makes the Watch highlight trail the voice.
+        let deliver: () -> Void = { [weak self] in
             MainActor.assumeIsolated {
                 guard let self,
                       self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
                 self.apply(characterRange)
             }
+        }
+        if Thread.isMainThread {
+            deliver()
+        } else {
+            DispatchQueue.main.async(execute: deliver)
         }
     }
 
