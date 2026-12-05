@@ -1,10 +1,6 @@
 import SwiftUI
 
 /// The pages of the app, in the order the phone app lists them.
-/// A distinct stack destination for the reader's Contents shortcut. Keeping it
-/// separate from the home-menu Route avoids route reuse across nested pages.
-private struct ContentsSelectorDestination: Hashable {}
-
 enum Route: String, Hashable, CaseIterable {
     case contents, search, saved, gospel, resources, about, settings
 
@@ -68,11 +64,10 @@ final class Nav: ObservableObject {
         path.removeLast()
     }
 
-    /// Return to the book selector (Contents), not the Watch app dashboard.
+    /// Open the same Contents destination used by the home card. There is
+    /// only one path type and one destination for Contents throughout the app.
     func contentsSelector() {
-        // A separate destination type prevents the reader shortcut from being
-        // mistaken for the home-menu Route.contents item in a nested stack.
-        path.append(ContentsSelectorDestination())
+        path.append(Route.contents)
     }
 }
 
@@ -171,9 +166,6 @@ struct RootView: View {
                 }
             }
             .tint(.gray)
-            .navigationDestination(for: ContentsSelectorDestination.self) { _ in
-                ContentsView().routeTitle(.contents)
-            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView().routeTitle(.contents)
@@ -317,15 +309,8 @@ struct ContentsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                // The Main Menu row is also the scroll-to-top destination,
-                // avoiding an otherwise visible empty List card.
-                Button { nav.home() } label: {
-                    Label("Main Menu", systemImage: "chevron.left")
-                        .kjbFont(11, bold: true)
-                }
-                .buttonStyle(.plain)
-                .id("contentsTop")
-
+                // The native Liquid Glass Back arrow returns to the previous
+                // page. The first testament row is the scroll-to-top target.
                 // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
             // the testaments open and close with a button of their own.
             Button { openOld.toggle() } label: {
@@ -341,6 +326,7 @@ struct ContentsView: View {
                 }
             }
             .buttonStyle(.plain)
+            .id("contentsTop")
 
             if openOld {
                 NavigationLink("Title Page", value: TitleTarget.testament("old"))
