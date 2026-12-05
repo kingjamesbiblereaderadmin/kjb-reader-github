@@ -1198,7 +1198,6 @@ private struct TVReader: View {
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
-                            .foregroundStyle(.primary)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
@@ -1224,7 +1223,6 @@ private struct TVReader: View {
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
                             .monospacedDigit()
-                            .foregroundStyle(.primary)
                     }
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
@@ -1891,7 +1889,6 @@ private struct TVTestamentPageView: View {
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
-                            .foregroundStyle(.primary)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
