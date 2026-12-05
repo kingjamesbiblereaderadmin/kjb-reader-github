@@ -192,12 +192,11 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Each heading is the header of its own section. Keep the headings
-        // in the scrolling section hierarchy; do not pin them independently,
-        // because tvOS stacks pinned headers and makes them overlap.
+        // Pin only the current section header. LazyVStack manages the hand-off
+        // as the next section reaches the top of the same scroll view.
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
+                LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
                     Section {
                         contentsSectionBody {
                             ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
@@ -215,30 +214,31 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("MENU")
+                            .id("section-header-menu")
                     }
 
                     Section {
                         contentsSectionBody {
                             titleRow("old", "Title Page")
-                                .id("section-start-old")
                             ForEach(store.books.filter { $0.ot }) { b in
                                 row(b).id(b.abbr)
                             }
                         }
                     } header: {
                         contentsSectionHeader("OLD TESTAMENT")
+                            .id("section-header-old")
                     }
 
                     Section {
                         contentsSectionBody {
                             titleRow("new", "Title Page")
-                                .id("section-start-new")
                             ForEach(store.books.filter { !$0.ot }) { b in
                                 row(b).id(b.abbr)
                             }
                         }
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT")
+                            .id("section-header-new")
                     }
                 }
                 .padding(.horizontal, 8)
@@ -252,7 +252,7 @@ private struct TVBookList: View {
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    proxy.scrollTo("section-start-\(key)", anchor: .top)
+                    proxy.scrollTo("section-header-\(key)", anchor: .top)
                 }
             }
         }
@@ -277,7 +277,7 @@ private struct TVBookList: View {
         )
     }
 
-    /// Each section heading is displayed immediately above its own section.
+    /// Opaque pinned heading for the active contents section.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
@@ -286,7 +286,7 @@ private struct TVBookList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: 48, alignment: .center)
-            .background(.ultraThinMaterial)
+            .background(.regularMaterial)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
             }
