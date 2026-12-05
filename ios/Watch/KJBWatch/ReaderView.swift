@@ -386,9 +386,11 @@ struct ReaderView: View {
             // line away from the verses.
             // Owner 2026-12-05: the strip never lights, and while the voice is on
             // the name the page carries it lit, so this line steps aside.
-            if let stanza = currentStanza, !namingNow, !currentStanzaHeadingVisible {
-                // The strip only takes over after the printed heading has
-                // scrolled off the screen; while it is visible, do not duplicate it.
+            if let stanza = currentStanza, !namingNow {
+                // Keep the active stanza in the fixed strip at all times during
+                // manual reading and verse narration. The printed heading remains
+                // in the chapter text as well, so the strip tracks the reader even
+                // while that heading is still visible on the page.
                 Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
