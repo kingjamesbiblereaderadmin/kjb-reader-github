@@ -45,8 +45,23 @@ FEATURES = [
 ]
 LOGO_W = 96          # design units
 FEATURE_PT = 13
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+# GitHub Actions runs this generator on macOS, while local previewing may be
+# done on Linux. Prefer the platform's bundled sans-serif fonts and fall back
+# to DejaVu when available.
+def find_font(candidates):
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            return candidate
+    raise FileNotFoundError("No supported font file found: " + ", ".join(candidates))
+
+FONT_BOLD = find_font([
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+])
+FONT_REGULAR = find_font([
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+])
 TEXT_COLOUR = (238, 243, 255)
 BULLET_COLOUR = (255, 206, 64)
 
