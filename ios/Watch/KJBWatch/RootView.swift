@@ -322,7 +322,7 @@ struct ContentsView: View {
                 HStack {
                     Image(systemName: "books.vertical.fill")
                         .symbolRenderingMode(.monochrome)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.green)
                     Text("Old Testament")
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
