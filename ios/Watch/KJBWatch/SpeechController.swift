@@ -325,13 +325,50 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         playing = true
         paused = false
         note("asked the voice: \(parts.count) parts, \(combined.length) chars, voice \(utterance.voice?.name ?? "none"), rate \(String(format: "%.2f", utterance.rate)), session \(sessionInfo)")
-        synth.speak(utterance)
-        #if os(visionOS)
-        // didStart can arrive before audible output. Wait for word progress; if
-        // none arrives, cancel the first utterance before trying the system voice.
         let plainChapter = plain
         let stamp = generation
         let keptRate = utterance.rate
+        #if os(watchOS)
+        // The first request after launch can race the watch audio route becoming
+        // active. Let the session settle before submitting the opening words.
+        // Keep the same utterance and its identity so the first delegate ranges
+        // still drive the opening highlight without restarting the chapter.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard self.generation == stamp, self.active else { return }
+            self.note("audio session settled; starting first utterance")
+            self.synth.speak(utterance)
+
+            // Only retry when the synthesizer has not even reported starting.
+            // A delayed first word-range callback alone must never replay verse 1.
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            guard self.generation == stamp, self.active,
+                  !self.voiceStarted, !self.voiceProgress,
+                  !self.synth.isSpeaking, !self.synth.isPaused,
+                  self.lastUtterance == ObjectIdentifier(utterance) else { return }
+            self.note("no speech start after session warm-up; retrying with plain British voice")
+            let retry = AVSpeechUtterance(string: plainChapter)
+            retry.rate = keptRate
+            retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
+            self.lastUtterance = ObjectIdentifier(retry)
+            self.synth.speak(retry)
+
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            guard self.generation == stamp, self.active,
+                  !self.voiceStarted, !self.voiceProgress,
+                  !self.synth.isSpeaking, !self.synth.isPaused,
+                  self.lastUtterance == ObjectIdentifier(retry) else { return }
+            self.note("British voice did not start; retrying with system voice")
+            let last = AVSpeechUtterance(string: plainChapter)
+            last.rate = keptRate
+            last.voice = nil
+            self.lastUtterance = ObjectIdentifier(last)
+            self.synth.speak(last)
+        }
+        #elseif os(visionOS)
+        synth.speak(utterance)
+        // didStart can arrive before audible output. Wait for word progress; if
+        // none arrives, cancel the first utterance before trying the system voice.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_200_000_000)
             guard self.generation == stamp, self.active, self.playing,
@@ -348,9 +385,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.synth.speak(retry)
         }
         #else
-        let plainChapter = plain
-        let stamp = generation
-        let keptRate = utterance.rate
+        synth.speak(utterance)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard self.generation == stamp, self.playing,
