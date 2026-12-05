@@ -511,9 +511,9 @@ struct ReaderView: View {
         // Numbered, so each line lights as it is read; Continue then carries
         // on into the first chapter.
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
-            // This is the New Testament title page at the Malachi/Matthew
-            // boundary. Once it has been read, Matthew 1 is always next.
-            openFirstChapter(key)
+            // Respect the same Continue preference as every other handover.
+            // When it is off, finish the title page and remain there.
+            if continueOn { openFirstChapter(key) }
         }
     }
 
@@ -681,9 +681,14 @@ struct ReaderView: View {
             // the watch's range as the chapter opens.
             .onAppear { speed = min(4, max(1, speed)) }
             .onChange(of: speed) { _ in
+                // Restart the current verse at the new rate, not the chapter.
+                // Then explicitly request the reader to follow that verse:
+                // after a stop/restart the spoken verse can be the same number,
+                // so relying only on its change event can leave the screen still.
                 guard speech.playing, playingPlace == place, let verse = speech.current else { return }
                 speech.stop()
                 listen(from: verse, announce: false)
+                followRequest &+= 1
             }
             .onChange(of: followRequest) { _ in
                 // Resuming must bring the voice's current highlight back into
