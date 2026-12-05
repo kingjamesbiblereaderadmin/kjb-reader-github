@@ -367,17 +367,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
         #if os(watchOS)
-        // Throttle Watch redraws: the line renderer only needs a modest number
-        // of progress samples to move cleanly from one printed line to another.
-        let step = 0.08
+        // AVSpeechSynthesizer reports word boundaries. Apply each one on Watch
+        // so the first verse and each printed line do not wait for an arbitrary
+        // percentage threshold before the highlight catches up.
+        lastMeterCue = low
+        lastMeterProgress = progress
+        meter.value = progress
         #else
-        let step = 0.025
-        #endif
-        if low != lastMeterCue || abs(progress - lastMeterProgress) >= step {
+        if low != lastMeterCue || abs(progress - lastMeterProgress) >= 0.025 {
             lastMeterCue = low
             lastMeterProgress = progress
             meter.value = progress
         }
+        #endif
     }
 
     // AVSpeechSynthesizer calls delegates off the UI actor. All observable state
