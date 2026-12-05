@@ -246,14 +246,14 @@ private struct TVBookList: View {
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        proxy.scrollTo("section-start-\\(key)", anchor: .top)
+                        proxy.scrollTo("section-start-\(key)", anchor: .top)
                     }
                 }
             }
         }
     }
 
-    /// Content card kept separate from its pinned section heading.
+    /// Content card kept separate from the fixed heading band.
     private func contentsSectionBody<Content: View>(
         @ViewBuilder content: () -> Content
     ) -> some View {
@@ -272,7 +272,7 @@ private struct TVBookList: View {
         )
     }
 
-    /// Sticky headers remain opaque and readable while rows pass underneath.
+    /// Fixed section labels remain opaque and readable above the scrolling rows.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
