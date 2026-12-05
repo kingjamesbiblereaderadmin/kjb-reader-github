@@ -199,23 +199,19 @@ struct ReaderView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
-            // The book-content menu sits directly beside Back, and only
-            // appears after the reader has moved down from the chapter opening.
-            if showBookContentsButton {
-                Button {
-                    speech.stop()
-                    nav.contentsSelector()
-                } label: {
-                    Image(systemName: "list.bullet")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 24, height: 24)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Book Contents")
-                .transition(.opacity)
+            // Keep Book Contents available beside Back throughout the reader.
+            Button {
+                speech.stop()
+                nav.contentsSelector()
+            } label: {
+                Image(systemName: "list.bullet")
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 24, height: 24)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Book Contents")
             Spacer(minLength: 0)
             Button { move(-1) } label: {
                 Image(systemName: "chevron.left")
@@ -446,13 +442,6 @@ struct ReaderView: View {
 
     private var currentStanza: String? {
         currentStanzaVerse?.h
-    }
-
-    /// The book-content shortcut stays out of the way at the chapter opening.
-    /// It appears after manual scrolling has moved the leading verse past the top.
-    private var showBookContentsButton: Bool {
-        guard let first = verses.first?.n, let top = topVerse else { return false }
-        return top > first
     }
 
     /// True while the current stanza's printed heading is still on screen.
