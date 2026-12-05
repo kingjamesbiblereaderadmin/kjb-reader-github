@@ -737,6 +737,7 @@ struct ReaderView: View {
     /// Play reads this chapter; Pause only pauses this chapter. A voice left
     /// over from another chapter is stopped first, so Play never plays elsewhere.
     private func toggleListen() {
+        if let key = testamentPage { readTestament(key); return }
         if isPlayingHere { speech.toggle(); return }
         speech.stop()
         listen(from: nil)
@@ -748,6 +749,25 @@ struct ReaderView: View {
     }
 
     private func move(_ step: Int) {
+        // The arrows on the title page only turn the page, silently: back to
+        // Malachi 4 (already loaded beneath it) or on to Matthew 1.
+        if testamentPage != nil {
+            speech.stop()
+            testamentPage = nil
+            if step > 0 {
+                place = Place(abbr: "MAT", chapter: 1)
+                load()
+            }
+            return
+        }
+        // Previous from Matthew 1 shows the title page and does not play.
+        if step < 0, place.abbr == "MAT", place.chapter == 1 {
+            speech.stop()
+            place = Place(abbr: "MAL", chapter: 4)
+            load()
+            testamentPage = "new"
+            return
+        }
         // Owner 2026-12-04: the end of the Old Testament shows the New Testament
         // title page, as the phone does, and Matthew 1 follows it.
         if step > 0, place.abbr == "MAL", place.chapter == 4 {
