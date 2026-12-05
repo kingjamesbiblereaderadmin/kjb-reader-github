@@ -78,11 +78,16 @@ struct RouteTitleModifier: ViewModifier {
     let route: Route
 
     func body(content: Content) -> some View {
-        content
-            // Use watchOS's supported native navigation title. The custom
-            // .principal toolbar placement is unavailable on watchOS.
-            .navigationTitle(route.title)
-            .tint(route.tint)
+        Group {
+            if route == .contents {
+                // Keep the native Back control at the system-default grey.
+                content.navigationTitle(route.title)
+            } else {
+                content
+                    .navigationTitle(route.title)
+                    .tint(route.tint)
+            }
+        }
     }
 }
 
@@ -135,7 +140,7 @@ struct RootView: View {
             .tint(.orange)
             .navigationDestination(for: Route.self) { route in
                 switch route {
-                case .contents: ContentsView().routeTitle(.contents).tint(.orange)
+                case .contents: ContentsView().routeTitle(.contents)
                 case .search: SearchView().routeTitle(.search)
                 case .saved: SavedView().routeTitle(.saved)
                 case .gospel: GospelView().routeTitle(.gospel)
@@ -328,9 +333,7 @@ struct ContentsView: View {
                         }
                     } label: {
                         Label("Top", systemImage: "arrow.up")
-                            .foregroundStyle(Color.orange)
                     }
-                    .tint(.orange)
                     .accessibilityLabel("Jump to top of contents")
                 }
             }
