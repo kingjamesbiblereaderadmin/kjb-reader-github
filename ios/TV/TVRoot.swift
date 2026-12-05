@@ -329,7 +329,6 @@ private struct TVBookList: View {
                 .padding(.horizontal, 10)
         }
         .focused(focus, equals: .page(.testament(key)))
-        .id("section-\(key)")
     }
 
     /// A colour per book so the contents are not a wall of grey.
