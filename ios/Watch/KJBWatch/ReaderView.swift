@@ -739,8 +739,24 @@ struct ReaderView: View {
                 // stands, and when the screen does move it brings that verse's
                 // first line to the top, so it never travels up into the verses
                 // behind or down into the ones below.
-                let top = rowTops[verse] ?? 0
-                let height = rowHeights[verse] ?? 0
+                // Only treat the verse as visible when the LazyVStack has
+                // actually reported its position and a measured height. An
+                // off-screen row has no preference value; treating its missing
+                // position as zero made verse 1 look visible after a fresh Play,
+                // so the watch stayed at the reader's old scroll position.
+                guard let top = rowTops[verse],
+                      let height = rowHeights[verse], height > 0 else {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                    // Let the lazy row materialise, then make the same jump
+                    // once more so a distant verse cannot be missed.
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 180_000_000)
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                    return
+                }
                 // A stanza's first verse always comes to the top, so its printed
                 // name is at the head of the screen even when the verse was
                 // already in sight; every other verse is left alone while whole.
