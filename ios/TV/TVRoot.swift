@@ -1583,10 +1583,15 @@ HStack {
                             .kjbFont(16)
                     }
                     Spacer(minLength: 12)
-                    Label("Font Settings", systemImage: TVPage.text.icon)
-                        .kjbFont(22, bold: true)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                    HStack(spacing: 10) {
+                        Text("Aa")
+                            .kjbFont(25, bold: true)
+                            .accessibilityHidden(true)
+                        Text("Font Settings")
+                            .kjbFont(22, bold: true)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
                 }
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
