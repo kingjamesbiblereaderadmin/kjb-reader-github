@@ -2064,7 +2064,7 @@ export default function BibleReader() {
           toolbar, so scrolling a long chapter never takes the book's name, its
           chapter number and the way back into book view off the screen. */}
       {!flipbookOpen && (
-      <AnchoredReaderBand top={stickyTop}>
+      <AnchoredReaderBand top={stickyTop} columnMode={columnMode}>
       {bookToggleNode}
       {/* In two columns the chapter's name and number are printed as a running
           head instead of the large heading — and it lives in this band too, so
