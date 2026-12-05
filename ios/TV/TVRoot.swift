@@ -1489,9 +1489,11 @@ ScrollView {
                     // Owner 2026-12-04: the supplied words in the quoted verses
                     // stay italic, as they are in the text.
                     Text(AttributedString.verse(block, size: gospelSize, face: gospelFace))
+                        .multilineTextAlignment(index == 0 ? .center : .leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity,
+                               alignment: index == 0 ? .center : .leading)
                         // Owner 2026-12-04: focus is what lets the remote scroll.
                         .focusable(true)
                         .focused($focused, equals: "block-\(index)")
