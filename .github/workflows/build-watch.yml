@@ -2,7 +2,7 @@ name: Apple Watch — Build and Package Xcode Project
 
 on:
   push:
-    branches: [main]
+    branches: [main, watch-minimal-highlight-test]
     paths:
       - 'ios/Watch/**'
       - 'ios/SharedFonts/**'
