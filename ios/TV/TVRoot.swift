@@ -340,11 +340,15 @@ private struct TVBookList: View {
         .padding(.horizontal, 10)
         .padding(.top, 4)
         .padding(.bottom, 8)
+        // Reserve the full height for all three labels. The header group is
+        // outside the ScrollView, so none of its rows can scroll away or be
+        // replaced by a single active-section heading.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.clear)
         .focusable(false)
-        .accessibilityElement(children: .ignore)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Menu. Old Testament. New Testament.")
     }
 
     /// Zero-height marker used to detect when a testament section reaches
