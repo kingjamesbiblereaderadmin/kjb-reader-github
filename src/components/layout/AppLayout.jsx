@@ -404,10 +404,7 @@ export default function AppLayout() {
                 onClick={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);
-                  // The Reader's top-left menu/back control is a true Home
-                  // destination, not browser-style back to the book selector.
-                  if (pathname === '/read') navigate('/');
-                  else goBack();
+                  goBack();
                 }}
                 className="flex items-center gap-1 pl-2 pr-2 sm:pr-3 h-12 rounded-xl hover:bg-secondary/50 active:bg-secondary transition-colors text-foreground touch-manipulation cursor-pointer"
                 title="Back"
