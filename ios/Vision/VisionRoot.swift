@@ -560,7 +560,7 @@ struct VisionReader: View {
             VStack(spacing: 0) {
                 controls
                         ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: 12) {
 
                     // The book name centred, the chapter under it.
                     VStack(spacing: 2) {
@@ -776,6 +776,7 @@ struct VisionReader: View {
         return HStack(spacing: 10) {
             Button { chapters() } label: { barIcon("list.bullet") }
                 .help("Chapters")
+                .hoverEffect(.highlight)
                 .keyboardShortcut("l", modifiers: .command)
 
             Divider().frame(height: 16)
@@ -795,17 +796,20 @@ struct VisionReader: View {
             } label: { barIcon("chevron.left") }
                 .disabled(previous == nil)
                 .help("Previous chapter")
+                .hoverEffect(.highlight)
                 .keyboardShortcut(.leftArrow, modifiers: .command)
 
             Button {
                 if speech.active { speech.toggle() } else { listen() }
             } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .help(speech.playing ? "Pause" : "Listen")
+                .hoverEffect(.highlight)
                 .keyboardShortcut(.space, modifiers: [])
 
             Button { speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
+                .hoverEffect(.highlight)
                 .keyboardShortcut(".", modifiers: .command)
 
             Button {
@@ -815,6 +819,7 @@ struct VisionReader: View {
             } label: { barIcon("chevron.right") }
                 .disabled(next == nil)
                 .help("Next chapter")
+                .hoverEffect(.highlight)
                 .keyboardShortcut(.rightArrow, modifiers: .command)
 
             Divider().frame(height: 16)
@@ -822,11 +827,13 @@ struct VisionReader: View {
             Button { changeFont(-1) } label: { barIcon("textformat.size.smaller") }
                 .disabled(fontStep <= -2)
                 .help("Smaller text")
+                .hoverEffect(.highlight)
                 .keyboardShortcut("-", modifiers: .command)
 
             Button { changeFont(1) } label: { barIcon("textformat.size.larger") }
                 .disabled(fontStep >= 4)
                 .help("Larger text")
+                .hoverEffect(.highlight)
                 .keyboardShortcut("=", modifiers: .command)
 
             // Owner 2026-12-05: the typeface is one button that cycles the faces,
@@ -834,6 +841,7 @@ struct VisionReader: View {
             // under the eyes, so the pinch had nothing to land on.
             Button { cycleFont() } label: { barIcon("textformat") }
                 .help("Typeface: \(face.label)")
+                .hoverEffect(.highlight)
                 .keyboardShortcut("t", modifiers: .command)
 
             // Owner 2026-12-05: the pace can be changed here, one step at a time,
@@ -845,13 +853,14 @@ struct VisionReader: View {
                     .contentShape(Rectangle())
             }
             .help("Speed: \(min(4, max(1, speed))) of 4")
+                .hoverEffect(.highlight)
             .keyboardShortcut("s", modifiers: .command)
         }
         // Owner 2026-12-05: the bar uses the system's own button style. A glow
         // we painted ourselves was lighting the controls while the pinch went
         // nowhere, because on visionOS the hovered view is the one that gets
         // pressed, and ours was not the button.
-        .buttonStyle(.borderless)
+        .buttonStyle(.automatic)
         .font(.system(size: 17))
         .padding(.horizontal, 16)
         .padding(.vertical, 7)
