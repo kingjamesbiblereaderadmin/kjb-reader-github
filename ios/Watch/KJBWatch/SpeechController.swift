@@ -102,12 +102,22 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
     }
 
+    /// UTF-16 offsets are required for AVSpeechSynthesizer callback ranges.
     private func wordStarts(_ text: String) -> [Int] {
         let length = (text as NSString).length
         guard length > 0,
               let regex = try? NSRegularExpression(pattern: #"\S+"#) else { return [] }
         return regex.matches(in: text, range: NSRange(location: 0, length: length))
             .map { $0.range.location }
+    }
+
+    /// Text.Layout counts Swift Characters, not UTF-16 code units. Keep the
+    /// printed-text offsets in that same unit so wrapped-line selection aligns.
+    private func displayWordStarts(_ text: String) -> [Int] {
+        wordStarts(text).compactMap { offset in
+            guard let index = String.Index(utf16Offset: offset, in: text) else { return nil }
+            return text.distance(from: text.startIndex, to: index)
+        }
     }
 
     /// Builds the speech string and cue map together. All offsets are NSString
@@ -139,8 +149,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 range: NSRange(location: location, length: (spoken as NSString).length),
                 kind: kind,
                 spokenWords: wordStarts(spoken),
-                displayWords: wordStarts(shown),
-                displayLength: displayLength
+                displayWords: displayWordStarts(shown),
+                displayLength: shown.count
             ))
 
             // Punctuation provides natural prosody and deliberate stanza/page
