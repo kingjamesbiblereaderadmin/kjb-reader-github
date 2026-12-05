@@ -301,7 +301,10 @@ struct ContentsView: View {
             // the testaments open and close with a button of their own.
             Button { openOld.toggle() } label: {
                 HStack {
-                    Label("Old Testament", systemImage: "books.vertical.fill")
+                    Image(systemName: "books.vertical.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.orange)
+                    Text("Old Testament")
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
                     Image(systemName: openOld ? "chevron.down" : "chevron.right")
@@ -321,7 +324,10 @@ struct ContentsView: View {
 
             Button { openNew.toggle() } label: {
                 HStack {
-                    Label("New Testament", systemImage: "book.fill")
+                    Image(systemName: "book.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.blue)
+                    Text("New Testament")
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
                     Image(systemName: openNew ? "chevron.down" : "chevron.right")
