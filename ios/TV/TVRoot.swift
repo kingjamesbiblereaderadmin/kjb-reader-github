@@ -368,7 +368,7 @@ private struct TVBookList: View {
 
     private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
         let isFocused = focus.wrappedValue == .page(.testament(key))
-        Button {
+        return Button {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
@@ -394,7 +394,7 @@ private struct TVBookList: View {
 
     private func row(_ b: BookInfo, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
         let isFocused = focus.wrappedValue == .book(b.abbr)
-        Button {
+        return Button {
             pick(b)
         } label: {
             HStack(spacing: 8) {
