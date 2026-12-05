@@ -153,7 +153,15 @@ struct TitlePageView: View {
                     .font(.system(size: 12))
             }
             if let first = firstChapter {
-                NavigationLink { ReaderView(place: first, carryOn: continueOn) } label: {
+                Button {
+                    // Keep every Watch destination in Nav.path. The reader's
+                    // Back button pops that exact chapter entry; a
+                    // destination-style link is invisible to the shared path
+                    // and made Back remove the page underneath instead.
+                    speech.stop()
+                    nav.carryOn = continueOn
+                    nav.path.append(first)
+                } label: {
                     if case .testament = target {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12))
@@ -161,6 +169,7 @@ struct TitlePageView: View {
                         Text("Continue").font(.system(size: 12))
                     }
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("Continue to chapter 1")
             }
         }
