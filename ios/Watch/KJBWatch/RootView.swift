@@ -128,9 +128,10 @@ struct RootView: View {
             // Match ContentsView's working navigation/container hierarchy:
             // the List lives inside ScrollViewReader and the title belongs
             // to that wrapper, not to the List itself.
-            ScrollViewReader { _ in
+            ScrollViewReader { proxy in
                 List {
                     continueCard
+                        .id("homeTop")
                         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                         .listRowBackground(Color.clear)
                     tileGrid
@@ -163,6 +164,16 @@ struct RootView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                         .accessibilityLabel("KJB Reader")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            proxy.scrollTo("homeTop", anchor: .top)
+                        }
+                    } label: {
+                        Label("Top", systemImage: "arrow.up")
+                    }
+                    .accessibilityLabel("Jump to top of home")
                 }
             }
             .tint(.gray)
