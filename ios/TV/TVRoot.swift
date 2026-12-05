@@ -253,13 +253,15 @@ private struct TVBookList: View {
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            // Give pinned Table of Contents section headings visible
-            // breathing room above and below the label.
-            .frame(height: 96, alignment: .center)
+            // Keep the dark heading band at its original height. Add
+            // transparent space outside it so sections have room above and
+            // below without making the header box itself thicker.
+            .frame(height: 48, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
             }
+            .padding(.vertical, 16)
             .zIndex(1)
     }
 
