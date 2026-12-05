@@ -224,28 +224,28 @@ struct ReaderView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Book Contents")
             Spacer(minLength: 0)
-            Button { move(-1) } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .bold))
-                    .frame(width: 36, height: 36)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .contentShape(Circle())
+            // Keep the transport controls in one fixed-width group. A chapter
+            // change or Play/Pause icon change must never redistribute the
+            // neighbouring buttons across the top bar.
+            HStack(spacing: 5) {
+                transportButton("chevron.left", label: "Previous chapter",
+                                disabled: !canMovePrevious,
+                                hint: place.abbr == "GEN" && place.chapter == 1
+                                    ? "Open the Old Testament title page"
+                                    : place.abbr == "MAT" && place.chapter == 1
+                                      ? "Open the New Testament title page"
+                                      : "Go to the previous chapter") { move(-1) }
+                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") {
+                    toggleListen()
+                }
+                transportButton("chevron.right.2", label: "Next chapter",
+                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+                transportButton("bookmark", label: "Save, highlight or listen from a verse") {
+                    verseActions()
+                }
             }
-            .buttonStyle(.plain)
-            .disabled(!canMovePrevious)
-            .accessibilityLabel("Previous chapter")
-            .accessibilityHint(place.abbr == "GEN" && place.chapter == 1
-                               ? "Open the Old Testament title page"
-                               : place.abbr == "MAT" && place.chapter == 1
-                                 ? "Open the New Testament title page"
-                                 : "Go to the previous chapter")
-            barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                      label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
-            barButton("chevron.right.2", label: "Next chapter",
-                      disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-            // Owner 2026-12-04: a visible way into saving a verse, since holding
-            // one was not something Shawn could find.
-            barButton("bookmark", label: "Save, highlight or listen from a verse") { verseActions() }
+            .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, 1)
     }
@@ -1070,6 +1070,25 @@ struct ReaderView: View {
                 Color.clear.preference(key: RowFrames.self, value: [verse.n: frame])
             }
         )
+    }
+
+    /// A transport control with identical dimensions, so state changes never
+    /// alter the top-bar layout or move adjacent controls.
+    private func transportButton(_ systemName: String, label: String,
+                                 disabled: Bool = false, hint: String? = nil,
+                                 action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 11, weight: .semibold))
+                .frame(width: 28, height: 28)
+                .background(.ultraThinMaterial, in: Circle())
+                .contentShape(Circle())
+                .frame(width: 32, height: 32)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+        .accessibilityHint(hint ?? "")
     }
 
     /// Owner 2026-12-04: the top-bar buttons wear the same glass as the system
