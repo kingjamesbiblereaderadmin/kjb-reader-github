@@ -115,6 +115,9 @@ struct ReaderView: View {
     /// Owner 2026-12-05: set when the page took the screen by itself, so the page
     /// starts its own reading from onAppear instead of a timer fired behind it.
     @State private var pageCarry = false
+    /// Owner 2026-12-05: a completed testament page reveals the first chapter
+    /// before its narration begins, and only carries on while Continue is on.
+    @State private var chapterCarryPending = false
 
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
@@ -542,12 +545,16 @@ struct ReaderView: View {
 
     private func openFirstChapter(_ key: String) {
         speech.stop()
-        testamentPage = nil
-        place = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+        // Remember the setting at the point of hand-off. The chapter itself is
+        // shown first; its voice starts only after the page-turn animation.
+        chapterCarryPending = continueOn
+        withAnimation(.easeInOut(duration: 0.30)) {
+            testamentPage = nil
+            place = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+        }
         load()
-        // Following a title page is silent when Continue is off. The user can
-        // always start playback explicitly with the Play control.
-        if continueOn { listen(from: nil) }
+        // When Continue is off, the chapter is displayed silently and Play
+        // remains an explicit action for the reader.
     }
 
     private var reading: some View {
@@ -652,17 +659,24 @@ struct ReaderView: View {
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
-                // Owner 2026-12-05: a chapter opened by Continue on a title page
-                // begins reading at once, the way the page carried on into it.
+                // A chapter opened by Continue on a title page waits for the
+                // navigation animation to finish before the Watch starts speaking.
                 if (carryOn || nav.carryOn), !startedCarry {
                     startedCarry = true
                     nav.carryOn = false
-                    // The page's own stop runs as it leaves, so the chapter starts
-                    // just after it rather than being cut off by it, and any stop
-                    // that arrives late is ignored while the handover is open.
                     speech.beginHandover()
-                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    try? await Task.sleep(nanoseconds: 750_000_000)
+                    guard !Task.isCancelled else { return }
                     if !speech.active { listen(from: nil) }
+                }
+
+                // The embedded testament page hands its first chapter on only
+                // after the page has turned and the chapter is visible.
+                if chapterCarryPending {
+                    chapterCarryPending = false
+                    try? await Task.sleep(nanoseconds: 750_000_000)
+                    guard !Task.isCancelled else { return }
+                    if continueOn, !speech.active { listen(from: nil) }
                 }
                 guard let target = jump else {
                     // Owner 2026-12-04: a new chapter opens at its head, whether
