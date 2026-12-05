@@ -25,10 +25,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         case announcement
         case front
         case frontLine(Int)
+        case heading(Int)
         case verse(Int)
         case end
     }
     @Published private(set) var active = false
+    /// True while the synthesizer is speaking a stanza heading.
+    var onHeading: Bool {
+        if case .heading = spoken { return true }
+        return false
+    }
     let meter = SpeechMeter()
 
     private let synth = AVSpeechSynthesizer()
@@ -108,7 +114,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             }
         }
         for item in verses where item.n >= (verse ?? 1) {
-            if let heading = item.h { add(heading.capitalized, .verse(item.n)) }
+            if let heading = item.h { add(heading.capitalized, .heading(item.n)) }
             add(item.t.plainVerse, .verse(item.n))
         }
         if verse == nil {
