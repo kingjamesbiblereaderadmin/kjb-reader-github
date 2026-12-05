@@ -294,12 +294,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // utterance is built from a plain string again, the way it was before the
         // pronunciation tags were tried. The watch stayed silent on the
         // attributed form while the voice still reported that it had started.
-        let utterance: AVSpeechUtterance
-        #if os(watchOS)
-        utterance = AVSpeechUtterance(attributedString: combined)
-        #else
-        utterance = AVSpeechUtterance(string: plain)
-        #endif
+        // Owner 2026-12-05: watchOS can report that an attributed utterance
+        // started while producing no audible speech. Use the same plain-text
+        // utterance on every platform; verse/word highlighting continues to use
+        // the separately retained segment ranges above.
+        let utterance = AVSpeechUtterance(string: plain)
         utterance.rate = rate(speed)
         utterance.voice = SpeechController.britishVoice()
         utterance.postUtteranceDelay = 0.2
