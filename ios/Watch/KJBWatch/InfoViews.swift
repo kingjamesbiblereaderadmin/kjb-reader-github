@@ -1,9 +1,7 @@
 import SwiftUI
 
 struct GospelView: View {
-    @EnvironmentObject private var nav: Nav
     @EnvironmentObject var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -20,11 +18,6 @@ struct GospelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Button { nav.home() } label: {
-                    Label("Main Menu", systemImage: "chevron.left").kjbFont(10)
-                }
-                .buttonStyle(.plain)
-
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words stay italic.
@@ -52,9 +45,6 @@ struct GospelView: View {
 }
 
 struct ResourcesView: View {
-    @EnvironmentObject private var nav: Nav
-    @Environment(\.dismiss) private var dismiss
-
     /// Owner 2026-12-04: every resource the phone lists, in the phone's own
     /// categories, with the full verified preacher list. Each row opens its
     /// address as a button, since watchOS can hand a URL to the paired iPhone.
@@ -100,12 +90,6 @@ struct ResourcesView: View {
 
     var body: some View {
         List {
-            // Owner 2026-12-04: a way straight back to the main menu.
-            Button { nav.home() } label: {
-                Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
-            }
-            .buttonStyle(.plain)
-
             ForEach(sections, id: \.0) { section in
                 Section(section.0) {
                     ForEach(section.1, id: \.0) { item in
@@ -213,8 +197,6 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
-    @EnvironmentObject private var nav: Nav
-    @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -228,11 +210,6 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Button { nav.home() } label: {
-                Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
-            }
-            .buttonStyle(.plain)
-
             // Owner 2026-12-04: a button that decides whether the voice carries
             // on into the next chapter or stops at the end of this one.
             Section("Reading") {
