@@ -55,37 +55,60 @@ class ShareViewController: UIViewController {
         // The activation rule matches ANY share containing public.text, so accept
         // every text representation an app may offer (Notes can hand over rich
         // text or raw data rather than a plain string). Plain text first.
+        // Rank representations explicitly. A provider may expose several
+        // conforming types and callbacks can finish in any order; taking the
+        // first callback made rich-text/HTML representations win over the
+        // selected plain text on some apps.
         let textTypes = [UTType.plainText.identifier, UTType.utf8PlainText.identifier,
-                         UTType.text.identifier, UTType.rtf.identifier]
+                         UTType.text.identifier, UTType.rtf.identifier, UTType.html.identifier]
+        var best: (priority: Int, text: String)?
 
         for item in items {
             for provider in item.attachments ?? [] {
-                guard let typeID = textTypes.first(where: { provider.hasItemConformingToTypeIdentifier($0) }) else { continue }
-                group.enter()
-                provider.loadItem(forTypeIdentifier: typeID, options: nil) { secured, _ in
-                    var candidate: String?
-                    if let s = secured as? String { candidate = s }
-                    else if let a = secured as? NSAttributedString { candidate = a.string }
-                    else if let url = secured as? URL { candidate = try? String(contentsOf: url, encoding: .utf8) }
-                    else if let data = secured as? Data {
-                        if typeID == UTType.rtf.identifier,
-                           let a = try? NSAttributedString(data: data, options: [:], documentAttributes: nil) {
-                            candidate = a.string
-                        } else {
-                            candidate = String(data: data, encoding: .utf8)
+                for (priority, typeID) in textTypes.enumerated()
+                    where provider.hasItemConformingToTypeIdentifier(typeID) {
+                    group.enter()
+                    provider.loadItem(forTypeIdentifier: typeID, options: nil) { secured, _ in
+                        var candidate: String?
+                        if let s = secured as? String { candidate = s }
+                        else if let a = secured as? NSAttributedString { candidate = a.string }
+                        else if let url = secured as? URL { candidate = try? String(contentsOf: url, encoding: .utf8) }
+                        else if let data = secured as? Data {
+                            if typeID == UTType.rtf.identifier,
+                               let a = try? NSAttributedString(data: data,
+                                    options: [.documentType: NSAttributedString.DocumentType.rtf],
+                                    documentAttributes: nil) {
+                                candidate = a.string
+                            } else if typeID == UTType.html.identifier,
+                                      let a = try? NSAttributedString(data: data,
+                                    options: [.documentType: NSAttributedString.DocumentType.html],
+                                    documentAttributes: nil) {
+                                candidate = a.string
+                            } else {
+                                candidate = String(data: data, encoding: .utf8)
+                            }
                         }
+                        if let c = candidate {
+                            let cleaned = c.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !cleaned.isEmpty {
+                                // Prefer plain text over rich text/HTML regardless
+                                // of provider callback order.
+                                stateQueue.sync {
+                                    if best == nil || priority < best!.priority {
+                                        best = (priority, cleaned)
+                                    }
+                                }
+                            }
+                        }
+                        group.leave()
                     }
-                    if let c = candidate, !c.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        // loadItem's completion can arrive on ANY queue (and
-                        // possibly the main one), so guard the shared result
-                        // on a dedicated serial queue — never sync on main.
-                        stateQueue.sync { if found == nil { found = c } }
-                    }
-                    group.leave()
+                    // One best representation per provider; continue to other
+                    // providers so a split Safari share can still contribute.
+                    break
                 }
             }
         }
-        group.notify(queue: .main) { completion(found) }
+        group.notify(queue: .main) { completion(best?.text) }
     }
 
     private func buildUI() {
