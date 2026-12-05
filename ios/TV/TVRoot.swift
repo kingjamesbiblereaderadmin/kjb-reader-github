@@ -261,9 +261,14 @@ private struct TVBookList: View {
                         contentsSection = "NEW TESTAMENT"
                     } else if let oldY = positions["old"], oldY <= 28 {
                         contentsSection = "OLD TESTAMENT"
-                    } else {
+                    } else if let oldY = positions["old"], oldY > 28 {
+                        // The old testament boundary is still below the top:
+                        // the menu rows are the active section.
                         contentsSection = "MENU"
                     }
+                    // If LazyVStack has discarded both zero-height markers
+                    // after they have scrolled offscreen, retain the last
+                    // section instead of incorrectly reverting to MENU.
                 }
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
