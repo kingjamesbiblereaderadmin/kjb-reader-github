@@ -223,14 +223,22 @@ struct ContentsView: View {
     @State private var openNew = false
 
     var body: some View {
-        List {
-            Button { nav.home() } label: {
-                Label("Main Menu", systemImage: "chevron.left")
-                    .kjbFont(11, bold: true)
-            }
-            .buttonStyle(.plain)
+        ScrollViewReader { proxy in
+            List {
+                // Stable destination for the pinned Top control.
+                Color.clear
+                    .frame(height: 1)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .id("contentsTop")
 
-            // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
+                Button { nav.home() } label: {
+                    Label("Main Menu", systemImage: "chevron.left")
+                        .kjbFont(11, bold: true)
+                }
+                .buttonStyle(.plain)
+
+                // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
             // the testaments open and close with a button of their own.
             Button { openOld.toggle() } label: {
                 HStack {
