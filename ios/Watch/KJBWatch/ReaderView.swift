@@ -1,21 +1,11 @@
 import SwiftUI
 
-/// Owner 2026-12-04: the height of a verse row, so a verse taller than the
-/// screen can be brought in from its top.
-/// Owner 2026-12-04: where each verse row sits in the scroll, so the strip can
-/// name the stanza at the top of the screen.
-private struct RowTop: PreferenceKey {
-    static var defaultValue: [Int: CGFloat] = [:]
-    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
-
-/// The lower edge lets the reader identify the verse actually crossing the
-/// top of the viewport, rather than selecting a later row by a fixed offset.
-private struct RowBottom: PreferenceKey {
-    static var defaultValue: [Int: CGFloat] = [:]
-    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+/// Reports each visible verse's complete frame in one preference update.
+/// Keeping top and bottom together prevents a scroll tick from combining a
+/// fresh top edge with a stale bottom edge and selecting the wrong stanza.
+private struct RowFrames: PreferenceKey {
+    static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
         value.merge(nextValue()) { _, new in new }
     }
 }
@@ -110,7 +100,6 @@ struct ReaderView: View {
     @State private var playingPlace: Place?
     /// The verse at the top of the screen, used to name the stanza in the strip.
     @State private var topVerse: Int?
-    @State private var rowBottoms: [Int: CGFloat] = [:]
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -458,25 +447,27 @@ struct ReaderView: View {
     /// Choose the first verse row that actually intersects the top edge of
     /// the reading viewport. Measuring both edges prevents a later stanza from
     /// being selected just because its row begins within an arbitrary 24pt band.
-    private func updateTopVerse(tops: [Int: CGFloat], bottoms: [Int: CGFloat]) {
-        guard !tops.isEmpty else {
+    private func updateTopVerse(frames: [Int: CGRect]) {
+        rowTops = frames.mapValues(\\.minY)
+        guard !frames.isEmpty else {
             if topVerse != nil { topVerse = nil }
             return
         }
-        let crossing = tops.keys.filter { (bottoms[$0] ?? -.infinity) > 0 }
-        let candidate = crossing.min { (tops[$0] ?? .infinity) < (tops[$1] ?? .infinity) }
-            ?? tops.keys.min { abs(tops[$0] ?? .infinity) < abs(tops[$1] ?? .infinity) }
+        // Prefer the row actually crossing the viewport's top edge. If the
+        // top edge falls in spacing, use the first visible row below it.
+        let crossing = frames.filter { $0.value.minY <= 0 && $0.value.maxY > 0 }
+        let visible = frames.filter { $0.value.maxY > 0 && (screenHeight <= 0 || $0.value.minY < screenHeight) }
+        let candidate = crossing.max(by: { $0.value.minY < $1.value.minY })?.key
+            ?? visible.min(by: { $0.value.minY < $1.value.minY })?.key
         if candidate != topVerse { topVerse = candidate }
     }
 
     private var currentStanzaVerse: Verse? {
-        // The topmost visible verse is the single source of truth for both
-        // manual scrolling and playback. Do not keep a separate "passed
-        // heading" value: LazyVStack/scroll geometry can stop reporting an
-        // old heading, leaving that cached value stale when scrolling back.
-        // A paused synthesizer remains active, but it no longer owns the
-        // reading position. Manual scrolling must use the visible text only.
-        let n = topVerse ?? (speech.playing ? speech.current : nil) ?? verses.first?.n
+        // While narration is playing, use the spoken verse only during the
+        // brief geometry hand-off. When paused, the visible row is authoritative.
+        // Never fall back to verse 1: an empty LazyVStack preference during a
+        // scroll transition must not send Psalm 119 back to ALEPH.
+        let n = topVerse ?? (speech.playing ? speech.current : nil)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -753,13 +744,8 @@ struct ReaderView: View {
             .onPreferenceChange(RowHeight.self) { heights in
                 rowHeights.merge(heights) { _, new in new }
             }
-            .onPreferenceChange(RowTop.self) { tops in
-                rowTops = tops
-                updateTopVerse(tops: tops, bottoms: rowBottoms)
-            }
-            .onPreferenceChange(RowBottom.self) { bottoms in
-                rowBottoms = bottoms
-                updateTopVerse(tops: rowTops, bottoms: bottoms)
+            .onPreferenceChange(RowFrames.self) { frames in
+                updateTopVerse(frames: frames)
             }
             .onPreferenceChange(StanzaTop.self) { tops in
                 // Keep only the live positions for deciding whether the
@@ -888,37 +874,39 @@ struct ReaderView: View {
             // and Vau, rather than relying on a current-verse change that never
             // fires between the heading and its own verse.
             .onChange(of: speech.spoken) { spoken in
-                guard speech.active, case .verse(let verse) = spoken,
-                      verses.first(where: { $0.n == verse })?.h != nil else { return }
-                followed = 0
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    // Move the complete stanza-opening verse row (heading and
-                    // verse text together) to the top, not just the heading.
-                    proxy.scrollTo(verse, anchor: .top)
-                }
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 180_000_000)
-                    proxy.scrollTo(verse, anchor: .top)
+                guard speech.active else { return }
+                switch spoken {
+                case .heading(let verse):
+                    guard verses.first(where: { $0.n == verse })?.h != nil else { return }
+                    // First bring the printed heading into view. It remains
+                    // highlighted there for the whole spoken stanza name.
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo("stanza-\\(verse)", anchor: .center)
+                    }
+                case .verse(let verse):
+                    guard verses.first(where: { $0.n == verse })?.h != nil else { return }
+                    followed = 0
+                    // Only after the heading has been spoken do we move the
+                    // verse text above the viewport. The heading then leaves
+                    // the page and its name takes over in the fixed strip.
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo("verse-text-\\(verse)", anchor: .top)
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 180_000_000)
+                        proxy.scrollTo("verse-text-\\(verse)", anchor: .top)
+                    }
+                default:
+                    break
                 }
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
+                // Do not move a stanza heading while its name is being spoken.
+                // The .spoken observer first reveals and highlights the printed
+                // heading, then moves the verse text only when narration begins.
+                guard !speech.onHeading else { return }
                 followed = 0
-                // A stanza-opening verse has a separate scroll target on its
-                // printed heading. Align that heading, not the outer verse row,
-                // so the Beth/Aleph label cannot slip underneath the fixed strip.
-                if verses.first(where: { $0.n == verse })?.h != nil {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        // Keep the heading and the first verse together at the
-                        // top of the reading area for the whole stanza section.
-                        proxy.scrollTo(verse, anchor: .top)
-                    }
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 180_000_000)
-                        proxy.scrollTo(verse, anchor: .top)
-                    }
-                    return
-                }
                 // Owner 2026-12-05: the screen only moves within the verse being
                 // read. A verse already whole on the screen is read where it
                 // stands, and when the screen does move it brings that verse's
@@ -1038,6 +1026,7 @@ struct ReaderView: View {
                 }
             }
                 .fixedSize(horizontal: false, vertical: true)
+                .id("verse-text-\\(verse.n)")
                 .padding(.horizontal, 3)
                 .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1053,8 +1042,7 @@ struct ReaderView: View {
             GeometryReader { g in
                 let frame = g.frame(in: .named("kjbScroll"))
                 Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
-                Color.clear.preference(key: RowTop.self, value: [verse.n: frame.minY])
-                Color.clear.preference(key: RowBottom.self, value: [verse.n: frame.maxY])
+                Color.clear.preference(key: RowFrames.self, value: [verse.n: frame])
             }
         )
     }
