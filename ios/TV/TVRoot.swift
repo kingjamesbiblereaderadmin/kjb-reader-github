@@ -534,9 +534,6 @@ private struct TVReader: View {
     /// Last manually focused verse, retained if tvOS briefly clears row focus
     /// while scrolling through a long chapter.
     @State private var manualVerse: Int?
-    /// Owner 2026-12-05: Stop puts the chapter back where it opened, so the page
-    /// is asked to return to its first verse.
-    @State private var resetToTop = 0
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -634,15 +631,12 @@ private struct TVReader: View {
             }
         }
         .onAppear {
-            focusedControl = "play"
-            if let chosen = highlightVerse { focusedVerse = chosen }
-            else if focusedVerse == nil { focusedVerse = verses.first?.n }
-            // Owner 2026-12-04: the rows are not in place at the first frame, so
-            // the focus is set again a beat later; otherwise the first press
-            // after the chapter opens was swallowed and had to be repeated.
-            DispatchQueue.main.async {
+            // The Listen Play control is the default landing point. Do not
+            // also focus verse 1: competing focus assignments caused long
+            // chapters such as Psalm 119 to steal the remote from Play.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                focusedControl = "play"
                 if let chosen = highlightVerse { focusedVerse = chosen }
-                else if focusedVerse == nil { focusedVerse = verses.first?.n }
             }
             // Owner 2026-12-04: coming from a title page with Continue on, the
             // chapter speaks by itself rather than waiting for Play. Only once:
@@ -671,8 +665,9 @@ private struct TVReader: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { laidOut = true }
             // Owner 2026-12-04: focus is taken again once the page is shown, so
             // the first press is never swallowed while the page is being laid out.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                if focusedVerse == nil { focusedVerse = highlightVerse ?? verses.first?.n }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                focusedControl = "play"
+                if let chosen = highlightVerse { focusedVerse = chosen }
             }
         }
         .opacity(laidOut ? 1 : 0)
@@ -791,12 +786,6 @@ private struct TVReader: View {
                     withAnimation(.easeInOut(duration: 0.25)) {
                         proxy.scrollTo(chosen, anchor: .center)
                     }
-                }
-            }
-            // Owner 2026-12-05: Stop returns the page to its first verse.
-            .onChange(of: resetToTop) {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo("top", anchor: .top)
                 }
             }
             // Manual up/down navigation keeps the newly focused verse at the
@@ -991,14 +980,9 @@ private struct TVReader: View {
                     }
                     .focused($focusedControl, equals: "play")
                     Button {
-                        // Owner 2026-12-05: Stop leaves nothing over from where
-                        // the reading reached. The head names the opening stanza
-                        // again, the remote rests on the first verse and the page
-                        // goes back to it.
+                        // Stop halts narration in place. Keep the current
+                        // verse, scroll position and stanza context unchanged.
                         speech.stop()
-                        readVerse = nil
-                        focusedVerse = verses.first?.n
-                        resetToTop += 1
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
