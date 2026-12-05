@@ -1125,13 +1125,17 @@ private struct TVReader: View {
             // not a replacement for the printed heading; otherwise Beth (and
             // every later stanza) disappears as soon as it becomes current.
             if let heading = verse.h {
-                // In manual scrolling, the active stanza is named in the
-                // fixed strip. Hide only its printed copy; earlier and later
-                // stanza headings remain part of the Bible text.
-                let isActiveManualStanza = !speech.active
-                    && currentStanza == heading
-                    && (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
-                if !isActiveManualStanza {
+                // Once the reader has passed a stanza heading, its name
+                // moves into the fixed strip in BOTH manual and spoken reading.
+                // While the voice is actually announcing the heading, keep the
+                // printed heading visible and let the strip step aside; as soon
+                // as its verse begins, show it in the strip and hide this copy.
+                let isActiveStanza = currentStanza == heading && (
+                    speech.active
+                        ? !speech.onHeading
+                        : (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
+                )
+                if !isActiveStanza {
                     Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
