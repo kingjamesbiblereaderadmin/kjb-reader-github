@@ -568,11 +568,12 @@ private struct TVReader: View {
     /// position. Comparing verse numbers keeps the printed copy and docked
     /// strip in sync even while speech changes between heading and verse parts.
     private var activeStanzaStart: Verse? {
-        // A paused player no longer owns the reader position: remote scrolling
-        // must take over immediately, just as it does before playback starts.
-        let n = speech.playing
-            ? (speech.current ?? readVerse ?? verses.first?.n)
-            : (manualVerse ?? focusedVerse ?? speech.current ?? readVerse ?? verses.first?.n)
+        // Match Watch: the verse crossing the top of the reading viewport owns
+        // the stanza label. Narration scrolls this viewport as it advances, and
+        // remote navigation changes it immediately in either direction.
+        let n = topVerse ?? (speech.playing
+            ? (speech.current ?? readVerse)
+            : (manualVerse ?? focusedVerse ?? readVerse))
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -586,22 +587,35 @@ private struct TVReader: View {
     /// the name moves up into the head, unlit. The docked head is never lit.
     @State private var rows: [Int: CGRect] = [:]
     @State private var pageHeight: CGFloat = 0
+    /// The verse crossing the top of the reading viewport, as on Watch.
+    @State private var topVerse: Int?
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
     }
 
-    /// Match Watch: the strip stays out of the way while the printed heading
-    /// is visible during ordinary reading, and takes over once that heading
-    /// has scrolled above the reading viewport or narration advances to verses.
+    /// The strip must never repeat a printed heading that is still on screen.
+    /// Treat missing geometry as visible until the first complete layout arrives.
     private var currentStanzaHeadingVisible: Bool {
         guard let start = activeStanzaStart, pageHeight > 0,
               let frame = rows[start.n] else { return true }
-        return frame.minY >= -44 && frame.minY < pageHeight
+        return frame.maxY > 0 && frame.minY < pageHeight
     }
 
     private var shouldShowStanzaInStrip: Bool {
-        !currentStanzaHeadingVisible || (speech.active && !speech.onHeading)
+        !currentStanzaHeadingVisible
+    }
+
+    /// Derive stanza position from the actual scroll viewport, not speech.current
+    /// or the last focused verse. This lets manual scrolling take over playback.
+    private func updateReadingPosition(from frames: [Int: CGRect]) {
+        let crossing = frames.filter { $0.value.minY <= 0 && $0.value.maxY > 0 }
+        let visible = frames.filter {
+            $0.value.maxY > 0 && (pageHeight <= 0 || $0.value.minY < pageHeight)
+        }
+        let candidate = crossing.max(by: { $0.value.minY < $1.value.minY })?.key
+            ?? visible.min(by: { $0.value.minY < $1.value.minY })?.key
+        if let candidate { topVerse = candidate }
     }
 
     var body: some View {
@@ -826,7 +840,7 @@ private struct TVReader: View {
             // This prevents tvOS focus scrolling from pulling later verses back
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.playing, let verse else { return }
+                guard let verse else { return }
                 // In a chapter with stanza headings, keep the active stanza's
                 // opening verse anchored at the top as focus moves through its
                 // following verses. This prevents tvOS focus scrolling from
@@ -902,7 +916,10 @@ private struct TVReader: View {
             // Owner 2026-12-05: the page measures itself and keeps where each
             // verse sits, which is what lets it leave a verse already in view.
             .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { rows = $0 }
+            .onPreferenceChange(PageRows.self) { frames in
+                rows = frames
+                updateReadingPosition(from: frames)
+            }
             .background(
                 GeometryReader { g in
                     Color.clear
@@ -913,7 +930,7 @@ private struct TVReader: View {
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.playing, let verse else { return }
+                guard let verse else { return }
                 manualVerse = verse
             }
             .onChange(of: place) { _ in
