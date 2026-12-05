@@ -301,6 +301,7 @@ struct RootView: View {
 }
 
 struct ContentsView: View {
+    @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
     // Owner 2026-12-04: the testaments start closed, so the page is two buttons
@@ -383,6 +384,7 @@ struct ContentsView: View {
                         Label("Top", systemImage: "arrow.up")
                     }
                     .accessibilityLabel("Jump to top of contents")
+                    .disabled(speech.playing)
                 }
             }
         }
