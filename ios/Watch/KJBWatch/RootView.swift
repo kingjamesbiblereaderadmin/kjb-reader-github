@@ -103,11 +103,8 @@ struct RootView: View {
                     .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
                 }
-                .listStyle(.plain)
-                .scrollIndicators(.hidden)
             }
             .navigationTitle("KJB Reader")
-            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView()
