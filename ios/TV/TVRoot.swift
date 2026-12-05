@@ -1361,15 +1361,14 @@ HStack {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(16)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 12)
+                    Label("KJB Reader for Apple TV", systemImage: TVPage.about.icon)
+                        .kjbFont(22, bold: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                
-                Label("KJB Reader for Apple TV", systemImage: TVPage.about.icon)
-                    .kjbFont(40, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
@@ -1466,15 +1465,14 @@ HStack {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(16)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 12)
+                    Label("The Gospel", systemImage: TVPage.gospel.icon)
+                        .kjbFont(22, bold: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                
-                Label("The Gospel", systemImage: TVPage.gospel.icon)
-                    .kjbFont(32, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words in the quoted verses
@@ -1571,15 +1569,14 @@ HStack {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(16)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 12)
+                    Label("Font Settings", systemImage: TVPage.text.icon)
+                        .kjbFont(22, bold: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                
-                Label("Font Settings", systemImage: TVPage.text.icon)
-                    .kjbFont(32, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
@@ -2174,15 +2171,14 @@ HStack {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(16)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 12)
+                    Label("Resources", systemImage: TVPage.resources.icon)
+                        .kjbFont(22, bold: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                
-                Label("Resources", systemImage: TVPage.resources.icon)
-                    .kjbFont(32, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
 
                 ForEach(sections, id: \.0) { section in
                     VStack(alignment: .leading, spacing: 10) {
