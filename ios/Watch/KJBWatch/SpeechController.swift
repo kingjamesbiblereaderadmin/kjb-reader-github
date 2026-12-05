@@ -172,15 +172,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         sessionInfo = "visionOS synthesizer-managed output"
         #elseif os(watchOS)
         let session = AVAudioSession.sharedInstance()
-        if !watchSessionConfigured {
-            do {
-                try session.setCategory(.playback, mode: .default, options: [])
-                try session.setActive(true, options: [])
-                watchSessionConfigured = true
-                watchSessionStatus = "configured on first playback"
-            } catch {
-                watchSessionStatus = "configuration error: \(error.localizedDescription)"
-            }
+        do {
+            // Re-assert and activate the playback session before every chapter
+            // or title-page narration. A previous chapter may have allowed the
+            // system to deactivate or change the audio route.
+            try session.setCategory(.playback, mode: .default, options: [])
+            try session.setActive(true, options: [])
+            watchSessionConfigured = true
+            watchSessionStatus = "playback session active for this narration"
+        } catch {
+            watchSessionConfigured = false
+            watchSessionStatus = "configuration error: \(error.localizedDescription)"
+            note("cannot start narration: audio session activation failed — \(error.localizedDescription)")
+            active = false
+            playing = false
+            paused = false
+            segments = []
+            return
         }
         let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
         sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(watchSessionStatus)"
@@ -329,24 +337,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let stamp = generation
         let keptRate = utterance.rate
         #if os(watchOS)
-        // The first request after launch can race the watch audio route becoming
-        // active. Let the session settle before submitting the opening words.
-        // Keep the same utterance and its identity so the first delegate ranges
-        // still drive the opening highlight without restarting the chapter.
+        // The session has now been synchronously activated for this narration;
+        // submit the utterance only after that activation has succeeded.
+        synth.speak(utterance)
+        // Only retry when the synthesizer has not even reported starting.
+        // A delayed first word-range callback alone must never replay verse 1.
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 300_000_000)
-            guard self.generation == stamp, self.active else { return }
-            self.note("audio session settled; starting first utterance")
-            self.synth.speak(utterance)
-
-            // Only retry when the synthesizer has not even reported starting.
-            // A delayed first word-range callback alone must never replay verse 1.
             try? await Task.sleep(nanoseconds: 1_800_000_000)
             guard self.generation == stamp, self.active,
                   !self.voiceStarted, !self.voiceProgress,
                   !self.synth.isSpeaking, !self.synth.isPaused,
                   self.lastUtterance == ObjectIdentifier(utterance) else { return }
-            self.note("no speech start after session warm-up; retrying with plain British voice")
+            self.note("no speech start after audio-session activation; retrying with plain British voice")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
             retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
