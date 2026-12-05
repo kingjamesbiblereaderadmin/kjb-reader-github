@@ -198,19 +198,17 @@ private struct TVBookList: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
                     Section {
-                        contentsSectionBody {
-                            ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                                Button {
-                                    open(item)
-                                } label: {
-                                    Label(item.title, systemImage: item.icon)
-                                        .kjbFont(22)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.vertical, 7)
-                                        .padding(.horizontal, 12)
-                                }
-                                .focused(focus, equals: .page(item))
+                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                            Button {
+                                open(item)
+                            } label: {
+                                Label(item.title, systemImage: item.icon)
+                                    .kjbFont(22)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 7)
+                                    .padding(.horizontal, 12)
                             }
+                            .focused(focus, equals: .page(item))
                         }
                     } header: {
                         contentsSectionHeader("MENU")
@@ -218,11 +216,9 @@ private struct TVBookList: View {
                     }
 
                     Section {
-                        contentsSectionBody {
-                            titleRow("old", "Title Page")
-                            ForEach(store.books.filter { $0.ot }) { b in
-                                row(b).id(b.abbr)
-                            }
+                        titleRow("old", "Title Page")
+                        ForEach(store.books.filter { $0.ot }) { b in
+                            row(b).id(b.abbr)
                         }
                     } header: {
                         contentsSectionHeader("OLD TESTAMENT")
@@ -230,11 +226,9 @@ private struct TVBookList: View {
                     }
 
                     Section {
-                        contentsSectionBody {
-                            titleRow("new", "Title Page")
-                            ForEach(store.books.filter { !$0.ot }) { b in
-                                row(b).id(b.abbr)
-                            }
+                        titleRow("new", "Title Page")
+                        ForEach(store.books.filter { !$0.ot }) { b in
+                            row(b).id(b.abbr)
                         }
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT")
@@ -255,17 +249,6 @@ private struct TVBookList: View {
                     proxy.scrollTo("section-header-\(key)", anchor: .top)
                 }
             }
-        }
-    }
-
-    /// Keep section rows as direct children of the LazyVStack Section.
-    /// Wrapping an entire testament in one card/VStack makes SwiftUI treat
-    /// dozens of rows as one section item and delays the pinned-header handoff.
-    private func contentsSectionBody<Content: View>(
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        Group {
-            content()
         }
     }
 
