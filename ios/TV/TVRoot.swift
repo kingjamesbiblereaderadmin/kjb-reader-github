@@ -1108,10 +1108,13 @@ private struct TVReader: View {
             // active stanza. The docked strip is a live position indicator,
             // not a replacement for the printed heading; otherwise Beth (and
             // every later stanza) disappears as soon as it becomes current.
-            if let heading = verse.h {
-                // Keep the printed stanza heading in the chapter permanently.
-                // After its name is spoken, the same heading also appears in
-                // the fixed strip as the reader's position indicator.
+            // During narration, the fixed strip takes over the active stanza
+            // after its name has been spoken. Hide only that one duplicate in
+            // the scrolling page; when playback stops, the printed heading is
+            // restored in the chapter for ordinary reading and navigation.
+            let headingOwnedByStrip = speech.active && !speech.onHeading
+                && activeStanzaStart?.n == verse.n
+            if let heading = verse.h, !headingOwnedByStrip {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
