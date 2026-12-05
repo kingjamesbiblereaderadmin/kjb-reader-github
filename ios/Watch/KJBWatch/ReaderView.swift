@@ -889,23 +889,13 @@ struct ReaderView: View {
 
                 if !speech.active {
                     if startAfterFollow, let first = verses.first {
-                        // First Play starts at the real printed stanza heading
-                        // (or verse 1 when the chapter has no stanza heading).
-                        let openingTarget: AnyHashable = first.h == nil
-                            ? AnyHashable(first.n)
-                            : AnyHashable("stanza-\(first.n)")
-                        withTransaction(transaction) {
-                            proxy.scrollTo(openingTarget, anchor: .top)
-                        }
-                        Task { @MainActor in
-                            try? await Task.sleep(nanoseconds: 140_000_000)
-                            guard startAfterFollow, !speech.active else { return }
-                            withTransaction(transaction) {
-                                proxy.scrollTo(openingTarget, anchor: .top)
-                            }
-                            startAfterFollow = false
-                            listen(from: nil)
-                        }
+                        // Start at the verse already at the top of the visible
+                        // reading area. Do not jump the reader back to verse 1:
+                        // speech.current will bring the verse into view only if
+                        // it is genuinely outside the viewport.
+                        let openingVerse = topVerse ?? first.n
+                        startAfterFollow = false
+                        listen(from: openingVerse)
                     } else {
                         let target: AnyHashable = speech.spoken == .end
                             ? AnyHashable("end") : AnyHashable(0)
@@ -926,19 +916,24 @@ struct ReaderView: View {
 
                 if let verse = speech.current {
                     let height = rowHeights[verse] ?? 0
-                    if height > screenHeight, screenHeight > 0 {
+                    let currentTop = rowTops[verse]
+                    let currentHeight = rowHeights[verse] ?? 0
+                    let alreadyVisible = currentTop.map {
+                        $0 < screenHeight && $0 + currentHeight > 0
+                    } ?? false
+                    if currentHeight > screenHeight, screenHeight > 0 {
                         let lineHeight = size * 1.25
-                        // Keep the line currently being spoken in place. Only move it up after
-                        // narration has advanced into the following line, so a scroll
-                        // never cuts the current line off before it is finished.
-                        let index = max(0, floor(CGFloat(speech.meter.value) * height / lineHeight) - 1)
-                        let anchor = index * lineHeight / (height - screenHeight)
+                        // Keep the spoken line at its current reading position.
+                        let index = max(0, floor(CGFloat(speech.meter.value) * currentHeight / lineHeight) - 1)
+                        let anchor = index * lineHeight / (currentHeight - screenHeight)
                         withTransaction(transaction) {
                             proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                         }
-                    } else {
+                    } else if !alreadyVisible {
+                        // Restore an off-screen verse near the middle, not at
+                        // the top edge, so resuming does not shove the text up.
                         withTransaction(transaction) {
-                            proxy.scrollTo(verse, anchor: .top)
+                            proxy.scrollTo(verse, anchor: .center)
                         }
                     }
                     Task { @MainActor in
@@ -947,6 +942,10 @@ struct ReaderView: View {
                         try? await Task.sleep(nanoseconds: 140_000_000)
                         guard speech.active, speech.current == verse else { return }
                         let laidOutHeight = rowHeights[verse] ?? 0
+                        let laidOutTop = rowTops[verse]
+                        let stillVisible = laidOutTop.map {
+                            $0 < screenHeight && $0 + laidOutHeight > 0
+                        } ?? false
                         if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
                             // Retain the same one-line delay after the lazy row has its final layout.
@@ -955,9 +954,9 @@ struct ReaderView: View {
                             withTransaction(transaction) {
                                 proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                             }
-                        } else {
+                        } else if !stillVisible {
                             withTransaction(transaction) {
-                                proxy.scrollTo(verse, anchor: .top)
+                                proxy.scrollTo(verse, anchor: .center)
                             }
                         }
                         if resumeAfterFollow {
@@ -1018,7 +1017,7 @@ struct ReaderView: View {
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        proxy.scrollTo("verse-text-\(verse)", anchor: .top)
+                        proxy.scrollTo("verse-text-\(verse)", anchor: .center)
                     }
                 case .endLine(let index):
                     // Colophon lines are separate speech segments. Bring each
