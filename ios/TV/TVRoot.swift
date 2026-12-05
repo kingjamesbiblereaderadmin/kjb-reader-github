@@ -653,6 +653,17 @@ private struct TVReader: View {
             }
         }
         .opacity(laidOut ? 1 : 0)
+        .onChange(of: laidOut) { ready in
+            guard ready else { return }
+            // A restored verse focus can win over the player on long chapters.
+            // Clear both reading focus targets and explicitly land on Play once
+            // the reader has completed its first layout pass.
+            focusedVerse = nil
+            focusedBlock = nil
+            DispatchQueue.main.async {
+                focusedControl = "play"
+            }
+        }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
         .onDisappear { speech.stop() }
