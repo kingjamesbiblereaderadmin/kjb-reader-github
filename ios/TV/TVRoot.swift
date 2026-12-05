@@ -309,7 +309,7 @@ private struct TVBookList: View {
         case .book(let abbr):
             title = store.books.first(where: { $0.abbr == abbr })?.ot == false
                 ? "NEW TESTAMENT" : "OLD TESTAMENT"
-        case .page:
+        case .page(_):
             title = "MENU"
         default:
             if let selected, let chosen = store.books.first(where: { $0.abbr == selected }) {
