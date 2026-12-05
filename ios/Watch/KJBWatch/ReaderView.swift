@@ -235,6 +235,17 @@ struct ReaderView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Book Contents")
+            Button {
+                jumpToTopRequest &+= 1
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(width: 20, height: 20)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Jump to top of chapter")
             Spacer(minLength: 0)
             // Keep the transport controls in one fixed-width group. A chapter
             // change or Play/Pause icon change must never redistribute the
@@ -281,16 +292,6 @@ struct ReaderView: View {
                     downOff: speed <= 1, upOff: speed >= 4,
                     label: "Reading speed")
             continueIcon
-            Button {
-                jumpToTopRequest &+= 1
-            } label: {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 10, weight: .semibold))
-                    .frame(width: 27, height: 22)
-                    .background(.quaternary, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Jump to top of chapter")
         }
         .padding(.bottom, 1)
     }
