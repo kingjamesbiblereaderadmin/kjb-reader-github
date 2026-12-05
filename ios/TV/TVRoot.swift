@@ -353,16 +353,16 @@ private struct TVChapterPicker: View {
                 .foregroundStyle(.primary)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 18)], spacing: 18) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 116), spacing: 14)], spacing: 14) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
-                                .kjbFont(26)
-                                .frame(width: 88, height: 88)
+                                .kjbFont(24)
+                                .frame(width: 72, height: 72)
                                 .contentShape(Circle())
-                                .padding(12)
+                                .padding(10)
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.circle)
@@ -1149,7 +1149,7 @@ private struct TVReader: View {
         // and neither does this now: the rule under the docked head sits right
         // above the stanza the reading has reached, so a second line there read
         // as a double rule with an empty band between them.
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: verse.h == nil ? 6 : 12) {
             // Keep every stanza heading in the Bible text, including the
             // active stanza. The docked strip is a live position indicator,
             // not a replacement for the printed heading; otherwise Beth (and
@@ -1162,7 +1162,9 @@ private struct TVReader: View {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 5)
+                    .padding(.bottom, 7)
                     .background(
                         RoundedRectangle(cornerRadius: 8)
                             .fill(speech.spoken == .heading(verse.n)
