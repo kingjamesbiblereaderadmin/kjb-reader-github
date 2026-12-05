@@ -244,9 +244,7 @@ struct ReaderView: View {
                                 disabled: !canMovePrevious,
                                 hint: place.abbr == "GEN" && place.chapter == 1
                                     ? "Open the Old Testament title page"
-                                    : place.abbr == "MAT" && place.chapter == 1
-                                      ? "Open the New Testament title page"
-                                      : "Go to the previous chapter") { move(-1) }
+                                    : "Go to the previous chapter") { move(-1) }
                 transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
                                 label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") {
                     toggleListen()
@@ -1256,13 +1254,20 @@ struct ReaderView: View {
             testamentPage = "old"
             return
         }
-        // Back from Matthew 1 returns to the New Testament title page, rather
-        // than skipping it into Malachi. It also arrives without playing.
+        // Previous from Matthew 1 returns directly to Malachi 4.
+        // The New Testament title page is reached by moving forward from
+        // Malachi 4, not by pressing Previous in Matthew 1.
         if step < 0, place.abbr == "MAT", place.chapter == 1 {
-            speech.stop()
-            place = Place(abbr: "MAL", chapter: 4)
-            load()
-            testamentPage = "new"
+            guard let previous = store.neighbour(of: place, step: -1) else { return }
+            let previousVerses = store.verses(previous.abbr, chapter: previous.chapter)
+            withTransaction(Transaction(animation: nil)) {
+                verses = previousVerses
+                place = previous
+                jump = nil
+                testamentPage = nil
+                resetStanzaTracking()
+            }
+            store.last = previous
             return
         }
         // Owner 2026-12-04: the end of the Old Testament shows the New Testament
