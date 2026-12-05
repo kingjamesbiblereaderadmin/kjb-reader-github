@@ -400,19 +400,18 @@ struct ReaderView: View {
             // repeat it. Bracketed words stay italic.
             if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                 Text(AttributedString.frontMatter(sub, size: 9, face: face))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 1)
-                    // Owner 2026-12-05: the Psalm's superscription lights while
-                    // the voice reads it, as it already does on the television,
-                    // so every part of the chapter answers the voice in turn.
+                    // Apply the wash to the text itself, just like the book
+                    // title above; layout and top spacing must not enlarge it.
                     .background(
                         RoundedRectangle(cornerRadius: 3)
                             .fill(speech.active && speech.spoken == .front
                                   ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 1)
             }
         }
         .frame(maxWidth: .infinity)
@@ -976,14 +975,16 @@ struct ReaderView: View {
             // backwards never leaves the reader without the printed heading.
             if let heading = verse.h {
                 Text(AttributedString.verse(heading.uppercased(), size: size, face: face))
-                    .id("stanza-\(verse.n)")
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
+                    // Match the book-title wash: highlight only the text's
+                    // own bounds, before the row's full-width layout modifiers.
                     .background(
                         RoundedRectangle(cornerRadius: 3)
                             .fill(namingThis ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
+                    .id("stanza-\(verse.n)")
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
             }
             Group {
                 if speaking {
