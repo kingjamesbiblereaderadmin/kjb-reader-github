@@ -210,7 +210,7 @@ struct ReaderView: View {
             .simultaneousGesture(TapGesture().onEnded { speech.stop() })
             Spacer(minLength: 0)
             barButton("chevron.left.2", label: "Previous chapter",
-                      disabled: store.neighbour(of: place, step: -1) == nil) { move(-1) }
+                      disabled: store.neighbour(of: place, step: -1) == nil && !(place.abbr == "GEN" && place.chapter == 1) && !(place.abbr == "MAT" && place.chapter == 1)) { move(-1) }
             barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
                       label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
             barButton("chevron.right.2", label: "Next chapter",
@@ -961,10 +961,15 @@ struct ReaderView: View {
         // or the explicit Continue hand-off from a title page may start speech.
         speech.stop()
         pageCarry = false
-        // Owner 2026-12-05: back from Matthew 1 returns to the New Testament title
-        // page, the page Malachi 4 leads to, instead of skipping it into Malachi.
-        // It arrives without playing: going back is not asking to be read to, and
-        // the page's own Listen button is right there.
+        // Manual Previous from Genesis 1 opens the Old Testament title page.
+        // Keep this separate from chapter lookup because Genesis has no earlier
+        // chapter in the Bible. The title page opens silently; Listen is explicit.
+        if step < 0, place.abbr == "GEN", place.chapter == 1 {
+            testamentPage = "old"
+            return
+        }
+        // Back from Matthew 1 returns to the New Testament title page, rather
+        // than skipping it into Malachi. It also arrives without playing.
         if step < 0, place.abbr == "MAT", place.chapter == 1 {
             speech.stop()
             place = Place(abbr: "MAL", chapter: 4)
