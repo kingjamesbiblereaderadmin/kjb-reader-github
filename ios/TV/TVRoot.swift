@@ -255,8 +255,7 @@ private struct TVBookList: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 0)
+                                .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .leading)
                                 .padding(.horizontal, 6)
                             }
                             .focused(focus, equals: .page(item))
@@ -342,8 +341,7 @@ private struct TVBookList: View {
         } label: {
             Label(label, systemImage: "book.closed")
                 .kjbFont(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 0)
+                .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .leading)
                 .padding(.horizontal, 6)
         }
         .focused(focus, equals: .page(.testament(key)))
