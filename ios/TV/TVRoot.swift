@@ -603,9 +603,9 @@ private struct TVReader: View {
     }
 
     private var shouldShowStanzaInStrip: Bool {
-        if let start = activeStanzaStart, speech.active,
-           transferredStanzas.contains(start.n) { return true }
-        return !currentStanzaHeadingVisible
+        // Manual scrolling and narration use the same viewport rule:
+        // show the docked label only after its printed heading leaves the page.
+        !currentStanzaHeadingVisible
     }
 
     /// Derive stanza position from the actual scroll viewport, not speech.current
@@ -882,12 +882,10 @@ private struct TVReader: View {
             .onChange(of: speech.spoken) { spoken in
                 guard speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
-                // The heading has finished being spoken. Cross-fade it from the
-                // text into the docked strip. Speech continues uninterrupted.
+                // Keep the printed heading in the Bible text. The docked
+                // label follows the viewport and appears only when it scrolls away.
                 readVerse = verse
                 topVerse = verse
-                // Switch the stanza heading immediately; animate only the scroll.
-                transferredStanzas.insert(verse)
                 withAnimation(.easeInOut(duration: 0.4)) {
                     proxy.scrollTo(verse, anchor: .top)
                 }
@@ -1161,7 +1159,7 @@ private struct TVReader: View {
             // Watch. The strip is a position indicator, not a replacement for
             // the Bible text; it only appears when the heading is out of view
             // or narration has advanced beyond speaking the heading.
-            if let heading = verse.h, !transferredStanzas.contains(verse.n) {
+            if let heading = verse.h {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
