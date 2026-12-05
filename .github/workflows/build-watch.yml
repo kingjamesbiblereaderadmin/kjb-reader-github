@@ -16,6 +16,12 @@ name: Build Apple Watch app
 # for the release that carries it. This workflow builds and verifies that
 # artifact; embedding it in ios/App/App.xcodeproj is the companion step.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/Watch/**'
+      - 'ios/SharedFonts/**'
+      - '.github/workflows/build-watch.yml'
   workflow_dispatch:
     inputs:
       mode:
