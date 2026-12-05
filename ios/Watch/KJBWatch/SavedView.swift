@@ -7,8 +7,6 @@ struct SavedView: View {
 
     var body: some View {
         List {
-            RoutePageHeading(route: .saved)
-                .listRowBackground(Color.clear)
             if store.saved.isEmpty {
                 Text("Tap a verse while reading to save or highlight it.")
                     .font(.footnote).foregroundStyle(.secondary)
