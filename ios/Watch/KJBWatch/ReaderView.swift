@@ -464,15 +464,15 @@ struct ReaderView: View {
     }
 
     private var currentStanzaVerse: Verse? {
-        // While narration is playing, use the spoken verse only during the
-        // brief geometry hand-off. When paused, the visible row is authoritative.
+        // The visible reading position is authoritative, whether the voice is
+        // playing, paused, or stopped. Playback already scrolls this viewport
+        // as it advances, while manual scrolling must immediately take over
+        // and move the stanza indicator in either direction.
+        // Never pin the strip to speech.current: that prevents manual scrolling
+        // from changing the stanza while narration is active or paused.
         // Never fall back to verse 1: an empty LazyVStack preference during a
         // scroll transition must not send Psalm 119 back to ALEPH.
-        // During narration the spoken verse is authoritative. Geometry can
-        // lag behind the voice at a stanza boundary; preferring topVerse here
-        // would leave the previous stanza in the fixed header for a moment.
-        let n = speech.active ? (speech.current ?? topVerse) : topVerse
-        guard let n else { return nil }
+        guard let n = topVerse else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
 
