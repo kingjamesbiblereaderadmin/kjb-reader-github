@@ -125,6 +125,16 @@ struct TitlePageView: View {
         }
         }
         HStack(spacing: 8) {
+            if target == .testament("old") {
+                Button {
+                    speech.stop()
+                    nav.home()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 12))
+                }
+                .accessibilityLabel("Back to main menu")
+            }
             Button { readPage() } label: {
                 Label(speech.playing ? "Pause" : "Listen",
                       systemImage: speech.playing ? "pause.fill" : "play.fill")
