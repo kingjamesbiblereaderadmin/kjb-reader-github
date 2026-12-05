@@ -53,9 +53,9 @@ private struct TVSidePageHeader: View {
             }
             .foregroundStyle(.primary)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 10)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
+            Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
         }
     }
 }
@@ -239,7 +239,7 @@ private struct TVBookList: View {
         // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 6, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 2, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -247,7 +247,7 @@ private struct TVBookList: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Label(item.title, systemImage: item.icon)
-                                        .kjbFont(15)
+                                         .kjbFont(14)
                                     Spacer(minLength: 0)
                                     if focus.wrappedValue == .page(item) {
                                         Image(systemName: "chevron.right")
@@ -302,7 +302,7 @@ private struct TVBookList: View {
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 32, alignment: .center)
+            .frame(height: 28, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
@@ -332,7 +332,7 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(16)
+                .kjbFont(15)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 0)
                 .padding(.horizontal, 6)
@@ -358,7 +358,7 @@ private struct TVBookList: View {
                     .frame(width: 16, height: 16)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(16)
+                    .kjbFont(15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -1397,19 +1397,19 @@ private struct TVAboutView: View {
         VStack(alignment: .leading, spacing: 0) {
 TVSidePageHeader(title: "About", icon: TVPage.about.icon, close: close)
 ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 12) {
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
                             .kjbFont(14, bold: true)
                             .foregroundStyle(.primary)
                         Text(item.1)
-                            .kjbFont(22)
+                            .kjbFont(18)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(14)
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
                     .focusable(true)
                     .focused($focused, equals: "credit-\(item.0)")
@@ -1419,7 +1419,7 @@ ScrollView {
                         .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
-                        .kjbFont(22)
+                        .kjbFont(18)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -1432,7 +1432,7 @@ ScrollView {
                         .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
-                        .kjbFont(22)
+                        .kjbFont(18)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -1444,11 +1444,11 @@ ScrollView {
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(24)
+            .padding(20)
         }
 }
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1491,7 +1491,7 @@ private struct TVGospelView: View {
         VStack(alignment: .leading, spacing: 0) {
 TVSidePageHeader(title: "Gospel", icon: TVPage.gospel.icon, close: close)
 ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words in the quoted verses
@@ -1499,7 +1499,8 @@ ScrollView {
                     Text(AttributedString.verse(block, size: gospelSize, face: gospelFace))
                         .multilineTextAlignment(index == 0 ? .center : .leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 8)
                         .frame(maxWidth: .infinity,
                                alignment: index == 0 ? .center : .leading)
                         // Owner 2026-12-04: focus is what lets the remote scroll.
@@ -1585,7 +1586,7 @@ private struct TVTextSettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
 TVSidePageHeader(title: "Font Settings", icon: TVPage.text.icon, close: close, mark: "Aa")
 ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
 
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
@@ -1603,8 +1604,8 @@ ScrollView {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-                .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+                .padding(18)
+                .background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.10), lineWidth: 1))
                 .focusable(true)
 
@@ -2018,10 +2019,10 @@ private struct TVSearchView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.12), lineWidth: 1))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .background(Color.white.opacity(0.085), in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.16), lineWidth: 1))
 
             HStack(spacing: 10) {
                 ForEach(TestamentScope.allCases) { option in
@@ -2188,10 +2189,10 @@ private struct TVResourcesView: View {
         VStack(alignment: .leading, spacing: 0) {
 TVSidePageHeader(title: "Resources", icon: TVPage.resources.icon, close: close)
 ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
 
                 ForEach(sections, id: \.0) { section in
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(section.0.uppercased())
                             .kjbFont(15, bold: true)
                             .tracking(1.8)
@@ -2204,18 +2205,18 @@ ScrollView {
                                     .kjbFont(20, bold: true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.0)
-                                        .kjbFont(20, bold: true)
+                                        .kjbFont(18, bold: true)
                                     Text(item.1)
-                                        .kjbFont(16)
+                                        .kjbFont(15)
                                     Text(item.2)
-                                        .kjbFont(16)
+                                        .kjbFont(13)
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(.vertical, 10)
-                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
                             .focusable(true)
                             .focused($focused, equals: "res-\(section.0)-\(item.0)")
