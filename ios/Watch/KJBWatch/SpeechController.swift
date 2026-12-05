@@ -72,9 +72,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// so the retry used to fire on a voice that was already on its way and
     /// queue a second reading behind it, which was heard as a long silence.
     private var voiceStarted = false
-    /// Configure Watch playback once at controller startup. Re-activating the
-    /// audio session on every Play press can block the UI thread.
+    /// Watch audio-session status, configured lazily on the first playback
+    /// request so app startup and menu interaction never wait for audio setup.
     private var watchSessionStatus = "not configured"
+    private var watchSessionConfigured = false
     /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
     /// show it, so a silent watch can say why it is silent.
     @Published private(set) var lastEvent: String =
@@ -88,16 +89,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     override init() {
         super.init()
         synth.delegate = self
-        #if os(watchOS)
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.playback, mode: .default, options: [])
-            try session.setActive(true, options: [])
-            watchSessionStatus = "configured at controller startup"
-        } catch {
-            watchSessionStatus = "configuration error: \(error.localizedDescription)"
-        }
-        #endif
     }
 
     /// Owner 2026-12-04: read with the British Apple voice. The best quality
@@ -189,7 +180,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Leave the system-managed app session untouched.
         trouble = "system-managed synthesizer output; app session untouched"
         #elseif os(watchOS)
-        // Already configured once when the Watch controller was created.
+        // Configure lazily on first Play, never during app startup. This keeps
+        // the home menu interactive while the audio subsystem is initialising.
+        if !watchSessionConfigured {
+            do {
+                try session.setCategory(.playback, mode: .default, options: [])
+                try session.setActive(true, options: [])
+                watchSessionConfigured = true
+                watchSessionStatus = "configured on first playback"
+            } catch {
+                watchSessionStatus = "configuration error: \(error.localizedDescription)"
+            }
+        }
         trouble = watchSessionStatus
         #else
         do {
