@@ -100,14 +100,12 @@ struct RootView: View {
                 }
                 .scrollIndicators(.hidden)
             }
+            // Use the same native navigation-title treatment as the
+            // Contents page. A custom principal toolbar item was still being
+            // composited beneath the watchOS time display, making the clock
+            // appear to hover over the app's own heading.
             .navigationTitle("KJB Reader")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    heading
-                        .padding(.horizontal, 4)
-                }
-            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView()
