@@ -511,7 +511,9 @@ struct ReaderView: View {
         // Numbered, so each line lights as it is read; Continue then carries
         // on into the first chapter.
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
-            if continueOn { openFirstChapter(key) }
+            // This is the New Testament title page at the Malachi/Matthew
+            // boundary. Once it has been read, Matthew 1 is always next.
+            openFirstChapter(key)
         }
     }
 
