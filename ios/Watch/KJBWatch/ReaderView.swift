@@ -819,16 +819,29 @@ struct ReaderView: View {
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
                 followed = 0
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: .top)
+                    proxy.scrollTo("stanza-\(verse)", anchor: .top)
                 }
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 180_000_000)
-                    proxy.scrollTo(verse, anchor: .top)
+                    proxy.scrollTo("stanza-\(verse)", anchor: .top)
                 }
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 followed = 0
+                // A stanza-opening verse has a separate scroll target on its
+                // printed heading. Align that heading, not the outer verse row,
+                // so the Beth/Aleph label cannot slip underneath the fixed strip.
+                if verses.first(where: { $0.n == verse })?.h != nil {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo("stanza-\(verse)", anchor: .top)
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 180_000_000)
+                        proxy.scrollTo("stanza-\(verse)", anchor: .top)
+                    }
+                    return
+                }
                 // Owner 2026-12-05: the screen only moves within the verse being
                 // read. A verse already whole on the screen is read where it
                 // stands, and when the screen does move it brings that verse's
@@ -916,6 +929,7 @@ struct ReaderView: View {
             // backwards never leaves the reader without the printed heading.
             if let heading = verse.h {
                 Text(AttributedString.verse(heading.capitalized, size: size, face: face))
+                    .id("stanza-\(verse.n)")
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
