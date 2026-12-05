@@ -814,6 +814,21 @@ struct ReaderView: View {
             }
             .onPreferenceChange(RowFrames.self) { frames in
                 updateTopVerse(frames: frames)
+
+                // Start only after the opening verse row has actually reported
+                // its laid-out frame. A fixed sleep can expire while the Watch
+                // is still building the LazyVStack, which starts narration with
+                // verse 1 off-screen and makes its first highlight appear late.
+                guard startAfterFollow, !speech.active,
+                      let firstVerse = verses.first?.n,
+                      frames[firstVerse] != nil else { return }
+                Task { @MainActor in
+                    await Task.yield()
+                    guard startAfterFollow, !speech.active,
+                          readerVisible, place == playingPlace || playingPlace == nil else { return }
+                    startAfterFollow = false
+                    listen(from: nil)
+                }
             }
             .onPreferenceChange(StanzaTop.self) { tops in
                 // Keep only the live positions for deciding whether the
@@ -898,12 +913,8 @@ struct ReaderView: View {
                         withTransaction(transaction) {
                             proxy.scrollTo(0, anchor: .top)
                         }
-                        Task { @MainActor in
-                            try? await Task.sleep(nanoseconds: 160_000_000)
-                            guard startAfterFollow, !speech.active else { return }
-                            startAfterFollow = false
-                            listen(from: nil)
-                        }
+                        // Narration begins from onPreferenceChange(RowFrames)
+                        // once verse 1 has completed its first layout pass.
                     } else {
                         let target: AnyHashable = speech.spoken == .end
                             ? AnyHashable("end") : AnyHashable(0)
