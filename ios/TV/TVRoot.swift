@@ -238,11 +238,11 @@ private struct TVBookList: View {
 
     var body: some View {
         GeometryReader { geometry in
-            // Scale the contents to the TV's actual available height. Keep rows
-            // compact enough to show several books, but retain a visible rhythm.
+            // Keep individual rows compact with modest breathing room. The larger
+            // separation belongs between the Menu, Old Testament and New Testament sections.
             let rowHeight = min(34, max(25, geometry.size.height * 0.034))
-            let rowGap = min(7, max(4, geometry.size.height * 0.005))
-            let rowVerticalInset = min(4, max(2, geometry.size.height * 0.003))
+            let rowGap = min(5, max(3, geometry.size.height * 0.0035))
+            let rowVerticalInset = min(2, max(1, geometry.size.height * 0.0018))
             let headerHeight = min(42, max(32, geometry.size.height * 0.041))
             let sectionGap = min(34, max(20, geometry.size.height * 0.027))
 
