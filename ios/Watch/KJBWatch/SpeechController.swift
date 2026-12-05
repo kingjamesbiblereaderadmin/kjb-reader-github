@@ -298,36 +298,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let location = (plain as NSString).length
             combined.append(spoken)
             plain += spokenPlain
-            // A full stop between parts gives the voice somewhere to breathe,
-            // unless the part already ends in punctuation of its own.
-            if let last = plain.last, !".!?;:\u{2026}".contains(last) {
-                combined.append(NSAttributedString(string: "."))
-                plain += "."
-            }
-            // Owner 2026-12-05: every verse, heading, colophon line and closing
-            // marker is followed by a beat before the next one begins. Without it
-            // the voice ran straight on into the next part while the wash still
-            // sat on the last words of the one before, so the voice was heard
-            // ahead of the light. The ellipsis is not spoken; it is the pause.
-            // Owner 2026-12-05: the ellipsis is a long stall, and after every
-            // verse it held the voice back longer than the light needed, which
-            // was heard as an ellipsis at the end of each one. After a verse, a
-            // colophon line or a closing marker the full stop above is the whole
-            // beat; only a stanza name and a title-page line keep the long hold,
-            // where the page waits on the name.
+            // Give each part one clean boundary. Headings and title-page
+            // lines use a single ellipsis for their deliberate pause; adding a
+            // full stop first created doubled punctuation and uneven TTS prosody.
+            // Verses, colophon lines and closing markers keep a single full stop.
             switch tag {
-            case .heading:
-                // Give the stanza heading a deliberate beat before its opening
-                // verse. The heading and verse remain in one utterance, so this
-                // creates a pause without starting a second voice over the first.
-                combined.append(NSAttributedString(string: " …"))
-                plain += " …"
-            case .frontLine:
-                // Keep the title-page line hold.
-                combined.append(NSAttributedString(string: " ."))
-                plain += " ."
+            case .heading, .frontLine:
+                if let last = plain.last, !".!?;:\u{2026}".contains(last) {
+                    combined.append(NSAttributedString(string: " …"))
+                    plain += " …"
+                }
             default:
-                break
+                if let last = plain.last, !".!?;:\u{2026}".contains(last) {
+                    combined.append(NSAttributedString(string: "."))
+                    plain += "."
+                }
             }
             let displayLength = (displayText as NSString).length
             parts.append((NSRange(location: location,
@@ -600,12 +585,25 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // them. Creating an independent Task for every word allowed actor
         // scheduling to bunch callbacks together, so the voice could move ahead
         // while the highlight was still catching up.
-        DispatchQueue.main.async { [weak self] in
+        // AVSpeechSynthesizer normally delivers Watch word callbacks on the
+        // main thread. Apply them immediately when it does, rather than adding
+        // another main-queue turn after the audio has already advanced. Keep a
+        // main-queue fallback for callbacks delivered off-thread.
+        if Thread.isMainThread {
             MainActor.assumeIsolated {
                 guard let self,
                       ObjectIdentifier(utterance) == self.lastUtterance,
                       !self.segments.isEmpty else { return }
                 self.applySpeechRange(characterRange)
+            }
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self,
+                          ObjectIdentifier(utterance) == self.lastUtterance,
+                          !self.segments.isEmpty else { return }
+                    self.applySpeechRange(characterRange)
+                }
             }
         }
     }
