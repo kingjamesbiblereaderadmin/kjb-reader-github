@@ -168,15 +168,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // can leave the voice reporting that it started with nothing coming out,
         // so the synthesizer is given its own output session.
         synth.usesApplicationAudioSession = false
-        // Owner 2026-12-04: visionOS runs the audio session for the app itself.
-        // Asking for a spoken-audio category in the headset raises an exception
-        // Swift cannot catch, which closed the app the moment Listen was pressed,
-        // so the session is left exactly as the system set it.
-        // Owner 2026-12-05: the category is left to the system, because asking
-        // for a spoken-audio category in the headset raises an exception Swift
-        // cannot catch. The session is still woken, though: left asleep the voice
-        // reported that it had started and nothing came out of the headset.
-        // visionOS speech uses the synthesizer's own output session
+        // Owner 2026-12-05: visionOS speech uses the synthesizer's own output
+        // session. The app session stays system-managed; setting its category or
+        // activating it here previously delayed the first visible Play response.
         // (usesApplicationAudioSession = false). Activating the app session is
         // unnecessary and can block the main thread before SwiftUI redraws Play.
         // Leave the system-managed app session untouched.
