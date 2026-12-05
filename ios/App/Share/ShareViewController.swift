@@ -102,9 +102,9 @@ class ShareViewController: UIViewController {
                         }
                         group.leave()
                     }
-                    // One best representation per provider; continue to other
-                    // providers so a split Safari share can still contribute.
-                    break
+                    // Try every advertised representation: some providers
+                    // claim plain text but only return a value for their rich
+                    // text or HTML representation.
                 }
             }
         }
