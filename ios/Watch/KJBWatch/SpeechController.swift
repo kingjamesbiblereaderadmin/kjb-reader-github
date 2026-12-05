@@ -245,7 +245,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // the ranges below still say which verse is being spoken.
         var combined = NSMutableAttributedString()
         var plain = ""
-        var parts: [(NSRange, Spoken)] = []
+        var parts: [(NSRange, Spoken, [Int], [Int], Int)] = []
         func add(_ piece: String, _ tag: Spoken, display displayPiece: String? = nil) {
             let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
             let displayText = (displayPiece ?? piece).trimmingCharacters(in: .whitespacesAndNewlines)
