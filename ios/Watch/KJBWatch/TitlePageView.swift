@@ -39,7 +39,7 @@ struct TitlePageView: View {
     }
 
     private func readPage() {
-        if speech.playing { speech.toggle(); return }
+        if speech.active { speech.toggle(); return }
         speech.stop()
         speech.read(lines: lines, speed: speed, numbered: true) {
             // Owner 2026-12-05: the page is followed by the book it opens.
