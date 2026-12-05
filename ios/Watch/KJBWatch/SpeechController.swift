@@ -114,8 +114,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// Text.Layout counts Swift Characters, not UTF-16 code units. Keep the
     /// printed-text offsets in that same unit so wrapped-line selection aligns.
     private func displayWordStarts(_ text: String) -> [Int] {
-        wordStarts(text).compactMap { offset in
-            guard let index = String.Index(utf16Offset: offset, in: text) else { return nil }
+        wordStarts(text).map { offset in
+            let index = String.Index(utf16Offset: offset, in: text)
             return text.distance(from: text.startIndex, to: index)
         }
     }
