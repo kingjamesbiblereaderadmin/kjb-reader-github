@@ -840,81 +840,100 @@ struct ReaderView: View {
                 followRequest &+= 1
             }
             .onChange(of: followRequest) { _ in
-                // Resuming must bring the voice's current highlight back into
-                // view. speech.current does not change when AVSpeechSynthesizer
-                // resumes, so the ordinary verse-change observer cannot do this.
-                guard speech.active else {
+                // A Play press is an explicit reposition request. On Watch,
+                // animated scrolls queue behind one another and feel very slow;
+                // use a single immediate alignment, then one short layout settle.
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+
+                if !speech.active {
                     if startAfterFollow, let first = verses.first {
-                        // A first-time Play starts at the chapter's opening
-                        // stanza when it has one, otherwise at verse 1. Bring
-                        // that position into view before starting the voice.
+                        // First Play starts at the real printed stanza heading
+                        // (or verse 1 when the chapter has no stanza heading).
                         let openingTarget: AnyHashable = first.h == nil
                             ? AnyHashable(first.n)
                             : AnyHashable("stanza-\\(first.n)")
-                        withAnimation(.easeInOut(duration: 0.25)) {
+                        withTransaction(transaction) {
                             proxy.scrollTo(openingTarget, anchor: .top)
                         }
                         Task { @MainActor in
-                            try? await Task.sleep(nanoseconds: 250_000_000)
+                            try? await Task.sleep(nanoseconds: 140_000_000)
                             guard startAfterFollow, !speech.active else { return }
-                            proxy.scrollTo(openingTarget, anchor: .top)
-                            try? await Task.sleep(nanoseconds: 180_000_000)
-                            guard startAfterFollow, !speech.active else { return }
+                            withTransaction(transaction) {
+                                proxy.scrollTo(openingTarget, anchor: .top)
+                            }
                             startAfterFollow = false
                             listen(from: nil)
                         }
                     } else {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo(0, anchor: .top)
+                        let target: AnyHashable = speech.spoken == .end
+                            ? AnyHashable("end") : AnyHashable(0)
+                        withTransaction(transaction) {
+                            proxy.scrollTo(target, anchor: .top)
+                        }
+                        if resumeAfterFollow {
+                            Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 140_000_000)
+                                guard resumeAfterFollow, speech.paused else { return }
+                                resumeAfterFollow = false
+                                speech.toggle()
+                            }
                         }
                     }
                     return
                 }
+
                 if let verse = speech.current {
                     let height = rowHeights[verse] ?? 0
                     if height > screenHeight, screenHeight > 0 {
                         let lineHeight = size * 1.25
                         let index = floor(CGFloat(speech.meter.value) * height / lineHeight)
                         let anchor = index * lineHeight / (height - screenHeight)
-                        withAnimation(.easeInOut(duration: 0.25)) {
+                        withTransaction(transaction) {
                             proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                         }
                     } else {
-                        withAnimation(.easeInOut(duration: 0.25)) {
+                        withTransaction(transaction) {
                             proxy.scrollTo(verse, anchor: .top)
                         }
                     }
-                    // LazyVStack may not have materialised a distant row yet;
-                    // repeat after layout so the resume target is not missed.
                     Task { @MainActor in
-                        // First scroll materialises the lazy verse row. Wait for
-                        // layout, then align it again before allowing speech to
-                        // resume, so the voice never starts while the reader is
-                        // still showing a different part of the chapter.
-                        try? await Task.sleep(nanoseconds: 220_000_000)
+                        // The first jump materialises a distant lazy row. One
+                        // layout pass is enough; avoid chained animated retries.
+                        try? await Task.sleep(nanoseconds: 140_000_000)
+                        guard speech.active, speech.current == verse else { return }
                         let laidOutHeight = rowHeights[verse] ?? 0
                         if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
                             let index = floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight)
                             let anchor = index * lineHeight / (laidOutHeight - screenHeight)
-                            proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                            withTransaction(transaction) {
+                                proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                            }
                         } else {
-                            proxy.scrollTo(verse, anchor: .top)
+                            withTransaction(transaction) {
+                                proxy.scrollTo(verse, anchor: .top)
+                            }
                         }
                         if resumeAfterFollow {
-                            try? await Task.sleep(nanoseconds: 120_000_000)
                             guard resumeAfterFollow, speech.paused else { return }
                             resumeAfterFollow = false
                             speech.toggle()
                         }
                     }
-                } else if speech.spoken == .end {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("end", anchor: .top)
-                    }
                 } else {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(0, anchor: .top)
+                    let target: AnyHashable = speech.spoken == .end
+                        ? AnyHashable("end") : AnyHashable(0)
+                    withTransaction(transaction) {
+                        proxy.scrollTo(target, anchor: .top)
+                    }
+                    if resumeAfterFollow {
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 140_000_000)
+                            guard resumeAfterFollow, speech.paused else { return }
+                            resumeAfterFollow = false
+                            speech.toggle()
+                        }
                     }
                 }
             }
@@ -1029,7 +1048,9 @@ struct ReaderView: View {
                 guard Double(index) != followed else { return }
                 followed = Double(index)
                 let anchor = index * lineHeight / (height - screenHeight)
-                withAnimation(.easeInOut(duration: 0.3)) {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
                     proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                 }
             }
@@ -1038,7 +1059,9 @@ struct ReaderView: View {
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
                 guard speech.active, speech.spoken == .end else { return }
-                withAnimation(.linear(duration: 0.3)) {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
                     proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
