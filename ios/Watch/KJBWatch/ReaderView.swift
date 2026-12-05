@@ -203,7 +203,7 @@ struct ReaderView: View {
         HStack(spacing: 4) {
             Button {
                 speech.stop()
-                dismiss()
+                nav.back()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
@@ -1230,8 +1230,22 @@ struct ReaderView: View {
             return
         }
         guard let next = store.neighbour(of: place, step: step) else { return }
-        place = next
-        load()
+
+        // Prepare the destination chapter before changing the visible place.
+        // Publishing the new reference and its verses in one non-animated
+        // transaction prevents the old Psalm 119 page from flashing between
+        // rapid Previous/Next presses, including at chapter 118 and 120.
+        let nextVerses = store.verses(next.abbr, chapter: next.chapter)
+        withTransaction(Transaction(animation: nil)) {
+            verses = nextVerses
+            place = next
+            jump = nil
+            topVerse = nil
+            rowTops.removeAll()
+            rowHeights.removeAll()
+            stanzaTops.removeAll()
+        }
+        store.last = next
     }
 
     /// Start reading aloud, or pause and resume what is already playing.
