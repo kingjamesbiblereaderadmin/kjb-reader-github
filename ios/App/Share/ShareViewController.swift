@@ -51,63 +51,41 @@ class ShareViewController: UIViewController {
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
         let stateQueue = DispatchQueue(label: "kjb.share.text")
         let group = DispatchGroup()
+        var found: String?
         // The activation rule matches ANY share containing public.text, so accept
         // every text representation an app may offer (Notes can hand over rich
         // text or raw data rather than a plain string). Plain text first.
-        // Rank representations explicitly. A provider may expose several
-        // conforming types and callbacks can finish in any order; taking the
-        // first callback made rich-text/HTML representations win over the
-        // selected plain text on some apps.
         let textTypes = [UTType.plainText.identifier, UTType.utf8PlainText.identifier,
-                         UTType.text.identifier, UTType.rtf.identifier, UTType.html.identifier]
-        var best: (priority: Int, text: String)?
+                         UTType.text.identifier, UTType.rtf.identifier]
 
         for item in items {
             for provider in item.attachments ?? [] {
-                for (priority, typeID) in textTypes.enumerated()
-                    where provider.hasItemConformingToTypeIdentifier(typeID) {
-                    group.enter()
-                    provider.loadItem(forTypeIdentifier: typeID, options: nil) { secured, _ in
-                        var candidate: String?
-                        if let s = secured as? String { candidate = s }
-                        else if let a = secured as? NSAttributedString { candidate = a.string }
-                        else if let url = secured as? URL { candidate = try? String(contentsOf: url, encoding: .utf8) }
-                        else if let data = secured as? Data {
-                            if typeID == UTType.rtf.identifier,
-                               let a = try? NSAttributedString(data: data,
-                                    options: [.documentType: NSAttributedString.DocumentType.rtf],
-                                    documentAttributes: nil) {
-                                candidate = a.string
-                            } else if typeID == UTType.html.identifier,
-                                      let a = try? NSAttributedString(data: data,
-                                    options: [.documentType: NSAttributedString.DocumentType.html],
-                                    documentAttributes: nil) {
-                                candidate = a.string
-                            } else {
-                                candidate = String(data: data, encoding: .utf8)
-                            }
+                guard let typeID = textTypes.first(where: { provider.hasItemConformingToTypeIdentifier($0) }) else { continue }
+                group.enter()
+                provider.loadItem(forTypeIdentifier: typeID, options: nil) { secured, _ in
+                    var candidate: String?
+                    if let s = secured as? String { candidate = s }
+                    else if let a = secured as? NSAttributedString { candidate = a.string }
+                    else if let url = secured as? URL { candidate = try? String(contentsOf: url, encoding: .utf8) }
+                    else if let data = secured as? Data {
+                        if typeID == UTType.rtf.identifier,
+                           let a = try? NSAttributedString(data: data, options: [:], documentAttributes: nil) {
+                            candidate = a.string
+                        } else {
+                            candidate = String(data: data, encoding: .utf8)
                         }
-                        if let c = candidate {
-                            let cleaned = c.trimmingCharacters(in: .whitespacesAndNewlines)
-                            if !cleaned.isEmpty {
-                                // Prefer plain text over rich text/HTML regardless
-                                // of provider callback order.
-                                stateQueue.sync {
-                                    if best == nil || priority < best!.priority {
-                                        best = (priority, cleaned)
-                                    }
-                                }
-                            }
-                        }
-                        group.leave()
                     }
-                    // Try every advertised representation: some providers
-                    // claim plain text but only return a value for their rich
-                    // text or HTML representation.
+                    if let c = candidate, !c.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        // loadItem's completion can arrive on ANY queue (and
+                        // possibly the main one), so guard the shared result
+                        // on a dedicated serial queue — never sync on main.
+                        stateQueue.sync { if found == nil { found = c } }
+                    }
+                    group.leave()
                 }
             }
         }
-        group.notify(queue: .main) { completion(best?.text) }
+        group.notify(queue: .main) { completion(found) }
     }
 
     private func buildUI() {
@@ -197,11 +175,41 @@ class ShareViewController: UIViewController {
         let text = (pendingText ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !text.isEmpty {
             UserDefaults(suiteName: Self.appGroupID)?.set(text, forKey: Self.pendingKey)
-            // Share extensions cannot launch their containing app through a
-            // documented iOS API. Save the lookup in the shared app group; the
-            // app consumes it as soon as the user returns to or opens KJB Reader.
+            // Best effort: bring the app forward so the lookup shows without
+            // the user having to switch to it. If this fails the lookup still
+            // happens the next time the user opens the app.
+            openContainingApp()
         }
         extensionContext?.completeRequest(returningItems: nil)
     }
 
+    /// Share extensions have no supported API to launch their containing app
+    /// (extensionContext.open only works for Today widgets). This walks the
+    /// responder chain to the host's UIApplication and calls the
+    /// open(_:options:completionHandler:) selector by name — the widely used
+    /// workaround. It also works on iOS 18, where the older openURL: selector
+    /// became a no-op. Trade-off: not a documented API, so it is isolated here
+    /// and easy to delete (the lookup then just waits for the next app open).
+    private func openContainingApp() {
+        guard let url = URL(string: "kjbreader://lookup") else { return }
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                let modern = NSSelectorFromString("openURL:options:completionHandler:")
+                if application.responds(to: modern) {
+                    typealias OpenFn = @convention(c) (AnyObject, Selector, NSURL, NSDictionary, AnyObject?) -> Void
+                    let imp = application.method(for: modern)
+                    let open = unsafeBitCast(imp, to: OpenFn.self)
+                    open(application, modern, url as NSURL, NSDictionary(), nil)
+                    return
+                }
+                let legacy = NSSelectorFromString("openURL:")
+                if application.responds(to: legacy) {
+                    _ = application.perform(legacy, with: url)
+                }
+                return
+            }
+            responder = current.next
+        }
+    }
 }

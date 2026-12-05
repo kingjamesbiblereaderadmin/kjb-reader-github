@@ -139,9 +139,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        // kjbreader://lookup — reserved for supported external deep links.
-        // The KJBShare extension stores selected text in the app group and
-        // consumePendingLookup() handles it when the user returns to the app.
+        // kjbreader://lookup — fired by the KJBShare extension right after it
+        // stores the shared text, purely to bring this app to the foreground.
+        // The text itself is consumed in consumePendingLookup() when the app
+        // becomes active, so there is nothing else to do here.
         if url.scheme?.lowercased() == "kjbreader" {
             return true
         }

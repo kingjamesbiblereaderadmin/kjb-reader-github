@@ -49,9 +49,8 @@ export default function HighlightToSearchTip({ compact = false }) {
               <li>Highlight a verse reference (like <span className="notranslate" translate="no">Romans 3:25</span>) or any word in another app, such as Notes, Safari or Messages.</li>
               <li>In the selection menu tap <strong>Share…</strong> (tap the <strong>›</strong> arrow if you don't see it).</li>
               <li>Tap the <strong><span className="notranslate" translate="no">KJB Reader</span></strong> icon, then press <strong>Look Up</strong>.</li>
-              <li>Then switch back to or open <strong><span className="notranslate" translate="no">KJB Reader</span></strong>. iOS requires this handoff; a share extension cannot force its containing app to launch.</li>
               <li>Don't see the <span className="notranslate" translate="no">KJB Reader</span> icon? Scroll the row of apps to the end, tap <strong>More</strong>, and switch on <strong><span className="notranslate" translate="no">KJB Reader</span></strong>.</li>
-              <li><span className="notranslate" translate="no">KJB Reader</span> then jumps to the verse or shows search results for a word or phrase.</li>
+              <li><span className="notranslate" translate="no">KJB Reader</span> opens and jumps straight to the verse, or shows search results for a word or phrase.</li>
             </ul>
           )}
         </div>
