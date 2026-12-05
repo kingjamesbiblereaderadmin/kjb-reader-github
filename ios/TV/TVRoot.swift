@@ -198,37 +198,51 @@ private struct TVBookList: View {
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             ScrollView {
-                // Keep the menu and testament headings in the same
-                // non-lazy content stack as their rows. This gives each heading
-                // a fixed place in the scrolling document: it is never pinned,
-                // reused, or drawn as an overlay above the books.
-                VStack(alignment: .leading, spacing: 0) {
-                    sectionHeading("MENU")
-                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                        Button {
-                            open(item)
-                        } label: {
-                            Label(item.title, systemImage: item.icon)
-                                .kjbFont(22)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 4)
-                                .padding(.horizontal, 10)
+                // Reserve a dedicated header band directly below the KJB Reader
+                // title. Section headers pin into this band while their books scroll
+                // underneath, rather than hovering over or covering a book row.
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    Section {
+                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                            Button {
+                                open(item)
+                            } label: {
+                                Label(item.title, systemImage: item.icon)
+                                    .kjbFont(22)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, 10)
+                            }
+                            .focused(focus, equals: .page(item))
                         }
-                        .focused(focus, equals: .page(item))
+                    } header: {
+                        sectionHeading("MENU")
+                            .frame(height: 42, alignment: .bottomLeading)
+                            .background(.regularMaterial)
                     }
 
-                    sectionHeading("OLD TESTAMENT")
-                        .id("section-start-old")
-                    titleRow("old", "Title Page")
-                    ForEach(store.books.filter { $0.ot }) { b in
-                        row(b).id(b.abbr)
+                    Section {
+                        titleRow("old", "Title Page")
+                        ForEach(store.books.filter { $0.ot }) { b in
+                            row(b).id(b.abbr)
+                        }
+                    } header: {
+                        sectionHeading("OLD TESTAMENT")
+                            .id("section-start-old")
+                            .frame(height: 42, alignment: .bottomLeading)
+                            .background(.regularMaterial)
                     }
 
-                    sectionHeading("NEW TESTAMENT")
-                        .id("section-start-new")
-                    titleRow("new", "Title Page")
-                    ForEach(store.books.filter { !$0.ot }) { b in
-                        row(b).id(b.abbr)
+                    Section {
+                        titleRow("new", "Title Page")
+                        ForEach(store.books.filter { !$0.ot }) { b in
+                            row(b).id(b.abbr)
+                        }
+                    } header: {
+                        sectionHeading("NEW TESTAMENT")
+                            .id("section-start-new")
+                            .frame(height: 42, alignment: .bottomLeading)
+                            .background(.regularMaterial)
                     }
                 }
                 .padding(.horizontal, 4)
