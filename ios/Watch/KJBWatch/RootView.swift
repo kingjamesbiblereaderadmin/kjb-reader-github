@@ -77,24 +77,15 @@ final class Nav: ObservableObject {
 }
 
 
-/// Gives each top-level Watch page an explicitly coloured title matching
-/// its home-screen card, while leaving the system Back control at default grey.
+/// Gives each top-level Watch page its matching title colour using the
+/// native watchOS navigation-title API. A custom principal toolbar item is
+/// unavailable on watchOS.
 struct RouteTitleModifier: ViewModifier {
     let route: Route
 
     func body(content: Content) -> some View {
         content
-            .navigationTitle(route.title)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text(route.title)
-                        .kjbFont(15, bold: true)
-                        .foregroundStyle(route.tint)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .accessibilityLabel(route.title)
-                }
-            }
+            .navigationTitle(Text(route.title).foregroundColor(route.tint))
     }
 }
 
