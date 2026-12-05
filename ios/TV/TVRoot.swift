@@ -1566,35 +1566,36 @@ ScrollView {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("TYPEFACE")
                         .kjbFont(20, bold: true)
                         .tracking(1.5)
                     LazyVGrid(
-                        columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 4),
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
                         alignment: .leading,
-                        spacing: 16
+                        spacing: 10
                     ) {
                         ForEach(ReaderFont.allCases) { option in
                             Button {
                                 faceRaw = option.rawValue
                             } label: {
-                                VStack(alignment: .leading, spacing: 10) {
+                                VStack(alignment: .leading, spacing: 5) {
                                     Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
-                                        .font(.system(size: 20))
-                                    // Each name is set in its own face, so the
-                                    // choice can be judged before it is made.
+                                        .font(.system(size: 16))
+                                    // Compact samples keep all four choices visible
+                                    // without making each tile feel oversized.
                                     Text(option.label)
-                                        .font(option.font(22, bold: true))
+                                        .font(option.font(19, bold: true))
                                         .lineLimit(2)
                                         .minimumScaleFactor(0.8)
                                     Text(option.note)
-                                        .kjbFont(16)
+                                        .kjbFont(13)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
                                         .fixedSize(horizontal: false, vertical: true)
-                                    Spacer(minLength: 0)
                                 }
-                                .padding(14)
-                                .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
+                                .padding(9)
+                                .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
                             }
                             .foregroundStyle(.primary)
                         }
