@@ -312,11 +312,28 @@ struct ContentsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                // The native Liquid Glass Back arrow returns to the previous
-                // page. The first testament row is the scroll-to-top target.
-                // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
-            // the testaments open and close with a button of their own.
-            Button { openOld.toggle() } label: {
+                // Main Menu is a normal Contents row, matching the
+                // Old/New Testament rows. The native Back arrow stays in the
+                // navigation bar and continues to pop to the previous page.
+                Button {
+                    nav.home()
+                } label: {
+                    HStack {
+                        Image(systemName: "house.fill")
+                            .symbolRenderingMode(.monochrome)
+                            .foregroundStyle(Color.gray)
+                        Text("Main Menu")
+                            .kjbFont(11, bold: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(Color.orange)
+                    }
+                }
+                .buttonStyle(.plain)
+                .id("contentsTop")
+
+                // The testaments open and close with a button of their own.
+                Button { openOld.toggle() } label: {
                 HStack {
                     Image(systemName: "books.vertical.fill")
                         .symbolRenderingMode(.monochrome)
@@ -329,7 +346,6 @@ struct ContentsView: View {
                 }
             }
             .buttonStyle(.plain)
-            .id("contentsTop")
 
             if openOld {
                 NavigationLink("Title Page", value: TitleTarget.testament("old"))
@@ -364,16 +380,6 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                // Main Menu is separate from the native Back arrow: it returns
-                // directly to the home screen instead of popping one page.
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        nav.home()
-                    } label: {
-                        Label("Main Menu", systemImage: "house")
-                    }
-                    .accessibilityLabel("Main Menu")
-                }
                 // Keep the page's Jump to Top control on the trailing side.
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
