@@ -589,6 +589,8 @@ private struct TVReader: View {
     @State private var pageHeight: CGFloat = 0
     /// The verse crossing the top of the reading viewport, as on Watch.
     @State private var topVerse: Int?
+    /// Stanza headings move into the docked strip once their spoken name is complete.
+    @State private var transferredStanzas: Set<Int> = []
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
@@ -603,7 +605,9 @@ private struct TVReader: View {
     }
 
     private var shouldShowStanzaInStrip: Bool {
-        !currentStanzaHeadingVisible
+        if let start = activeStanzaStart, speech.active,
+           transferredStanzas.contains(start.n) { return true }
+        return !currentStanzaHeadingVisible
     }
 
     /// Derive stanza position from the actual scroll viewport, not speech.current
@@ -691,8 +695,11 @@ private struct TVReader: View {
             }
         }
         .onChange(of: place) { _ in
-            // A newly opened or continued chapter should land on Play, not
-            // leave focus on a verse or a control from the previous chapter.
+            // A new chapter starts with its printed stanza headings intact.
+            transferredStanzas.removeAll()
+            topVerse = nil
+            readVerse = nil
+            manualVerse = nil
             focusedControl = "play"
         }
         .onAppear {
@@ -819,7 +826,8 @@ private struct TVReader: View {
                             .id("end")
                     }
                 }
-                .padding(.vertical, 30)
+                .padding(.top, store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30)
+                .padding(.bottom, 30)
                 .padding(.trailing, 40)
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -876,6 +884,9 @@ private struct TVReader: View {
             .onChange(of: speech.spoken) { spoken in
                 guard speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
+                // The heading has finished being spoken. Move that one heading
+                // out of the verse row and into the fixed header strip.
+                transferredStanzas.insert(verse)
                 readVerse = verse
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: .top)
@@ -1120,7 +1131,7 @@ private struct TVReader: View {
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 8)
+        .padding(.bottom, store.front.subscriptText(place.abbr, place.chapter) == nil ? 0 : 8)
         .id("top")
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
@@ -1142,7 +1153,8 @@ private struct TVReader: View {
             // Watch. The strip is a position indicator, not a replacement for
             // the Bible text; it only appears when the heading is out of view
             // or narration has advanced beyond speaking the heading.
-            if let heading = verse.h {
+            if let heading = verse.h,
+               !(speech.active && activeStanzaStart?.n == verse.n && transferredStanzas.contains(verse.n)) {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
