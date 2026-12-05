@@ -1522,28 +1522,34 @@ ScrollView {
                     Text("TYPEFACE")
                         .kjbFont(20, bold: true)
                         .tracking(1.5)
-                    ForEach(ReaderFont.allCases) { option in
-                        Button {
-                            faceRaw = option.rawValue
-                        } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                                Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(size: 20))
-                                VStack(alignment: .leading, spacing: 3) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 4),
+                        alignment: .leading,
+                        spacing: 16
+                    ) {
+                        ForEach(ReaderFont.allCases) { option in
+                            Button {
+                                faceRaw = option.rawValue
+                            } label: {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
+                                        .font(.system(size: 20))
                                     // Each name is set in its own face, so the
                                     // choice can be judged before it is made.
                                     Text(option.label)
-                                        .font(option.font(24, bold: true))
+                                        .font(option.font(22, bold: true))
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
                                     Text(option.note)
-                                        .kjbFont(17)
+                                        .kjbFont(16)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 0)
                                 }
-                                Spacer(minLength: 0)
+                                .padding(14)
+                                .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
                             }
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .foregroundStyle(.primary)
                         }
-                        .foregroundStyle(.primary)
                     }
                 }
             }
