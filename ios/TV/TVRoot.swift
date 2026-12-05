@@ -197,12 +197,24 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            ScrollView {
-                // Reserve a dedicated header band directly below the KJB Reader
-                // title. Section headers pin into this band while their books scroll
-                // underneath, rather than hovering over or covering a book row.
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    Section {
+            VStack(spacing: 0) {
+                // A dedicated, non-scrolling heading band sits below the KJB Reader
+                // title. Keeping it outside the ScrollView prevents tvOS from
+                // overlaying pinned section headers on top of focused book rows.
+                HStack(spacing: 0) {
+                    sectionHeading("MENU")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    sectionHeading("OLD TESTAMENT")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    sectionHeading("NEW TESTAMENT")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(height: 48)
+                .padding(.horizontal, 4)
+                .background(Color.black)
+
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -215,71 +227,45 @@ private struct TVBookList: View {
                             }
                             .focused(focus, equals: .page(item))
                         }
-                    } header: {
-                        sectionHeading("MENU")
-                            .frame(height: 42, alignment: .bottomLeading)
-                            .background(Color.black)
-                    }
 
-                    Section {
                         titleRow("old", "Title Page")
+                            .id("section-start-old")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
-                    } header: {
-                        sectionHeading("OLD TESTAMENT")
-                            .id("section-start-old")
-                            .frame(height: 42, alignment: .bottomLeading)
-                            .background(Color.black)
-                    }
 
-                    Section {
                         titleRow("new", "Title Page")
+                            .id("section-start-new")
                         ForEach(store.books.filter { !$0.ot }) { b in
                             row(b).id(b.abbr)
                         }
-                    } header: {
-                        sectionHeading("NEW TESTAMENT")
-                            .id("section-start-new")
-                            .frame(height: 42, alignment: .bottomLeading)
-                            .background(Color.black)
                     }
+                    .padding(.horizontal, 4)
+                    .padding(.top, 8)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 4)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
-            }
-            .coordinateSpace(name: "tvContentsScroll")
-            .frame(maxHeight: .infinity)
-            // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
-            // so the room can always see how much is left to scroll.
-            .scrollIndicators(.visible)
-            .onAppear {
-                if let selected { proxy.scrollTo(selected, anchor: .top) }
-            }
-            .onChange(of: selected) { value in
-                guard let value else { return }
-                // Focus-follow scrolling should not animate behind remote input.
-                proxy.scrollTo(value, anchor: .top)
-            }
-            // Owner 2026-12-04: the row focus lands on is scrolled into the
-            // middle of the column, so up and down never move out of sight.
-            .onChange(of: focus.wrappedValue) { value in
-                if case .page(.testament(let key))? = value {
-                    // Entering either testament starts that section at the
-                    // top of the scrolling viewport, directly beneath its
-                    // anchored section heading.
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        proxy.scrollTo("section-start-\(key)", anchor: .top)
+                .coordinateSpace(name: "tvContentsScroll")
+                .frame(maxHeight: .infinity)
+                .scrollIndicators(.visible)
+                .onAppear {
+                    if let selected { proxy.scrollTo(selected, anchor: .top) }
+                }
+                .onChange(of: selected) { value in
+                    guard let value else { return }
+                    proxy.scrollTo(value, anchor: .top)
+                }
+                .onChange(of: focus.wrappedValue) { value in
+                    if case .page(.testament(let key))? = value {
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) {
+                            proxy.scrollTo("section-start-\(key)", anchor: .top)
+                        }
+                        return
                     }
-                    return
+                    guard case .book(let abbr)? = value else { return }
+                    proxy.scrollTo(abbr, anchor: .center)
                 }
-                guard case .book(let abbr)? = value else { return }
-                // Keep the focused book visible without making every arrow press
-                // wait for a scrolling animation to finish.
-                proxy.scrollTo(abbr, anchor: .center)
             }
         }
     }
