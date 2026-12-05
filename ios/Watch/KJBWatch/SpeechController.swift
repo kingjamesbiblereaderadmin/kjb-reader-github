@@ -62,10 +62,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// highlight only ever moves forward.
     private var spokenText = ""
     private var litIndex = 0
-    /// The last word reported, and the measured seconds per character, used to
-    /// judge when the final word of a part has been said.
-    private var lastWord: (location: Int, time: Date)?
-    private var secondsPerChar: Double = 0.07
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
@@ -317,7 +313,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         spokenText = plain
         litIndex = 0
         meter.value = 0
-        lastWord = nil
         lastUtterance = ObjectIdentifier(utterance)
         active = true
         playing = true
@@ -468,20 +463,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.voiceProgress = true
             self.litIndex = index
             let segment = self.segments[index]
-            self.leadHighlight(from: index, word: characterRange)
             // Owner 2026-12-04: the position inside the verse is reported every
             // few words, not only when the verse changes.
             // Owner 2026-12-05: every part reports how far through it the voice
             // is, not only a verse. A colophon or a title line taller than the
             // screen can then be followed instead of being read off the bottom.
             let span = Double(max(1, segment.range.length))
-            // The watch delivers word-range callbacks after the audio has
-            // already begun that word. Count through the current word and look
-            // a little into the next one, so the line wash leads rather than
-            // trails the audible narration on the small display.
-            let callbackEnd = NSMaxRange(characterRange)
-            let lookAhead = 5.0
-            let done = Double(max(0, callbackEnd - segment.range.location)) + lookAhead
+            // Follow the word the synthesizer is actually speaking. No look-ahead:
+            // keep the current printed line lit until speech reaches the next.
+            let done = Double(max(0, NSMaxRange(characterRange) - segment.range.location))
             self.meter.value = min(1, max(0, done / span))
             self.light(segment.spoken)
         }
@@ -495,40 +485,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             current = number
         default:
             current = nil
-        }
-    }
-
-    /// The highlight moves on ahead of the voice: once the last word of a part
-    /// has had time to be said, the next part lights during the breath between
-    /// them, before it is heard.
-    private func leadHighlight(from index: Int, word: NSRange) {
-        let now = Date()
-        if let last = lastWord, word.location > last.location {
-            let each = now.timeIntervalSince(last.time) / Double(word.location - last.location)
-            // Long gaps are pauses, not the pace of the voice.
-            if each > 0.02, each < 0.15 { secondsPerChar = secondsPerChar * 0.7 + each * 0.3 }
-        }
-        lastWord = (word.location, now)
-        let segment = segments[index]
-        // Only punctuation may follow the final word.
-        let text = spokenText as NSString
-        let end = min(NSMaxRange(segment.range), text.length)
-        let after = NSMaxRange(word)
-        guard after <= end,
-              text.substring(with: NSRange(location: after, length: end - after))
-                .rangeOfCharacter(from: .alphanumerics) == nil,
-              index + 1 < segments.count else { return }
-        let next = segments[index + 1].spoken
-        let wait = min(1.2, max(0.12, Double(word.length) * secondsPerChar))
-        let stamp = generation
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-            // Not after a stop or pause, and never backwards.
-            guard self.generation == stamp, self.playing, self.spoken == segment.spoken,
-                  next != segment.spoken else { return }
-            self.litIndex = index + 1
-            self.meter.value = 0
-            self.light(next)
         }
     }
 
