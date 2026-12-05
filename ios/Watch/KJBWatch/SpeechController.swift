@@ -274,11 +274,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // beat; only a stanza name and a title-page line keep the long hold,
             // where the page waits on the name.
             switch tag {
-            case .heading, .frontLine:
-                // Owner 2026-12-05: an ellipsis is not silent. The voice says
-                // "horizontal ellipsis" out loud, which is what was heard after
-                // a title-page line and after a verse. The hold is a second full
-                // stop, which is never voiced as words.
+            case .frontLine:
+                // Keep the title-page line hold. Stanza headings already receive
+                // the sentence-ending full stop above; adding another stop here
+                // made the voice pause twice before the first verse of each stanza.
                 combined.append(NSAttributedString(string: " ."))
                 plain += " ."
             default:
