@@ -210,11 +210,11 @@ struct ReaderView: View {
             .simultaneousGesture(TapGesture().onEnded { speech.stop() })
             Spacer(minLength: 0)
             Button { move(-1) } label: {
-                Image(systemName: "chevron.left.2")
-                    .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 30, height: 30)
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 13, weight: .bold))
+                    .frame(width: 36, height: 36)
                     .background(.ultraThinMaterial, in: Circle())
-                    .contentShape(Rectangle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .disabled(!canMovePrevious)
@@ -545,7 +545,9 @@ struct ReaderView: View {
         testamentPage = nil
         place = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
         load()
-        listen(from: nil)
+        // Following a title page is silent when Continue is off. The user can
+        // always start playback explicitly with the Play control.
+        if continueOn { listen(from: nil) }
     }
 
     private var reading: some View {
