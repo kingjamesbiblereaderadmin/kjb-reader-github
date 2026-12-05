@@ -198,11 +198,11 @@ private struct TVBookList: View {
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             ScrollView {
-                // Each heading lives in the same scrolling stack as the
-                // section it names. They are ordinary rows, not pinned
-                // section-header overlays, so changing sections cannot make
-                // a heading float over the books or alter the list layout.
-                LazyVStack(alignment: .leading, spacing: 0) {
+                // Keep the menu and testament headings in the same
+                // non-lazy content stack as their rows. This gives each heading
+                // a fixed place in the scrolling document: it is never pinned,
+                // reused, or drawn as an overlay above the books.
+                VStack(alignment: .leading, spacing: 0) {
                     sectionHeading("MENU")
                     ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                         Button {
