@@ -419,8 +419,9 @@ struct VisionTestamentView: View {
     }
 
     private func read() {
-        if speech.playing { speech.toggle(); return }
-        speech.stop()
+        // A paused title-page reading is still active; resume it instead of
+        // stopping and restarting the page from its first line.
+        if speech.active { speech.toggle(); return }
         speech.read(lines: lines, speed: speed, numbered: true) {
             guard continueOn else { return }
             close()
