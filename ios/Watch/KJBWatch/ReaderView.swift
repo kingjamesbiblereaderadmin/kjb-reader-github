@@ -391,7 +391,7 @@ struct ReaderView: View {
                 // Owner 2026-12-04: the Hebrew name is upright, as the printed
                 // edition sets it. Only a bracketed supplied word is italic, and
                 // that is handled by the text builder, never by this line.
-                Text(AttributedString.verse(stanza.capitalized, size: 8, face: face))
+                Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
@@ -928,7 +928,7 @@ struct ReaderView: View {
             // showing the current stanza in the top strip. This means scrolling
             // backwards never leaves the reader without the printed heading.
             if let heading = verse.h {
-                Text(AttributedString.verse(heading.capitalized, size: size, face: face))
+                Text(AttributedString.verse(heading.uppercased(), size: size, face: face))
                     .id("stanza-\(verse.n)")
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
