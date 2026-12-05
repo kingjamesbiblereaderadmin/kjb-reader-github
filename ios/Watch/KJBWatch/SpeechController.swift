@@ -95,7 +95,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             try session.setActive(true, options: [])
             watchSessionStatus = "configured at controller startup"
         } catch {
-            watchSessionStatus = "configuration error: \\(error.localizedDescription)"
+            watchSessionStatus = "configuration error: \(error.localizedDescription)"
         }
         #endif
     }
@@ -188,13 +188,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // unnecessary and can block the main thread before SwiftUI redraws Play.
         // Leave the system-managed app session untouched.
         trouble = "system-managed synthesizer output; app session untouched"
+        #elseif os(watchOS)
+        // Already configured once when the Watch controller was created.
+        trouble = watchSessionStatus
         #else
         do {
-            #if os(watchOS)
-            try session.setCategory(.playback, mode: .default, options: [])
-            #else
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
-            #endif
             try session.setActive(true, options: [])
         } catch {
             trouble = "error \(error.localizedDescription)"
