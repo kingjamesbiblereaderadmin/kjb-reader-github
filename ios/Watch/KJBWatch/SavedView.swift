@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SavedView: View {
+    @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @Environment(\.readerFace) private var face
     @Environment(\.readerScale) private var scale
@@ -52,6 +53,7 @@ struct SavedView: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of saved verses")
+                    .disabled(speech.playing)
             }
         }
         }
