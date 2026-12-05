@@ -79,30 +79,10 @@ struct RouteTitleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .navigationTitle("")
-            // Apply the page accent to the navigation container as well as
-            // the custom title; watchOS otherwise inherits the system toolbar
-            // tint and can render principal-item content in neutral grey.
+            // Use watchOS's supported native navigation title. The custom
+            // .principal toolbar placement is unavailable on watchOS.
+            .navigationTitle(route.title)
             .tint(route.tint)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 4) {
-                        Image(systemName: route.icon)
-                            // Use a two-colour palette explicitly; hierarchical
-                            // symbols can be flattened to the Watch toolbar's
-                            // default secondary grey.
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(route.tint, route.tint)
-                        Text(route.title)
-                            .foregroundColor(route.tint)
-                    }
-                    .kjbFont(13, bold: true)
-                    .foregroundColor(route.tint)
-                    .tint(route.tint)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                }
-            }
     }
 }
 
@@ -151,16 +131,8 @@ struct RootView: View {
                     .listRowBackground(Color.clear)
                 }
             }
-            .navigationTitle("")
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("KJB Reader")
-                        .kjbFont(13, bold: true)
-                        .foregroundColor(.orange)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-            }
+            .navigationTitle("KJB Reader")
+            .tint(.orange)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView().routeTitle(.contents)
