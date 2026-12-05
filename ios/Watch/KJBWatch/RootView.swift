@@ -57,6 +57,12 @@ final class Nav: ObservableObject {
     @Published var handover = false
 
     func home() { path = NavigationPath() }
+
+    /// Return to the book selector (Contents), not the Watch app dashboard.
+    func contentsSelector() {
+        path = NavigationPath()
+        path.append(Route.contents)
+    }
 }
 
 struct RootView: View {
