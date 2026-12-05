@@ -21,8 +21,6 @@ struct SearchView: View {
 
     var body: some View {
         List {
-            RoutePageHeading(route: .search)
-                .listRowBackground(Color.clear)
             TextField("Search the Bible", text: $query)
                 .submitLabel(.search)
                 .onSubmit { run() }
