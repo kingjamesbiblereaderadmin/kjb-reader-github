@@ -623,7 +623,7 @@ struct ReaderView: View {
     private var reading: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
                     // The Psalm's superscription sits above verse 1, italic and
                     // centred, exactly where the phone puts it.
                     // Owner 2026-12-04: the hint is at the head of the chapter,
