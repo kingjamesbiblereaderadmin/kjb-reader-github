@@ -129,7 +129,7 @@ struct VisionTextView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.speed) private var speed = 4
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private let sample = "In the beginning God created the heaven and the earth."
@@ -196,12 +196,12 @@ struct VisionTextView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Reading speed").kjbFont(20, bold: true)
                     HStack(spacing: 10) {
-                        ForEach(1...6, id: \.self) { step in
+                        ForEach(1...4, id: \.self) { step in
                             Button { speed = step } label: {
                                 Text("\(step)")
                                     .font(.system(size: 18, weight: .semibold))
                                     .frame(width: 48, height: 44)
-                                    .background(step == min(6, max(1, speed))
+                                    .background(step == min(4, max(1, speed))
                                                 ? Color.accentColor.opacity(0.3) : Color.clear,
                                                 in: RoundedRectangle(cornerRadius: 10))
                                     .contentShape(Rectangle())
@@ -210,7 +210,7 @@ struct VisionTextView: View {
                             .hoverEffect(.highlight)
                         }
                     }
-                    Text("5 is the voice\u{2019}s own pace, 6 the fastest.")
+                    Text("Four slower settings. 4 is the fastest.")
                         .kjbFont(15)
                         .foregroundStyle(.secondary)
                 }
@@ -353,7 +353,7 @@ struct VisionTestamentView: View {
     @EnvironmentObject var speech: SpeechController
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.speed) private var speed = 4
     @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
@@ -483,7 +483,7 @@ struct VisionReader: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     // Owner 2026-12-05: the saved pace, not a fixed 5. The reader was reading at
     // step 5 whatever the reader had chosen, which is why it sounded blazing.
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.speed) private var speed = 4
     let chapters: () -> Void
     /// Owner 2026-12-05: after Malachi the testament's own title page is shown
     /// before Matthew, as the printed Bible has it.
@@ -835,13 +835,13 @@ struct VisionReader: View {
 
             // Owner 2026-12-05: the pace can be changed here, one step at a time,
             // and it is the same stored step the other platforms use.
-            Button { speed = speed >= 6 ? 1 : speed + 1 } label: {
+            Button { speed = speed >= 4 ? 1 : speed + 1 } label: {
                 Text("\(speed)")
                     .font(.system(size: 15, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .help("Speed: \(speed) of 6")
+            .help("Speed: \(min(4, max(1, speed))) of 4")
             .keyboardShortcut("s", modifiers: .command)
         }
         // Owner 2026-12-05: the bar uses the system's own button style. A glow
