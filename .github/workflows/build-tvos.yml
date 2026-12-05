@@ -1,4 +1,4 @@
-name: Apple TV — Prepare Xcode Project
+name: Apple TV — Build and Package Xcode Project
 
 on:
   push:
@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  package-apple-tv-xcode-project:
-    name: Package Apple TV Xcode project
+  build-apple-tv:
+    name: Build Apple TV app (tvOS Simulator)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
@@ -20,7 +20,7 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Stage the Xcode project and its source files
+      - name: Generate Apple TV Xcode project
         run: |
           set -euo pipefail
           stage="KJB-Reader-TV-Xcode"
@@ -31,9 +31,32 @@ jobs:
           cp -RL ios/SharedFonts "$stage/ios/SharedFonts"
           rm -rf "$stage"/ios/*/build
           ( cd "$stage/ios/TV" && xcodegen generate )
+
+      - name: Compile Apple TV app for tvOS Simulator
+        run: |
+          set -euo pipefail
+          if ! xcodebuild \
+            -project "KJB-Reader-TV-Xcode/ios/TV/KJBTV.xcodeproj" \
+            -scheme KJBTV \
+            -configuration Debug \
+            -destination 'generic/platform=tvOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/KJBTVDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build > "$RUNNER_TEMP/tv-build.log" 2>&1; then
+            tail -n 160 "$RUNNER_TEMP/tv-build.log"
+            exit 1
+          fi
+          tail -n 40 "$RUNNER_TEMP/tv-build.log"
+
+      - name: Package Xcode project
+        if: success()
+        run: |
+          set -euo pipefail
+          stage="KJB-Reader-TV-Xcode"
           cat > "$stage/README.txt" <<'TXT'
           KJB Reader for Apple TV - Xcode project
 
+          This project has passed the tvOS Simulator build in GitHub Actions.
           1. Unzip this folder somewhere permanent.
           2. Open ios/TV/KJBTV.xcodeproj in Xcode on your Mac.
           3. Select the KJBTV scheme, choose your Apple TV destination,
@@ -45,10 +68,20 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$stage" "$stage.zip"
           ls -lh "$stage.zip"
 
-      - name: Upload Xcode project
+      - name: Upload compiled Xcode project
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: KJB-Reader-TV-Xcode
           path: KJB-Reader-TV-Xcode.zip
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Apple TV build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KJB-Reader-TV-Build-Log
+          path: ${{ runner.temp }}/tv-build.log
+          if-no-files-found: ignore
           retention-days: 14
