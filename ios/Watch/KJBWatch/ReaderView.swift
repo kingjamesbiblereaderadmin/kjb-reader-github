@@ -116,8 +116,6 @@ struct ReaderView: View {
     @State private var stanzaTops: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
-    /// Avoid issuing a scroll animation for every spoken word in a long colophon.
-    @State private var endFollowedBucket = -1
     /// A Play press while paused asks the scroll view to return to the exact
     /// verse the watch voice has highlighted, even if the reader was scrolled
     /// far away while playback was paused.
@@ -962,12 +960,14 @@ struct ReaderView: View {
                 // while narration advances. Keep this chapter moving one verse
                 // at a time so the words being spoken continue through the stanza.
                 if place.abbr == "PSA", place.chapter == 119 {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(verse, anchor: .top)
-                    }
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 160_000_000)
-                        guard speech.active, speech.current == verse else { return }
+                    // Psalm 119 has a separate stanza/verse follow path. Do not
+                    // queue an animated scroll plus a delayed second scroll for
+                    // every verse: on Watch this can saturate the main actor and
+                    // freeze both the highlight and the controls. A single
+                    // immediate alignment per verse keeps playback responsive.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
                         proxy.scrollTo(verse, anchor: .top)
                     }
                     return
@@ -1017,14 +1017,9 @@ struct ReaderView: View {
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
                 guard speech.active, speech.spoken == .end else { return }
-                // The synthesizer reports progress several times per word.
-                // Scrolling with a fresh animation for every callback queues
-                // animations on the Watch and can make the entire reader appear
-                // frozen. Move only when progress enters the next small band.
-                let bucket = min(12, max(0, Int(value * 12)))
-                guard bucket != endFollowedBucket else { return }
-                endFollowedBucket = bucket
-                proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
+                withAnimation(.linear(duration: 0.3)) {
+                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
+                }
             }
         }
         .navigationTitle("")
