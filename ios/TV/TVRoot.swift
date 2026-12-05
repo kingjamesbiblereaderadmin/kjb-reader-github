@@ -115,9 +115,6 @@ struct TVRoot: View {
             // Gospel is the initial home focus; directional presses now move
             // through the visible menu rows and book list normally.
             .defaultFocus($focus, .page(.gospel))
-            .onAppear {
-                if focus == nil { focus = .page(.gospel) }
-            }
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
                          onAutoPlayDone: { autoPlayChapter = false },
@@ -141,13 +138,10 @@ struct TVRoot: View {
                 }
             }
         }
-        .onAppear {
-            // Owner 2026-12-04: the home starts with nothing selected. The
-            // first row lights when the remote is first used, not before, and
-            // the resting target takes the focus at once so the first press
-            // always goes somewhere.
-            if focus == nil { focus = .page(.gospel) }
-            DispatchQueue.main.async { if focus == nil { focus = .page(.gospel) } }
+        .onChange(of: welcomed) { isWelcomed in
+            // Re-establish the initial focus after the first-run welcome
+            // screen closes, when the home screen is actually interactive.
+            if isWelcomed { focus = .page(.gospel) }
         }
         // Owner 2026-12-04: the first launch opens on a welcome screen, so the
         // app introduces itself once and the home is entered from there.
@@ -253,26 +247,6 @@ private struct TVBookList: View {
                 guard let value else { return }
                 // Focus-follow scrolling should not animate behind remote input.
                 proxy.scrollTo(value, anchor: .top)
-            }
-            // Owner 2026-12-04: up, down and right all have a guaranteed path
-            // through the contents, so the remote is never stuck mid-list.
-            .onMoveCommand { direction in
-                switch direction {
-                case .up, .down:
-                    guard let current = focus.wrappedValue,
-                          let index = order.firstIndex(of: current) else {
-                        focus.wrappedValue = .book(selected ?? store.books.first?.abbr ?? "GEN")
-                        return
-                    }
-                    let step = direction == .down ? 1 : -1
-                    let next = min(max(index + step, 0), order.count - 1)
-                    guard next != index else { return }
-                    focus.wrappedValue = order[next]
-                case .right:
-                    if selected != nil { focus.wrappedValue = .chapter(1) }
-                default:
-                    break
-                }
             }
             // Owner 2026-12-04: the row focus lands on is scrolled into the
             // middle of the column, so up and down never move out of sight.
