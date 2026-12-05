@@ -47,7 +47,7 @@ struct GospelView: View {
             }
             .padding(.horizontal, 2)
         }
-        .navigationTitle("Gospel")
+        .routeTitle(.gospel)
     }
 }
 
@@ -131,7 +131,7 @@ struct ResourcesView: View {
                 }
             }
         }
-        .navigationTitle("Resources")
+        .routeTitle(.resources)
     }
 
     /// The address as a URL, adding https:// where the phone leaves it off.
@@ -208,7 +208,7 @@ struct AboutView: View {
             }
             .padding(.horizontal, 2)
         }
-        .navigationTitle("About")
+        .routeTitle(.about)
     }
 }
 
@@ -306,6 +306,6 @@ struct SettingsView: View {
             // Owner 2026-12-04: the settings say why headphones are worth it.
             Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
         }
-        .navigationTitle("Settings")
+        .routeTitle(.settings)
     }
 }
