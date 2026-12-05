@@ -209,7 +209,7 @@ private struct TVBookList: View {
         // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -217,7 +217,7 @@ private struct TVBookList: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Label(item.title, systemImage: item.icon)
-                                        .kjbFont(18)
+                                        .kjbFont(17)
                                     Spacer(minLength: 0)
                                     Image(systemName: "chevron.right")
                                         .kjbFont(12, bold: true)
@@ -300,7 +300,7 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(17)
+                .kjbFont(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 0)
                 .padding(.horizontal, 6)
@@ -319,14 +319,14 @@ private struct TVBookList: View {
         Button {
             pick(b)
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Text(String(b.name.prefix(1)))
                     .kjbFont(11, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 18, height: 18)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(20)
+                    .kjbFont(18)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
