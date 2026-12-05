@@ -88,6 +88,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// A pause can arrive before the headset reports that speech has begun.
     private var pauseWhenStarted = false
     private var voiceProgress = false
+    /// AVSpeechSynthesizer reports word ranges in order, but each callback is
+    /// hopped onto MainActor separately. Ignore an older queued callback if a
+    /// newer range has already been applied, so the highlight cannot fall behind.
+    private var lastCallbackLocation = -1
     /// Watch audio-session status, configured lazily on the first playback
     /// request so app startup and menu interaction never wait for audio setup.
     private var watchSessionStatus = "not configured"
@@ -178,6 +182,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         voiceStarted = false
         pauseWhenStarted = false
         voiceProgress = false
+        lastCallbackLocation = -1
         self.onFinished = onFinished
         var sessionInfo = "none"
         #if os(visionOS)
@@ -523,6 +528,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         onFinished = nil
         segments.removeAll()
         lastUtterance = nil
+        lastCallbackLocation = -1
         if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         playing = false
         paused = false
@@ -544,6 +550,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // never let that stale callback move the new reading's highlight.
             guard ObjectIdentifier(utterance) == self.lastUtterance,
                   !self.segments.isEmpty else { return }
+            // Delegate callbacks are delivered off the main actor and each one
+            // is enqueued separately. If the actor receives them out of order,
+            // an older word range must never overwrite a newer highlight.
+            guard characterRange.location >= self.lastCallbackLocation else { return }
+            self.lastCallbackLocation = characterRange.location
             // AVSpeechSynthesizer can report a range that straddles the
             // punctuation/space between two tagged parts. Choosing only the
             // last segment whose start precedes the callback can then keep the
