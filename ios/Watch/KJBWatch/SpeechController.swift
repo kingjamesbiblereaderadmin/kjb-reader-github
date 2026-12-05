@@ -105,7 +105,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func wordStarts(_ text: String) -> [Int] {
         let length = (text as NSString).length
         guard length > 0,
-              let regex = try? NSRegularExpression(pattern: #"\\S+"#) else { return [] }
+              let regex = try? NSRegularExpression(pattern: #"\S+"#) else { return [] }
         return regex.matches(in: text, range: NSRange(location: 0, length: length))
             .map { $0.range.location }
     }
