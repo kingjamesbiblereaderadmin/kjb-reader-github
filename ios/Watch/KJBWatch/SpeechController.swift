@@ -358,13 +358,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Use the voice selected by the user's visionOS system settings.
         // A nil voice lets AVSpeechSynthesizer choose the system default.
         utterance.voice = nil
-        #elseif os(tvOS)
-        // On Apple TV, prefer the standard installed British voice for the
-        // opening utterance. Selecting the highest-quality catalogue entry can
-        // choose a voice that is not yet ready on a cold speech-engine start.
+        #elseif os(tvOS) || os(watchOS)
+        // Use the standard installed British voice on TV and Watch. A catalogue
+        // voice can still be warming up on the first request after launch.
         utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
-        // Give tvOS time to bring its audio route fully online before the first
-        // phoneme. This is especially important on the first verse after launch.
+        // Let the playback route and speech engine settle before the first
+        // phoneme, preventing a clipped or distorted opening sound.
         utterance.preUtteranceDelay = 0.35
         #else
         utterance.voice = SpeechController.britishVoice()
@@ -397,32 +396,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // The session has now been synchronously activated for this narration;
         // submit the utterance only after that activation has succeeded.
         synth.speak(utterance)
-        // Only retry when the synthesizer has not even reported starting.
-        // A delayed first word-range callback alone must never replay verse 1.
+        // Allow a slow first-start to complete before considering a fallback.
+        // Retry only if there has been no start, no word progress and no active
+        // speech; a late callback must never replay the opening verse.
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            try? await Task.sleep(nanoseconds: 2_800_000_000)
             guard self.generation == stamp, self.active,
                   !self.voiceStarted, !self.voiceProgress,
                   !self.synth.isSpeaking, !self.synth.isPaused,
                   self.lastUtterance == ObjectIdentifier(utterance) else { return }
-            self.note("no speech start after audio-session activation; retrying with plain British voice")
+            self.note("no speech start after audio-session activation; one guarded system-voice retry")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
-            retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
+            retry.voice = nil
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
-
-            try? await Task.sleep(nanoseconds: 1_800_000_000)
-            guard self.generation == stamp, self.active,
-                  !self.voiceStarted, !self.voiceProgress,
-                  !self.synth.isSpeaking, !self.synth.isPaused,
-                  self.lastUtterance == ObjectIdentifier(retry) else { return }
-            self.note("British voice did not start; retrying with system voice")
-            let last = AVSpeechUtterance(string: plainChapter)
-            last.rate = keptRate
-            last.voice = nil
-            self.lastUtterance = ObjectIdentifier(last)
-            self.synth.speak(last)
         }
         #elseif os(visionOS)
         synth.speak(utterance)
