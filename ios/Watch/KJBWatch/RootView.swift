@@ -78,32 +78,29 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $nav.path) {
-            VStack(spacing: 0) {
-                // The title now lives in the native navigation toolbar. This
-                // reserves the same clock-safe top area used by Contents,
-                // while keeping the menu cards in their own scrolling region.
-                ScrollView {
-                    VStack(spacing: 8) {
-                        continueCard
-                        tileGrid
-                        NavigationLink(value: Route.about) {
-                            Label(Route.about.title, systemImage: Route.about.icon)
-                                .kjbFont(10)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 4)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 6)
+            // Use a native Watch List as the main-menu scrolling container,
+            // just as Contents does. A standalone ScrollView inside a VStack
+            // lets its content extend into the system time region on watchOS;
+            // List reserves that region and keeps the title clear of the clock.
+            List {
+                continueCard
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                    .listRowBackground(Color.clear)
+                tileGrid
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                    .listRowBackground(Color.clear)
+                NavigationLink(value: Route.about) {
+                    Label(Route.about.title, systemImage: Route.about.icon)
+                        .kjbFont(10)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
                 }
-                .scrollIndicators(.hidden)
+                .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
+                .listRowBackground(Color.clear)
             }
-            // Use the same native navigation-title treatment as the
-            // Contents page. A custom principal toolbar item was still being
-            // composited beneath the watchOS time display, making the clock
-            // appear to hover over the app's own heading.
+            .listStyle(.plain)
+            .scrollIndicators(.hidden)
             .navigationTitle("KJB Reader")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Route.self) { route in
