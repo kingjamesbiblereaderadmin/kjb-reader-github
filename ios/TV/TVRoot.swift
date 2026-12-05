@@ -1030,7 +1030,6 @@ private struct TVReader: View {
         // and neither does this now: the rule under the docked head sits right
         // above the stanza the reading has reached, so a second line there read
         // as a double rule with an empty band between them.
-        let namingThis = namingNow && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 6) {
             // Owner 2026-12-04: the stanza in view is named in the docked head,
             // under the chapter number, so its heading is not printed in the body;
@@ -1038,7 +1037,7 @@ private struct TVReader: View {
             // Owner 2026-12-04: the stanza named in the docked head is never
             // printed again in the body, not even while its first verse is read,
             // so the name is not shown twice when a stanza begins.
-            if let heading = verse.h, heading != currentStanza || namingThis {
+            if let heading = verse.h, heading != currentStanza {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
