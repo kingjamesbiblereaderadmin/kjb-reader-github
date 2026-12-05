@@ -203,9 +203,20 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
-                    Section {
+            VStack(alignment: .leading, spacing: 0) {
+                // These are permanent section labels, not SwiftUI Section
+                // headers. Keeping them outside the scrolling content means
+                // all three stay visible together and never hover, pin, or
+                // change position when the list moves between sections.
+                VStack(alignment: .leading, spacing: 0) {
+                    sectionHeading("MENU")
+                    sectionHeading("OLD TESTAMENT")
+                    sectionHeading("NEW TESTAMENT")
+                }
+                .padding(.horizontal, 4)
+
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 4) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -218,32 +229,23 @@ private struct TVBookList: View {
                             }
                             .focused(focus, equals: .page(item))
                         }
-                    } header: {
-                        sectionHeading("MENU").id("section-menu")
-                    }
 
-                    Section {
                         titleRow("old", "Title Page")
+                            .id("section-start-old")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
-                    } header: {
-                        sectionHeading("OLD TESTAMENT").id("section-old")
-                    }
 
-                    Section {
                         titleRow("new", "Title Page")
+                            .id("section-start-new")
                         ForEach(store.books.filter { !$0.ot }) { b in
                             row(b).id(b.abbr)
                         }
-                    } header: {
-                        sectionHeading("NEW TESTAMENT").id("section-new")
                     }
+                    .padding(.horizontal, 4)
+                    .padding(.top, 8)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 4)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
-            }
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -285,7 +287,7 @@ private struct TVBookList: View {
                     // top of the scrolling viewport, directly beneath its
                     // anchored section heading.
                     withAnimation(.easeOut(duration: 0.2)) {
-                        proxy.scrollTo("section-\(key)", anchor: .top)
+                        proxy.scrollTo("section-start-\(key)", anchor: .top)
                     }
                     return
                 }
