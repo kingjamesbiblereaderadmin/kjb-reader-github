@@ -205,31 +205,33 @@ private struct TVBookList: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
-                    // The app pages remain grouped before the Bible contents.
-                    Text("MENU")
-                        .kjbFont(20, bold: true)
-                        .foregroundStyle(.secondary)
-                        .tracking(1.5)
-                        .padding(.horizontal, 10)
-                        .padding(.top, 4)
-                        .padding(.bottom, 4)
-
-                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                        Button {
-                            open(item)
-                        } label: {
-                            Label(item.title, systemImage: item.icon)
-                                .kjbFont(22)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 4)
-                                .padding(.horizontal, 10)
+                    Section {
+                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                            Button {
+                                open(item)
+                            } label: {
+                                Label(item.title, systemImage: item.icon)
+                                    .kjbFont(22)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, 10)
+                            }
+                            .focused(focus, equals: .page(item))
                         }
-                        .focused(focus, equals: .page(item))
-                    }
 
-                    Divider()
-                        .padding(.horizontal, 10)
-                        .padding(.top, 12)
+                        Divider()
+                            .padding(.horizontal, 10)
+                            .padding(.top, 12)
+                    } header: {
+                        Text("MENU")
+                            .kjbFont(20, bold: true)
+                            .foregroundStyle(.secondary)
+                            .tracking(1.5)
+                            .padding(.horizontal, 10)
+                            .padding(.top, 4)
+                            .padding(.bottom, 4)
+                            .focusable(false)
+                    }
 
                     Section {
                         titleRow("old", "Title Page")
@@ -238,7 +240,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         header("Old Testament")
-                            .background(.regularMaterial)
+                            .focusable(false)
                     }
                     Section {
                         titleRow("new", "Title Page")
@@ -247,7 +249,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         header("New Testament")
-                            .background(.regularMaterial)
+                            .focusable(false)
                     }
                 }
                 .padding(.horizontal, 4)
