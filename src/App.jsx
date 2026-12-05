@@ -121,29 +121,33 @@ const getLoaderForPath = (pathname) => {
   return null;
 };
 
-// Preload all route chunks in the background after first paint so subsequent
-// navigations are instant (no Suspense delay = no blank page).
+// Warm only the Bible reader after the first screen has settled. Importing
+// every route at once made a large burst of JavaScript parsing/evaluation on
+// lower-powered phones, tablets and TV devices, competing with taps and scroll.
+// Every other page remains lazy-loaded when the user actually opens it.
 let _preloaded = false;
-function preloadAllRoutes() {
+function preloadReaderRoute() {
   if (_preloaded) return;
   _preloaded = true;
   const run = () => {
-    // Skip preloading when offline — chunks not yet cached would 404 and
-    // pollute the browser's failed-module map. Already-cached chunks still
-    // load fine on demand via the SW.
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-    // Also skip on a very weak connection — preloading every route competes
-    // with the page the reader is actually trying to open.
+
+    // Do not spend CPU/network in the background on data-saving or modest
+    // devices. The reader still loads normally on demand.
     try {
       const c = navigator.connection;
+      const memory = navigator.deviceMemory;
+      const cores = navigator.hardwareConcurrency;
       if (c && (c.saveData || c.effectiveType === 'slow-2g' || c.effectiveType === '2g')) return;
+      if ((typeof memory === 'number' && memory <= 2) ||
+          (typeof cores === 'number' && cores <= 2)) return;
     } catch {}
 
-    const imports = Object.values(loaders).map(fn => fn().catch(() => {}));
-
-    // After all chunks load, ask the SW to cache the newly-injected <script>
-    // tags so every route works fully offline next time.
-    Promise.all(imports).then(() => {
+    // The Bible reader is the main destination users are likely to open next.
+    // Leave all secondary routes to their existing lazy import on navigation.
+    loaders.BibleReader().then(() => {
+      // Once the reader chunk is ready, let the service worker cache the
+      // scripts already present; this remains a background/offline enhancement.
       try {
         if (navigator.serviceWorker?.controller) {
           const urls = [];
@@ -158,12 +162,14 @@ function preloadAllRoutes() {
           }
         }
       } catch {}
-    });
+    }).catch(() => {});
   };
+
   if ('requestIdleCallback' in window) {
-    requestIdleCallback(run, { timeout: 2000 });
+    requestIdleCallback(run, { timeout: 5000 });
   } else {
-    setTimeout(run, 300);
+    // Give the first screen and its initial interactions time to settle.
+    setTimeout(run, 1500);
   }
 }
 
@@ -265,7 +271,7 @@ const AuthenticatedApp = () => {
   }, [location.pathname]);
 
   // Preload route chunks in background
-  useEffect(() => { preloadAllRoutes(); }, []);
+  useEffect(() => { preloadReaderRoute(); }, []);
 
   // App mounted successfully — clear the one-shot chunk-reload guard so a
   // future genuine chunk failure can auto-recover again.
