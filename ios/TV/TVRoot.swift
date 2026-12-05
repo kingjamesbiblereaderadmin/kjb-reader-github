@@ -957,6 +957,12 @@ private struct TVReader: View {
                 default: break
                 }
             }
+            // Restore printed stanza headings whenever narration ends or stops.
+            // A transferred heading must not remain hidden on the next replay.
+            .onChange(of: speech.active) { active in
+                guard !active else { return }
+                transferredStanzas.removeAll()
+            }
         }
         }
     }
@@ -1049,9 +1055,10 @@ private struct TVReader: View {
                     }
                     .focused($focusedControl, equals: "play")
                     Button {
-                        // Stop halts narration in place. Keep the current
-                        // verse, scroll position and stanza context unchanged.
+                        // Stop ends this pass and restores the printed stanza
+                        // heading, so Play can announce and highlight it again.
                         speech.stop()
+                        transferredStanzas.removeAll()
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
