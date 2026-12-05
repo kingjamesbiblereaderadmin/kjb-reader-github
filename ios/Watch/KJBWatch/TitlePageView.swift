@@ -53,47 +53,6 @@ struct TitlePageView: View {
         }
     }
 
-    private var testamentTimeStrip: some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .frame(height: 42)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-            }
-            .overlay(alignment: .topLeading) {
-                if case .testament = target {
-                    Button {
-                        speech.stop()
-                        nav.contentsSelector()
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 12, weight: .semibold))
-                            .frame(width: 28, height: 28)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.leading, 5)
-                    .padding(.top, 6)
-                    .accessibilityLabel("Back to book selector")
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    jumpToTopRequest &+= 1
-                } label: {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 28, height: 28)
-                        .background(.ultraThinMaterial, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, 5)
-                .padding(.top, 6)
-                .accessibilityLabel("Jump to top of title page")
-            }
-            .frame(maxWidth: .infinity)
-    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -158,6 +117,32 @@ struct TitlePageView: View {
             withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(0, anchor: .top) }
         }
         }
+        // Navigation controls sit in their own row below the title-page
+        // content, not floating over it in the clock/header area.
+        HStack(spacing: 14) {
+            if case .testament = target {
+                Button {
+                    speech.stop()
+                    nav.contentsSelector()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back to book selector")
+            }
+            Button {
+                jumpToTopRequest &+= 1
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 12, weight: .semibold))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Jump to top of title page")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 3)
+
         HStack(spacing: 8) {
             if target == .testament("new") {
                 NavigationLink(value: Place(abbr: "MAL", chapter: 4)) {
@@ -195,12 +180,6 @@ struct TitlePageView: View {
         .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // Reserve the clock/header area instead of drawing over the scrolling
-        // title-page text. This keeps the testament heading from sitting under
-        // the pinned Old/New Testament strip.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            testamentTimeStrip
-        }
         .navigationTitle(Text("Title Page").foregroundColor(target == .testament("new") ? .pink : .orange))
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
