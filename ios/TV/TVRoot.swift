@@ -300,7 +300,9 @@ private struct TVBookList: View {
                             .id("section-header-new")
                     }
                 }
+                // Keep pinned headers comfortably below the top edge when the remote scrolls.
                 .padding(.horizontal, 8)
+                .padding(.top, 14)
                 .padding(.bottom, 40)
             }
             .coordinateSpace(name: "tvContentsScroll")
@@ -318,15 +320,23 @@ private struct TVBookList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: height, alignment: .center)
+            .padding(.vertical, 5)
+            // The full pinned-header footprint is opaque, not just its rounded label.
+            // This prevents the title-page row or the next section from showing through.
             .background {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(.regularMaterial)
+                Color.black
                     .overlay {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                            .fill(Color.white.opacity(0.10))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
+                            }
+                            .padding(.horizontal, 2)
                     }
             }
-            .padding(.bottom, 4)
+            .padding(.bottom, 6)
+            .zIndex(2)
     }
 
     /// The TV remote follows the same visual order as the visible contents.
