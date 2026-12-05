@@ -1109,27 +1109,18 @@ private struct TVReader: View {
             // not a replacement for the printed heading; otherwise Beth (and
             // every later stanza) disappears as soon as it becomes current.
             if let heading = verse.h {
-                // Once the reader has passed a stanza heading, its name
-                // moves into the fixed strip in BOTH manual and spoken reading.
-                // While the voice is actually announcing the heading, keep the
-                // printed heading visible and let the strip step aside; as soon
-                // as its verse begins, show it in the strip and hide this copy.
-                let isActiveStanza = activeStanzaStart?.n == verse.n && (
-                    speech.playing
-                        ? !speech.onHeading
-                        : (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
-                )
-                if !isActiveStanza {
-                    Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 3)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(speech.spoken == .heading(verse.n)
-                                      ? Color.accentColor.opacity(0.30) : Color.clear)
-                        )
-                }
+                // Keep the printed stanza heading in the chapter permanently.
+                // After its name is spoken, the same heading also appears in
+                // the fixed strip as the reader's position indicator.
+                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(speech.spoken == .heading(verse.n)
+                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
             }
             if speaking {
                 let words = AttributedString.numberedVerseText(verse, size: textSize,
