@@ -664,17 +664,18 @@ struct ReaderView: View {
                     // end markers close Malachi and Revelation.
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
                         Text(AttributedString.frontMatter(colophon, size: size, face: face))
+                            // Match the book, stanza and subscript highlight:
+                            // apply the wash to the text before full-width layout
+                            // and spacing, using the same corner radius.
+                            .background(
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(speech.active && speech.spoken == .end
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 8)
-                            // Owner 2026-12-05: the colophon lights while the
-                            // voice reads it, as the verse and the stanza do.
-                            .background(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(speech.active && speech.spoken == .end
-                                          ? Color.accentColor.opacity(0.30) : Color.clear)
-                            )
                             .id("end")
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
