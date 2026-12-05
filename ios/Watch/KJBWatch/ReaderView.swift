@@ -169,7 +169,13 @@ struct ReaderView: View {
         // Owner 2026-12-04: the New Testament title page takes the screen after
         // Malachi 4, and Matthew 1 follows it.
         .overlay {
-            if let key = testamentPage { testamentOverlay(key) }
+            if let key = testamentPage {
+                testamentOverlay(key)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing),
+                        removal: .move(edge: .leading)
+                    ))
+            }
         }
         // Owner 2026-12-04: the system bar is hidden so the player and the back
         // button share one row above the words instead of crowding the text.
