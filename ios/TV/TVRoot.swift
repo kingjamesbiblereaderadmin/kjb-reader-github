@@ -247,7 +247,7 @@ private struct TVBookList: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Label(item.title, systemImage: item.icon)
-                                         .kjbFont(15)
+                                         .kjbFont(14)
                                     Spacer(minLength: 0)
                                     if focus.wrappedValue == .page(item) {
                                         Image(systemName: "chevron.right")
@@ -255,7 +255,7 @@ private struct TVBookList: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
-                                .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: 22, maxHeight: 22, alignment: .leading)
                                 .padding(.horizontal, 6)
                             }
                             .focused(focus, equals: .page(item))
@@ -305,7 +305,7 @@ private struct TVBookList: View {
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 36, alignment: .center)
+            .frame(height: 32, alignment: .center)
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Color.white.opacity(0.09))
@@ -340,8 +340,8 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(16)
-                .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .leading)
+                .kjbFont(14)
+                .frame(maxWidth: .infinity, minHeight: 22, maxHeight: 22, alignment: .leading)
                 .padding(.horizontal, 6)
         }
         .focused(focus, equals: .page(.testament(key)))
@@ -362,20 +362,20 @@ private struct TVBookList: View {
                 Text(String(b.name.prefix(1)))
                     .kjbFont(10, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 16, height: 16)
+                    .frame(width: 14, height: 14)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(16)
+                    .kjbFont(14)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if selected == b.abbr {
                     Image(systemName: "chevron.right")
-                        .kjbFont(14, bold: true)
+                        .kjbFont(12, bold: true)
                 }
             }
             .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 22, maxHeight: 22, alignment: .leading)
         }
         .focused(focus, equals: .book(b.abbr))
     }
