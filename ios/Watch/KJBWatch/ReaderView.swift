@@ -128,6 +128,9 @@ struct ReaderView: View {
     @State private var jumpToTopRequest = 0
     /// Resume only after the saved spoken verse has been brought back into view.
     @State private var resumeAfterFollow = false
+    /// Each fresh Play press owns one startup request. This prevents duplicate
+    /// layout callbacks or an old delayed start from submitting speech twice.
+    @State private var freshStartRequest = 0
     /// First-time Play waits for the opening verse or its stanza heading to
     /// reach the top of the reading area before narration begins.
     @State private var startAfterFollow = false
@@ -171,6 +174,7 @@ struct ReaderView: View {
                     // aside while a testament title page is the thing read.
                     if testamentPage == nil { heading }
                     topBar
+                    audioControls
                     stripOptions
                 }
                 .padding(.horizontal, 1)
@@ -209,33 +213,31 @@ struct ReaderView: View {
         }
     }
 
-    /// The back button and the player, side by side in the same glass, above the
-    /// chapter and never over it.
+    /// Main navigation stays separate from the audio transport, so Play is
+    /// always in its own predictable row and never competes with Back/Contents.
     private var topBar: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 5) {
             Button {
-                // The reader's Back control returns directly to the home menu.
-                // This avoids replaying stale destinations (Resources, Saved, etc.)
-                // left in the shared Watch navigation path.
                 speech.stop()
+                playingPlace = nil
                 nav.home()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 22, height: 22)
                     .background(.ultraThinMaterial, in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
-            // Keep Book Contents available beside Back throughout the reader.
             Button {
                 speech.stop()
+                playingPlace = nil
                 nav.contentsSelector()
             } label: {
                 Image(systemName: "list.bullet")
                     .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 22, height: 22)
                     .background(.ultraThinMaterial, in: Circle())
                     .contentShape(Circle())
             }
@@ -246,36 +248,43 @@ struct ReaderView: View {
             } label: {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 22, height: 22)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Jump to top of chapter")
             .disabled(speech.playing)
             Spacer(minLength: 0)
-            // Keep the transport controls in one fixed-width group. A chapter
-            // change or Play/Pause icon change must never redistribute the
-            // neighbouring buttons across the top bar.
-            HStack(spacing: 2) {
-                transportButton("chevron.left", label: "Previous chapter",
-                                disabled: !canMovePrevious,
-                                hint: place.abbr == "GEN" && place.chapter == 1
-                                    ? "Open the Old Testament title page"
-                                    : "Go to the previous chapter") { move(-1) }
-                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") {
-                    toggleListen()
-                }
-                transportButton("chevron.right.2", label: "Next chapter",
-                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-                transportButton("bookmark", label: "Save with a highlight colour or listen from a verse") {
-                    verseActions()
-                }
-            }
-            .frame(width: 110, alignment: .trailing)
-            .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, 1)
+    }
+
+    /// Dedicated playback row: previous chapter, Play/Pause, Stop, next chapter.
+    /// Keeping Stop explicit gives the Watch a reliable way out of a stale
+    /// pending/paused state without disturbing the reader's text settings.
+    private var audioControls: some View {
+        HStack(spacing: 7) {
+            transportButton("backward.end.fill", label: "Previous chapter",
+                            disabled: !canMovePrevious) { move(-1) }
+            transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") {
+                toggleListen()
+            }
+            transportButton("stop.fill", label: "Stop reading",
+                            disabled: !speech.active && !speech.playing) {
+                speech.stop()
+                playingPlace = nil
+                startAfterFollow = false
+                resumeAfterFollow = false
+            }
+            transportButton("forward.end.fill", label: "Next chapter",
+                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+            transportButton("bookmark", label: "Verse actions and listen from a verse") {
+                verseActions()
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 1)
     }
 
     /// Owner 2026-12-04: text size and reading speed sit in the strip as well,
@@ -815,20 +824,10 @@ struct ReaderView: View {
             .onPreferenceChange(RowFrames.self) { frames in
                 updateTopVerse(frames: frames)
 
-                // Start only after the opening verse row has actually reported
-                // its laid-out frame. A fixed sleep can expire while the Watch
-                // is still building the LazyVStack, which starts narration with
-                // verse 1 off-screen and makes its first highlight appear late.
-                guard startAfterFollow, !speech.active,
-                      let firstVerse = verses.first?.n,
-                      frames[firstVerse] != nil else { return }
-                Task { @MainActor in
-                    await Task.yield()
-                    guard startAfterFollow, !speech.active,
-                          readerVisible, place == playingPlace || playingPlace == nil else { return }
-                    startAfterFollow = false
-                    listen(from: nil)
-                }
+                // Fresh playback is started by the explicit request task below,
+                // not by this preference callback. A preference value may not
+                // change when the reader is already at the top, which previously
+                // left Play waiting forever for a callback that never arrived.
             }
             .onPreferenceChange(StanzaTop.self) { tops in
                 // Keep only the live positions for deciding whether the
@@ -904,17 +903,35 @@ struct ReaderView: View {
 
                 if !speech.active {
                     if startAfterFollow, !verses.isEmpty {
-                        // A fresh Play always begins at the chapter opening:
-                        // book/chapter announcement, subscript, then verse 1
-                        // (including its printed stanza heading when present).
-                        // Reset the reading viewport to its opening before the
-                        // voice starts; a previous manual scroll must not change
-                        // the first-play starting verse.
+                        // Always return to the opening before a fresh chapter
+                        // read. Then wait explicitly for layout instead of
+                        // depending on a preference callback that may not fire
+                        // when the scroll position was already unchanged.
                         withTransaction(transaction) {
                             proxy.scrollTo(0, anchor: .top)
                         }
-                        // Narration begins from onPreferenceChange(RowFrames)
-                        // once verse 1 has completed its first layout pass.
+                        let request = freshStartRequest
+                        let firstVerse = verses.first?.n ?? 1
+                        Task { @MainActor in
+                            // Wait for the first verse row to be measurable.
+                            // A bounded fallback ensures playback can never be
+                            // stranded by a missing/stale geometry preference.
+                            for _ in 0..<24 {
+                                guard startAfterFollow,
+                                      freshStartRequest == request,
+                                      readerVisible, !speech.active else { return }
+                                if rowTops[firstVerse] != nil,
+                                   (rowHeights[firstVerse] ?? 0) > 0 {
+                                    break
+                                }
+                                try? await Task.sleep(nanoseconds: 50_000_000)
+                            }
+                            guard startAfterFollow,
+                                  freshStartRequest == request,
+                                  readerVisible, !speech.active else { return }
+                            startAfterFollow = false
+                            listen(from: nil)
+                        }
                     } else {
                         let target: AnyHashable = speech.spoken == .end
                             ? AnyHashable("end") : AnyHashable(0)
@@ -1331,8 +1348,11 @@ struct ReaderView: View {
             return
         }
         speech.stop()
+        playingPlace = nil
         // On a fresh start, first position the page at verse 1 or its stanza
-        // heading. The follow handler starts narration only after that jump.
+        // heading. The matching request task waits for layout, with a timeout,
+        // before starting the chapter announcement and narration.
+        freshStartRequest &+= 1
         startAfterFollow = true
         followRequest &+= 1
     }
