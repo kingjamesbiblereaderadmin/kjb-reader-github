@@ -241,7 +241,8 @@ private struct TVBookList: View {
             // Scale the contents to the TV's actual available height. Keep rows
             // compact enough to show several books, but retain a visible rhythm.
             let rowHeight = min(34, max(25, geometry.size.height * 0.034))
-            let rowGap = min(6, max(3, geometry.size.height * 0.004))
+            let rowGap = min(7, max(4, geometry.size.height * 0.005))
+            let rowVerticalInset = min(4, max(2, geometry.size.height * 0.003))
             let headerHeight = min(42, max(32, geometry.size.height * 0.041))
             let sectionGap = min(34, max(20, geometry.size.height * 0.027))
 
@@ -266,6 +267,7 @@ private struct TVBookList: View {
                                 .frame(maxWidth: .infinity, minHeight: rowHeight,
                                        maxHeight: rowHeight, alignment: .leading)
                                 .padding(.horizontal, 8)
+                                .padding(.vertical, rowVerticalInset)
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -277,9 +279,9 @@ private struct TVBookList: View {
                     }
 
                     Section {
-                        titleRow("old", "Title Page", rowHeight: rowHeight)
+                        titleRow("old", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         ForEach(store.books.filter { $0.ot }) { b in
-                            row(b, rowHeight: rowHeight).id(b.abbr)
+                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset).id(b.abbr)
                         }
                     } header: {
                         contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
@@ -289,9 +291,9 @@ private struct TVBookList: View {
                     }
 
                     Section {
-                        titleRow("new", "Title Page", rowHeight: rowHeight)
+                        titleRow("new", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b, rowHeight: rowHeight).id(b.abbr)
+                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset).id(b.abbr)
                         }
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
@@ -338,7 +340,7 @@ private struct TVBookList: View {
         return rows
     }
 
-    private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat) -> some View {
+    private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
         Button {
             open(.testament(key))
         } label: {
@@ -347,6 +349,7 @@ private struct TVBookList: View {
                 .frame(maxWidth: .infinity, minHeight: rowHeight,
                        maxHeight: rowHeight, alignment: .leading)
                 .padding(.horizontal, 8)
+                .padding(.vertical, verticalInset)
         }
         .focused(focus, equals: .page(.testament(key)))
     }
@@ -357,7 +360,7 @@ private struct TVBookList: View {
         return palette[i % palette.count]
     }
 
-    private func row(_ b: BookInfo, rowHeight: CGFloat) -> some View {
+    private func row(_ b: BookInfo, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
         Button {
             pick(b)
         } label: {
@@ -380,6 +383,7 @@ private struct TVBookList: View {
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: rowHeight,
                    maxHeight: rowHeight, alignment: .leading)
+            .padding(.vertical, verticalInset)
         }
         .focused(focus, equals: .book(b.abbr))
     }
