@@ -209,7 +209,7 @@ private struct TVBookList: View {
         // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 6, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -217,11 +217,13 @@ private struct TVBookList: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Label(item.title, systemImage: item.icon)
-                                        .kjbFont(17)
+                                        .kjbFont(15)
                                     Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right")
-                                        .kjbFont(12, bold: true)
-                                        .foregroundStyle(.secondary)
+                                    if focus.wrappedValue == .page(item) {
+                                        Image(systemName: "chevron.right")
+                                            .kjbFont(11, bold: true)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.vertical, 0)
@@ -265,12 +267,12 @@ private struct TVBookList: View {
     /// Original 48pt section band, pinned as each contents section scrolls.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
-            .kjbFont(20, bold: true)
+            .kjbFont(17, bold: true)
             .foregroundStyle(.secondary)
-            .tracking(1.2)
+            .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 40, alignment: .center)
+            .frame(height: 32, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
@@ -321,18 +323,18 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 8) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(11, bold: true)
+                    .kjbFont(10, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 18, height: 18)
+                    .frame(width: 16, height: 16)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(18)
+                    .kjbFont(16)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if selected == b.abbr {
                     Image(systemName: "chevron.right")
-                        .kjbFont(16, bold: true)
+                        .kjbFont(14, bold: true)
                 }
             }
             .padding(.vertical, 0)
@@ -350,26 +352,35 @@ private struct TVChapterPicker: View {
     let open: (Place) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Keep navigation and the selected book's identity anchored while
-            // only the chapter grid scrolls beneath them.
-            Button {
-                showMenu()
-            } label: {
-                Label("Main Menu", systemImage: "chevron.left")
-                    .kjbFont(20)
+        VStack(alignment: .leading, spacing: 10) {
+            // Navigation stays at the left while the selected book is centred
+            // across the chapter column, giving the picker a balanced title bar.
+            ZStack {
+                Text(book.fullName)
+                    .kjbFont(26, bold: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, 150)
+
+                HStack {
+                    Button {
+                        showMenu()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .kjbFont(18)
+                    }
+                    .focused(focus, equals: .menu)
+                    Spacer(minLength: 0)
+                }
             }
-            .focused(focus, equals: .menu)
+            .frame(minHeight: 42)
 
-            Text(book.fullName)
-                .kjbFont(28, bold: true)
-                .lineLimit(4)
-                .minimumScaleFactor(0.5)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("Choose a chapter")
-                .kjbFont(22)
-                .foregroundStyle(.primary)
+            Text("CHOOSE A CHAPTER")
+                .kjbFont(16, bold: true)
+                .tracking(2)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .center)
 
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
