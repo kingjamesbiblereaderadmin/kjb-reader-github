@@ -16,7 +16,17 @@ struct ChapterGrid: View {
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 9) {
+            VStack(spacing: 8) {
+                Text(book.fullName)
+                    .kjbFont(13, bold: true)
+                    .foregroundColor(book.ot ? .orange : .pink)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 8)
+
+                LazyVGrid(columns: columns, spacing: 9) {
                 ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                     NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
                         Text("\(chapter)")
@@ -31,8 +41,9 @@ struct ChapterGrid: View {
                     .accessibilityLabel("Chapter \(chapter)")
                     .id(chapter == 1 ? "pageTop" : "chapter-\(chapter)")
                 }
+                }
+                .padding(.horizontal, 8)
             }
-            .padding(.horizontal, 8)
             .padding(.vertical, 8)
         }
         .toolbar {
@@ -49,6 +60,8 @@ struct ChapterGrid: View {
             }
         }
         }
-        .navigationTitle(Text(book.name).foregroundColor(book.ot ? .orange : .pink))
+        // Keep the full title in the scrolling page body, clear of the
+        // navigation buttons and clock.
+        .navigationTitle("")
     }
 }
