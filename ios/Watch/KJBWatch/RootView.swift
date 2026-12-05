@@ -76,11 +76,17 @@ struct RouteTitleModifier: ViewModifier {
             .navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Label(route.title, systemImage: route.icon)
-                        .kjbFont(13, bold: true)
-                        .foregroundStyle(route.tint)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    HStack(spacing: 4) {
+                        Image(systemName: route.icon)
+                            .symbolRenderingMode(.monochrome)
+                            .foregroundColor(route.tint)
+                        Text(route.title)
+                            .foregroundColor(route.tint)
+                    }
+                    .kjbFont(13, bold: true)
+                    .foregroundColor(route.tint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 }
             }
     }
@@ -203,7 +209,8 @@ struct RootView: View {
             HStack(spacing: 7) {
                 Image(systemName: "book.fill")
                     .font(.system(size: 16, weight: .semibold))
-                     .foregroundStyle(Color.orange)
+                    .symbolRenderingMode(.monochrome)
+                    .foregroundColor(.orange)
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
