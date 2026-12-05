@@ -59,23 +59,13 @@ private struct SpokenVerse: View {
     @ObservedObject var meter: SpeechMeter
 
     var body: some View {
-        // Keep a visible verse-level wash behind the word/line renderer. The
-        // renderer supplies the moving line highlight on watchOS 11+, but if
-        // TextRenderer has no usable layout during a redraw the spoken verse
-        // must still be visibly identified while the voice is reading it.
-        Group {
-            if #available(watchOS 11.0, *) {
-                text.textRenderer(LineWash(progress: meter.value, skip: skip))
-            } else {
-                // watchOS 10 cannot report line layout: the whole verse lights.
-                text
-            }
+        if #available(watchOS 11.0, *) {
+            // One moving line highlight only; do not add a second verse-wide wash.
+            text.textRenderer(LineWash(progress: meter.value, skip: skip))
+        } else {
+            // watchOS 10 cannot report line layout: the whole verse lights.
+            text.background(Color.accentColor.opacity(0.28))
         }
-        .padding(.horizontal, 2)
-        .background(
-            RoundedRectangle(cornerRadius: 5)
-                .fill(Color.accentColor.opacity(0.18))
-        )
     }
 }
 
