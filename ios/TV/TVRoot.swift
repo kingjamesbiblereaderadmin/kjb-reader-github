@@ -85,6 +85,10 @@ struct TVRoot: View {
                         lastPage = item
                         if case .testament = item { page = item } else { sidePage = item }
                     }) { picked in
+                        // Selecting a book from the contents must dismiss any
+                        // open side page (Gospel, Resources, Font, etc.) so the
+                        // chapter picker replaces it in the right-hand column.
+                        sidePage = nil
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
                         // the book, so the chapters could only be reached by
