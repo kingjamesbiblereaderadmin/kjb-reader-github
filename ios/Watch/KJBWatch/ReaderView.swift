@@ -479,23 +479,14 @@ struct ReaderView: View {
             }
             }
             HStack(spacing: 8) {
-                // The Old Testament cover returns directly to the main menu;
-                // the New Testament cover returns to the final Old Testament chapter.
-                if key == "old" {
-                    Button {
-                        speech.stop()
-                        nav.home()
-                    } label: {
+                // The New Testament cover has a distinct Previous action to
+                // Malachi 4; Back to Menu is fixed in the top clock strip.
+                if key == "new" {
+                    Button { openPrevious(Place(abbr: "MAL", chapter: 4)) } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 12))
                     }
-                    .accessibilityLabel("Back to main menu")
-                } else if let previous = store.neighbour(of: Place(abbr: "MAT", chapter: 1), step: -1) {
-                    Button { openPrevious(previous) } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 12))
-                    }
-                    .accessibilityLabel("Previous chapter, \(store.reference(previous.abbr, previous.chapter))")
+                    .accessibilityLabel("Previous: Malachi 4")
                 }
                 Button { readTestament(key) } label: {
                     Label(speech.playing ? "Pause" : "Listen",
@@ -512,12 +503,14 @@ struct ReaderView: View {
             }
             .padding(.bottom, 2)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.black)
-        // The translucent strip stays fixed below the system clock while the
-        // testament text scrolls behind it.
+        // The strip and menu control are anchored to the physical top edge,
+        // in the Watch clock area, while the title text scrolls underneath.
         .overlay(alignment: .top) {
-            testamentTimeStrip
+            testamentTimeStrip(key)
         }
+        .ignoresSafeArea(edges: .top)
         // Owner 2026-12-05: the page starts its own reading the moment it takes
         // the screen, line by line, instead of relying on a timer fired from the
         // chapter behind it. A stop from that chapter can land just after, so if
@@ -535,14 +528,31 @@ struct ReaderView: View {
         }
     }
 
-    private var testamentTimeStrip: some View {
+    private func testamentTimeStrip(_ key: String) -> some View {
         Rectangle()
             .fill(.ultraThinMaterial)
             .frame(height: 42)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
             }
-            .allowsHitTesting(false)
+            .overlay(alignment: .topLeading) {
+                Button {
+                    speech.stop()
+                    nav.home()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 28, height: 28)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 5)
+                .padding(.top, 6)
+                .accessibilityLabel("Back to main menu")
+            }
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(true)
     }
 
     /// Owner 2026-12-05: a page that took the screen by itself reads even if the
