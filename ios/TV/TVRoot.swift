@@ -1094,8 +1094,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "navigate-main")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
 
                     if highlightVerse != nil {
                         Button {
@@ -1106,8 +1104,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-search")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                     }
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
@@ -1123,8 +1119,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-title")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                     }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
@@ -1149,8 +1143,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-previous")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button {
@@ -1165,8 +1157,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-next")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                     }
                 }
 
@@ -1179,8 +1169,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                      .focused($focusedControl, equals: "listen-play")
-                     .buttonStyle(.plain)
-                     .focusEffectDisabled()
                     Button {
                         // Stop ends this pass and restores the printed stanza
                         // heading, so Play can announce and highlight it again.
@@ -1191,8 +1179,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "listen-stop")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
                     .disabled(!speech.active)
                     Button {
                         continueReading.toggle()
@@ -1202,15 +1188,11 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "listen-slower")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
@@ -1218,8 +1200,6 @@ private struct TVReader: View {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "listen-faster")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                         .disabled(speed >= 4)
                     }
                 }
@@ -1847,8 +1827,6 @@ private struct TVTestamentPageView: View {
                             .kjbFont(19)
                     }
                     .focused($focus, equals: "navigate-menu")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
 
                     if let previous = store.neighbour(of: firstChapter, step: -1) {
                         Button {
@@ -1860,8 +1838,6 @@ private struct TVTestamentPageView: View {
                                 .kjbFont(19)
                         }
                         .focused($focus, equals: "navigate-previous")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                     }
 
                     Button {
@@ -1873,8 +1849,6 @@ private struct TVTestamentPageView: View {
                             .kjbFont(19)
                     }
                     .focused($focus, equals: "navigate-next")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
                 }
 
                 playerPanel("Listen", isFocused: ["listen-play", "listen-stop", "listen-continue", "listen-slower", "listen-faster"].contains(focus ?? "")) {
@@ -1886,8 +1860,6 @@ private struct TVTestamentPageView: View {
                             .kjbFont(19)
                     }
                     .focused($focus, equals: "listen-play")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
 
                     Button {
                         speech.stop()
@@ -1896,8 +1868,6 @@ private struct TVTestamentPageView: View {
                             .kjbFont(19)
                     }
                     .focused($focus, equals: "listen-stop")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
                     .disabled(!speech.active)
 
                     Button {
@@ -1908,16 +1878,12 @@ private struct TVTestamentPageView: View {
                             .kjbFont(17)
                     }
                     .focused($focus, equals: "listen-continue")
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
 
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focus, equals: "listen-slower")
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
