@@ -755,16 +755,42 @@ struct ReaderView: View {
                             )
                             .id("end")
                     }
-                    // Keep the chapter-navigation button available while
-                    // browsing, but remove it during narration so it never
-                    // appears beneath the final verses or colophon.
-                    if !speech.active, let next = store.neighbour(of: place, step: 1) {
-                        Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
-                            .font(.system(size: 12))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 6)
+                    // Chapter navigation belongs at the foot of the reading
+                    // page on both sides. Hide the pair during narration so
+                    // neither control intrudes beneath the final verses.
+                    if !speech.active {
+                        HStack(spacing: 12) {
+                            if canMovePrevious {
+                                Button {
+                                    move(-1)
+                                } label: {
+                                    if place.abbr == "GEN" && place.chapter == 1 {
+                                        Text("‹ Old Testament")
+                                    } else if let previous = store.neighbour(of: place, step: -1) {
+                                        Text("‹ \(store.reference(previous.abbr, previous.chapter))")
+                                    } else {
+                                        Text("‹ Previous")
+                                    }
+                                }
+                                .font(.system(size: 12))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            }
+                            Spacer(minLength: 0)
+                            if let next = store.neighbour(of: place, step: 1) {
+                                Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
+                                    .font(.system(size: 12))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            } else if place.abbr == "MAL" && place.chapter == 4 {
+                                Button("New Testament ›") { move(1) }
+                                    .font(.system(size: 12))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 6)
                     }
 
                 }
