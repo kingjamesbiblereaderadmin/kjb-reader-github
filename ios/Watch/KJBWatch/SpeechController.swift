@@ -358,6 +358,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Use the voice selected by the user's visionOS system settings.
         // A nil voice lets AVSpeechSynthesizer choose the system default.
         utterance.voice = nil
+        #elseif os(tvOS)
+        // On Apple TV, prefer the standard installed British voice for the
+        // opening utterance. Selecting the highest-quality catalogue entry can
+        // choose a voice that is not yet ready on a cold speech-engine start.
+        utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
+        // Give tvOS time to bring its audio route fully online before the first
+        // phoneme. This is especially important on the first verse after launch.
+        utterance.preUtteranceDelay = 0.35
         #else
         utterance.voice = SpeechController.britishVoice()
         #endif
