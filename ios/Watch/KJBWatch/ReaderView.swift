@@ -440,7 +440,12 @@ struct ReaderView: View {
             guard let n else { return nil }
             return verses.last { $0.n <= n && $0.h != nil }
         }
-        let n = passedStanzaVerse ?? verses.first(where: { $0.h != nil })?.n
+        // Manual scrolling must track both directions. Use the verse currently
+        // nearest the top of the reading viewport, not a one-way "last passed"
+        // value; otherwise scrolling back leaves the strip stuck on the later
+        // stanza. The strip then derives the stanza whose heading belongs to
+        // that visible position.
+        let n = topVerse ?? verses.first?.n
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
