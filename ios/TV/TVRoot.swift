@@ -195,16 +195,16 @@ private struct TVBookList: View {
         // Keep the section headings pinned while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 44, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 44) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
                             } label: {
                                 Label(item.title, systemImage: item.icon)
-                                    .kjbFont(18)
+                                    .kjbFont(22)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 2)
+                                    .padding(.vertical, 7)
                                     .padding(.horizontal, 12)
                             }
                             .focused(focus, equals: .page(item))
@@ -235,7 +235,7 @@ private struct TVBookList: View {
                     }
                 }
                 .padding(.horizontal, 8)
-                .padding(.bottom, 24)
+                .padding(.bottom, 40)
             }
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
@@ -245,15 +245,15 @@ private struct TVBookList: View {
     /// Opaque pinned heading for the active contents section.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
-            .kjbFont(18, bold: true)
+            .kjbFont(20, bold: true)
             .foregroundStyle(.secondary)
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 96, alignment: .center)
+            .frame(height: 48, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.24)).frame(height: 3)
+                Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
             }
     }
 
@@ -280,9 +280,9 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(16)
+                .kjbFont(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 2)
+                .padding(.vertical, 4)
                 .padding(.horizontal, 10)
         }
         .focused(focus, equals: .page(.testament(key)))
@@ -299,14 +299,14 @@ private struct TVBookList: View {
         Button {
             pick(b)
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(13, bold: true)
+                    .kjbFont(15, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 22, height: 22)
+                    .frame(width: 26, height: 26)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(20)
+                    .kjbFont(24)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -315,7 +315,7 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 0)
+            .padding(.vertical, 4)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
