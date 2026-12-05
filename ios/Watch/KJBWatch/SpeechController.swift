@@ -32,6 +32,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         /// is read.
         case frontLine(Int)
         case verse(Int)
+        /// One printed colophon line, highlighted independently as it is read.
+        case endLine(Int)
         case end
     }
     @Published private(set) var active = false
@@ -158,6 +160,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// and the closing markers are read as well, not just the numbered verses.
     func start(title: String, verses: [Verse], from verse: Int?, speed: Int,
                before: [String] = [], after: [String] = [], numberedFront: Bool = false,
+               colophonLineCount: Int = 0,
                onFinished: @escaping () -> Void) {
         stop()
         generation += 1
@@ -285,7 +288,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // were added only when the chapter started at no verse at all, and the
         // television always starts from the verse the remote rests on, so a book's
         // last words and its closing marker were never read there.
-        for line in after where !line.isEmpty { add(line, .end) }
+        for (index, line) in after.enumerated() where !line.isEmpty {
+            add(line, index < colophonLineCount ? .endLine(index) : .end)
+        }
         guard !parts.isEmpty else {
             note("nothing to say: \(verses.count) verses, \(before.count) front, title \(title.count) chars")
             return
