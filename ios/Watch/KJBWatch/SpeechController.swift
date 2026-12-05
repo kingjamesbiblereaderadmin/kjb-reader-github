@@ -56,6 +56,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private struct Segment {
         let range: NSRange
         let spoken: Spoken
+        // Word positions in the spoken string are not always the same length as
+        // the printed text (Watch pronunciation substitutions can expand names).
+        // Keep a word-for-word map so the visible line wash follows the printed
+        // word the voice is actually saying, rather than a mismatched character %
+        let spokenWordStarts: [Int]
+        let displayWordStarts: [Int]
+        let displayLength: Int
+    }
+
+    private func wordStarts(in text: String) -> [Int] {
+        let ns = text as NSString
+        guard ns.length > 0,
+              let regex = try? NSRegularExpression(pattern: #"\\S+"#) else { return [] }
+        return regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+            .map { $0.range.location }
     }
     private var segments: [Segment] = []
     /// The words handed to the voice, and the furthest part lit so far, so the
@@ -231,8 +246,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         var combined = NSMutableAttributedString()
         var plain = ""
         var parts: [(NSRange, Spoken)] = []
-        func add(_ piece: String, _ tag: Spoken) {
+        func add(_ piece: String, _ tag: Spoken, display displayPiece: String? = nil) {
             let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
+            let displayText = (displayPiece ?? piece).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return }
             // Owner 2026-12-04: the device voice gets the app's own
             // pronunciation corrections, the same ones the recorded clips are
@@ -283,8 +299,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             default:
                 break
             }
+            let displayLength = (displayText as NSString).length
             parts.append((NSRange(location: location,
-                                  length: (spokenPlain as NSString).length), tag))
+                                  length: (spokenPlain as NSString).length),
+                          tag,
+                          wordStarts(in: spokenPlain),
+                          wordStarts(in: displayText),
+                          displayLength))
         }
         if verse == nil || verse == 1 {
             add(title, .announcement)
@@ -302,7 +323,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // gives the reader the beat they need before the verse.
             if let heading = item.h { // The device voice spells "Vau" out letter by letter, so it is
             // handed the sound instead. The printed name is unchanged.
-            add(heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw"), .heading(item.n)) }
+            add(heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw"),
+                    .heading(item.n), display: heading.uppercased()) }
             add(item.t.plainVerse, .verse(item.n))
         }
         // Owner 2026-12-05: the reading always runs to the end of the chapter, so
@@ -335,7 +357,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.voice = SpeechController.britishVoice()
         #endif
         utterance.postUtteranceDelay = 0.2
-        segments = parts.map { Segment(range: $0.0, spoken: $0.1) }
+        segments = parts.map {
+            Segment(range: $0.0, spoken: $0.1,
+                    spokenWordStarts: $0.2, displayWordStarts: $0.3,
+                    displayLength: $0.4)
+        }
         spokenText = plain
         litIndex = 0
         meter.value = 0
@@ -552,11 +578,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Owner 2026-12-05: every part reports how far through it the voice
             // is, not only a verse. A colophon or a title line taller than the
             // screen can then be followed instead of being read off the bottom.
-            let span = Double(max(1, segment.range.length))
-            // Follow the word the synthesizer is actually speaking. No look-ahead:
-            // keep the current printed line lit until speech reaches the next.
-            let done = Double(max(0, NSMaxRange(characterRange) - segment.range.location))
-            self.meter.value = min(1, max(0, done / span))
+            // The Watch speaks pronunciation-corrected text, while the reader
+            // displays the unmodified Bible text. Character percentages drift
+            // whenever a corrected name is longer or shorter. Match the callback's
+            // spoken word to the same word in the printed verse and report that
+            // printed character position to LineWash.
+            let localOffset = max(0, characterRange.location - segment.range.location)
+            let wordIndex = segment.spokenWordStarts.lastIndex(where: { $0 <= localOffset }) ?? 0
+            let displayOffset: Int
+            if segment.displayWordStarts.isEmpty {
+                displayOffset = 0
+            } else {
+                displayOffset = segment.displayWordStarts[min(wordIndex, segment.displayWordStarts.count - 1)]
+            }
+            self.meter.value = min(1, max(0,
+                Double(displayOffset) / Double(max(1, segment.displayLength))))
             self.light(segment.spoken)
         }
     }
