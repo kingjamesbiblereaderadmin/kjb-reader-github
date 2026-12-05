@@ -271,7 +271,6 @@ private struct TVBookList: View {
                 }
                 .overlay(alignment: .topLeading) {
                     activeContentsHeader
-                        .background(Color.black)
                         .zIndex(1)
                 }
             }
