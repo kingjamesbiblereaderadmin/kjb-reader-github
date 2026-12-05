@@ -956,6 +956,11 @@ struct ReaderView: View {
     }
 
     private func move(_ step: Int) {
+        // Manual chapter navigation always stops the Watch player. A chapter
+        // change is not a request to continue narration; only the Play control
+        // or the explicit Continue hand-off from a title page may start speech.
+        speech.stop()
+        pageCarry = false
         // Owner 2026-12-05: back from Matthew 1 returns to the New Testament title
         // page, the page Malachi 4 leads to, instead of skipping it into Malachi.
         // It arrives without playing: going back is not asking to be read to, and
@@ -979,13 +984,8 @@ struct ReaderView: View {
             return
         }
         guard let next = store.neighbour(of: place, step: step) else { return }
-        // Owner 2026-12-04: only a chapter that was actually sounding carries on
-        // into the new one. A paused chapter stays paused.
-        let wasListening = speech.playing
-        speech.stop()
         place = next
         load()
-        if wasListening { listen(from: nil) }
     }
 
     /// Start reading aloud, or pause and resume what is already playing.
