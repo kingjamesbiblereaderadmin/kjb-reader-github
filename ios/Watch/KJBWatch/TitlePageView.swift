@@ -126,6 +126,7 @@ struct TitlePageView: View {
                             .foregroundStyle(.secondary)
                         Text(book.name)
                             .kjbFont(20, bold: true)
+                            .foregroundColor(book.ot ? .orange : .pink)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(book.chapters) \(book.chapters == 1 ? "Chapter" : "Chapters")")
@@ -200,7 +201,8 @@ struct TitlePageView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             testamentTimeStrip
         }
-        .navigationTitle("Title Page")
+        .tint(target == .testament("new") ? .pink : .orange)
+        .navigationTitle(Text("Title Page").foregroundColor(target == .testament("new") ? .pink : .orange))
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             switch target {
