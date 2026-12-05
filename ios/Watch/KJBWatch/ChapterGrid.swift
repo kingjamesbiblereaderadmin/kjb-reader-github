@@ -14,55 +14,55 @@ struct ChapterGrid: View {
     ]
 
     var body: some View {
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(spacing: 8) {
-                Text(book.fullName)
-                    .id("pageTop")
-                    .kjbFont(13, bold: true)
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 8)
-                    .padding(.top, 8)
-
-                LazyVGrid(columns: columns, spacing: 9) {
-                ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
-                    NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
-                        Text("\(chapter)")
-                            .kjbFont(13, bold: true)
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 38)
-                            .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
-                            .contentShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Chapter \(chapter)")
-                    .id("chapter-\(chapter)")
-                }
-                }
+        VStack(spacing: 0) {
+            // Keep the full book name anchored above the independently
+            // scrolling chapter grid.
+            Text(book.fullName)
+                .id("pageTop")
+                .kjbFont(13, bold: true)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
-            }
-            .padding(.vertical, 8)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        proxy.scrollTo("pageTop", anchor: .top)
+                .padding(.vertical, 8)
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 9) {
+                        ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
+                            NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
+                                Text("\(chapter)")
+                                    .kjbFont(13, bold: true)
+                                    .foregroundStyle(.primary)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 38)
+                                    .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                                    .contentShape(RoundedRectangle(cornerRadius: 10))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Chapter \(chapter)")
+                            .id("chapter-\(chapter)")
+                        }
                     }
-                } label: {
-                    Label("Top", systemImage: "arrow.up")
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 8)
                 }
-                .accessibilityLabel("Jump to top of chapters")
-                    .disabled(speech.playing)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                proxy.scrollTo("chapter-1", anchor: .top)
+                            }
+                        } label: {
+                            Label("Top", systemImage: "arrow.up")
+                        }
+                        .accessibilityLabel("Jump to top of chapters")
+                        .disabled(speech.playing)
+                    }
+                }
             }
         }
-        }
-        // Keep the full title in the scrolling page body, clear of the
-        // navigation buttons and clock.
         .navigationTitle("")
     }
 }
