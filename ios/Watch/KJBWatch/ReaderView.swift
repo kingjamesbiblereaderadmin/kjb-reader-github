@@ -706,13 +706,16 @@ struct ReaderView: View {
                 guard speech.active, let verse = speech.current else { return }
                 let height = rowHeights[verse] ?? 0
                 guard height > screenHeight, screenHeight > 0 else { return }
-                // The page holds still while the lit line is in view, and turns
-                // only when it nears the foot, bringing that line near the top.
-                let line = (rowTops[verse] ?? 0) + CGFloat(value) * height
-                guard line > screenHeight * 0.75 || line < 0 else { return }
+                // The page holds still until every line fully on screen has been
+                // read, then moves so the next line is at the top.
+                let lineHeight = size * 1.25
+                let within = floor(CGFloat(value) * height / lineHeight) * lineHeight
+                let line = (rowTops[verse] ?? 0) + within
+                guard line + lineHeight > screenHeight + 1 || line < -lineHeight else { return }
+                // One move at a time: wait for the voice to go on before another.
                 guard abs(value - followed) > 0.04 else { return }
                 followed = value
-                let anchor = (CGFloat(value) * height - screenHeight * 0.2) / (height - screenHeight)
+                let anchor = within / (height - screenHeight)
                 withAnimation(.easeInOut(duration: 0.3)) {
                     proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                 }
