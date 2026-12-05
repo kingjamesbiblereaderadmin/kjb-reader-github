@@ -1,6 +1,12 @@
 import AVFoundation
 import SwiftUI
 
+/// Word progress is kept separate so reader views can observe it without
+/// making the speech controller's other published state redraw continuously.
+final class SpeechMeter: ObservableObject {
+    @Published var value: Double = 0
+}
+
 /// Reads a chapter aloud with the watch's own voice, verse by verse, and tells
 /// the reader which verse is being spoken so it can be highlighted. (The phone
 /// app's recorded voice is far too large to carry on a watch.)
@@ -22,6 +28,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         case end
     }
     @Published private(set) var active = false
+    let meter = SpeechMeter()
 
     private let synth = AVSpeechSynthesizer()
     private var spokenOf: [ObjectIdentifier: Spoken] = [:]
@@ -159,6 +166,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard let tag = self.spokenOf[id] else { return }
             self.spoken = tag
             if case .verse(let number) = tag { self.current = number } else { self.current = nil }
+            self.meter.value = 0
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                        willSpeakRangeOfSpeechString characterRange: NSRange,
+                                        utterance: AVSpeechUtterance) {
+        let total = max(1, (utterance.attributedSpeechString?.length ?? (utterance.speechString as NSString).length))
+        let progress = min(1, max(0, Double(NSMaxRange(characterRange)) / Double(total)))
+        Task { @MainActor in
+            self.meter.value = progress
         }
     }
 
@@ -178,6 +196,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.onFinished = nil
             self.current = nil
             self.spoken = nil
+            self.meter.value = 1
             self.playing = false
             self.active = false
             done?()
