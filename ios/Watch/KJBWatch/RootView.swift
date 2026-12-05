@@ -146,13 +146,13 @@ struct RootView: View {
             }
             .navigationDestination(for: Route.self) { route in
                 switch route {
-                case .contents: ContentsView()
-                case .search: SearchView()
-                case .saved: SavedView()
-                case .gospel: GospelView()
-                case .resources: ResourcesView()
-                case .about: AboutView()
-                case .settings: SettingsView()
+                case .contents: ContentsView().routeTitle(.contents)
+                case .search: SearchView().routeTitle(.search)
+                case .saved: SavedView().routeTitle(.saved)
+                case .gospel: GospelView().routeTitle(.gospel)
+                case .resources: ResourcesView().routeTitle(.resources)
+                case .about: AboutView().routeTitle(.about)
+                case .settings: SettingsView().routeTitle(.settings)
                 }
             }
             .navigationDestination(for: BookInfo.self) { book in
@@ -322,6 +322,14 @@ struct ContentsView: View {
             }
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Back", systemImage: "chevron.left")
+                    }
+                    .accessibilityLabel("Back to previous page")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
