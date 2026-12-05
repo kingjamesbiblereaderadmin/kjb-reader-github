@@ -528,6 +528,10 @@ private func playerPanel<Content: View>(_ title: String,
         RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(Color.white.opacity(0.06))
     )
+    // Keep the panel as the single visible focus surface. The individual
+    // controls remain focusable and operable, but do not draw a second
+    // nested tvOS focus highlight inside the panel.
+    .focusEffectDisabled()
 }
 
 /// Owner 2026-12-04: one circle button cycles the typefaces, showing the face
