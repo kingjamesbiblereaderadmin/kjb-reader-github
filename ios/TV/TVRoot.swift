@@ -509,24 +509,27 @@ private struct TVChapterPicker: View {
 
 /// One titled box in the player column, shared by the reader and the title
 /// page so both carry the same player.
-private func playerPanel<Content: View>(_ title: String,
+private func playerPanel<Content: View>(_ title: String, isFocused: Bool = false,
                                         @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 10) {
         Text(title.uppercased())
             .kjbFont(14, bold: true)
             .tracking(1.4)
-            .foregroundStyle(.primary)
+            .foregroundStyle(isFocused ? Color.black : Color.primary)
         content()
+            // Keep remote navigation on each control, but suppress its nested
+            // focus pill. The complete panel is the single visible highlight.
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
     }
-    // Owner 2026-12-04: at a larger text size the panel grows with its words
-    // instead of cutting them off.
     .fixedSize(horizontal: false, vertical: true)
     .padding(.vertical, 12)
     .padding(.horizontal, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .foregroundStyle(isFocused ? Color.black : Color.primary)
     .background(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color.white.opacity(0.06))
+            .fill(isFocused ? Color.white : Color.white.opacity(0.06))
     )
 }
 
@@ -1079,7 +1082,7 @@ private struct TVReader: View {
     private var controlColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate") {
+                playerPanel("Navigate", isFocused: ["navigate-main", "navigate-search", "navigate-title", "navigate-previous", "navigate-next"].contains(focusedControl ?? "")) {
                     Button {
                         speech.stop()
                         // Owner 2026-12-04: Main Menu always goes to the main
@@ -1157,7 +1160,7 @@ private struct TVReader: View {
                     }
                 }
 
-                playerPanel("Listen") {
+                playerPanel("Listen", isFocused: ["listen-play", "listen-stop", "listen-continue", "listen-slower", "listen-faster"].contains(focusedControl ?? "")) {
                     Button {
                         if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
                     } label: {
@@ -1201,7 +1204,7 @@ private struct TVReader: View {
                     }
                 }
 
-                playerPanel("Text") {
+                playerPanel("Text", isFocused: ["text-smaller", "text-larger", "text-type"].contains(focusedControl ?? "")) {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
@@ -1815,7 +1818,7 @@ private struct TVTestamentPageView: View {
     private var playerColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate") {
+                playerPanel("Navigate", isFocused: ["navigate-menu", "navigate-previous", "navigate-next"].contains(focus ?? "")) {
                     Button {
                         speech.stop()
                         dismiss()
@@ -1848,7 +1851,7 @@ private struct TVTestamentPageView: View {
                     .focused($focus, equals: "navigate-next")
                 }
 
-                playerPanel("Listen") {
+                playerPanel("Listen", isFocused: ["listen-play", "listen-stop", "listen-continue", "listen-slower", "listen-faster"].contains(focus ?? "")) {
                     Button {
                         play()
                     } label: {
@@ -1892,7 +1895,7 @@ private struct TVTestamentPageView: View {
                     }
                 }
 
-                playerPanel("Text") {
+                playerPanel("Text", isFocused: ["text-smaller", "text-larger", "text-type"].contains(focus ?? "")) {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
