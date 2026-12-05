@@ -764,7 +764,11 @@ struct ReaderView: View {
             }
             Group {
                 if speaking {
-                    SpokenVerse(text: verseText(verse), skip: String(verse.n).count + 1,
+                    SpokenVerse(text: verseText(verse), // Whatever is printed but not spoken (the number,
+                                // a paragraph mark) is left out of the count.
+                                skip: max(0, String(AttributedString.numberedVerseText(
+                                    verse, size: size, numberSize: size * 0.6, face: face).characters).count
+                                    - verse.t.plainVerse.count),
                                 meter: speech.meter)
                 } else {
                     verseText(verse)
