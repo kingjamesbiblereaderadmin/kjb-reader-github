@@ -55,14 +55,17 @@ private struct LineWash: TextRenderer {
 /// rest of the chapter is not redrawn.
 private struct SpokenVerse: View {
     let text: Text
+    let skip: Int
+    @ObservedObject var meter: SpeechMeter
 
     var body: some View {
-        // Minimal latency test: highlight the spoken verse as one stable block.
-        // This removes the per-word TextRenderer updates from the Watch reader.
-        text.background(
-            RoundedRectangle(cornerRadius: 3)
-                .fill(Color.accentColor.opacity(0.35))
-        )
+        if #available(watchOS 11.0, *) {
+            // Highlight the current printed line using the text's real layout.
+            text.textRenderer(LineWash(progress: meter.value, skip: skip))
+        } else {
+            // watchOS 10 cannot report individual line layout.
+            text.background(Color.accentColor.opacity(0.28))
+        }
     }
 }
 
@@ -1232,7 +1235,11 @@ struct ReaderView: View {
             }
             Group {
                 if speaking {
-                    SpokenVerse(text: verseText(verse))
+                    SpokenVerse(text: verseText(verse),
+                                skip: max(0, String(AttributedString.numberedVerseText(
+                                    verse, size: size, numberSize: size * 0.6, face: face).characters).count
+                                    - verse.t.plainVerse.count),
+                                meter: speech.meter)
                 } else {
                     verseText(verse)
                 }
