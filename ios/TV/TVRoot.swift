@@ -160,13 +160,6 @@ struct TVRoot: View {
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
                          onAutoPlayDone: { autoPlayChapter = false },
-                         openPage: { item in
-                             // Owner 2026-12-04: leave the chapter and show the page.
-                             autoPlayPage = true
-                             autoPlayChapter = true
-                             open = nil
-                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { page = item }
-                         },
                          skipTestamentPage: skipTestamentPage)
             }
             .navigationDestination(item: $page) { item in
@@ -524,9 +517,8 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the hand-over plays once per chapter, never again when
     /// the reader reappears after a pause or a stop.
     @State private var autoPlayUsed = false
-    /// Owner 2026-12-04: hands the reading over to a title page at the seam
-    /// between the testaments.
-    var openPage: ((TVPage) -> Void)? = nil
+    /// Manual navigation cancels a delayed first-arrival auto-play.
+    @State private var autoPlayCancelled = false
     /// Owner 2026-12-04: true when a title page has just been read aloud, so
     /// the chapter does not read it a second time.
     var skipTestamentPage = false
@@ -542,6 +534,8 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the New Testament title page, shown over the chapter
     /// after Malachi 4 so the hand-over never passes through the main menu.
     @State private var testamentPage = false
+    @State private var testamentPageKey = "new"
+    @State private var testamentPageAutoPlay = false
     /// Owner 2026-12-04: true while the reader is landing on a chapter that will
     /// start speaking by itself, so verse 1 never flashes as selected.
     @State private var arrivingWash = false
@@ -615,9 +609,10 @@ private struct TVReader: View {
         // off the screen.
         Group {
             if testamentPage {
-                TVTestamentPageView(key: "new", autoPlay: true) { next, play in
+                TVTestamentPageView(key: testamentPageKey, autoPlay: testamentPageAutoPlay) { next, play in
                     place = next
                     resumeAfterPage = play
+                    testamentPageAutoPlay = false
                     testamentPage = false
                 }
                 // Owner 2026-12-04: the page takes the reader's own background,
@@ -646,7 +641,7 @@ private struct TVReader: View {
             // opened from a title page can be started by both hand-overs, and a
             // second start stops the first and says the chapter again.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                if !speech.active { listen(from: nil) }
+                if !autoPlayCancelled && !speech.active { listen(from: nil) }
             }
         }
         .onAppear {
@@ -665,12 +660,13 @@ private struct TVReader: View {
             // it, stays silent until Play is pressed.
             if autoPlay, !autoPlayUsed {
                 autoPlayUsed = true
+                autoPlayCancelled = false
                 arrivingWash = true
                 onAutoPlayDone()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                     // Owner 2026-12-05: never start a second time over a chapter
                     // that is already being read.
-                    if !speech.active { listen(from: nil) }
+                    if !autoPlayCancelled && !speech.active { listen(from: nil) }
                     arrivingWash = false
                 }
             }
@@ -892,8 +888,13 @@ private struct TVReader: View {
                     }
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
+                            autoPlayCancelled = true
+                            autoPlayUsed = true
                             speech.stop()
-                            openPage?(.testament(place.abbr == "GEN" ? "old" : "new"))
+                            testamentPageKey = place.abbr == "GEN" ? "old" : "new"
+                            testamentPageAutoPlay = false
+                            resumeAfterPage = false
+                            testamentPage = true
                         } label: {
                             Label("Title Page", systemImage: "book.closed")
                                 .kjbFont(19)
@@ -906,6 +907,9 @@ private struct TVReader: View {
                             // New Testament title page, the page Malachi 4 leads to,
                             // so going forward and going back pass the same page.
                             if place.abbr == "MAT", place.chapter == 1 {
+                                testamentPageKey = "new"
+                                testamentPageAutoPlay = false
+                                resumeAfterPage = false
                                 testamentPage = true
                                 return
                             }
@@ -919,6 +923,8 @@ private struct TVReader: View {
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button {
+                            autoPlayCancelled = true
+                            autoPlayUsed = true
                             speech.stop()
                             place = next
                             focusedVerse = nil
@@ -1148,6 +1154,8 @@ private struct TVReader: View {
                 // Owner 2026-12-04: the New Testament title page opens over the
                 // chapter itself, so the main menu never flashes past.
                 speech.stop()
+                testamentPageKey = "new"
+                testamentPageAutoPlay = true
                 testamentPage = true
                 return
             }
