@@ -20,6 +20,14 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Generate Apple TV artwork
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/tv-artwork-venv"
+          source "$RUNNER_TEMP/tv-artwork-venv/bin/activate"
+          python -m pip install --upgrade pip Pillow
+          python scripts/make-tv-icon.py
+
       - name: Generate Apple TV Xcode project
         run: |
           set -euo pipefail
