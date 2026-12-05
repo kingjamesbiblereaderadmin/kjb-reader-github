@@ -11,7 +11,7 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "Gospel"
         case .search: return "Search"
-        case .text: return "Text"
+        case .text: return "Font Settings"
         case .resources: return "Resources"
         case .about: return "About"
         case .testament: return "Title Page"
@@ -22,7 +22,7 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "heart.fill"
         case .search: return "magnifyingglass"
-        case .text: return "textformat.size"
+        case .text: return "textformat"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
         case .testament: return "book.closed"
@@ -1259,7 +1259,7 @@ HStack {
 ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 
-                Text("KJB Reader for Apple TV")
+                Label("KJB Reader for Apple TV", systemImage: TVPage.about.icon)
                     .kjbFont(40, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -1364,7 +1364,7 @@ HStack {
 ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 
-                Text("The Gospel")
+                Label("The Gospel", systemImage: TVPage.gospel.icon)
                     .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -1469,7 +1469,7 @@ HStack {
 ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 
-                Text("Text")
+                Label("Font Settings", systemImage: TVPage.text.icon)
                     .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -2065,7 +2065,7 @@ HStack {
 ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 
-                Text("Resources")
+                Label("Resources", systemImage: TVPage.resources.icon)
                     .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
