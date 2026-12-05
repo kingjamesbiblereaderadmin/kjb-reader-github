@@ -746,25 +746,25 @@ struct ReaderView: View {
                 // so the watch stayed at the reader's old scroll position.
                 guard let top = rowTops[verse],
                       let height = rowHeights[verse], height > 0 else {
+                    // Centre the row while its layout is still being measured.
+                    // This keeps a stanza name (for example DALeth) and the
+                    // opening verse together in the visible part of the watch.
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(verse, anchor: .top)
+                        proxy.scrollTo(verse, anchor: .center)
                     }
-                    // Let the lazy row materialise, then make the same jump
-                    // once more so a distant verse cannot be missed.
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 180_000_000)
-                        proxy.scrollTo(verse, anchor: .top)
+                        let measured = rowHeights[verse] ?? 0
+                        proxy.scrollTo(verse, anchor: measured > screenHeight ? .top : .center)
                     }
                     return
                 }
-                // A stanza's first verse always comes to the top, so its printed
-                // name is at the head of the screen even when the verse was
-                // already in sight; every other verse is left alone while whole.
-                let startsStanza = verses.first { $0.n == verse }?.h != nil
-                if !startsStanza, screenHeight > 0,
-                   top >= -1, top + height <= screenHeight + 1 { return }
+                // Keep a complete stanza row centred so its heading and verse
+                // remain visible together. Long verses still begin at the top
+                // and are followed line by line by the speech meter.
+                if screenHeight > 0, top >= -1, top + height <= screenHeight + 1 { return }
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: .top)
+                    proxy.scrollTo(verse, anchor: height > screenHeight ? .top : .center)
                 }
             }
             // Owner 2026-12-04: a verse taller than the screen used to sit stuck
