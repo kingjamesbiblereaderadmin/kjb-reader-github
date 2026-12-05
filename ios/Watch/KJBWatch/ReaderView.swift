@@ -911,10 +911,10 @@ struct ReaderView: View {
         // Owner 2026-12-05: this verse carries the stanza name the voice is on.
         let namingThis = namingNow && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
-            // Owner 2026-12-04: the stanza being read is named in the strip, under
-            // the chapter number, so its heading is not printed in the body; every
-            // stanza still ahead keeps its heading in the text.
-            if let heading = verse.h, heading != currentStanza || namingThis {
+            // Keep every stanza heading in the actual chapter text as well as
+            // showing the current stanza in the top strip. This means scrolling
+            // backwards never leaves the reader without the printed heading.
+            if let heading = verse.h {
                 Text(AttributedString.verse(heading.capitalized, size: size, face: face))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
