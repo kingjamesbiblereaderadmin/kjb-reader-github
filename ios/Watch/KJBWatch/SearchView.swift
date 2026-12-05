@@ -81,7 +81,7 @@ struct SearchView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Search")
+        .routeTitle(.search)
         // Owner 2026-12-04: the term stays while a result is open in the
         // reader, so the verse marks the word that was searched for. A chapter
         // opened on its own carries no verse, so it never lights up.
