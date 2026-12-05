@@ -60,8 +60,35 @@ final class Nav: ObservableObject {
 
     /// Return to the book selector (Contents), not the Watch app dashboard.
     func contentsSelector() {
-        path = NavigationPath()
+        // Keep the current route underneath Contents so its Back button
+        // returns to the exact page the reader came from.
         path.append(Route.contents)
+    }
+}
+
+
+/// Gives each top-level Watch page the same coloured title as its home-menu icon.
+struct RouteTitleModifier: ViewModifier {
+    let route: Route
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Label(route.title, systemImage: route.icon)
+                        .kjbFont(13, bold: true)
+                        .foregroundStyle(route.tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+    }
+}
+
+extension View {
+    func routeTitle(_ route: Route) -> some View {
+        modifier(RouteTitleModifier(route: route))
     }
 }
 
@@ -295,14 +322,7 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    Button {
-                        nav.home()
-                    } label: {
-                        Label("Back", systemImage: "chevron.left")
-                    }
-                    .accessibilityLabel("Back to main menu")
-
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             proxy.scrollTo("contentsTop", anchor: .top)
@@ -314,8 +334,7 @@ struct ContentsView: View {
                 }
             }
         }
-        .navigationTitle("Contents")
-        .navigationBarBackButtonHidden(true)
+        .routeTitle(.contents)
     }
 }
 
