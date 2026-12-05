@@ -202,10 +202,10 @@ private struct TVBookList: View {
                                 open(item)
                             } label: {
                                 Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
+                                    .kjbFont(20)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 7)
-                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 3)
+                                    .padding(.horizontal, 10)
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -280,10 +280,10 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(20)
+                .kjbFont(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 10)
+                .padding(.vertical, 2)
+                .padding(.horizontal, 8)
         }
         .focused(focus, equals: .page(.testament(key)))
     }
@@ -299,14 +299,14 @@ private struct TVBookList: View {
         Button {
             pick(b)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(15, bold: true)
+                    .kjbFont(13, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 26, height: 26)
+                    .frame(width: 22, height: 22)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(24)
+                    .kjbFont(22)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -315,8 +315,8 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 4)
-            .padding(.horizontal, 10)
+            .padding(.vertical, 2)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .focused(focus, equals: .book(b.abbr))
