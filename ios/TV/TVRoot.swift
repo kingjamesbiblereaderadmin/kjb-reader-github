@@ -246,31 +246,24 @@ private struct TVBookList: View {
                 .coordinateSpace(name: "tvContentsScroll")
                 .frame(maxHeight: .infinity)
                 .scrollIndicators(.visible)
-                .onAppear {
-                    if let selected { proxy.scrollTo(selected, anchor: .top) }
-                }
+                // Do not force the selected book to the top on appearance.
+                // tvOS focus scrolling keeps the current position naturally;
+                // an appearance-time scroll would undo the testament heading
+                // alignment when returning from a title page or selecting Genesis.
                 .onChange(of: focus.wrappedValue) { value in
                     // Let tvOS handle normal book-row focus scrolling. Repeated
                     // scrollTo calls on every remote movement made the long
                     // contents list sluggish.
                     guard case .page(.testament(let key))? = value else { return }
-                    // First bring the section's Title Page row into the
-                    // realised part of the LazyVStack. When the section is far
-                    // below MENU, its pinned header may not yet be a scroll
-                    // target. Then align the header itself at the top so MENU
-                    // is fully replaced by OLD TESTAMENT / NEW TESTAMENT.
+                    // The focused Title Page row has already brought its
+                    // section into the realised part of the LazyVStack.
+                    // Align the pinned header in one operation: a preliminary
+                    // scroll to the row made the testament heading flash before
+                    // the final alignment.
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        proxy.scrollTo("section-start-\(key)", anchor: .top)
-                    }
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 120_000_000)
-                        var finalTransaction = Transaction()
-                        finalTransaction.disablesAnimations = true
-                        withTransaction(finalTransaction) {
-                            proxy.scrollTo("section-header-\(key)", anchor: .top)
-                        }
+                        proxy.scrollTo("section-header-\(key)", anchor: .top)
                     }
                 }
             }
