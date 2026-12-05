@@ -246,7 +246,6 @@ struct ReaderView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Jump to top of chapter")
             .disabled(speech.playing)
-                    .disabled(speech.playing)
             Spacer(minLength: 0)
             // Keep the transport controls in one fixed-width group. A chapter
             // change or Play/Pause icon change must never redistribute the
