@@ -509,18 +509,14 @@ private struct TVChapterPicker: View {
 
 /// One titled box in the player column, shared by the reader and the title
 /// page so both carry the same player.
-private func playerPanel<Content: View>(_ title: String, isFocused: Bool = false,
+private func playerPanel<Content: View>(_ title: String,
                                         @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 10) {
         Text(title.uppercased())
             .kjbFont(14, bold: true)
             .tracking(1.4)
-            .foregroundStyle(isFocused ? Color.black : Color.primary)
+            .foregroundStyle(.primary)
         content()
-            // Keep controls operable while suppressing their individual focus
-            // treatments; focus is represented by the whole panel instead.
-            .buttonStyle(.plain)
-            .focusEffectDisabled()
     }
     // Owner 2026-12-04: at a larger text size the panel grows with its words
     // instead of cutting them off.
@@ -528,10 +524,9 @@ private func playerPanel<Content: View>(_ title: String, isFocused: Bool = false
     .padding(.vertical, 12)
     .padding(.horizontal, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .foregroundStyle(isFocused ? Color.black : Color.primary)
     .background(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(isFocused ? Color.white : Color.white.opacity(0.06))
+            .fill(Color.white.opacity(0.06))
     )
 }
 
@@ -1084,7 +1079,7 @@ private struct TVReader: View {
     private var controlColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate", isFocused: focusedControl?.hasPrefix("navigate-") == true) {
+                playerPanel("Navigate") {
                     Button {
                         speech.stop()
                         // Owner 2026-12-04: Main Menu always goes to the main
@@ -1162,7 +1157,7 @@ private struct TVReader: View {
                     }
                 }
 
-                playerPanel("Listen", isFocused: focusedControl?.hasPrefix("listen-") == true) {
+                playerPanel("Listen") {
                     Button {
                         if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
                     } label: {
@@ -1206,7 +1201,7 @@ private struct TVReader: View {
                     }
                 }
 
-                playerPanel("Text", isFocused: focusedControl?.hasPrefix("text-") == true) {
+                playerPanel("Text") {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
@@ -1820,7 +1815,7 @@ private struct TVTestamentPageView: View {
     private var playerColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate", isFocused: focus?.hasPrefix("navigate-") == true) {
+                playerPanel("Navigate") {
                     Button {
                         speech.stop()
                         dismiss()
@@ -1853,7 +1848,7 @@ private struct TVTestamentPageView: View {
                     .focused($focus, equals: "navigate-next")
                 }
 
-                playerPanel("Listen", isFocused: focus?.hasPrefix("listen-") == true) {
+                playerPanel("Listen") {
                     Button {
                         play()
                     } label: {
@@ -1897,7 +1892,7 @@ private struct TVTestamentPageView: View {
                     }
                 }
 
-                playerPanel("Text", isFocused: focus?.hasPrefix("text-") == true) {
+                playerPanel("Text") {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
