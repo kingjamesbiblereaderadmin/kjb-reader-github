@@ -1,4 +1,4 @@
-name: Prepare Apple TV Xcode project
+name: Apple TV — Prepare Xcode Project
 
 on:
   push:
@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  package-xcode-project:
+  package-apple-tv-xcode-project:
+    name: Package Apple TV Xcode project
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
