@@ -264,7 +264,9 @@ private struct TVBookList: View {
                         contentsSectionHeader("MENU")
                             .id("section-header-menu")
                     } footer: {
-                        Color.clear.frame(height: 18)
+                        // Keep the five main destinations together, then leave
+                        // a clear visual break before the Old Testament section.
+                        Color.clear.frame(height: 28)
                     }
 
                     Section {
