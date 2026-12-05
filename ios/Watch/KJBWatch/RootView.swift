@@ -363,9 +363,17 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                // Use watchOS's native navigation back control. A second
-                // custom Back button here was competing with the system pop
-                // action and could make the stack appear to cycle.
+                // Main Menu is separate from the native Back arrow: it returns
+                // directly to the home screen instead of popping one page.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        nav.home()
+                    } label: {
+                        Label("Main Menu", systemImage: "house")
+                    }
+                    .accessibilityLabel("Main Menu")
+                }
+                // Keep the page's Jump to Top control on the trailing side.
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
