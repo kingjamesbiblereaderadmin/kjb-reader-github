@@ -204,12 +204,8 @@ private struct TVBookList: View {
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 4) {
-                    // Owner 2026-12-04: the app's own pages are grouped under a
-                    // Menu heading with a rule beneath them, so Gospel, Search,
-                    // Text, About and Resources read as one set and are not
-                    // mistaken for books. Resources still sits closest to the
-                    // books, so one press up from Genesis reaches it.
+                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
+                    // The app pages remain grouped before the Bible contents.
                     Text("MENU")
                         .kjbFont(20, bold: true)
                         .foregroundStyle(.secondary)
@@ -235,15 +231,23 @@ private struct TVBookList: View {
                         .padding(.horizontal, 10)
                         .padding(.top, 12)
 
-                    header("Old Testament")
-                    titleRow("old", "Title Page")
-                    ForEach(store.books.filter { $0.ot }) { b in
-                        row(b).id(b.abbr)
+                    Section {
+                        titleRow("old", "Title Page")
+                        ForEach(store.books.filter { $0.ot }) { b in
+                            row(b).id(b.abbr)
+                        }
+                    } header: {
+                        header("Old Testament")
+                            .background(.regularMaterial)
                     }
-                    header("New Testament").padding(.top, 18)
-                    titleRow("new", "Title Page")
-                    ForEach(store.books.filter { !$0.ot }) { b in
-                        row(b).id(b.abbr)
+                    Section {
+                        titleRow("new", "Title Page")
+                        ForEach(store.books.filter { !$0.ot }) { b in
+                            row(b).id(b.abbr)
+                        }
+                    } header: {
+                        header("New Testament")
+                            .background(.regularMaterial)
                     }
                 }
                 .padding(.horizontal, 4)
@@ -373,27 +377,28 @@ private struct TVChapterPicker: View {
     let open: (Place) -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                // Owner 2026-12-04: a way back to the menu rows from here, so
-                // the chapter column is never a trap.
-                Button {
-                    showMenu()
-                } label: {
-                    Label("Main Menu", systemImage: "chevron.left")
-                        .kjbFont(20)
-                }
-                .focused(focus, equals: .menu)
-                // Owner 2026-12-04: the book's own title as the PCE source
-                // prints it, wrapped rather than shortened.
-                Text(book.fullName)
-                    .kjbFont(28, bold: true)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.5)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Choose a chapter")
-                    .kjbFont(22)
-                    .foregroundStyle(.primary)
+        VStack(alignment: .leading, spacing: 12) {
+            // Keep navigation and the selected book's identity anchored while
+            // only the chapter grid scrolls beneath them.
+            Button {
+                showMenu()
+            } label: {
+                Label("Main Menu", systemImage: "chevron.left")
+                    .kjbFont(20)
+            }
+            .focused(focus, equals: .menu)
+
+            Text(book.fullName)
+                .kjbFont(28, bold: true)
+                .lineLimit(4)
+                .minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Choose a chapter")
+                .kjbFont(22)
+                .foregroundStyle(.primary)
+
+            ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 14)], spacing: 14) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button("\(chapter)") {
@@ -403,10 +408,11 @@ private struct TVChapterPicker: View {
                         .focused(focus, equals: .chapter(chapter))
                     }
                 }
+                .padding(.bottom, 40)
             }
-            .padding(.horizontal, 4)
-            .padding(.bottom, 40)
+            .scrollIndicators(.visible)
         }
+        .padding(.horizontal, 4)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
