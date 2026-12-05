@@ -78,7 +78,7 @@ jobs:
           chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
 
       - name: Build for watchOS Simulator
-        if: ${{ github.event.inputs.mode == 'simulator' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         run: |
           set -o pipefail
           xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
@@ -132,7 +132,7 @@ jobs:
         # The .app alone runs in Simulator.app with no Xcode install: unzip the
         # artifact, then `xcrun simctl install booted <Name>.app` (or drag it onto
         # the simulator window).
-        if: ${{ github.event.inputs.mode == 'simulator' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         uses: actions/upload-artifact@v4
         with:
           name: KJB-Reader-WATCH-simapp
@@ -228,7 +228,7 @@ jobs:
           retention-days: 14
 
       - name: Show bundle contents
-        if: ${{ github.event.inputs.mode == 'simulator' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         run: |
           APP=$(find build/watch -name 'KJBWatch.app' | head -1)
           echo "$APP"; ls "$APP" | head; du -sh "$APP"
