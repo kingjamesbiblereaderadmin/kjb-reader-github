@@ -200,14 +200,14 @@ struct ReaderView: View {
     /// The back button and the player, side by side in the same glass, above the
     /// chapter and never over it.
     private var topBar: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             Button {
                 speech.stop()
                 nav.back()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 24, height: 24)
+                    .frame(width: 20, height: 20)
                     .background(.ultraThinMaterial, in: Circle())
                     .contentShape(Circle())
             }
@@ -220,7 +220,7 @@ struct ReaderView: View {
             } label: {
                 Image(systemName: "list.bullet")
                     .font(.system(size: 11, weight: .semibold))
-                    .frame(width: 24, height: 24)
+                    .frame(width: 20, height: 20)
                     .background(.ultraThinMaterial, in: Circle())
                     .contentShape(Circle())
             }
@@ -230,7 +230,7 @@ struct ReaderView: View {
             // Keep the transport controls in one fixed-width group. A chapter
             // change or Play/Pause icon change must never redistribute the
             // neighbouring buttons across the top bar.
-            HStack(spacing: 5) {
+            HStack(spacing: 2) {
                 transportButton("chevron.left", label: "Previous chapter",
                                 disabled: !canMovePrevious,
                                 hint: place.abbr == "GEN" && place.chapter == 1
@@ -248,6 +248,7 @@ struct ReaderView: View {
                     verseActions()
                 }
             }
+            .frame(width: 110, alignment: .trailing)
             .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, 1)
@@ -1104,10 +1105,10 @@ struct ReaderView: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 11, weight: .semibold))
-                .frame(width: 28, height: 28)
+                .frame(width: 22, height: 22)
                 .background(.ultraThinMaterial, in: Circle())
                 .contentShape(Circle())
-                .frame(width: 32, height: 32)
+                .frame(width: 26, height: 26)
         }
         .buttonStyle(.plain)
         .disabled(disabled)
