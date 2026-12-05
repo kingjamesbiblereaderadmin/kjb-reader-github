@@ -105,6 +105,10 @@ struct ReaderView: View {
     @State private var rowTops: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
+    /// A Play press while paused asks the scroll view to return to the exact
+    /// verse the watch voice has highlighted, even if the reader was scrolled
+    /// far away while playback was paused.
+    @State private var followRequest = 0
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
     /// Owner 2026-12-05: set when the page took the screen by itself, so the page
@@ -679,6 +683,46 @@ struct ReaderView: View {
                 speech.stop()
                 listen(from: verse, announce: false)
             }
+            .onChange(of: followRequest) { _ in
+                // Resuming must bring the voice's current highlight back into
+                // view. speech.current does not change when AVSpeechSynthesizer
+                // resumes, so the ordinary verse-change observer cannot do this.
+                guard speech.active else {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(0, anchor: .top)
+                    }
+                    return
+                }
+                if let verse = speech.current {
+                    let height = rowHeights[verse] ?? 0
+                    if height > screenHeight, screenHeight > 0 {
+                        let lineHeight = size * 1.25
+                        let index = floor(CGFloat(speech.meter.value) * height / lineHeight)
+                        let anchor = index * lineHeight / (height - screenHeight)
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                        }
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo(verse, anchor: .top)
+                        }
+                    }
+                    // LazyVStack may not have materialised a distant row yet;
+                    // repeat after layout so the resume target is not missed.
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 180_000_000)
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                } else if speech.spoken == .end {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo("end", anchor: .top)
+                    }
+                } else {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(0, anchor: .top)
+                    }
+                }
+            }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 followed = 0
@@ -842,7 +886,15 @@ struct ReaderView: View {
     /// over from another chapter is stopped first, so Play never plays elsewhere.
     private func toggleListen() {
         if let key = testamentPage { readTestament(key); return }
-        if isPlayingHere { speech.toggle(); return }
+        if isPlayingHere {
+            // A pause/resume does not emit a new current-verse event. Explicitly
+            // request a scroll to the voice's saved word-highlight position
+            // before resuming, so Play works after the reader has been scrolled
+            // elsewhere on the watch.
+            if speech.paused { followRequest &+= 1 }
+            speech.toggle()
+            return
+        }
         speech.stop()
         listen(from: nil)
     }
