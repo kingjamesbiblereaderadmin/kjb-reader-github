@@ -55,11 +55,9 @@ struct TVRoot: View {
 
     /// Restore focus to the requested home item; a fresh home defaults to Gospel.
     private func land(_ target: TVFocus?) {
-        let destination = target ?? .page(.gospel)
-        focus = destination
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            focus = destination
-        }
+        // Restore focus once, immediately. Re-applying it after a delay made
+        // the first directional press feel unresponsive on the home screen.
+        focus = target ?? .page(.gospel)
     }
 
     var body: some View {
@@ -254,13 +252,13 @@ private struct TVBookList: View {
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
             // so the room can always see how much is left to scroll.
             .scrollIndicators(.visible)
-            .scrollIndicators(.visible)
             .onAppear {
                 if let selected { proxy.scrollTo(selected, anchor: .top) }
             }
             .onChange(of: selected) { value in
                 guard let value else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(value, anchor: .top) }
+                // Focus-follow scrolling should not animate behind remote input.
+                proxy.scrollTo(value, anchor: .top)
             }
             // Owner 2026-12-04: up, down and right all have a guaranteed path
             // through the contents, so the remote is never stuck mid-list.
@@ -286,7 +284,9 @@ private struct TVBookList: View {
             // middle of the column, so up and down never move out of sight.
             .onChange(of: focus.wrappedValue) { value in
                 guard case .book(let abbr)? = value else { return }
-                withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(abbr, anchor: .center) }
+                // Keep the focused book visible without making every arrow press
+                // wait for a scrolling animation to finish.
+                proxy.scrollTo(abbr, anchor: .center)
             }
         }
     }
@@ -513,6 +513,8 @@ private struct TVReader: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedVerse: Int?
+    // The Listen controls get a stable default focus whenever a chapter opens.
+    @FocusState private var focusedControl: String?
     /// Owner 2026-12-04: the page is laid out before it is shown, so opening a
     /// chapter never rearranges in front of the reader.
     @State private var laidOut = false
@@ -614,6 +616,7 @@ private struct TVReader: View {
             }
         }
         .onAppear {
+            focusedControl = "play"
             if let chosen = highlightVerse { focusedVerse = chosen }
             else if focusedVerse == nil { focusedVerse = verses.first?.n }
             // Owner 2026-12-04: the rows are not in place at the first frame, so
@@ -639,6 +642,11 @@ private struct TVReader: View {
                     arrivingWash = false
                 }
             }
+        }
+        .onChange(of: place) { _ in
+            // A newly opened or continued chapter should land on Play, not
+            // leave focus on a verse or a control from the previous chapter.
+            focusedControl = "play"
         }
         .onAppear {
             laidOut = false
@@ -931,6 +939,7 @@ private struct TVReader: View {
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
                     }
+                    .focused($focusedControl, equals: "play")
                     Button {
                         // Owner 2026-12-05: Stop leaves nothing over from where
                         // the reading reached. The head names the opening stanza
