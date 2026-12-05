@@ -176,12 +176,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // for a spoken-audio category in the headset raises an exception Swift
         // cannot catch. The session is still woken, though: left asleep the voice
         // reported that it had started and nothing came out of the headset.
-        do {
-            try session.setActive(true, options: [])
-            trouble = "session woken"
-        } catch {
-            trouble = "activation error \(error.localizedDescription)"
-        }
+        // visionOS speech uses the synthesizer's own output session
+        // (usesApplicationAudioSession = false). Activating the app session is
+        // unnecessary and can block the main thread before SwiftUI redraws Play.
+        // Leave the system-managed app session untouched.
+        trouble = "system-managed synthesizer output; app session untouched"
         #else
         do {
             #if os(watchOS)
