@@ -470,7 +470,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // is, not only a verse. A colophon or a title line taller than the
             // screen can then be followed instead of being read off the bottom.
             let span = Double(max(1, segment.range.length))
-            let done = Double(max(0, characterRange.location - segment.range.location))
+            // AVSpeechSynthesizer reports the range of the word it is about to
+            // speak. Measuring to the start of that range leaves the visual
+            // highlight one whole word behind the audible voice. Count through
+            // the current word instead, so the line wash stays with narration.
+            let done = Double(max(0, NSMaxRange(characterRange) - segment.range.location))
             self.meter.value = min(1, max(0, done / span))
             self.light(segment.spoken)
         }
