@@ -778,16 +778,13 @@ private struct TVReader: View {
                     proxy.scrollTo("top", anchor: .top)
                 }
             }
-            // Owner 2026-12-05: manual navigation makes each new stanza
-            // begin at the top of the reading area, just as audio playback does.
-            // The stanza name itself is docked in the fixed strip, so its body
-            // copy is omitted while the previous stanza headings remain in place.
+            // Manual up/down navigation keeps the newly focused verse at the
+            // top of the reading area, not just the first verse of a stanza.
+            // This prevents tvOS focus scrolling from pulling later verses back
+            // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.active, let verse = verse,
-                      verses.first(where: { $0.n == verse })?.h != nil else { return }
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: .top)
-                }
+                guard !speech.active, let verse else { return }
+                proxy.scrollTo(verse, anchor: .top)
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
