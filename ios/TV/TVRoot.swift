@@ -192,10 +192,10 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Keep section headings in the normal scroll flow, as in the original layout.
+        // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 44) {
+            LazyVStack(alignment: .leading, spacing: 44, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -242,7 +242,7 @@ private struct TVBookList: View {
             .scrollIndicators(.visible)
     }
 
-    /// Original 48pt section band, scrolling naturally with its contents.
+    /// Original 48pt section band, pinned as each contents section scrolls.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
