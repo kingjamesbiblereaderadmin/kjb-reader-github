@@ -39,6 +39,7 @@ BASE = (152, 207, 248, 215)
 FEATURES = [
     "The whole Bible, offline",
     "Listen, verse by verse",
+    "Search by word or phrase",
     "Dyslexia-friendly typefaces",
     "The Gospel and resources",
 ]
