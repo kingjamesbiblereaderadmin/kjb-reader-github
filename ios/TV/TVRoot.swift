@@ -206,8 +206,6 @@ private struct TVBookList: View {
     var body: some View {
         // Owner 2026-12-05: the section label is a separate, fixed strip above
         // the scrolling contents. It follows the section markers as they pass it.
-        // so the book row and the chapter grid stay on the same line and coming
-        // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
                 // This heading never scrolls or overlays a row. Its title changes
@@ -257,7 +255,7 @@ private struct TVBookList: View {
                     let passed = positions
                         .filter { $0.value <= 42 }
                         .max { $0.value < $1.value }
-                    activeContentsSection = passed?.key ?? "MENU"
+                    if let passed { activeContentsSection = passed.key }
                 }
                 // Do not force the selected book to the top on appearance:
                 // focus scrolling preserves the reader's current list position.
@@ -271,7 +269,9 @@ private struct TVBookList: View {
                 }
             }
         }
-    }/ Owner 2026-12-04: every row of the contents in the order it appears, so
+    }
+
+    /// Owner 2026-12-04: every row of the contents in the order it appears, so
     /// up and down always step to the next one even where the focus engine
     /// cannot find a neighbour.
     private var order: [TVFocus] {
