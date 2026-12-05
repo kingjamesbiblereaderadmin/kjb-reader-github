@@ -229,7 +229,6 @@ struct ContentsView: View {
                 Color.clear
                     .frame(height: 1)
                     .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
                     .id("contentsTop")
 
                 Button { nav.home() } label: {
