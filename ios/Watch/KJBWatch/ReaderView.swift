@@ -204,6 +204,14 @@ struct ReaderView: View {
         // Owner 2026-12-04: leaving the reader, by the back button or by the
         // swipe, stops the voice. Opening the verse sheet is not leaving.
         .onAppear { readerVisible = true }
+        // A fresh Play request can reach its layout task just before SwiftUI
+        // marks this reader visible. If that task exits on the visibility
+        // guard, retry the same pending request as soon as the reader appears;
+        // otherwise Play can remain silently stranded until the chapter changes.
+        .onChange(of: readerVisible) { visible in
+            guard visible, startAfterFollow, !speech.active else { return }
+            followRequest &+= 1
+        }
         .onDisappear {
             readerVisible = false
             if picked == nil {
