@@ -115,13 +115,6 @@ struct ReaderView: View {
     /// Owner 2026-12-05: set when the page took the screen by itself, so the page
     /// starts its own reading from onAppear instead of a timer fired behind it.
     @State private var pageCarry = false
-    /// Owner 2026-12-05: a completed testament page reveals the first chapter
-    /// before its narration begins, and only carries on while Continue is on.
-    @State private var chapterCarryPending = false
-    /// Triggers the reader task even when the title page is opened from the
-    /// same chapter (for example, Previous on Genesis 1).
-    @State private var chapterCarryRequest = 0
-
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
     init(place: Place, carryOn: Bool = false) {
@@ -475,7 +468,10 @@ struct ReaderView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                // The first line begins below the fixed clock strip; later
+                // lines can scroll underneath that strip.
+                .padding(.top, 42)
+                .padding(.bottom, 10)
             }
             .onChange(of: speech.spoken) { spoken in
                 guard case .frontLine(let index) = spoken else { return }
@@ -509,6 +505,11 @@ struct ReaderView: View {
             .padding(.bottom, 2)
         }
         .background(Color.black)
+        // The translucent strip stays fixed below the system clock while the
+        // testament text scrolls behind it.
+        .overlay(alignment: .top) {
+            testamentTimeStrip
+        }
         // Owner 2026-12-05: the page starts its own reading the moment it takes
         // the screen, line by line, instead of relying on a timer fired from the
         // chapter behind it. A stop from that chapter can land just after, so if
@@ -524,6 +525,16 @@ struct ReaderView: View {
                 }
             }
         }
+    }
+
+    private var testamentTimeStrip: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .frame(height: 42)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+            }
+            .allowsHitTesting(false)
     }
 
     /// Owner 2026-12-05: a page that took the screen by itself reads even if the
@@ -553,18 +564,26 @@ struct ReaderView: View {
     }
 
     private func openFirstChapter(_ key: String) {
+        let next = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+        let shouldContinue = continueOn
         speech.stop()
-        // Remember the setting at the point of hand-off. The chapter itself is
-        // shown first; its voice starts only after the page-turn animation.
-        chapterCarryPending = continueOn
-        if continueOn { chapterCarryRequest &+= 1 }
-        withAnimation(.easeInOut(duration: 0.30)) {
+        withAnimation(.easeInOut(duration: 0.35)) {
             testamentPage = nil
-            place = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+            place = next
         }
         load()
-        // When Continue is off, the chapter is displayed silently and Play
-        // remains an explicit action for the reader.
+
+        // Keep the narration hand-off independent of the scrolling view's task
+        // lifecycle, which can be cancelled or restarted as the page is removed.
+        // The new chapter is revealed first; only then does it begin speaking.
+        guard shouldContinue else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            guard continueOn,
+                  place.abbr == next.abbr,
+                  place.chapter == next.chapter,
+                  !speech.active else { return }
+            listen(from: nil)
+        }
     }
 
     private var reading: some View {
@@ -667,7 +686,7 @@ struct ReaderView: View {
                     ?? tops.min { $0.value < $1.value }?.key
                 if let top, top != topVerse { topVerse = top }
             }
-            .task(id: "\(place.abbr)-\(place.chapter)-\(chapterCarryRequest)") {
+            .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
                 // A chapter opened by Continue on a title page waits for the
                 // navigation animation to finish before the Watch starts speaking.
@@ -680,14 +699,6 @@ struct ReaderView: View {
                     if !speech.active { listen(from: nil) }
                 }
 
-                // The embedded testament page hands its first chapter on only
-                // after the page has turned and the chapter is visible.
-                if chapterCarryPending {
-                    chapterCarryPending = false
-                    try? await Task.sleep(nanoseconds: 750_000_000)
-                    guard !Task.isCancelled else { return }
-                    if continueOn, !speech.active { listen(from: nil) }
-                }
                 guard let target = jump else {
                     // Owner 2026-12-04: a new chapter opens at its head, whether
                     // it was reached from the strip or from the foot of the
@@ -1061,8 +1072,16 @@ struct ReaderView: View {
             // Owner 2026-12-04: Malachi 4 is followed by the New Testament title
             // page, read aloud, and then by Matthew 1.
             if place.abbr == "MAL", place.chapter == 4 {
-                testamentPage = "new"
-                readTestament("new")
+                // Let the New Testament page turn fully onto the display before
+                // starting its narration. Force prevents stale synthesizer state
+                // from Malachi being treated as a Pause action.
+                withAnimation(.easeInOut(duration: 0.30)) {
+                    testamentPage = "new"
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    guard testamentPage == "new" else { return }
+                    readTestament("new", force: true)
+                }
                 return
             }
             guard let next = store.neighbour(of: place, step: 1) else { return }
