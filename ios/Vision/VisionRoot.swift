@@ -593,7 +593,7 @@ struct VisionReader: View {
                     ForEach(verses) { verse in
                         VStack(alignment: .leading, spacing: 4) {
                             if let heading = verse.h {
-                                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
+                                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
                                     // Owner 2026-12-05: the stanza's printed name
