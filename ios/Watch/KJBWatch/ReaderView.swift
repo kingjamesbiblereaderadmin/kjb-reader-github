@@ -239,9 +239,8 @@ struct ReaderView: View {
                 jumpToTopRequest &+= 1
             } label: {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .frame(width: 20, height: 20)
-                    .background(.ultraThinMaterial, in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
