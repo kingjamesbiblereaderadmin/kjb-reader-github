@@ -20,8 +20,10 @@ struct SearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             TextField("Search the Bible", text: $query)
+                .id("pageTop")
                 .submitLabel(.search)
                 .onSubmit { run() }
             // Owner 2026-12-04: All, the Old Testament or the New, and whole
@@ -80,6 +82,19 @@ struct SearchView: View {
                     .kjbFont(10)
                     .foregroundStyle(.secondary)
             }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("pageTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                }
+                .accessibilityLabel("Jump to top of search")
+            }
+        }
         }
         .routeTitle(.search)
         // Owner 2026-12-04: the term stays while a result is open in the
