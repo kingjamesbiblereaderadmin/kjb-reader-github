@@ -1,15 +1,6 @@
 import SwiftUI
 
 /// The extra pages the television offers beside the Bible itself.
-/// Tracks where the testament boundaries sit in the scrolling contents list,
-/// independently of remote focus and navigation to a title page.
-private struct TVContentsBoundary: PreferenceKey {
-    static var defaultValue: [String: CGFloat] = [:]
-    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
-
 enum TVPage: Hashable {
     case gospel, search, text, resources, about
     /// A testament's title page: the one printed before Genesis and before
@@ -212,15 +203,12 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: 0) {
-                // Keep the three contents headings as a true sibling of the
-                // ScrollView, not an overlay on it. This makes them stationary
-                // and prevents focus/scroll rendering from treating them as
-                // part of the scrolling surface.
-                contentsHeaders
-
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 4) {
+            ScrollView {
+                // Each heading belongs to its own section. Pinned section
+                // headers stay at the top while their books are scrolled,
+                // then the next testament header takes over at its boundary.
+                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
+                    Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -233,34 +221,34 @@ private struct TVBookList: View {
                             }
                             .focused(focus, equals: .page(item))
                         }
+                    } header: {
+                        header("MENU")
+                    }
 
-                        Divider()
-                            .padding(.horizontal, 10)
-                            .padding(.top, 12)
-
-                        sectionBoundary("old")
+                    Section {
                         titleRow("old", "Title Page")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
+                    } header: {
+                        header("OLD TESTAMENT")
+                    }
 
-                        sectionBoundary("new")
+                    Section {
                         titleRow("new", "Title Page")
                         ForEach(store.books.filter { !$0.ot }) { b in
                             row(b).id(b.abbr)
                         }
+                    } header: {
+                        header("NEW TESTAMENT")
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 8)
-                    .padding(.bottom, 40)
                 }
-                .coordinateSpace(name: "tvContentsScroll")
-                // Keep the list constrained to the space beneath the three
-                // permanently visible headings, rather than letting the
-                // column grow to the list's full content height.
-                .frame(maxHeight: .infinity)
+                .padding(.horizontal, 4)
+                .padding(.top, 8)
+                .padding(.bottom, 40)
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            .coordinateSpace(name: "tvContentsScroll")
+            .frame(maxHeight: .infinity)
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
             // so the room can always see how much is left to scroll.
             .scrollIndicators(.visible)
@@ -323,65 +311,6 @@ private struct TVBookList: View {
         rows.append(.page(.testament("new")))
         rows += store.books.filter { !$0.ot }.map { .book($0.abbr) }
         return rows
-    }
-
-    /// All three contents headings remain visible together above the
-    /// scrolling list. They are display-only, never focusable or hover targets.
-    private var contentsHeaders: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("MENU")
-                .kjbFont(20, bold: true)
-                .foregroundStyle(.secondary)
-                .tracking(1.5)
-            Text("OLD TESTAMENT")
-                .kjbFont(20, bold: true)
-                .foregroundStyle(.primary)
-                .tracking(1.5)
-            Text("NEW TESTAMENT")
-                .kjbFont(20, bold: true)
-                .foregroundStyle(.primary)
-                .tracking(1.5)
-        }
-        .padding(.horizontal, 10)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
-        // Reserve the full height for all three labels. The header group is
-        // outside the ScrollView, so none of its rows can scroll away or be
-        // replaced by a single active-section heading.
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.clear)
-        .focusable(false)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Menu. Old Testament. New Testament.")
-    }
-
-    /// Zero-height marker used to detect when a testament section reaches
-    /// the top edge of the scrolling contents list.
-    private func sectionBoundary(_ key: String) -> some View {
-        Color.clear
-            .frame(height: 0)
-            .background(
-                GeometryReader { geometry in
-                    Color.clear.preference(
-                        key: TVContentsBoundary.self,
-                        value: [key: geometry.frame(in: .named("tvContentsScroll")).minY]
-                    )
-                }
-            )
-            .accessibilityHidden(true)
-    }
-
-    /// Owner 2026-12-04: the testament headings are white, not faded grey, with
-    /// room above and below so they are not cramped against the books.
-    private func header(_ title: String) -> some View {
-        Text(title.uppercased())
-            .kjbFont(22, bold: true)
-            .foregroundStyle(.primary)
-            .tracking(1.5)
-            .padding(.horizontal, 10)
-            .padding(.top, 28)
-            .padding(.bottom, 12)
     }
 
     /// Owner 2026-12-04: the testament's own title page, the one printed
