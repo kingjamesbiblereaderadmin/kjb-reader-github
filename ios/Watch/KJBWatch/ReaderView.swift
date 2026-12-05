@@ -203,7 +203,9 @@ struct ReaderView: View {
         HStack(spacing: 3) {
             Button {
                 speech.stop()
-                nav.back()
+                // Dismiss this destination itself; mutating the shared path
+                // from inside a child could pop a stale or neighbouring route.
+                dismiss()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
