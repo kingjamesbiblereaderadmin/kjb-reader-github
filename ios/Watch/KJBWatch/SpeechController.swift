@@ -173,7 +173,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                         willSpeakRangeOfSpeechString characterRange: NSRange,
                                         utterance: AVSpeechUtterance) {
-        let total = max(1, (utterance.attributedSpeechString?.length ?? (utterance.speechString as NSString).length))
+        let total = max(1, utterance.attributedSpeechString.length)
         let progress = min(1, max(0, Double(NSMaxRange(characterRange)) / Double(total)))
         Task { @MainActor in
             self.meter.value = progress
