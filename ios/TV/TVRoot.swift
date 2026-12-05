@@ -320,7 +320,7 @@ private struct TVBookList: View {
             .frame(height: height, alignment: .center)
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color.white.opacity(0.09))
+                    .fill(.regularMaterial)
                     .overlay {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .stroke(Color.white.opacity(0.14), lineWidth: 1)
