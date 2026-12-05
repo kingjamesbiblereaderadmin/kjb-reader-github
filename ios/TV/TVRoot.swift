@@ -158,6 +158,10 @@ struct TVRoot: View {
                     }
                 }
             }
+            // Keep the home title and its breathing room in a stable,
+            // full-height layout. A side panel's intrinsic content height must
+            // not make the title/header area jump upward when the panel opens.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.horizontal, 40)
             .padding(.top, 20)
             // Gospel is the initial home focus; directional presses now move
