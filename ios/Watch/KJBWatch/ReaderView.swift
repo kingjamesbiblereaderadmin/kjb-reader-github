@@ -1142,11 +1142,10 @@ struct ReaderView: View {
             // Keep every stanza heading in the actual chapter text as well as
             // showing the current stanza in the top strip. This means scrolling
             // backwards never leaves the reader without the printed heading.
-            if let heading = verse.h,
-               !(speech.active && !speech.onHeading && currentStanzaVerse?.n == verse.n) {
-                // Keep the printed heading visible and highlighted while it is
-                // announced. Once the first verse starts, promote that stanza
-                // name into the fixed header instead of showing it twice.
+            if let heading = verse.h {
+                // Keep the printed heading in the chapter even after its name
+                // moves into the fixed strip. The strip is a position indicator,
+                // not a replacement for the Bible's printed stanza heading.
                 Text(AttributedString.verse(heading.uppercased(), size: size, face: face))
                     // Match the book-title wash: highlight only the text's
                     // own bounds, before the row's full-width layout modifiers.
