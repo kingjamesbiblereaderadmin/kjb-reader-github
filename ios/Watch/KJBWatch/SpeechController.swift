@@ -423,20 +423,38 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // The session has now been synchronously activated for this narration;
         // submit the utterance only after that activation has succeeded.
         synth.speak(utterance)
-        // Allow a slow first-start to complete before considering a fallback.
-        // Retry only if there has been no start, no word progress and no active
-        // speech; a late callback must never replay the opening verse.
+        // The Watch can report that the first utterance is speaking even when
+        // the audio route has not produced a single word. Do not use
+        // isSpeaking/didStart as proof of audible output: word-range progress is
+        // the reliable signal. If the opening remains silent, cancel that
+        // stalled utterance and make one guarded retry through the system voice.
+        // Changing lastUtterance before cancellation makes any late delegate
+        // callback from the first attempt harmless.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_800_000_000)
-            guard self.generation == stamp, self.active,
-                  !self.voiceStarted, !self.voiceProgress,
-                  !self.synth.isSpeaking, !self.synth.isPaused,
+            guard self.generation == stamp, self.active, self.playing,
+                  !self.paused, !self.voiceProgress,
                   self.lastUtterance == ObjectIdentifier(utterance) else { return }
-            self.note("no speech start after audio-session activation; one guarded system-voice retry")
+            self.note("no audible word progress on first start; retrying once with the system voice")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
-            retry.voice = SpeechController.standardBritishVoice()
+            retry.voice = nil
+            retry.preUtteranceDelay = 0.2
+            self.voiceStarted = false
             self.lastUtterance = ObjectIdentifier(retry)
+            if self.synth.isSpeaking || self.synth.isPaused {
+                self.synth.stopSpeaking(at: .immediate)
+            }
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .spokenAudio, options: [])
+                try session.setActive(true, options: [])
+                self.watchSessionConfigured = true
+                self.watchSessionStatus = "playback session reactivated for startup retry"
+            } catch {
+                self.note("system-voice retry session activation failed: \(error.localizedDescription)")
+                return
+            }
             self.synth.speak(retry)
         }
         #elseif os(visionOS)
