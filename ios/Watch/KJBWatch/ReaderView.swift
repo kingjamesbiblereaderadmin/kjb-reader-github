@@ -212,7 +212,7 @@ struct ReaderView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Main Menu")
+            .accessibilityLabel("Book Selector")
             Spacer(minLength: 0)
             Button { move(-1) } label: {
                 Image(systemName: "chevron.left")
