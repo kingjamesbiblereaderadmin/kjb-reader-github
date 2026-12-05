@@ -890,6 +890,15 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                     }
+                    if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
+                        Button {
+                            speech.stop()
+                            openPage?(.testament(place.abbr == "GEN" ? "old" : "new"))
+                        } label: {
+                            Label("Title Page", systemImage: "book.closed")
+                                .kjbFont(19)
+                        }
+                    }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
                             speech.stop()
