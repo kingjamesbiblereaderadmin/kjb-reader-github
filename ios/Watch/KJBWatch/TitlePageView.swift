@@ -52,6 +52,16 @@ struct TitlePageView: View {
         }
     }
 
+    private var testamentTimeStrip: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .frame(height: 42)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+            }
+            .allowsHitTesting(false)
+    }
+
     var body: some View {
         VStack(spacing: 4) {
         ScrollViewReader { proxy in
@@ -97,7 +107,10 @@ struct TitlePageView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 6)
-            .padding(.vertical, 12)
+            // Keep the opening lines below the fixed clock strip; as the page
+            // scrolls, later lines pass behind the translucent strip.
+            .padding(.top, 42)
+            .padding(.bottom, 12)
         }
         // Owner 2026-12-04: a page taller than the screen scrolls, so the whole
         // title can always be read.
@@ -124,6 +137,9 @@ struct TitlePageView: View {
             }
         }
         .padding(.bottom, 2)
+        }
+        .overlay(alignment: .top) {
+            testamentTimeStrip
         }
         .navigationTitle("Title Page")
         .onAppear {
