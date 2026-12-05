@@ -515,10 +515,10 @@ private func playerPanel<Content: View>(_ title: String,
         Text(title.uppercased())
             .kjbFont(14, bold: true)
             .tracking(1.4)
-            .foregroundStyle(.primary)
+            .foregroundStyle(isFocused ? Color.black : Color.primary)
         content()
-            // Disable tvOS's nested button card/focus treatment inside the
-            // panel; the panel remains the single visible focus surface.
+            // Keep controls operable while suppressing their individual focus
+            // treatments; focus is represented by the whole panel instead.
             .buttonStyle(.plain)
             .focusEffectDisabled()
     }
@@ -528,9 +528,10 @@ private func playerPanel<Content: View>(_ title: String,
     .padding(.vertical, 12)
     .padding(.horizontal, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .foregroundStyle(isFocused ? Color.black : Color.primary)
     .background(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color.white.opacity(0.06))
+            .fill(isFocused ? Color.white : Color.white.opacity(0.06))
     )
 }
 
@@ -787,7 +788,7 @@ private struct TVReader: View {
             // also focus verse 1: competing focus assignments caused long
             // chapters such as Psalm 119 to steal the remote from Play.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                focusedControl = "play"
+                focusedControl = "listen-play"
                 if let chosen = highlightVerse { focusedVerse = chosen }
             }
             // Owner 2026-12-04: coming from a title page with Continue on, the
@@ -1083,7 +1084,7 @@ private struct TVReader: View {
     private var controlColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate") {
+                playerPanel("Navigate", isFocused: focusedControl?.hasPrefix("navigate-") == true) {
                     Button {
                         speech.stop()
                         // Owner 2026-12-04: Main Menu always goes to the main
@@ -1094,6 +1095,7 @@ private struct TVReader: View {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
                     }
+                    .focused($focusedControl, equals: "navigate-main")
 
                     if highlightVerse != nil {
                         Button {
@@ -1103,6 +1105,7 @@ private struct TVReader: View {
                             Label("Back to Search", systemImage: "magnifyingglass")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-search")
                     }
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
@@ -1117,6 +1120,7 @@ private struct TVReader: View {
                             Label("Title Page", systemImage: "book.closed")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-title")
                     }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
@@ -1140,6 +1144,7 @@ private struct TVReader: View {
                                   systemImage: "chevron.left")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-previous")
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button {
@@ -1153,10 +1158,11 @@ private struct TVReader: View {
                                   systemImage: "chevron.right")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-next")
                     }
                 }
 
-                playerPanel("Listen") {
+                playerPanel("Listen", isFocused: focusedControl?.hasPrefix("listen-") == true) {
                     Button {
                         if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
                     } label: {
@@ -1164,7 +1170,7 @@ private struct TVReader: View {
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
                     }
-                    .focused($focusedControl, equals: "play")
+                     .focused($focusedControl, equals: "listen-play")
                     Button {
                         // Stop ends this pass and restores the printed stanza
                         // heading, so Play can announce and highlight it again.
@@ -1174,6 +1180,7 @@ private struct TVReader: View {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
                     }
+                    .focused($focusedControl, equals: "listen-stop")
                     .disabled(!speech.active)
                     Button {
                         continueReading.toggle()
@@ -1182,10 +1189,12 @@ private struct TVReader: View {
                               systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
                             .kjbFont(17)
                     }
+                    .focused($focusedControl, equals: "listen-continue")
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "listen-slower")
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
@@ -1193,21 +1202,24 @@ private struct TVReader: View {
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "listen-faster")
                         .disabled(speed >= 4)
                     }
                 }
 
-                playerPanel("Text") {
+                playerPanel("Text", isFocused: focusedControl?.hasPrefix("text-") == true) {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
                                 .font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "text-smaller")
                         .disabled(fontStep <= -2)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "text-larger")
                         .disabled(fontStep >= 6)
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
@@ -1217,6 +1229,7 @@ private struct TVReader: View {
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
                     TVFaceCycle()
+                    .focused($focusedControl, equals: "text-type")
                     .accessibilityLabel("Typeface \(face.label). \(face.note)")
                 }
 
@@ -1237,7 +1250,7 @@ private struct TVReader: View {
         // Set the initial target on the whole controls focus section, not just
         // the button nested inside its scroll view. This keeps Psalm 119's first
         // verse from winning initial focus over Play.
-        .defaultFocus($focusedControl, "play")
+         .defaultFocus($focusedControl, "listen-play")
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
@@ -1793,13 +1806,13 @@ private struct TVTestamentPageView: View {
             pageText
                 .focusSection()
         }
-        .defaultFocus($focus, "play")
+         .defaultFocus($focus, "listen-play")
         .navigationTitle("")
         .onAppear {
             // Owner 2026-12-04: the focus is set again once the page is on
             // screen, so the first press reaches the player instead of being
             // swallowed by the transition.
-            DispatchQueue.main.async { focus = "play" }
+            DispatchQueue.main.async { focus = "listen-play" }
             guard autoPlay else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
@@ -1809,7 +1822,7 @@ private struct TVTestamentPageView: View {
     private var playerColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate") {
+                playerPanel("Navigate", isFocused: focus?.hasPrefix("navigate-") == true) {
                     Button {
                         speech.stop()
                         dismiss()
@@ -1817,7 +1830,7 @@ private struct TVTestamentPageView: View {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "menu")
+                    .focused($focus, equals: "navigate-menu")
 
                     if let previous = store.neighbour(of: firstChapter, step: -1) {
                         Button {
@@ -1828,7 +1841,7 @@ private struct TVTestamentPageView: View {
                                   systemImage: "chevron.left")
                                 .kjbFont(19)
                         }
-                        .focused($focus, equals: "previous")
+                        .focused($focus, equals: "navigate-previous")
                     }
 
                     Button {
@@ -1839,10 +1852,10 @@ private struct TVTestamentPageView: View {
                               systemImage: "chevron.right")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "next")
+                    .focused($focus, equals: "navigate-next")
                 }
 
-                playerPanel("Listen") {
+                playerPanel("Listen", isFocused: focus?.hasPrefix("listen-") == true) {
                     Button {
                         play()
                     } label: {
@@ -1850,7 +1863,7 @@ private struct TVTestamentPageView: View {
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "play")
+                    .focused($focus, equals: "listen-play")
 
                     Button {
                         speech.stop()
@@ -1858,7 +1871,7 @@ private struct TVTestamentPageView: View {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "stop")
+                    .focused($focus, equals: "listen-stop")
                     .disabled(!speech.active)
 
                     Button {
@@ -1868,13 +1881,13 @@ private struct TVTestamentPageView: View {
                               systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
                             .kjbFont(17)
                     }
-                    .focused($focus, equals: "continue")
+                    .focused($focus, equals: "listen-continue")
 
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "slower")
+                        .focused($focus, equals: "listen-slower")
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
@@ -1882,24 +1895,24 @@ private struct TVTestamentPageView: View {
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "faster")
+                        .focused($focus, equals: "listen-faster")
                         .disabled(speed >= 4)
                     }
                 }
 
-                playerPanel("Text") {
+                playerPanel("Text", isFocused: focus?.hasPrefix("text-") == true) {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
                                 .font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "smaller")
+                        .focused($focus, equals: "text-smaller")
                         .disabled(fontStep <= -2)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "larger")
+                        .focused($focus, equals: "text-larger")
                         .disabled(fontStep >= 6)
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
@@ -1907,7 +1920,7 @@ private struct TVTestamentPageView: View {
                             .foregroundStyle(.primary)
                     }
                     TVFaceCycle()
-                    .focused($focus, equals: "type")
+                    .focused($focus, equals: "text-type")
                 }
 
                 Spacer(minLength: 0)
