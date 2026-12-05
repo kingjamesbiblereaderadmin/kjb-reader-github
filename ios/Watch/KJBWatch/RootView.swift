@@ -280,14 +280,8 @@ struct RootView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
             ForEach(tiles, id: \.self) { route in
                 Group {
-                    if route == .contents {
-                        NavigationLink(destination: ContentsView().routeTitle(.contents)) {
-                            tileLabel(route)
-                        }
-                    } else {
-                        NavigationLink(value: route) {
-                            tileLabel(route)
-                        }
+                    NavigationLink(value: route) {
+                        tileLabel(route)
                     }
                 }
                 .buttonStyle(.plain)
