@@ -63,12 +63,6 @@ final class Nav: ObservableObject {
         path = NavigationPath()
         path.append(Route.contents)
     }
-
-    /// Return to the book selector (Contents), not the Watch app dashboard.
-    func contentsSelector() {
-        path = NavigationPath()
-        path.append(Route.contents)
-    }
 }
 
 struct RootView: View {
