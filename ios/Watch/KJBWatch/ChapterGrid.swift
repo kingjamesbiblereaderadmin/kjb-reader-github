@@ -3,6 +3,7 @@ import SwiftUI
 /// Chapter selector opened after a book is chosen from Contents.
 /// Uses the native navigation stack so Back returns to the same book list.
 struct ChapterGrid: View {
+    @EnvironmentObject var speech: SpeechController
     let book: BookInfo
 
     private let columns = [
@@ -44,6 +45,7 @@ struct ChapterGrid: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of chapters")
+                    .disabled(speech.playing)
             }
         }
         }
