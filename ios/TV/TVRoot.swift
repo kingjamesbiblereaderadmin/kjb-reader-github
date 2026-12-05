@@ -1041,7 +1041,6 @@ private struct TVReader: View {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .modifier(SpeakingGlow(on: namingThis))
             }
             verseText(verse)
         }
