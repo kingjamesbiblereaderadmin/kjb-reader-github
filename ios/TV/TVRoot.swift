@@ -235,19 +235,27 @@ private struct TVBookList: View {
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
+
     var body: some View {
-        // Keep section headings anchored while their own contents scroll.
-        // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+        GeometryReader { geometry in
+            // Scale the contents to the TV's actual available height. Keep rows
+            // compact enough to show several books, but retain a visible rhythm.
+            let rowHeight = min(34, max(25, geometry.size.height * 0.034))
+            let rowGap = min(6, max(3, geometry.size.height * 0.004))
+            let headerHeight = min(42, max(32, geometry.size.height * 0.041))
+            let sectionGap = min(34, max(20, geometry.size.height * 0.027))
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: rowGap, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
                             } label: {
                                 HStack(spacing: 8) {
-                                    Label(item.title, systemImage: item.icon)
-                                         .kjbFont(14)
+                                    Label(item.title == "Font Settings" ? "Font" : item.title,
+                                          systemImage: item.icon)
+                                        .kjbFont(14)
                                     Spacer(minLength: 0)
                                     if focus.wrappedValue == .page(item) {
                                         Image(systemName: "chevron.right")
@@ -255,39 +263,38 @@ private struct TVBookList: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
-                                .frame(maxWidth: .infinity, minHeight: 22, maxHeight: 22, alignment: .leading)
-                                .padding(.horizontal, 6)
+                                .frame(maxWidth: .infinity, minHeight: rowHeight,
+                                       maxHeight: rowHeight, alignment: .leading)
+                                .padding(.horizontal, 8)
                             }
                             .focused(focus, equals: .page(item))
                         }
                     } header: {
-                        contentsSectionHeader("MENU")
+                        contentsSectionHeader("MENU", height: headerHeight)
                             .id("section-header-menu")
                     } footer: {
-                        // Keep the five main destinations together, then leave
-                        // a clear visual break before the Old Testament section.
-                        Color.clear.frame(height: 28)
+                        Color.clear.frame(height: sectionGap)
                     }
 
                     Section {
-                        titleRow("old", "Title Page")
+                        titleRow("old", "Title Page", rowHeight: rowHeight)
                         ForEach(store.books.filter { $0.ot }) { b in
-                            row(b).id(b.abbr)
+                            row(b, rowHeight: rowHeight).id(b.abbr)
                         }
                     } header: {
-                        contentsSectionHeader("OLD TESTAMENT")
+                        contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
                             .id("section-header-old")
                     } footer: {
-                        Color.clear.frame(height: 18)
+                        Color.clear.frame(height: sectionGap)
                     }
 
                     Section {
-                        titleRow("new", "Title Page")
+                        titleRow("new", "Title Page", rowHeight: rowHeight)
                         ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b).id(b.abbr)
+                            row(b, rowHeight: rowHeight).id(b.abbr)
                         }
                     } header: {
-                        contentsSectionHeader("NEW TESTAMENT")
+                        contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
                             .id("section-header-new")
                     }
                 }
@@ -297,17 +304,18 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
+        }
+        .frame(maxHeight: .infinity)
     }
 
-    /// Original 48pt section band, pinned as each contents section scrolls.
-    private func contentsSectionHeader(_ title: String) -> some View {
+    private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
         Text(title)
             .kjbFont(17, bold: true)
             .foregroundStyle(.secondary)
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 32, alignment: .center)
+            .frame(height: height, alignment: .center)
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Color.white.opacity(0.09))
@@ -316,12 +324,10 @@ private struct TVBookList: View {
                             .stroke(Color.white.opacity(0.14), lineWidth: 1)
                     }
             }
-            .padding(.bottom, 6)
+            .padding(.bottom, 4)
     }
 
-    /// Owner 2026-12-04: every row of the contents in the order it appears, so
-    /// up and down always step to the next one even where the focus engine
-    /// cannot find a neighbour.
+    /// The TV remote follows the same visual order as the visible contents.
     private var order: [TVFocus] {
         var rows: [TVFocus] = [.page(.gospel), .page(.search), .page(.text),
                                .page(.about), .page(.resources)]
@@ -332,31 +338,26 @@ private struct TVBookList: View {
         return rows
     }
 
-    /// Owner 2026-12-04: the testament's own title page, the one printed
-    /// before Genesis and before Matthew.
-
-
-
-    private func titleRow(_ key: String, _ label: String) -> some View {
+    private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat) -> some View {
         Button {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
                 .kjbFont(14)
-                .frame(maxWidth: .infinity, minHeight: 22, maxHeight: 22, alignment: .leading)
-                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: rowHeight,
+                       maxHeight: rowHeight, alignment: .leading)
+                .padding(.horizontal, 8)
         }
         .focused(focus, equals: .page(.testament(key)))
     }
 
-    /// A colour per book so the contents are not a wall of grey.
     private func colour(_ b: BookInfo) -> Color {
         let palette: [Color] = [.orange, .pink, .purple, .blue, .teal, .green, .yellow, .red]
         let i = store.books.firstIndex(of: b) ?? 0
         return palette[i % palette.count]
     }
 
-    private func row(_ b: BookInfo) -> some View {
+    private func row(_ b: BookInfo, rowHeight: CGFloat) -> some View {
         Button {
             pick(b)
         } label: {
@@ -376,8 +377,9 @@ private struct TVBookList: View {
                         .kjbFont(12, bold: true)
                 }
             }
-            .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity, minHeight: 22, maxHeight: 22, alignment: .leading)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: rowHeight,
+                   maxHeight: rowHeight, alignment: .leading)
         }
         .focused(focus, equals: .book(b.abbr))
     }
