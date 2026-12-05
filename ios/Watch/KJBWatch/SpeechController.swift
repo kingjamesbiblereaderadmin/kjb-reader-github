@@ -623,9 +623,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         } else {
             displayOffset = segment.displayWordStarts[min(wordIndex, segment.displayWordStarts.count - 1)]
         }
+        // Switch the active verse/heading before publishing its word
+        // position. Otherwise SwiftUI can briefly apply the new segment's
+        // progress to the previous verse's TextRenderer.
+        light(segment.spoken)
         meter.value = min(1, max(0,
             Double(displayOffset) / Double(max(1, segment.displayLength))))
-        light(segment.spoken)
     }
 
     private func light(_ part: Spoken) {
