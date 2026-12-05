@@ -8,6 +8,13 @@ name: Build tvOS app
 # macOS. Its version record is 1.0, so the marketing version defaults to 1.0 and
 # only the build number moves.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/TV/**'
+      - 'ios/Watch/**'
+      - 'ios/SharedFonts/**'
+      - '.github/workflows/build-tvos.yml'
   workflow_dispatch:
     inputs:
       mode:
