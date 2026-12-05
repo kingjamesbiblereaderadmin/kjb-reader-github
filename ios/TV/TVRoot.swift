@@ -554,9 +554,11 @@ private struct TVReader: View {
     /// position. Comparing verse numbers keeps the printed copy and docked
     /// strip in sync even while speech changes between heading and verse parts.
     private var activeStanzaStart: Verse? {
-        let n = speech.active
+        // A paused player no longer owns the reader position: remote scrolling
+        // must take over immediately, just as it does before playback starts.
+        let n = speech.playing
             ? (speech.current ?? readVerse ?? verses.first?.n)
-            : (manualVerse ?? focusedVerse ?? verses.first?.n)
+            : (manualVerse ?? focusedVerse ?? speech.current ?? readVerse ?? verses.first?.n)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -572,7 +574,7 @@ private struct TVReader: View {
     @State private var pageHeight: CGFloat = 0
 
     private var namingNow: Bool {
-        speech.active && speech.onHeading
+        speech.playing && speech.onHeading
     }
 
     var body: some View {
@@ -785,7 +787,7 @@ private struct TVReader: View {
             // This prevents tvOS focus scrolling from pulling later verses back
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.active, let verse else { return }
+                guard !speech.playing, let verse else { return }
                 // In a chapter with stanza headings, keep the active stanza's
                 // opening verse anchored at the top as focus moves through its
                 // following verses. This prevents tvOS focus scrolling from
@@ -872,7 +874,7 @@ private struct TVReader: View {
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.active, let verse else { return }
+                guard !speech.playing, let verse else { return }
                 manualVerse = verse
             }
             .onChange(of: place) { _ in
@@ -1083,7 +1085,7 @@ private struct TVReader: View {
                 // printed heading visible and let the strip step aside; as soon
                 // as its verse begins, show it in the strip and hide this copy.
                 let isActiveStanza = activeStanzaStart?.n == verse.n && (
-                    speech.active
+                    speech.playing
                         ? !speech.onHeading
                         : (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
                 )
