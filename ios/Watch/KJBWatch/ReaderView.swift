@@ -449,8 +449,14 @@ struct ReaderView: View {
     /// Until row geometry arrives, treat it as visible to avoid a duplicate
     /// strip label during the first render.
     private var currentStanzaHeadingVisible: Bool {
-        guard let headingVerse = currentStanzaVerse,
-              let y = rowTops[headingVerse.n] else { return true }
+        guard let headingVerse = currentStanzaVerse else { return true }
+        // LazyVStack drops rows after they scroll well offscreen. If this
+        // heading was the stanza selected by the top verse but its row is no
+        // longer being reported, it has scrolled away and the strip must keep
+        // showing it rather than treating missing geometry as visible.
+        guard let y = rowTops[headingVerse.n] else {
+            return topVerse == nil || topVerse! < headingVerse.n
+        }
         return y > -18
     }
 
