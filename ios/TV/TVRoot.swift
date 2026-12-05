@@ -53,6 +53,17 @@ struct TVRoot: View {
     @FocusState private var focus: TVFocus?
     @AppStorage(Pref.welcome) private var welcomed = false
 
+    // Shared styling for the fixed heading row beneath the app title.
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(15, bold: true)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.top, 14)
+            .padding(.bottom, 5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     /// Restore focus to the requested home item; a fresh home defaults to Gospel.
     private func land(_ target: TVFocus?) {
         // Restore focus once, immediately. Re-applying it after a delay made
