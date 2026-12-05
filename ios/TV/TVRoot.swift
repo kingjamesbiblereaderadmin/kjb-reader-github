@@ -754,7 +754,6 @@ private struct TVReader: View {
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                                 .padding(.horizontal, 8)
-                                .transition(.opacity)
                         }
                     }
                     // Keep the docked stanza slot at a constant height while
@@ -887,8 +886,9 @@ private struct TVReader: View {
                 // text into the docked strip. Speech continues uninterrupted.
                 readVerse = verse
                 topVerse = verse
+                // Switch the stanza heading immediately; animate only the scroll.
+                transferredStanzas.insert(verse)
                 withAnimation(.easeInOut(duration: 0.4)) {
-                    transferredStanzas.insert(verse)
                     proxy.scrollTo(verse, anchor: .top)
                 }
             }
@@ -1163,7 +1163,6 @@ private struct TVReader: View {
             // or narration has advanced beyond speaking the heading.
             if let heading = verse.h, !transferredStanzas.contains(verse.n) {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
-                    .transition(.opacity)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
