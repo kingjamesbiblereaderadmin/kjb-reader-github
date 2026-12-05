@@ -27,8 +27,8 @@ struct ReaderView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     @AppStorage(Pref.speed) private var speed = 5
-        // (see onAppear: a speed stored above six is brought back inside the
-        // watch's range)
+    // (see onAppear: a speed stored above six is brought back inside the
+    // watch's range)
     @AppStorage(Pref.continueOn) private var continueOn = true
     // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
     // on top of the in-app size.
@@ -64,6 +64,9 @@ struct ReaderView: View {
     @State private var followed: Double = 0
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
+    /// Owner 2026-12-05: set when the page took the screen by itself, so the page
+    /// starts its own reading from onAppear instead of a timer fired behind it.
+    @State private var pageCarry = false
 
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
@@ -188,7 +191,7 @@ struct ReaderView: View {
                     label: "Text size")
             stepper("speedometer", "\(speed)",
                     down: { changeSpeed(-1) }, up: { changeSpeed(1) },
-                    downOff: speed <= 1, upOff: speed >= 6,
+                    downOff: speed <= 1, upOff: speed >= 4,
                     label: "Reading speed")
             continueIcon
         }
@@ -268,7 +271,6 @@ struct ReaderView: View {
         fontStep = min(6, max(-2, fontStep + by))
     }
 
-    /// Steps the reading speed by one, inside the range the app offers.
     /// Step to the next typeface, wrapping back to Serif after Legible.
     private func cycleFace() {
         let all = ReaderFont.allCases
@@ -280,7 +282,7 @@ struct ReaderView: View {
         // Owner 2026-12-05: the watch offers six steps, and they cover the whole
         // range the other platforms spread over ten, so the top of the watch's
         // scale is the fastest the voice allows rather than a step short of it.
-        speed = min(6, max(1, speed + by))
+        speed = min(4, max(1, speed + by))
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
@@ -408,34 +410,71 @@ struct ReaderView: View {
             }
             }
             HStack(spacing: 8) {
-                // Back to Malachi 4, without playing.
-                Button { move(-1) } label: {
-                    Image(systemName: "chevron.left.2").font(.system(size: 12))
+                // Owner 2026-12-05: the page has a way back, so the New Testament
+                // title page returns to Malachi 4 instead of being a one-way door.
+                if let previous = store.neighbour(of: Place(abbr: key == "old" ? "GEN" : "MAT",
+                                                           chapter: 1), step: -1) {
+                    Button { openPrevious(previous) } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 12))
+                    }
+                    .accessibilityLabel("Previous chapter, \(store.reference(previous.abbr, previous.chapter))")
                 }
-                .accessibilityLabel("Previous chapter")
                 Button { readTestament(key) } label: {
                     Label(speech.playing ? "Pause" : "Listen",
                           systemImage: speech.playing ? "pause.fill" : "play.fill")
                         .font(.system(size: 12))
                 }
+                // Owner 2026-12-05: the way on is an arrow beside the way back, so
+                // the two buttons read as one pair and no word is needed.
                 Button { openFirstChapter(key) } label: {
-                    Text("Continue").font(.system(size: 12))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
                 }
+                .accessibilityLabel("Continue to \(store.reference(key == "old" ? "GEN" : "MAT", 1))")
             }
             .padding(.bottom, 2)
         }
         .background(Color.black)
+        // Owner 2026-12-05: the page starts its own reading the moment it takes
+        // the screen, line by line, instead of relying on a timer fired from the
+        // chapter behind it. A stop from that chapter can land just after, so if
+        // the page is still silent a moment later it starts once more; a page
+        // already speaking is never started twice.
+        .onAppear {
+            guard pageCarry else { return }
+            pageCarry = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                readTestament(key, force: true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    if !speech.active { readTestament(key, force: true) }
+                }
+            }
+        }
     }
 
-    private func readTestament(_ key: String) {
+    /// Owner 2026-12-05: a page that took the screen by itself reads even if the
+    /// voice still reports itself busy from the chapter just finished. That stale
+    /// state was why the page sometimes sat silent after Malachi and sometimes
+    /// read: the tap turned into a pause instead of a start.
+    private func readTestament(_ key: String, force: Bool = false) {
         // Pause and resume keep their place on the page.
-        if speech.active { speech.toggle(); return }
+        if !force, speech.active { speech.toggle(); return }
         speech.stop()
         // Numbered, so each line lights as it is read; Continue then carries
         // on into the first chapter.
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
             if continueOn { openFirstChapter(key) }
         }
+    }
+
+    /// Owner 2026-12-05: back out of a title page into the chapter that stands
+    /// before it, so the page can be left the way it was entered.
+    private func openPrevious(_ previous: Place) {
+        speech.stop()
+        testamentPage = nil
+        place = previous
+        load()
     }
 
     private func openFirstChapter(_ key: String) {
@@ -500,7 +539,8 @@ struct ReaderView: View {
                             .font(.system(size: size * 0.75, weight: .semibold, design: .serif))
                             .tracking(2)
                             .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
+                            // Owner 2026-12-05: the closing marker is the
+                            // text's own colour, not a faded grey.
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
@@ -590,7 +630,7 @@ struct ReaderView: View {
             // verse being read, with no announcement in the way.
             // Owner 2026-12-05: a speed stored above six is brought back inside
             // the watch's range as the chapter opens.
-            .onAppear { speed = min(6, max(1, speed)) }
+            .onAppear { speed = min(4, max(1, speed)) }
             .onChange(of: speed) { _ in
                 guard speech.playing, playingPlace == place, let verse = speech.current else { return }
                 speech.stop()
@@ -754,18 +794,10 @@ struct ReaderView: View {
     }
 
     private func move(_ step: Int) {
-        // The arrows on the title page only turn the page, silently: back to
-        // Malachi 4 (already loaded beneath it) or on to Matthew 1.
-        if testamentPage != nil {
-            speech.stop()
-            testamentPage = nil
-            if step > 0 {
-                place = Place(abbr: "MAT", chapter: 1)
-                load()
-            }
-            return
-        }
-        // Previous from Matthew 1 shows the title page and does not play.
+        // Owner 2026-12-05: back from Matthew 1 returns to the New Testament title
+        // page, the page Malachi 4 leads to, instead of skipping it into Malachi.
+        // It arrives without playing: going back is not asking to be read to, and
+        // the page's own Listen button is right there.
         if step < 0, place.abbr == "MAT", place.chapter == 1 {
             speech.stop()
             place = Place(abbr: "MAL", chapter: 4)
@@ -778,6 +810,10 @@ struct ReaderView: View {
         if step > 0, place.abbr == "MAL", place.chapter == 4 {
             speech.stop()
             testamentPage = "new"
+            // Owner 2026-12-05: the page is read as soon as it takes the screen,
+            // line by line with each line lit and followed. It used to arrive
+            // silent, so the reading stopped dead after Malachi.
+            pageCarry = true
             return
         }
         guard let next = store.neighbour(of: place, step: step) else { return }
