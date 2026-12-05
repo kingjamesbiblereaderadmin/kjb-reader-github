@@ -668,10 +668,6 @@ struct ReaderView: View {
                     try? await Task.sleep(nanoseconds: 750_000_000)
                     guard !Task.isCancelled else { return }
                     if !speech.active { listen(from: nil) }
-                    guard let target = jump else {
-                        proxy.scrollTo(0, anchor: .top)
-                        return
-                    }
                 }
 
                 // The embedded testament page hands its first chapter on only
