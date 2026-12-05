@@ -209,8 +209,21 @@ struct ReaderView: View {
             // leaving the reader counts as leaving.
             .simultaneousGesture(TapGesture().onEnded { speech.stop() })
             Spacer(minLength: 0)
-            barButton("chevron.left.2", label: "Previous chapter",
-                      disabled: store.neighbour(of: place, step: -1) == nil && !(place.abbr == "GEN" && place.chapter == 1) && !(place.abbr == "MAT" && place.chapter == 1)) { move(-1) }
+            Button { move(-1) } label: {
+                Image(systemName: "chevron.left.2")
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 30, height: 30)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canMovePrevious)
+            .accessibilityLabel("Previous chapter")
+            .accessibilityHint(place.abbr == "GEN" && place.chapter == 1
+                               ? "Open the Old Testament title page"
+                               : place.abbr == "MAT" && place.chapter == 1
+                                 ? "Open the New Testament title page"
+                                 : "Go to the previous chapter")
             barButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
                       label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") { toggleListen() }
             barButton("chevron.right.2", label: "Next chapter",
@@ -927,6 +940,13 @@ struct ReaderView: View {
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.
         return Text(words)
+    }
+
+    /// The first chapters have a Previous destination: their testament title page.
+    private var canMovePrevious: Bool {
+        (place.abbr == "GEN" && place.chapter == 1)
+            || (place.abbr == "MAT" && place.chapter == 1)
+            || store.neighbour(of: place, step: -1) != nil
     }
 
     /// Owner 2026-12-04: true when the voice belongs to the chapter on screen.
