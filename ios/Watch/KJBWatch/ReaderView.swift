@@ -88,7 +88,6 @@ struct ReaderView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State var place: Place
-    @State private var isBackingOut = false
     /// Owner 2026-12-05: set when Continue on a title page opens this chapter, so
     /// the voice carries on from the page instead of stopping on its last line.
     var carryOn: Bool = false
@@ -206,8 +205,6 @@ struct ReaderView: View {
                 // The reader's Back control returns directly to the home menu.
                 // This avoids replaying stale destinations (Resources, Saved, etc.)
                 // left in the shared Watch navigation path.
-                guard !isBackingOut else { return }
-                isBackingOut = true
                 speech.stop()
                 nav.home()
             } label: {
@@ -218,7 +215,6 @@ struct ReaderView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .disabled(isBackingOut)
             .accessibilityLabel("Back")
             // Keep Book Contents available beside Back throughout the reader.
             Button {
