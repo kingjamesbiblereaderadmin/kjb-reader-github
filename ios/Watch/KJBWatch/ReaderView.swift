@@ -387,10 +387,9 @@ struct ReaderView: View {
             // line away from the verses.
             // Owner 2026-12-05: the strip never lights, and while the voice is on
             // the name the page carries it lit, so this line steps aside.
-            if let stanza = currentStanza, !namingNow {
-                // Owner 2026-12-04: the Hebrew name is upright, as the printed
-                // edition sets it. Only a bracketed supplied word is italic, and
-                // that is handled by the text builder, never by this line.
+            if let stanza = currentStanza, !namingNow, !currentStanzaHeadingVisible {
+                // The strip only takes over after the printed heading has
+                // scrolled off the screen; while it is visible, do not duplicate it.
                 Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -436,12 +435,23 @@ struct ReaderView: View {
 
     /// The section heading that owns the verse on screen, or the verse being read
     /// aloud, so the strip follows the reader down the chapter.
-    private var currentStanza: String? {
-        // Owner 2026-12-05: while reading, the name is the stanza reached, and
-        // the opening one during the announcement, so only one name is ever up.
+    private var currentStanzaVerse: Verse? {
         let n = speech.active ? (speech.current ?? verses.first?.n) : topVerse
         guard let n else { return nil }
-        return verses.last { $0.n <= n && $0.h != nil }?.h
+        return verses.last { $0.n <= n && $0.h != nil }
+    }
+
+    private var currentStanza: String? {
+        currentStanzaVerse?.h
+    }
+
+    /// True while the current stanza's printed heading is still on screen.
+    /// Until row geometry arrives, treat it as visible to avoid a duplicate
+    /// strip label during the first render.
+    private var currentStanzaHeadingVisible: Bool {
+        guard let headingVerse = currentStanzaVerse,
+              let y = rowTops[headingVerse.n] else { return true }
+        return y > -18
     }
 
     /// The testament title page: read it, or carry on into its first chapter.
