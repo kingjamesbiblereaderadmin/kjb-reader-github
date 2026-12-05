@@ -371,14 +371,20 @@ struct ChapterGrid: View {
                                 .kjbFont(12, bold: true)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity, minHeight: 30)
+                                .frame(width: 30, height: 30)
+                                .contentShape(Circle())
                         }
                         .buttonStyle(.bordered)
+                        // Keep the watchOS pressed/focused treatment circular,
+                        // including the first row when the grid is at its top.
+                        .clipShape(Circle())
                     }
                 }
                 .padding(.horizontal, 2)
+                .padding(.top, 5)
             }
             .padding(.horizontal, 2)
+            .padding(.top, 3)
         }
         .navigationTitle(book.name)
         .navigationBarTitleDisplayMode(.inline)
