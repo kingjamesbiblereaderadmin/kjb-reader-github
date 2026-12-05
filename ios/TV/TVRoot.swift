@@ -1688,10 +1688,9 @@ ScrollView {
                                         .minimumScaleFactor(0.8)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
-                                .padding(10)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 4)
                                 .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
-                                .background(Color.white.opacity(option == face ? 0.12 : 0.045), in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(option == face ? 0.28 : 0.09), lineWidth: 1))
                             }
                             .foregroundStyle(.primary)
                         }
