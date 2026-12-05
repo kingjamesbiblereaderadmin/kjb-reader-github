@@ -192,13 +192,11 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Let tvOS scroll naturally with remote focus. The section headers
-        // remain pinned, but we must not programmatically scroll to a section
-        // header when crossing the Old/New Testament boundary: doing so sends
-        // a long reverse journey (for example Matthew back to Malachi) to the
-        // beginning of the section instead of keeping the focused book in view.
+        // Keep section headings in the normal scroll flow. Pinning them made
+        // the black bands float over the contents while the list moved.
+        // Generous stack spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 44) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -245,7 +243,7 @@ private struct TVBookList: View {
             .scrollIndicators(.visible)
     }
 
-    /// Opaque pinned heading for the active contents section.
+    /// Opaque heading that scrolls naturally with its contents section.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
@@ -253,16 +251,14 @@ private struct TVBookList: View {
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            // Keep the dark heading band at its original height. Add
-            // transparent space outside it so sections have room above and
-            // below without making the header box itself thicker.
+            // Preserve the original 48pt black band. The larger breathing
+            // room comes from the section spacing in LazyVStack, not from
+            // enlarging or floating the header itself.
             .frame(height: 48, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
             }
-            .padding(.vertical, 16)
-            .zIndex(1)
     }
 
     /// Owner 2026-12-04: every row of the contents in the order it appears, so
