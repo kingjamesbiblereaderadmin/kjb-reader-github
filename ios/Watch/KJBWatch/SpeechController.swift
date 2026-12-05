@@ -300,7 +300,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // the separately retained segment ranges above.
         let utterance = AVSpeechUtterance(string: plain)
         utterance.rate = rate(speed)
+        #if os(visionOS)
+        // Use the voice selected by the user's visionOS system settings.
+        // A nil voice lets AVSpeechSynthesizer choose the system default.
+        utterance.voice = nil
+        #else
         utterance.voice = SpeechController.britishVoice()
+        #endif
         utterance.postUtteranceDelay = 0.2
         segments = parts.map { Segment(range: $0.0, spoken: $0.1) }
         spokenText = plain
