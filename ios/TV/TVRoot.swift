@@ -1686,12 +1686,12 @@ ScrollView {
                         }
                         .disabled(fontStep >= 6)
                         .accessibilityLabel("Increase text size")
-                        Text("\(Int(sampleSize.rounded())) pt")
+                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
-                            .frame(minWidth: 52, alignment: .trailing)
-                            .accessibilityLabel("Current font size \(Int(sampleSize.rounded())) points")
+                            .frame(minWidth: 96, alignment: .trailing)
+                            .accessibilityLabel("Font size \(min(9, max(1, fontStep + 3))) of 9")
                     }
 
                     LazyVGrid(
