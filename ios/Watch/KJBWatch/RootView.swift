@@ -60,10 +60,8 @@ final class Nav: ObservableObject {
 
     /// Return to the book selector (Contents), not the Watch app dashboard.
     func contentsSelector() {
-        // Contents is the book selector, not a child of whichever page
-        // happened to open the reader. Clear stale routes (such as Settings)
-        // before presenting it so Back always returns to the main menu.
-        path = NavigationPath()
+        // Preserve the exact page the reader came from. Contents is pushed
+        // above that page so Back returns to that same destination.
         path.append(Route.contents)
     }
 }
