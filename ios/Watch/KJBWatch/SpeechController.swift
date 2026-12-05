@@ -564,68 +564,68 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            // A speed change replaces the current utterance. AVSpeechSynthesizer
-            // may still deliver a final range callback from the cancelled one;
-            // never let that stale callback move the new reading's highlight.
-            guard ObjectIdentifier(utterance) == self.lastUtterance,
-                  !self.segments.isEmpty else { return }
-            // Delegate callbacks are delivered off the main actor and each one
-            // is enqueued separately. If the actor receives them out of order,
-            // an older word range must never overwrite a newer highlight.
-            guard characterRange.location >= self.lastCallbackLocation else { return }
-            self.lastCallbackLocation = characterRange.location
-            // AVSpeechSynthesizer can report a range that straddles the
-            // punctuation/space between two tagged parts. Choosing only the
-            // last segment whose start precedes the callback can then keep the
-            // previous line lit while the first word of the next line is spoken.
-            // Prefer the segment with the greatest actual character overlap.
-            let callbackEnd = NSMaxRange(characterRange)
-            let overlaps = self.segments.enumerated().map { index, segment -> (Int, Int) in
-                let start = max(segment.range.location, characterRange.location)
-                let end = min(NSMaxRange(segment.range), callbackEnd)
-                return (index, max(0, end - start))
+        // Keep Watch word callbacks in the order AVSpeechSynthesizer delivers
+        // them. Creating an independent Task for every word allowed actor
+        // scheduling to bunch callbacks together, so the voice could move ahead
+        // while the highlight was still catching up.
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self,
+                      ObjectIdentifier(utterance) == self.lastUtterance,
+                      !self.segments.isEmpty else { return }
+                self.applySpeechRange(characterRange)
             }
-            let index: Int
-            if let best = overlaps.filter({ $0.1 > 0 }).max(by: { $0.1 < $1.1 }) {
-                index = best.0
-            } else if let next = self.segments.firstIndex(where: {
-                $0.range.location >= characterRange.location
-            }) {
-                // A callback wholly inside an inter-part pause belongs to the
-                // next printed part, so prepare its highlight before its voice.
-                index = next
-            } else {
-                return
-            }
-            // A late report for a part already left behind is ignored, so the
-            // light never jumps back up the page.
-            guard index >= self.litIndex else { return }
-            self.voiceProgress = true
-            self.litIndex = index
-            let segment = self.segments[index]
-            // Owner 2026-12-04: the position inside the verse is reported every
-            // few words, not only when the verse changes.
-            // Owner 2026-12-05: every part reports how far through it the voice
-            // is, not only a verse. A colophon or a title line taller than the
-            // screen can then be followed instead of being read off the bottom.
-            // The Watch speaks pronunciation-corrected text, while the reader
-            // displays the unmodified Bible text. Character percentages drift
-            // whenever a corrected name is longer or shorter. Match the callback's
-            // spoken word to the same word in the printed verse and report that
-            // printed character position to LineWash.
-            let localOffset = max(0, characterRange.location - segment.range.location)
-            let wordIndex = segment.spokenWordStarts.lastIndex(where: { $0 <= localOffset }) ?? 0
-            let displayOffset: Int
-            if segment.displayWordStarts.isEmpty {
-                displayOffset = 0
-            } else {
-                displayOffset = segment.displayWordStarts[min(wordIndex, segment.displayWordStarts.count - 1)]
-            }
-            self.meter.value = min(1, max(0,
-                Double(displayOffset) / Double(max(1, segment.displayLength))))
-            self.light(segment.spoken)
         }
+    }
+
+    /// Apply one ordered Watch word callback on the main actor.
+    private func applySpeechRange(_ characterRange: NSRange) {
+        // Ignore any late callback from a word already passed.
+        guard characterRange.location >= lastCallbackLocation else { return }
+        lastCallbackLocation = characterRange.location
+
+        // A callback can straddle the punctuation/space between tagged parts.
+        // Select the segment with the greatest actual character overlap.
+        let callbackEnd = NSMaxRange(characterRange)
+        let overlaps = segments.enumerated().map { index, segment -> (Int, Int) in
+            let start = max(segment.range.location, characterRange.location)
+            let end = min(NSMaxRange(segment.range), callbackEnd)
+            return (index, max(0, end - start))
+        }
+        let index: Int
+        if let best = overlaps.filter({ $0.1 > 0 }).max(by: { $0.1 < $1.1 }) {
+            index = best.0
+        } else if let next = segments.firstIndex(where: {
+            $0.range.location >= characterRange.location
+        }) {
+            // A callback wholly inside an inter-part pause belongs to the next
+            // printed part, preparing its highlight before its first word.
+            index = next
+        } else {
+            return
+        }
+
+        // A late report for a part already left behind must never move the
+        // highlight back up the page.
+        guard index >= litIndex else { return }
+        voiceProgress = true
+        litIndex = index
+        let segment = segments[index]
+
+        // The Watch speaks pronunciation-corrected text while displaying the
+        // original Bible text. Map the spoken word ordinal back to the matching
+        // printed word so changed spellings do not make the highlight drift.
+        let localOffset = max(0, characterRange.location - segment.range.location)
+        let wordIndex = segment.spokenWordStarts.lastIndex(where: { $0 <= localOffset }) ?? 0
+        let displayOffset: Int
+        if segment.displayWordStarts.isEmpty {
+            displayOffset = 0
+        } else {
+            displayOffset = segment.displayWordStarts[min(wordIndex, segment.displayWordStarts.count - 1)]
+        }
+        meter.value = min(1, max(0,
+            Double(displayOffset) / Double(max(1, segment.displayLength))))
+        light(segment.spoken)
     }
 
     private func light(_ part: Spoken) {
@@ -640,38 +640,44 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
-            self.voiceStarted = true
-            self.note("voice started")
-            if self.pauseWhenStarted {
-                self.synth.pauseSpeaking(at: .word)
-                self.paused = true
-                self.playing = false
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, ObjectIdentifier(utterance) == self.lastUtterance else { return }
+                self.voiceStarted = true
+                self.note("voice started")
+                if self.pauseWhenStarted {
+                    self.synth.pauseSpeaking(at: .word)
+                    self.paused = true
+                    self.playing = false
+                }
             }
         }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
-            self.note("voice cancelled")
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, ObjectIdentifier(utterance) == self.lastUtterance else { return }
+                self.note("voice cancelled")
+            }
         }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
-            let done = self.onFinished
-            self.onFinished = nil
-            self.note("voice finished")
-            self.segments.removeAll()
-            self.current = nil
-            self.spoken = nil
-            self.meter.value = 0
-            self.playing = false
-            self.active = false
-            done?()
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, ObjectIdentifier(utterance) == self.lastUtterance else { return }
+                let done = self.onFinished
+                self.onFinished = nil
+                self.note("voice finished")
+                self.segments.removeAll()
+                self.current = nil
+                self.spoken = nil
+                self.meter.value = 0
+                self.playing = false
+                self.active = false
+                done?()
+            }
         }
     }
 }
