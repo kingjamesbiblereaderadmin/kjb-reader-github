@@ -32,7 +32,7 @@ enum Route: String, Hashable, CaseIterable {
     /// rather than a flat grey list.
     var tint: Color {
         switch self {
-        case .contents: return .teal
+        case .contents: return .orange
         case .search: return .blue
         case .saved: return .orange
         case .gospel: return .pink
@@ -328,7 +328,9 @@ struct ContentsView: View {
                         }
                     } label: {
                         Label("Top", systemImage: "arrow.up")
+                            .foregroundStyle(Color.orange)
                     }
+                    .tint(.orange)
                     .accessibilityLabel("Jump to top of contents")
                 }
             }
