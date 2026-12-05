@@ -894,7 +894,10 @@ struct ReaderView: View {
                     let height = rowHeights[verse] ?? 0
                     if height > screenHeight, screenHeight > 0 {
                         let lineHeight = size * 1.25
-                        let index = floor(CGFloat(speech.meter.value) * height / lineHeight)
+                        // Keep the line currently being spoken in place. Only move it up after
+                        // narration has advanced into the following line, so a scroll
+                        // never cuts the current line off before it is finished.
+                        let index = max(0, floor(CGFloat(speech.meter.value) * height / lineHeight) - 1)
                         let anchor = index * lineHeight / (height - screenHeight)
                         withTransaction(transaction) {
                             proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
@@ -912,7 +915,8 @@ struct ReaderView: View {
                         let laidOutHeight = rowHeights[verse] ?? 0
                         if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
-                            let index = floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight)
+                            // Retain the same one-line delay after the lazy row has its final layout.
+                            let index = max(0, floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight) - 1)
                             let anchor = index * lineHeight / (laidOutHeight - screenHeight)
                             withTransaction(transaction) {
                                 proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
@@ -1051,7 +1055,8 @@ struct ReaderView: View {
                 // Once a line is finished and the voice is on the next, the
                 // text moves up one line, keeping the lit line at the top.
                 let lineHeight = size * 1.25
-                let index = floor(CGFloat(value) * height / lineHeight)
+                // Scroll only after the voice has moved on to the next line.
+                let index = max(0, floor(CGFloat(value) * height / lineHeight) - 1)
                 guard Double(index) != followed else { return }
                 followed = Double(index)
                 let anchor = index * lineHeight / (height - screenHeight)
