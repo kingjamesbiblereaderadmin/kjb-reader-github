@@ -203,13 +203,13 @@ struct ReaderView: View {
     private var topBar: some View {
         HStack(spacing: 3) {
             Button {
-                // Pop the reader's exact entry from the one shared NavigationStack.
-                // Ignore repeated taps while the Watch navigation transition is
-                // underway; dismiss() could otherwise race the bound path.
+                // The reader's Back control returns directly to the home menu.
+                // This avoids replaying stale destinations (Resources, Saved, etc.)
+                // left in the shared Watch navigation path.
                 guard !isBackingOut else { return }
                 isBackingOut = true
                 speech.stop()
-                nav.back()
+                nav.home()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
