@@ -756,13 +756,14 @@ private struct TVReader: View {
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                                 .padding(.horizontal, 8)
+                                .transition(.opacity)
                         }
                     }
                     // Keep the docked stanza slot at a constant height while
                     // the spoken heading is shown and highlighted in the text.
                     // Removing this row during ALEPH used to change the chapter
                     // viewport height and push the verses down when BETH began.
-                    .frame(height: stanzaLine)
+                    .frame(height: stanzaLine + 12)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -884,11 +885,12 @@ private struct TVReader: View {
             .onChange(of: speech.spoken) { spoken in
                 guard speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
-                // The heading has finished being spoken. Move that one heading
-                // out of the verse row and into the fixed header strip.
-                transferredStanzas.insert(verse)
+                // The heading has finished being spoken. Cross-fade it from the
+                // text into the docked strip. Speech continues uninterrupted.
                 readVerse = verse
-                withAnimation(.easeInOut(duration: 0.25)) {
+                topVerse = verse
+                withAnimation(.easeInOut(duration: 0.4)) {
+                    transferredStanzas.insert(verse)
                     proxy.scrollTo(verse, anchor: .top)
                 }
             }
@@ -1131,7 +1133,8 @@ private struct TVReader: View {
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, store.front.subscriptText(place.abbr, place.chapter) == nil ? 0 : 8)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
         .id("top")
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
@@ -1153,9 +1156,9 @@ private struct TVReader: View {
             // Watch. The strip is a position indicator, not a replacement for
             // the Bible text; it only appears when the heading is out of view
             // or narration has advanced beyond speaking the heading.
-            if let heading = verse.h,
-               !(speech.active && activeStanzaStart?.n == verse.n && transferredStanzas.contains(verse.n)) {
+            if let heading = verse.h, !transferredStanzas.contains(verse.n) {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                    .transition(.opacity)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
