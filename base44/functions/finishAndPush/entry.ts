@@ -77,7 +77,10 @@ export default async function (req) {
     };
     const builds = [
       await dispatch('build-android.yml'),
-      await dispatch('build-apple.yml', { platform: 'all', upload: 'auto' }),
+      // The workflow's manual-safety default is confirm=no. This function only
+      // dispatches after every audio/pronunciation gate is complete, so it must
+      // explicitly opt in or GitHub accepts the dispatch but skips every build job.
+      await dispatch('build-apple.yml', { confirm: 'yes', platform: 'all', upload: 'auto' }),
     ];
 
     // Only a fully accepted pair counts as pushed, so a partial failure is
