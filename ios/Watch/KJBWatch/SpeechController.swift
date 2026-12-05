@@ -56,6 +56,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let spoken: Spoken
     }
     private var segments: [Segment] = []
+    /// The last word reported, and the measured seconds per character, used to
+    /// judge when the final word of a part has been said.
+    private var lastWord: (location: Int, time: Date)?
+    private var secondsPerChar: Double = 0.07
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
@@ -393,8 +397,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
         Task { @MainActor in
-            guard let segment = self.segments.last(where: { $0.range.location <= characterRange.location })
+            guard let index = self.segments.lastIndex(where: { $0.range.location <= characterRange.location })
             else { return }
+            let segment = self.segments[index]
+            self.leadHighlight(from: index, word: characterRange)
             // Owner 2026-12-04: the position inside the verse is reported every
             // few words, not only when the verse changes.
             // Owner 2026-12-05: every part reports how far through it the voice
@@ -403,14 +409,46 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let span = Double(max(1, segment.range.length))
             let done = Double(max(0, characterRange.location - segment.range.location))
             self.meter.value = min(1, max(0, done / span))
-            guard segment.spoken != self.spoken else { return }
-            self.spoken = segment.spoken
-            switch segment.spoken {
-            case .verse(let number), .heading(let number):
-                self.current = number
-            default:
-                self.current = nil
-            }
+            self.light(segment.spoken)
+        }
+    }
+
+    private func light(_ part: Spoken) {
+        guard part != spoken else { return }
+        spoken = part
+        switch part {
+        case .verse(let number), .heading(let number):
+            current = number
+        default:
+            current = nil
+        }
+    }
+
+    /// The highlight moves on ahead of the voice: once the last word of a part
+    /// has had time to be said, the next part lights during the breath between
+    /// them, before it is heard.
+    private func leadHighlight(from index: Int, word: NSRange) {
+        let now = Date()
+        if let last = lastWord, word.location > last.location {
+            let each = now.timeIntervalSince(last.time) / Double(word.location - last.location)
+            // Long gaps are pauses, not the pace of the voice.
+            if each > 0.02, each < 0.15 { secondsPerChar = secondsPerChar * 0.7 + each * 0.3 }
+        }
+        lastWord = (word.location, now)
+        let segment = segments[index]
+        // Only punctuation may follow the final word.
+        guard NSMaxRange(word) >= NSMaxRange(segment.range) - 3,
+              index + 1 < segments.count else { return }
+        let next = segments[index + 1].spoken
+        let wait = min(1.2, max(0.12, Double(word.length) * secondsPerChar))
+        let stamp = generation
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            // Not after a stop or pause, and never backwards.
+            guard self.generation == stamp, self.playing, self.spoken == segment.spoken,
+                  next != segment.spoken else { return }
+            self.meter.value = 0
+            self.light(next)
         }
     }
 
