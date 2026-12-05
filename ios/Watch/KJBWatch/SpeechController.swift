@@ -348,32 +348,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 high = middle
             }
         }
-        guard low < cues.count, low >= litCue else { return }
+        // Minimal Watch test: do not publish a SwiftUI update for every word.
+        // Only advance observable highlighting when the spoken cue changes.
+        guard low < cues.count, low > litCue else { return }
         let cue = cues[low]
-        let offset = max(0, range.location - cue.range.location)
-        let word = cue.spokenWords.lastIndex(where: { $0 <= offset }) ?? 0
-        let displayOffset: Int
-        if cue.displayWords.isEmpty {
-            displayOffset = 0
-        } else {
-            displayOffset = cue.displayWords[min(word, cue.displayWords.count - 1)]
-        }
-
         voiceProgress = true
         litCue = low
         light(cue.kind)
-        let progress = min(1, max(0,
-            Double(displayOffset) / Double(max(1, cue.displayLength))))
-        #if os(watchOS)
-        let step = 0.08
-        #else
-        let step = 0.025
-        #endif
-        if low != lastMeterCue || abs(progress - lastMeterProgress) >= step {
-            lastMeterCue = low
-            lastMeterProgress = progress
-            meter.value = progress
-        }
+        lastMeterCue = low
+        lastMeterProgress = 0
+        // Keep the scroll observer aligned to the start of the new verse, but
+        // remove intra-verse progress updates while we measure highlight latency.
+        meter.value = 0
     }
 
     // AVSpeechSynthesizer calls delegates off the UI actor. All observable state
