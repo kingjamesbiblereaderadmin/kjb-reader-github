@@ -192,7 +192,7 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Keep the section headings pinned while their own contents scroll.
+        // Keep section headings in the normal scroll flow, as in the original layout.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 44) {
@@ -242,7 +242,7 @@ private struct TVBookList: View {
             .scrollIndicators(.visible)
     }
 
-    /// Opaque pinned heading for the active contents section.
+    /// Original 48pt section band, scrolling naturally with its contents.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
