@@ -255,10 +255,10 @@ private struct TVBookList: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.bottom, 40)
+            }
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            }
             .onChange(of: focus.wrappedValue) { target in
                 guard let nextSection = sectionKey(for: target),
                       nextSection != lastFocusedSection else { return }
