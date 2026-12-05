@@ -118,7 +118,7 @@ struct TitlePageView: View {
                     .font(.system(size: 12))
             }
             if let first = firstChapter {
-                NavigationLink { ReaderView(place: first, carryOn: true) } label: {
+                NavigationLink { ReaderView(place: first, carryOn: continueOn) } label: {
                     Text("Continue").font(.system(size: 12))
                 }
             }
