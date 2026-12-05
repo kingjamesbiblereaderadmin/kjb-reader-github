@@ -1634,16 +1634,18 @@ ScrollView {
                 .focusable(true)
 
                 HStack(alignment: .top, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("SIZE")
                             .kjbFont(17, bold: true)
                             .tracking(1.5)
-                        HStack(spacing: 12) {
+
+                        HStack(spacing: 8) {
                             Button {
                                 changeSize(-1)
                             } label: {
                                 Label("Smaller", systemImage: "textformat.size.smaller")
                                     .kjbFont(16)
+                                    .frame(maxWidth: .infinity)
                             }
                             .disabled(fontStep <= -2)
                             Button {
@@ -1651,16 +1653,20 @@ ScrollView {
                             } label: {
                                 Label("Larger", systemImage: "textformat.size.larger")
                                     .kjbFont(16)
+                                    .frame(maxWidth: .infinity)
                             }
                             .disabled(fontStep >= 6)
                         }
+
+                        Spacer(minLength: 0)
+
                         Text("Size \(fontStep + 3) of 9")
                             .kjbFont(17)
                             .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .center)
                     }
-                    .frame(maxWidth: 300, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
                     .padding(16)
-                    .frame(maxHeight: .infinity, alignment: .topLeading)
                     .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
 
                     VStack(alignment: .leading, spacing: 10) {
