@@ -801,6 +801,17 @@ private struct TVReader: View {
                     proxy.scrollTo("top", anchor: .top)
                 }
             }
+            // Owner 2026-12-05: manual navigation makes each new stanza
+            // begin at the top of the reading area, just as audio playback does.
+            // The stanza name itself is docked in the fixed strip, so its body
+            // copy is omitted while the previous stanza headings remain in place.
+            .onChange(of: focusedVerse) { verse in
+                guard !speech.active, let verse = verse,
+                      verses.first(where: { $0.n == verse })?.h != nil else { return }
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(verse, anchor: .top)
+                }
+            }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 readVerse = verse
@@ -1053,7 +1064,7 @@ private struct TVReader: View {
             // Owner 2026-12-04: the stanza named in the docked head is never
             // printed again in the body, not even while its first verse is read,
             // so the name is not shown twice when a stanza begins.
-            if let heading = verse.h, heading != currentStanza || namingThis {
+            if let heading = verse.h, heading != currentStanza {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
