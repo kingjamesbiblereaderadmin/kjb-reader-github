@@ -111,7 +111,7 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, focus: $focus, open: { item in
+                    TVBookList(selected: book?.abbr, selectedPage: lastPage, focus: $focus, open: { item in
                         lastPage = item
                         if case .testament = item { page = item } else { sidePage = item }
                     }) { picked in
@@ -236,6 +236,7 @@ enum TVFocus: Hashable {
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     let selected: String?
+    let selectedPage: TVPage?
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
@@ -272,6 +273,14 @@ private struct TVBookList: View {
                                        maxHeight: rowHeight, alignment: .leading)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, rowVerticalInset)
+                                .background {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(selectedPage == item ? Color.white.opacity(0.17) : Color.clear)
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .stroke(selectedPage == item ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1)
+                                        }
+                                }
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -307,8 +316,10 @@ private struct TVBookList: View {
                 // Horizontal and bottom insets belong to the list; top breathing room
                 // is part of each section header so it remains present while pinned.
                 .padding(.horizontal, 8)
+                .padding(.top, 18)
                 .padding(.bottom, 40)
             }
+            .padding(.top, 12)
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
@@ -401,6 +412,14 @@ private struct TVBookList: View {
             .frame(maxWidth: .infinity, minHeight: rowHeight,
                    maxHeight: rowHeight, alignment: .leading)
             .padding(.vertical, verticalInset)
+            .background {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(selected == b.abbr ? Color.white.opacity(0.17) : Color.clear)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(selected == b.abbr ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1)
+                    }
+            }
         }
         .focused(focus, equals: .book(b.abbr))
     }
@@ -1711,6 +1730,7 @@ ScrollView {
             }
             .padding(24)
         }
+        .padding(.top, 20)
 }
         .padding(.horizontal, 24)
         .padding(.top, 12)
