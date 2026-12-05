@@ -47,7 +47,6 @@ struct ChapterGrid: View {
             }
         }
         }
-        .tint(book.ot ? .orange : .pink)
         .navigationTitle(Text(book.name).foregroundColor(book.ot ? .orange : .pink))
     }
 }
