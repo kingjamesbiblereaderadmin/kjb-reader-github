@@ -173,7 +173,8 @@ struct ReaderView: View {
                     // strip and nowhere in the body of the text, and they step
                     // aside while a testament title page is the thing read.
                     if testamentPage == nil { heading }
-                    playerBar
+                    topBar
+                    audioControls
                     stripOptions
                 }
                 .padding(.horizontal, 1)
@@ -212,53 +213,69 @@ struct ReaderView: View {
         }
     }
 
-    /// Unified Watch transport: navigation and audio controls share one
-    /// compact row, with a clear divider between the two groups.
-    private var playerBar: some View {
-        HStack(spacing: 4) {
-            barButton("chevron.left", label: "Back") {
+    /// Main navigation stays separate from the audio transport, so Play is
+    /// always in its own predictable row and never competes with Back/Contents.
+    private var topBar: some View {
+        HStack(spacing: 5) {
+            Button {
                 speech.stop()
                 playingPlace = nil
                 nav.home()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 22, height: 22)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Circle())
             }
-            barButton("list.bullet", label: "Book contents") {
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back")
+            Button {
                 speech.stop()
                 playingPlace = nil
                 nav.contentsSelector()
+            } label: {
+                Image(systemName: "list.bullet")
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 22, height: 22)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Circle())
             }
-            barButton("arrow.up", label: "Jump to top",
-                      disabled: speech.playing || startAfterFollow) {
+            .buttonStyle(.plain)
+            .accessibilityLabel("Book Contents")
+            Button {
                 jumpToTopRequest &+= 1
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 22, height: 22)
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Jump to top of chapter")
+            .disabled(speech.playing)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 1)
+    }
 
-            Rectangle()
-                .fill(Color.primary.opacity(0.22))
-                .frame(width: 1, height: 17)
-                .padding(.horizontal, 1)
-
+    /// Dedicated playback row: previous chapter, Play/Pause, Stop, next chapter.
+    /// Keeping Stop explicit gives the Watch a reliable way out of a stale
+    /// pending/paused state without disturbing the reader's text settings.
+    private var audioControls: some View {
+        HStack(spacing: 7) {
             transportButton("backward.end.fill", label: "Previous chapter",
                             disabled: !canMovePrevious) { move(-1) }
             transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
-                            disabled: startAfterFollow) {
+                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud") {
                 toggleListen()
             }
-            .overlay {
-                if startAfterFollow {
-                    ProgressView()
-                        .controlSize(.mini)
-                        .tint(.primary)
-                        .allowsHitTesting(false)
-                }
-            }
             transportButton("stop.fill", label: "Stop reading",
-                            disabled: !speech.active && !speech.playing && !startAfterFollow) {
-                // Cancel both active speech and a pending first-play request.
-                freshStartRequest &+= 1
-                startAfterFollow = false
-                resumeAfterFollow = false
+                            disabled: !speech.active && !speech.playing) {
                 speech.stop()
                 playingPlace = nil
+                startAfterFollow = false
+                resumeAfterFollow = false
             }
             transportButton("forward.end.fill", label: "Next chapter",
                             disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
@@ -267,9 +284,7 @@ struct ReaderView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 1)
         .padding(.vertical, 1)
-        .accessibilityElement(children: .contain)
     }
 
     /// Owner 2026-12-04: text size and reading speed sit in the strip as well,
