@@ -274,7 +274,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // between the text and the device's own reading of it.
             // Owner 2026-12-05: on the watch, archaic words and Bible names get
             // the same corrections as the main app.
-            #if os(watchOS)
+            #if os(watchOS) || os(tvOS)
+            // Keep the app's pronunciation substitutions on both Watch and TV.
             let spoken = Pronunciation.matched(trimmed)
             #else
             let spoken = NSAttributedString(string: trimmed)
