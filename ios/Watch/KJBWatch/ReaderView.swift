@@ -119,6 +119,9 @@ struct ReaderView: View {
     /// verse the watch voice has highlighted, even if the reader was scrolled
     /// far away while playback was paused.
     @State private var followRequest = 0
+    /// Manual top command; kept separate from verse-follow requests so it
+    /// cannot interfere with stanza tracking or narration auto-scroll.
+    @State private var jumpToTopRequest = 0
     /// Resume only after the saved spoken verse has been brought back into view.
     @State private var resumeAfterFollow = false
     /// First-time Play waits for the opening verse or its stanza heading to
@@ -277,6 +280,16 @@ struct ReaderView: View {
                     downOff: speed <= 1, upOff: speed >= 4,
                     label: "Reading speed")
             continueIcon
+            Button {
+                jumpToTopRequest &+= 1
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(width: 27, height: 22)
+                    .background(.quaternary, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Jump to top of chapter")
         }
         .padding(.bottom, 1)
     }
@@ -530,6 +543,11 @@ struct ReaderView: View {
                 // lines can scroll underneath that strip.
                 .padding(.top, 42)
                 .padding(.bottom, 10)
+            }
+            .onChange(of: jumpToTopRequest) { _ in
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(0, anchor: .top)
+                }
             }
             .onChange(of: speech.spoken) { spoken in
                 guard case .frontLine(let index) = spoken else { return }
