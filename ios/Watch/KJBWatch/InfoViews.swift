@@ -16,6 +16,7 @@ struct GospelView: View {
     ]
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
@@ -39,6 +40,20 @@ struct GospelView: View {
                 }
             }
             .padding(.horizontal, 2)
+            .id("pageTop")
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("pageTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                }
+                .accessibilityLabel("Jump to top of Gospel")
+            }
+        }
         }
         .routeTitle(.gospel)
     }
@@ -89,6 +104,7 @@ struct ResourcesView: View {
     ]
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             ForEach(sections, id: \.0) { section in
                 Section(section.0) {
@@ -113,7 +129,21 @@ struct ResourcesView: View {
                         }
                     }
                 }
+                .id(section.0 == sections.first?.0 ? "pageTop" : section.0)
             }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("pageTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                }
+                .accessibilityLabel("Jump to top of resources")
+            }
+        }
         }
         .routeTitle(.resources)
     }
@@ -155,6 +185,7 @@ struct AboutView: View {
     ]
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text("KJB Reader")
@@ -191,6 +222,20 @@ struct AboutView: View {
                     .padding(.top, 2)
             }
             .padding(.horizontal, 2)
+            .id("pageTop")
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("pageTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                }
+                .accessibilityLabel("Jump to top of About")
+            }
+        }
         }
         .routeTitle(.about)
     }
@@ -209,6 +254,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             // Owner 2026-12-04: a button that decides whether the voice carries
             // on into the next chapter or stops at the end of this one.
@@ -282,6 +328,19 @@ struct SettingsView: View {
 
             // Owner 2026-12-04: the settings say why headphones are worth it.
             Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("pageTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                }
+                .accessibilityLabel("Jump to top of settings")
+            }
+        }
         }
         .routeTitle(.settings)
     }
