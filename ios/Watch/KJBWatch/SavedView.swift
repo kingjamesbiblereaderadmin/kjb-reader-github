@@ -38,6 +38,6 @@ struct SavedView: View {
             }
             .onDelete { store.remove(at: $0) }
         }
-        .navigationTitle("Saved")
+        .routeTitle(.saved)
     }
 }
