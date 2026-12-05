@@ -509,7 +509,7 @@ private struct TVChapterPicker: View {
 
 /// One titled box in the player column, shared by the reader and the title
 /// page so both carry the same player.
-private func playerPanel<Content: View>(_ title: String,
+private func playerPanel<Content: View>(_ title: String, isFocused: Bool = false,
                                         @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 10) {
         Text(title.uppercased())
