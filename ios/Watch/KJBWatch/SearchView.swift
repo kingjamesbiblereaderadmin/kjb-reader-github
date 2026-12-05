@@ -39,9 +39,12 @@ struct SearchView: View {
             if busy || model.searching {
                 HStack(spacing: 6) {
                     ProgressView()
+                        .tint(Color.orange)
                     Text("Searching…").foregroundStyle(.secondary)
                 }
+                .id("search-progress-\(busyRun)")
                 .padding(.vertical, 2)
+                .transition(.opacity)
             } else if model.searched && model.hits.isEmpty {
                 Text("Nothing found").foregroundStyle(.secondary)
             }
@@ -89,11 +92,16 @@ struct SearchView: View {
         busyRun += 1
         let thisRun = busyRun
         busy = true
-        model.run(query, books: store.books, front: store.front,
-                  wholeWords: wholeWords, scope: scope)
-        // Owner 2026-12-04: the spinner stays up long enough to be seen, and a
-        // later search cannot be cut short by an earlier one.
-        Task {
+        // Give SwiftUI a frame to draw the spinner before starting the
+        // search task. This is important on later searches, which can finish
+        // quickly because the Bible text is already cached in memory.
+        Task { @MainActor in
+            await Task.yield()
+            guard thisRun == busyRun else { return }
+            model.run(query, books: store.books, front: store.front,
+                      wholeWords: wholeWords, scope: scope)
+            // Keep the indicator visible briefly even when cached results
+            // return almost immediately.
             try? await Task.sleep(nanoseconds: 700_000_000)
             if thisRun == busyRun { busy = false }
         }
