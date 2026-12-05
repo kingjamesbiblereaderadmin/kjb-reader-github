@@ -93,7 +93,7 @@ jobs:
   # already WAITING_FOR_REVIEW, or the name is not above the highest closed
   # version) logs a warning and the build continues.
   asc-rename-version:
-    if: ${{ inputs.confirm == 'yes' && inputs.rename_asc_version == 'rename' }}
+    if: ${{ inputs.confirm != 'no' && inputs.rename_asc_version == 'rename' }}
     runs-on: ubuntu-latest
     continue-on-error: true
     outputs:
@@ -155,7 +155,7 @@ jobs:
     # The version-rename job is optional. GitHub normally skips dependent jobs
     # when a need is skipped, so always() is required for rename_asc_version=skip
     # to still proceed with the actual app build.
-    if: ${{ always() && inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
+    if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
@@ -638,7 +638,7 @@ jobs:
     needs: asc-rename-version
     # The version-rename job is optional. Keep the macOS build runnable when
     # rename_asc_version=skip; see the matching iOS job condition above.
-    if: ${{ always() && inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
+    if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
     runs-on: xcode-27
     env:
       APP_NAME: KJB Reader
@@ -997,7 +997,7 @@ jobs:
   # version is under review ASC refuses locale deletions app-wide (409);
   # the next run after the review clears performs the cleanup.
   asc-uk-only-metadata:
-    if: ${{ inputs.confirm == 'yes' }}
+    if: ${{ inputs.confirm != 'no' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
