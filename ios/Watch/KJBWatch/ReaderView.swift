@@ -862,11 +862,13 @@ struct ReaderView: View {
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
                 followed = 0
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo("stanza-\(verse)", anchor: .top)
+                    // Move the complete stanza-opening verse row (heading and
+                    // verse text together) to the top, not just the heading.
+                    proxy.scrollTo(verse, anchor: .top)
                 }
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 180_000_000)
-                    proxy.scrollTo("stanza-\(verse)", anchor: .top)
+                    proxy.scrollTo(verse, anchor: .top)
                 }
             }
             .onChange(of: speech.current) { verse in
@@ -877,11 +879,13 @@ struct ReaderView: View {
                 // so the Beth/Aleph label cannot slip underneath the fixed strip.
                 if verses.first(where: { $0.n == verse })?.h != nil {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("stanza-\(verse)", anchor: .top)
+                        // Keep the heading and the first verse together at the
+                        // top of the reading area for the whole stanza section.
+                        proxy.scrollTo(verse, anchor: .top)
                     }
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 180_000_000)
-                        proxy.scrollTo("stanza-\(verse)", anchor: .top)
+                        proxy.scrollTo(verse, anchor: .top)
                     }
                     return
                 }
