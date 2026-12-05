@@ -1634,10 +1634,9 @@ ScrollView {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
                 .background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.10), lineWidth: 1))
                 .focusable(true)
 
-                HStack(alignment: .top, spacing: 18) {
+                HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("SIZE")
                             .kjbFont(17, bold: true)
@@ -1670,7 +1669,7 @@ ScrollView {
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
                     .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
-                    .padding(16)
+                    .padding(14)
                     .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -1710,7 +1709,7 @@ ScrollView {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
+                    .padding(14)
                     .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
                 }
             }
