@@ -30,6 +30,13 @@ struct TitlePageView: View {
         }
     }
 
+    // Keep the displayed line indexes identical to the lines passed to speech.
+    // Blank front-matter rows are not spoken, so they must not shift line one
+    // (or any following line) out of alignment with the spoken highlight.
+    private var visibleLines: [String] {
+        lines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
     /// The chapter the page stands in front of.
     private var firstChapter: Place? {
         switch target {
@@ -41,7 +48,7 @@ struct TitlePageView: View {
     private func readPage() {
         if speech.active { speech.toggle(); return }
         speech.stop()
-        speech.read(lines: lines, speed: speed, numbered: true) {
+        speech.read(lines: visibleLines, speed: speed, numbered: true) {
             // Continue is the owner's preference for every title-page
             // handover, including the Old and New Testament opening pages.
             guard continueOn, let first = firstChapter else { return }
@@ -59,7 +66,7 @@ struct TitlePageView: View {
             VStack(spacing: 8) {
                 switch target {
                 case .testament(let key):
-                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
+                    ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
