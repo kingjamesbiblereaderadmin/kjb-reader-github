@@ -135,7 +135,7 @@ struct RootView: View {
             .tint(.orange)
             .navigationDestination(for: Route.self) { route in
                 switch route {
-                case .contents: ContentsView().routeTitle(.contents)
+                case .contents: ContentsView().routeTitle(.contents).tint(.orange)
                 case .search: SearchView().routeTitle(.search)
                 case .saved: SavedView().routeTitle(.saved)
                 case .gospel: GospelView().routeTitle(.gospel)
@@ -283,6 +283,7 @@ struct ContentsView: View {
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
                     Image(systemName: openOld ? "chevron.down" : "chevron.right")
+                        .foregroundStyle(Color.orange)
                 }
             }
             .buttonStyle(.plain)
@@ -302,6 +303,7 @@ struct ContentsView: View {
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
                     Image(systemName: openNew ? "chevron.down" : "chevron.right")
+                        .foregroundStyle(Color.orange)
                 }
             }
             .buttonStyle(.plain)
@@ -316,14 +318,9 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        nav.back()
-                    } label: {
-                        Label("Back", systemImage: "chevron.left")
-                    }
-                    .accessibilityLabel("Back to previous page")
-                }
+                // Use watchOS's native navigation back control. A second
+                // custom Back button here was competing with the system pop
+                // action and could make the stack appear to cycle.
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
