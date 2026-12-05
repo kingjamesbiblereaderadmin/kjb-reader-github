@@ -78,24 +78,30 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $nav.path) {
-            ScrollView {
-                VStack(spacing: 8) {
-                    heading
-                    continueCard
-                    tileGrid
-                    NavigationLink(value: Route.about) {
-                        Label(Route.about.title, systemImage: Route.about.icon)
-                            .kjbFont(10)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+            VStack(spacing: 0) {
+                // Keep the home heading outside the scrolling content so the
+                // menu cards move underneath it instead of carrying it away.
+                heading
+                    .padding(.horizontal, 4)
+
+                ScrollView {
+                    VStack(spacing: 8) {
+                        continueCard
+                        tileGrid
+                        NavigationLink(value: Route.about) {
+                            Label(Route.about.title, systemImage: Route.about.icon)
+                                .kjbFont(10)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 6)
                 }
-                .padding(.horizontal, 4)
-                .padding(.bottom, 6)
+                .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
