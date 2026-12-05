@@ -223,7 +223,7 @@ struct ReaderView: View {
     /// Unified Watch transport: navigation and audio controls share one
     /// compact row, with a clear divider between the two groups.
     private var playerBar: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 1) {
             barButton("chevron.left", label: "Back") {
                 speech.stop()
                 playingPlace = nil
@@ -1259,10 +1259,9 @@ struct ReaderView: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 11, weight: .semibold))
-                .frame(width: 22, height: 22)
+                .frame(width: 18, height: 20)
                 .background(.ultraThinMaterial, in: Circle())
                 .contentShape(Circle())
-                .frame(width: 26, height: 26)
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -1278,7 +1277,7 @@ struct ReaderView: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 11, weight: .semibold))
-                .frame(width: 24, height: 24)
+                .frame(width: 18, height: 20)
                 .background(.ultraThinMaterial, in: Circle())
                 .contentShape(Circle())
         }
