@@ -591,8 +591,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // main-queue fallback for callbacks delivered off-thread.
         if Thread.isMainThread {
             MainActor.assumeIsolated {
-                guard let self,
-                      ObjectIdentifier(utterance) == self.lastUtterance,
+                guard ObjectIdentifier(utterance) == self.lastUtterance,
                       !self.segments.isEmpty else { return }
                 self.applySpeechRange(characterRange)
             }
