@@ -430,21 +430,15 @@ struct ReaderView: View {
         speech.active && speech.onHeading
     }
 
-    /// During narration, follow the verse the voice has reached. During manual
-    /// scrolling, keep the previous stanza in the strip until the next printed
-    /// heading has actually passed above the text viewport.
+    /// The strip follows the verse at the top of the visible reading area,
+    /// whether speech is playing or not. Playback scrolls this same area as the
+    /// spoken verse advances; if the reader manually scrolls during playback,
+    /// the visible position takes over immediately instead of the stale spoken
+    /// verse pinning the strip to an earlier stanza.
     private var currentStanzaVerse: Verse? {
-        if speech.active {
-            let n = speech.current ?? verses.first?.n
-            guard let n else { return nil }
-            return verses.last { $0.n <= n && $0.h != nil }
-        }
-        // Manual scrolling must track both directions. Use the verse currently
-        // nearest the top of the reading viewport, not a one-way "last passed"
-        // value; otherwise scrolling back leaves the strip stuck on the later
-        // stanza. The strip then derives the stanza whose heading belongs to
-        // that visible position.
-        let n = topVerse ?? verses.first?.n
+        // Use speech only as the first-render fallback, before row geometry has
+        // reported a visible verse. Once available, the viewport always wins.
+        let n = topVerse ?? (speech.active ? speech.current : nil) ?? verses.first?.n
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
