@@ -139,7 +139,7 @@ struct RootView: View {
             // A custom principal toolbar title keeps the title in the native
             // navigation area while allowing its foreground gradient to render.
             .toolbar {
-                ToolbarItem(placement: .principal) {
+                ToolbarItem(placement: .topBarLeading) {
                     Text("KJB Reader")
                         .kjbFont(17, bold: true)
                         .foregroundStyle(
