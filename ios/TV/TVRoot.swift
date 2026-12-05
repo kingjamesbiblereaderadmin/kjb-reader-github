@@ -99,7 +99,9 @@ struct TVRoot: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(width: 540, height: 56, alignment: .leading)
-                .padding(.leading, 40)
+                // Anchor the heading strip to the left edge of the contents
+                // column, rather than centring its fixed-width frame on screen.
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.black)
 
                 HStack(alignment: .top, spacing: 36) {
