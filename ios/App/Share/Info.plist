@@ -35,7 +35,7 @@
 			     Review-safe.) ShareViewController looks up the TEXT only; a
 			     URL-only share is not matched at all. -->
 			<key>NSExtensionActivationRule</key>
-			<string>SUBQUERY (extensionItems, $extensionItem, SUBQUERY ($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text").@count &gt;= 1).@count &gt;= 1</string>
+			<string>SUBQUERY (extensionItems, $extensionItem, SUBQUERY ($extensionItem.attachments, $attachment, (ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text") OR (ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.rtf") OR (ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.html")).@count &gt;= 1).@count &gt;= 1</string>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>
