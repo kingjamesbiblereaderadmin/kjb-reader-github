@@ -87,6 +87,7 @@ struct ReaderView: View {
     @State private var startedCarry = false
     /// Owner 2026-12-04: the search term, marked in the verses it matched.
     @AppStorage(Pref.search) private var lastSearch = ""
+    @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
     /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
     /// chapter being read rather than resuming another one.
     @State private var playingPlace: Place?
@@ -949,6 +950,7 @@ struct ReaderView: View {
     }
 
     private func load() {
+        lastTitlePage = ""
         verses = store.verses(place.abbr, chapter: place.chapter)
         store.last = Place(abbr: place.abbr, chapter: place.chapter)
     }
