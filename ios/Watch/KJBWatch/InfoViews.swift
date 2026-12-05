@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GospelView: View {
+    @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -52,6 +53,7 @@ struct GospelView: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of Gospel")
+                    .disabled(speech.playing)
             }
         }
         }
@@ -60,6 +62,7 @@ struct GospelView: View {
 }
 
 struct ResourcesView: View {
+    @EnvironmentObject var speech: SpeechController
     /// Owner 2026-12-04: every resource the phone lists, in the phone's own
     /// categories, with the full verified preacher list. Each row opens its
     /// address as a button, since watchOS can hand a URL to the paired iPhone.
@@ -142,6 +145,7 @@ struct ResourcesView: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of resources")
+                    .disabled(speech.playing)
             }
         }
         }
@@ -158,6 +162,7 @@ struct ResourcesView: View {
 }
 
 struct AboutView: View {
+    @EnvironmentObject var speech: SpeechController
     @EnvironmentObject private var nav: Nav
     /// Owner 2026-12-04: the version is the version, with no build number in
     /// brackets after it.
@@ -234,6 +239,7 @@ struct AboutView: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of About")
+                    .disabled(speech.playing)
             }
         }
         }
@@ -242,6 +248,7 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
+    @EnvironmentObject var speech: SpeechController
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -340,6 +347,7 @@ struct SettingsView: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of settings")
+                    .disabled(speech.playing)
             }
         }
         }
