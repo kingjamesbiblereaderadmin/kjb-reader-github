@@ -203,49 +203,44 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: 0) {
-                // These are permanent section labels, not SwiftUI Section
-                // headers. Keeping them outside the scrolling content means
-                // all three stay visible together and never hover, pin, or
-                // change position when the list moves between sections.
+            ScrollView {
+                // Each heading lives in the same scrolling stack as the
+                // section it names. They are ordinary rows, not pinned
+                // section-header overlays, so changing sections cannot make
+                // a heading float over the books or alter the list layout.
                 VStack(alignment: .leading, spacing: 0) {
                     sectionHeading("MENU")
+                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                        Button {
+                            open(item)
+                        } label: {
+                            Label(item.title, systemImage: item.icon)
+                                .kjbFont(22)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 4)
+                                .padding(.horizontal, 10)
+                        }
+                        .focused(focus, equals: .page(item))
+                    }
+
                     sectionHeading("OLD TESTAMENT")
+                        .id("section-start-old")
+                    titleRow("old", "Title Page")
+                    ForEach(store.books.filter { $0.ot }) { b in
+                        row(b).id(b.abbr)
+                    }
+
                     sectionHeading("NEW TESTAMENT")
+                        .id("section-start-new")
+                    titleRow("new", "Title Page")
+                    ForEach(store.books.filter { !$0.ot }) { b in
+                        row(b).id(b.abbr)
+                    }
                 }
                 .padding(.horizontal, 4)
-
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 4) {
-                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                            Button {
-                                open(item)
-                            } label: {
-                                Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
-                                    .padding(.horizontal, 10)
-                            }
-                            .focused(focus, equals: .page(item))
-                        }
-
-                        titleRow("old", "Title Page")
-                            .id("section-start-old")
-                        ForEach(store.books.filter { $0.ot }) { b in
-                            row(b).id(b.abbr)
-                        }
-
-                        titleRow("new", "Title Page")
-                            .id("section-start-new")
-                        ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b).id(b.abbr)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 8)
-                    .padding(.bottom, 40)
-                }
+                .padding(.top, 8)
+                .padding(.bottom, 40)
+            }
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
