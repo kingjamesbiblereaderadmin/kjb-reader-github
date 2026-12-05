@@ -255,6 +255,7 @@ private struct TVBookList: View {
                 LazyVStack(alignment: .leading, spacing: rowGap, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                            let isFocused = focus.wrappedValue == .page(item)
                             Button {
                                 open(item)
                             } label: {
@@ -263,23 +264,20 @@ private struct TVBookList: View {
                                           systemImage: item.icon)
                                         .kjbFont(16)
                                     Spacer(minLength: 0)
-                                    if focus.wrappedValue == .page(item) {
+                                    if isFocused {
                                         Image(systemName: "chevron.right")
                                             .kjbFont(11, bold: true)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(isFocused ? Color.black : Color.secondary)
                                     }
                                 }
+                                .foregroundStyle(isFocused ? Color.black : Color.primary)
                                 .frame(maxWidth: .infinity, minHeight: rowHeight,
                                        maxHeight: rowHeight, alignment: .leading)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, rowVerticalInset)
                                 .background {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(selectedPage == item ? Color.white.opacity(0.17) : Color.clear)
-                                        .overlay {
-                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(selectedPage == item ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1)
-                                        }
+                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.17) : Color.clear))
                                 }
                             }
                             .focused(focus, equals: .page(item))
@@ -369,22 +367,20 @@ private struct TVBookList: View {
     }
 
     private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
+        let isFocused = focus.wrappedValue == .page(.testament(key))
         Button {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
                 .kjbFont(16)
+                .foregroundStyle(isFocused ? Color.black : Color.primary)
                 .frame(maxWidth: .infinity, minHeight: rowHeight,
                        maxHeight: rowHeight, alignment: .leading)
                 .padding(.horizontal, 8)
                 .padding(.vertical, verticalInset)
                 .background {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(selectedPage == .testament(key) ? Color.white.opacity(0.17) : Color.clear)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(selectedPage == .testament(key) ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1)
-                        }
+                        .fill(isFocused ? Color.white : (selectedPage == .testament(key) ? Color.white.opacity(0.17) : Color.clear))
                 }
         }
         .focused(focus, equals: .page(.testament(key)))
@@ -397,6 +393,7 @@ private struct TVBookList: View {
     }
 
     private func row(_ b: BookInfo, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
+        let isFocused = focus.wrappedValue == .book(b.abbr)
         Button {
             pick(b)
         } label: {
@@ -416,17 +413,14 @@ private struct TVBookList: View {
                         .kjbFont(12, bold: true)
                 }
             }
+            .foregroundStyle(isFocused ? Color.black : Color.primary)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: rowHeight,
                    maxHeight: rowHeight, alignment: .leading)
             .padding(.vertical, verticalInset)
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(selected == b.abbr ? Color.white.opacity(0.17) : Color.clear)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(selected == b.abbr ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1)
-                    }
+                    .fill(isFocused ? Color.white : (selected == b.abbr ? Color.white.opacity(0.17) : Color.clear))
             }
         }
         .focused(focus, equals: .book(b.abbr))
