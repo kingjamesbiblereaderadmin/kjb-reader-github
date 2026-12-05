@@ -192,11 +192,10 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Keep section headings in the normal scroll flow. Pinning them made
-        // the black bands float over the contents while the list moved.
-        // Generous stack spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
+        // Keep the section headings pinned while their own contents scroll.
+        // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 44) {
+            LazyVStack(alignment: .leading, spacing: 44, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -243,7 +242,7 @@ private struct TVBookList: View {
             .scrollIndicators(.visible)
     }
 
-    /// Opaque heading that scrolls naturally with its contents section.
+    /// Opaque pinned heading for the active contents section.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
@@ -251,9 +250,8 @@ private struct TVBookList: View {
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            // Preserve the original 48pt black band. The larger breathing
-            // room comes from the section spacing in LazyVStack, not from
-            // enlarging or floating the header itself.
+            // Preserve the original 48pt black band. The large gap belongs
+            // between sections; it must not increase the pinned band's height.
             .frame(height: 48, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
