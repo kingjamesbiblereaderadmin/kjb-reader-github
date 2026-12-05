@@ -200,17 +200,21 @@ private struct TVBookList: View {
             VStack(spacing: 0) {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                            Button {
-                                open(item)
-                            } label: {
-                                Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
-                                    .padding(.horizontal, 10)
+                        Section {
+                            ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                                Button {
+                                    open(item)
+                                } label: {
+                                    Label(item.title, systemImage: item.icon)
+                                        .kjbFont(22)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.vertical, 4)
+                                        .padding(.horizontal, 10)
+                                }
+                                .focused(focus, equals: .page(item))
                             }
-                            .focused(focus, equals: .page(item))
+                        } header: {
+                            contentsSectionHeader("MENU")
                         }
 
                         Section {
