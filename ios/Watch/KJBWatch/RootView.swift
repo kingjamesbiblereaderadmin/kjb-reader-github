@@ -79,11 +79,9 @@ struct RootView: View {
     var body: some View {
         NavigationStack(path: $nav.path) {
             VStack(spacing: 0) {
-                // Keep the home heading outside the scrolling content so the
-                // menu cards move underneath it instead of carrying it away.
-                heading
-                    .padding(.horizontal, 4)
-
+                // The title now lives in the native navigation toolbar. This
+                // reserves the same clock-safe top area used by Contents,
+                // while keeping the menu cards in their own scrolling region.
                 ScrollView {
                     VStack(spacing: 8) {
                         continueCard
@@ -102,7 +100,14 @@ struct RootView: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("KJB Reader")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    heading
+                        .padding(.horizontal, 4)
+                }
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView()
