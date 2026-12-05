@@ -295,7 +295,7 @@ struct SettingsView: View {
                         .kjbFont(11, bold: true)
                         .frame(maxWidth: .infinity)
 
-                    Button { speed = min(9, speed + 1) } label: {
+                    Button { speed = min(4, speed + 1) } label: {
                         Image(systemName: "plus").font(.system(size: 11, weight: .bold))
                     }
                     .buttonStyle(.bordered)

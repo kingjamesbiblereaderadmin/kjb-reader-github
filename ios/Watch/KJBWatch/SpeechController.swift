@@ -59,6 +59,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var lastUtterance: ObjectIdentifier?
     private var onFinished: (() -> Void)?
     private var generation = 0
+    /// Owner 2026-12-05: whether the voice has reported that it began. The
+    /// headset can take a second to start, and isSpeaking is false until it does,
+    /// so the retry used to fire on a voice that was already on its way and
+    /// queue a second reading behind it, which was heard as a long silence.
+    private var voiceStarted = false
     /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
     /// show it, so a silent watch can say why it is silent.
     @Published private(set) var lastEvent: String =
@@ -110,11 +115,22 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // across the range the ten old steps covered: step 6 is the fastest the
         // voice allows, twice the normal pace, so the top of the scale is not a
         // step short of it and 5 stays close to the voice's own pace.
-        let step10 = 1 + Int((Double(speed - 1) * 9.0 / 5.0).rounded())
-        let step = step10 <= 5 ? 0.05 : 0.10
-        let value = base + Double(step10 - 5) * step
+        // Owner 2026-12-05: an explicit table, because the arithmetic that spread
+        // six steps across the old ten made step 5 fast enough to be called
+        // blazing (0.8, against the voice's own 0.5). Step 4 keeps exactly the
+        // pace the television already gives it, 5 is a step above that, and 6 is
+        // still the fastest the voice allows.
+        // Owner 2026-12-05: the pace is each app's own, not shared. Only the
+        // television's third step was too slow, so only the television is a tenth
+        // faster there; the watch and the headset keep 0.50 and are untouched.
+        #if os(tvOS)
+        let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
+        #else
+        let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
+        #endif
+        let value = table[speed - 1]
         return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
-                         max(Double(AVSpeechUtteranceMinimumSpeechRate), value)))
+                         max(Double(AVSpeechUtteranceMinimumSpeechRate), Double(value))))
     }
 
     /// Owner 2026-12-04: the superscription, the section headings, the colophon
@@ -124,6 +140,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                onFinished: @escaping () -> Void) {
         stop()
         generation += 1
+        voiceStarted = false
         self.onFinished = onFinished
         var sessionInfo = "none"
         #if os(iOS) || os(visionOS) || os(watchOS)
@@ -279,7 +296,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard self.generation == stamp, self.playing,
-                  !self.synth.isSpeaking, !self.synth.isPaused else { return }
+                  !self.synth.isSpeaking, !self.synth.isPaused,
+                  !self.voiceStarted else { return }
             self.note("quiet after 0.9s, trying the plain voice")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
@@ -292,7 +310,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 1_600_000_000)
                 guard self.generation == stamp, self.playing,
-                      !self.synth.isSpeaking, !self.synth.isPaused else { return }
+                      !self.synth.isSpeaking, !self.synth.isPaused,
+                  !self.voiceStarted else { return }
                 self.note("still quiet, speaking with the system voice")
                 #if os(visionOS)
                 self.synth.usesApplicationAudioSession = false
@@ -397,6 +416,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         Task { @MainActor in
+            self.voiceStarted = true
             self.note("voice started")
         }
     }

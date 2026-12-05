@@ -893,6 +893,13 @@ private struct TVReader: View {
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
                             speech.stop()
+                            // Owner 2026-12-05: back from Matthew 1 returns to the
+                            // New Testament title page, the page Malachi 4 leads to,
+                            // so going forward and going back pass the same page.
+                            if place.abbr == "MAT", place.chapter == 1 {
+                                testamentPage = true
+                                return
+                            }
                             place = previous
                             focusedVerse = nil
                         } label: {
@@ -1078,7 +1085,9 @@ private struct TVReader: View {
             // Owner 2026-12-04: in the reader only the search term is marked,
             // the same way the results mark it, instead of the whole verse.
             if let term = markTerm, !term.isEmpty { return Text(words.marking(term)) }
-            return Text(words.washing())
+            // Owner 2026-12-05: the keyword is the mark. With no term to mark,
+            // the verse stays plain rather than being washed whole.
+            return Text(words)
         }
         // Owner 2026-12-04: nothing is washed outside a search, so a term left
         // over from an earlier search never lights the chapter up again.
@@ -1185,9 +1194,11 @@ private struct TVAboutView: View {
     ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
+        // Owner 2026-12-05: Main Menu sits above the page in its own space, so
+        // pressing up always finds it and pressing down enters the page and
+        // scrolls it, with no text passing under the button.
+        VStack(alignment: .leading, spacing: 0) {
+HStack {
                     Button {
                         dismiss()
                     } label: {
@@ -1196,6 +1207,9 @@ private struct TVAboutView: View {
                     }
                     Spacer(minLength: 0)
                 }
+ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                
                 Text("KJB Reader for Apple TV")
                     .kjbFont(40, bold: true)
                     .multilineTextAlignment(.center)
@@ -1246,6 +1260,9 @@ private struct TVAboutView: View {
             }
             .padding(50)
         }
+}
+        .padding(.horizontal, 50)
+        .padding(.top, 30)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1282,9 +1299,11 @@ private struct TVGospelView: View {
     ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack {
+        // Owner 2026-12-05: Main Menu sits above the page in its own space, so
+        // pressing up always finds it and pressing down enters the page and
+        // scrolls it, with no text passing under the button.
+        VStack(alignment: .leading, spacing: 0) {
+HStack {
                     Button {
                         dismiss()
                     } label: {
@@ -1293,6 +1312,9 @@ private struct TVGospelView: View {
                     }
                     Spacer(minLength: 0)
                 }
+ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                
                 Text("The Gospel")
                     .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
@@ -1345,6 +1367,9 @@ private struct TVGospelView: View {
             }
             .padding(50)
         }
+}
+        .padding(.horizontal, 50)
+        .padding(.top, 30)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1379,9 +1404,11 @@ private struct TVTextSettingsView: View {
     private var sampleSize: CGFloat { 26 * ReaderType.scale(fontStep) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                HStack {
+        // Owner 2026-12-05: Main Menu sits above the page in its own space, so
+        // pressing up always finds it and pressing down enters the page and
+        // scrolls it, with no text passing under the button.
+        VStack(alignment: .leading, spacing: 0) {
+HStack {
                     Button {
                         dismiss()
                     } label: {
@@ -1390,6 +1417,9 @@ private struct TVTextSettingsView: View {
                     }
                     Spacer(minLength: 0)
                 }
+ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                
                 Text("Text")
                     .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
@@ -1470,6 +1500,9 @@ private struct TVTextSettingsView: View {
             }
             .padding(50)
         }
+}
+        .padding(.horizontal, 50)
+        .padding(.top, 30)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1654,6 +1687,7 @@ private struct TVTestamentPageView: View {
         // Owner 2026-12-04: the page shrinks its own type until the whole page
         // fits the screen, so nothing is ever cut off and nothing has to scroll.
         let fit = fitScale(width: geo.size.width, height: geo.size.height)
+        ScrollViewReader { proxy in
         ScrollView {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
@@ -1667,6 +1701,14 @@ private struct TVTestamentPageView: View {
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                    // Owner 2026-12-05: each line of the page is lit as it is said
+                    // and kept in view, the same as the phone and the watch.
+                    .id(index)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(speech.spoken == .frontLine(index)
+                                  ? Color.accentColor.opacity(0.28) : Color.clear)
+                    )
                 if index < lines.count - 1 {
                     Spacer(minLength: 46 * fit)
                 }
@@ -1683,6 +1725,11 @@ private struct TVTestamentPageView: View {
         .padding(.horizontal, 0)
         .padding(.top, 24)
         .padding(.bottom, 40)
+        }
+            .onChange(of: speech.spoken) { spoken in
+                guard case .frontLine(let index) = spoken else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+            }
         }
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
@@ -1725,7 +1772,9 @@ private struct TVTestamentPageView: View {
             speech.toggle()
             return
         }
-        speech.read(lines: lines, speed: speed) {
+        // Owner 2026-12-05: every line of the page is its own part of the reading,
+        // so each line is lit as it is said and followed down the page.
+        speech.read(lines: lines, speed: speed, numbered: true) {
             guard continueReading else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 // Owner 2026-12-05: the page is leaving as the chapter starts, and
@@ -1951,9 +2000,11 @@ private struct TVResourcesView: View {
     ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack {
+        // Owner 2026-12-05: Main Menu sits above the page in its own space, so
+        // pressing up always finds it and pressing down enters the page and
+        // scrolls it, with no text passing under the button.
+        VStack(alignment: .leading, spacing: 0) {
+HStack {
                     Button {
                         dismiss()
                     } label: {
@@ -1962,6 +2013,9 @@ private struct TVResourcesView: View {
                     }
                     Spacer(minLength: 0)
                 }
+ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                
                 Text("Resources")
                     .kjbFont(44, bold: true)
                     .multilineTextAlignment(.center)
@@ -1998,6 +2052,9 @@ private struct TVResourcesView: View {
             }
             .padding(50)
         }
+}
+        .padding(.horizontal, 50)
+        .padding(.top, 30)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
