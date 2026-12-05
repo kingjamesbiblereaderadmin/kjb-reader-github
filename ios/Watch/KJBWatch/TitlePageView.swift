@@ -63,7 +63,7 @@ struct TitlePageView: View {
                 if case .testament = target {
                     Button {
                         speech.stop()
-                        nav.home()
+                        nav.contentsSelector()
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 12, weight: .semibold))
