@@ -1,6 +1,15 @@
 import SwiftUI
 
 /// The extra pages the television offers beside the Bible itself.
+/// Tracks where the testament boundaries sit in the scrolling contents list,
+/// independently of remote focus and navigation to a title page.
+private struct TVContentsBoundary: PreferenceKey {
+    static var defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 enum TVPage: Hashable {
     case gospel, search, text, resources, about
     /// A testament's title page: the one printed before Genesis and before
@@ -193,6 +202,7 @@ enum TVFocus: Hashable {
 /// than jumping across rows.
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
+    @State private var contentsSection = "MENU"
     let selected: String?
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
@@ -228,11 +238,13 @@ private struct TVBookList: View {
                             .padding(.horizontal, 10)
                             .padding(.top, 12)
 
+                        sectionBoundary("old")
                         titleRow("old", "Title Page")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
 
+                        sectionBoundary("new")
                         titleRow("new", "Title Page")
                         ForEach(store.books.filter { !$0.ot }) { b in
                             row(b).id(b.abbr)
@@ -240,6 +252,18 @@ private struct TVBookList: View {
                     }
                     .padding(.horizontal, 4)
                     .padding(.bottom, 40)
+                }
+                .coordinateSpace(name: "tvContentsScroll")
+                .onPreferenceChange(TVContentsBoundary.self) { positions in
+                    // Switch the anchored label only when the corresponding
+                    // testament boundary reaches the top of the list viewport.
+                    if let newY = positions["new"], newY <= 28 {
+                        contentsSection = "NEW TESTAMENT"
+                    } else if let oldY = positions["old"], oldY <= 28 {
+                        contentsSection = "OLD TESTAMENT"
+                    } else {
+                        contentsSection = "MENU"
+                    }
                 }
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -297,31 +321,13 @@ private struct TVBookList: View {
         return rows
     }
 
-    /// The active contents section is rendered above, not inside, the
-    /// scrolling list. This keeps MENU / testament labels anchored on tvOS.
+    /// The active contents section is fixed above the scrolling list. Its
+    /// label follows the actual scroll position, not remote focus, so opening
+    /// a title page cannot change or carry this heading onto that page.
     private var activeContentsHeader: some View {
-        let title: String
-        switch focus.wrappedValue {
-        case .page(.testament("old")):
-            title = "OLD TESTAMENT"
-        case .page(.testament("new")):
-            title = "NEW TESTAMENT"
-        case .book(let abbr):
-            title = store.books.first(where: { $0.abbr == abbr })?.ot == false
-                ? "NEW TESTAMENT" : "OLD TESTAMENT"
-        case .page(_):
-            title = "MENU"
-        default:
-            if let selected, let chosen = store.books.first(where: { $0.abbr == selected }) {
-                title = chosen.ot ? "OLD TESTAMENT" : "NEW TESTAMENT"
-            } else {
-                title = "MENU"
-            }
-        }
-
-        return Group {
-            if title == "MENU" {
-                Text(title)
+        Group {
+            if contentsSection == "MENU" {
+                Text("MENU")
                     .kjbFont(20, bold: true)
                     .foregroundStyle(.secondary)
                     .tracking(1.5)
@@ -329,12 +335,28 @@ private struct TVBookList: View {
                     .padding(.top, 4)
                     .padding(.bottom, 4)
             } else {
-                header(title)
+                header(contentsSection)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.clear)
         .focusable(false)
+    }
+
+    /// Zero-height marker used to detect when a testament section reaches
+    /// the top edge of the scrolling contents list.
+    private func sectionBoundary(_ key: String) -> some View {
+        Color.clear
+            .frame(height: 0)
+            .background(
+                GeometryReader { geometry in
+                    Color.clear.preference(
+                        key: TVContentsBoundary.self,
+                        value: [key: geometry.frame(in: .named("tvContentsScroll")).minY]
+                    )
+                }
+            )
+            .accessibilityHidden(true)
     }
 
     /// Owner 2026-12-04: the testament headings are white, not faded grey, with
