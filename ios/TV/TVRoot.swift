@@ -2155,6 +2155,7 @@ private struct TVWelcome: View {
     private let features = [
         "Authorised Version, Pure Cambridge Edition",
         "Read or listen, chapter by chapter",
+        "Search the Bible by word or phrase",
         "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible, set on the menu",
         "Works offline, on the television",
     ]
