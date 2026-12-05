@@ -51,57 +51,22 @@ struct TVRoot: View {
     /// chapter it opens does not repeat it.
     @State private var skipTestamentPage = false
     @FocusState private var focus: TVFocus?
-    /// Owner 2026-12-04: the home opens with nothing selected, and the very
-    /// first launch opens on a welcome screen instead of the book list.
-    @FocusState private var resting: Bool
     @AppStorage(Pref.welcome) private var welcomed = false
 
-    /// Owner 2026-12-04: leaves the resting focus for the book list, so the
-    /// first press of the remote goes straight to the menu.
-    /// Owner 2026-12-04: the home takes the focus at once when a page or a
-    /// chapter closes, so the first press works instead of the remote needing
-    /// a few tries. It is set again a beat later, in case the closing screen
-    /// carried the focus off with it.
+    /// Restore focus to the requested home item; a fresh home defaults to Gospel.
     private func land(_ target: TVFocus?) {
-        resting = false
-        focus = target
+        let destination = target ?? .page(.gospel)
+        focus = destination
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            if let target {
-                focus = target
-            } else {
-                resting = true
-            }
+            focus = destination
         }
-    }
-
-    private func enterList() {
-        guard resting || focus == nil else { return }
-        resting = false
-        focus = .book(book?.abbr ?? store.books.first?.abbr ?? "GEN")
     }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 14) {
-                // Owner 2026-12-04: nothing on the home is selected on arrival.
-                // This invisible target holds the default focus, so no row
-                // lights up until the remote is first used.
-                Button(action: { enterList() }) { Color.clear.frame(width: 1, height: 1) }
-                    .buttonStyle(.plain)
-                    .opacity(0.02)
-                    .accessibilityHidden(true)
-                    .focused($resting, equals: true)
-                    .defaultFocus($resting, true)
-                    // Owner 2026-12-04: the press that leaves the resting target
-                    // is caught here and only here. Catching it on the whole home
-                    // swallowed every up and down press, so the rows stopped
-                    // moving once a row held the focus.
-                    .onMoveCommand { _ in enterList() }
-                    // Owner 2026-12-04: its own focus section, so a left or
-                    // right press leaves the invisible target for the columns
-                    // instead of going nowhere.
-                    .focusSection()
-
+                // The home opens with Gospel already highlighted, so the
+                // remote's next up/down press moves naturally through the menu.
                 // Owner 2026-12-04: the home carries the title alone, centred;
                 // the icon with the features lives in the television's own icon.
                 Text("KJB Reader")
@@ -149,13 +114,11 @@ struct TVRoot: View {
             }
             .padding(.horizontal, 40)
             .padding(.top, 20)
-            // Owner 2026-12-04: nothing is selected on arrival, but the remote
-            // is never stuck. The first press in any direction leaves the
-            // resting focus and lands in the book list.
-            // Owner 2026-12-04: coming back from the reader, the home starts
-            // from the resting target again, so the remote has somewhere to go.
+            // Gospel is the initial home focus; directional presses now move
+            // through the visible menu rows and book list normally.
+            .defaultFocus($focus, .page(.gospel))
             .onAppear {
-                if focus == nil { resting = true }
+                if focus == nil { focus = .page(.gospel) }
             }
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
@@ -185,8 +148,8 @@ struct TVRoot: View {
             // first row lights when the remote is first used, not before, and
             // the resting target takes the focus at once so the first press
             // always goes somewhere.
-            if focus == nil { resting = true }
-            DispatchQueue.main.async { if focus == nil { resting = true } }
+            if focus == nil { focus = .page(.gospel) }
+            DispatchQueue.main.async { if focus == nil { focus = .page(.gospel) } }
         }
         // Owner 2026-12-04: the first launch opens on a welcome screen, so the
         // app introduces itself once and the home is entered from there.
@@ -556,6 +519,9 @@ private struct TVReader: View {
     /// Owner 2026-12-05: the last verse the voice was on, kept so the docked
     /// stanza is never lost when a part of the reading carries no verse.
     @State private var readVerse: Int?
+    /// Last manually focused verse, retained if tvOS briefly clears row focus
+    /// while scrolling through a long chapter.
+    @State private var manualVerse: Int?
     /// Owner 2026-12-05: Stop puts the chapter back where it opened, so the page
     /// is asked to return to its first verse.
     @State private var resetToTop = 0
@@ -578,7 +544,7 @@ private struct TVReader: View {
         // never falls back to verse 1 between parts (the end marker clears
         // current) and shows the opening stanza over the closing one.
         let n = speech.active ? (speech.current ?? readVerse ?? verses.first?.n)
-                              : (focusedVerse ?? verses.first?.n)
+                              : (focusedVerse ?? manualVerse ?? verses.first?.n)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }?.h
     }
@@ -857,7 +823,12 @@ private struct TVReader: View {
             )
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
+            .onChange(of: focusedVerse) { verse in
+                guard !speech.active, let verse else { return }
+                manualVerse = verse
+            }
             .onChange(of: place) { _ in
+                manualVerse = nil
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("top", anchor: .top) }
             }
             // The superscription and the closing markers are lit while spoken.
