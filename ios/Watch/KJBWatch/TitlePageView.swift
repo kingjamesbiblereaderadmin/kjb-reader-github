@@ -42,8 +42,17 @@ struct TitlePageView: View {
         if speech.active { speech.toggle(); return }
         speech.stop()
         speech.read(lines: lines, speed: speed, numbered: true) {
-            // Owner 2026-12-05: the page is followed by the book it opens.
-            guard continueOn, let first = firstChapter else { return }
+            // Owner 2026-12-05: testament title pages are the opening leaves
+            // of Genesis and Matthew, so finishing either one always carries
+            // on into chapter 1. The ordinary Continue preference still
+            // governs a book's own title page.
+            let shouldContinue: Bool
+            if case .testament = target {
+                shouldContinue = true
+            } else {
+                shouldContinue = continueOn
+            }
+            guard shouldContinue, let first = firstChapter else { return }
             nav.carryOn = true
             nav.handover = true
             nav.path.append(first)
