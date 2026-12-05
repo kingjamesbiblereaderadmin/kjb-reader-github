@@ -72,6 +72,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// so the retry used to fire on a voice that was already on its way and
     /// queue a second reading behind it, which was heard as a long silence.
     private var voiceStarted = false
+    /// A pause can arrive before the headset reports that speech has begun.
+    private var pauseWhenStarted = false
+    private var voiceProgress = false
     /// Watch audio-session status, configured lazily on the first playback
     /// request so app startup and menu interaction never wait for audio setup.
     private var watchSessionStatus = "not configured"
@@ -159,29 +162,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         stop()
         generation += 1
         voiceStarted = false
+        pauseWhenStarted = false
+        voiceProgress = false
         self.onFinished = onFinished
         var sessionInfo = "none"
-        #if os(iOS) || os(visionOS) || os(watchOS)
-        // tvOS has no AVAudioSession. Everywhere else the app sets the session up
-        // itself and records what it was given, so a watch that stays quiet can
-        // say whether the sound had a route to leave by.
-        let session = AVAudioSession.sharedInstance()
-        var trouble = "no error"
         #if os(visionOS)
-        // Owner 2026-12-05: on visionOS the app's own session is the system's and
-        // can leave the voice reporting that it started with nothing coming out,
-        // so the synthesizer is given its own output session.
+        // Let visionOS own the app session. Avoid route/category queries on the
+        // main actor during the user's Play interaction.
         synth.usesApplicationAudioSession = false
-        // Owner 2026-12-05: visionOS speech uses the synthesizer's own output
-        // session. The app session stays system-managed; setting its category or
-        // activating it here previously delayed the first visible Play response.
-        // (usesApplicationAudioSession = false). Activating the app session is
-        // unnecessary and can block the main thread before SwiftUI redraws Play.
-        // Leave the system-managed app session untouched.
-        trouble = "system-managed synthesizer output; app session untouched"
+        sessionInfo = "visionOS synthesizer-managed output"
         #elseif os(watchOS)
-        // Configure lazily on first Play, never during app startup. This keeps
-        // the home menu interactive while the audio subsystem is initialising.
+        let session = AVAudioSession.sharedInstance()
         if !watchSessionConfigured {
             do {
                 try session.setCategory(.playback, mode: .default, options: [])
@@ -192,15 +183,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 watchSessionStatus = "configuration error: \(error.localizedDescription)"
             }
         }
-        trouble = watchSessionStatus
-        #else
+        let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
+        sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(watchSessionStatus)"
+        #elseif os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        var trouble = "no error"
         do {
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
             try session.setActive(true, options: [])
         } catch {
             trouble = "error \(error.localizedDescription)"
         }
-        #endif
         let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
         sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(trouble)"
         #endif
@@ -320,8 +313,28 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         paused = false
         note("asked the voice: \(parts.count) parts, \(combined.length) chars, voice \(utterance.voice?.name ?? "none"), rate \(String(format: "%.2f", utterance.rate)), session \(sessionInfo)")
         synth.speak(utterance)
-        // Owner 2026-12-04: a quiet first attempt is retried once, plainly, so a
-        // voice that refuses the words cannot leave Play with no sound at all.
+        #if os(visionOS)
+        // didStart can arrive before audible output. Wait for word progress; if
+        // none arrives, cancel the first utterance before trying the system voice.
+        let plainChapter = plain
+        let stamp = generation
+        let keptRate = utterance.rate
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_200_000_000)
+            guard self.generation == stamp, self.active, self.playing,
+                  !self.paused, !self.voiceProgress else { return }
+            self.note("no speech progress after startup; retrying with system voice")
+            if self.synth.isSpeaking || self.synth.isPaused {
+                self.synth.stopSpeaking(at: .immediate)
+            }
+            let retry = AVSpeechUtterance(string: plainChapter)
+            retry.rate = keptRate
+            retry.voice = nil
+            self.voiceStarted = false
+            self.lastUtterance = ObjectIdentifier(retry)
+            self.synth.speak(retry)
+        }
+        #else
         let plainChapter = plain
         let stamp = generation
         let keptRate = utterance.rate
@@ -336,18 +349,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
-            // Owner 2026-12-05: one more attempt with the system's own voice and no
-            // session of ours at all, which is the only combination the headset
-            // has never been silent on.
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 1_600_000_000)
                 guard self.generation == stamp, self.playing,
                       !self.synth.isSpeaking, !self.synth.isPaused,
-                  !self.voiceStarted else { return }
+                      !self.voiceStarted else { return }
                 self.note("still quiet, speaking with the system voice")
-                #if os(visionOS)
-                self.synth.usesApplicationAudioSession = false
-                #endif
                 let last = AVSpeechUtterance(string: plainChapter)
                 last.rate = keptRate
                 last.voice = nil
@@ -355,6 +362,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.synth.speak(last)
             }
         }
+        #endif
     }
 
     /// Owner 2026-12-04: read a page of text on its own, the way a title page
@@ -380,13 +388,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     func toggle() {
         if synth.isPaused {
+            pauseWhenStarted = false
             synth.continueSpeaking()
             paused = false
             playing = true
         } else if synth.isSpeaking {
+            pauseWhenStarted = true
             synth.pauseSpeaking(at: .word)
             paused = true
             playing = false
+        } else if active && playing {
+            // Reflect Pause immediately during visionOS speech startup.
+            pauseWhenStarted = true
+            paused = true
+            playing = false
+        } else if active && paused {
+            pauseWhenStarted = false
+            paused = false
+            playing = true
         }
     }
 
@@ -406,6 +425,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         handoverUntil = nil
         generation += 1
+        pauseWhenStarted = false
         onFinished = nil
         segments.removeAll()
         lastUtterance = nil
@@ -434,6 +454,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // A late report for a part already left behind is ignored, so the
             // light never jumps back up the page.
             guard index >= self.litIndex else { return }
+            self.voiceProgress = true
             self.litIndex = index
             let segment = self.segments[index]
             self.leadHighlight(from: index, word: characterRange)
@@ -499,6 +520,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
             self.voiceStarted = true
             self.note("voice started")
+            if self.pauseWhenStarted {
+                self.synth.pauseSpeaking(at: .word)
+                self.paused = true
+                self.playing = false
+            }
         }
     }
 
