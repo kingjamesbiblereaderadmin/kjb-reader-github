@@ -56,6 +56,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let spoken: Spoken
     }
     private var segments: [Segment] = []
+    /// The words handed to the voice, and the furthest part lit so far, so the
+    /// highlight only ever moves forward.
+    private var spokenText = ""
+    private var litIndex = 0
     /// The last word reported, and the measured seconds per character, used to
     /// judge when the final word of a part has been said.
     private var lastWord: (location: Int, time: Date)?
@@ -288,6 +292,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.voice = SpeechController.britishVoice()
         utterance.postUtteranceDelay = 0.2
         segments = parts.map { Segment(range: $0.0, spoken: $0.1) }
+        spokenText = plain
+        litIndex = 0
+        meter.value = 0
+        lastWord = nil
         lastUtterance = ObjectIdentifier(utterance)
         active = true
         playing = true
@@ -401,6 +409,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         Task { @MainActor in
             guard let index = self.segments.lastIndex(where: { $0.range.location <= characterRange.location })
             else { return }
+            // A late report for a part already left behind is ignored, so the
+            // light never jumps back up the page.
+            guard index >= self.litIndex else { return }
+            self.litIndex = index
             let segment = self.segments[index]
             self.leadHighlight(from: index, word: characterRange)
             // Owner 2026-12-04: the position inside the verse is reported every
@@ -439,7 +451,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         lastWord = (word.location, now)
         let segment = segments[index]
         // Only punctuation may follow the final word.
-        guard NSMaxRange(word) >= NSMaxRange(segment.range) - 3,
+        let text = spokenText as NSString
+        let end = min(NSMaxRange(segment.range), text.length)
+        let after = NSMaxRange(word)
+        guard after <= end,
+              text.substring(with: NSRange(location: after, length: end - after))
+                .rangeOfCharacter(from: .alphanumerics) == nil,
               index + 1 < segments.count else { return }
         let next = segments[index + 1].spoken
         let wait = min(1.2, max(0.12, Double(word.length) * secondsPerChar))
@@ -449,6 +466,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Not after a stop or pause, and never backwards.
             guard self.generation == stamp, self.playing, self.spoken == segment.spoken,
                   next != segment.spoken else { return }
+            self.litIndex = index + 1
             self.meter.value = 0
             self.light(next)
         }
