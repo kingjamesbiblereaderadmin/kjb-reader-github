@@ -353,16 +353,16 @@ private struct TVChapterPicker: View {
                 .foregroundStyle(.primary)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 116), spacing: 14)], spacing: 14) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
-                                .kjbFont(24)
-                                .frame(width: 72, height: 72)
+                                .kjbFont(21)
+                                .frame(width: 60, height: 60)
                                 .contentShape(Circle())
-                                .padding(10)
+                                .padding(8)
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.circle)
@@ -372,8 +372,8 @@ private struct TVChapterPicker: View {
                 // Keep the focus-effect circle wholly inside the scroll viewport.
                 // The larger top inset protects the first row from the clipped
                 // edge of the chapter picker when it receives initial focus.
-                .padding(.horizontal, 36)
-                .padding(.top, 44)
+                .padding(.horizontal, 28)
+                .padding(.top, 36)
                 .padding(.bottom, 56)
             }
             .frame(maxHeight: .infinity, alignment: .top)
