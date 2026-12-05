@@ -345,14 +345,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let stamp = generation
         let keptRate = utterance.rate
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 900_000_000)
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
             guard self.generation == stamp, self.playing,
                   !self.synth.isSpeaking, !self.synth.isPaused,
                   !self.voiceStarted else { return }
-            self.note("quiet after 0.9s, trying the plain voice")
+            self.note("quiet after 2.5s, trying the plain voice")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
             retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
+            // Drop the slow first copy, so it can never play unlit
+            // ahead of this one.
+            self.synth.stopSpeaking(at: .immediate)
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
             Task { @MainActor in
@@ -364,7 +367,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 let last = AVSpeechUtterance(string: plainChapter)
                 last.rate = keptRate
                 last.voice = nil
-                self.lastUtterance = ObjectIdentifier(last)
+                // Drop the slow first copy, so it can never play unlit
+            // ahead of this one.
+            self.synth.stopSpeaking(at: .immediate)
+            self.lastUtterance = ObjectIdentifier(last)
                 self.synth.speak(last)
             }
         }
