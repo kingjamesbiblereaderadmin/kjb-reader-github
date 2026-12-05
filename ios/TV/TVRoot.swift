@@ -255,7 +255,12 @@ private struct TVBookList: View {
                     .padding(.bottom, 40)
                 }
                 .coordinateSpace(name: "tvContentsScroll")
+                // Keep the list constrained to the space beneath the three
+                // permanently visible headings, rather than letting the
+                // column grow to the list's full content height.
+                .frame(maxHeight: .infinity)
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
             // so the room can always see how much is left to scroll.
             .scrollIndicators(.visible)
@@ -616,10 +621,18 @@ private struct TVReader: View {
         // The remembered manual position is authoritative while focus
         // briefly moves to controls or is cleared during a scroll transition.
         // focusedVerse is only the initial fallback until the first verse focus.
-        let n = speech.active ? (speech.current ?? readVerse ?? verses.first?.n)
-                              : (manualVerse ?? focusedVerse ?? verses.first?.n)
+        activeStanzaStart?.h
+    }
+
+    /// The exact opening verse for the stanza at the current reading
+    /// position. Comparing verse numbers keeps the printed copy and docked
+    /// strip in sync even while speech changes between heading and verse parts.
+    private var activeStanzaStart: Verse? {
+        let n = speech.active
+            ? (speech.current ?? readVerse ?? verses.first?.n)
+            : (manualVerse ?? focusedVerse ?? verses.first?.n)
         guard let n else { return nil }
-        return verses.last { $0.n <= n && $0.h != nil }?.h
+        return verses.last { $0.n <= n && $0.h != nil }
     }
 
     /// One stanza line's height, so the head does not change as stanzas change.
@@ -1134,7 +1147,7 @@ private struct TVReader: View {
                 // While the voice is actually announcing the heading, keep the
                 // printed heading visible and let the strip step aside; as soon
                 // as its verse begins, show it in the strip and hide this copy.
-                let isActiveStanza = currentStanza == heading && (
+                let isActiveStanza = activeStanzaStart?.n == verse.n && (
                     speech.active
                         ? !speech.onHeading
                         : (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
