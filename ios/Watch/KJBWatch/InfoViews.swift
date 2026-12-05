@@ -20,6 +20,7 @@ struct GospelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                RoutePageHeading(route: .gospel)
                 Button { nav.home() } label: {
                     Label("Main Menu", systemImage: "chevron.left").kjbFont(10)
                 }
@@ -100,6 +101,8 @@ struct ResourcesView: View {
 
     var body: some View {
         List {
+            RoutePageHeading(route: .resources)
+                .listRowBackground(Color.clear)
             // Owner 2026-12-04: a way straight back to the main menu.
             Button { nav.home() } label: {
                 Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
@@ -173,6 +176,7 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
+                RoutePageHeading(route: .about)
                 Text("KJB Reader")
                     .kjbFont(13, bold: true)
                     .frame(maxWidth: .infinity)
@@ -228,6 +232,8 @@ struct SettingsView: View {
 
     var body: some View {
         List {
+            RoutePageHeading(route: .settings)
+                .listRowBackground(Color.clear)
             Button { nav.home() } label: {
                 Label("Main Menu", systemImage: "chevron.left").kjbFont(11, bold: true)
             }
