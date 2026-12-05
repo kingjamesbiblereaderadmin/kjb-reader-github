@@ -11,6 +11,15 @@ private struct RowTop: PreferenceKey {
     }
 }
 
+/// The lower edge lets the reader identify the verse actually crossing the
+/// top of the viewport, rather than selecting a later row by a fixed offset.
+private struct RowBottom: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 private struct RowHeight: PreferenceKey {
     static var defaultValue: [Int: CGFloat] = [:]
     static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
@@ -101,6 +110,7 @@ struct ReaderView: View {
     @State private var playingPlace: Place?
     /// The verse at the top of the screen, used to name the stanza in the strip.
     @State private var topVerse: Int?
+    @State private var rowBottoms: [Int: CGFloat] = [:]
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -435,7 +445,7 @@ struct ReaderView: View {
     /// Owner 2026-12-05: the voice is on a stanza name, which the page carries and
     /// lights; the strip never lights.
     private var namingNow: Bool {
-        speech.active && speech.onHeading
+        speech.playing && speech.onHeading
     }
 
     /// The strip follows the verse at the top of the visible reading area,
@@ -443,6 +453,20 @@ struct ReaderView: View {
     /// spoken verse advances; if the reader manually scrolls during playback,
     /// the visible position takes over immediately instead of the stale spoken
     /// verse pinning the strip to an earlier stanza.
+    /// Choose the first verse row that actually intersects the top edge of
+    /// the reading viewport. Measuring both edges prevents a later stanza from
+    /// being selected just because its row begins within an arbitrary 24pt band.
+    private func updateTopVerse(tops: [Int: CGFloat], bottoms: [Int: CGFloat]) {
+        guard !tops.isEmpty else {
+            if topVerse != nil { topVerse = nil }
+            return
+        }
+        let crossing = tops.keys.filter { (bottoms[$0] ?? -.infinity) > 0 }
+        let candidate = crossing.min { (tops[$0] ?? .infinity) < (tops[$1] ?? .infinity) }
+            ?? tops.keys.min { abs(tops[$0] ?? .infinity) < abs(tops[$1] ?? .infinity) }
+        if candidate != topVerse { topVerse = candidate }
+    }
+
     private var currentStanzaVerse: Verse? {
         // The topmost visible verse is the single source of truth for both
         // manual scrolling and playback. Do not keep a separate "passed
@@ -729,18 +753,11 @@ struct ReaderView: View {
             }
             .onPreferenceChange(RowTop.self) { tops in
                 rowTops = tops
-                // The verse nearest the top of the screen names the stanza.
-                let above = tops.filter { $0.value <= 24 }
-                let top = above.max { $0.value < $1.value }?.key
-                    ?? tops.min { $0.value < $1.value }?.key
-                // Clear the old position when the scroll view temporarily
-                // reports no laid-out verse rows. Keeping the previous verse
-                // here makes the strip appear frozen after Play is paused.
-                if top != topVerse { topVerse = top }
-
-                // RowTop measures the whole verse row, including its printed
-                // stanza heading. The strip follows this live position in both
-                // directions; speech.current is only a fallback during playback.
+                updateTopVerse(tops: tops, bottoms: rowBottoms)
+            }
+            .onPreferenceChange(RowBottom.self) { bottoms in
+                rowBottoms = bottoms
+                updateTopVerse(tops: rowTops, bottoms: bottoms)
             }
             .onPreferenceChange(StanzaTop.self) { tops in
                 // Keep only the live positions for deciding whether the
@@ -1022,9 +1039,10 @@ struct ReaderView: View {
         // whether the verse fits on the screen.
         .background(
             GeometryReader { g in
+                let frame = g.frame(in: .named("kjbScroll"))
                 Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
-                Color.clear.preference(key: RowTop.self,
-                                       value: [verse.n: g.frame(in: .named("kjbScroll")).minY])
+                Color.clear.preference(key: RowTop.self, value: [verse.n: frame.minY])
+                Color.clear.preference(key: RowBottom.self, value: [verse.n: frame.maxY])
             }
         )
     }
