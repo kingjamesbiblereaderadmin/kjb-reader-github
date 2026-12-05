@@ -704,7 +704,7 @@ private struct TVReader: View {
                 // carries it, lit, and this line steps aside so the stanza is
                 // never shown twice at once.
                 if let stanza = currentStanza, !namingNow {
-                    Text(AttributedString.verse(stanza.capitalized, size: textSize * 0.85, face: face))
+                    Text(AttributedString.verse(stanza.uppercased(), size: textSize * 0.85, face: face))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .multilineTextAlignment(.center)
@@ -1053,8 +1053,8 @@ private struct TVReader: View {
             // Owner 2026-12-04: the stanza named in the docked head is never
             // printed again in the body, not even while its first verse is read,
             // so the name is not shown twice when a stanza begins.
-            if let heading = verse.h, heading != currentStanza || namingThis {
-                Text(AttributedString.verse(heading.capitalized, size: textSize, face: face))
+            if let heading = verse.h {
+                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .modifier(SpeakingGlow(on: namingThis))
