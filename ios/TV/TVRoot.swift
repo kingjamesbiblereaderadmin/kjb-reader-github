@@ -255,16 +255,15 @@ private struct TVBookList: View {
                     proxy.scrollTo(value, anchor: .top)
                 }
                 .onChange(of: focus.wrappedValue) { value in
-                    if case .page(.testament(let key))? = value {
-                        var transaction = Transaction()
-                        transaction.disablesAnimations = true
-                        withTransaction(transaction) {
-                            proxy.scrollTo("section-start-\(key)", anchor: .top)
-                        }
-                        return
+                    // Let tvOS handle normal book-row focus scrolling. Repeated
+                    // scrollTo calls on every remote movement made the long
+                    // contents list sluggish.
+                    guard case .page(.testament(let key))? = value else { return }
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo("section-start-\(key)", anchor: .top)
                     }
-                    guard case .book(let abbr)? = value else { return }
-                    proxy.scrollTo(abbr, anchor: .center)
                 }
             }
         }
@@ -968,7 +967,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "play")
-                    .defaultFocus($focusedControl, "play")
                     Button {
                         // Stop halts narration in place. Keep the current
                         // verse, scroll position and stanza context unchanged.
@@ -1033,6 +1031,10 @@ private struct TVReader: View {
         .frame(width: 300, alignment: .leading)
         .padding(.leading, 10)
         .padding(.top, 20)
+        // Set the initial target on the whole controls focus section, not just
+        // the button nested inside its scroll view. This keeps Psalm 119's first
+        // verse from winning initial focus over Play.
+        .defaultFocus($focusedControl, "play")
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
