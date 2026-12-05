@@ -499,8 +499,30 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // may still deliver a final range callback from the cancelled one;
             // never let that stale callback move the new reading's highlight.
             guard ObjectIdentifier(utterance) == self.lastUtterance,
-                  let index = self.segments.lastIndex(where: { $0.range.location <= characterRange.location })
-            else { return }
+                  !self.segments.isEmpty else { return }
+            // AVSpeechSynthesizer can report a range that straddles the
+            // punctuation/space between two tagged parts. Choosing only the
+            // last segment whose start precedes the callback can then keep the
+            // previous line lit while the first word of the next line is spoken.
+            // Prefer the segment with the greatest actual character overlap.
+            let callbackEnd = NSMaxRange(characterRange)
+            let overlaps = self.segments.enumerated().map { index, segment -> (Int, Int) in
+                let start = max(segment.range.location, characterRange.location)
+                let end = min(NSMaxRange(segment.range), callbackEnd)
+                return (index, max(0, end - start))
+            }
+            let index: Int
+            if let best = overlaps.filter({ $0.1 > 0 }).max(by: { $0.1 < $1.1 }) {
+                index = best.0
+            } else if let next = self.segments.firstIndex(where: {
+                $0.range.location >= characterRange.location
+            }) {
+                // A callback wholly inside an inter-part pause belongs to the
+                // next printed part, so prepare its highlight before its voice.
+                index = next
+            } else {
+                return
+            }
             // A late report for a part already left behind is ignored, so the
             // light never jumps back up the page.
             guard index >= self.litIndex else { return }
