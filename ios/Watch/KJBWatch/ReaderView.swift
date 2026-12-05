@@ -101,8 +101,6 @@ struct ReaderView: View {
     @State private var playingPlace: Place?
     /// The verse at the top of the screen, used to name the stanza in the strip.
     @State private var topVerse: Int?
-    /// Manual scrolling changes the strip only after a printed stanza heading has passed above the text viewport.
-    @State private var passedStanzaVerse: Int?
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -446,9 +444,11 @@ struct ReaderView: View {
     /// the visible position takes over immediately instead of the stale spoken
     /// verse pinning the strip to an earlier stanza.
     private var currentStanzaVerse: Verse? {
-        // Use speech only as the first-render fallback, before row geometry has
-        // reported a visible verse. Once available, the viewport always wins.
-        let n = passedStanzaVerse ?? topVerse ?? (speech.active ? speech.current : nil) ?? verses.first?.n
+        // The topmost visible verse is the single source of truth for both
+        // manual scrolling and playback. Do not keep a separate "passed
+        // heading" value: LazyVStack/scroll geometry can stop reporting an
+        // old heading, leaving that cached value stale when scrolling back.
+        let n = topVerse ?? (speech.active ? speech.current : nil) ?? verses.first?.n
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -740,15 +740,10 @@ struct ReaderView: View {
                 // LazyVStack stops reporting that off-screen row.
             }
             .onPreferenceChange(StanzaTop.self) { tops in
+                // Keep only the live positions for deciding whether the
+                // printed heading is still visible. Stanza identity itself
+                // comes from topVerse, which updates in both scroll directions.
                 stanzaTops = tops
-                // Recalculate in both directions and during playback. The
-                // strip changes only once the printed heading itself has
-                // cleared the top edge of the reading viewport.
-                let passed = verses
-                    .filter { $0.h != nil }
-                    .filter { (tops[$0.n] ?? .greatestFiniteMagnitude) <= -18 }
-                    .last
-                passedStanzaVerse = passed?.n
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
