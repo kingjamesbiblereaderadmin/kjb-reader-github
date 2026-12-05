@@ -202,7 +202,7 @@ private struct TVBookList: View {
                 // section it names. They are ordinary rows, not pinned
                 // section-header overlays, so changing sections cannot make
                 // a heading float over the books or alter the list layout.
-                VStack(alignment: .leading, spacing: 0) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     sectionHeading("MENU")
                     ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                         Button {
@@ -255,7 +255,9 @@ private struct TVBookList: View {
                     // Entering either testament starts that section at the
                     // top of the scrolling viewport, directly beneath its
                     // anchored section heading.
-                    withAnimation(.easeOut(duration: 0.2)) {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
                         proxy.scrollTo("section-start-\(key)", anchor: .top)
                     }
                     return
@@ -775,10 +777,12 @@ private struct TVReader: View {
                 // following verses. This prevents tvOS focus scrolling from
                 // revealing the previous stanza again after the first jump.
                 if let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n {
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            proxy.scrollTo(stanzaStart, anchor: .top)
-                        }
+                    // Remote-driven focus must respond immediately; animation
+                    // here competes with the next directional press.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo(stanzaStart, anchor: .top)
                     }
                     return
                 }
@@ -787,7 +791,11 @@ private struct TVReader: View {
                 if let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
-                withAnimation(.easeInOut(duration: 0.25)) {
+                // Keep manual remote navigation immediate. Speech-follow
+                // scrolling below retains its gentle animation.
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
                     proxy.scrollTo(verse, anchor: tallerThanPage ? .top : .center)
                 }
             }
