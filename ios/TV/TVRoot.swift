@@ -77,6 +77,20 @@ struct TVRoot: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
+                // Fixed, reserved heading space directly below KJB Reader.
+                // This row is outside both scrollable content and book-list view.
+                HStack(spacing: 0) {
+                    sectionHeading("MENU")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    sectionHeading("OLD TESTAMENT")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    sectionHeading("NEW TESTAMENT")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(width: 540, height: 56, alignment: .leading)
+                .padding(.leading, 40)
+                .background(Color.black)
+
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
@@ -198,21 +212,6 @@ private struct TVBookList: View {
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                // A dedicated, non-scrolling heading band sits below the KJB Reader
-                // title. Keeping it outside the ScrollView prevents tvOS from
-                // overlaying pinned section headers on top of focused book rows.
-                HStack(spacing: 0) {
-                    sectionHeading("MENU")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    sectionHeading("OLD TESTAMENT")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    sectionHeading("NEW TESTAMENT")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(height: 48)
-                .padding(.horizontal, 4)
-                .background(Color.black)
-
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
