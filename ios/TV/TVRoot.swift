@@ -205,17 +205,23 @@ private struct TVBookList: View {
         // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 44, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 32, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
                             } label: {
-                                Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
-                                    .padding(.horizontal, 10)
+                                HStack(spacing: 8) {
+                                    Label(item.title, systemImage: item.icon)
+                                        .kjbFont(20)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "chevron.right")
+                                        .kjbFont(14, bold: true)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 2)
+                                .padding(.horizontal, 8)
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -260,7 +266,7 @@ private struct TVBookList: View {
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 48, alignment: .center)
+            .frame(height: 44, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
@@ -290,10 +296,10 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(20)
+                .kjbFont(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 10)
+                .padding(.vertical, 2)
+                .padding(.horizontal, 8)
         }
         .focused(focus, equals: .page(.testament(key)))
     }
@@ -311,12 +317,12 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 10) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(13, bold: true)
+                    .kjbFont(12, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 26, height: 26)
+                    .frame(width: 22, height: 22)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(24)
+                    .kjbFont(22)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -325,8 +331,8 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 4)
-            .padding(.horizontal, 10)
+            .padding(.vertical, 2)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .focused(focus, equals: .book(b.abbr))
@@ -1349,7 +1355,7 @@ HStack {
                         close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
+                            .kjbFont(16)
                     }
                     Spacer(minLength: 0)
                 }
@@ -1363,7 +1369,7 @@ ScrollView {
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
-                            .kjbFont(16, bold: true)
+                            .kjbFont(14, bold: true)
                             .foregroundStyle(.primary)
                         Text(item.1)
                             .kjbFont(22)
@@ -1376,7 +1382,7 @@ ScrollView {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("MORE")
-                        .kjbFont(16, bold: true)
+                        .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
                         .kjbFont(22)
@@ -1389,7 +1395,7 @@ ScrollView {
                 // Owner 2026-12-04: where to send feedback and report an issue.
                 VStack(alignment: .leading, spacing: 4) {
                     Text("CONTACT")
-                        .kjbFont(16, bold: true)
+                        .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
                         .kjbFont(22)
@@ -1400,15 +1406,15 @@ ScrollView {
                 .focusable(true)
 
                 Text("Version \(version)")
-                    .kjbFont(18)
+                    .kjbFont(16)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(50)
+            .padding(24)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1454,15 +1460,15 @@ HStack {
                         close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
+                            .kjbFont(16)
                     }
                     Spacer(minLength: 0)
                 }
 ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 12) {
                 
                 Label("The Gospel", systemImage: TVPage.gospel.icon)
-                    .kjbFont(44, bold: true)
+                    .kjbFont(32, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
@@ -1486,7 +1492,7 @@ ScrollView {
                 // bulleted and spaced the way the Resources page lists them.
                 VStack(alignment: .leading, spacing: 14) {
                     Text("MORE:")
-                        .kjbFont(20, bold: true)
+                        .kjbFont(17, bold: true)
                         .tracking(1.5)
                         .padding(.top, 8)
                     ForEach(more, id: \.0) { item in
@@ -1495,9 +1501,9 @@ ScrollView {
                                 .kjbFont(26, bold: true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.0)
-                                    .kjbFont(24, bold: true)
+                                    .kjbFont(20, bold: true)
                                 Text(item.1)
-                                    .kjbFont(18)
+                                    .kjbFont(16)
                             }
                             Spacer(minLength: 0)
                         }
@@ -1511,11 +1517,11 @@ ScrollView {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(50)
+            .padding(24)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1559,23 +1565,23 @@ HStack {
                         close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
+                            .kjbFont(16)
                     }
                     Spacer(minLength: 0)
                 }
 ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 12) {
                 
                 Label("Font Settings", systemImage: TVPage.text.icon)
-                    .kjbFont(44, bold: true)
+                    .kjbFont(32, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(group.0)
-                                .kjbFont(16, bold: true)
+                                .kjbFont(14, bold: true)
                                 .foregroundStyle(.primary)
                             ForEach(group.1) { verse in
                                 AttributedString.numberedVerse(verse, size: sampleSize,
@@ -1592,32 +1598,32 @@ ScrollView {
 
                 VStack(alignment: .leading, spacing: 14) {
                     Text("SIZE")
-                        .kjbFont(20, bold: true)
+                        .kjbFont(17, bold: true)
                         .tracking(1.5)
-                    HStack(spacing: 22) {
+                    HStack(spacing: 12) {
                         Button {
                             changeSize(-1)
                         } label: {
                             Label("Smaller", systemImage: "textformat.size.smaller")
-                                .kjbFont(22)
+                                .kjbFont(16)
                         }
                         .disabled(fontStep <= -2)
                         Button {
                             changeSize(1)
                         } label: {
                             Label("Larger", systemImage: "textformat.size.larger")
-                                .kjbFont(22)
+                                .kjbFont(16)
                         }
                         .disabled(fontStep >= 6)
                         Text("Size \(fontStep + 3) of 9")
-                            .kjbFont(20)
+                            .kjbFont(17)
                             .foregroundStyle(.primary)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("TYPEFACE")
-                        .kjbFont(20, bold: true)
+                        .kjbFont(17, bold: true)
                         .tracking(1.5)
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
@@ -1643,19 +1649,19 @@ ScrollView {
                                         .minimumScaleFactor(0.8)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
-                                .padding(9)
-                                .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+                                .padding(6)
+                                .frame(maxWidth: .infinity, minHeight: 68, alignment: .topLeading)
                             }
                             .foregroundStyle(.primary)
                         }
                     }
                 }
             }
-            .padding(50)
+            .padding(24)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -2162,33 +2168,33 @@ HStack {
                         close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
+                            .kjbFont(16)
                     }
                     Spacer(minLength: 0)
                 }
 ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 12) {
                 
                 Label("Resources", systemImage: TVPage.resources.icon)
-                    .kjbFont(44, bold: true)
+                    .kjbFont(32, bold: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
 
                 ForEach(sections, id: \.0) { section in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(section.0.uppercased())
-                            .kjbFont(20, bold: true)
+                            .kjbFont(17, bold: true)
                             .tracking(1.5)
                             .padding(.top, 10)
                         ForEach(section.1, id: \.0) { item in
                             HStack(alignment: .top, spacing: 12) {
                                 Text("\u{2022}")
-                                    .kjbFont(24, bold: true)
+                                    .kjbFont(20, bold: true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.0)
-                                        .kjbFont(24, bold: true)
+                                        .kjbFont(20, bold: true)
                                     Text(item.1)
-                                        .kjbFont(18)
+                                        .kjbFont(16)
                                     Text(item.2)
                                         .kjbFont(16)
                                 }
@@ -2203,11 +2209,11 @@ ScrollView {
                     }
                 }
             }
-            .padding(50)
+            .padding(24)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
