@@ -194,9 +194,8 @@ private struct TVBookList: View {
     var body: some View {
         // Pin only the current section header. LazyVStack manages the hand-off
         // as the next section reaches the top of the same scroll view.
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -241,15 +240,6 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            .onChange(of: focus.wrappedValue) { value in
-                guard case .page(.testament(let key))? = value else { return }
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) {
-                    proxy.scrollTo("section-header-\(key)", anchor: .top)
-                }
-            }
-        }
     }
 
     /// Opaque pinned heading for the active contents section.
