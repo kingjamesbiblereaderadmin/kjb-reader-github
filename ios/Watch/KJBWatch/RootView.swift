@@ -12,7 +12,7 @@ enum Route: String, Hashable, CaseIterable {
         case .gospel: return "Gospel"
         case .resources: return "Resources"
         case .about: return "About"
-        case .settings: return "Settings"
+        case .settings: return "Font"
         }
     }
 
@@ -306,79 +306,54 @@ struct ContentsView: View {
     @EnvironmentObject private var nav: Nav
     // Owner 2026-12-04: the testaments start closed, so the page is two buttons
     // and a way back rather than a wall of sixty-six names.
-    @State private var openOld = false
+    @State private var openOld = true
     @State private var openNew = false
 
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                // Main Menu is a normal Contents row, matching the
-                // Old/New Testament rows. The native Back arrow stays in the
-                // navigation bar and continues to pop to the previous page.
-                Button {
-                    nav.home()
-                } label: {
-                    HStack {
-                        Image(systemName: "house.fill")
-                            .symbolRenderingMode(.monochrome)
-                            .foregroundStyle(Color.gray)
-                        Text("Main Menu")
-                            .kjbFont(11, bold: true)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(Color.orange)
+                // Compact utility links stay together above a clear section gap.
+                NavigationLink { nav.home() } label: { Label("Menu", systemImage: "house.fill").kjbFont(10, bold: true) }
+                    .buttonStyle(.plain).listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8)).id("contentsTop")
+                NavigationLink(value: Route.gospel) { Label("Gospel", systemImage: Route.gospel.icon).kjbFont(10) }
+                    .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+                NavigationLink(value: Route.search) { Label("Search", systemImage: Route.search.icon).kjbFont(10) }
+                    .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+                NavigationLink(value: Route.settings) { Label("Font", systemImage: "textformat.size").kjbFont(10) }
+                    .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+                NavigationLink(value: Route.about) { Label("About", systemImage: Route.about.icon).kjbFont(10) }
+                    .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+                NavigationLink(value: Route.resources) { Label("Resources", systemImage: Route.resources.icon).kjbFont(10) }
+                    .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+
+                // Deliberate blank row separates the menu from the book list.
+                Color.clear.frame(height: 10)
+                    .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden).accessibilityHidden(true)
+
+                Button { openOld.toggle() } label: {
+                    HStack { Image(systemName: "books.vertical.fill").foregroundStyle(Color.teal); Text("Old Testament").kjbFont(10, bold: true); Spacer(minLength: 0); Image(systemName: openOld ? "chevron.down" : "chevron.right").foregroundStyle(Color.orange) }
+                }.buttonStyle(.plain).listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+                if openOld {
+                    NavigationLink(value: TitleTarget.testament("old")) { Text("Title Page").kjbFont(10) }
+                        .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 8))
+                    ForEach(store.books.filter { $0.ot }) { book in
+                        NavigationLink(value: book) { Text(book.name).kjbFont(10) }
+                            .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 8))
                     }
                 }
-                .buttonStyle(.plain)
-                .id("contentsTop")
-
-                // The testaments open and close with a button of their own.
-                Button { openOld.toggle() } label: {
-                HStack {
-                    Image(systemName: "books.vertical.fill")
-                        .symbolRenderingMode(.monochrome)
-                        .foregroundStyle(Color.teal)
-                    Text("Old Testament")
-                        .kjbFont(11, bold: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: openOld ? "chevron.down" : "chevron.right")
-                        .foregroundStyle(Color.orange)
+                Button { openNew.toggle() } label: {
+                    HStack { Image(systemName: "book.fill").foregroundStyle(Color.indigo); Text("New Testament").kjbFont(10, bold: true); Spacer(minLength: 0); Image(systemName: openNew ? "chevron.down" : "chevron.right").foregroundStyle(Color.orange) }
+                }.buttonStyle(.plain).listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+                if openNew {
+                    NavigationLink(value: TitleTarget.testament("new")) { Text("Title Page").kjbFont(10) }
+                        .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 8))
+                    ForEach(store.books.filter { !$0.ot }) { book in
+                        NavigationLink(value: book) { Text(book.name).kjbFont(10) }
+                            .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 8))
+                    }
                 }
-            }
-            .buttonStyle(.plain)
 
-            if openOld {
-                NavigationLink("Title Page", value: TitleTarget.testament("old"))
-                    .kjbFont(11)
-                ForEach(store.books.filter { $0.ot }) { book in
-                    NavigationLink(book.name, value: book)
-                        .kjbFont(11)
-                }
-            }
-
-            Button { openNew.toggle() } label: {
-                HStack {
-                    Image(systemName: "book.fill")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(Color.indigo)
-                    Text("New Testament")
-                        .kjbFont(11, bold: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: openNew ? "chevron.down" : "chevron.right")
-                        .foregroundStyle(Color.orange)
-                }
-            }
-            .buttonStyle(.plain)
-
-            if openNew {
-                NavigationLink("Title Page", value: TitleTarget.testament("new"))
-                    .kjbFont(11)
-                ForEach(store.books.filter { !$0.ot }) { book in
-                    NavigationLink(book.name, value: book)
-                        .kjbFont(11)
-                }
-            }
-            }
             .toolbar {
                 // Keep the page's Jump to Top control on the trailing side.
                 ToolbarItem(placement: .topBarTrailing) {
