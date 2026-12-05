@@ -195,7 +195,7 @@ private struct TVBookList: View {
         // Keep the section headings pinned while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 44, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 24, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -204,7 +204,7 @@ private struct TVBookList: View {
                                 Label(item.title, systemImage: item.icon)
                                     .kjbFont(22)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 7)
+                                    .padding(.vertical, 4)
                                     .padding(.horizontal, 12)
                             }
                             .focused(focus, equals: .page(item))
@@ -235,7 +235,7 @@ private struct TVBookList: View {
                     }
                 }
                 .padding(.horizontal, 8)
-                .padding(.bottom, 40)
+                .padding(.bottom, 24)
             }
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
@@ -317,7 +317,7 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 2)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
