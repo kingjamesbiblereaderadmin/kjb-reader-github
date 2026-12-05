@@ -434,7 +434,7 @@ private struct TVFaceCycle: View {
             let index = all.firstIndex(of: face) ?? 0
             faceRaw = all[(index + 1) % all.count].rawValue
         } label: {
-            Label("Type: \(face.label)", systemImage: "arrow.triangle.2.circlepath")
+            Label("Font: \(face.label)", systemImage: "arrow.triangle.2.circlepath")
                 .kjbFont(17)
         }
         .accessibilityLabel("Typeface \(face.label). \(face.note)")
