@@ -54,16 +54,6 @@ struct TVRoot: View {
     @AppStorage(Pref.welcome) private var welcomed = false
 
     // Shared styling for the fixed heading row beneath the app title.
-    private func sectionHeading(_ title: String) -> some View {
-        Text(title)
-            .kjbFont(15, bold: true)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 10)
-            .padding(.top, 14)
-            .padding(.bottom, 5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     /// Restore focus to the requested home item; a fresh home defaults to Gospel.
     private func land(_ target: TVFocus?) {
         // Restore focus once, immediately. Re-applying it after a delay made
@@ -87,22 +77,6 @@ struct TVRoot: View {
                     .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-
-                // Fixed, reserved heading space directly below KJB Reader.
-                // This row is outside both scrollable content and book-list view.
-                HStack(spacing: 0) {
-                    sectionHeading("MENU")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    sectionHeading("OLD TESTAMENT")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    sectionHeading("NEW TESTAMENT")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(width: 540, height: 56, alignment: .leading)
-                // Anchor the heading strip to the left edge of the contents
-                // column, rather than centring its fixed-width frame on screen.
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.black)
 
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
@@ -227,6 +201,7 @@ private struct TVBookList: View {
             VStack(spacing: 0) {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
+                        sectionHeading("MENU")
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -240,12 +215,14 @@ private struct TVBookList: View {
                             .focused(focus, equals: .page(item))
                         }
 
+                        sectionHeading("OLD TESTAMENT")
                         titleRow("old", "Title Page")
                             .id("section-start-old")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
 
+                        sectionHeading("NEW TESTAMENT")
                         titleRow("new", "Title Page")
                             .id("section-start-new")
                         ForEach(store.books.filter { !$0.ot }) { b in
@@ -306,6 +283,16 @@ private struct TVBookList: View {
 
     /// Owner 2026-12-04: the testament's own title page, the one printed
     /// before Genesis and before Matthew.
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(15, bold: true)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.top, 14)
+            .padding(.bottom, 5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func titleRow(_ key: String, _ label: String) -> some View {
         Button {
             open(.testament(key))
