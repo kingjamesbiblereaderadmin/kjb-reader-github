@@ -82,3 +82,4 @@ jobs:
           path: ${{ runner.temp }}/watch-build.log
           if-no-files-found: ignore
           retention-days: 14
+# Re-run Watch build for the latest main branch state.
