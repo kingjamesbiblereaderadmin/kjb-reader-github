@@ -51,7 +51,6 @@ class ShareViewController: UIViewController {
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
         let stateQueue = DispatchQueue(label: "kjb.share.text")
         let group = DispatchGroup()
-        var found: String?
         // The activation rule matches ANY share containing public.text, so accept
         // every text representation an app may offer (Notes can hand over rich
         // text or raw data rather than a plain string). Plain text first.
