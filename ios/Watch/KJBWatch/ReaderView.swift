@@ -196,7 +196,10 @@ struct ReaderView: View {
         // Owner 2026-12-04: leaving the reader, by the back button or by the
         // swipe, stops the voice. Opening the verse sheet is not leaving.
         .onDisappear {
-            if picked == nil { speech.stop() }
+            if picked == nil {
+                speech.stop()
+                resetStanzaTracking()
+            }
         }
     }
 
@@ -1220,6 +1223,19 @@ struct ReaderView: View {
         followRequest &+= 1
     }
 
+    /// Clear all viewport-derived Psalm 119 stanza state when the reader
+    /// changes chapter or leaves the reader. Pause/resume deliberately does
+    /// not call this, so the current stanza remains stable while paused.
+    private func resetStanzaTracking() {
+        topVerse = nil
+        rowTops.removeAll()
+        rowHeights.removeAll()
+        stanzaTops.removeAll()
+        followed = 0
+        resumeAfterFollow = false
+        startAfterFollow = false
+    }
+
     private func load() {
         lastTitlePage = ""
         verses = store.verses(place.abbr, chapter: place.chapter)
@@ -1231,6 +1247,7 @@ struct ReaderView: View {
         // change is not a request to continue narration; only the Play control
         // or the explicit Continue hand-off from a title page may start speech.
         speech.stop()
+        resetStanzaTracking()
         pageCarry = false
         // Manual Previous from Genesis 1 opens the Old Testament title page.
         // Keep this separate from chapter lookup because Genesis has no earlier
@@ -1269,10 +1286,7 @@ struct ReaderView: View {
             verses = nextVerses
             place = next
             jump = nil
-            topVerse = nil
-            rowTops.removeAll()
-            rowHeights.removeAll()
-            stanzaTops.removeAll()
+            resetStanzaTracking()
         }
         store.last = next
     }
