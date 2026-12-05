@@ -121,6 +121,9 @@ struct ReaderView: View {
     @State private var followRequest = 0
     /// Resume only after the saved spoken verse has been brought back into view.
     @State private var resumeAfterFollow = false
+    /// First-time Play waits for the opening verse or its stanza heading to
+    /// reach the top of the reading area before narration begins.
+    @State private var startAfterFollow = false
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
     /// Owner 2026-12-05: set when the page took the screen by itself, so the page
@@ -817,8 +820,29 @@ struct ReaderView: View {
                 // view. speech.current does not change when AVSpeechSynthesizer
                 // resumes, so the ordinary verse-change observer cannot do this.
                 guard speech.active else {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(0, anchor: .top)
+                    if startAfterFollow, let first = verses.first {
+                        // A first-time Play starts at the chapter's opening
+                        // stanza when it has one, otherwise at verse 1. Bring
+                        // that position into view before starting the voice.
+                        let openingTarget: AnyHashable = first.h == nil
+                            ? AnyHashable(first.n)
+                            : AnyHashable("stanza-\\(first.n)")
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo(openingTarget, anchor: .top)
+                        }
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 250_000_000)
+                            guard startAfterFollow, !speech.active else { return }
+                            proxy.scrollTo(openingTarget, anchor: .top)
+                            try? await Task.sleep(nanoseconds: 180_000_000)
+                            guard startAfterFollow, !speech.active else { return }
+                            startAfterFollow = false
+                            listen(from: nil)
+                        }
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo(0, anchor: .top)
+                        }
                     }
                     return
                 }
@@ -1161,7 +1185,10 @@ struct ReaderView: View {
             return
         }
         speech.stop()
-        listen(from: nil)
+        // On a fresh start, first position the page at verse 1 or its stanza
+        // heading. The follow handler starts narration only after that jump.
+        startAfterFollow = true
+        followRequest &+= 1
     }
 
     private func load() {
