@@ -213,12 +213,10 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: 0) {
-                // Keep the active contents heading outside the scroll view.
-                // tvOS does not reliably pin LazyVStack section headers when
-                // focus-driven scrolling moves the list, so the heading is a
-                // genuinely fixed part of the column instead.
-                activeContentsHeader
+            ZStack(alignment: .topLeading) {
+                // The list uses the full column height. Its first rows begin
+                // below the fixed heading, then scroll underneath it as the
+                // remote moves through the contents.
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 4) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
@@ -251,15 +249,16 @@ private struct TVBookList: View {
                         }
                     }
                     .padding(.horizontal, 4)
+                    .padding(.top, 56)
                     .padding(.bottom, 40)
                 }
                 .coordinateSpace(name: "tvContentsScroll")
                 .onPreferenceChange(TVContentsBoundary.self) { positions in
                     // Switch the anchored label only when the corresponding
                     // testament boundary reaches the top of the list viewport.
-                    if let newY = positions["new"], newY <= 28 {
+                    if let newY = positions["new"], newY <= 56 {
                         contentsSection = "NEW TESTAMENT"
-                    } else if let oldY = positions["old"], oldY <= 28 {
+                    } else if let oldY = positions["old"], oldY <= 56 {
                         contentsSection = "OLD TESTAMENT"
                     } else if let oldY = positions["old"], oldY > 28 {
                         // The old testament boundary is still below the top:
@@ -269,6 +268,11 @@ private struct TVBookList: View {
                     // If LazyVStack has discarded both zero-height markers
                     // after they have scrolled offscreen, retain the last
                     // section instead of incorrectly reverting to MENU.
+                }
+                .overlay(alignment: .topLeading) {
+                    activeContentsHeader
+                        .background(Color.black)
+                        .zIndex(1)
                 }
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
