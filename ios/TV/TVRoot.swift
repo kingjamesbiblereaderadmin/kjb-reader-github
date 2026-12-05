@@ -239,7 +239,7 @@ private struct TVBookList: View {
         // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 2, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 6, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -247,7 +247,7 @@ private struct TVBookList: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Label(item.title, systemImage: item.icon)
-                                         .kjbFont(14)
+                                         .kjbFont(15)
                                     Spacer(minLength: 0)
                                     if focus.wrappedValue == .page(item) {
                                         Image(systemName: "chevron.right")
@@ -302,7 +302,7 @@ private struct TVBookList: View {
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 28, alignment: .center)
+            .frame(height: 32, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
@@ -332,7 +332,7 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(15)
+                .kjbFont(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 0)
                 .padding(.horizontal, 6)
@@ -358,7 +358,7 @@ private struct TVBookList: View {
                     .frame(width: 16, height: 16)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(15)
+                    .kjbFont(16)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
