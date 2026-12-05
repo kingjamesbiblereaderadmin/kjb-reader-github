@@ -711,7 +711,15 @@ struct ReaderView: View {
                     // repeat after layout so the resume target is not missed.
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 180_000_000)
-                        proxy.scrollTo(verse, anchor: .top)
+                        let laidOutHeight = rowHeights[verse] ?? 0
+                        if laidOutHeight > screenHeight, screenHeight > 0 {
+                            let lineHeight = size * 1.25
+                            let index = floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight)
+                            let anchor = index * lineHeight / (laidOutHeight - screenHeight)
+                            proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                        } else {
+                            proxy.scrollTo(verse, anchor: .top)
+                        }
                     }
                 } else if speech.spoken == .end {
                     withAnimation(.easeInOut(duration: 0.25)) {
