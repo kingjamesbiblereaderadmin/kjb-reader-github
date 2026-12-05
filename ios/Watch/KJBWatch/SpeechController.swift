@@ -667,7 +667,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Keep verse/heading changes immediate, but publish intra-line progress
         // only after a visible step. This avoids a SwiftUI update for every word
         // while preserving a smooth enough moving highlight on the small screen.
-        if index != lastMeterSegmentIndex || abs(progress - lastMeterValue) >= 0.025 {
+        #if os(watchOS)
+        // The Watch has a very small rendering budget while AVSpeechSynthesizer
+        // is producing audio. Publish fewer intra-verse meter changes, while
+        // keeping every verse/stanza transition immediate. This prevents word
+        // highlighting and auto-scroll layout from flooding the main actor.
+        let progressStep = 0.08
+        #else
+        let progressStep = 0.025
+        #endif
+        if index != lastMeterSegmentIndex || abs(progress - lastMeterValue) >= progressStep {
             lastMeterSegmentIndex = index
             lastMeterValue = progress
             meter.value = progress
