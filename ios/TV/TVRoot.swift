@@ -249,10 +249,6 @@ private struct TVBookList: View {
                 .onAppear {
                     if let selected { proxy.scrollTo(selected, anchor: .top) }
                 }
-                .onChange(of: selected) { value in
-                    guard let value else { return }
-                    proxy.scrollTo(value, anchor: .top)
-                }
                 .onChange(of: focus.wrappedValue) { value in
                     // Let tvOS handle normal book-row focus scrolling. Repeated
                     // scrollTo calls on every remote movement made the long
