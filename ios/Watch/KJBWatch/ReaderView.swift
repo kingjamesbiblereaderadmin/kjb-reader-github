@@ -130,6 +130,8 @@ struct ReaderView: View {
     /// verse the watch voice has highlighted, even if the reader was scrolled
     /// far away while playback was paused.
     @State private var followRequest = 0
+    /// Resume only after the saved spoken verse has been brought back into view.
+    @State private var resumeAfterFollow = false
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
     /// Owner 2026-12-05: set when the page took the screen by itself, so the page
@@ -847,7 +849,11 @@ struct ReaderView: View {
                     // LazyVStack may not have materialised a distant row yet;
                     // repeat after layout so the resume target is not missed.
                     Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 180_000_000)
+                        // First scroll materialises the lazy verse row. Wait for
+                        // layout, then align it again before allowing speech to
+                        // resume, so the voice never starts while the reader is
+                        // still showing a different part of the chapter.
+                        try? await Task.sleep(nanoseconds: 220_000_000)
                         let laidOutHeight = rowHeights[verse] ?? 0
                         if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
@@ -856,6 +862,12 @@ struct ReaderView: View {
                             proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                         } else {
                             proxy.scrollTo(verse, anchor: .top)
+                        }
+                        if resumeAfterFollow {
+                            try? await Task.sleep(nanoseconds: 120_000_000)
+                            guard resumeAfterFollow, speech.paused else { return }
+                            resumeAfterFollow = false
+                            speech.toggle()
                         }
                     }
                 } else if speech.spoken == .end {
@@ -1106,7 +1118,13 @@ struct ReaderView: View {
             // request a scroll to the voice's saved word-highlight position
             // before resuming, so Play works after the reader has been scrolled
             // elsewhere on the watch.
-            if speech.paused { followRequest &+= 1 }
+            if speech.paused {
+                // Defer resume until followRequest has scrolled to the saved
+                // spoken verse and the lazy row has completed layout.
+                resumeAfterFollow = true
+                followRequest &+= 1
+                return
+            }
             speech.toggle()
             return
         }
