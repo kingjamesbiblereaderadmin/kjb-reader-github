@@ -261,7 +261,7 @@ private struct TVBookList: View {
                                 HStack(spacing: 8) {
                                     Label(item.title == "Font Settings" ? "Font" : item.title,
                                           systemImage: item.icon)
-                                        .kjbFont(14)
+                                        .kjbFont(16)
                                     Spacer(minLength: 0)
                                     if focus.wrappedValue == .page(item) {
                                         Image(systemName: "chevron.right")
@@ -373,7 +373,7 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(14)
+                .kjbFont(16)
                 .frame(maxWidth: .infinity, minHeight: rowHeight,
                        maxHeight: rowHeight, alignment: .leading)
                 .padding(.horizontal, 8)
@@ -402,12 +402,12 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 8) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(10, bold: true)
+                    .kjbFont(11, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
                     .frame(width: 14, height: 14)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(14)
+                    .kjbFont(16)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
