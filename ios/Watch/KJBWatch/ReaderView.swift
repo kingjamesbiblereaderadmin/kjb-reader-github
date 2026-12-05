@@ -921,7 +921,13 @@ struct ReaderView: View {
                     let alreadyVisible = currentTop.map {
                         $0 < screenHeight && $0 + currentHeight > 0
                     } ?? false
-                    if currentHeight > screenHeight, screenHeight > 0 {
+                    if resumeAfterFollow {
+                        // Resume is an explicit return to the paused reading
+                        // position: put that verse at the top before speaking.
+                        withTransaction(transaction) {
+                            proxy.scrollTo(verse, anchor: .top)
+                        }
+                    } else if currentHeight > screenHeight, screenHeight > 0 {
                         let lineHeight = size * 1.25
                         // Keep the spoken line at its current reading position.
                         let index = max(0, floor(CGFloat(speech.meter.value) * currentHeight / lineHeight) - 1)
@@ -946,7 +952,13 @@ struct ReaderView: View {
                         let stillVisible = laidOutTop.map {
                             $0 < screenHeight && $0 + laidOutHeight > 0
                         } ?? false
-                        if laidOutHeight > screenHeight, screenHeight > 0 {
+                        if resumeAfterFollow {
+                            // Reassert the top alignment after the lazy row has
+                            // completed layout, then resume from the saved word.
+                            withTransaction(transaction) {
+                                proxy.scrollTo(verse, anchor: .top)
+                            }
+                        } else if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
                             // Retain the same one-line delay after the lazy row has its final layout.
                             let index = max(0, floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight) - 1)
