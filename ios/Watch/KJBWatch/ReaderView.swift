@@ -88,6 +88,7 @@ struct ReaderView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State var place: Place
+    @State private var isBackingOut = false
     /// Owner 2026-12-05: set when Continue on a title page opens this chapter, so
     /// the voice carries on from the page instead of stopping on its last line.
     var carryOn: Bool = false
@@ -202,10 +203,13 @@ struct ReaderView: View {
     private var topBar: some View {
         HStack(spacing: 3) {
             Button {
+                // Pop the reader's exact entry from the one shared NavigationStack.
+                // Ignore repeated taps while the Watch navigation transition is
+                // underway; dismiss() could otherwise race the bound path.
+                guard !isBackingOut else { return }
+                isBackingOut = true
                 speech.stop()
-                // Dismiss this destination itself; mutating the shared path
-                // from inside a child could pop a stale or neighbouring route.
-                dismiss()
+                nav.back()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
@@ -214,6 +218,7 @@ struct ReaderView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
+            .disabled(isBackingOut)
             .accessibilityLabel("Back")
             // Keep Book Contents available beside Back throughout the reader.
             Button {
