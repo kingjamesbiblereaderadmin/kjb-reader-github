@@ -117,6 +117,8 @@ struct ReaderView: View {
     @State private var stanzaTops: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
+    /// Throttle the Watch's final-marker follow; speech progress can arrive several times per word.
+    @State private var endFollowedBucket = -1
     /// A Play press while paused asks the scroll view to return to the exact
     /// verse the watch voice has highlighted, even if the reader was scrolled
     /// far away while playback was paused.
@@ -993,6 +995,9 @@ struct ReaderView: View {
             // and Vau, rather than relying on a current-verse change that never
             // fires between the heading and its own verse.
             .onChange(of: speech.spoken) { spoken in
+                // A new spoken part starts a fresh follow interval. In particular,
+                // the final marker must not inherit the previous part's throttle bucket.
+                if spoken != .end { endFollowedBucket = -1 }
                 guard speech.active else { return }
                 switch spoken {
                 case .heading(let verse):
@@ -1111,6 +1116,12 @@ struct ReaderView: View {
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
                 guard speech.active, speech.spoken == .end else { return }
+                // AVSpeechSynthesizer can report progress several times per word.
+                // Do not enqueue a fresh Watch scroll for every callback: that can
+                // saturate SwiftUI's layout work and stall the highlight and controls.
+                let bucket = min(12, max(0, Int(value * 12)))
+                guard bucket != endFollowedBucket else { return }
+                endFollowedBucket = bucket
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
