@@ -38,7 +38,7 @@ enum Route: String, Hashable, CaseIterable {
         switch self {
         case .contents: return .orange
         case .search: return .blue
-        case .saved: return .blue
+        case .saved: return .teal
         case .gospel: return .pink
         case .resources: return .green
         case .about: return .gray
@@ -228,7 +228,7 @@ struct RootView: View {
             }
         }
         .buttonStyle(.plain)
-        .tint(.green)
+        .tint(.yellow)
     }
 
     private var continueCardLabel: some View {
@@ -238,8 +238,8 @@ struct RootView: View {
                     // Palette rendering with both layers orange prevents the
                     // Watch list/button environment from muting it to grey.
                     .symbolRenderingMode(.palette)
-                    .foregroundStyle(Color.green, Color.green)
-                    .foregroundColor(.green)
+                    .foregroundStyle(Color.yellow, Color.yellow)
+                    .foregroundColor(.yellow)
                     .frame(width: 20)
                     .tint(.green)
                 VStack(alignment: .leading, spacing: 0) {
@@ -330,7 +330,7 @@ struct ContentsView: View {
                 HStack {
                     Image(systemName: "books.vertical.fill")
                         .symbolRenderingMode(.monochrome)
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Color.teal)
                     Text("Old Testament")
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
@@ -353,7 +353,7 @@ struct ContentsView: View {
                 HStack {
                     Image(systemName: "book.fill")
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(Color.blue)
+                        .foregroundStyle(Color.indigo)
                     Text("New Testament")
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
