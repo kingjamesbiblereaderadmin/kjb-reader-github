@@ -313,6 +313,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         spokenText = plain
         litIndex = 0
         meter.value = 0
+        // Prepare the opening item before the synthesizer is allowed to speak.
+        // The delegate's first word-range callback can arrive after the audio
+        // has already begun, which made the opening highlight appear late (and
+        // made chapter-to-chapter starts feel inconsistent).
+        if let first = segments.first {
+            light(first.spoken)
+        }
         lastUtterance = ObjectIdentifier(utterance)
         active = true
         playing = true
