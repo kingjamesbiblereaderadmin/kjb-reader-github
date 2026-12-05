@@ -6,7 +6,9 @@ struct SavedView: View {
     @Environment(\.readerScale) private var scale
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
+            Section {
             if store.saved.isEmpty {
                 Text("Tap a verse while reading to save or highlight it.")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -37,6 +39,21 @@ struct SavedView: View {
                 }
             }
             .onDelete { store.remove(at: $0) }
+            }
+            .id("pageTop")
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("pageTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                }
+                .accessibilityLabel("Jump to top of saved verses")
+            }
+        }
         }
         .routeTitle(.saved)
     }
