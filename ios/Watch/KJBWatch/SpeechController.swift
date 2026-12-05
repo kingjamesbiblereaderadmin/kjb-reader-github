@@ -192,6 +192,25 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
         sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(watchSessionStatus)"
+        #elseif os(tvOS)
+        let session = AVAudioSession.sharedInstance()
+        do {
+            // Apple TV must have its playback session active before the first
+            // utterance is submitted. Without this, the first verse can be
+            // reported as started while the audio route is not yet ready.
+            try session.setCategory(.playback, mode: .spokenAudio, options: [])
+            try session.setActive(true, options: [])
+        } catch {
+            note("cannot start narration: tvOS audio-session activation failed — \(error.localizedDescription)")
+            active = false
+            playing = false
+            paused = false
+            segments = []
+            return
+        }
+        let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
+        sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) playback session active"
+
         #elseif os(iOS)
         let session = AVAudioSession.sharedInstance()
         var trouble = "no error"
