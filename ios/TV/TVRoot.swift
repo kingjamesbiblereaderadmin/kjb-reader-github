@@ -258,23 +258,15 @@ private struct TVBookList: View {
         }
     }
 
-    /// Content card kept separate from its section heading.
+    /// Keep section rows as direct children of the LazyVStack Section.
+    /// Wrapping an entire testament in one card/VStack makes SwiftUI treat
+    /// dozens of rows as one section item and delays the pinned-header handoff.
     private func contentsSectionBody<Content: View>(
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        Group {
             content()
         }
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white.opacity(0.055))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color.white.opacity(0.10), lineWidth: 1)
-        )
     }
 
     /// Opaque pinned heading for the active contents section.
