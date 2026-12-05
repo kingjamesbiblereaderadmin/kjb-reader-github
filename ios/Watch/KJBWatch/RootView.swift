@@ -80,10 +80,7 @@ struct RouteTitleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // watchOS navigation titles inherit the page tint in some
-            // navigation presentations; set both the title text and tint so
-            // the colour remains consistent across every top-level page.
-            .tint(route.tint)
+            // Colour only the navigation title; keep buttons at system tint.
             .navigationTitle(Text(route.title).foregroundColor(route.tint))
     }
 }
