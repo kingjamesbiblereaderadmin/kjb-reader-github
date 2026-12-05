@@ -731,6 +731,25 @@ struct ReaderView: View {
                     }
                 }
             }
+            // When a stanza name moves into the fixed strip, the following
+            // verse is a new reading position even though SpeechController keeps
+            // the same verse number for both the heading and its verse. Follow
+            // that transition explicitly: align the verse with the top of the
+            // scrollable text area. This covers every stanza, including Daleth
+            // and Vau, rather than relying on a current-verse change that never
+            // fires between the heading and its own verse.
+            .onChange(of: speech.spoken) { spoken in
+                guard speech.active, case .verse(let verse) = spoken,
+                      verses.first(where: { $0.n == verse })?.h != nil else { return }
+                followed = 0
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(verse, anchor: .top)
+                }
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 180_000_000)
+                    proxy.scrollTo(verse, anchor: .top)
+                }
+            }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
                 followed = 0
@@ -746,22 +765,21 @@ struct ReaderView: View {
                 // so the watch stayed at the reader's old scroll position.
                 guard let top = rowTops[verse],
                       let height = rowHeights[verse], height > 0 else {
-                    // Centre the row while its layout is still being measured.
-                    // This keeps a stanza name (for example DALeth) and the
-                    // opening verse together in the visible part of the watch.
+                    // An unmeasured row must still be brought into view. The
+                    // explicit .spoken observer below aligns stanza-opening
+                    // verses at the text area's top once the heading leaves.
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(verse, anchor: .center)
+                        proxy.scrollTo(verse, anchor: .top)
                     }
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 180_000_000)
-                        let measured = rowHeights[verse] ?? 0
-                        proxy.scrollTo(verse, anchor: measured > screenHeight ? .top : .center)
+                        proxy.scrollTo(verse, anchor: .top)
                     }
                     return
                 }
-                // Keep a complete stanza row centred so its heading and verse
-                // remain visible together. Long verses still begin at the top
-                // and are followed line by line by the speech meter.
+                // Stanza headings move to the fixed strip. When their verse
+                // starts, the .spoken observer below pins that verse to the top
+                // of the text area. Other complete verses may stay where they are.
                 if screenHeight > 0, top >= -1, top + height <= screenHeight + 1 { return }
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: height > screenHeight ? .top : .center)
