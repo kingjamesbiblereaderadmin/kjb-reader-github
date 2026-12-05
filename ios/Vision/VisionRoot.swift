@@ -226,6 +226,7 @@ struct VisionTextView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.visible)
+        .onAppear { speed = min(4, max(1, speed)) }
     }
 
     private func disc(_ name: String) -> some View {
@@ -733,6 +734,7 @@ struct VisionReader: View {
                 }
             }
             .onDisappear { speech.stop() }
+            .onAppear { speed = min(4, max(1, speed)) }
             .toolbar {
                 if highlightVerse != nil {
                     ToolbarItem(placement: .cancellationAction) {
