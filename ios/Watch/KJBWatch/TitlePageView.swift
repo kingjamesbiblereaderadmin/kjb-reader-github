@@ -74,7 +74,7 @@ struct TitlePageView: View {
                     .buttonStyle(.plain)
                     .padding(.leading, 5)
                     .padding(.top, 6)
-                    .accessibilityLabel("Back to main menu")
+                    .accessibilityLabel("Back to book selector")
                 }
             }
             .frame(maxWidth: .infinity)
