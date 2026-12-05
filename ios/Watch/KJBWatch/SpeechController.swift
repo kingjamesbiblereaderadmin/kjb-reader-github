@@ -208,7 +208,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Owner 2026-12-04: the voice is handed the words exactly as they
             // are printed. No respelling and no phonetic pins, so nothing stands
             // between the text and the device's own reading of it.
+            // Owner 2026-12-05: on the watch, archaic words and Bible names get
+            // the same corrections as the main app.
+            #if os(watchOS)
+            let spoken = Pronunciation.matched(trimmed)
+            #else
             let spoken = NSAttributedString(string: trimmed)
+            #endif
             let spokenPlain = spoken.string
             guard !spokenPlain.isEmpty else { return }
             if !plain.isEmpty {
@@ -283,11 +289,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // pronunciation tags were tried. The watch stayed silent on the
         // attributed form while the voice still reported that it had started.
         let utterance: AVSpeechUtterance
-        if combined.length == (plain as NSString).length {
-            utterance = AVSpeechUtterance(string: plain)
-        } else {
-            utterance = AVSpeechUtterance(attributedString: combined)
-        }
+        #if os(watchOS)
+        utterance = AVSpeechUtterance(attributedString: combined)
+        #else
+        utterance = AVSpeechUtterance(string: plain)
+        #endif
         utterance.rate = rate(speed)
         utterance.voice = SpeechController.britishVoice()
         utterance.postUtteranceDelay = 0.2

@@ -14,6 +14,10 @@ enum Pronunciation {
         let respelled: [String: String]
         let ipa: [String: String]
         let revision: String
+        var plain: [String: String]? = nil
+        var eth: [String: String]? = nil
+        var est: [String: String]? = nil
+        var nonVerbs: [String]? = nil
     }
 
     /// The tables travel with the Bible text, so all three apps load the same
@@ -130,6 +134,33 @@ enum Pronunciation {
             attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
                                     value: ipa,
                                     range: match.range)
+        }
+        return attributed
+    }
+
+    /// The main app's full pass, in its order: sense words, respellings, the
+    /// -eth and -est endings, then the pinned IPA for names and archaic words.
+    static func matched(_ text: String) -> NSAttributedString {
+        let nonVerbs = Set(tables.nonVerbs ?? [])
+        let said = tokenise(spoken(text)).map { token -> String in
+            guard token.word else { return token.text }
+            let lower = token.text.lowercased()
+            if tables.ipa[lower] != nil { return token.text }
+            var word = tables.plain?[lower]
+            if word == nil, lower.count >= 6, lower.hasSuffix("eth"), !nonVerbs.contains(lower) {
+                word = tables.eth?[lower] ?? String(lower.dropLast(3)) + "-eth"
+            }
+            if word == nil { word = tables.est?[lower] }
+            guard let word else { return token.text }
+            return matchCase(of: token.text, word)
+        }.joined()
+        let attributed = NSMutableAttributedString(string: said)
+        guard let ipaRegex else { return attributed }
+        let ns = said as NSString
+        for match in ipaRegex.matches(in: said, range: NSRange(location: 0, length: ns.length)) {
+            guard let ipa = tables.ipa[ns.substring(with: match.range).lowercased()] else { continue }
+            attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
+                                    value: ipa, range: match.range)
         }
         return attributed
     }

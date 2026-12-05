@@ -29,7 +29,21 @@ def entries(name):
 def main():
     respelled = {k.lower(): v for k, v in entries("RESPELL").items()}
     ipa = {k.lower(): v for k, v in entries("CORRECTED_IPA").items()}
-    payload = {"respelled": respelled, "ipa": ipa, "revision": REVISION}
+    # The rest of what the main voice (ttsVerse) does, for the watch.
+    voice = io.open("base44/functions/ttsVerse/entry.ts", encoding="utf-8").read()
+    verbs = io.open("base44/shared/verbEndings.ts", encoding="utf-8").read()
+    def table(src, start):
+        i = src.index(start)
+        body = src[src.index("{", i) + 1:src.index("\n};", i)]
+        return {(a or c).lower(): d for a, c, d in
+                re.findall(r"(?:'([^'\n]+)'|\b([A-Za-z]+))\s*:\s*'([^']*)'", body)}
+    ipa.update(table(voice, "const IPA_NAMES"))
+    plain = {k.replace("-", ""): v.lower() for k, v in table(voice, "const PRONOUNCE:").items()}
+    eth = table(voice, "const ETH_SILENT_E")
+    est = table(verbs, "const EST_VERBS")
+    non_verbs = re.search(r"const NON_VERBS = /\^\(\?:([^)]*)\)\$/i", verbs).group(1).split("|")
+    payload = {"respelled": respelled, "ipa": ipa, "revision": REVISION,
+               "plain": plain, "eth": eth, "est": est, "nonVerbs": non_verbs}
     for path in OUT:
         if not os.path.isdir(os.path.dirname(path)):
             print("no folder:", path); continue
