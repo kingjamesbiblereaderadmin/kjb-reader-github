@@ -255,7 +255,7 @@ private struct TVBookList: View {
             .frame(height: 48, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.18)).frame(height: 2)
+                Rectangle().fill(Color.white.opacity(0.24)).frame(height: 3)
             }
     }
 
