@@ -88,11 +88,16 @@ struct RouteTitleModifier: ViewModifier {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 4) {
                         Image(systemName: route.icon)
-                            .symbolRenderingMode(.hierarchical)
+                            // Use a two-colour palette explicitly; hierarchical
+                            // symbols can be flattened to the Watch toolbar's
+                            // default secondary grey.
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(route.tint, route.tint)
                         Text(route.title)
+                            .foregroundColor(route.tint)
                     }
                     .kjbFont(13, bold: true)
-                    .foregroundStyle(route.tint)
+                    .foregroundColor(route.tint)
                     .tint(route.tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -219,9 +224,12 @@ struct RootView: View {
             HStack(spacing: 7) {
                 Image(systemName: "book.fill")
                     .font(.system(size: 16, weight: .semibold))
-                    .symbolRenderingMode(.hierarchical)
+                    // Palette rendering with both layers orange prevents the
+                    // Watch list/button environment from muting it to grey.
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(Color.orange, Color.orange)
+                    .foregroundColor(.orange)
                     .frame(width: 20)
-                    .foregroundStyle(Color.orange)
                     .tint(.orange)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
