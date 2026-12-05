@@ -271,6 +271,7 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Continue into the next chapter, \(continueOn ? "on" : "off")")
             }
+            .id("pageTop")
 
             Section("Text") {
                 // Owner 2026-12-04: the size steps are their own compact bar, so
