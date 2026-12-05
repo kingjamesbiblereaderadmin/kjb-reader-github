@@ -136,10 +136,9 @@ struct RootView: View {
                 ToolbarItem(placement: .principal) {
                     Text("KJB Reader")
                         .kjbFont(13, bold: true)
-                        .foregroundStyle(
-                            LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
-                                           startPoint: .leading, endPoint: .trailing)
-                        )
+                        // Use a solid toolbar-safe accent colour so watchOS
+                        // does not flatten the title's gradient to system grey.
+                        .foregroundColor(.orange)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
