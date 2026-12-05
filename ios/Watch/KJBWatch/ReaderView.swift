@@ -448,7 +448,9 @@ struct ReaderView: View {
         // manual scrolling and playback. Do not keep a separate "passed
         // heading" value: LazyVStack/scroll geometry can stop reporting an
         // old heading, leaving that cached value stale when scrolling back.
-        let n = topVerse ?? (speech.active ? speech.current : nil) ?? verses.first?.n
+        // A paused synthesizer remains active, but it no longer owns the
+        // reading position. Manual scrolling must use the visible text only.
+        let n = topVerse ?? (speech.playing ? speech.current : nil) ?? verses.first?.n
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -731,13 +733,14 @@ struct ReaderView: View {
                 let above = tops.filter { $0.value <= 24 }
                 let top = above.max { $0.value < $1.value }?.key
                     ?? tops.min { $0.value < $1.value }?.key
-                if let top, top != topVerse { topVerse = top }
+                // Clear the old position when the scroll view temporarily
+                // reports no laid-out verse rows. Keeping the previous verse
+                // here makes the strip appear frozen after Play is paused.
+                if top != topVerse { topVerse = top }
 
                 // RowTop measures the whole verse row, including its printed
-                // stanza heading. Do not switch the strip merely when the
-                // heading reaches the top edge; wait until it has moved clear
-                // of the reading area. Keep the last passed heading even after
-                // LazyVStack stops reporting that off-screen row.
+                // stanza heading. The strip follows this live position in both
+                // directions; speech.current is only a fallback during playback.
             }
             .onPreferenceChange(StanzaTop.self) { tops in
                 // Keep only the live positions for deciding whether the
