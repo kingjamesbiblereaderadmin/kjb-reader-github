@@ -18,6 +18,49 @@ private struct RowHeight: PreferenceKey {
     }
 }
 
+/// Lights only the printed line the voice is on, using the text's real layout.
+@available(watchOS 11.0, *)
+private struct LineWash: TextRenderer {
+    let progress: Double
+    /// Glyphs at the start that are not spoken (the verse number and its space).
+    let skip: Int
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        let lines = Array(layout)
+        let counts = lines.map { line in line.reduce(0) { $0 + $1.count } }
+        let total = counts.reduce(0, +)
+        let position = Double(skip) + progress * Double(max(0, total - skip))
+        var before = 0
+        var lit = false
+        for (index, line) in lines.enumerated() {
+            before += counts[index]
+            if !lit, position < Double(before) || index == lines.count - 1 {
+                lit = true
+                context.fill(Path(roundedRect: line.typographicBounds.rect, cornerRadius: 3),
+                             with: .color(Color.accentColor.opacity(0.35)))
+            }
+            context.draw(line)
+        }
+    }
+}
+
+/// The verse being read. Only this view follows the voice word by word, so the
+/// rest of the chapter is not redrawn.
+private struct SpokenVerse: View {
+    let text: Text
+    let skip: Int
+    @ObservedObject var meter: SpeechMeter
+
+    var body: some View {
+        if #available(watchOS 11.0, *) {
+            text.textRenderer(LineWash(progress: meter.value, skip: skip))
+        } else {
+            // watchOS 10 cannot report line layout: the whole verse lights.
+            text.background(Color.accentColor.opacity(0.28))
+        }
+    }
+}
+
 struct ReaderView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
@@ -662,11 +705,16 @@ struct ReaderView: View {
             .onReceive(speech.meter.$value) { value in
                 guard speech.active, let verse = speech.current else { return }
                 let height = rowHeights[verse] ?? 0
-                guard height > screenHeight * 0.8, screenHeight > 0 else { return }
+                guard height > screenHeight, screenHeight > 0 else { return }
+                // The page holds still while the lit line is in view, and turns
+                // only when it nears the foot, bringing that line near the top.
+                let line = (rowTops[verse] ?? 0) + CGFloat(value) * height
+                guard line > screenHeight * 0.75 || line < 0 else { return }
                 guard abs(value - followed) > 0.04 else { return }
                 followed = value
-                withAnimation(.linear(duration: 0.3)) {
-                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: value))
+                let anchor = (CGFloat(value) * height - screenHeight * 0.2) / (height - screenHeight)
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                 }
             }
             // Owner 2026-12-05: the colophon and the closing marker are followed
@@ -714,14 +762,21 @@ struct ReaderView: View {
                             .fill(namingThis ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
             }
-            verseText(verse)
+            Group {
+                if speaking {
+                    SpokenVerse(text: verseText(verse), skip: String(verse.n).count + 1,
+                                meter: speech.meter)
+                } else {
+                    verseText(verse)
+                }
+            }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 3)
                 .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: 5)
-                        .fill(speaking ? Color.accentColor.opacity(0.28) : (mark?.color.opacity(0.32) ?? Color.clear))
+                        .fill(mark?.color.opacity(0.32) ?? Color.clear)
                 )
         }
         .contentShape(Rectangle())
