@@ -304,9 +304,9 @@ private struct TVBookList: View {
                             .id("section-header-new")
                     }
                 }
-                // Keep pinned headers comfortably below the top edge when the remote scrolls.
+                // Horizontal and bottom insets belong to the list; top breathing room
+                // is part of each section header so it remains present while pinned.
                 .padding(.horizontal, 8)
-                .padding(.top, 14)
                 .padding(.bottom, 40)
             }
             .coordinateSpace(name: "tvContentsScroll")
@@ -324,7 +324,10 @@ private struct TVBookList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: height, alignment: .center)
-            .padding(.vertical, 5)
+            // Keep this inset on the header itself, not the scrolling stack, so the
+            // Old Testament heading has the same breathing room before and after pinning.
+            .padding(.top, 14)
+            .padding(.bottom, 10)
             // The full pinned-header footprint is opaque, not just its rounded label.
             // This prevents the title-page row or the next section from showing through.
             .background {
@@ -1636,82 +1639,69 @@ ScrollView {
                 .background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 14))
                 .focusable(true)
 
-                HStack(alignment: .top, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("SIZE")
-                            .kjbFont(17, bold: true)
-                            .tracking(1.5)
-
-                        HStack(spacing: 8) {
-                            Button {
-                                changeSize(-1)
-                            } label: {
-                                Label("Smaller", systemImage: "textformat.size.smaller")
-                                    .kjbFont(16)
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .disabled(fontStep <= -2)
-                            Button {
-                                changeSize(1)
-                            } label: {
-                                Label("Larger", systemImage: "textformat.size.larger")
-                                    .kjbFont(16)
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .disabled(fontStep >= 6)
-                        }
-
-                        Spacer(minLength: 0)
-
-                        Text("Size \(fontStep + 3) of 9")
-                            .kjbFont(17)
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
-                    .padding(14)
-                    .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
-
-                    VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 12) {
                         Text("TYPEFACE")
                             .kjbFont(17, bold: true)
                             .tracking(1.5)
-                        LazyVGrid(
-                            columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2),
-                            alignment: .leading,
-                            spacing: 8
-                        ) {
-                            ForEach(ReaderFont.allCases) { option in
-                                Button {
-                                    faceRaw = option.rawValue
-                                } label: {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        HStack(spacing: 7) {
-                                            Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
-                                                .font(.system(size: 16))
-                                            Text(option.label)
-                                                .font(option.font(19, bold: true))
-                                                .lineLimit(1)
-                                                .minimumScaleFactor(0.8)
-                                        }
-                                        Text(option.note)
-                                            .kjbFont(13)
-                                            .lineLimit(2)
+                        Spacer(minLength: 12)
+                        Button {
+                            changeSize(-1)
+                        } label: {
+                            Image(systemName: "textformat.size.smaller")
+                                .font(.system(size: 22, weight: .semibold))
+                                .frame(width: 44, height: 40)
+                                .contentShape(Rectangle())
+                        }
+                        .disabled(fontStep <= -2)
+                        .accessibilityLabel("Decrease text size")
+                        Button {
+                            changeSize(1)
+                        } label: {
+                            Image(systemName: "textformat.size.larger")
+                                .font(.system(size: 22, weight: .semibold))
+                                .frame(width: 44, height: 40)
+                                .contentShape(Rectangle())
+                        }
+                        .disabled(fontStep >= 6)
+                        .accessibilityLabel("Increase text size")
+                    }
+
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2),
+                        alignment: .leading,
+                        spacing: 8
+                    ) {
+                        ForEach(ReaderFont.allCases) { option in
+                            Button {
+                                faceRaw = option.rawValue
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(spacing: 7) {
+                                        Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
+                                            .font(.system(size: 16))
+                                        Text(option.label)
+                                            .font(option.font(19, bold: true))
+                                            .lineLimit(1)
                                             .minimumScaleFactor(0.8)
-                                            .fixedSize(horizontal: false, vertical: true)
                                     }
-                                    .padding(.vertical, 7)
-                                    .padding(.horizontal, 4)
-                                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
+                                    Text(option.note)
+                                        .kjbFont(13)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
-                                .foregroundStyle(.primary)
+                                .padding(.vertical, 7)
+                                .padding(.horizontal, 4)
+                                .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
                             }
+                            .foregroundStyle(.primary)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
             }
             .padding(24)
         }
