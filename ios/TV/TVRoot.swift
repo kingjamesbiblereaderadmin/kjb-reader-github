@@ -439,8 +439,10 @@ private struct TVChapterPicker: View {
                 }
                 .padding(.bottom, 40)
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             .scrollIndicators(.visible)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.horizontal, 4)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
@@ -1091,13 +1093,11 @@ private struct TVReader: View {
         // above the stanza the reading has reached, so a second line there read
         // as a double rule with an empty band between them.
         return VStack(alignment: .leading, spacing: 6) {
-            // Owner 2026-12-04: the stanza in view is named in the docked head,
-            // under the chapter number, so its heading is not printed in the body;
-            // every stanza still ahead keeps its heading in the text.
-            // Owner 2026-12-04: the stanza named in the docked head is never
-            // printed again in the body, not even while its first verse is read,
-            // so the name is not shown twice when a stanza begins.
-            if let heading = verse.h, heading != currentStanza {
+            // Keep every stanza heading in the Bible text, including the
+            // active stanza. The docked strip is a live position indicator,
+            // not a replacement for the printed heading; otherwise Beth (and
+            // every later stanza) disappears as soon as it becomes current.
+            if let heading = verse.h {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
