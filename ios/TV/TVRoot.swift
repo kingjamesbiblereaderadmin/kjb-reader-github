@@ -378,6 +378,14 @@ private struct TVBookList: View {
                        maxHeight: rowHeight, alignment: .leading)
                 .padding(.horizontal, 8)
                 .padding(.vertical, verticalInset)
+                .background {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(selectedPage == .testament(key) ? Color.white.opacity(0.17) : Color.clear)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(selectedPage == .testament(key) ? Color.white.opacity(0.28) : Color.clear, lineWidth: 1)
+                        }
+                }
         }
         .focused(focus, equals: .page(.testament(key)))
     }
