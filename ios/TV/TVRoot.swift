@@ -372,14 +372,24 @@ private struct TVChapterPicker: View {
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 14)], spacing: 14) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
-                        Button("\(chapter)") {
+                        Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
+                        } label: {
+                            Text("\(chapter)")
+                                .kjbFont(26)
+                                .frame(width: 76, height: 76)
+                                .contentShape(Circle())
                         }
-                        .kjbFont(26)
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.circle)
                         .focused(focus, equals: .chapter(chapter))
                     }
                 }
-                .padding(.bottom, 40)
+                // Extra inset on every edge keeps the tvOS focus ring fully
+                // visible, especially around the first row at the top.
+                .padding(.horizontal, 24)
+                .padding(.top, 28)
+                .padding(.bottom, 48)
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .scrollIndicators(.visible)
@@ -391,12 +401,9 @@ private struct TVChapterPicker: View {
         .scrollIndicators(.visible)
         .frame(maxWidth: .infinity, alignment: .leading)
         .scrollIndicators(.visible)
-        // Owner 2026-12-04: left from anywhere in the chapter column hands the
-        // remote back to the book list, so the column can never trap it when the
-        // focus engine finds no neighbour.
-        .onMoveCommand { direction in
-            if direction == .left { focus.wrappedValue = .book(book.abbr) }
-        }
+        // Leave horizontal navigation to tvOS so Left first moves between
+        // chapter buttons. The book list is reached only when focus naturally
+        // crosses the chapter column boundary.
         // Owner 2026-12-04: the remote's Menu button steps back to the menu
         // rows rather than closing the app.
         .onExitCommand(perform: showMenu)
