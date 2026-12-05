@@ -591,6 +591,19 @@ private struct TVReader: View {
         speech.playing && speech.onHeading
     }
 
+    /// Match Watch: the strip stays out of the way while the printed heading
+    /// is visible during ordinary reading, and takes over once that heading
+    /// has scrolled above the reading viewport or narration advances to verses.
+    private var currentStanzaHeadingVisible: Bool {
+        guard let start = activeStanzaStart, pageHeight > 0,
+              let frame = rows[start.n] else { return true }
+        return frame.minY >= -44 && frame.minY < pageHeight
+    }
+
+    private var shouldShowStanzaInStrip: Bool {
+        !currentStanzaHeadingVisible || (speech.active && !speech.onHeading)
+    }
+
     var body: some View {
         // Owner 2026-12-04: the controls sit in a column beside the chapter, so
         // the remote presses left to reach them and right to return to the words,
@@ -715,7 +728,7 @@ private struct TVReader: View {
                 // never shown twice at once.
                 if verses.contains(where: { $0.h != nil }) {
                     ZStack {
-                        if let stanza = currentStanza, !namingNow {
+                        if let stanza = currentStanza, !namingNow, shouldShowStanzaInStrip {
                             Text(AttributedString.verse(stanza.uppercased(), size: textSize * 0.85, face: face))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -1108,13 +1121,11 @@ private struct TVReader: View {
             // active stanza. The docked strip is a live position indicator,
             // not a replacement for the printed heading; otherwise Beth (and
             // every later stanza) disappears as soon as it becomes current.
-            // During narration, the fixed strip takes over the active stanza
-            // after its name has been spoken. Hide only that one duplicate in
-            // the scrolling page; when playback stops, the printed heading is
-            // restored in the chapter for ordinary reading and navigation.
-            let headingOwnedByStrip = speech.active && !speech.onHeading
-                && activeStanzaStart?.n == verse.n
-            if let heading = verse.h, !headingOwnedByStrip {
+            // Keep the printed stanza heading in the chapter, just as on
+            // Watch. The strip is a position indicator, not a replacement for
+            // the Bible text; it only appears when the heading is out of view
+            // or narration has advanced beyond speaking the heading.
+            if let heading = verse.h {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
