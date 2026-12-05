@@ -177,7 +177,7 @@ struct RootView: View {
             HStack(spacing: 7) {
                 Image(systemName: "book.fill")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.tint)
+                     .foregroundStyle(Color.orange)
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
