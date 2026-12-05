@@ -308,6 +308,15 @@ private struct TVBookList: View {
             // Owner 2026-12-04: the row focus lands on is scrolled into the
             // middle of the column, so up and down never move out of sight.
             .onChange(of: focus.wrappedValue) { value in
+                if case .page(.testament(let key))? = value {
+                    // Entering either testament starts that section at the
+                    // top of the scrolling viewport, directly beneath its
+                    // anchored section heading.
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        proxy.scrollTo("section-\(key)", anchor: .top)
+                    }
+                    return
+                }
                 guard case .book(let abbr)? = value else { return }
                 // Keep the focused book visible without making every arrow press
                 // wait for a scrolling animation to finish.
@@ -392,6 +401,7 @@ private struct TVBookList: View {
                 .padding(.horizontal, 10)
         }
         .focused(focus, equals: .page(.testament(key)))
+        .id("section-\(key)")
     }
 
     /// A colour per book so the contents are not a wall of grey.
@@ -1128,9 +1138,17 @@ private struct TVReader: View {
             // not a replacement for the printed heading; otherwise Beth (and
             // every later stanza) disappears as soon as it becomes current.
             if let heading = verse.h {
-                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                // In manual scrolling, the active stanza is named in the
+                // fixed strip. Hide only its printed copy; earlier and later
+                // stanza headings remain part of the Bible text.
+                let isActiveManualStanza = !speech.active
+                    && currentStanza == heading
+                    && (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
+                if !isActiveManualStanza {
+                    Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
             }
             verseText(verse)
         }
