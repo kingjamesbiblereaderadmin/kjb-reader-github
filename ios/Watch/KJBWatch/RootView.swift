@@ -275,7 +275,7 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             proxy.scrollTo("contentsTop", anchor: .top)
