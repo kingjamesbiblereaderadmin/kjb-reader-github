@@ -21,6 +21,7 @@ struct TitlePageView: View {
     @EnvironmentObject private var nav: Nav
     @AppStorage(Pref.speed) private var speed = 5
     @AppStorage(Pref.continueOn) private var continueOn = true
+    @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
 
     /// The lines this page prints, in the words of the front matter.
     private var lines: [String] {
@@ -125,6 +126,12 @@ struct TitlePageView: View {
         .padding(.bottom, 2)
         }
         .navigationTitle("Title Page")
+        .onAppear {
+            switch target {
+            case .testament(let key): lastTitlePage = key
+            case .book(let abbr): lastTitlePage = "book:\(abbr)"
+            }
+        }
         // The page's own voice belongs to the page.
         // Owner 2026-12-05: a page that handed the reading to a chapter must not
         // stop it on the way out, however late its disappearance arrives.
