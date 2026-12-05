@@ -82,25 +82,30 @@ struct RootView: View {
             // just as Contents does. A standalone ScrollView inside a VStack
             // lets its content extend into the system time region on watchOS;
             // List reserves that region and keeps the title clear of the clock.
-            List {
-                continueCard
-                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            // Match ContentsView's working navigation/container hierarchy:
+            // the List lives inside ScrollViewReader and the title belongs
+            // to that wrapper, not to the List itself.
+            ScrollViewReader { _ in
+                List {
+                    continueCard
+                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                        .listRowBackground(Color.clear)
+                    tileGrid
+                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                        .listRowBackground(Color.clear)
+                    NavigationLink(value: Route.about) {
+                        Label(Route.about.title, systemImage: Route.about.icon)
+                            .kjbFont(10)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                    }
+                    .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
-                tileGrid
-                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
-                    .listRowBackground(Color.clear)
-                NavigationLink(value: Route.about) {
-                    Label(Route.about.title, systemImage: Route.about.icon)
-                        .kjbFont(10)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
                 }
-                .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
-                .listRowBackground(Color.clear)
+                .listStyle(.plain)
+                .scrollIndicators(.hidden)
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
             .navigationTitle("KJB Reader")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Route.self) { route in
