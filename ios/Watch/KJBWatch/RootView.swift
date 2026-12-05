@@ -1,6 +1,10 @@
 import SwiftUI
 
 /// The pages of the app, in the order the phone app lists them.
+/// A distinct stack destination for the reader's Contents shortcut. Keeping it
+/// separate from the home-menu Route avoids route reuse across nested pages.
+private struct ContentsSelectorDestination: Hashable {}
+
 enum Route: String, Hashable, CaseIterable {
     case contents, search, saved, gospel, resources, about, settings
 
@@ -66,9 +70,9 @@ final class Nav: ObservableObject {
 
     /// Return to the book selector (Contents), not the Watch app dashboard.
     func contentsSelector() {
-        // Preserve the exact page the reader came from. Contents is pushed
-        // above that page so Back returns to that same destination.
-        path.append(Route.contents)
+        // A separate destination type prevents the reader shortcut from being
+        // mistaken for the home-menu Route.contents item in a nested stack.
+        path.append(ContentsSelectorDestination())
     }
 }
 
@@ -155,6 +159,9 @@ struct RootView: View {
                 }
             }
             .tint(.orange)
+            .navigationDestination(for: ContentsSelectorDestination.self) { _ in
+                ContentsView().routeTitle(.contents)
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView().routeTitle(.contents)
@@ -248,28 +255,40 @@ struct RootView: View {
             )
         }
 
+    private func tileLabel(_ route: Route) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: route.icon)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(route.tint)
+            Text(route.title)
+                .kjbFont(10)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 48)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.gray.opacity(0.22))
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(route.title)
+    }
+
     private var tileGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
             ForEach(tiles, id: \.self) { route in
-                NavigationLink(value: route) {
-                    VStack(spacing: 3) {
-                        Image(systemName: route.icon)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(route.tint)
-                        Text(route.title)
-                            .kjbFont(10)
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                Group {
+                    if route == .contents {
+                        NavigationLink(destination: ContentsView().routeTitle(.contents)) {
+                            tileLabel(route)
+                        }
+                    } else {
+                        NavigationLink(value: route) {
+                            tileLabel(route)
+                        }
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.gray.opacity(0.22))
-                    )
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(route.title)
                 }
                 .buttonStyle(.plain)
             }
