@@ -413,7 +413,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
         Task { @MainActor in
-            guard let index = self.segments.lastIndex(where: { $0.range.location <= characterRange.location })
+            // A speed change replaces the current utterance. AVSpeechSynthesizer
+            // may still deliver a final range callback from the cancelled one;
+            // never let that stale callback move the new reading's highlight.
+            guard ObjectIdentifier(utterance) == self.lastUtterance,
+                  let index = self.segments.lastIndex(where: { $0.range.location <= characterRange.location })
             else { return }
             // A late report for a part already left behind is ignored, so the
             // light never jumps back up the page.
@@ -480,6 +484,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         Task { @MainActor in
+            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
             self.voiceStarted = true
             self.note("voice started")
         }
@@ -487,6 +492,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         Task { @MainActor in
+            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
             self.note("voice cancelled")
         }
     }
