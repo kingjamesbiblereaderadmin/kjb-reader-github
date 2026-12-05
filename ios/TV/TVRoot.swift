@@ -192,44 +192,55 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Keep each contents category together: its heading sits directly
-        // above the rows belonging to that section.
+        // Each active contents heading is pinned to the top edge of the
+        // scroll viewport. The next section replaces it as that section arrives.
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 22) {
-                    contentsSection("MENU") {
-                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                            Button {
-                                open(item)
-                            } label: {
-                                Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 7)
-                                    .padding(.horizontal, 12)
+                LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
+                    Section {
+                        contentsSectionBody {
+                            ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                                Button {
+                                    open(item)
+                                } label: {
+                                    Label(item.title, systemImage: item.icon)
+                                        .kjbFont(22)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.vertical, 7)
+                                        .padding(.horizontal, 12)
+                                }
+                                .focused(focus, equals: .page(item))
                             }
-                            .focused(focus, equals: .page(item))
                         }
+                    } header: {
+                        contentsSectionHeader("MENU")
                     }
 
-                    contentsSection("OLD TESTAMENT") {
-                        titleRow("old", "Title Page")
-                            .id("section-start-old")
-                        ForEach(store.books.filter { $0.ot }) { b in
-                            row(b).id(b.abbr)
+                    Section {
+                        contentsSectionBody {
+                            titleRow("old", "Title Page")
+                                .id("section-start-old")
+                            ForEach(store.books.filter { $0.ot }) { b in
+                                row(b).id(b.abbr)
+                            }
                         }
+                    } header: {
+                        contentsSectionHeader("OLD TESTAMENT")
                     }
 
-                    contentsSection("NEW TESTAMENT") {
-                        titleRow("new", "Title Page")
-                            .id("section-start-new")
-                        ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b).id(b.abbr)
+                    Section {
+                        contentsSectionBody {
+                            titleRow("new", "Title Page")
+                                .id("section-start-new")
+                            ForEach(store.books.filter { !$0.ot }) { b in
+                                row(b).id(b.abbr)
+                            }
                         }
+                    } header: {
+                        contentsSectionHeader("NEW TESTAMENT")
                     }
                 }
                 .padding(.horizontal, 8)
-                .padding(.top, 8)
                 .padding(.bottom, 40)
             }
             .coordinateSpace(name: "tvContentsScroll")
@@ -248,23 +259,14 @@ private struct TVBookList: View {
         }
     }
 
-    private func contentsSection<Content: View>(
-        _ heading: String,
+    /// Content card kept separate from its pinned section heading.
+    private func contentsSectionBody<Content: View>(
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(heading)
-                .kjbFont(20, bold: true)
-                .foregroundStyle(.secondary)
-                .tracking(1.2)
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-
-            VStack(alignment: .leading, spacing: 2) {
-                content()
-            }
-            .padding(.vertical, 8)
+        VStack(alignment: .leading, spacing: 2) {
+            content()
         }
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -274,6 +276,22 @@ private struct TVBookList: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(Color.white.opacity(0.10), lineWidth: 1)
         )
+    }
+
+    /// Sticky headers remain opaque and readable while rows pass underneath.
+    private func contentsSectionHeader(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(20, bold: true)
+            .foregroundStyle(.secondary)
+            .tracking(1.2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .frame(height: 48, alignment: .center)
+            .background(.ultraThinMaterial)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
+            }
+            .zIndex(1)
     }
 
     /// Owner 2026-12-04: every row of the contents in the order it appears, so
