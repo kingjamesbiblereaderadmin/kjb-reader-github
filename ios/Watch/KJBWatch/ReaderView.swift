@@ -423,9 +423,14 @@ struct ReaderView: View {
     }
 
     private func readTestament(_ key: String) {
-        if speech.playing { speech.toggle(); return }
+        // Pause and resume keep their place on the page.
+        if speech.active { speech.toggle(); return }
         speech.stop()
-        speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true)
+        // Numbered, so each line lights as it is read; Continue then carries
+        // on into the first chapter.
+        speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
+            if continueOn { openFirstChapter(key) }
+        }
     }
 
     private func openFirstChapter(_ key: String) {
@@ -784,9 +789,7 @@ struct ReaderView: View {
             // page, read aloud, and then by Matthew 1.
             if place.abbr == "MAL", place.chapter == 4 {
                 testamentPage = "new"
-                speech.read(lines: store.front.testamentLines("new"), speed: speed) {
-                    openFirstChapter("new")
-                }
+                readTestament("new")
                 return
             }
             guard let next = store.neighbour(of: place, step: 1) else { return }
