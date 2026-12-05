@@ -199,9 +199,12 @@ struct ReaderView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
-            // Owner 2026-12-04: Contents sits in the reader, so a reader can go
-            // straight to the book list without backing out to the main menu.
-            NavigationLink(value: Route.contents) {
+            // The menu always returns to the root screen, rather than pushing
+            // another Contents route onto a stack that may already contain one.
+            Button {
+                speech.stop()
+                nav.home()
+            } label: {
                 Image(systemName: "list.bullet")
                     .font(.system(size: 11, weight: .semibold))
                     .frame(width: 24, height: 24)
@@ -209,10 +212,7 @@ struct ReaderView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Contents")
-            // Owner 2026-12-04: the voice stops when Contents is opened, because
-            // leaving the reader counts as leaving.
-            .simultaneousGesture(TapGesture().onEnded { speech.stop() })
+            .accessibilityLabel("Main Menu")
             Spacer(minLength: 0)
             Button { move(-1) } label: {
                 Image(systemName: "chevron.left")
