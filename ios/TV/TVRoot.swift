@@ -202,9 +202,9 @@ private struct TVBookList: View {
                                 open(item)
                             } label: {
                                 Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
+                                    .kjbFont(20)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
+                                    .padding(.vertical, 3)
                                     .padding(.horizontal, 12)
                             }
                             .focused(focus, equals: .page(item))
@@ -245,14 +245,13 @@ private struct TVBookList: View {
     /// Opaque pinned heading for the active contents section.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
-            .kjbFont(20, bold: true)
+            .kjbFont(18, bold: true)
             .foregroundStyle(.secondary)
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            // Preserve the original 48pt black band. The large gap belongs
-            // between sections; it must not increase the pinned band's height.
-            .frame(height: 48, alignment: .center)
+            // Keep pinned section labels compact so more of the contents fits on screen.
+            .frame(height: 40, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.24)).frame(height: 3)
@@ -282,9 +281,9 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(20)
+                .kjbFont(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
+                .padding(.vertical, 3)
                 .padding(.horizontal, 10)
         }
         .focused(focus, equals: .page(.testament(key)))
@@ -301,14 +300,14 @@ private struct TVBookList: View {
         Button {
             pick(b)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(15, bold: true)
+                    .kjbFont(14, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(24)
+                    .kjbFont(22)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -317,7 +316,7 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, 1)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
