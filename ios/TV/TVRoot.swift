@@ -204,36 +204,40 @@ private struct TVBookList: View {
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             ScrollView {
-                // Keep all three section labels as ordinary, eagerly laid-out
-                // rows in the scrolling column. Lazy pinned Section headers on
-                // tvOS were appearing late (sometimes only at Joshua) and
-                // replacing one another, rather than remaining with their own
-                // testament's books.
-                VStack(alignment: .leading, spacing: 4) {
-                    sectionHeading("MENU").id("section-menu")
-                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                        Button {
-                            open(item)
-                        } label: {
-                            Label(item.title, systemImage: item.icon)
-                                .kjbFont(22)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 4)
-                                .padding(.horizontal, 10)
+                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
+                    Section {
+                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                            Button {
+                                open(item)
+                            } label: {
+                                Label(item.title, systemImage: item.icon)
+                                    .kjbFont(22)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, 10)
+                            }
+                            .focused(focus, equals: .page(item))
                         }
-                        .focused(focus, equals: .page(item))
+                    } header: {
+                        sectionHeading("MENU").id("section-menu")
                     }
 
-                    sectionHeading("OLD TESTAMENT").id("section-old")
-                    titleRow("old", "Title Page")
-                    ForEach(store.books.filter { $0.ot }) { b in
-                        row(b).id(b.abbr)
+                    Section {
+                        titleRow("old", "Title Page")
+                        ForEach(store.books.filter { $0.ot }) { b in
+                            row(b).id(b.abbr)
+                        }
+                    } header: {
+                        sectionHeading("OLD TESTAMENT").id("section-old")
                     }
 
-                    sectionHeading("NEW TESTAMENT").id("section-new")
-                    titleRow("new", "Title Page")
-                    ForEach(store.books.filter { !$0.ot }) { b in
-                        row(b).id(b.abbr)
+                    Section {
+                        titleRow("new", "Title Page")
+                        ForEach(store.books.filter { !$0.ot }) { b in
+                            row(b).id(b.abbr)
+                        }
+                    } header: {
+                        sectionHeading("NEW TESTAMENT").id("section-new")
                     }
                 }
                 .padding(.horizontal, 4)
@@ -692,19 +696,22 @@ private struct TVReader: View {
                 // Owner 2026-12-05: while the voice is on the name, the page
                 // carries it, lit, and this line steps aside so the stanza is
                 // never shown twice at once.
-                if let stanza = currentStanza, !namingNow {
-                    Text(AttributedString.verse(stanza.uppercased(), size: textSize * 0.85, face: face))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: stanzaLine, alignment: .center)
-                        .padding(.horizontal, 8)
-                        // Owner 2026-12-04: the voice reads the Hebrew name at the
-                        // head of its first verse, so the docked line is washed
-                        // while that verse is read, as the subscript is washed
-                        // while the voice is on it.
-
+                if verses.contains(where: { $0.h != nil }) {
+                    ZStack {
+                        if let stanza = currentStanza, !namingNow {
+                            Text(AttributedString.verse(stanza.uppercased(), size: textSize * 0.85, face: face))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                                .padding(.horizontal, 8)
+                        }
+                    }
+                    // Keep the docked stanza slot at a constant height while
+                    // the spoken heading is shown and highlighted in the text.
+                    // Removing this row during ALEPH used to change the chapter
+                    // viewport height and push the verses down when BETH began.
+                    .frame(height: stanzaLine)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -1100,6 +1107,12 @@ private struct TVReader: View {
                     Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(speech.spoken == .heading(verse.n)
+                                      ? Color.accentColor.opacity(0.30) : Color.clear)
+                        )
                 }
             }
             verseText(verse)
