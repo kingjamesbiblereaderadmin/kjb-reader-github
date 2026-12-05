@@ -956,7 +956,9 @@ struct ReaderView: View {
                     guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                     // First bring the printed heading into view. It remains
                     // highlighted there for the whole spoken stanza name.
-                    withAnimation(.easeInOut(duration: 0.25)) {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
                         proxy.scrollTo("stanza-\(verse)", anchor: .center)
                     }
                 case .verse(let verse):
@@ -965,11 +967,9 @@ struct ReaderView: View {
                     // Only after the heading has been spoken do we move the
                     // verse text above the viewport. The heading then leaves
                     // the page and its name takes over in the fixed strip.
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("verse-text-\(verse)", anchor: .top)
-                    }
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 180_000_000)
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
                         proxy.scrollTo("verse-text-\(verse)", anchor: .top)
                     }
                 default:
@@ -1017,11 +1017,9 @@ struct ReaderView: View {
                     // An unmeasured row must still be brought into view. The
                     // explicit .spoken observer below aligns stanza-opening
                     // verses at the text area's top once the heading leaves.
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(verse, anchor: .top)
-                    }
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 180_000_000)
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
                         proxy.scrollTo(verse, anchor: .top)
                     }
                     return
@@ -1030,7 +1028,9 @@ struct ReaderView: View {
                 // starts, the .spoken observer below pins that verse to the top
                 // of the text area. Other complete verses may stay where they are.
                 if screenHeight > 0, top >= -1, top + height <= screenHeight + 1 { return }
-                withAnimation(.easeInOut(duration: 0.25)) {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
                     proxy.scrollTo(verse, anchor: height > screenHeight ? .top : .center)
                 }
             }
