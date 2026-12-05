@@ -303,7 +303,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                 <li>
                   In the selection menu tap <strong>Share…</strong>, then the{' '}
                   <strong><span className="notranslate" translate="no">KJB Reader</span></strong> icon, then{' '}
-                  <strong>Look Up</strong>.
+                  <strong>Look Up</strong>. Afterwards, switch back to or open KJB Reader to complete the lookup.
                 </li>
                 <li>
                   Don't see the <span className="notranslate" translate="no">KJB Reader</span> icon? Scroll the
