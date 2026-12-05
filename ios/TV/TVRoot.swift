@@ -202,10 +202,10 @@ private struct TVBookList: View {
                                 open(item)
                             } label: {
                                 Label(item.title, systemImage: item.icon)
-                                    .kjbFont(20)
+                                    .kjbFont(22)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 3)
-                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7)
+                                    .padding(.horizontal, 12)
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -280,10 +280,10 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(18)
+                .kjbFont(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 2)
-                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .padding(.horizontal, 10)
         }
         .focused(focus, equals: .page(.testament(key)))
     }
@@ -303,10 +303,10 @@ private struct TVBookList: View {
                 Text(String(b.name.prefix(1)))
                     .kjbFont(13, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 22, height: 22)
+                    .frame(width: 26, height: 26)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(22)
+                    .kjbFont(24)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -315,8 +315,8 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 2)
-            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .focused(focus, equals: .book(b.abbr))
