@@ -858,7 +858,7 @@ html.kjb-native-ios select {
   height: 100vh;
   left: calc(-1 * env(safe-area-inset-left, 0px));
   right: calc(-1 * env(safe-area-inset-right, 0px));
-  background: hsl(var(--background));
+  background: transparent;
   pointer-events: none;
 }
 
