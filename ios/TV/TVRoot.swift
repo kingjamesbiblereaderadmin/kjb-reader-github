@@ -244,7 +244,7 @@ private struct TVBookList: View {
             let rowGap = min(5, max(3, geometry.size.height * 0.0035))
             let rowVerticalInset = min(2, max(1, geometry.size.height * 0.0018))
             let headerHeight = min(42, max(32, geometry.size.height * 0.041))
-            let sectionGap = min(56, max(40, geometry.size.height * 0.045))
+            let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: rowGap, pinnedViews: [.sectionHeaders]) {
