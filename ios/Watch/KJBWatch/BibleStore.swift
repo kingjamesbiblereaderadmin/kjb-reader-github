@@ -29,7 +29,14 @@ final class BibleStore: ObservableObject {
         }
         if let data = UserDefaults.standard.data(forKey: Self.savedKey),
            let list = try? JSONDecoder().decode([SavedVerse].self, from: data) {
-            saved = list
+            // Every saved verse is a colour highlight. Older saved-only entries
+            // receive the default yellow highlight during migration.
+            saved = list.map { item in
+                var migrated = item
+                if migrated.mark == nil { migrated.mark = .yellow }
+                return migrated
+            }
+            if saved != list { saveSaved() }
         }
     }
 
@@ -90,16 +97,20 @@ final class BibleStore: ObservableObject {
         if let index = saved.firstIndex(where: { $0.abbr == abbr && $0.chapter == chapter && $0.verse == verse }) {
             saved.remove(at: index)
         } else {
-            saved.insert(SavedVerse(abbr: abbr, chapter: chapter, verse: verse, mark: nil, date: Date()), at: 0)
+            saved.insert(SavedVerse(abbr: abbr, chapter: chapter, verse: verse, mark: .yellow, date: Date()), at: 0)
         }
         saveSaved()
     }
 
-    /// Highlight a verse (saving it), or clear the highlight with nil.
+    /// Saving a verse always applies a colour; clearing it removes the saved verse.
     func setMark(_ mark: Mark?, _ abbr: String, _ chapter: Int, _ verse: Int) {
         if let index = saved.firstIndex(where: { $0.abbr == abbr && $0.chapter == chapter && $0.verse == verse }) {
-            saved[index].mark = mark
-        } else if mark != nil {
+            if let mark {
+                saved[index].mark = mark
+            } else {
+                saved.remove(at: index)
+            }
+        } else if let mark {
             saved.insert(SavedVerse(abbr: abbr, chapter: chapter, verse: verse, mark: mark, date: Date()), at: 0)
         }
         saveSaved()
