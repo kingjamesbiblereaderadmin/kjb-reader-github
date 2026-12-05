@@ -790,15 +790,25 @@ private struct TVReader: View {
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
                 guard !speech.active, let verse else { return }
-                // A stanza's opening verse starts at the top. Other verses
-                // retain their natural position while visible, and only move
-                // when they would otherwise fall outside the reading area.
-                let opensStanza = verses.first { $0.n == verse }?.h != nil
-                if !opensStanza, let frame = rows[verse], pageHeight > 0,
+                // In a chapter with stanza headings, keep the active stanza's
+                // opening verse anchored at the top as focus moves through its
+                // following verses. This prevents tvOS focus scrolling from
+                // revealing the previous stanza again after the first jump.
+                if let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n {
+                    DispatchQueue.main.async {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            proxy.scrollTo(stanzaStart, anchor: .top)
+                        }
+                    }
+                    return
+                }
+                // Chapters without stanza headings scroll naturally: leave a
+                // visible verse in place and only bring it in when needed.
+                if let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
+                    proxy.scrollTo(verse, anchor: tallerThanPage ? .top : .center)
                 }
             }
             .onChange(of: speech.current) { verse in
