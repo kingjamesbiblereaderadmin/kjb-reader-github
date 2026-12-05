@@ -254,12 +254,23 @@ private struct TVBookList: View {
                     // scrollTo calls on every remote movement made the long
                     // contents list sluggish.
                     guard case .page(.testament(let key))? = value else { return }
+                    // First bring the section's Title Page row into the
+                    // realised part of the LazyVStack. When the section is far
+                    // below MENU, its pinned header may not yet be a scroll
+                    // target. Then align the header itself at the top so MENU
+                    // is fully replaced by OLD TESTAMENT / NEW TESTAMENT.
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        // Align the pinned section heading itself. Scrolling the Title Page row
-                        // to the top put that row underneath the pinned heading.
-                        proxy.scrollTo("section-header-\(key)", anchor: .top)
+                        proxy.scrollTo("section-start-\(key)", anchor: .top)
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 120_000_000)
+                        var finalTransaction = Transaction()
+                        finalTransaction.disablesAnimations = true
+                        withTransaction(finalTransaction) {
+                            proxy.scrollTo("section-header-\(key)", anchor: .top)
+                        }
                     }
                 }
             }
