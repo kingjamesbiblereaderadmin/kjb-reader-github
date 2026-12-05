@@ -113,7 +113,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func rate(_ speedAsked: Int) -> Float {
         // Owner 2026-12-05: a speed stored above six, from before the range was
         // narrowed, is read as six rather than running past the scale.
+        #if os(visionOS)
+        let speed = min(4, max(1, speedAsked))
+        #else
         let speed = min(6, max(1, speedAsked))
+        #endif
         // Owner 2026-12-05: 5 is the voice's own pace. A step down is gentle, a
         // step up is twice as wide, because the top of the range is where the
         // reading actually feels quick: 10 reaches the fastest the voice allows,
@@ -133,6 +137,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // faster there; the watch and the headset keep 0.50 and are untouched.
         #if os(tvOS)
         let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
+        #elseif os(visionOS)
+        let table: [Float] = [0.25, 0.32, 0.40, 0.48]
         #else
         let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
         #endif
