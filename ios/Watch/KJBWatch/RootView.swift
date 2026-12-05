@@ -60,8 +60,10 @@ final class Nav: ObservableObject {
 
     /// Return to the book selector (Contents), not the Watch app dashboard.
     func contentsSelector() {
-        // Keep the current route underneath Contents so its Back button
-        // returns to the exact page the reader came from.
+        // Contents is the book selector, not a child of whichever page
+        // happened to open the reader. Clear stale routes (such as Settings)
+        // before presenting it so Back always returns to the main menu.
+        path = NavigationPath()
         path.append(Route.contents)
     }
 }
@@ -269,7 +271,6 @@ struct RootView: View {
 struct ContentsView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
-    @Environment(\.dismiss) private var dismiss
     // Owner 2026-12-04: the testaments start closed, so the page is two buttons
     // and a way back rather than a wall of sixty-six names.
     @State private var openOld = false
