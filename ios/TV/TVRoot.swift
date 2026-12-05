@@ -251,7 +251,6 @@ private struct TVBookList: View {
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT")
                             .id("section-header-new")
-                    }
                 }
                 .padding(.horizontal, 8)
                 .padding(.bottom, 40)
