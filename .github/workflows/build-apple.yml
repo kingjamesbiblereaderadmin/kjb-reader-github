@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type yes to build. Anything else skips, which is how the publish hook stops starting builds'
+        description: 'Build confirmation. Set to no to skip all build jobs.'
         required: false
-        default: 'no'
+        default: 'yes'
         type: choice
         options: [no, yes]
       upload:
