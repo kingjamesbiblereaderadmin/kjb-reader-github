@@ -584,23 +584,36 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         guard characterRange.location >= lastCallbackLocation else { return }
         lastCallbackLocation = characterRange.location
 
-        // A callback can straddle the punctuation/space between tagged parts.
-        // Select the segment with the greatest actual character overlap.
+        // Segments are appended in utterance order and never overlap. Find
+        // the segment containing this word with a binary search; scanning every
+        // verse for every Watch word callback made long chapters queue UI work
+        // behind the voice and let the highlight visibly fall behind.
         let callbackEnd = NSMaxRange(characterRange)
-        let overlaps = segments.enumerated().map { index, segment -> (Int, Int) in
-            let start = max(segment.range.location, characterRange.location)
-            let end = min(NSMaxRange(segment.range), callbackEnd)
-            return (index, max(0, end - start))
+        var low = 0
+        var high = segments.count
+        while low < high {
+            let middle = low + (high - low) / 2
+            if NSMaxRange(segments[middle].range) <= characterRange.location {
+                low = middle + 1
+            } else {
+                high = middle
+            }
         }
+
         let index: Int
-        if let best = overlaps.filter({ $0.1 > 0 }).max(by: { $0.1 < $1.1 }) {
-            index = best.0
-        } else if let next = segments.firstIndex(where: {
-            $0.range.location >= characterRange.location
-        }) {
-            // A callback wholly inside an inter-part pause belongs to the next
-            // printed part, preparing its highlight before its first word.
-            index = next
+        if low < segments.count {
+            let candidate = segments[low]
+            let overlapStart = max(candidate.range.location, characterRange.location)
+            let overlapEnd = min(NSMaxRange(candidate.range), callbackEnd)
+            if overlapEnd > overlapStart {
+                index = low
+            } else if candidate.range.location >= characterRange.location {
+                // A callback wholly inside an inter-part pause belongs to the
+                // next printed part, preparing its highlight before its first word.
+                index = low
+            } else {
+                return
+            }
         } else {
             return
         }
