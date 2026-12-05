@@ -18,6 +18,14 @@ private struct RowHeight: PreferenceKey {
     }
 }
 
+/// Measures the printed stanza label itself, not its containing verse row.
+private struct StanzaTop: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 /// Lights only the printed line the voice is on, using the text's real layout.
 @available(watchOS 11.0, *)
 private struct LineWash: TextRenderer {
@@ -106,6 +114,8 @@ struct ReaderView: View {
     /// Owner 2026-12-05: where each verse row sits, so the screen can tell
     /// whether the verse being read is already in view.
     @State private var rowTops: [Int: CGFloat] = [:]
+    /// Position of each printed stanza label in the scrolling text viewport.
+    @State private var stanzaTops: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
     /// A Play press while paused asks the scroll view to return to the exact
@@ -438,7 +448,7 @@ struct ReaderView: View {
     private var currentStanzaVerse: Verse? {
         // Use speech only as the first-render fallback, before row geometry has
         // reported a visible verse. Once available, the viewport always wins.
-        let n = topVerse ?? (speech.active ? speech.current : nil) ?? verses.first?.n
+        let n = passedStanzaVerse ?? topVerse ?? (speech.active ? speech.current : nil) ?? verses.first?.n
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -456,7 +466,7 @@ struct ReaderView: View {
         // heading was the stanza selected by the top verse but its row is no
         // longer being reported, it has scrolled away and the strip must keep
         // showing it rather than treating missing geometry as visible.
-        guard let y = rowTops[headingVerse.n] else {
+        guard let y = stanzaTops[headingVerse.n] else {
             return topVerse == nil || topVerse! < headingVerse.n
         }
         return y > -18
@@ -728,18 +738,17 @@ struct ReaderView: View {
                 // heading reaches the top edge; wait until it has moved clear
                 // of the reading area. Keep the last passed heading even after
                 // LazyVStack stops reporting that off-screen row.
-                if !speech.active {
-                    let passed = verses
-                        .filter { $0.h != nil }
-                        .filter { verse in
-                            guard let y = tops[verse.n] else { return false }
-                            return y <= -18
-                        }
-                        .last
-                    if let passed, passedStanzaVerse != passed.n {
-                        passedStanzaVerse = passed.n
-                    }
-                }
+            }
+            .onPreferenceChange(StanzaTop.self) { tops in
+                stanzaTops = tops
+                // Recalculate in both directions and during playback. The
+                // strip changes only once the printed heading itself has
+                // cleared the top edge of the reading viewport.
+                let passed = verses
+                    .filter { $0.h != nil }
+                    .filter { (tops[$0.n] ?? .greatestFiniteMagnitude) <= -18 }
+                    .last
+                passedStanzaVerse = passed?.n
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
@@ -977,6 +986,14 @@ struct ReaderView: View {
                             .fill(namingThis ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
                     .id("stanza-\(verse.n)")
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.preference(
+                                key: StanzaTop.self,
+                                value: [verse.n: g.frame(in: .named("kjbScroll")).minY]
+                            )
+                        }
+                    )
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
