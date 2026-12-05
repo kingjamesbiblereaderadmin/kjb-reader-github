@@ -77,21 +77,24 @@ final class Nav: ObservableObject {
 }
 
 
-/// Gives each top-level Watch page the same coloured title as its home-menu icon.
+/// Gives each top-level Watch page an explicitly coloured title matching
+/// its home-screen card, while leaving the system Back control at default grey.
 struct RouteTitleModifier: ViewModifier {
     let route: Route
 
     func body(content: Content) -> some View {
-        Group {
-            if route == .contents {
-                // Keep the native Back control at the system-default grey.
-                content.navigationTitle(route.title)
-            } else {
-                content
-                    .navigationTitle(route.title)
-                    .tint(route.tint)
+        content
+            .navigationTitle(route.title)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(route.title)
+                        .kjbFont(15, bold: true)
+                        .foregroundStyle(route.tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityLabel(route.title)
+                }
             }
-        }
     }
 }
 
