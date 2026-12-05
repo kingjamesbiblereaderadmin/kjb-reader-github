@@ -212,10 +212,13 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            ZStack(alignment: .topLeading) {
-                // The list uses the full column height. Its first rows begin
-                // below the fixed heading, then scroll underneath it as the
-                // remote moves through the contents.
+            VStack(alignment: .leading, spacing: 0) {
+                // Keep the three contents headings as a true sibling of the
+                // ScrollView, not an overlay on it. This makes them stationary
+                // and prevents focus/scroll rendering from treating them as
+                // part of the scrolling surface.
+                contentsHeaders
+
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 4) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
@@ -248,15 +251,10 @@ private struct TVBookList: View {
                         }
                     }
                     .padding(.horizontal, 4)
-                    .padding(.top, 104)
+                    .padding(.top, 8)
                     .padding(.bottom, 40)
                 }
                 .coordinateSpace(name: "tvContentsScroll")
-                
-                .overlay(alignment: .topLeading) {
-                    contentsHeaders
-                        .zIndex(1)
-                }
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
             // so the room can always see how much is left to scroll.
