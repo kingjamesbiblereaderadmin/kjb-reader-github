@@ -92,6 +92,7 @@ struct ReaderView: View {
     /// the voice carries on from the page instead of stopping on its last line.
     var carryOn: Bool = false
     @State private var startedCarry = false
+    @State private var readerVisible = false
     /// Owner 2026-12-04: the search term, marked in the verses it matched.
     @AppStorage(Pref.search) private var lastSearch = ""
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
@@ -195,7 +196,9 @@ struct ReaderView: View {
         .toolbar(.hidden, for: .navigationBar)
         // Owner 2026-12-04: leaving the reader, by the back button or by the
         // swipe, stops the voice. Opening the verse sheet is not leaving.
+        .onAppear { readerVisible = true }
         .onDisappear {
+            readerVisible = false
             if picked == nil {
                 speech.stop()
                 resetStanzaTracking()
@@ -793,7 +796,11 @@ struct ReaderView: View {
                     nav.carryOn = false
                     speech.beginHandover()
                     try? await Task.sleep(nanoseconds: 950_000_000)
-                    guard !Task.isCancelled else { return }
+                    // Settings and other pushed pages can leave this reader
+                    // underneath the navigation stack. Do not let the delayed
+                    // Continue hand-off start audio after the reader has gone
+                    // off-screen (for example, while changing the font).
+                    guard !Task.isCancelled, readerVisible else { return }
                     if !speech.active { listen(from: nil) }
                 }
 
