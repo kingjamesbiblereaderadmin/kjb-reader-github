@@ -277,6 +277,23 @@ struct ContentsView: View {
                         .kjbFont(11)
                 }
             }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo("contentsTop", anchor: .top)
+                    }
+                } label: {
+                    Label("Top", systemImage: "arrow.up")
+                        .kjbFont(10, bold: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+            }
         }
         .navigationTitle("Contents")
     }
