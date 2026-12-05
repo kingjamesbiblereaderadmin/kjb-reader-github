@@ -295,7 +295,14 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    Button {
+                        nav.home()
+                    } label: {
+                        Label("Back", systemImage: "chevron.left")
+                    }
+                    .accessibilityLabel("Back to main menu")
+
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             proxy.scrollTo("contentsTop", anchor: .top)
@@ -309,25 +316,6 @@ struct ContentsView: View {
         }
         .navigationTitle("Contents")
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarLeading) {
-                Button {
-                    nav.home()
-                } label: {
-                    Label("Back", systemImage: "chevron.left")
-                }
-                .accessibilityLabel("Back to main menu")
-
-                Button {
-                    // The list's own Top control remains available even with
-                    // the explicit Back action.
-                    // Scroll position is handled by the existing contentsTop id.
-                } label: {
-                    EmptyView()
-                }
-                .hidden()
-            }
-        }
     }
 }
 
