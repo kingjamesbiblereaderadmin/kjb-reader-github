@@ -762,10 +762,6 @@ private struct TVReader: View {
                     // Removing this row during ALEPH used to change the chapter
                     // viewport height and push the verses down when BETH began.
                     .frame(height: stanzaLine + 12)
-                    // Animate the strip's visibility independently of scrolling,
-                    // so the stanza label fades in instead of briefly flashing.
-                    .animation(.easeInOut(duration: 0.35), value: shouldShowStanzaInStrip)
-                    .animation(.easeInOut(duration: 0.35), value: namingNow)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -1168,7 +1164,6 @@ private struct TVReader: View {
             if let heading = verse.h, !transferredStanzas.contains(verse.n) {
                 Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                     .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.35), value: transferredStanzas.contains(verse.n))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
