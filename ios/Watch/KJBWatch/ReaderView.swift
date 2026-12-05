@@ -262,7 +262,7 @@ struct ReaderView: View {
                 }
                 transportButton("chevron.right.2", label: "Next chapter",
                                 disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-                transportButton("bookmark", label: "Save, highlight or listen from a verse") {
+                transportButton("bookmark", label: "Save with a highlight colour or listen from a verse") {
                     verseActions()
                 }
             }
@@ -690,7 +690,7 @@ struct ReaderView: View {
                     // centred, exactly where the phone puts it.
                     // Owner 2026-12-04: the hint is at the head of the chapter,
                     // where it is seen, not at the foot below everything else.
-                    Text("Hold a verse, or tap the bookmark, to save, highlight or listen.")
+                    Text("Hold a verse, or tap the bookmark, to save it with a highlight colour or listen from it.")
                         // The head of the chapter, so a new chapter can be
                         // scrolled to its very top.
                         .id(0)
