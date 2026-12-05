@@ -441,6 +441,48 @@ private struct TVFaceCycle: View {
     }
 }
 
+/// Follows the synthesizer's character progress and lights the printed
+/// line currently being spoken, rather than washing the entire verse.
+@available(tvOS 18.0, *)
+private struct TVLineWash: TextRenderer {
+    let progress: Double
+    let skip: Int
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        let lines = Array(layout)
+        let counts = lines.map { line in line.reduce(0) { $0 + $1.count } }
+        let total = counts.reduce(0, +)
+        let position = Double(skip) + progress * Double(max(0, total - skip))
+        var before = 0
+        var lit = false
+        for (index, line) in lines.enumerated() {
+            before += counts[index]
+            if !lit, position < Double(before) || index == lines.count - 1 {
+                lit = true
+                context.fill(
+                    Path(roundedRect: line.typographicBounds.rect, cornerRadius: 5),
+                    with: .color(Color.accentColor.opacity(0.35))
+                )
+            }
+            context.draw(line)
+        }
+    }
+}
+
+private struct TVSpokenVerse: View {
+    let text: Text
+    let skip: Int
+    @ObservedObject var meter: SpeechMeter
+
+    var body: some View {
+        if #available(tvOS 18.0, *) {
+            text.textRenderer(TVLineWash(progress: meter.value, skip: skip))
+        } else {
+            text.background(Color.accentColor.opacity(0.30))
+        }
+    }
+}
+
 private struct TVReader: View {
     @EnvironmentObject private var store: BibleStore
     @EnvironmentObject private var speech: SpeechController
@@ -1089,7 +1131,14 @@ private struct TVReader: View {
                         )
                 }
             }
-            verseText(verse)
+            if speaking {
+                let words = AttributedString.numberedVerseText(verse, size: textSize,
+                                                               numberSize: textSize * 0.66, face: face)
+                let skip = max(0, String(words.characters).count - verse.t.plainVerse.count)
+                TVSpokenVerse(text: verseText(verse), skip: skip, meter: speech.meter)
+            } else {
+                verseText(verse)
+            }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1098,9 +1147,8 @@ private struct TVReader: View {
                 // Owner 2026-12-04: while the voice is reading, the faded focus
                 // wash is hidden, so the only light on the page is the verse
                 // being spoken; the remote still moves through the chapter.
-                .fill(speaking ? Color.accentColor.opacity(0.30)
-                               : ((speech.playing || arrivingWash) ? Color.clear
-                                  : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear)))
+                .fill((speech.playing || arrivingWash) ? Color.clear
+                      : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
         )
         // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
         // above it. It is applied outside the highlight, so the wash covers the
