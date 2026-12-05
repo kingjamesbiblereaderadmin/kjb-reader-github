@@ -183,16 +183,6 @@ enum TVFocus: Hashable {
     case menu
 }
 
-/// Scroll-space positions for the three fixed contents-heading states.
-private struct TVContentsSectionPositions: PreferenceKey {
-    static var defaultValue: [String: CGFloat] = [:]
-
-    static func reduce(value: inout [String: CGFloat],
-                       nextValue: () -> [String: CGFloat]) {
-        value.merge(nextValue(), uniquingKeysWith: { _, latest in latest })
-    }
-}
-
 /// One column of books, in Bible order, so pressing down walks the canon rather
 /// than jumping across rows.
 private struct TVBookList: View {
@@ -201,20 +191,15 @@ private struct TVBookList: View {
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
-    @State private var activeContentsSection = "MENU"
-
     var body: some View {
-        // Owner 2026-12-05: the section label is a separate, fixed strip above
-        // the scrolling contents. It follows the section markers as they pass it.
+        // Keep all three section headings in a permanent header band.
+        // Only the Bible/menu rows below this band scroll.
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                // This heading never scrolls or overlays a row. Its title changes
-                // when the corresponding section marker reaches the top strip.
-                contentsSectionHeader(activeContentsSection)
+                contentsSectionHeaders
 
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        contentsSectionMarker("MENU")
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -228,14 +213,12 @@ private struct TVBookList: View {
                             .focused(focus, equals: .page(item))
                         }
 
-                        contentsSectionMarker("OLD TESTAMENT")
                         titleRow("old", "Title Page")
                             .id("section-start-old")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
 
-                        contentsSectionMarker("NEW TESTAMENT")
                         titleRow("new", "Title Page")
                             .id("section-start-new")
                         ForEach(store.books.filter { !$0.ot }) { b in
@@ -249,14 +232,6 @@ private struct TVBookList: View {
                 .coordinateSpace(name: "tvContentsScroll")
                 .frame(maxHeight: .infinity)
                 .scrollIndicators(.visible)
-                .onPreferenceChange(TVContentsSectionPositions.self) { positions in
-                    // The last section marker to cross the fixed strip owns
-                    // the label. This works in both scroll directions.
-                    let passed = positions
-                        .filter { $0.value <= 42 }
-                        .max { $0.value < $1.value }
-                    if let passed { activeContentsSection = passed.key }
-                }
                 // Do not force the selected book to the top on appearance:
                 // focus scrolling preserves the reader's current list position.
                 .onChange(of: focus.wrappedValue) { value in
@@ -288,7 +263,19 @@ private struct TVBookList: View {
     /// before Genesis and before Matthew.
 
 
-    /// Fixed, left-aligned heading strip, kept outside the scrolling list.
+    /// Three distinct fixed header lines, separated from one another.
+    /// This entire band remains stationary while the contents below scroll.
+    private var contentsSectionHeaders: some View {
+        VStack(spacing: 0) {
+            contentsSectionHeader("MENU")
+            Divider().overlay(.white.opacity(0.16))
+            contentsSectionHeader("OLD TESTAMENT")
+            Divider().overlay(.white.opacity(0.16))
+            contentsSectionHeader("NEW TESTAMENT")
+        }
+        .background(.ultraThinMaterial)
+    }
+
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
@@ -296,22 +283,7 @@ private struct TVBookList: View {
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
-            .frame(height: 42, alignment: .leading)
-            .background(.ultraThinMaterial)
-    }
-
-    /// A zero-height marker reports its position in the contents scroll view.
-    private func contentsSectionMarker(_ title: String) -> some View {
-        Color.clear
-            .frame(height: 0)
-            .background(
-                GeometryReader { geometry in
-                    Color.clear.preference(
-                        key: TVContentsSectionPositions.self,
-                        value: [title: geometry.frame(in: .named("tvContentsScroll")).minY]
-                    )
-                }
-            )
+            .frame(height: 36, alignment: .leading)
     }
 
     private func titleRow(_ key: String, _ label: String) -> some View {
