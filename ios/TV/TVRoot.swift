@@ -641,7 +641,7 @@ private struct TVReader: View {
             // opened from a title page can be started by both hand-overs, and a
             // second start stops the first and says the chapter again.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                if !autoPlayCancelled && !speech.active { listen(from: nil) }
+                if !speech.active { listen(from: nil) }
             }
         }
         .onAppear {
@@ -902,6 +902,8 @@ private struct TVReader: View {
                     }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
+                            autoPlayCancelled = true
+                            autoPlayUsed = true
                             speech.stop()
                             // Owner 2026-12-05: back from Matthew 1 returns to the
                             // New Testament title page, the page Malachi 4 leads to,
