@@ -136,7 +136,24 @@ struct RootView: View {
                     .listRowBackground(Color.clear)
                 }
             }
-            .navigationTitle("KJB Reader")
+            // A custom principal toolbar title keeps the title in the native
+            // navigation area while allowing its foreground gradient to render.
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("KJB Reader")
+                        .kjbFont(17, bold: true)
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [.yellow, .orange, .pink, .purple, .blue],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .accessibilityLabel("KJB Reader")
+                }
+            }
             .tint(.orange)
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -339,55 +356,5 @@ struct ContentsView: View {
             }
         }
         .routeTitle(.contents)
-    }
-}
-
-struct ChapterGrid: View {
-    let book: BookInfo
-    @EnvironmentObject var store: BibleStore
-    private let columns = [GridItem(.adaptive(minimum: 34), spacing: 5)]
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                // Owner 2026-12-04: the whole book name above the grid, so it is
-                // not left to the navigation bar to shorten.
-                Text(book.fullName)
-                    .kjbFont(12, bold: true)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.5)
-                    .frame(maxWidth: .infinity)
-                // Owner 2026-12-04: a book has no title page of its own, so the
-                // chapter grid opens the book directly.
-                LazyVGrid(columns: columns, spacing: 5) {
-                    ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
-                        NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
-                            Text("\(chapter)")
-                                .kjbFont(12, bold: true)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .frame(width: 30, height: 30)
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(.bordered)
-                        // Keep the watchOS pressed/focused treatment circular,
-                        // including the first row when the grid is at its top.
-                        .clipShape(Circle())
-                    }
-                }
-                .padding(.horizontal, 2)
-                .padding(.top, 5)
-            }
-            .padding(.horizontal, 2)
-            .padding(.top, 3)
-        }
-        .navigationTitle(book.name)
-        .navigationBarTitleDisplayMode(.inline)
-        // Owner 2026-12-04: choosing a book makes it the book being read, so the
-        // home screen's Continue card names it.
-        .onAppear {
-            store.last = Place(abbr: book.abbr, chapter: 1)
-        }
     }
 }
