@@ -435,7 +435,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
         }
-        #else
+        #elseif os(tvOS)
         synth.speak(utterance)
         // tvOS can take longer than one short polling interval to report that
         // its first utterance has started. Retrying after only 0.9s could queue
@@ -471,6 +471,34 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             last.voice = nil
             self.lastUtterance = ObjectIdentifier(last)
             self.synth.speak(last)
+        }
+        #else
+        // Keep the existing iOS startup fallback unchanged; the delayed,
+        // guarded retry above is specific to Apple TV's first-audio route.
+        synth.speak(utterance)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard self.generation == stamp, self.playing,
+                  !self.synth.isSpeaking, !self.synth.isPaused,
+                  !self.voiceStarted else { return }
+            self.note("quiet after 0.9s, trying the plain voice")
+            let retry = AVSpeechUtterance(string: plainChapter)
+            retry.rate = keptRate
+            retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
+            self.lastUtterance = ObjectIdentifier(retry)
+            self.synth.speak(retry)
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_600_000_000)
+                guard self.generation == stamp, self.playing,
+                      !self.synth.isSpeaking, !self.synth.isPaused,
+                      !self.voiceStarted else { return }
+                self.note("still quiet, speaking with the system voice")
+                let last = AVSpeechUtterance(string: plainChapter)
+                last.rate = keptRate
+                last.voice = nil
+                self.lastUtterance = ObjectIdentifier(last)
+                self.synth.speak(last)
+            }
         }
         #endif
     }
