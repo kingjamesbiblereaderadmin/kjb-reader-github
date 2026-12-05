@@ -225,17 +225,14 @@ struct ContentsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                // Stable destination for the pinned Top control.
-                Color.clear
-                    .frame(height: 1)
-                    .listRowInsets(EdgeInsets())
-                    .id("contentsTop")
-
+                // The Main Menu row is also the scroll-to-top destination,
+                // avoiding an otherwise visible empty List card.
                 Button { nav.home() } label: {
                     Label("Main Menu", systemImage: "chevron.left")
                         .kjbFont(11, bold: true)
                 }
                 .buttonStyle(.plain)
+                .id("contentsTop")
 
                 // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
             // the testaments open and close with a button of their own.
