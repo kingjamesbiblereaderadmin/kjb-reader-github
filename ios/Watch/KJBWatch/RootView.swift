@@ -62,6 +62,7 @@ final class Nav: ObservableObject {
 struct RootView: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
+    @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
 
     /// The pages shown as tiles, two to a row. About stays a small link at the
     /// foot of the screen so the tiles keep their size.
@@ -134,7 +135,19 @@ struct RootView: View {
 
     /// The one thing a reader usually wants: carry on where they left off.
     private var continueCard: some View {
-        NavigationLink(value: resume) {
+        Group {
+            if lastTitlePage == "old" || lastTitlePage == "new" {
+                NavigationLink(value: TitleTarget.testament(lastTitlePage)) { continueCardLabel }
+            } else if lastTitlePage.hasPrefix("book:") {
+                NavigationLink(value: TitleTarget.book(String(lastTitlePage.dropFirst(5)))) { continueCardLabel }
+            } else {
+                NavigationLink(value: resume) { continueCardLabel }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var continueCardLabel: some View {
             HStack(spacing: 7) {
                 Image(systemName: "book.fill")
                     .font(.system(size: 16, weight: .semibold))
@@ -164,8 +177,6 @@ struct RootView: View {
                     .fill(Color.gray.opacity(0.22))
             )
         }
-        .buttonStyle(.plain)
-    }
 
     private var tileGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
