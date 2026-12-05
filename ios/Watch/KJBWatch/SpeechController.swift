@@ -134,6 +134,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
+    /// Prefer Apple's compact/default British English voice. Do not select
+    /// enhanced or premium catalogue voices on Watch.
+    static func standardBritishVoice() -> AVSpeechSynthesisVoice? {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        return voices.first {
+            $0.language == "en-GB"
+                && $0.quality == .default
+                && !$0.voiceTraits.contains(.isNoveltyVoice)
+        } ?? AVSpeechSynthesisVoice(language: "en-GB")
+    }
+
     private func rate(_ speedAsked: Int) -> Float {
         // Owner 2026-12-05: a speed stored above six, from before the range was
         // narrowed, is read as six rather than running past the scale.
@@ -361,7 +372,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #elseif os(tvOS) || os(watchOS)
         // Use the standard installed British voice on TV and Watch. A catalogue
         // voice can still be warming up on the first request after launch.
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
+        utterance.voice = SpeechController.standardBritishVoice()
         // Let the playback route and speech engine settle before the first
         // phoneme, preventing a clipped or distorted opening sound.
         utterance.preUtteranceDelay = 0.35
@@ -408,7 +419,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.note("no speech start after audio-session activation; one guarded system-voice retry")
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
-            retry.voice = nil
+            retry.voice = SpeechController.standardBritishVoice()
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
         }
