@@ -852,7 +852,7 @@ struct ReaderView: View {
                         // (or verse 1 when the chapter has no stanza heading).
                         let openingTarget: AnyHashable = first.h == nil
                             ? AnyHashable(first.n)
-                            : AnyHashable("stanza-\\(first.n)")
+                            : AnyHashable("stanza-\(first.n)")
                         withTransaction(transaction) {
                             proxy.scrollTo(openingTarget, anchor: .top)
                         }
