@@ -203,9 +203,14 @@ private struct TVBookList: View {
         // so the book row and the chapter grid stay on the same line and coming
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
-                    Section {
+            VStack(alignment: .leading, spacing: 0) {
+                // Keep the active contents heading outside the scroll view.
+                // tvOS does not reliably pin LazyVStack section headers when
+                // focus-driven scrolling moves the list, so the heading is a
+                // genuinely fixed part of the column instead.
+                activeContentsHeader
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 4) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -222,38 +227,20 @@ private struct TVBookList: View {
                         Divider()
                             .padding(.horizontal, 10)
                             .padding(.top, 12)
-                    } header: {
-                        Text("MENU")
-                            .kjbFont(20, bold: true)
-                            .foregroundStyle(.secondary)
-                            .tracking(1.5)
-                            .padding(.horizontal, 10)
-                            .padding(.top, 4)
-                            .padding(.bottom, 4)
-                            .focusable(false)
-                    }
 
-                    Section {
                         titleRow("old", "Title Page")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
-                    } header: {
-                        header("Old Testament")
-                            .focusable(false)
-                    }
-                    Section {
+
                         titleRow("new", "Title Page")
                         ForEach(store.books.filter { !$0.ot }) { b in
                             row(b).id(b.abbr)
                         }
-                    } header: {
-                        header("New Testament")
-                            .focusable(false)
                     }
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 4)
-                .padding(.bottom, 40)
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
             // so the room can always see how much is left to scroll.
@@ -308,6 +295,46 @@ private struct TVBookList: View {
         rows.append(.page(.testament("new")))
         rows += store.books.filter { !$0.ot }.map { .book($0.abbr) }
         return rows
+    }
+
+    /// The active contents section is rendered above, not inside, the
+    /// scrolling list. This keeps MENU / testament labels anchored on tvOS.
+    private var activeContentsHeader: some View {
+        let title: String
+        switch focus.wrappedValue {
+        case .page(.testament("old")):
+            title = "OLD TESTAMENT"
+        case .page(.testament("new")):
+            title = "NEW TESTAMENT"
+        case .book(let abbr):
+            title = store.books.first(where: { $0.abbr == abbr })?.ot == false
+                ? "NEW TESTAMENT" : "OLD TESTAMENT"
+        case .page:
+            title = "MENU"
+        default:
+            if let selected, let chosen = store.books.first(where: { $0.abbr == selected }) {
+                title = chosen.ot ? "OLD TESTAMENT" : "NEW TESTAMENT"
+            } else {
+                title = "MENU"
+            }
+        }
+
+        return Group {
+            if title == "MENU" {
+                Text(title)
+                    .kjbFont(20, bold: true)
+                    .foregroundStyle(.secondary)
+                    .tracking(1.5)
+                    .padding(.horizontal, 10)
+                    .padding(.top, 4)
+                    .padding(.bottom, 4)
+            } else {
+                header(title)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.clear)
+        .focusable(false)
     }
 
     /// Owner 2026-12-04: the testament headings are white, not faded grey, with
