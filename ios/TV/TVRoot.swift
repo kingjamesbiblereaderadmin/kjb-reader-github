@@ -264,7 +264,7 @@ private struct TVBookList: View {
                 guard let nextSection = sectionKey(for: target),
                       nextSection != lastFocusedSection else { return }
                 lastFocusedSection = nextSection
-                let headingID = "section-header-\\(nextSection)"
+                let headingID = "section-header-\(nextSection)"
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(headingID, anchor: .top)
                 }
