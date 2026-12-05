@@ -888,14 +888,22 @@ struct ReaderView: View {
                 transaction.disablesAnimations = true
 
                 if !speech.active {
-                    if startAfterFollow, let first = verses.first {
-                        // Start at the verse already at the top of the visible
-                        // reading area. Do not jump the reader back to verse 1:
-                        // speech.current will bring the verse into view only if
-                        // it is genuinely outside the viewport.
-                        let openingVerse = topVerse ?? first.n
-                        startAfterFollow = false
-                        listen(from: openingVerse)
+                    if startAfterFollow, !verses.isEmpty {
+                        // A fresh Play always begins at the chapter opening:
+                        // book/chapter announcement, subscript, then verse 1
+                        // (including its printed stanza heading when present).
+                        // Reset the reading viewport to its opening before the
+                        // voice starts; a previous manual scroll must not change
+                        // the first-play starting verse.
+                        withTransaction(transaction) {
+                            proxy.scrollTo(0, anchor: .top)
+                        }
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 160_000_000)
+                            guard startAfterFollow, !speech.active else { return }
+                            startAfterFollow = false
+                            listen(from: nil)
+                        }
                     } else {
                         let target: AnyHashable = speech.spoken == .end
                             ? AnyHashable("end") : AnyHashable(0)
