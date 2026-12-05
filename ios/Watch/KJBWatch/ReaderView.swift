@@ -479,10 +479,18 @@ struct ReaderView: View {
             }
             }
             HStack(spacing: 8) {
-                // Owner 2026-12-05: the page has a way back, so the New Testament
-                // title page returns to Malachi 4 instead of being a one-way door.
-                if let previous = store.neighbour(of: Place(abbr: key == "old" ? "GEN" : "MAT",
-                                                           chapter: 1), step: -1) {
+                // The Old Testament cover returns directly to the main menu;
+                // the New Testament cover returns to the final Old Testament chapter.
+                if key == "old" {
+                    Button {
+                        speech.stop()
+                        nav.home()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 12))
+                    }
+                    .accessibilityLabel("Back to main menu")
+                } else if let previous = store.neighbour(of: Place(abbr: "MAT", chapter: 1), step: -1) {
                     Button { openPrevious(previous) } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 12))
