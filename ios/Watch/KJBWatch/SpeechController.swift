@@ -24,6 +24,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     enum Spoken: Equatable {
         case announcement
         case front
+        case frontLine(Int)
         case verse(Int)
         case end
     }
@@ -68,6 +69,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// and the closing markers are read as well, not just the numbered verses.
     func start(title: String, verses: [Verse], from verse: Int?, speed: Int,
                before: [String] = [], after: [String] = [],
+               titleSpoken: Spoken = .announcement,
+               numberedFrontMatter: Bool = false,
                onFinished: @escaping () -> Void) {
         stop()
         generation += 1
@@ -99,8 +102,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             utterances.append(utterance)
         }
         if verse == nil || verse == 1 {
-            add(title, .announcement)
-            for line in before where !line.isEmpty { add(line, .front) }
+            add(title, titleSpoken)
+            for (index, line) in before.enumerated() where !line.isEmpty {
+                add(line, numberedFrontMatter ? .frontLine(index + 1) : .front)
+            }
         }
         for item in verses where item.n >= (verse ?? 1) {
             if let heading = item.h { add(heading.capitalized, .verse(item.n)) }
@@ -125,11 +130,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// Owner 2026-12-04: read a page of text on its own, the way a title page
     /// is read before the book it opens.
-    func read(lines: [String], speed: Int = 5, onFinished: @escaping () -> Void = {}) {
+    func read(lines: [String], speed: Int = 5, numbered: Bool = false,
+              onFinished: @escaping () -> Void = {}) {
         let spoken = lines.filter { !$0.isEmpty }
         guard !spoken.isEmpty else { return }
         start(title: spoken[0], verses: [], from: nil, speed: speed,
-              before: Array(spoken.dropFirst()), after: [], onFinished: onFinished)
+              before: Array(spoken.dropFirst()), after: [],
+              titleSpoken: numbered ? .frontLine(0) : .front,
+              numberedFrontMatter: numbered,
+              onFinished: onFinished)
     }
 
     func toggle() {
