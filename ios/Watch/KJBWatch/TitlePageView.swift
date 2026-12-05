@@ -131,8 +131,13 @@ struct TitlePageView: View {
                     // Back button pops that exact chapter entry; a
                     // destination-style link is invisible to the shared path
                     // and made Back remove the page underneath instead.
+                    // Continue should only carry narration into the
+                    // chapter when the title page was already being read.
+                    // Merely opening a title page and pressing Continue must
+                    // never start audio by itself.
+                    let carryNarration = speech.active && continueOn
                     speech.stop()
-                    nav.carryOn = continueOn
+                    nav.carryOn = carryNarration
                     nav.path.append(first)
                 } label: {
                     if case .testament = target {
