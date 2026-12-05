@@ -37,8 +37,6 @@ enum TVPage: Hashable {
 struct TVRoot: View {
     @EnvironmentObject var store: BibleStore
     @State private var book: BookInfo?
-    /// Docked contents heading, just like the reader's live stanza heading.
-    @State private var activeContentsSection = "MENU"
     @State private var open: Place?
     @State private var page: TVPage?
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
@@ -54,23 +52,6 @@ struct TVRoot: View {
     @State private var skipTestamentPage = false
     @FocusState private var focus: TVFocus?
     @AppStorage(Pref.welcome) private var welcomed = false
-
-    // Shared styling for the fixed heading row beneath the app title.
-    /// Keep the docked contents heading in step with the focused section.
-    private func updateContentsSection(for target: TVFocus?) {
-        switch target {
-        case .page(.testament(let key)):
-            activeContentsSection = key == "old" ? "OLD TESTAMENT" : "NEW TESTAMENT"
-        case .book(let abbr):
-            if let selected = store.books.first(where: { $0.abbr == abbr }) {
-                activeContentsSection = selected.ot ? "OLD TESTAMENT" : "NEW TESTAMENT"
-            }
-        case .chapter:
-            if let book { activeContentsSection = book.ot ? "OLD TESTAMENT" : "NEW TESTAMENT" }
-        case .page, .menu, .none:
-            activeContentsSection = "MENU"
-        }
-    }
 
     /// Restore focus to the requested home item; a fresh home defaults to Gospel.
     private func land(_ target: TVFocus?) {
@@ -95,16 +76,6 @@ struct TVRoot: View {
                     .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-
-                // A permanent heading slot, matching the reader's docked stanza
-                // line: it stays in place and changes to the section in focus.
-                Text(activeContentsSection)
-                    .kjbFont(20, bold: true)
-                    .foregroundStyle(.secondary)
-                    .tracking(1.2)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 30)
 
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
@@ -167,12 +138,6 @@ struct TVRoot: View {
                 }
             }
         }
-        .onChange(of: focus) { newFocus in
-            updateContentsSection(for: newFocus)
-        }
-        .onChange(of: book) { newBook in
-            if let newBook { activeContentsSection = newBook.ot ? "OLD TESTAMENT" : "NEW TESTAMENT" }
-        }
         .onChange(of: welcomed) { isWelcomed in
             // Re-establish the initial focus after the first-run welcome
             // screen closes, when the home screen is actually interactive.
@@ -234,7 +199,7 @@ private struct TVBookList: View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                    LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -248,16 +213,24 @@ private struct TVBookList: View {
                             .focused(focus, equals: .page(item))
                         }
 
-                        titleRow("old", "Title Page")
-                            .id("section-start-old")
-                        ForEach(store.books.filter { $0.ot }) { b in
-                            row(b).id(b.abbr)
+                        Section {
+                            titleRow("old", "Title Page")
+                                .id("section-start-old")
+                            ForEach(store.books.filter { $0.ot }) { b in
+                                row(b).id(b.abbr)
+                            }
+                        } header: {
+                            contentsSectionHeader("OLD TESTAMENT")
                         }
 
-                        titleRow("new", "Title Page")
-                            .id("section-start-new")
-                        ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b).id(b.abbr)
+                        Section {
+                            titleRow("new", "Title Page")
+                                .id("section-start-new")
+                            ForEach(store.books.filter { !$0.ot }) { b in
+                                row(b).id(b.abbr)
+                            }
+                        } header: {
+                            contentsSectionHeader("NEW TESTAMENT")
                         }
                     }
                     .padding(.horizontal, 4)
@@ -307,6 +280,19 @@ private struct TVBookList: View {
     /// Owner 2026-12-04: the testament's own title page, the one printed
     /// before Genesis and before Matthew.
 
+
+    /// Sticky, left-aligned testament heading, like the reader's stanza strip.
+    /// Earlier menu rows scroll away beneath it as the next section reaches the top.
+    private func contentsSectionHeader(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(20, bold: true)
+            .foregroundStyle(.secondary)
+            .tracking(1.2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 10)
+            .frame(height: 42, alignment: .leading)
+            .background(.ultraThinMaterial)
+    }
 
     private func titleRow(_ key: String, _ label: String) -> some View {
         Button {
