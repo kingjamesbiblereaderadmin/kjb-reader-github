@@ -192,14 +192,12 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Keep all three section headings in a permanent header band.
-        // Only the Bible/menu rows below this band scroll.
+        // Keep each contents category together: its heading sits directly
+        // above the rows belonging to that section.
         ScrollViewReader { proxy in
-            VStack(spacing: 0) {
-                contentsSectionHeaders
-
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 22) {
+                    contentsSection("MENU") {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
                                 open(item)
@@ -207,43 +205,75 @@ private struct TVBookList: View {
                                 Label(item.title, systemImage: item.icon)
                                     .kjbFont(22)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
-                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7)
+                                    .padding(.horizontal, 12)
                             }
                             .focused(focus, equals: .page(item))
                         }
+                    }
 
+                    contentsSection("OLD TESTAMENT") {
                         titleRow("old", "Title Page")
                             .id("section-start-old")
                         ForEach(store.books.filter { $0.ot }) { b in
                             row(b).id(b.abbr)
                         }
+                    }
 
+                    contentsSection("NEW TESTAMENT") {
                         titleRow("new", "Title Page")
                             .id("section-start-new")
                         ForEach(store.books.filter { !$0.ot }) { b in
                             row(b).id(b.abbr)
                         }
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 8)
-                    .padding(.bottom, 40)
                 }
-                .coordinateSpace(name: "tvContentsScroll")
-                .frame(maxHeight: .infinity)
-                .scrollIndicators(.visible)
-                // Do not force the selected book to the top on appearance:
-                // focus scrolling preserves the reader's current list position.
-                .onChange(of: focus.wrappedValue) { value in
-                    guard case .page(.testament(let key))? = value else { return }
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        proxy.scrollTo("section-start-\(key)", anchor: .top)
-                    }
+                .padding(.horizontal, 8)
+                .padding(.top, 8)
+                .padding(.bottom, 40)
+            }
+            .coordinateSpace(name: "tvContentsScroll")
+            .frame(maxHeight: .infinity)
+            .scrollIndicators(.visible)
+            // Keep the relevant testament section in view when its title page
+            // receives focus, without animating the whole contents list.
+            .onChange(of: focus.wrappedValue) { value in
+                guard case .page(.testament(let key))? = value else { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    proxy.scrollTo("section-start-\(key)", anchor: .top)
                 }
             }
         }
+    }
+
+    private func contentsSection<Content: View>(
+        _ heading: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(heading)
+                .kjbFont(20, bold: true)
+                .foregroundStyle(.secondary)
+                .tracking(1.2)
+                .padding(.horizontal, 12)
+                .padding(.top, 10)
+
+            VStack(alignment: .leading, spacing: 2) {
+                content()
+            }
+            .padding(.vertical, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(0.055))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.white.opacity(0.10), lineWidth: 1)
+        )
     }
 
     /// Owner 2026-12-04: every row of the contents in the order it appears, so
