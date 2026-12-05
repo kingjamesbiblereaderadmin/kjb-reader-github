@@ -324,16 +324,6 @@ private struct TVBookList: View {
         .background(.ultraThinMaterial)
     }
 
-    private func contentsSectionHeader(_ title: String) -> some View {
-        Text(title)
-            .kjbFont(20, bold: true)
-            .foregroundStyle(.secondary)
-            .tracking(1.2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 10)
-            .frame(height: 36, alignment: .leading)
-    }
-
     private func titleRow(_ key: String, _ label: String) -> some View {
         Button {
             open(.testament(key))
