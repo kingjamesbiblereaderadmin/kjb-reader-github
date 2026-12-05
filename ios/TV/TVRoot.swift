@@ -784,7 +784,16 @@ private struct TVReader: View {
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
                 guard !speech.active, let verse else { return }
-                proxy.scrollTo(verse, anchor: .top)
+                // A stanza's opening verse starts at the top. Other verses
+                // retain their natural position while visible, and only move
+                // when they would otherwise fall outside the reading area.
+                let opensStanza = verses.first { $0.n == verse }?.h != nil
+                if !opensStanza, let frame = rows[verse], pageHeight > 0,
+                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
+                let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
+                }
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
