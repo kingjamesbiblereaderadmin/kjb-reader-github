@@ -543,8 +543,11 @@ private struct TVReader: View {
         // Owner 2026-12-05: the last verse the voice actually read, so the name
         // never falls back to verse 1 between parts (the end marker clears
         // current) and shows the opening stanza over the closing one.
+        // The remembered manual position is authoritative while focus
+        // briefly moves to controls or is cleared during a scroll transition.
+        // focusedVerse is only the initial fallback until the first verse focus.
         let n = speech.active ? (speech.current ?? readVerse ?? verses.first?.n)
-                              : (focusedVerse ?? manualVerse ?? verses.first?.n)
+                              : (manualVerse ?? focusedVerse ?? verses.first?.n)
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }?.h
     }
