@@ -22,6 +22,7 @@ struct TitlePageView: View {
     @AppStorage(Pref.speed) private var speed = 5
     @AppStorage(Pref.continueOn) private var continueOn = true
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
+    @State private var jumpToTopRequest = 0
 
     /// The lines this page prints, in the words of the front matter.
     private var lines: [String] {
@@ -76,6 +77,20 @@ struct TitlePageView: View {
                     .padding(.top, 6)
                     .accessibilityLabel("Back to book selector")
                 }
+            }
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    jumpToTopRequest &+= 1
+                } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 28, height: 28)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 5)
+                .padding(.top, 6)
+                .accessibilityLabel("Jump to top of title page")
             }
             .frame(maxWidth: .infinity)
     }
@@ -137,6 +152,9 @@ struct TitlePageView: View {
         .onChange(of: speech.spoken) { spoken in
             guard case .frontLine(let index) = spoken else { return }
             withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+        }
+        .onChange(of: jumpToTopRequest) { _ in
+            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(0, anchor: .top) }
         }
         }
         HStack(spacing: 8) {
