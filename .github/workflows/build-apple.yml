@@ -152,7 +152,10 @@ jobs:
 
   ios:
     needs: asc-rename-version
-    if: ${{ inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
+    # The version-rename job is optional. GitHub normally skips dependent jobs
+    # when a need is skipped, so always() is required for rename_asc_version=skip
+    # to still proceed with the actual app build.
+    if: ${{ always() && inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
@@ -633,7 +636,9 @@ jobs:
           retention-days: 14
   macos:
     needs: asc-rename-version
-    if: ${{ inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
+    # The version-rename job is optional. Keep the macOS build runnable when
+    # rename_asc_version=skip; see the matching iOS job condition above.
+    if: ${{ always() && inputs.confirm == 'yes' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
     runs-on: xcode-27
     env:
       APP_NAME: KJB Reader
