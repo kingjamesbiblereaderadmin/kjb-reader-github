@@ -201,7 +201,6 @@ struct TitlePageView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             testamentTimeStrip
         }
-        .tint(target == .testament("new") ? .pink : .orange)
         .navigationTitle(Text("Title Page").foregroundColor(target == .testament("new") ? .pink : .orange))
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
