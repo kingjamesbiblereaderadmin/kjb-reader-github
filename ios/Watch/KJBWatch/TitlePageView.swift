@@ -125,9 +125,6 @@ struct TitlePageView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 6)
-            // Start the text just below the pinned clock-area strip. Later
-            // lines scroll underneath it as the user moves down the page.
-            .padding(.top, 42)
             .padding(.bottom, 12)
         }
         // Owner 2026-12-04: a page taller than the screen scrolls, so the whole
@@ -170,12 +167,14 @@ struct TitlePageView: View {
         .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .overlay(alignment: .top) {
+        // Reserve the clock/header area instead of drawing over the scrolling
+        // title-page text. This keeps the testament heading from sitting under
+        // the pinned Old/New Testament strip.
+        .safeAreaInset(edge: .top, spacing: 0) {
             testamentTimeStrip
         }
         .navigationTitle("Title Page")
         .toolbar(.hidden, for: .navigationBar)
-        .ignoresSafeArea(edges: .top)
         .onAppear {
             switch target {
             case .testament(let key): lastTitlePage = key
