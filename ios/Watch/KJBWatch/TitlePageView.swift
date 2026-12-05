@@ -142,6 +142,8 @@ struct TitlePageView: View {
             testamentTimeStrip
         }
         .navigationTitle("Title Page")
+        .toolbar(.hidden, for: .navigationBar)
+        .ignoresSafeArea(edges: .top)
         .onAppear {
             switch target {
             case .testament(let key): lastTitlePage = key
