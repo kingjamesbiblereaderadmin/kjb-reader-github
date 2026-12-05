@@ -18,6 +18,7 @@ struct ChapterGrid: View {
         ScrollView {
             VStack(spacing: 8) {
                 Text(book.fullName)
+                    .id("pageTop")
                     .kjbFont(13, bold: true)
                     .foregroundColor(book.ot ? .orange : .pink)
                     .multilineTextAlignment(.center)
@@ -39,7 +40,7 @@ struct ChapterGrid: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Chapter \(chapter)")
-                    .id(chapter == 1 ? "pageTop" : "chapter-\(chapter)")
+                    .id("chapter-\(chapter)")
                 }
                 }
                 .padding(.horizontal, 8)
