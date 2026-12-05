@@ -22,8 +22,6 @@ struct TitlePageView: View {
     @AppStorage(Pref.speed) private var speed = 5
     @AppStorage(Pref.continueOn) private var continueOn = true
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
-    @State private var jumpToTopRequest = 0
-
     /// The lines this page prints, in the words of the front matter.
     private var lines: [String] {
         switch target {
@@ -113,37 +111,7 @@ struct TitlePageView: View {
             guard case .frontLine(let index) = spoken else { return }
             withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
         }
-        .onChange(of: jumpToTopRequest) { _ in
-            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(0, anchor: .top) }
         }
-        }
-        // Navigation controls sit in their own row below the title-page
-        // content, not floating over it in the clock/header area.
-        HStack(spacing: 14) {
-            if case .testament = target {
-                Button {
-                    speech.stop()
-                    nav.contentsSelector()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .semibold))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Back to book selector")
-            }
-            Button {
-                jumpToTopRequest &+= 1
-            } label: {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 12, weight: .semibold))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Jump to top of title page")
-                    .disabled(speech.playing)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 3)
-
         HStack(spacing: 8) {
             if target == .testament("new") {
                 NavigationLink(value: Place(abbr: "MAL", chapter: 4)) {
@@ -182,7 +150,6 @@ struct TitlePageView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .navigationTitle(Text("Title Page").foregroundColor(target == .testament("new") ? .pink : .orange))
-        .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             switch target {
             case .testament(let key): lastTitlePage = key
