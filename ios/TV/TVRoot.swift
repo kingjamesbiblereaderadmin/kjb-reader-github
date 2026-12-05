@@ -39,6 +39,7 @@ struct TVRoot: View {
     @State private var book: BookInfo?
     @State private var open: Place?
     @State private var page: TVPage?
+    @State private var sidePage: TVPage?
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
@@ -82,7 +83,7 @@ struct TVRoot: View {
                     // so left and right always step between them.
                     TVBookList(selected: book?.abbr, focus: $focus, open: { item in
                         lastPage = item
-                        page = item
+                        if case .testament = item { page = item } else { sidePage = item }
                     }) { picked in
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
@@ -93,7 +94,20 @@ struct TVRoot: View {
                     .frame(width: 540)
                     .focusSection()
 
-                    if let book {
+                    if let sidePage {
+                        Group {
+                            switch sidePage {
+                            case .gospel: TVGospelView(close: { self.sidePage = nil })
+                            case .search: TVSearchView(goHome: { self.sidePage = nil })
+                            case .text: TVTextSettingsView(close: { self.sidePage = nil })
+                            case .resources: TVResourcesView(close: { self.sidePage = nil })
+                            case .about: TVAboutView(close: { self.sidePage = nil })
+                            case .testament: EmptyView()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .focusSection()
+                    } else if let book {
                         TVChapterPicker(book: book, focus: $focus,
                                         showMenu: { focus = .page(.gospel) }) { place in
                             open = place
@@ -121,20 +135,13 @@ struct TVRoot: View {
                          skipTestamentPage: skipTestamentPage)
             }
             .navigationDestination(item: $page) { item in
-                switch item {
-                case .gospel: TVGospelView()
-                // Owner 2026-12-04: the search view opens the reader itself, so
-                // it hands back only the way to the main menu.
-                case .search: TVSearchView(goHome: { page = nil })
-                case .text: TVTextSettingsView()
-                case .resources: TVResourcesView()
-                case .about: TVAboutView()
-                case .testament(let key): TVTestamentPageView(key: key, autoPlay: autoPlayPage,
-                                                              open: { place, play in
-                    autoPlayChapter = play
-                    skipTestamentPage = play
-                    open = place
-                })
+                if case .testament(let key) = item {
+                    TVTestamentPageView(key: key, autoPlay: autoPlayPage,
+                                        open: { place, play in
+                        autoPlayChapter = play
+                        skipTestamentPage = play
+                        open = place
+                    })
                 }
             }
         }
@@ -161,6 +168,9 @@ struct TVRoot: View {
             // and set again a beat later, which gives the remote somewhere to
             // land, and with no page to return to the resting target takes it.
             land(lastPage.map { .page($0) })
+        }
+        .onChange(of: sidePage) { value in
+            if value == nil { land(lastPage.map { .page($0) }) }
         }
         .onChange(of: open) { value in
             // Back from a chapter: focus returns to the book that was opened.
@@ -204,8 +214,8 @@ private struct TVBookList: View {
                                 Label(item.title, systemImage: item.icon)
                                     .kjbFont(22)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 7)
-                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, 10)
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -1301,7 +1311,7 @@ private struct SpeakingGlow: ViewModifier {
 }
 
 private struct TVAboutView: View {
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first entry as it opens, so
     /// the first down press scrolls instead of being swallowed.
     @FocusState private var focused: String?
@@ -1336,7 +1346,7 @@ private struct TVAboutView: View {
         VStack(alignment: .leading, spacing: 0) {
 HStack {
                     Button {
-                        dismiss()
+                        close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(22)
@@ -1417,7 +1427,7 @@ ScrollView {
 /// The same "How to be saved" text the phone and watch show.
 private struct TVGospelView: View {
     @EnvironmentObject var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first block as it opens, so
     /// the first down press moves the page instead of being swallowed.
     @FocusState private var focused: String?
@@ -1441,7 +1451,7 @@ private struct TVGospelView: View {
         VStack(alignment: .leading, spacing: 0) {
 HStack {
                     Button {
-                        dismiss()
+                        close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(22)
@@ -1522,7 +1532,7 @@ ScrollView {
 /// Owner 2026-12-04: the text size and typeface for the whole app, so a reader
 /// who needs larger words or an accessibility face sets it once, here.
 private struct TVTextSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -1546,7 +1556,7 @@ private struct TVTextSettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
 HStack {
                     Button {
-                        dismiss()
+                        close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(22)
@@ -2095,7 +2105,7 @@ private struct TVSearchView: View {
 /// The phone's Resources list, shown as text: a television cannot open a browser,
 /// so the address is printed for the reader to use on another device.
 private struct TVResourcesView: View {
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first row as it opens, so
     /// the first down press scrolls instead of being swallowed.
     @FocusState private var focused: String?
@@ -2149,7 +2159,7 @@ private struct TVResourcesView: View {
         VStack(alignment: .leading, spacing: 0) {
 HStack {
                     Button {
-                        dismiss()
+                        close()
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(22)
