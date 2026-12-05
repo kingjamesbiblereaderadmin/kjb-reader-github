@@ -191,29 +191,13 @@ private struct TVBookList: View {
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
-    @State private var lastFocusedSection = "menu"
-
-    private func sectionKey(for target: TVFocus?) -> String? {
-        switch target {
-        case .page(.testament(let key)):
-            return key == "old" ? "old" : "new"
-        case .book(let abbr):
-            guard let selected = store.books.first(where: { $0.abbr == abbr }) else { return nil }
-            return selected.ot ? "old" : "new"
-        case .page:
-            return "menu"
-        case .chapter, .menu, .none:
-            return nil
-        }
-    }
-
     var body: some View {
-        // When focus enters a different Contents section, move that section's
-        // heading and its rows together to the top of this same scroll view.
-        // Only react to section changes, never to movement between rows in one
-        // section, so ordinary browsing does not keep snapping back to the top.
-        ScrollViewReader { proxy in
-            ScrollView {
+        // Let tvOS scroll naturally with remote focus. The section headers
+        // remain pinned, but we must not programmatically scroll to a section
+        // header when crossing the Old/New Testament boundary: doing so sends
+        // a long reverse journey (for example Matthew back to Malachi) to the
+        // beginning of the section instead of keeping the focused book in view.
+        ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
@@ -259,16 +243,6 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            .onChange(of: focus.wrappedValue) { target in
-                guard let nextSection = sectionKey(for: target),
-                      nextSection != lastFocusedSection else { return }
-                lastFocusedSection = nextSection
-                let headingID = "section-header-\(nextSection)"
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(headingID, anchor: .top)
-                }
-            }
-        }
     }
 
     /// Opaque pinned heading for the active contents section.
