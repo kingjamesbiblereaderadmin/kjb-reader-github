@@ -11,7 +11,7 @@ struct SavedView: View {
         List {
             Section {
             if store.saved.isEmpty {
-                Text("Tap a verse while reading to save or highlight it.")
+                Text("Saved verses appear here with their highlight colours.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(store.saved) { item in
