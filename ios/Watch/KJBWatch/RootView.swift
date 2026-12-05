@@ -151,18 +151,6 @@ struct RootView: View {
                     .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
                 }
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                proxy.scrollTo("homeTop", anchor: .top)
-                            }
-                        } label: {
-                            Label("Top", systemImage: "arrow.up")
-                        }
-                        .accessibilityLabel("Jump to top of home")
-                    }
-                }
             }
             // A custom principal toolbar title keeps the title in the native
             // navigation area while allowing its foreground gradient to render.
