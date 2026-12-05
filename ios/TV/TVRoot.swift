@@ -218,7 +218,7 @@ private struct TVBookList: View {
                     } header: {
                         sectionHeading("MENU")
                             .frame(height: 42, alignment: .bottomLeading)
-                            .background(.regularMaterial)
+                            .background(Color.black)
                     }
 
                     Section {
@@ -230,7 +230,7 @@ private struct TVBookList: View {
                         sectionHeading("OLD TESTAMENT")
                             .id("section-start-old")
                             .frame(height: 42, alignment: .bottomLeading)
-                            .background(.regularMaterial)
+                            .background(Color.black)
                     }
 
                     Section {
@@ -242,7 +242,7 @@ private struct TVBookList: View {
                         sectionHeading("NEW TESTAMENT")
                             .id("section-start-new")
                             .frame(height: 42, alignment: .bottomLeading)
-                            .background(.regularMaterial)
+                            .background(Color.black)
                     }
                 }
                 .padding(.horizontal, 4)
@@ -386,26 +386,28 @@ private struct TVChapterPicker: View {
                 .foregroundStyle(.primary)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 14)], spacing: 14) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 18)], spacing: 18) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
                                 .kjbFont(26)
-                                .frame(width: 76, height: 76)
+                                .frame(width: 88, height: 88)
                                 .contentShape(Circle())
+                                .padding(12)
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.circle)
                         .focused(focus, equals: .chapter(chapter))
                     }
                 }
-                // Extra inset on every edge keeps the tvOS focus ring fully
-                // visible, especially around the first row at the top.
-                .padding(.horizontal, 24)
-                .padding(.top, 28)
-                .padding(.bottom, 48)
+                // Keep the focus-effect circle wholly inside the scroll viewport.
+                // The larger top inset protects the first row from the clipped
+                // edge of the chapter picker when it receives initial focus.
+                .padding(.horizontal, 36)
+                .padding(.top, 44)
+                .padding(.bottom, 56)
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .scrollIndicators(.visible)
@@ -659,8 +661,9 @@ private struct TVReader: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { laidOut = true }
             // Owner 2026-12-04: focus is taken again once the page is shown, so
             // the first press is never swallowed while the page is being laid out.
+            // Explicit default focus on the Play button handles the initial
+            // landing; only search results need to move focus to a chosen verse.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                focusedControl = "play"
                 if let chosen = highlightVerse { focusedVerse = chosen }
             }
         }
@@ -979,6 +982,7 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "play")
+                    .defaultFocus($focusedControl, "play")
                     Button {
                         // Stop halts narration in place. Keep the current
                         // verse, scroll position and stanza context unchanged.
