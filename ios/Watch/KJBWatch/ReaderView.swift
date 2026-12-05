@@ -199,11 +199,11 @@ struct ReaderView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
-            // The menu always returns to the root screen, rather than pushing
-            // another Contents route onto a stack that may already contain one.
+            // The menu always returns to the book selector, regardless of
+            // which reader or title-page route opened it.
             Button {
                 speech.stop()
-                nav.home()
+                nav.contentsSelector()
             } label: {
                 Image(systemName: "list.bullet")
                     .font(.system(size: 11, weight: .semibold))
@@ -538,7 +538,7 @@ struct ReaderView: View {
             .overlay(alignment: .topLeading) {
                 Button {
                     speech.stop()
-                    nav.home()
+                    nav.contentsSelector()
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 12, weight: .semibold))
