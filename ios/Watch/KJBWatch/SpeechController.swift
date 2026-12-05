@@ -437,29 +437,40 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         #else
         synth.speak(utterance)
+        // tvOS can take longer than one short polling interval to report that
+        // its first utterance has started. Retrying after only 0.9s could queue
+        // a second voice over the first and produce a startup burst or echo.
+        // Wait for a real start/progress signal, and cancel the silent attempt
+        // before submitting a fallback utterance.
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 900_000_000)
-            guard self.generation == stamp, self.playing,
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            guard self.generation == stamp, self.active, self.playing,
+                  !self.voiceStarted, !self.voiceProgress,
                   !self.synth.isSpeaking, !self.synth.isPaused,
-                  !self.voiceStarted else { return }
-            self.note("quiet after 0.9s, trying the plain voice")
+                  self.lastUtterance == ObjectIdentifier(utterance) else { return }
+            self.note("no speech start after 1.8s; retrying with plain British voice")
+            if self.synth.isSpeaking || self.synth.isPaused {
+                self.synth.stopSpeaking(at: .immediate)
+            }
             let retry = AVSpeechUtterance(string: plainChapter)
             retry.rate = keptRate
             retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
             self.lastUtterance = ObjectIdentifier(retry)
             self.synth.speak(retry)
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 1_600_000_000)
-                guard self.generation == stamp, self.playing,
-                      !self.synth.isSpeaking, !self.synth.isPaused,
-                      !self.voiceStarted else { return }
-                self.note("still quiet, speaking with the system voice")
-                let last = AVSpeechUtterance(string: plainChapter)
-                last.rate = keptRate
-                last.voice = nil
-                self.lastUtterance = ObjectIdentifier(last)
-                self.synth.speak(last)
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            guard self.generation == stamp, self.active, self.playing,
+                  !self.voiceStarted, !self.voiceProgress,
+                  !self.synth.isSpeaking, !self.synth.isPaused,
+                  self.lastUtterance == ObjectIdentifier(retry) else { return }
+            self.note("British voice did not start; retrying with system voice")
+            if self.synth.isSpeaking || self.synth.isPaused {
+                self.synth.stopSpeaking(at: .immediate)
             }
+            let last = AVSpeechUtterance(string: plainChapter)
+            last.rate = keptRate
+            last.voice = nil
+            self.lastUtterance = ObjectIdentifier(last)
+            self.synth.speak(last)
         }
         #endif
     }
