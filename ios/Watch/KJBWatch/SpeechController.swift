@@ -199,7 +199,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
             try session.setActive(true)
         } catch {
-            note("Audio session could not start: \\(error.localizedDescription)")
+            note("Audio session could not start: \(error.localizedDescription)")
             completion = nil
             return
         }
@@ -233,7 +233,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         playing = true
         paused = false
         light(cues[0].kind)
-        note("Starting continuous reading: \\(cues.count) cues, \\(plan.0.count) characters, voice \\(utterance.voice?.name ?? "system"), rate \\(String(format: "%.2f", utterance.rate))")
+        note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
 
         // The synthesizer owns one continuous chapter utterance. Do not queue
         // per-verse utterances or launch a timed second copy during startup.
