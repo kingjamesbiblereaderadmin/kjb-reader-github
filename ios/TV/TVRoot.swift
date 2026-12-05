@@ -192,16 +192,13 @@ private struct TVBookList: View {
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     var body: some View {
-        // Keep one fixed, three-line heading band above the scrolling contents.
-        // Do not use multiple pinned Section headers: tvOS stacks them as the
-        // remote moves into the next section, which caused MENU and OLD TESTAMENT
-        // to remain over the Title Page and Genesis rows.
+        // Each heading is the header of its own section. Keep the headings
+        // in the scrolling section hierarchy; do not pin them independently,
+        // because tvOS stacks pinned headers and makes them overlap.
         ScrollViewReader { proxy in
-            VStack(spacing: 0) {
-                contentsSectionHeaders
-
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 14) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    Section {
                         contentsSectionBody {
                             ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                                 Button {
@@ -216,7 +213,11 @@ private struct TVBookList: View {
                                 .focused(focus, equals: .page(item))
                             }
                         }
+                    } header: {
+                        contentsSectionHeader("MENU")
+                    }
 
+                    Section {
                         contentsSectionBody {
                             titleRow("old", "Title Page")
                                 .id("section-start-old")
@@ -224,7 +225,11 @@ private struct TVBookList: View {
                                 row(b).id(b.abbr)
                             }
                         }
+                    } header: {
+                        contentsSectionHeader("OLD TESTAMENT")
+                    }
 
+                    Section {
                         contentsSectionBody {
                             titleRow("new", "Title Page")
                                 .id("section-start-new")
@@ -232,28 +237,28 @@ private struct TVBookList: View {
                                 row(b).id(b.abbr)
                             }
                         }
+                    } header: {
+                        contentsSectionHeader("NEW TESTAMENT")
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 40)
                 }
-                .coordinateSpace(name: "tvContentsScroll")
-                .frame(maxHeight: .infinity)
-                .scrollIndicators(.visible)
-                // Keep the selected testament title page visible without
-                // animating the contents list.
-                .onChange(of: focus.wrappedValue) { value in
-                    guard case .page(.testament(let key))? = value else { return }
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        proxy.scrollTo("section-start-\(key)", anchor: .top)
-                    }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 40)
+            }
+            .coordinateSpace(name: "tvContentsScroll")
+            .frame(maxHeight: .infinity)
+            .scrollIndicators(.visible)
+            .onChange(of: focus.wrappedValue) { value in
+                guard case .page(.testament(let key))? = value else { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    proxy.scrollTo("section-start-\(key)", anchor: .top)
                 }
             }
         }
     }
 
-    /// Content card kept separate from the fixed heading band.
+    /// Content card kept separate from its section heading.
     private func contentsSectionBody<Content: View>(
         @ViewBuilder content: () -> Content
     ) -> some View {
@@ -272,7 +277,7 @@ private struct TVBookList: View {
         )
     }
 
-    /// Fixed section labels remain opaque and readable above the scrolling rows.
+    /// Each section heading is displayed immediately above its own section.
     private func contentsSectionHeader(_ title: String) -> some View {
         Text(title)
             .kjbFont(20, bold: true)
@@ -305,18 +310,6 @@ private struct TVBookList: View {
     /// before Genesis and before Matthew.
 
 
-    /// Three distinct fixed header lines, separated from one another.
-    /// This entire band remains stationary while the contents below scroll.
-    private var contentsSectionHeaders: some View {
-        VStack(spacing: 0) {
-            contentsSectionHeader("MENU")
-            Divider().overlay(.white.opacity(0.16))
-            contentsSectionHeader("OLD TESTAMENT")
-            Divider().overlay(.white.opacity(0.16))
-            contentsSectionHeader("NEW TESTAMENT")
-        }
-        .background(.ultraThinMaterial)
-    }
 
     private func titleRow(_ key: String, _ label: String) -> some View {
         Button {
