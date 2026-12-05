@@ -1364,7 +1364,7 @@ struct ReaderView: View {
     }
 }
 
-/// What a tap on a verse offers: listen from it, save it, or highlight it.
+/// A saved verse is its colour highlight; choosing a colour saves it.
 struct VerseActions: View {
     @EnvironmentObject var store: BibleStore
     let place: Place
@@ -1380,13 +1380,7 @@ struct VerseActions: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Button { done(true) } label: { Label("Listen from here", systemImage: "play.fill") }
-            Button {
-                store.toggleSaved(place.abbr, place.chapter, verse.n)
-                done(false)
-            } label: {
-                Label(saved ? "Remove from saved" : "Save verse", systemImage: saved ? "bookmark.slash" : "bookmark")
-            }
-            Section("Highlight") {
+            Section("Save with colour") {
                 HStack(spacing: 8) {
                     ForEach(Mark.allCases) { mark in
                         Button {
@@ -1396,14 +1390,19 @@ struct VerseActions: View {
                             Circle().fill(mark.color)
                                 .frame(width: 22, height: 22)
                                 .overlay(Circle().stroke(Color.white, lineWidth: current == mark ? 2 : 0))
+                                .overlay(Circle().stroke(Color.primary.opacity(current == mark ? 0 : 0.35), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Save with \(mark.rawValue) highlight")
+                        .accessibilityAddTraits(current == mark ? .isSelected : [])
                     }
                 }
-                if current != nil {
-                    Button("Clear highlight") {
+                if saved {
+                    Button(role: .destructive) {
                         store.setMark(nil, place.abbr, place.chapter, verse.n)
                         done(false)
+                    } label: {
+                        Label("Remove saved verse", systemImage: "bookmark.slash")
                     }
                 }
             }
