@@ -72,6 +72,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// so the retry used to fire on a voice that was already on its way and
     /// queue a second reading behind it, which was heard as a long silence.
     private var voiceStarted = false
+    /// Configure Watch playback once at controller startup. Re-activating the
+    /// audio session on every Play press can block the UI thread.
+    private var watchSessionStatus = "not configured"
     /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
     /// show it, so a silent watch can say why it is silent.
     @Published private(set) var lastEvent: String =
@@ -85,6 +88,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     override init() {
         super.init()
         synth.delegate = self
+        #if os(watchOS)
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default, options: [])
+            try session.setActive(true, options: [])
+            watchSessionStatus = "configured at controller startup"
+        } catch {
+            watchSessionStatus = "configuration error: \\(error.localizedDescription)"
+        }
+        #endif
     }
 
     /// Owner 2026-12-04: read with the British Apple voice. The best quality
