@@ -720,20 +720,22 @@ struct ReaderView: View {
                     // The book's colophon closes the last chapter, and the two
                     // end markers close Malachi and Revelation.
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.frontMatter(colophon, size: size, face: face))
-                            // Match the book, stanza and subscript highlight:
-                            // apply the wash to the text before full-width layout
-                            // and spacing, using the same corner radius.
-                            .background(
-                                RoundedRectangle(cornerRadius: 3)
-                                    .fill(speech.active && speech.spoken == .end
-                                          ? Color.accentColor.opacity(0.30) : Color.clear)
-                            )
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 8)
-                            .id("end")
+                        VStack(spacing: 3) {
+                            ForEach(Array(colophonLines(colophon).enumerated()), id: \.offset) { index, line in
+                                Text(AttributedString.frontMatter(line, size: size, face: face))
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 3)
+                                            .fill(speech.active && speech.spoken == .endLine(index)
+                                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    )
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity)
+                                    .id("end-\(index)")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -753,7 +755,10 @@ struct ReaderView: View {
                             )
                             .id("end")
                     }
-                    if let next = store.neighbour(of: place, step: 1) {
+                    // Keep the chapter-navigation button available while
+                    // browsing, but remove it during narration so it never
+                    // appears beneath the final verses or colophon.
+                    if !speech.active, let next = store.neighbour(of: place, step: 1) {
                         Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
                             .font(.system(size: 12))
                             .lineLimit(1)
@@ -1332,6 +1337,13 @@ struct ReaderView: View {
         store.last = next
     }
 
+    /// Keep each printed colophon line as its own reading and highlight unit.
+    private func colophonLines(_ text: String) -> [String] {
+        text.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
     /// Start reading aloud, or pause and resume what is already playing.
     private func listen(from verse: Int?, announceBook: Bool = true, announce: Bool = true) {
         if verse == nil && speech.active { speech.toggle(); return }
@@ -1343,11 +1355,13 @@ struct ReaderView: View {
             : (announceBook ? "\(name), chapter \(place.chapter)"
                             : "Chapter \(place.chapter)")
         let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        let after = [store.front.colophonText(place.abbr, place.chapter),
-                     store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        let colophon = store.front.colophonText(place.abbr, place.chapter)
+        let lines = colophon.map { colophonLines($0) } ?? []
+        let marker = [store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        let after = lines + marker
         playingPlace = place
         speech.start(title: announcement, verses: verses, from: verse, speed: speed,
-                     before: before, after: after) {
+                     before: before, after: after, colophonLineCount: lines.count) {
             // The chapter is finished: carry on into the next one, unless the
             // owner has switched Continue off in Settings, in which case the
             // reading stops at the end of the chapter.
