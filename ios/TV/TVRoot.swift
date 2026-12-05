@@ -225,6 +225,7 @@ private struct TVBookList: View {
                             }
                         } header: {
                             contentsSectionHeader("OLD TESTAMENT")
+                                .id("section-header-old")
                         }
 
                         Section {
@@ -235,6 +236,7 @@ private struct TVBookList: View {
                             }
                         } header: {
                             contentsSectionHeader("NEW TESTAMENT")
+                                .id("section-header-new")
                         }
                     }
                     .padding(.horizontal, 4)
@@ -259,7 +261,9 @@ private struct TVBookList: View {
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        proxy.scrollTo("section-start-\(key)", anchor: .top)
+                        // Align the pinned section heading itself. Scrolling the Title Page row
+                        // to the top put that row underneath the pinned heading.
+                        proxy.scrollTo("section-header-\(key)", anchor: .top)
                     }
                 }
             }
