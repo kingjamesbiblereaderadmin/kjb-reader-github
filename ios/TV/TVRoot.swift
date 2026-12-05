@@ -204,43 +204,36 @@ private struct TVBookList: View {
         // back from a chapter lands on the book that was actually chosen.
         ScrollViewReader { proxy in
             ScrollView {
-                // Each heading belongs to its own section. Pinned section
-                // headers stay at the top while their books are scrolled,
-                // then the next testament header takes over at its boundary.
-                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: [.sectionHeaders]) {
-                    Section {
-                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                            Button {
-                                open(item)
-                            } label: {
-                                Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
-                                    .padding(.horizontal, 10)
-                            }
-                            .focused(focus, equals: .page(item))
+                // Keep all three section labels as ordinary, eagerly laid-out
+                // rows in the scrolling column. Lazy pinned Section headers on
+                // tvOS were appearing late (sometimes only at Joshua) and
+                // replacing one another, rather than remaining with their own
+                // testament's books.
+                VStack(alignment: .leading, spacing: 4) {
+                    sectionHeading("MENU").id("section-menu")
+                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                        Button {
+                            open(item)
+                        } label: {
+                            Label(item.title, systemImage: item.icon)
+                                .kjbFont(22)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 4)
+                                .padding(.horizontal, 10)
                         }
-                    } header: {
-                        header("MENU")
+                        .focused(focus, equals: .page(item))
                     }
 
-                    Section {
-                        titleRow("old", "Title Page")
-                        ForEach(store.books.filter { $0.ot }) { b in
-                            row(b).id(b.abbr)
-                        }
-                    } header: {
-                        header("OLD TESTAMENT")
+                    sectionHeading("OLD TESTAMENT").id("section-old")
+                    titleRow("old", "Title Page")
+                    ForEach(store.books.filter { $0.ot }) { b in
+                        row(b).id(b.abbr)
                     }
 
-                    Section {
-                        titleRow("new", "Title Page")
-                        ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b).id(b.abbr)
-                        }
-                    } header: {
-                        header("NEW TESTAMENT")
+                    sectionHeading("NEW TESTAMENT").id("section-new")
+                    titleRow("new", "Title Page")
+                    ForEach(store.books.filter { !$0.ot }) { b in
+                        row(b).id(b.abbr)
                     }
                 }
                 .padding(.horizontal, 4)
@@ -298,6 +291,16 @@ private struct TVBookList: View {
                 proxy.scrollTo(abbr, anchor: .center)
             }
         }
+    }
+
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(15, bold: true)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.top, 14)
+            .padding(.bottom, 5)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Owner 2026-12-04: every row of the contents in the order it appears, so
@@ -813,6 +816,19 @@ private struct TVReader: View {
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: tallerThanPage ? .top : .center)
+                }
+            }
+            // The speech controller uses the same verse number for a
+            // stanza's spoken name and its opening verse. The current-verse
+            // observer therefore does not fire a second time when the words
+            // begin. Follow the spoken-part transition explicitly so the
+            // opening verse, not the previous stanza, lands at the top.
+            .onChange(of: speech.spoken) { spoken in
+                guard speech.active, case .verse(let verse) = spoken,
+                      verses.first(where: { $0.n == verse })?.h != nil else { return }
+                readVerse = verse
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(verse, anchor: .top)
                 }
             }
             .onChange(of: speech.current) { verse in
