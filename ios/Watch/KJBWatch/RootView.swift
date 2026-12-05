@@ -80,17 +80,20 @@ struct RouteTitleModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .navigationTitle("")
+            // Apply the page accent to the navigation container as well as
+            // the custom title; watchOS otherwise inherits the system toolbar
+            // tint and can render principal-item content in neutral grey.
+            .tint(route.tint)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 4) {
                         Image(systemName: route.icon)
-                            .symbolRenderingMode(.monochrome)
-                            .foregroundColor(route.tint)
+                            .symbolRenderingMode(.hierarchical)
                         Text(route.title)
-                            .foregroundColor(route.tint)
                     }
                     .kjbFont(13, bold: true)
-                    .foregroundColor(route.tint)
+                    .foregroundStyle(route.tint)
+                    .tint(route.tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 }
@@ -209,15 +212,17 @@ struct RootView: View {
             }
         }
         .buttonStyle(.plain)
+        .tint(.orange)
     }
 
     private var continueCardLabel: some View {
             HStack(spacing: 7) {
                 Image(systemName: "book.fill")
                     .font(.system(size: 16, weight: .semibold))
-                    .symbolRenderingMode(.monochrome)
-                    .foregroundColor(.orange)
+                    .symbolRenderingMode(.hierarchical)
                     .frame(width: 20)
+                    .foregroundStyle(Color.orange)
+                    .tint(.orange)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
                         .kjbFont(9, bold: true)
