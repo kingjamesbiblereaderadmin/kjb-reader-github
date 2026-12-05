@@ -694,7 +694,7 @@ struct ReaderView: View {
                     startedCarry = true
                     nav.carryOn = false
                     speech.beginHandover()
-                    try? await Task.sleep(nanoseconds: 750_000_000)
+                    try? await Task.sleep(nanoseconds: 950_000_000)
                     guard !Task.isCancelled else { return }
                     if !speech.active { listen(from: nil) }
                 }
