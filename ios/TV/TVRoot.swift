@@ -205,7 +205,7 @@ private struct TVBookList: View {
         // Keep section headings anchored while their own contents scroll.
         // The generous spacing separates MENU, OLD TESTAMENT and NEW TESTAMENT.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 32, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(alignment: .leading, spacing: 20, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             Button {
@@ -213,15 +213,15 @@ private struct TVBookList: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Label(item.title, systemImage: item.icon)
-                                        .kjbFont(20)
+                                        .kjbFont(18)
                                     Spacer(minLength: 0)
                                     Image(systemName: "chevron.right")
-                                        .kjbFont(14, bold: true)
+                                        .kjbFont(12, bold: true)
                                         .foregroundStyle(.secondary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 2)
-                                .padding(.horizontal, 8)
+                                .padding(.vertical, 0)
+                                .padding(.horizontal, 6)
                             }
                             .focused(focus, equals: .page(item))
                         }
@@ -266,7 +266,7 @@ private struct TVBookList: View {
             .tracking(1.2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 44, alignment: .center)
+            .frame(height: 40, alignment: .center)
             .background(Color.black)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
@@ -296,10 +296,10 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(18)
+                .kjbFont(17)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 2)
-                .padding(.horizontal, 8)
+                .padding(.vertical, 0)
+                .padding(.horizontal, 6)
         }
         .focused(focus, equals: .page(.testament(key)))
     }
@@ -317,12 +317,12 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 10) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(12, bold: true)
+                    .kjbFont(11, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 22, height: 22)
+                    .frame(width: 20, height: 20)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(22)
+                    .kjbFont(20)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -331,8 +331,8 @@ private struct TVBookList: View {
                         .kjbFont(16, bold: true)
                 }
             }
-            .padding(.vertical, 2)
-            .padding(.horizontal, 8)
+            .padding(.vertical, 0)
+            .padding(.horizontal, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .focused(focus, equals: .book(b.abbr))
