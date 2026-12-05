@@ -139,6 +139,7 @@ struct TitlePageView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Jump to top of title page")
+                    .disabled(speech.playing)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 3)
