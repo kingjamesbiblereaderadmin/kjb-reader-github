@@ -92,6 +92,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// hopped onto MainActor separately. Ignore an older queued callback if a
     /// newer range has already been applied, so the highlight cannot fall behind.
     private var lastCallbackLocation = -1
+    /// Limit Watch-only visual progress publications so word callbacks do not
+    /// make SwiftUI redraw and relayout the reader for every spoken word.
+    private var lastMeterSegmentIndex = -1
+    private var lastMeterValue = 0.0
     /// Watch audio-session status, configured lazily on the first playback
     /// request so app startup and menu interaction never wait for audio setup.
     private var watchSessionStatus = "not configured"
@@ -194,6 +198,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         pauseWhenStarted = false
         voiceProgress = false
         lastCallbackLocation = -1
+        lastMeterSegmentIndex = -1
+        lastMeterValue = 0
         self.onFinished = onFinished
         var sessionInfo = "none"
         #if os(visionOS)
@@ -207,7 +213,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Re-assert and activate the playback session before every chapter
             // or title-page narration. A previous chapter may have allowed the
             // system to deactivate or change the audio route.
-            try session.setCategory(.playback, mode: .default, options: [])
+            // Spoken-audio mode gives watchOS the correct routing and audio
+            // handling for narration rather than treating Bible reading as
+            // generic media playback.
+            try session.setCategory(.playback, mode: .spokenAudio, options: [])
             try session.setActive(true, options: [])
             watchSessionConfigured = true
             watchSessionStatus = "playback session active for this narration"
@@ -393,6 +402,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         spokenText = plain
         litIndex = 0
         meter.value = 0
+        lastMeterSegmentIndex = -1
+        lastMeterValue = 0
         // Prepare the opening item before the synthesizer is allowed to speak.
         // The delegate's first word-range callback can arrive after the audio
         // has already begun, which made the opening highlight appear late (and
@@ -549,6 +560,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         segments.removeAll()
         lastUtterance = nil
         lastCallbackLocation = -1
+        lastMeterSegmentIndex = -1
+        lastMeterValue = 0
+        meter.value = 0
         if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         playing = false
         paused = false
@@ -640,8 +654,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // position. Otherwise SwiftUI can briefly apply the new segment's
         // progress to the previous verse's TextRenderer.
         light(segment.spoken)
-        meter.value = min(1, max(0,
+        let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, segment.displayLength))))
+        // Keep verse/heading changes immediate, but publish intra-line progress
+        // only after a visible step. This avoids a SwiftUI update for every word
+        // while preserving a smooth enough moving highlight on the small screen.
+        if index != lastMeterSegmentIndex || abs(progress - lastMeterValue) >= 0.025 {
+            lastMeterSegmentIndex = index
+            lastMeterValue = progress
+            meter.value = progress
+        }
     }
 
     private func light(_ part: Spoken) {
