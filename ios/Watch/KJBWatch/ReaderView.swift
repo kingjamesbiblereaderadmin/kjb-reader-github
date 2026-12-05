@@ -118,6 +118,9 @@ struct ReaderView: View {
     /// Owner 2026-12-05: a completed testament page reveals the first chapter
     /// before its narration begins, and only carries on while Continue is on.
     @State private var chapterCarryPending = false
+    /// Triggers the reader task even when the title page is opened from the
+    /// same chapter (for example, Previous on Genesis 1).
+    @State private var chapterCarryRequest = 0
 
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
@@ -554,6 +557,7 @@ struct ReaderView: View {
         // Remember the setting at the point of hand-off. The chapter itself is
         // shown first; its voice starts only after the page-turn animation.
         chapterCarryPending = continueOn
+        if continueOn { chapterCarryRequest &+= 1 }
         withAnimation(.easeInOut(duration: 0.30)) {
             testamentPage = nil
             place = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
@@ -663,7 +667,7 @@ struct ReaderView: View {
                     ?? tops.min { $0.value < $1.value }?.key
                 if let top, top != topVerse { topVerse = top }
             }
-            .task(id: "\(place.abbr)-\(place.chapter)") {
+            .task(id: "\(place.abbr)-\(place.chapter)-\(chapterCarryRequest)") {
                 load()
                 // A chapter opened by Continue on a title page waits for the
                 // navigation animation to finish before the Watch starts speaking.
