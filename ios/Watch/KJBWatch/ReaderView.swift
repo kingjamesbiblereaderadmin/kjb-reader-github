@@ -93,6 +93,8 @@ struct ReaderView: View {
     @State private var playingPlace: Place?
     /// The verse at the top of the screen, used to name the stanza in the strip.
     @State private var topVerse: Int?
+    /// Manual scrolling changes the strip only after a printed stanza heading has passed above the text viewport.
+    @State private var passedStanzaVerse: Int?
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -434,10 +436,16 @@ struct ReaderView: View {
         speech.active && speech.onHeading
     }
 
-    /// The section heading that owns the verse on screen, or the verse being read
-    /// aloud, so the strip follows the reader down the chapter.
+    /// During narration, follow the verse the voice has reached. During manual
+    /// scrolling, keep the previous stanza in the strip until the next printed
+    /// heading has actually passed above the text viewport.
     private var currentStanzaVerse: Verse? {
-        let n = speech.active ? (speech.current ?? verses.first?.n) : topVerse
+        if speech.active {
+            let n = speech.current ?? verses.first?.n
+            guard let n else { return nil }
+            return verses.last { $0.n <= n && $0.h != nil }
+        }
+        let n = passedStanzaVerse ?? verses.first(where: { $0.h != nil })?.n
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -720,6 +728,24 @@ struct ReaderView: View {
                 let top = above.max { $0.value < $1.value }?.key
                     ?? tops.min { $0.value < $1.value }?.key
                 if let top, top != topVerse { topVerse = top }
+
+                // RowTop measures the whole verse row, including its printed
+                // stanza heading. Do not switch the strip merely when the
+                // heading reaches the top edge; wait until it has moved clear
+                // of the reading area. Keep the last passed heading even after
+                // LazyVStack stops reporting that off-screen row.
+                if !speech.active {
+                    let passed = verses
+                        .filter { $0.h != nil }
+                        .filter { verse in
+                            guard let y = tops[verse.n] else { return false }
+                            return y <= -18
+                        }
+                        .last
+                    if let passed, passedStanzaVerse != passed.n {
+                        passedStanzaVerse = passed.n
+                    }
+                }
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
