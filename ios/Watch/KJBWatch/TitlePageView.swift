@@ -59,7 +59,25 @@ struct TitlePageView: View {
             .overlay(alignment: .bottom) {
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
             }
-            .allowsHitTesting(false)
+            .overlay(alignment: .topLeading) {
+                if case .testament = target {
+                    Button {
+                        speech.stop()
+                        nav.home()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(width: 28, height: 28)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.leading, 5)
+                    .padding(.top, 6)
+                    .accessibilityLabel("Back to main menu")
+                }
+            }
+            .frame(maxWidth: .infinity)
     }
 
     var body: some View {
@@ -107,8 +125,8 @@ struct TitlePageView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 6)
-            // Keep the opening lines below the fixed clock strip; as the page
-            // scrolls, later lines pass behind the translucent strip.
+            // Start the text just below the pinned clock-area strip. Later
+            // lines scroll underneath it as the user moves down the page.
             .padding(.top, 42)
             .padding(.bottom, 12)
         }
@@ -125,15 +143,12 @@ struct TitlePageView: View {
         }
         }
         HStack(spacing: 8) {
-            if target == .testament("old") {
-                Button {
-                    speech.stop()
-                    nav.home()
-                } label: {
+            if target == .testament("new") {
+                NavigationLink(value: Place(abbr: "MAL", chapter: 4)) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 12))
                 }
-                .accessibilityLabel("Back to main menu")
+                .accessibilityLabel("Previous: Malachi 4")
             }
             Button { readPage() } label: {
                 Label(speech.playing ? "Pause" : "Listen",
@@ -142,12 +157,19 @@ struct TitlePageView: View {
             }
             if let first = firstChapter {
                 NavigationLink { ReaderView(place: first, carryOn: continueOn) } label: {
-                    Text("Continue").font(.system(size: 12))
+                    if case .testament = target {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12))
+                    } else {
+                        Text("Continue").font(.system(size: 12))
+                    }
                 }
+                .accessibilityLabel("Continue to chapter 1")
             }
         }
         .padding(.bottom, 2)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .top) {
             testamentTimeStrip
         }
