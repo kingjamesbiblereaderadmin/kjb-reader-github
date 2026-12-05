@@ -202,7 +202,6 @@ enum TVFocus: Hashable {
 /// than jumping across rows.
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
-    @State private var contentsSection = "MENU"
     let selected: String?
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
@@ -249,28 +248,13 @@ private struct TVBookList: View {
                         }
                     }
                     .padding(.horizontal, 4)
-                    .padding(.top, 56)
+                    .padding(.top, 104)
                     .padding(.bottom, 40)
                 }
                 .coordinateSpace(name: "tvContentsScroll")
-                .onPreferenceChange(TVContentsBoundary.self) { positions in
-                    // Switch the anchored label only when the corresponding
-                    // testament boundary reaches the top of the list viewport.
-                    if let newY = positions["new"], newY <= 56 {
-                        contentsSection = "NEW TESTAMENT"
-                    } else if let oldY = positions["old"], oldY <= 56 {
-                        contentsSection = "OLD TESTAMENT"
-                    } else if let oldY = positions["old"], oldY > 28 {
-                        // The old testament boundary is still below the top:
-                        // the menu rows are the active section.
-                        contentsSection = "MENU"
-                    }
-                    // If LazyVStack has discarded both zero-height markers
-                    // after they have scrolled offscreen, retain the last
-                    // section instead of incorrectly reverting to MENU.
-                }
+                
                 .overlay(alignment: .topLeading) {
-                    activeContentsHeader
+                    contentsHeaders
                         .zIndex(1)
                 }
             }
@@ -338,26 +322,31 @@ private struct TVBookList: View {
         return rows
     }
 
-    /// The active contents section is fixed above the scrolling list. Its
-    /// label follows the actual scroll position, not remote focus, so opening
-    /// a title page cannot change or carry this heading onto that page.
-    private var activeContentsHeader: some View {
-        Group {
-            if contentsSection == "MENU" {
-                Text("MENU")
-                    .kjbFont(20, bold: true)
-                    .foregroundStyle(.secondary)
-                    .tracking(1.5)
-                    .padding(.horizontal, 10)
-                    .padding(.top, 4)
-                    .padding(.bottom, 4)
-            } else {
-                header(contentsSection)
-            }
+    /// All three contents headings remain visible together above the
+    /// scrolling list. They are display-only, never focusable or hover targets.
+    private var contentsHeaders: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("MENU")
+                .kjbFont(20, bold: true)
+                .foregroundStyle(.secondary)
+                .tracking(1.5)
+            Text("OLD TESTAMENT")
+                .kjbFont(20, bold: true)
+                .foregroundStyle(.primary)
+                .tracking(1.5)
+            Text("NEW TESTAMENT")
+                .kjbFont(20, bold: true)
+                .foregroundStyle(.primary)
+                .tracking(1.5)
         }
+        .padding(.horizontal, 10)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.clear)
         .focusable(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityHidden(true)
     }
 
     /// Zero-height marker used to detect when a testament section reaches
