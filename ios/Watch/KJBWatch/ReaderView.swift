@@ -206,15 +206,14 @@ struct ReaderView: View {
                     speech.stop()
                     nav.contentsSelector()
                 } label: {
-                    Image(systemName: "list.bullet")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 24, height: 24)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .contentShape(Circle())
+                    Label("Contents", systemImage: "list.bullet")
+                        .font(.system(size: 10, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
                 .accessibilityLabel("Book Contents")
-                .transition(.opacity)
             }
             Spacer(minLength: 0)
             Button { move(-1) } label: {
