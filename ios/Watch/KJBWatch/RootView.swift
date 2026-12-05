@@ -58,6 +58,12 @@ final class Nav: ObservableObject {
 
     func home() { path = NavigationPath() }
 
+    /// Pop exactly one destination, preserving the page underneath Contents.
+    func back() {
+        guard !path.isEmpty else { return }
+        path.removeLast()
+    }
+
     /// Return to the book selector (Contents), not the Watch app dashboard.
     func contentsSelector() {
         // Preserve the exact page the reader came from. Contents is pushed
@@ -329,7 +335,7 @@ struct ContentsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        dismiss()
+                        nav.back()
                     } label: {
                         Label("Back", systemImage: "chevron.left")
                     }
