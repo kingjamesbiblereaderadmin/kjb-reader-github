@@ -508,7 +508,7 @@ struct ReaderView: View {
         // The strip and menu control are anchored to the physical top edge,
         // in the Watch clock area, while the title text scrolls underneath.
         .overlay(alignment: .top) {
-            testamentTimeStrip(key)
+            testamentTimeStrip
         }
         .ignoresSafeArea(edges: .top)
         // Owner 2026-12-05: the page starts its own reading the moment it takes
@@ -528,7 +528,7 @@ struct ReaderView: View {
         }
     }
 
-    private func testamentTimeStrip(_ key: String) -> some View {
+    private var testamentTimeStrip: some View {
         Rectangle()
             .fill(.ultraThinMaterial)
             .frame(height: 42)
