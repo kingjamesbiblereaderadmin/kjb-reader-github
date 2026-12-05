@@ -917,6 +917,23 @@ struct ReaderView: View {
                 // off-screen row has no preference value; treating its missing
                 // position as zero made verse 1 look visible after a fresh Play,
                 // so the watch stayed at the reader's old scroll position.
+                // Psalm 119 is arranged in eight-verse alphabetic stanzas.
+                // On the small Watch viewport, Beth's consecutive verses can
+                // remain inside the measured frame long enough that the normal
+                // "already visible" shortcut leaves the page apparently still
+                // while narration advances. Keep this chapter moving one verse
+                // at a time so the words being spoken continue through the stanza.
+                if place.abbr == "PSA", place.chapter == 119 {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 160_000_000)
+                        guard speech.active, speech.current == verse else { return }
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                    return
+                }
                 guard let top = rowTops[verse],
                       let height = rowHeights[verse], height > 0 else {
                     // An unmeasured row must still be brought into view. The
