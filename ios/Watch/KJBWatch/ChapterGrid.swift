@@ -20,7 +20,7 @@ struct ChapterGrid: View {
                 Text(book.fullName)
                     .id("pageTop")
                     .kjbFont(13, bold: true)
-                    .foregroundColor(book.ot ? .orange : .pink)
+                    .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .fixedSize(horizontal: false, vertical: true)
