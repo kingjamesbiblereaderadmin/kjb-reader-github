@@ -38,11 +38,11 @@ enum Route: String, Hashable, CaseIterable {
         switch self {
         case .contents: return .orange
         case .search: return .blue
-        case .saved: return .orange
+        case .saved: return .blue
         case .gospel: return .pink
         case .resources: return .green
         case .about: return .gray
-        case .settings: return .gray
+        case .settings: return .purple
         }
     }
 }
@@ -170,7 +170,7 @@ struct RootView: View {
                         .accessibilityLabel("KJB Reader")
                 }
             }
-            .tint(.orange)
+            .tint(.gray)
             .navigationDestination(for: ContentsSelectorDestination.self) { _ in
                 ContentsView().routeTitle(.contents)
             }
@@ -228,7 +228,7 @@ struct RootView: View {
             }
         }
         .buttonStyle(.plain)
-        .tint(.orange)
+        .tint(.green)
     }
 
     private var continueCardLabel: some View {
@@ -238,10 +238,10 @@ struct RootView: View {
                     // Palette rendering with both layers orange prevents the
                     // Watch list/button environment from muting it to grey.
                     .symbolRenderingMode(.palette)
-                    .foregroundStyle(Color.orange, Color.orange)
-                    .foregroundColor(.orange)
+                    .foregroundStyle(Color.green, Color.green)
+                    .foregroundColor(.green)
                     .frame(width: 20)
-                    .tint(.orange)
+                    .tint(.green)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
                         .kjbFont(9, bold: true)
