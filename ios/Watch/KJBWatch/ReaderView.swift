@@ -706,16 +706,14 @@ struct ReaderView: View {
                 guard speech.active, let verse = speech.current else { return }
                 let height = rowHeights[verse] ?? 0
                 guard height > screenHeight, screenHeight > 0 else { return }
-                // The page holds still until every line fully on screen has been
-                // read, then moves so the next line is at the top.
+                // As on the title page: once a line is finished and the voice
+                // is on the next, that line moves to the middle and holds.
                 let lineHeight = size * 1.25
-                let within = floor(CGFloat(value) * height / lineHeight) * lineHeight
-                let line = (rowTops[verse] ?? 0) + within
-                guard line + lineHeight > screenHeight + 1 || line < -lineHeight else { return }
-                // One move at a time: wait for the voice to go on before another.
-                guard abs(value - followed) > 0.04 else { return }
-                followed = value
-                let anchor = within / (height - screenHeight)
+                let index = floor(CGFloat(value) * height / lineHeight)
+                guard Double(index) != followed else { return }
+                followed = Double(index)
+                let centre = (index + 0.5) * lineHeight
+                let anchor = (centre - screenHeight / 2) / (height - screenHeight)
                 withAnimation(.easeInOut(duration: 0.3)) {
                     proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
                 }
