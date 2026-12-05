@@ -1133,8 +1133,10 @@ private struct TVReader: View {
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
+        // Give the fixed TV book/chapter header clear breathing room above
+        // and below; 8pt was too subtle to be visible at TV viewing distance.
+        .padding(.top, 16)
+        .padding(.bottom, 16)
         .id("top")
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
