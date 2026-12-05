@@ -134,6 +134,12 @@ struct RootView: View {
             // to that wrapper, not to the List itself.
             ScrollViewReader { _ in
                 List {
+                    // Keep the branded title in the app's own content rather
+                    // than the system principal toolbar slot. watchOS can
+                    // desaturate toolbar titles regardless of foregroundStyle.
+                    heading
+                        .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
+                        .listRowBackground(Color.clear)
                     continueCard
                         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                         .listRowBackground(Color.clear)
@@ -152,17 +158,9 @@ struct RootView: View {
                 }
             }
             .navigationTitle("")
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("KJB Reader")
-                        .kjbFont(13, bold: true)
-                        // Use a solid toolbar-safe accent colour so watchOS
-                        // does not flatten the title's gradient to system grey.
-                        .foregroundColor(.orange)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-            }
+            // The KJB Reader brand is rendered by the custom gradient heading
+            // inside the List above, not the system toolbar's principal slot.
+            // This avoids watchOS applying its neutral-grey toolbar treatment.
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView().routeTitle(.contents)
