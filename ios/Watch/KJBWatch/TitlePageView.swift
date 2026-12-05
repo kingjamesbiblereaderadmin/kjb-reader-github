@@ -154,7 +154,7 @@ struct TitlePageView: View {
         .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle(Text("Title Page").foregroundColor(target == .testament("new") ? .pink : .orange))
+        .navigationTitle("")
         .onAppear {
             switch target {
             case .testament(let key): lastTitlePage = key
