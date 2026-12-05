@@ -277,7 +277,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // gives the reader the beat they need before the verse.
             if let heading = item.h { // The device voice spells "Vau" out letter by letter, so it is
             // handed the sound instead. The printed name is unchanged.
-            add(heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw") + "\u{2026}", .heading(item.n)) }
+            add(heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw"), .heading(item.n)) }
             add(item.t.plainVerse, .verse(item.n))
         }
         // Owner 2026-12-05: the reading always runs to the end of the chapter, so
