@@ -104,7 +104,19 @@ struct RootView: View {
                     .listRowBackground(Color.clear)
                 }
             }
-            .navigationTitle("KJB Reader")
+            .navigationTitle("")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("KJB Reader")
+                        .kjbFont(13, bold: true)
+                        .foregroundStyle(
+                            LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
+                                           startPoint: .leading, endPoint: .trailing)
+                        )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .contents: ContentsView()
@@ -296,6 +308,26 @@ struct ContentsView: View {
             }
         }
         .navigationTitle("Contents")
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarLeading) {
+                Button {
+                    nav.home()
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                }
+                .accessibilityLabel("Back to main menu")
+
+                Button {
+                    // The list's own Top control remains available even with
+                    // the explicit Back action.
+                    // Scroll position is handled by the existing contentsTop id.
+                } label: {
+                    EmptyView()
+                }
+                .hidden()
+            }
+        }
     }
 }
 
