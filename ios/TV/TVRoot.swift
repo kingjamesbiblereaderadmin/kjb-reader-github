@@ -517,6 +517,10 @@ private func playerPanel<Content: View>(_ title: String,
             .tracking(1.4)
             .foregroundStyle(.primary)
         content()
+            // Disable tvOS's nested button card/focus treatment inside the
+            // panel; the panel remains the single visible focus surface.
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
     }
     // Owner 2026-12-04: at a larger text size the panel grows with its words
     // instead of cutting them off.
@@ -528,10 +532,6 @@ private func playerPanel<Content: View>(_ title: String,
         RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(Color.white.opacity(0.06))
     )
-    // Keep the panel as the single visible focus surface. The individual
-    // controls remain focusable and operable, but do not draw a second
-    // nested tvOS focus highlight inside the panel.
-    .focusEffectDisabled()
 }
 
 /// Owner 2026-12-04: one circle button cycles the typefaces, showing the face
@@ -1212,7 +1212,7 @@ private struct TVReader: View {
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
@@ -1697,7 +1697,7 @@ ScrollView {
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                             .frame(minWidth: 96, alignment: .trailing)
                             .accessibilityLabel("Font size \(min(9, max(1, fontStep + 3))) of 9")
                     }
@@ -1904,7 +1904,7 @@ private struct TVTestamentPageView: View {
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                     TVFaceCycle()
                     .focused($focus, equals: "type")
