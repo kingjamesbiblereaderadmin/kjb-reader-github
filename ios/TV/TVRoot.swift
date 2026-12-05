@@ -30,6 +30,36 @@ enum TVPage: Hashable {
     }
 }
 
+/// Consistent fixed header shared by the Apple TV information pages.
+private struct TVSidePageHeader: View {
+    let title: String
+    let icon: String
+    let close: () -> Void
+    var mark: String? = nil
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: close) {
+                Label("Main Menu", systemImage: "chevron.left").kjbFont(16)
+            }
+            Spacer(minLength: 16)
+            HStack(spacing: 10) {
+                if let mark {
+                    Text(mark).kjbFont(25, bold: true).accessibilityHidden(true)
+                } else {
+                    Image(systemName: icon).font(.system(size: 21, weight: .semibold))
+                }
+                Text(title).kjbFont(22, bold: true).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(.primary)
+        }
+        .padding(.vertical, 8)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
+        }
+    }
+}
+
 /// tvOS reader. Same Bible data, models, store and speech as the phone and the
 /// watch app, laid out for a television: the title centred at the top, the books
 /// in one column down the left in Bible order, the chapters to the right of them,
@@ -1365,19 +1395,7 @@ private struct TVAboutView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        close()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(16)
-                    }
-                    Spacer(minLength: 12)
-                    Label("KJB Reader for Apple TV", systemImage: TVPage.about.icon)
-                        .kjbFont(22, bold: true)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
+TVSidePageHeader(title: "About", icon: TVPage.about.icon, close: close)
 ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ForEach(credits, id: \.0) { item in
@@ -1389,8 +1407,10 @@ ScrollView {
                             .kjbFont(22)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.vertical, 6)
+                    .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
                     .focusable(true)
                     .focused($focused, equals: "credit-\(item.0)")
                 }
@@ -1469,19 +1489,7 @@ private struct TVGospelView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        close()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(16)
-                    }
-                    Spacer(minLength: 12)
-                    Label("The Gospel", systemImage: TVPage.gospel.icon)
-                        .kjbFont(22, bold: true)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
+TVSidePageHeader(title: "Gospel", icon: TVPage.gospel.icon, close: close)
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
@@ -1575,24 +1583,7 @@ private struct TVTextSettingsView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        close()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(16)
-                    }
-                    Spacer(minLength: 12)
-                    HStack(spacing: 10) {
-                        Text("Aa")
-                            .kjbFont(25, bold: true)
-                            .accessibilityHidden(true)
-                        Text("Font Settings")
-                            .kjbFont(22, bold: true)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                    }
-                }
+TVSidePageHeader(title: "Font Settings", icon: TVPage.text.icon, close: close, mark: "Aa")
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
 
@@ -1612,7 +1603,9 @@ ScrollView {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
+                .padding(16)
+                .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.10), lineWidth: 1))
                 .focusable(true)
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -1639,6 +1632,8 @@ ScrollView {
                             .foregroundStyle(.primary)
                     }
                 }
+                .padding(16)
+                .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("TYPEFACE")
@@ -1668,8 +1663,10 @@ ScrollView {
                                         .minimumScaleFactor(0.8)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
-                                .padding(6)
-                                .frame(maxWidth: .infinity, minHeight: 68, alignment: .topLeading)
+                                .padding(10)
+                                .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+                                .background(Color.white.opacity(option == face ? 0.12 : 0.045), in: RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(option == face ? 0.28 : 0.09), lineWidth: 1))
                             }
                             .foregroundStyle(.primary)
                         }
@@ -2003,24 +2000,30 @@ private struct TVSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 22) {
-                Button { goHome() } label: {
-                    Label("Main Menu", systemImage: "chevron.left").kjbFont(22)
-                }
-                TextField("Search the Bible", text: $query)
+        VStack(alignment: .leading, spacing: 14) {
+            TVSidePageHeader(title: "Search", icon: TVPage.search.icon, close: goHome)
+
+            HStack(spacing: 14) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(.secondary)
+                TextField("Search the King James Bible", text: $query)
                     .textFieldStyle(.plain)
-                    .kjbFont(26)
+                    .kjbFont(24)
                     .focused($typing)
                     .onSubmit { run() }
                 Button { run() } label: {
-                    Label("Search", systemImage: "magnifyingglass").kjbFont(22)
+                    Label("Search", systemImage: "arrow.right").kjbFont(18, bold: true)
                 }
+                .buttonStyle(.borderedProminent)
+                .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.12), lineWidth: 1))
 
-            // Owner 2026-12-04: All, the Old Testament or the New, and whole
-            // words on their own rather than inside longer ones.
-            HStack(spacing: 16) {
+            HStack(spacing: 10) {
                 ForEach(TestamentScope.allCases) { option in
                     Button {
                         scope = option
@@ -2028,7 +2031,7 @@ private struct TVSearchView: View {
                     } label: {
                         Label(option.title,
                               systemImage: scope == option ? "largecircle.fill.circle" : "circle")
-                            .kjbFont(20)
+                            .kjbFont(16)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -2038,15 +2041,17 @@ private struct TVSearchView: View {
                 } label: {
                     Label("Whole words",
                           systemImage: wholeWords ? "checkmark.square.fill" : "square")
-                        .kjbFont(20)
+                        .kjbFont(16)
                 }
                 .buttonStyle(.bordered)
             }
 
             if search.searching {
-                Text("Searching…").kjbFont(22).foregroundStyle(.secondary)
+                Label("Searching…", systemImage: "arrow.triangle.2.circlepath")
+                    .kjbFont(18).foregroundStyle(.secondary)
             } else if search.searched && search.hits.isEmpty {
-                Text("Nothing found").kjbFont(22).foregroundStyle(.secondary)
+                Label("No matching verses", systemImage: "text.magnifyingglass")
+                    .kjbFont(18).foregroundStyle(.secondary)
             }
 
             ScrollView {
@@ -2072,12 +2077,11 @@ private struct TVSearchView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.10), lineWidth: 1))
                         }
-                        // Owner 2026-12-04: back to the card style the results
-                        // had, so a result lights the way it always did rather
-                        // than turning white as the list scrolls.
                         .buttonStyle(.card)
                     }
                     if search.searched && !search.hits.isEmpty {
@@ -2093,8 +2097,8 @@ private struct TVSearchView: View {
             // so the room can always see how much is left to scroll.
             .scrollIndicators(.visible)
         }
-        .padding(.horizontal, 60)
-        .padding(.top, 28)
+        .padding(.horizontal, 44)
+        .padding(.top, 12)
         .navigationDestination(item: $opened) { place in
             // Owner 2026-12-04: the verse opens on top of the results, so Back
             // to Search returns to them.
@@ -2182,28 +2186,18 @@ private struct TVResourcesView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        close()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(16)
-                    }
-                    Spacer(minLength: 12)
-                    Label("Resources", systemImage: TVPage.resources.icon)
-                        .kjbFont(22, bold: true)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
+TVSidePageHeader(title: "Resources", icon: TVPage.resources.icon, close: close)
 ScrollView {
             VStack(alignment: .leading, spacing: 12) {
 
                 ForEach(sections, id: \.0) { section in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(section.0.uppercased())
-                            .kjbFont(17, bold: true)
-                            .tracking(1.5)
-                            .padding(.top, 10)
+                            .kjbFont(15, bold: true)
+                            .tracking(1.8)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 14)
+                            .padding(.bottom, 2)
                         ForEach(section.1, id: \.0) { item in
                             HStack(alignment: .top, spacing: 12) {
                                 Text("\u{2022}")
@@ -2218,9 +2212,11 @@ ScrollView {
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 10)
+                            .padding(.vertical, 10)
+                            .padding(.horizontal, 14)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
                             .focusable(true)
                             .focused($focused, equals: "res-\(section.0)-\(item.0)")
                         }
