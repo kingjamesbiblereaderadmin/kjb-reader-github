@@ -585,24 +585,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // them. Creating an independent Task for every word allowed actor
         // scheduling to bunch callbacks together, so the voice could move ahead
         // while the highlight was still catching up.
-        // AVSpeechSynthesizer normally delivers Watch word callbacks on the
-        // main thread. Apply them immediately when it does, rather than adding
-        // another main-queue turn after the audio has already advanced. Keep a
-        // main-queue fallback for callbacks delivered off-thread.
-        if Thread.isMainThread {
+        // Never do SwiftUI-observable work on AVSpeechSynthesizer's callback
+        // thread. Applying word highlights synchronously on the audio callback
+        // thread can stall speech output on Watch and make the voice sound
+        // broken or clipped. Deliver the ordered range to the main queue; stale
+        // ranges are discarded by applySpeechRange.
+        DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard ObjectIdentifier(utterance) == self.lastUtterance,
+                guard let self,
+                      ObjectIdentifier(utterance) == self.lastUtterance,
                       !self.segments.isEmpty else { return }
                 self.applySpeechRange(characterRange)
-            }
-        } else {
-            DispatchQueue.main.async { [weak self] in
-                MainActor.assumeIsolated {
-                    guard let self,
-                          ObjectIdentifier(utterance) == self.lastUtterance,
-                          !self.segments.isEmpty else { return }
-                    self.applySpeechRange(characterRange)
-                }
             }
         }
     }
