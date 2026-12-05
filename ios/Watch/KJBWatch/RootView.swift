@@ -219,12 +219,16 @@ struct RootView: View {
     /// The one thing a reader usually wants: carry on where they left off.
     private var continueCard: some View {
         Group {
-            if lastTitlePage == "old" || lastTitlePage == "new" {
-                NavigationLink(value: TitleTarget.testament(lastTitlePage)) { continueCardLabel }
-            } else if lastTitlePage.hasPrefix("book:") {
-                NavigationLink(value: TitleTarget.book(String(lastTitlePage.dropFirst(5)))) { continueCardLabel }
-            } else {
-                NavigationLink(value: resume) { continueCardLabel }
+            Button {
+                if lastTitlePage == "old" || lastTitlePage == "new" {
+                    nav.path.append(TitleTarget.testament(lastTitlePage))
+                } else if lastTitlePage.hasPrefix("book:") {
+                    nav.path.append(TitleTarget.book(String(lastTitlePage.dropFirst(5))))
+                } else {
+                    nav.path.append(resume)
+                }
+            } label: {
+                continueCardLabel
             }
         }
         .buttonStyle(.plain)
@@ -291,10 +295,10 @@ struct RootView: View {
     private var tileGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
             ForEach(tiles, id: \.self) { route in
-                Group {
-                    NavigationLink(value: route) {
-                        tileLabel(route)
-                    }
+                Button {
+                    nav.path.append(route)
+                } label: {
+                    tileLabel(route)
                 }
                 .buttonStyle(.plain)
             }
@@ -313,8 +317,6 @@ struct ContentsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                RoutePageHeading(route: .contents)
-                    .listRowBackground(Color.clear)
                 // The Main Menu row is also the scroll-to-top destination,
                 // avoiding an otherwise visible empty List card.
                 Button { nav.home() } label: {
