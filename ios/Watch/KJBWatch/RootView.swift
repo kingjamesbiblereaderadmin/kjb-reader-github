@@ -321,8 +321,8 @@ struct ContentsView: View {
             Button { openOld.toggle() } label: {
                 HStack {
                     Image(systemName: "books.vertical.fill")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(Color.orange)
+                        .symbolRenderingMode(.monochrome)
+                        .foregroundStyle(.secondary)
                     Text("Old Testament")
                         .kjbFont(11, bold: true)
                     Spacer(minLength: 0)
