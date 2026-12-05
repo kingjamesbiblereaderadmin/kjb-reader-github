@@ -448,7 +448,7 @@ struct ReaderView: View {
     /// the reading viewport. Measuring both edges prevents a later stanza from
     /// being selected just because its row begins within an arbitrary 24pt band.
     private func updateTopVerse(frames: [Int: CGRect]) {
-        rowTops = frames.mapValues(\\.minY)
+        rowTops = frames.mapValues(\.minY)
         guard !frames.isEmpty else {
             if topVerse != nil { topVerse = nil }
             return
@@ -881,7 +881,7 @@ struct ReaderView: View {
                     // First bring the printed heading into view. It remains
                     // highlighted there for the whole spoken stanza name.
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("stanza-\\(verse)", anchor: .center)
+                        proxy.scrollTo("stanza-\(verse)", anchor: .center)
                     }
                 case .verse(let verse):
                     guard verses.first(where: { $0.n == verse })?.h != nil else { return }
@@ -890,11 +890,11 @@ struct ReaderView: View {
                     // verse text above the viewport. The heading then leaves
                     // the page and its name takes over in the fixed strip.
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("verse-text-\\(verse)", anchor: .top)
+                        proxy.scrollTo("verse-text-\(verse)", anchor: .top)
                     }
                     Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 180_000_000)
-                        proxy.scrollTo("verse-text-\\(verse)", anchor: .top)
+                        proxy.scrollTo("verse-text-\(verse)", anchor: .top)
                     }
                 default:
                     break
@@ -1026,7 +1026,7 @@ struct ReaderView: View {
                 }
             }
                 .fixedSize(horizontal: false, vertical: true)
-                .id("verse-text-\\(verse.n)")
+                .id("verse-text-\(verse.n)")
                 .padding(.horizontal, 3)
                 .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
