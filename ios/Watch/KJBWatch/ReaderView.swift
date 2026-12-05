@@ -383,16 +383,11 @@ struct ReaderView: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
                 )
-            // Owner 2026-12-04: the Hebrew name that opens the section being
-            // read sits in the strip, so the stanza is named without taking a
-            // line away from the verses.
-            // Owner 2026-12-05: the strip never lights, and while the voice is on
-            // the name the page carries it lit, so this line steps aside.
-            if let stanza = currentStanza, !namingNow {
-                // Keep the active stanza in the fixed strip at all times during
-                // manual reading and verse narration. The printed heading remains
-                // in the chapter text as well, so the strip tracks the reader even
-                // while that heading is still visible on the page.
+            // The printed heading is the only visible stanza label while it
+            // remains in the reading area. Once it has scrolled past the top,
+            // the fixed strip takes over as the position indicator. This avoids
+            // showing the same stanza in both places during narration.
+            if let stanza = currentStanza, !currentStanzaHeadingVisible {
                 Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
