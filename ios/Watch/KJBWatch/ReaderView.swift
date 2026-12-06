@@ -28,6 +28,8 @@ private struct StanzaTop: PreferenceKey {
 /// Lights only the printed line the voice is on, using the text's real layout.
 @available(watchOS 11.0, *)
 private struct LineWash: TextRenderer {
+    /// Verse identity lets the diagnostic trace correlate target offsets with rendered lines.
+    let verseNumber: Int
     /// Exact Swift-Character offset in the printed verse, excluding its number.
     let characterOffset: Int
     /// Glyphs at the start that are not spoken (the verse number and its space).
@@ -43,6 +45,7 @@ private struct LineWash: TextRenderer {
             before += counts[index]
             if !lit, position < before || index == lines.count - 1 {
                 lit = true
+                SpeechController.diagnostic("line_rendered", "verse=\(verseNumber) line=\(index) offset=\(characterOffset)")
                 context.fill(Path(roundedRect: line.typographicBounds.rect, cornerRadius: 3),
                              with: .color(Color.accentColor.opacity(0.35)))
             }
@@ -55,13 +58,15 @@ private struct LineWash: TextRenderer {
 /// rest of the chapter is not redrawn.
 private struct SpokenVerse: View {
     let text: Text
+    let verseNumber: Int
     let skip: Int
     @ObservedObject var meter: SpeechMeter
 
     var body: some View {
         if #available(watchOS 11.0, *) {
             // Highlight the current printed line using the text's real layout.
-            text.textRenderer(LineWash(characterOffset: meter.characterOffset, skip: skip))
+            text.textRenderer(LineWash(verseNumber: verseNumber,
+                                           characterOffset: meter.characterOffset, skip: skip))
         } else {
             // watchOS 10 cannot report individual line layout.
             text.background(Color.accentColor.opacity(0.28))
@@ -1254,6 +1259,7 @@ struct ReaderView: View {
             Group {
                 if speaking {
                     SpokenVerse(text: verseText(verse),
+                                verseNumber: verse.n,
                                 // The printed number is the only prefix before
                                 // the displayed verse text. Do not infer this from
                                 // string-length differences: pilcrows and bracketed
