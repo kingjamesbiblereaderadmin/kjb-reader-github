@@ -208,7 +208,7 @@ enum Pronunciation {
         case "live":
             // "live coal" and "live ox" are adjectives (long i); the verb
             // "live in the land" has the short vowel.
-            return ["coal", "coals", "ox", "animal", "beast"].contains(next) ? "lyve" : "liv"
+            return ["coal", "coals", "ox", "dog", "animal", "beast"].contains(next) ? "lyve" : "liv"
         // lead: the metal is led, the verb is leed
         case "lead":
             if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }
@@ -226,9 +226,10 @@ enum Pronunciation {
             // The weapon is "boh"; bending is "bough". In the KJB the
             // unmarked noun is much more common, so do not default to the verb.
             if ["down", "yourselves", "yourself", "thyself", "himself", "themselves",
-                "myself", "ourselves", "thy", "his", "her", "their", "unto", "to",
+                "myself", "ourselves", "thy", "thine", "his", "her", "their", "unto", "to",
                 "before", "at"].contains(next) { return "bough" }
             if next == "the", ["knee", "knees"].contains(next2) { return "bau" }
+            if next == "the", ["head", "face", "neck"].contains(next2) { return "bough" }
             if ["i", "we", "they", "he", "she", "thou", "ye"].contains(prev) { return "bough" }
             return "boh"
         case "bows":
