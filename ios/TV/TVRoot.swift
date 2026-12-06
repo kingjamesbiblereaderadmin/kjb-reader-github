@@ -281,10 +281,6 @@ private struct TVBookList: View {
                                 }
                             }
                             .focused(focus, equals: .page(item))
-                            // Keep the row's own selected background, but suppress
-                            // tvOS's additional inset focus treatment inside it.
-                            .buttonStyle(.plain)
-                            .focusEffectDisabled()
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
@@ -428,8 +424,6 @@ private struct TVBookList: View {
             }
         }
         .focused(focus, equals: .book(b.abbr))
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
     }
 }
 
@@ -1181,10 +1175,11 @@ private struct TVReader: View {
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
                     }
-                    .focused($focusedControl, equals: "listen-play")
-                    .focusEffectDisabled()
-
+                     .focused($focusedControl, equals: "listen-play")
+                     .focusEffectDisabled()
                     Button {
+                        // Stop ends this pass and restores the printed stanza
+                        // heading, so Play can announce and highlight it again.
                         speech.stop()
                         transferredStanzas.removeAll()
                     } label: {
@@ -1194,7 +1189,6 @@ private struct TVReader: View {
                     .focused($focusedControl, equals: "listen-stop")
                     .focusEffectDisabled()
                     .disabled(!speech.active)
-
                     Button {
                         continueReading.toggle()
                     } label: {
@@ -1204,7 +1198,6 @@ private struct TVReader: View {
                     }
                     .focused($focusedControl, equals: "listen-continue")
                     .focusEffectDisabled()
-
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
@@ -1212,10 +1205,8 @@ private struct TVReader: View {
                         .focused($focusedControl, equals: "listen-slower")
                         .focusEffectDisabled()
                         .disabled(speed <= 1)
-
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
-
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
