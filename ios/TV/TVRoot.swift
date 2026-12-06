@@ -281,6 +281,10 @@ private struct TVBookList: View {
                                 }
                             }
                             .focused(focus, equals: .page(item))
+                            // Keep the row's own selected background, but suppress
+                            // tvOS's additional inset focus treatment inside it.
+                            .buttonStyle(.plain)
+                            .focusEffectDisabled()
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
