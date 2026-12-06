@@ -9,6 +9,11 @@ final class SpeechMeter: ObservableObject {
     var characterOffset: Int = 0
 }
 
+/// Independent, lower-frequency progress channel for Watch auto-scroll.
+final class SpeechScrollMeter: ObservableObject {
+    @Published var value: Double = 0
+}
+
 /// Watch narration engine.
 ///
 /// Design:
@@ -39,6 +44,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
 
     let meter = SpeechMeter()
+    let scrollMeter = SpeechScrollMeter()
     var onHeading: Bool {
         if case .heading = spoken { return true }
         return false
@@ -204,6 +210,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         lastMeterProgress = 0
         meter.characterOffset = 0
         meter.value = 0
+        scrollMeter.value = 0
 
         #if os(watchOS) || os(tvOS) || os(iOS)
         do {
@@ -380,20 +387,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.characterOffset = displayOffset
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
-        #if os(watchOS)
-        // AVSpeechSynthesizer reports word boundaries. Apply each one on Watch
-        // so the first verse and each printed line do not wait for an arbitrary
-        // percentage threshold before the highlight catches up.
-        lastMeterCue = low
-        lastMeterProgress = progress
+        // Publish every word to the visible highlight. Auto-scroll has a
+        // separate, throttled publisher so scroll layout cannot redraw this view.
         meter.value = progress
-        #else
         if low != lastMeterCue || abs(progress - lastMeterProgress) >= 0.025 {
             lastMeterCue = low
             lastMeterProgress = progress
-            meter.value = progress
+            scrollMeter.value = progress
         }
-        #endif
     }
 
     // AVSpeechSynthesizer calls delegates off the UI actor. All observable state
@@ -460,6 +461,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.spoken = nil
                 self.meter.characterOffset = 0
                 self.meter.value = 0
+                self.scrollMeter.value = 0
                 self.playing = false
                 self.paused = false
                 self.active = false
