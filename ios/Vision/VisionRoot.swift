@@ -509,16 +509,14 @@ struct VisionReader: View {
     // missing: the marking helper below reads it.)
     @AppStorage(Pref.search) private var lastSearch = ""
     @Environment(\.dismiss) private var dismiss
-    /// Owner 2026-12-04: the chapter's verses are turned into their set text once
-    /// per chapter, size, face and search, and kept. Rebuilding every verse on
-    /// each state change was what made a press feel slow.
-    @State private var marked: [Int: AttributedString] = [:]
+    /// Chapter JSON is loaded off the main thread by the Vision-only cache.
+    @State private var verses: [Verse] = []
     /// Owner 2026-12-05: where each verse sits and how tall the page is, so a
     /// verse already in view is read where it stands.
     @State private var rows: [Int: CGRect] = [:]
     @State private var pageHeight: CGFloat = 0
 
-    private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
+    private var chapterKey: String { "\(place.abbr)-\(place.chapter)" }
 
     /// What the kept text was built from: when any of it changes, it is rebuilt.
     private var renderKey: String {
@@ -605,7 +603,7 @@ struct VisionReader: View {
                                                   ? Color.accentColor.opacity(0.30) : Color.clear)
                                     )
                             }
-                            Text(marked[verse.n] ?? markedVerse(verse))
+                            Text(markedVerse(verse))
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
@@ -666,26 +664,26 @@ struct VisionReader: View {
                 .frame(maxWidth: .infinity)
             }
             }
-            // Owner 2026-12-04: the set text is built once for this chapter, size,
-            // face and search, so the buttons answer at once afterwards.
-            .task(id: renderKey) {
-                var built: [Int: AttributedString] = [:]
-                for verse in verses { built[verse.n] = markedVerse(verse) }
-                marked = built
+            // Decode the book JSON away from the UI thread. Verse formatting
+            // is now lazy: SwiftUI creates attributed text only for rows it needs,
+            // rather than formatting every verse before the page can respond.
+            .task(id: chapterKey) {
+                let loaded = await VisionBibleLoader.shared.verses(
+                    place.abbr, chapter: place.chapter
+                )
+                guard !Task.isCancelled else { return }
+                verses = loaded
+                if carryOn {
+                    carryDone()
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    guard !Task.isCancelled, !speech.active else { return }
+                    listen()
+                }
             }
             // Reading aloud owns the scroll here too.
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
             .onAppear {
-                // Owner 2026-12-05: a chapter opened by a title page begins
-                // reading once the page has left, so the page's own stop cannot
-                // cut the new reading short.
-                if carryOn {
-                    carryDone()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        if !speech.active { listen() }
-                    }
-                }
                 guard let chosen = highlightVerse else { return }
                 // Owner 2026-12-05: a verse opened from search lands at the top of
                 // the page, not centred, so the verse clicked is the head of the
@@ -802,6 +800,7 @@ struct VisionReader: View {
             Button {
                 if speech.active { speech.toggle() } else { listen() }
             } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
+                .disabled(verses.isEmpty)
                 .help(speech.playing ? "Pause" : "Listen")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.space, modifiers: [])
