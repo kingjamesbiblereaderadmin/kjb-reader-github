@@ -496,6 +496,22 @@ struct ReaderView: View {
     /// Choose the first verse row that actually intersects the top edge of
     /// the reading viewport. Measuring both edges prevents a later stanza from
     /// being selected just because its row begins within an arbitrary 24pt band.
+    /// Scroll narration only when the next verse is out of view or is
+    /// approaching the lower edge. A verse that is already comfortably readable
+    /// stays where it is; highlighting still advances independently.
+    private func needsNarrationFollow(_ verse: Int) -> Bool {
+        guard screenHeight > 0,
+              let top = rowTops[verse],
+              let height = rowHeights[verse], height > 0 else {
+            return true
+        }
+        // Keep roughly one and a half lines of breathing room at the bottom.
+        let margin = max(12, size * 1.5)
+        let bottom = top + height
+        return bottom <= 0 || top >= screenHeight ||
+               top < -margin || bottom > screenHeight - margin
+    }
+
     private func updateTopVerse(frames: [Int: CGRect]) {
         rowTops = frames.mapValues(\.minY)
         guard !frames.isEmpty else {
@@ -1147,15 +1163,14 @@ struct ReaderView: View {
                 // while narration advances. Keep this chapter moving one verse
                 // at a time so the words being spoken continue through the stanza.
                 if place.abbr == "PSA", place.chapter == 119 {
-                    // Psalm 119 has a separate stanza/verse follow path. Do not
-                    // queue an animated scroll plus a delayed second scroll for
-                    // every verse: on Watch this can saturate the main actor and
-                    // freeze both the highlight and the controls. A single
-                    // immediate alignment per verse keeps playback responsive.
+                    // Psalm 119 keeps its lightweight stanza-aware path, but
+                    // does not jump on every verse. Let the highlight advance
+                    // in place until the verse is out of view or near the bottom.
+                    guard needsNarrationFollow(verse) else { return }
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        proxy.scrollTo(verse, anchor: .top)
+                        proxy.scrollTo(verse, anchor: .center)
                     }
                     return
                 }
@@ -1171,10 +1186,10 @@ struct ReaderView: View {
                     }
                     return
                 }
-                // Stanza headings move to the fixed strip. When their verse
-                // starts, the .spoken observer below pins that verse to the top
-                // of the text area. Other complete verses may stay where they are.
-                if screenHeight > 0, top >= -1, top + height <= screenHeight + 1 { return }
+                // Keep the page still while the next verse remains comfortably
+                // readable. Only follow when it is clipped well above, off-screen,
+                // or approaching the bottom edge of the reading area.
+                guard needsNarrationFollow(verse) else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
