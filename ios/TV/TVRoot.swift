@@ -388,6 +388,8 @@ private struct TVBookList: View {
                 }
         }
         .focused(focus, equals: .page(.testament(key)))
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
     }
 
     private func colour(_ b: BookInfo) -> Color {
@@ -428,6 +430,8 @@ private struct TVBookList: View {
             }
         }
         .focused(focus, equals: .book(b.abbr))
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
     }
 }
 
