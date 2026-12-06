@@ -271,17 +271,19 @@ private struct TVBookList: View {
                                     }
                                 }
                                 .foregroundStyle(isFocused ? Color.black : Color.primary)
-                                .frame(maxWidth: .infinity, minHeight: rowHeight,
-                                       maxHeight: rowHeight, alignment: .leading)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, rowVerticalInset)
+                                .frame(maxWidth: .infinity, minHeight: rowHeight,
+                                       maxHeight: rowHeight, alignment: .leading)
                                 .background {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                                         .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.17) : Color.clear))
                                 }
+                                .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                             .focused(focus, equals: .page(item))
-                            // Keep the custom light-white selection without a second focus effect.
                             .buttonStyle(.plain)
                             .focusEffectDisabled()
                         }
@@ -377,15 +379,18 @@ private struct TVBookList: View {
             Label(label, systemImage: "book.closed")
                 .kjbFont(16)
                 .foregroundStyle(isFocused ? Color.black : Color.primary)
-                .frame(maxWidth: .infinity, minHeight: rowHeight,
-                       maxHeight: rowHeight, alignment: .leading)
                 .padding(.horizontal, 8)
                 .padding(.vertical, verticalInset)
+                .frame(maxWidth: .infinity, minHeight: rowHeight,
+                       maxHeight: rowHeight, alignment: .leading)
                 .background {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(isFocused ? Color.white : (selectedPage == .testament(key) ? Color.white.opacity(0.17) : Color.clear))
                 }
+                .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .focused(focus, equals: .page(.testament(key)))
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -420,14 +425,17 @@ private struct TVBookList: View {
             }
             .foregroundStyle(isFocused ? Color.black : Color.primary)
             .padding(.horizontal, 8)
+            .padding(.vertical, verticalInset)
             .frame(maxWidth: .infinity, minHeight: rowHeight,
                    maxHeight: rowHeight, alignment: .leading)
-            .padding(.vertical, verticalInset)
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isFocused ? Color.white : (selected == b.abbr ? Color.white.opacity(0.17) : Color.clear))
             }
+            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .focused(focus, equals: .book(b.abbr))
         .buttonStyle(.plain)
         .focusEffectDisabled()
