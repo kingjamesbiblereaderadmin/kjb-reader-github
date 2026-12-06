@@ -517,9 +517,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
-                if self.litCue >= 0, self.litCue < self.cues.count {
-                    let lastCue = self.cues[self.litCue]
-                }
+
                 let finished = self.completion
                 self.completion = nil
                 self.note("Voice finished")
