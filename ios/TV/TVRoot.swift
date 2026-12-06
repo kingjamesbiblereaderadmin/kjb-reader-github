@@ -2185,9 +2185,12 @@ private struct TVSearchView: View {
                         TextField("", text: $query)
                             .textFieldStyle(.plain)
                             .kjbFont(24)
-                            .foregroundStyle(typing ? Color.black : Color.white)
+                            .foregroundStyle(Color.white)
                             .tint(Color.white)
-                            .background(Color.clear)
+                            // Keep the focused tvOS text field explicitly black;
+                            // a transparent field lets the system's white focus
+                            // treatment wash out the text and the whole search row.
+                            .background(Color.black)
                             .focused($typing)
                             .focusEffectDisabled()
                             .onSubmit { run() }
@@ -2198,7 +2201,7 @@ private struct TVSearchView: View {
                 .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.black.opacity(0.42))
+                        .fill(Color.black)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
