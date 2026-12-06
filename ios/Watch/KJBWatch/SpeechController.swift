@@ -118,9 +118,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         UserDefaults.standard.set(message, forKey: "voice.lastEvent")
     }
 
+    /// Never silently substitute an American voice for the requested British
+    /// narration. If en-GB is unavailable, return nil and let the caller handle
+    /// the unavailable voice rather than misrepresenting the locale.
     static func britishVoice() -> AVSpeechSynthesisVoice? {
         AVSpeechSynthesisVoice(language: "en-GB")
-            ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
     static func standardBritishVoice() -> AVSpeechSynthesisVoice? {
