@@ -116,7 +116,7 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, selectedPage: lastPage, focus: $focus, open: { item in
+                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, open: { item in
                         lastPage = item
                         if case .testament = item { page = item } else { sidePage = item }
                     }) { picked in
@@ -250,6 +250,7 @@ private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     let selected: String?
     let selectedPage: TVPage?
+    let activePage: TVPage?
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
@@ -269,6 +270,7 @@ private struct TVBookList: View {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             let isFocused = focus.wrappedValue == .page(item)
+                            let isActive = isFocused || activePage == item
                             Button {
                                 open(item)
                             } label: {
@@ -277,23 +279,23 @@ private struct TVBookList: View {
                                           systemImage: item.icon)
                                         .kjbFont(18)
                                     Spacer(minLength: 0)
-                                    if isFocused {
+                                    if isActive {
                                         Image(systemName: "chevron.right")
                                             .kjbFont(12, bold: true)
                                             .foregroundStyle(Color.black)
                                     }
                                 }
-                                .foregroundStyle(isFocused ? Color.black : Color.primary)
+                                .foregroundStyle(isActive ? Color.black : Color.primary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, rowVerticalInset)
                                 .frame(maxWidth: .infinity, minHeight: rowHeight,
                                        maxHeight: rowHeight, alignment: .leading)
                                 .background {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
+                                        .fill(isActive ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
                                         .overlay {
                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(Color.white.opacity(isFocused ? 0 : 0.16), lineWidth: 1)
+                                                .stroke(Color.white.opacity(isActive ? 0 : 0.16), lineWidth: 1)
                                         }
                                 }
                                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
