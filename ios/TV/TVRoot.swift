@@ -2179,37 +2179,31 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                ZStack(alignment: .leading) {
-                    TextField("", text: $query)
-                        .textFieldStyle(.plain)
+                TextField(
+                    text: $query,
+                    prompt: Text("Search the King James Bible")
                         .kjbFont(24)
-                        .foregroundStyle(Color.white)
-                        .tint(Color.yellow)
-                        .background(Color.clear)
-                        .focused($typing)
-                        // tvOS applies a native hover/focus treatment to editable
-                        // fields that can paint the control white. Suppress it so
-                        // the custom dark field and square yellow outline remain visible.
-                        .focusEffectDisabled()
-                        .defaultHoverEffect(nil)
-                        .onSubmit { run() }
-                    if query.isEmpty {
-                        Text("Search the King James Bible")
-                            .kjbFont(24)
-                            .foregroundStyle(Color.white)
-                            .allowsHitTesting(false)
-                    }
+                        .foregroundColor(.white)
+                ) {
+                    Text("Search the King James Bible")
                 }
+                .textFieldStyle(.plain)
+                .kjbFont(24)
+                .foregroundStyle(Color.white)
+                .tint(Color.yellow)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.black)
                 .overlay(
-                    Rectangle()
+                    Capsule()
                         .stroke(Color.white.opacity(0.35), lineWidth: 1)
                 )
-                .clipShape(Rectangle())
+                .clipShape(Capsule())
+                .focused($typing)
                 .focusEffectDisabled()
+                .defaultHoverEffect(nil)
+                .onSubmit { run() }
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
