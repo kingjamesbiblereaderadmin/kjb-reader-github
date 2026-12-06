@@ -118,9 +118,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         UserDefaults.standard.set(message, forKey: "voice.lastEvent")
     }
 
-    /// Never silently substitute an American voice for the requested British
-    /// narration. If en-GB is unavailable, return nil and let the caller handle
-    /// the unavailable voice rather than misrepresenting the locale.
+    /// Returns the best available British voice when one is installed.
     static func britishVoice() -> AVSpeechSynthesisVoice? {
         AVSpeechSynthesisVoice(language: "en-GB")
     }
@@ -132,6 +130,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             $0.quality == .default &&
             !$0.voiceTraits.contains(.isNoveltyVoice)
         } ?? AVSpeechSynthesisVoice(language: "en-GB")
+    }
+
+    /// Watch fallback order: British English, any installed English voice,
+    /// then any installed non-novelty voice. A nil result lets AVFoundation
+    /// use its system default rather than preventing narration altogether.
+    static func watchVoice() -> AVSpeechSynthesisVoice? {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        let usable = voices.filter { !$0.voiceTraits.contains(.isNoveltyVoice) }
+
+        if let british = usable.first(where: { $0.language == "en-GB" }) {
+            return british
+        }
+        if let english = usable.first(where: {
+            $0.language == "en" || $0.language.hasPrefix("en-")
+        }) {
+            return english
+        }
+        return usable.first
     }
 
     private func speechRate(_ requested: Int) -> Float {
@@ -286,6 +302,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.rate = speechRate(speed)
         #if os(visionOS)
         utterance.voice = nil
+        #elseif os(watchOS)
+        utterance.voice = Self.watchVoice()
         #else
         utterance.voice = Self.standardBritishVoice()
         #endif
