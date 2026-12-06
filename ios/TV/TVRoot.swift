@@ -2157,7 +2157,7 @@ private struct TVSearchView: View {
             HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(typing ? Color.black : Color.primary)
+                    .foregroundStyle(Color.white)
                 ZStack(alignment: .leading) {
                     if query.isEmpty {
                         Text("Search the King James Bible")
