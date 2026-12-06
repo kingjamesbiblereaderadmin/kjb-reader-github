@@ -53,7 +53,7 @@ private struct TVSidePageHeader: View {
             }
             .foregroundStyle(.primary)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
         }
@@ -270,7 +270,7 @@ private struct TVBookList: View {
                                 HStack(spacing: 8) {
                                     Label(item.title == "Font Settings" ? "Font" : item.title,
                                           systemImage: item.icon)
-                                        .kjbFont(20)
+                                        .kjbFont(18)
                                     Spacer(minLength: 0)
                                     if isFocused {
                                         Image(systemName: "chevron.right")
@@ -301,7 +301,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
-                            .background(Color.clear)
+                            .background(Color(uiColor: .systemBackground))
                             .id("section-header-menu")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -347,7 +347,7 @@ private struct TVBookList: View {
 
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
         Text(title)
-            .kjbFont(17, bold: true)
+            .kjbFont(15, bold: true)
             .foregroundStyle(.secondary)
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -360,7 +360,7 @@ private struct TVBookList: View {
             // Transparent pinned heading: show only the section text.
             .padding(.bottom, 6)
             // Explicitly clear the pinned header's hosting background on tvOS.
-            .background(Color.clear)
+            .background(Color(uiColor: .systemBackground))
             .zIndex(2)
     }
 
@@ -381,7 +381,7 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(20)
+                .kjbFont(18)
                 .foregroundStyle(isFocused ? Color.black : Color.primary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, verticalInset)
@@ -422,7 +422,7 @@ private struct TVBookList: View {
                     .frame(width: 20, height: 20)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(20)
+                    .kjbFont(18)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -492,14 +492,14 @@ private struct TVChapterPicker: View {
                 .frame(maxWidth: .infinity, alignment: .center)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 10)], spacing: 10) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
-                                .kjbFont(19)
-                                .frame(width: 52, height: 52)
+                                .kjbFont(18)
+                                .frame(width: 44, height: 44)
                                 .contentShape(Circle())
                                 .padding(6)
                         }
@@ -511,8 +511,8 @@ private struct TVChapterPicker: View {
                 // Keep the focus-effect circle wholly inside the scroll viewport.
                 // The larger top inset protects the first row from the clipped
                 // edge of the chapter picker when it receives initial focus.
-                .padding(.horizontal, 28)
-                .padding(.top, 36)
+                .padding(.horizontal, 20)
+                .padding(.top, 24)
                 .padding(.bottom, 56)
             }
             .frame(maxHeight: .infinity, alignment: .top)
