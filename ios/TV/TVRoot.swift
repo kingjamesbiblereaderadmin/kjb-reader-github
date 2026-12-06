@@ -2161,6 +2161,28 @@ private struct TVTestamentPageView: View {
     }
 }
 
+/// Keep the editable control dark even while tvOS moves focus onto it.
+private final class TVSearchUITextField: UITextField {
+    private let searchFill = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        backgroundColor = searchFill
+        textColor = .white
+        tintColor = .yellow
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext,
+                                 with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        coordinator.addCoordinatedAnimations {
+            self.backgroundColor = self.searchFill
+            self.textColor = .white
+            self.tintColor = .yellow
+        }
+    }
+}
+
 /// UIKit input avoids the bright native tvOS SwiftUI focus platter.
 private struct TVSearchInput: UIViewRepresentable {
     @Binding var text: String
@@ -2170,19 +2192,18 @@ private struct TVSearchInput: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextField {
-        let field = UITextField()
-        field.backgroundColor = .clear
+        let field = TVSearchUITextField()
+        field.backgroundColor = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
         field.textColor = .white
         field.tintColor = .yellow
         field.borderStyle = .none
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = .systemFont(ofSize: 21)
-        // Keep the search symbol outside the editable control. The
-        // enclosing SwiftUI view disables the tvOS focus platter.
+        // The placeholder must remain fully legible on the dark field.
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
+            attributes: [.foregroundColor: UIColor.white]
         )
         field.autocorrectionType = .no
         field.autocapitalizationType = .none
@@ -2246,19 +2267,20 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                HStack(spacing: 12) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.65))
-                        .accessibilityHidden(true)
-                    TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
-                        .frame(maxWidth: .infinity)
-                        .focusEffectDisabled()
-                        .defaultHoverEffect(nil)
-                }
+                GeometryReader { geometry in
+                    HStack(spacing: 12) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundStyle(Color.white)
+                            .frame(width: 24)
+                            .accessibilityHidden(true)
+                        TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                            .frame(width: max(1, geometry.size.width - 68), height: 54)
+                            .focusEffectDisabled()
+                            .defaultHoverEffect(nil)
+                    }
                     .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 54)
+                    .frame(width: geometry.size.width, height: 54, alignment: .leading)
                     .background {
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .fill(Color(red: 0.10, green: 0.11, blue: 0.13))
@@ -2271,10 +2293,10 @@ private struct TVSearchView: View {
                             )
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    // Disable SwiftUI/tvOS's default white focus platter; the
-                    // field's own yellow border is the sole focus indicator.
                     .focusEffectDisabled()
                     .defaultHoverEffect(nil)
+                }
+                .frame(height: 54)
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
