@@ -41,7 +41,7 @@ private struct LineWash: TextRenderer {
         var lit = false
         for (index, line) in lines.enumerated() {
             before += counts[index]
-            if !lit, position < Double(before) || index == lines.count - 1 {
+            if !lit, position < before || index == lines.count - 1 {
                 lit = true
                 context.fill(Path(roundedRect: line.typographicBounds.rect, cornerRadius: 3),
                              with: .color(Color.accentColor.opacity(0.35)))
