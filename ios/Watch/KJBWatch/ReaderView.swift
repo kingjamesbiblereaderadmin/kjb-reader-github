@@ -45,6 +45,7 @@ private struct LineWash: TextRenderer {
             before += counts[index]
             if !lit, position < before || index == lines.count - 1 {
                 lit = true
+                SpeechController.diagnostic("highlight_rendered", "verse=\(verseNumber) line=\(index) offset=\(characterOffset)")
                 SpeechController.diagnostic("line_rendered", "verse=\(verseNumber) line=\(index) offset=\(characterOffset)")
                 context.fill(Path(roundedRect: line.typographicBounds.rect, cornerRadius: 3),
                              with: .color(Color.accentColor.opacity(0.35)))
