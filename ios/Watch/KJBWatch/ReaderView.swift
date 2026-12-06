@@ -262,30 +262,15 @@ struct ReaderView: View {
             }
             transportButton("forward.end.fill", label: "Next chapter",
                             disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-            Menu {
-                Button {
-                    speech.stop()
-                    playingPlace = nil
-                    nav.home()
-                } label: {
-                    Label("Main Menu", systemImage: "line.3.horizontal")
-                }
-                Button {
-                    jumpToTopRequest &+= 1
-                } label: {
-                    Label("Jump to Top", systemImage: "arrow.up.to.line")
-                }
-                .disabled(speech.playing || startAfterFollow)
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 34, height: 34)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .contentShape(Rectangle())
+            compactToolbarButton("line.3.horizontal", label: "Main Menu") {
+                speech.stop()
+                playingPlace = nil
+                nav.home()
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("More reader actions")
+            compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
+                                 disabled: speech.playing || startAfterFollow) {
+                jumpToTopRequest &+= 1
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 2)
@@ -1222,6 +1207,24 @@ struct ReaderView: View {
                 Color.clear.preference(key: RowFrames.self, value: [verse.n: frame])
             }
         )
+    }
+
+    /// Smaller visual controls for the five-button Watch toolbar. The
+    /// flexible frame preserves a generous hit region while the icon stays compact.
+    private func compactToolbarButton(_ systemName: String, label: String,
+                                      disabled: Bool = false,
+                                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 13, weight: .semibold))
+                .frame(width: 28, height: 28)
+                .background(.ultraThinMaterial, in: Circle())
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
     }
 
     /// A transport control with identical dimensions, so state changes never
