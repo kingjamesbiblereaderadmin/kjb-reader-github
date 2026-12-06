@@ -206,10 +206,14 @@ enum Pronunciation {
             return "reed" + String(word.dropFirst(4))
         // live: the verb is liv, the adjective in "a live coal" is lyve
         case "live":
-            return ["coal", "coals"].contains(next) ? "lyve" : "liv"
+            // "live coal" and "live ox" are adjectives (long i); the verb
+            // "live in the land" has the short vowel.
+            return ["coal", "coals", "ox", "animal", "beast"].contains(next) ? "lyve" : "liv"
         // lead: the metal is led, the verb is leed
         case "lead":
             if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }
+            if next == "in", next2 == "the" { return "led" }
+            if next == "and", ["tin", "brass", "iron", "silver"].contains(next2) { return "led" }
             if ["and", "or"].contains(prev),
                !["the", "a", "an", "his", "her", "their", "thy", "my", "your", "our", "them", "me", "thee", "you", "him", "it", "us", "forth", "away", "up", "out", "into", "unto", "to", "through", "in", "about"].contains(next) {
                 return "led"
@@ -273,7 +277,8 @@ enum Pronunciation {
             // retains the extra syllable.
             let adjectiveLead = ["a", "an", "the", "this", "that", "his", "her",
                                  "their", "thy", "my", "your", "our", "is", "are",
-                                 "was", "were", "be", "been", "being", "most", "very"].contains(prev)
+                                 "was", "were", "be", "been", "being", "art", "most", "very"].contains(prev)
+                || ["be", "is", "are", "was", "were"].contains(next)
             return adjectiveLead ? "curs-ed" : word
         case "aged":
             return ["a", "an", "the", "very", "more", "most", "so"].contains(prev)
