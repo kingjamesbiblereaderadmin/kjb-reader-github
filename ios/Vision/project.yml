@@ -18,6 +18,7 @@ targets:
       - path: Assets.xcassets
       - path: VisionApp.swift
       - path: VisionRoot.swift
+      - path: VisionBibleLoader.swift
       - path: PressProbe.swift
       - path: ../Watch/KJBWatch/Models.swift
       - path: ../Watch/KJBWatch/BibleStore.swift
