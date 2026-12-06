@@ -265,14 +265,14 @@ struct ReaderView: View {
                                 disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
 
                 if geometry.size.width >= 190 {
+                    compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
+                                         disabled: speech.playing || startAfterFollow) {
+                        jumpToTopRequest &+= 1
+                    }
                     compactToolbarButton("line.3.horizontal", label: "Main Menu") {
                         speech.stop()
                         playingPlace = nil
                         nav.home()
-                    }
-                    compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
-                                         disabled: speech.playing || startAfterFollow) {
-                        jumpToTopRequest &+= 1
                     }
                 } else {
                     Menu {
