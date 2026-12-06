@@ -513,7 +513,17 @@ struct ReaderView: View {
     }
 
     private func updateTopVerse(frames: [Int: CGRect]) {
-        rowTops = frames.mapValues(\.minY)
+        // Scroll geometry is reported continuously. Publishing every fractional
+        // point back into @State invalidates the entire reader tree on every
+        // scroll frame, competing with touch handling and making long chapters
+        // feel frozen. Four-point buckets are visually imperceptible on Watch,
+        // but greatly reduce redundant SwiftUI body/layout work.
+        let measuredTops = frames.mapValues { (frame: CGRect) -> CGFloat in
+            (frame.minY / 4).rounded() * 4
+        }
+        if rowTops != measuredTops {
+            rowTops = measuredTops
+        }
         guard !frames.isEmpty else {
             if topVerse != nil { topVerse = nil }
             return
@@ -857,10 +867,13 @@ struct ReaderView: View {
                 // left Play waiting forever for a callback that never arrived.
             }
             .onPreferenceChange(StanzaTop.self) { tops in
-                // Keep only the live positions for deciding whether the
-                // printed heading is still visible. Stanza identity itself
-                // comes from topVerse, which updates in both scroll directions.
-                stanzaTops = tops
+                // Stanza labels move with every scroll pixel. Quantise their
+                // positions so the fixed strip does not invalidate the reader
+                // body for imperceptible geometry changes.
+                let measured = tops.mapValues { ($0 / 4).rounded() * 4 }
+                if stanzaTops != measured {
+                    stanzaTops = measured
+                }
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
                 load()
