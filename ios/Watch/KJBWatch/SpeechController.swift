@@ -14,6 +14,32 @@ final class SpeechScrollMeter: ObservableObject {
     @Published var value: Double = 0
 }
 
+/// Coalesces off-main speech callbacks so a busy Watch main queue cannot
+/// accumulate stale word positions behind the voice.
+private final class SpeechCallbackMailbox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var latest: (range: NSRange, utterance: ObjectIdentifier)?
+    private var scheduled = false
+
+    func offer(_ range: NSRange, utterance: ObjectIdentifier) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        latest = (range, utterance)
+        guard !scheduled else { return false }
+        scheduled = true
+        return true
+    }
+
+    func take() -> (range: NSRange, utterance: ObjectIdentifier)? {
+        lock.lock()
+        defer { lock.unlock() }
+        let result = latest
+        latest = nil
+        scheduled = false
+        return result
+    }
+}
+
 /// Watch narration engine.
 ///
 /// Design:
@@ -58,6 +84,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let displayLength: Int
     }
 
+    nonisolated(unsafe) private let callbackMailbox = SpeechCallbackMailbox()
     private let synthesizer = AVSpeechSynthesizer()
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
@@ -407,18 +434,31 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
-        let deliver: () -> Void = { [weak self] in
+        // Apply synchronously when AVFoundation is already on the main
+        // thread. Off-main callbacks use a single pending slot: enqueuing one
+        // main-queue task per word lets SwiftUI layout/scroll work build a
+        // backlog, making the highlight trail the spoken audio.
+        if Thread.isMainThread {
             MainActor.assumeIsolated {
-                guard let self,
-                      self.utteranceID == ObjectIdentifier(utterance),
+                guard self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
                 self.apply(characterRange)
             }
+            return
         }
-        if Thread.isMainThread {
-            deliver()
-        } else {
-            DispatchQueue.main.async(execute: deliver)
+
+        let shouldSchedule = callbackMailbox.offer(
+            characterRange, utterance: ObjectIdentifier(utterance))
+        guard shouldSchedule else { return }
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            MainActor.assumeIsolated {
+                guard let pending = self.callbackMailbox.take(),
+                      self.utteranceID == pending.utterance,
+                      self.active else { return }
+                self.apply(pending.range)
+            }
         }
     }
 
