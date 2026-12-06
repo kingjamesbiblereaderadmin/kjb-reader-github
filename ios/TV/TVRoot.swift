@@ -560,6 +560,7 @@ private func playerPanel<Content: View>(_ title: String,
 /// in use, in the reader and on the title page alike.
 private struct TVFaceCycle: View {
     @AppStorage(Pref.face) private var faceRaw = ""
+    @FocusState private var focusedSample: Bool
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -1502,10 +1503,15 @@ ScrollView {
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(focused == "credit-\(item.0)" ? Color.white : Color.white.opacity(0.06))
+                    )
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(focused == "credit-\(item.0)" ? Color.white : Color.white.opacity(0.09), lineWidth: 1))
+                    .foregroundStyle(focused == "credit-\(item.0)" ? Color.black : Color.primary)
                     .focusable(true)
                     .focused($focused, equals: "credit-\(item.0)")
+                    .focusEffectDisabled()
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("MORE")
@@ -1516,8 +1522,13 @@ ScrollView {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
+                .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(focused == "about-more" ? Color.white : Color.clear))
+                .foregroundStyle(focused == "about-more" ? Color.black : Color.primary)
                 .focusable(true)
+                .focused($focused, equals: "about-more")
+                .focusEffectDisabled()
 
                 // Owner 2026-12-04: where to send feedback and report an issue.
                 VStack(alignment: .leading, spacing: 4) {
@@ -1529,8 +1540,13 @@ ScrollView {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
+                .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(focused == "about-contact" ? Color.white : Color.clear))
+                .foregroundStyle(focused == "about-contact" ? Color.black : Color.primary)
                 .focusable(true)
+                .focused($focused, equals: "about-contact")
+                .focusEffectDisabled()
 
                 Text("Version \(version)")
                     .kjbFont(16)
@@ -1597,8 +1613,11 @@ ScrollView {
                         .frame(maxWidth: .infinity,
                                alignment: index == 0 ? .center : .leading)
                         // Owner 2026-12-04: focus is what lets the remote scroll.
+                        .background(RoundedRectangle(cornerRadius: 10).fill(focused == "block-\(index)" ? Color.white : Color.clear))
+                        .foregroundStyle(focused == "block-\(index)" ? Color.black : Color.primary)
                         .focusable(true)
                         .focused($focused, equals: "block-\(index)")
+                        .focusEffectDisabled()
                 }
 
                 Divider()
@@ -1627,9 +1646,11 @@ ScrollView {
                         .padding(.vertical, 10)
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(focused == "more-\(item.0)" ? Color.black : Color.primary)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(focused == "more-\(item.0)" ? Color.white : Color.clear))
                         .focusable(true)
                         .focused($focused, equals: "more-\(item.0)")
+                        .focusEffectDisabled()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1698,8 +1719,11 @@ ScrollView {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 14))
+                .background(RoundedRectangle(cornerRadius: 14).fill(focusedSample ? Color.white : Color.white.opacity(0.065)))
+                .foregroundStyle(focusedSample ? Color.black : Color.primary)
                 .focusable(true)
+                .focused($focusedSample)
+                .focusEffectDisabled()
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .center, spacing: 12) {
@@ -2178,14 +2202,14 @@ private struct TVSearchView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(hit.reference)
                                     .kjbFont(20, bold: true)
-                                    .foregroundStyle(.red)
+                                    .foregroundStyle(focusedResult == hit.reference ? Color.black : Color.red)
                                 // Owner 2026-12-04: a superscription or a
                                 // colophon is named as such, so a result with
                                 // no verse number is not read as a verse.
                                 if let note = hit.note {
                                     Text(note)
                                         .kjbFont(16)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(focusedResult == hit.reference ? Color.black.opacity(0.75) : Color.secondary)
                                 }
                                 // Owner 2026-12-04: a long verse is shown from around the word
                                 // searched for, with an ellipsis either side.
@@ -2212,6 +2236,7 @@ private struct TVSearchView: View {
                         }
                         .buttonStyle(.plain)
                         .focused($focusedResult, equals: hit.reference)
+                        .focusEffectDisabled()
                     }
                     if search.searched && !search.hits.isEmpty {
                         Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
