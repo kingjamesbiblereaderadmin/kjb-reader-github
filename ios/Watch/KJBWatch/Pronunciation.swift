@@ -242,7 +242,6 @@ enum Pronunciation {
         case "sowed": return "sohd"
         case "soweth", "sowest": return "soh" + String(word.dropFirst(3))
         // tear: weeping is teer, rending is tair
-        case "tears": return "teers"
         case "tear":
             return ["a", "an", "the", "his", "her", "their", "thy", "my", "your", "our"].contains(prev)
                 && ["eye", "eyes"].contains(next) ? "teer" : "tair"
