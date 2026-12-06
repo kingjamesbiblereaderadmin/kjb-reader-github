@@ -92,7 +92,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var completion: (() -> Void)?
     private var litCue = -1
     private var lastCallbackLocation = -1
-    private var lastMeterCue = -1
     private var pauseOnStart = false
     private var handoverDeadline: Date?
     private var voiceProgress = false
@@ -232,7 +231,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         voiceProgress = false
         lastCallbackLocation = -1
         litCue = -1
-        lastMeterCue = -1
         meter.characterOffset = 0
         meter.value = 0
         scrollMeter.value = 0
@@ -351,7 +349,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         cues.removeAll(keepingCapacity: false)
         litCue = -1
         lastCallbackLocation = -1
-        lastMeterCue = -1
         meter.value = 0
         meter.characterOffset = 0
         if synthesizer.isSpeaking || synthesizer.isPaused {
@@ -416,9 +413,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // when that bucket changes. Publishing only every 2.5% could delay a
         // line transition after a short final word, so keep this feed current.
         meter.value = progress
-        if low != lastMeterCue {
-            lastMeterCue = low
-        }
         scrollMeter.value = progress
     }
 
