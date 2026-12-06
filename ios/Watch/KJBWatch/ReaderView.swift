@@ -143,6 +143,8 @@ struct ReaderView: View {
     /// cannot interfere with stanza tracking or narration auto-scroll.
     @State private var jumpToTopRequest = 0
     @State private var showingReaderActions = false
+    /// Invalidates completion callbacks when manual navigation cancels narration.
+    @State private var narrationGeneration = 0
     /// Resume only after the saved spoken verse has been brought back into view.
     @State private var resumeAfterFollow = false
     /// Each fresh Play press owns one startup request. This prevents duplicate
@@ -308,11 +310,22 @@ struct ReaderView: View {
                         .disabled(speech.playing || startAfterFollow)
                         Button {
                             showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.contentsSelector()
+                        } label: {
+                            Label("Book Selector", systemImage: "books.vertical")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
                             speech.stop()
                             playingPlace = nil
                             nav.home()
                         } label: {
-                            Label("Main Menu", systemImage: "line.3.horizontal")
+                            Label("Main Menu", systemImage: "house")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Button("Close") {
@@ -554,7 +567,7 @@ struct ReaderView: View {
                 }
                 // Owner 2026-12-05: the way on is an arrow beside the way back, so
                 // the two buttons read as one pair and no word is needed.
-                Button { openFirstChapter(key) } label: {
+                Button { openFirstChapter(key, autoRead: false) } label: {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12))
                 }
@@ -627,22 +640,24 @@ struct ReaderView: View {
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
             // Respect the same Continue preference as every other handover.
             // When it is off, finish the title page and remain there.
-            if continueOn { openFirstChapter(key) }
+            if continueOn { openFirstChapter(key, autoRead: true) }
         }
     }
 
     /// Owner 2026-12-05: back out of a title page into the chapter that stands
     /// before it, so the page can be left the way it was entered.
     private func openPrevious(_ previous: Place) {
+        narrationGeneration &+= 1
         speech.stop()
         testamentPage = nil
         place = previous
         load()
     }
 
-    private func openFirstChapter(_ key: String) {
+    private func openFirstChapter(_ key: String, autoRead: Bool = false) {
         let next = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
-        let shouldContinue = continueOn
+        narrationGeneration &+= 1
+        let request = narrationGeneration
         speech.stop()
         withAnimation(.easeInOut(duration: 0.35)) {
             testamentPage = nil
@@ -650,12 +665,11 @@ struct ReaderView: View {
         }
         load()
 
-        // Keep the narration hand-off independent of the scrolling view's task
-        // lifecycle, which can be cancelled or restarted as the page is removed.
-        // The new chapter is revealed first; only then does it begin speaking.
-        guard shouldContinue else { return }
+        // A manual title-page Next opens Genesis 1 / Matthew 1 silently.
+        // Only the natural end of a spoken title page explicitly requests hand-off.
+        guard autoRead else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-            guard continueOn,
+            guard narrationGeneration == request,
                   place.abbr == next.abbr,
                   place.chapter == next.chapter,
                   !speech.active else { return }
@@ -1375,6 +1389,7 @@ struct ReaderView: View {
             speech.toggle()
             return
         }
+        narrationGeneration &+= 1
         speech.stop()
         playingPlace = nil
         // On a fresh start, first position the page at verse 1 or its stanza
@@ -1405,6 +1420,7 @@ struct ReaderView: View {
     }
 
     private func move(_ step: Int) {
+        narrationGeneration &+= 1
         // Manual chapter navigation always stops the Watch player. A chapter
         // change is not a request to continue narration; only the Play control
         // or the explicit Continue hand-off from a title page may start speech.
@@ -1483,8 +1499,13 @@ struct ReaderView: View {
         let marker = [store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         let after = lines + marker
         playingPlace = place
+        narrationGeneration &+= 1
+        let request = narrationGeneration
+        let spokenPlace = place
         speech.start(title: announcement, verses: verses, from: verse, speed: speed,
                      before: before, after: after, colophonLineCount: lines.count) {
+            // Ignore completion callbacks from narration cancelled by manual navigation.
+            guard narrationGeneration == request, place == spokenPlace else { return }
             // The chapter is finished: carry on into the next one, unless the
             // owner has switched Continue off in Settings, in which case the
             // reading stops at the end of the chapter.
