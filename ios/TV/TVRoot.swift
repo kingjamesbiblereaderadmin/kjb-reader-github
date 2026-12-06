@@ -839,7 +839,7 @@ private struct TVReader: View {
             topVerse = nil
             readVerse = nil
             manualVerse = nil
-            focusedControl = "play"
+            focusedControl = "listen-play"
         }
         .onAppear {
             laidOut = false
@@ -861,7 +861,7 @@ private struct TVReader: View {
             focusedVerse = nil
             focusedBlock = nil
             DispatchQueue.main.async {
-                focusedControl = "play"
+                focusedControl = "listen-play"
             }
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
