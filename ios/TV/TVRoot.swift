@@ -2177,7 +2177,7 @@ private struct TVSearchInput: UIViewRepresentable {
         field.borderStyle = .none
         field.layer.cornerRadius = 28
         field.layer.masksToBounds = true
-        field.font = .systemFont(ofSize: 24)
+        field.font = .systemFont(ofSize: 21)
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
@@ -2245,9 +2245,9 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 14)
-                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                    .padding(.horizontal, 18)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
                     .background {
                         Capsule().fill(Color.black)
                     }
