@@ -445,7 +445,7 @@ struct ReaderView: View {
             // the fixed strip takes over as the position indicator. This avoids
             // showing the same stanza in both places during narration.
             if let stanza = currentStanza,
-               (!currentStanzaHeadingVisible || (speech.active && !speech.onHeading)) {
+               !currentStanzaHeadingVisible {
                 Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -1119,13 +1119,15 @@ struct ReaderView: View {
                 case .verse(let verse):
                     guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                     followed = 0
-                    // Only after the heading has been spoken do we move the
-                    // verse text above the viewport. The heading then leaves
-                    // the page and its name takes over in the fixed strip.
+                    // The heading has finished. Align the verse text to the
+                    // top edge so the printed Hebrew stanza label is fully
+                    // above the viewport rather than remaining visible above
+                    // verse 1. The strip takes over only after that heading
+                    // has actually left the reading area.
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        proxy.scrollTo("verse-text-\(verse)", anchor: .center)
+                        proxy.scrollTo("verse-text-\(verse)", anchor: .top)
                     }
                 case .endLine(let index):
                     // Colophon lines are separate speech segments. Bring each
