@@ -2194,13 +2194,13 @@ private struct TVSearchView: View {
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(focusedResult == hit.reference
-                                          ? Color.accentColor.opacity(0.22)
+                                          ? Color(red: 214 / 255, green: 180 / 255, blue: 90 / 255).opacity(0.22)
                                           : Color.white.opacity(0.055))
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
                                     .stroke(focusedResult == hit.reference
-                                            ? Color.accentColor.opacity(0.9)
+                                            ? Color(red: 214 / 255, green: 180 / 255, blue: 90 / 255).opacity(0.9)
                                             : Color.white.opacity(0.10),
                                             lineWidth: focusedResult == hit.reference ? 2 : 1)
                             )
