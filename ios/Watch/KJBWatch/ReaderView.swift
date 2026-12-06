@@ -1221,9 +1221,11 @@ struct ReaderView: View {
             Group {
                 if speaking {
                     SpokenVerse(text: verseText(verse),
-                                skip: max(0, String(AttributedString.numberedVerseText(
-                                    verse, size: size, numberSize: size * 0.6, face: face).characters).count
-                                    - verse.t.plainVerse.count),
+                                // The printed number is the only prefix before
+                                // the displayed verse text. Do not infer this from
+                                // string-length differences: pilcrows and bracketed
+                                // PCE text make those lengths differ.
+                                skip: String("\(verse.n) ").count,
                                 meter: speech.meter)
                 } else {
                     verseText(verse)
