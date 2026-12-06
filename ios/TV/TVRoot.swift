@@ -281,9 +281,7 @@ private struct TVBookList: View {
                                 }
                             }
                             .focused(focus, equals: .page(item))
-                            // Make the whole scroll button the focus target and
-                            // keep its single light-white selection background.
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            // Keep the custom light-white selection without a second focus effect.
                             .buttonStyle(.plain)
                             .focusEffectDisabled()
                         }
@@ -389,7 +387,6 @@ private struct TVBookList: View {
                 }
         }
         .focused(focus, equals: .page(.testament(key)))
-        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.plain)
         .focusEffectDisabled()
     }
@@ -432,7 +429,6 @@ private struct TVBookList: View {
             }
         }
         .focused(focus, equals: .book(b.abbr))
-        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.plain)
         .focusEffectDisabled()
     }
