@@ -93,7 +93,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var litCue = -1
     private var lastCallbackLocation = -1
     private var lastMeterCue = -1
-    private var lastMeterProgress = 0.0
     private var pauseOnStart = false
     private var handoverDeadline: Date?
     private var voiceProgress = false
@@ -234,7 +233,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         lastCallbackLocation = -1
         litCue = -1
         lastMeterCue = -1
-        lastMeterProgress = 0
         meter.characterOffset = 0
         meter.value = 0
         scrollMeter.value = 0
@@ -354,7 +352,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         litCue = -1
         lastCallbackLocation = -1
         lastMeterCue = -1
-        lastMeterProgress = 0
         meter.value = 0
         meter.characterOffset = 0
         if synthesizer.isSpeaking || synthesizer.isPaused {
@@ -414,14 +411,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.characterOffset = displayOffset
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
-        // Publish every word to the visible highlight. Auto-scroll has a
-        // separate, throttled publisher so scroll layout cannot redraw this view.
+        // Publish the current word position to the highlight. The scroll
+        // observer converts this into a line bucket and calls scrollTo only
+        // when that bucket changes. Publishing only every 2.5% could delay a
+        // line transition after a short final word, so keep this feed current.
         meter.value = progress
-        if low != lastMeterCue || abs(progress - lastMeterProgress) >= 0.025 {
+        if low != lastMeterCue {
             lastMeterCue = low
-            lastMeterProgress = progress
-            scrollMeter.value = progress
         }
+        scrollMeter.value = progress
     }
 
     // AVSpeechSynthesizer calls delegates off the UI actor. All observable state
