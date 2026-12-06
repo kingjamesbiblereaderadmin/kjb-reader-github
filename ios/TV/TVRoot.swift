@@ -2158,15 +2158,23 @@ private struct TVSearchView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .medium))
                     .foregroundStyle(typing ? Color.black : Color.primary)
-                TextField("Search the King James Bible", text: $query)
-                    .textFieldStyle(.plain)
-                    .kjbFont(24)
-                    .foregroundStyle(typing ? Color.black : Color.primary)
-                    .tint(typing ? Color.black : Color.white)
-                    .focused($typing)
-                    // Keep one restrained focus treatment around the whole field.
-                    .focusEffectDisabled()
-                    .onSubmit { run() }
+                ZStack(alignment: .leading) {
+                    if query.isEmpty {
+                        Text("Search the King James Bible")
+                            .kjbFont(24)
+                            .foregroundStyle(typing ? Color.black : Color.secondary)
+                            .allowsHitTesting(false)
+                    }
+                    TextField("", text: $query)
+                        .textFieldStyle(.plain)
+                        .kjbFont(24)
+                        .foregroundStyle(typing ? Color.black : Color.primary)
+                        .tint(typing ? Color.black : Color.white)
+                        .focused($typing)
+                        // Keep one restrained focus treatment around the whole field.
+                        .focusEffectDisabled()
+                        .onSubmit { run() }
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
