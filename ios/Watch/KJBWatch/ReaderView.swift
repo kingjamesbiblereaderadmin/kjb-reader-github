@@ -685,9 +685,15 @@ struct ReaderView: View {
         }
         load()
 
-        // A manual title-page Next opens Genesis 1 / Matthew 1 silently.
-        // Only the natural end of a spoken title page explicitly requests hand-off.
-        guard autoRead else { return }
+        // Manual Next from a title page is always silent, even when the
+        // global Continue preference is enabled. Clear any queued carry-over
+        // request so the chapter task cannot mistake this navigation for an
+        // automatic narration hand-off.
+        guard autoRead else {
+            nav.carryOn = false
+            pageCarry = false
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
             guard narrationGeneration == request,
                   place.abbr == next.abbr,
