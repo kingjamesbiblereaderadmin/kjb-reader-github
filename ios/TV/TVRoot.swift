@@ -2178,15 +2178,10 @@ private struct TVSearchInput: UIViewRepresentable {
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = .systemFont(ofSize: 21)
-        let searchIcon = UIImageView(image: UIImage(systemName: "magnifyingglass"))
-        searchIcon.tintColor = UIColor.white.withAlphaComponent(0.65)
-        searchIcon.contentMode = .scaleAspectFit
-        searchIcon.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
-        let iconContainer = UIView(frame: CGRect(x: 0, y: 0, width: 42, height: 28))
-        searchIcon.center = CGPoint(x: 16, y: 14)
-        iconContainer.addSubview(searchIcon)
-        field.leftView = iconContainer
-        field.leftViewMode = .always
+        // UIKit's tvOS focus treatment can wash over the text field. Keep
+        // the search symbol outside the editable control and disable its
+        // native focus effect; the SwiftUI yellow outline is the indicator.
+        field.focusEffect = nil
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
@@ -2253,7 +2248,14 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                HStack(spacing: 12) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.65))
+                        .accessibilityHidden(true)
+                    TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                        .frame(maxWidth: .infinity)
+                }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
