@@ -1711,32 +1711,34 @@ ScrollView {
                             .kjbFont(17, bold: true)
                             .tracking(1.5)
                         Spacer(minLength: 12)
-                        Button {
-                            changeSize(-1)
-                        } label: {
-                            Image(systemName: "textformat.size.smaller")
-                                .font(.system(size: 22, weight: .semibold))
-                                .frame(width: 44, height: 40)
-                                .contentShape(Rectangle())
+                        HStack(alignment: .center, spacing: 14) {
+                            Button {
+                                changeSize(-1)
+                            } label: {
+                                Image(systemName: "textformat.size.smaller")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .frame(width: 44, height: 40)
+                                    .contentShape(Rectangle())
+                            }
+                            .disabled(fontStep <= -2)
+                            .accessibilityLabel("Decrease text size")
+                            Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(.primary)
+                                .fixedSize()
+                                .accessibilityLabel("Font size \(min(9, max(1, fontStep + 3))) of 9")
+                            Button {
+                                changeSize(1)
+                            } label: {
+                                Image(systemName: "textformat.size.larger")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .frame(width: 44, height: 40)
+                                    .contentShape(Rectangle())
+                            }
+                            .disabled(fontStep >= 6)
+                            .accessibilityLabel("Increase text size")
                         }
-                        .disabled(fontStep <= -2)
-                        .accessibilityLabel("Decrease text size")
-                        Button {
-                            changeSize(1)
-                        } label: {
-                            Image(systemName: "textformat.size.larger")
-                                .font(.system(size: 22, weight: .semibold))
-                                .frame(width: 44, height: 40)
-                                .contentShape(Rectangle())
-                        }
-                        .disabled(fontStep >= 6)
-                        .accessibilityLabel("Increase text size")
-                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundStyle(.primary)
-                            .frame(minWidth: 96, alignment: .trailing)
-                            .accessibilityLabel("Font size \(min(9, max(1, fontStep + 3))) of 9")
                     }
 
                     LazyVGrid(
