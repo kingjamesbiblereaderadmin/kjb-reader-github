@@ -2162,26 +2162,34 @@ private struct TVSearchView: View {
                     if query.isEmpty {
                         Text("Search the King James Bible")
                             .kjbFont(24)
-                            .foregroundStyle(typing ? Color.black : Color.secondary)
+                            .foregroundStyle(typing ? Color.black : Color.white)
                             .allowsHitTesting(false)
                     }
                     TextField("", text: $query)
                         .textFieldStyle(.plain)
                         .kjbFont(24)
-                        .foregroundStyle(typing ? Color.black : Color.primary)
+                        .foregroundStyle(typing ? Color.black : Color.white)
                         .tint(typing ? Color.black : Color.white)
+                        .background(Color.clear)
                         .focused($typing)
-                        // Keep one restrained focus treatment around the whole field.
+                        // Disable the native white focus platter; the outer
+                        // search bar supplies the single, restrained focus cue.
                         .focusEffectDisabled()
                         .onSubmit { run() }
                 }
+                .background(Color.clear)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
-            .background(typing ? Color.white.opacity(0.14) : Color.white.opacity(0.085),
-                        in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16)
-                .stroke(typing ? Color.white.opacity(0.65) : Color.white.opacity(0.16), lineWidth: 1))
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Color.white.opacity(typing ? 0.14 : 0.085))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.white.opacity(typing ? 0.65 : 0.16), lineWidth: 1)
+            )
+            .focusEffectDisabled()
 
             HStack(spacing: 10) {
                 ForEach(TestamentScope.allCases) { option in
@@ -2215,6 +2223,13 @@ private struct TVSearchView: View {
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
             } else {
+                if search.searched && !search.hits.isEmpty {
+                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                        .kjbFont(18)
+                        .foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 2)
+                }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
                         ForEach(search.hits) { hit in
@@ -2258,12 +2273,6 @@ private struct TVSearchView: View {
                         .focused($focusedResult, equals: hit.reference)
                         .focusEffectDisabled()
                     }
-                    if search.searched && !search.hits.isEmpty {
-                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                            .kjbFont(18)
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 6)
-                        }
                     }
                     .padding(.bottom, 40)
                 }
