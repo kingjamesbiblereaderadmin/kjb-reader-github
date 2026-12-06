@@ -531,6 +531,9 @@ private func playerPanel<Content: View>(_ title: String, isFocused: Bool = false
         RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(isFocused ? Color.white : Color.white.opacity(0.06))
     )
+    // Apply at the panel root so the disabled focus effect is inherited by
+    // every nested focusable control, including buttons inside HStacks.
+    .focusEffectDisabled()
 }
 
 /// Owner 2026-12-04: one circle button cycles the typefaces, showing the face
