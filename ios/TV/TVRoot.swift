@@ -2156,11 +2156,7 @@ private struct TVSearchView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .medium))
                     .foregroundStyle(typing ? Color.black : Color.secondary)
-                TextField(
-                    text: $query,
-                    prompt: Text("Search the King James Bible")
-                        .foregroundStyle(typing ? Color.black.opacity(0.65) : Color.secondary)
-                )
+                TextField("Search the King James Bible", text: $query)
                     .textFieldStyle(.plain)
                     .kjbFont(24)
                     .foregroundStyle(typing ? Color.black : Color.primary)
