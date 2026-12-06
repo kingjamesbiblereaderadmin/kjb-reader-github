@@ -28,15 +28,15 @@ private struct StanzaTop: PreferenceKey {
 /// Lights only the printed line the voice is on, using the text's real layout.
 @available(watchOS 11.0, *)
 private struct LineWash: TextRenderer {
-    let progress: Double
+    /// Exact Swift-Character offset in the printed verse, excluding its number.
+    let characterOffset: Int
     /// Glyphs at the start that are not spoken (the verse number and its space).
     let skip: Int
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         let lines = Array(layout)
         let counts = lines.map { line in line.reduce(0) { $0 + $1.count } }
-        let total = counts.reduce(0, +)
-        let position = Double(skip) + progress * Double(max(0, total - skip))
+        let position = skip + characterOffset
         var before = 0
         var lit = false
         for (index, line) in lines.enumerated() {
@@ -61,7 +61,7 @@ private struct SpokenVerse: View {
     var body: some View {
         if #available(watchOS 11.0, *) {
             // Highlight the current printed line using the text's real layout.
-            text.textRenderer(LineWash(progress: meter.value, skip: skip))
+            text.textRenderer(LineWash(characterOffset: meter.characterOffset, skip: skip))
         } else {
             // watchOS 10 cannot report individual line layout.
             text.background(Color.accentColor.opacity(0.28))
