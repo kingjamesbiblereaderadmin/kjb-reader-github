@@ -487,14 +487,29 @@ jobs:
           }
           try_export || { sleep 30; try_export; }
 
+      - name: Collect distribution diagnostics safely on export failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="$RUNNER_TEMP/ios-export-diagnostics"
+          mkdir -p "$DEST"
+          # Stage only Xcode distribution-log directories. Never ask
+          # upload-artifact to recursively scan /var/folders: that tree also
+          # contains protected LaunchServices databases and causes EACCES.
+          while IFS= read -r -d '' LOG_DIR; do
+            cp -R "$LOG_DIR" "$DEST/" 2>/dev/null || true
+          done < <(find /var/folders -type d -name 'App_*.xcdistributionlogs' -prune -print0 2>/dev/null || true)
+          find "$DEST" -maxdepth 2 -print
+
       - name: Upload distribution diagnostics on export failure
         if: failure()
         uses: actions/upload-artifact@v6
         with:
           name: ios-export-diagnostics
-          path: /var/folders/**/App_*.xcdistributionlogs/**
+          path: ${{ runner.temp }}/ios-export-diagnostics/
           if-no-files-found: ignore
-          retention-days: 7 \
+          retention-days: 7
       # The archive is assembled by hand from an unsigned build, so confirm the
       # signed IPA really carries the share extension and the App Group
       # entitlement on both the app and the extension. A missing extension fails
