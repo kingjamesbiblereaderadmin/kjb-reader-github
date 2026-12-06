@@ -244,8 +244,7 @@ struct ReaderView: View {
     /// the Bible text on the small Watch display.
     private var playerBar: some View {
         HStack(spacing: 3) {
-            // Chapter navigation flanks the central Play/Pause control;
-            // Stop sits after Next as the less frequent transport action.
+            // Chapter navigation flanks the central Play/Pause control.
             transportButton("backward.end.fill", label: "Previous chapter",
                             disabled: !canMovePrevious) { move(-1) }
             transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
@@ -263,15 +262,6 @@ struct ReaderView: View {
             }
             transportButton("forward.end.fill", label: "Next chapter",
                             disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-            transportButton("stop.fill", label: "Stop reading",
-                            disabled: !speech.active && !speech.playing && !startAfterFollow) {
-                freshStartRequest &+= 1
-                startAfterFollow = false
-                resumeAfterFollow = false
-                speech.stop()
-                playingPlace = nil
-            }
-
             Menu {
                 Button {
                     speech.stop()
@@ -287,11 +277,13 @@ struct ReaderView: View {
                 }
                 .disabled(speech.playing || startAfterFollow)
                 Button {
+                    freshStartRequest &+= 1
+                    startAfterFollow = false
+                    resumeAfterFollow = false
                     speech.stop()
                     playingPlace = nil
-                    nav.path.append(Route.saved)
                 } label: {
-                    Label("Saved Passages", systemImage: "bookmark.fill")
+                    Label("Stop Reading", systemImage: "stop.fill")
                 }
             } label: {
                 Image(systemName: "ellipsis")
