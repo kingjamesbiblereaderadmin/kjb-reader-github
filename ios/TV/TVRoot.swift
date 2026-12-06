@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private extension Notification.Name {
     static let tvSearchJumpToTop = Notification.Name("tvSearchJumpToTop")
@@ -352,13 +353,12 @@ private struct TVBookList: View {
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
         Text(title)
             .kjbFont(15, bold: true)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.white)
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: height, alignment: .center)
-            // Keep the headings black for clear contrast while they scroll
-            // naturally with their section content.
+            // Keep the section headings white against the black menu background.
             .padding(.top, 14)
             .padding(.bottom, 16)
             .background(Color.black)
@@ -2161,39 +2161,89 @@ private struct TVTestamentPageView: View {
     }
 }
 
-/// Owner 2026-12-06: the search chips (testament scope, whole words). The system
-/// bordered style draws a white platter that lifts and turns the words black when
-/// focused. This one stays dark: words stay white, a chosen chip is tinted yellow,
-/// and focus is a yellow outline.
-private struct TVSearchChipStyle: ButtonStyle {
-    let selected: Bool
+/// Keep the editable control dark even while tvOS moves focus onto it.
+private final class TVSearchUITextField: UITextField {
+    private let searchFill = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
 
-    func makeBody(configuration: Configuration) -> some View {
-        Chip(configuration: configuration, selected: selected)
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        backgroundColor = searchFill
+        textColor = .white
+        tintColor = .yellow
     }
 
-    private struct Chip: View {
-        let configuration: ButtonStyleConfiguration
-        let selected: Bool
-        @Environment(\.isFocused) private var focused
+    override func didUpdateFocus(in context: UIFocusUpdateContext,
+                                 with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        coordinator.addCoordinatedAnimations {
+            self.backgroundColor = self.searchFill
+            self.textColor = .white
+            self.tintColor = .yellow
+        }
+    }
+}
 
-        var body: some View {
-            configuration.label
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(focused
-                              ? Color.white.opacity(0.16)
-                              : (selected ? Color.yellow.opacity(0.20) : Color.white.opacity(0.07)))
-                )
-                .overlay(
-                    Capsule(style: .continuous)
-                        .stroke(focused ? Color.yellow : (selected ? Color.yellow.opacity(0.7) : Color.white.opacity(0.18)),
-                                lineWidth: focused ? 3 : 1)
-                )
-                .opacity(configuration.isPressed ? 0.8 : 1)
+/// UIKit input avoids the bright native tvOS SwiftUI focus platter.
+private struct TVSearchInput: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var isFocused: Bool
+    let onSubmit: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextField {
+        let field = TVSearchUITextField()
+        field.backgroundColor = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
+        field.textColor = .white
+        field.tintColor = .yellow
+        field.borderStyle = .none
+        field.layer.cornerRadius = 8
+        field.layer.masksToBounds = true
+        field.font = .systemFont(ofSize: 21)
+        // The placeholder must remain fully legible on the dark field.
+        field.attributedPlaceholder = NSAttributedString(
+            string: "Search the King James Bible",
+            attributes: [.foregroundColor: UIColor.white]
+        )
+        field.autocorrectionType = .no
+        field.autocapitalizationType = .none
+        field.returnKeyType = .search
+        field.delegate = context.coordinator
+        field.addTarget(context.coordinator, action: #selector(Coordinator.textChanged(_:)),
+                        for: .editingChanged)
+        return field
+    }
+
+    func updateUIView(_ field: UITextField, context: Context) {
+        context.coordinator.parent = self
+        if field.text != text { field.text = text }
+        if !context.coordinator.didSetInitialFocus {
+            context.coordinator.didSetInitialFocus = true
+            DispatchQueue.main.async { field.becomeFirstResponder() }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: TVSearchInput
+        var didSetInitialFocus = false
+
+        init(_ parent: TVSearchInput) { self.parent = parent }
+
+        @objc func textChanged(_ sender: UITextField) {
+            parent.text = sender.text ?? ""
+        }
+
+        func textFieldDidBeginEditing(_ textField: UITextField) {
+            parent.isFocused = true
+        }
+
+        func textFieldDidEndEditing(_ textField: UITextField) {
+            parent.isFocused = false
+        }
+
+        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            parent.onSubmit()
+            return true
         }
     }
 }
@@ -2205,7 +2255,7 @@ private struct TVSearchView: View {
     @StateObject private var search = BibleSearch()
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
-    @FocusState private var typing: Bool
+    @State private var typing = false
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
     @State private var opened: Place?
@@ -2217,44 +2267,36 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                ZStack(alignment: .leading) {
-                    TextField("", text: $query)
-                        .textFieldStyle(.plain)
-                        .kjbFont(24)
-                        .foregroundStyle(Color.white)
-                        .tint(Color.yellow)
-                        .background(Color.clear)
-                        .focused($typing)
-                        .focusEffectDisabled()
-                        .onSubmit { run() }
-                    if query.isEmpty {
-                        Text("Search the King James Bible")
-                            .kjbFont(24)
-                            .foregroundStyle(Color.white.opacity(0.5))
-                            .allowsHitTesting(false)
+                GeometryReader { geometry in
+                    HStack(spacing: 12) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundStyle(Color.white)
+                            .frame(width: 24)
+                            .accessibilityHidden(true)
+                        TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                            .frame(width: max(1, geometry.size.width - 68), height: 54)
+                            .focusEffectDisabled()
+                            .defaultHoverEffect(nil)
                     }
+                    .padding(.horizontal, 16)
+                    .frame(width: geometry.size.width, height: 54, alignment: .leading)
+                    .background {
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(Color(red: 0.10, green: 0.11, blue: 0.13))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .stroke(
+                                typing ? Color.yellow : Color.white.opacity(0.24),
+                                lineWidth: typing ? 2 : 1
+                            )
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .focusEffectDisabled()
+                    .defaultHoverEffect(nil)
                 }
-                .padding(.leading, 58)
-                .padding(.trailing, 24)
-                .padding(.vertical, 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.white.opacity(0.07))
-                )
-                .overlay(alignment: .leading) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(typing ? Color.yellow : Color.white.opacity(0.6))
-                        .padding(.leading, 20)
-                }
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(typing ? Color.yellow : Color.white.opacity(0.22),
-                                lineWidth: typing ? 3 : 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .focusEffectDisabled()
+                .frame(height: 54)
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
@@ -2266,8 +2308,7 @@ private struct TVSearchView: View {
                                   systemImage: scope == option ? "largecircle.fill.circle" : "circle")
                                 .kjbFont(16)
                         }
-                        .buttonStyle(TVSearchChipStyle(selected: scope == option))
-                        .focusEffectDisabled()
+                        .buttonStyle(.bordered)
                     }
                     Button {
                         wholeWords.toggle()
@@ -2277,8 +2318,7 @@ private struct TVSearchView: View {
                               systemImage: wholeWords ? "checkmark.square.fill" : "square")
                             .kjbFont(16)
                     }
-                    .buttonStyle(TVSearchChipStyle(selected: wholeWords))
-                    .focusEffectDisabled()
+                    .buttonStyle(.bordered)
 
                     Spacer(minLength: 0)
                     if search.searched && !search.hits.isEmpty {
@@ -2297,18 +2337,6 @@ private struct TVSearchView: View {
                         .kjbFont(18)
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
-                    Spacer(minLength: 0)
-                } else if query.isEmpty && !search.searched {
-                    Spacer(minLength: 0)
-                    VStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 44, weight: .light))
-                            .foregroundStyle(Color.white.opacity(0.35))
-                        Text("Type a word or phrase, then press Return")
-                            .kjbFont(18)
-                            .foregroundStyle(Color.white.opacity(0.6))
-                    }
-                    .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                 } else {
                     ScrollView {
@@ -2341,16 +2369,8 @@ private struct TVSearchView: View {
                                     .background {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .fill(focusedResult == hit.reference
-                                                  ? Color(red: 0.16, green: 0.19, blue: 0.25)
+                                                  ? Color(red: 0.055, green: 0.075, blue: 0.11)
                                                   : Color.white.opacity(0.055))
-                                    }
-                                    .overlay(alignment: .leading) {
-                                        Capsule()
-                                            .fill(Color.yellow)
-                                            .frame(width: 5)
-                                            .padding(.vertical, 10)
-                                            .padding(.leading, 5)
-                                            .opacity(focusedResult == hit.reference ? 1 : 0)
                                     }
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -2379,10 +2399,6 @@ private struct TVSearchView: View {
                          onMainMenu: goHome)
             }
             .navigationTitle("")
-            .onAppear {
-                typing = true
-                DispatchQueue.main.async { typing = true }
-            }
             .onDisappear { lastSearch = "" }
         }
     }
