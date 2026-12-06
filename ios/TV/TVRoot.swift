@@ -551,7 +551,7 @@ private struct TVFaceCycle: View {
         }
         .accessibilityLabel("Typeface \(face.label). \(face.note)")
         .focusEffectDisabled()
-    })
+    }
 }
 
 /// Follows the synthesizer's character progress and lights the printed
