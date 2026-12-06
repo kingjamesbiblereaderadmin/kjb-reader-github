@@ -2206,17 +2206,18 @@ private struct TVSearchView: View {
                 .buttonStyle(.bordered)
             }
 
-            if search.searching {
-                Label("Searching…", systemImage: "arrow.triangle.2.circlepath")
-                    .kjbFont(18).foregroundStyle(.secondary)
-            } else if search.searched && search.hits.isEmpty {
-                Label("No matching verses", systemImage: "text.magnifyingglass")
-                    .kjbFont(18).foregroundStyle(.secondary)
-            }
-
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
-                    ForEach(search.hits) { hit in
+            if search.searching || (search.searched && search.hits.isEmpty) {
+                Spacer(minLength: 0)
+                Label(search.searching ? "Searching…" : "No matching verses",
+                      systemImage: search.searching ? "arrow.triangle.2.circlepath" : "text.magnifyingglass")
+                    .kjbFont(18)
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: 0)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        ForEach(search.hits) { hit in
                         Button { opened = hit.place } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(hit.reference)
@@ -2262,13 +2263,14 @@ private struct TVSearchView: View {
                             .kjbFont(18)
                             .foregroundStyle(.secondary)
                             .padding(.top, 6)
+                        }
                     }
+                    .padding(.bottom, 40)
                 }
-                .padding(.bottom, 40)
+                // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
+                // so the room can always see how much is left to scroll.
+                .scrollIndicators(.visible)
             }
-            // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
-            // so the room can always see how much is left to scroll.
-            .scrollIndicators(.visible)
         }
         .padding(.horizontal, 44)
         .padding(.top, 12)
