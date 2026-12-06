@@ -2161,6 +2161,43 @@ private struct TVTestamentPageView: View {
     }
 }
 
+/// Owner 2026-12-06: the search chips (testament scope, whole words). The system
+/// bordered style draws a white platter that lifts and turns the words black when
+/// focused. This one stays dark: words stay white, a chosen chip is tinted yellow,
+/// and focus is a yellow outline.
+private struct TVSearchChipStyle: ButtonStyle {
+    let selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Chip(configuration: configuration, selected: selected)
+    }
+
+    private struct Chip: View {
+        let configuration: ButtonStyleConfiguration
+        let selected: Bool
+        @Environment(\.isFocused) private var focused
+
+        var body: some View {
+            configuration.label
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(focused
+                              ? Color.white.opacity(0.16)
+                              : (selected ? Color.yellow.opacity(0.20) : Color.white.opacity(0.07)))
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .stroke(focused ? Color.yellow : (selected ? Color.yellow.opacity(0.7) : Color.white.opacity(0.18)),
+                                lineWidth: focused ? 3 : 1)
+                )
+                .opacity(configuration.isPressed ? 0.8 : 1)
+        }
+    }
+}
+
 /// Keep the editable control dark even while tvOS moves focus onto it.
 private final class TVSearchUITextField: UITextField {
     private let searchFill = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
@@ -2308,7 +2345,8 @@ private struct TVSearchView: View {
                                   systemImage: scope == option ? "largecircle.fill.circle" : "circle")
                                 .kjbFont(16)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(TVSearchChipStyle(selected: scope == option))
+                        .focusEffectDisabled()
                     }
                     Button {
                         wholeWords.toggle()
@@ -2318,7 +2356,8 @@ private struct TVSearchView: View {
                               systemImage: wholeWords ? "checkmark.square.fill" : "square")
                             .kjbFont(16)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(TVSearchChipStyle(selected: wholeWords))
+                    .focusEffectDisabled()
 
                     Spacer(minLength: 0)
                     if search.searched && !search.hits.isEmpty {
@@ -2337,6 +2376,18 @@ private struct TVSearchView: View {
                         .kjbFont(18)
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
+                    Spacer(minLength: 0)
+                } else if query.isEmpty && !search.searched {
+                    Spacer(minLength: 0)
+                    VStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 44, weight: .light))
+                            .foregroundStyle(Color.white.opacity(0.35))
+                        Text("Type a word or phrase, then press Return")
+                            .kjbFont(18)
+                            .foregroundStyle(Color.white.opacity(0.6))
+                    }
+                    .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                 } else {
                     ScrollView {
@@ -2371,6 +2422,14 @@ private struct TVSearchView: View {
                                             .fill(focusedResult == hit.reference
                                                   ? Color(red: 0.055, green: 0.075, blue: 0.11)
                                                   : Color.white.opacity(0.055))
+                                    }
+                                    .overlay(alignment: .leading) {
+                                        Capsule()
+                                            .fill(Color.yellow)
+                                            .frame(width: 5)
+                                            .padding(.vertical, 10)
+                                            .padding(.leading, 5)
+                                            .opacity(focusedResult == hit.reference ? 1 : 0)
                                     }
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
