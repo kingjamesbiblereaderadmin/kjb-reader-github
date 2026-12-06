@@ -1133,7 +1133,7 @@ struct ReaderView: View {
             // Owner 2026-12-04: a verse taller than the screen used to sit stuck
             // on its top half while the voice read on. The screen now follows the
             // voice down the verse, a step at a time.
-            .onReceive(speech.meter.$value) { value in
+            .onReceive(speech.scrollMeter.$value) { value in
                 guard speech.active, let verse = speech.current else { return }
                 let height = rowHeights[verse] ?? 0
                 guard height > screenHeight, screenHeight > 0 else { return }
