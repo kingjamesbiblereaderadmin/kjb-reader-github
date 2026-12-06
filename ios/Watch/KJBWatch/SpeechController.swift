@@ -208,7 +208,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let final = text.last ?? " "
             switch kind {
             case .heading, .frontLine:
+                #if os(tvOS)
+                // tvOS speech can vocalise or stumble over the Unicode ellipsis
+                // at stanza boundaries. A normal full stop gives it a clean pause.
+                if !".!?;:".contains(final) { text += "." }
+                #else
                 if !".!?;:…".contains(final) { text += " …" }
+                #endif
             default:
                 if !".!?;:…".contains(final) { text += "." }
             }
