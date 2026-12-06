@@ -142,6 +142,7 @@ struct ReaderView: View {
     /// Manual top command; kept separate from verse-follow requests so it
     /// cannot interfere with stanza tracking or narration auto-scroll.
     @State private var jumpToTopRequest = 0
+    @State private var showingReaderActions = false
     /// Resume only after the saved spoken verse has been brought back into view.
     @State private var resumeAfterFollow = false
     /// Each fresh Play press owns one startup request. This prevents duplicate
@@ -275,20 +276,8 @@ struct ReaderView: View {
                         nav.home()
                     }
                 } else {
-                    Menu {
-                        Button {
-                            speech.stop()
-                            playingPlace = nil
-                            nav.home()
-                        } label: {
-                            Label("Main Menu", systemImage: "line.3.horizontal")
-                        }
-                        Button {
-                            jumpToTopRequest &+= 1
-                        } label: {
-                            Label("Jump to Top", systemImage: "arrow.up.to.line")
-                        }
-                        .disabled(speech.playing || startAfterFollow)
+                    Button {
+                        showingReaderActions = true
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 14, weight: .semibold))
@@ -299,6 +288,19 @@ struct ReaderView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("More reader actions")
+                    .confirmationDialog("Reader Actions", isPresented: $showingReaderActions,
+                                         titleVisibility: .visible) {
+                        Button("Main Menu", systemImage: "line.3.horizontal") {
+                            speech.stop()
+                            playingPlace = nil
+                            nav.home()
+                        }
+                        Button("Jump to Top", systemImage: "arrow.up.to.line") {
+                            jumpToTopRequest &+= 1
+                        }
+                        .disabled(speech.playing || startAfterFollow)
+                        Button("Cancel", role: .cancel) {}
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
