@@ -105,7 +105,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated static func diagnostic(_ event: String, _ detail: String = "") {
         let uptime = ProcessInfo.processInfo.systemUptime
         let line = String(format: "KJB_WATCH_DIAG|%.6f|%@|%@", uptime, event, detail)
-        diagnosticLogger.info("\\(line, privacy: .public)")
+        diagnosticLogger.info("\(line, privacy: .public)")
     }
 
     override init() {
