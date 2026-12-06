@@ -1082,73 +1082,11 @@ private struct TVReader: View {
                 transferredStanzas.removeAll()
             }
         }
-        .safeAreaInset(edge: .bottom) { listenBar }
         }
     }
 
     /// Owner 2026-12-04: the remote's left column is three separate panels, so
     /// going back to the menu is never mixed in with the player's controls.
-    /// The original Apple TV player toolbar, restored below the reading page.
-    private var listenBar: some View {
-        HStack(spacing: 22) {
-            Button {
-                if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
-            } label: {
-                Label(speech.playing ? "Pause" : "Play",
-                      systemImage: speech.playing ? "pause.fill" : "play.fill")
-                    .kjbFont(22)
-            }
-            .focused($focusedControl, equals: "listen-play")
-
-            Button {
-                speech.stop()
-                transferredStanzas.removeAll()
-            } label: {
-                Label("Stop", systemImage: "stop.fill")
-                    .kjbFont(22)
-            }
-            .focused($focusedControl, equals: "listen-stop")
-            .disabled(!speech.active)
-
-            Button {
-                continueReading.toggle()
-            } label: {
-                Label(continueReading ? "Continue: On" : "Continue: Off",
-                      systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
-                    .kjbFont(17)
-            }
-            .focused($focusedControl, equals: "listen-continue")
-
-            Button { changeSpeed(-1) } label: {
-                Image(systemName: "minus").font(.system(size: 20, weight: .semibold))
-            }
-            .focused($focusedControl, equals: "listen-slower")
-            .disabled(speed <= 1)
-
-            Text("Speed \(min(4, speed))")
-                .kjbFont(20)
-                .monospacedDigit()
-
-            Button { changeSpeed(1) } label: {
-                Image(systemName: "plus").font(.system(size: 20, weight: .semibold))
-            }
-            .focused($focusedControl, equals: "listen-faster")
-            .disabled(speed >= 4)
-
-            Spacer(minLength: 0)
-
-            Text(speech.active
-                 ? "Reading \(store.reference(place.abbr, place.chapter, speech.current))"
-                 : "Press Play to hear this chapter")
-                .kjbFont(18)
-                .lineLimit(1)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 40)
-        .padding(.vertical, 14)
-        .background(Color.white.opacity(0.10))
-    }
-
     private var controlColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -1232,6 +1170,58 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "navigate-next")
                         .focusEffectDisabled()
+                    }
+                }
+
+                playerPanel("Listen") {
+                    Button {
+                        if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
+                    } label: {
+                        Label(speech.playing ? "Pause" : "Play",
+                              systemImage: speech.playing ? "pause.fill" : "play.fill")
+                            .kjbFont(19)
+                    }
+                    .focused($focusedControl, equals: "listen-play")
+                    .focusEffectDisabled()
+
+                    Button {
+                        speech.stop()
+                        transferredStanzas.removeAll()
+                    } label: {
+                        Label("Stop", systemImage: "stop.fill")
+                            .kjbFont(19)
+                    }
+                    .focused($focusedControl, equals: "listen-stop")
+                    .focusEffectDisabled()
+                    .disabled(!speech.active)
+
+                    Button {
+                        continueReading.toggle()
+                    } label: {
+                        Label(continueReading ? "Continue: On" : "Continue: Off",
+                              systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
+                            .kjbFont(17)
+                    }
+                    .focused($focusedControl, equals: "listen-continue")
+                    .focusEffectDisabled()
+
+                    HStack(spacing: 12) {
+                        Button { changeSpeed(-1) } label: {
+                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focusedControl, equals: "listen-slower")
+                        .focusEffectDisabled()
+                        .disabled(speed <= 1)
+
+                        Text("Speed \(min(4, speed))")
+                            .kjbFont(17)
+
+                        Button { changeSpeed(1) } label: {
+                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focusedControl, equals: "listen-faster")
+                        .focusEffectDisabled()
+                        .disabled(speed >= 4)
                     }
                 }
 
