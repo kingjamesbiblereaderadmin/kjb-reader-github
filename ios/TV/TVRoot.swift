@@ -2175,14 +2175,14 @@ private struct TVSearchView: View {
                     if query.isEmpty {
                         Text("Search the King James Bible")
                             .kjbFont(24)
-                            .foregroundStyle(typing ? Color.black : Color.white)
+                            .foregroundStyle(Color.white)
                             .allowsHitTesting(false)
                     }
                     TextField("", text: $query)
                         .textFieldStyle(.plain)
                         .kjbFont(24)
-                        .foregroundStyle(typing ? Color.black : Color.white)
-                        .tint(typing ? Color.black : Color.white)
+                        .foregroundStyle(Color.white)
+                        .tint(Color.white)
                         .background(Color.clear)
                         .focused($typing)
                         .focusEffectDisabled()
@@ -2191,7 +2191,7 @@ private struct TVSearchView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(typing ? Color.white : Color.black)
+                .background(typing ? Color(red: 0.20, green: 0.24, blue: 0.30) : Color.black)
                 .overlay(
                     Rectangle()
                         .stroke(Color.white.opacity(typing ? 1 : 0.35), lineWidth: typing ? 2 : 1)
