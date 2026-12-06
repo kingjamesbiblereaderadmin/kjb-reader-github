@@ -85,6 +85,30 @@ def main() -> int:
     else:
         print("\nMain-thread delivery delay: unavailable (no applied callback timings).")
 
+    # Correlate each requested verse offset with the next actual TextRenderer draw.
+    rendered_by_verse: dict[int, list[float]] = {}
+    for stamp, detail in by_name.get("line_rendered", []):
+        match = re.search(r"verse=(\\d+)", detail)
+        if match:
+            rendered_by_verse.setdefault(int(match.group(1)), []).append(stamp)
+    render_delays = []
+    for target_stamp, detail in by_name.get("highlight_target", []):
+        match = re.search(r"kind=verse\\((\\d+)\\).*offset=(\\d+)", detail)
+        if not match:
+            continue
+        verse_number = int(match.group(1))
+        next_draw = next((stamp for stamp in rendered_by_verse.get(verse_number, [])
+                          if stamp >= target_stamp), None)
+        if next_draw is not None:
+            render_delays.append((next_draw - target_stamp) * 1000)
+    if render_delays:
+        print("\\nHighlight target → TextRenderer draw:")
+        print(f"  samples {len(render_delays)} | mean {statistics.mean(render_delays):.1f} ms | p95 {percentile(render_delays, .95):.1f} ms | max {max(render_delays):.1f} ms")
+        if percentile(render_delays, .95) >= 150:
+            print("  FINDING: SwiftUI/TextRenderer is taking noticeably long to draw updated highlight targets.")
+    else:
+        print("\\nHighlight target → TextRenderer draw: unavailable (no matching line-render events).")
+
     arrivals = [t for t, _ in by_name.get("callback_received", [])]
     gaps = [(b - a) * 1000 for a, b in zip(arrivals, arrivals[1:])]
     if gaps:
