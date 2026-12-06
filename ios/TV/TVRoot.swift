@@ -969,9 +969,6 @@ private struct TVReader: View {
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
             .onReceive(NotificationCenter.default.publisher(for: .tvReaderJumpToTop)) { _ in
-                // Stop narration first; otherwise its next verse-follow update
-                // immediately pulls the reading viewport away from the top.
-                speech.stop()
                 focusedVerse = nil
                 focusedBlock = nil
                 withAnimation(.easeInOut(duration: 0.25)) {
@@ -1141,6 +1138,7 @@ private struct TVReader: View {
                         Label("Jump to Top", systemImage: "arrow.up.to.line")
                             .kjbFont(19)
                     }
+                    .disabled(speech.active)
                     .focused($focusedControl, equals: "navigate-top")
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
