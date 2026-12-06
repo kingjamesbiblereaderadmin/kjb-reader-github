@@ -2161,6 +2161,43 @@ private struct TVTestamentPageView: View {
     }
 }
 
+/// Owner 2026-12-06: the search chips (testament scope, whole words). The system
+/// bordered style draws a white platter that lifts and turns the words black when
+/// focused. This one stays dark: words stay white, a chosen chip is tinted yellow,
+/// and focus is a yellow outline.
+private struct TVSearchChipStyle: ButtonStyle {
+    let selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Chip(configuration: configuration, selected: selected)
+    }
+
+    private struct Chip: View {
+        let configuration: ButtonStyleConfiguration
+        let selected: Bool
+        @Environment(\.isFocused) private var focused
+
+        var body: some View {
+            configuration.label
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(focused
+                              ? Color.white.opacity(0.16)
+                              : (selected ? Color.yellow.opacity(0.20) : Color.white.opacity(0.07)))
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .stroke(focused ? Color.yellow : (selected ? Color.yellow.opacity(0.7) : Color.white.opacity(0.18)),
+                                lineWidth: focused ? 3 : 1)
+                )
+                .opacity(configuration.isPressed ? 0.8 : 1)
+        }
+    }
+}
+
 /// Owner 2026-12-04: search on the television. The remote's keyboard types, the
 /// words are marked in each result, and choosing one opens the reader at it.
 private struct TVSearchView: View {
@@ -2193,20 +2230,30 @@ private struct TVSearchView: View {
                     if query.isEmpty {
                         Text("Search the King James Bible")
                             .kjbFont(24)
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(Color.white.opacity(0.5))
                             .allowsHitTesting(false)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
+                .padding(.leading, 58)
+                .padding(.trailing, 24)
+                .padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.black)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.white.opacity(0.07))
+                )
+                .overlay(alignment: .leading) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(typing ? Color.yellow : Color.white.opacity(0.6))
+                        .padding(.leading, 20)
+                }
                 .overlay(
-                    Rectangle()
-                        .stroke(typing ? Color.yellow : Color.white.opacity(0.35),
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(typing ? Color.yellow : Color.white.opacity(0.22),
                                 lineWidth: typing ? 3 : 1)
                 )
-                .clipShape(Rectangle())
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .focusEffectDisabled()
 
                 HStack(spacing: 10) {
@@ -2219,7 +2266,7 @@ private struct TVSearchView: View {
                                   systemImage: scope == option ? "largecircle.fill.circle" : "circle")
                                 .kjbFont(16)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(TVSearchChipStyle(selected: scope == option))
                     }
                     Button {
                         wholeWords.toggle()
@@ -2229,7 +2276,7 @@ private struct TVSearchView: View {
                               systemImage: wholeWords ? "checkmark.square.fill" : "square")
                             .kjbFont(16)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(TVSearchChipStyle(selected: wholeWords))
 
                     Spacer(minLength: 0)
                     if search.searched && !search.hits.isEmpty {
@@ -2249,6 +2296,18 @@ private struct TVSearchView: View {
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
+                } else if query.isEmpty && !search.searched {
+                    Spacer(minLength: 0)
+                    VStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 44, weight: .light))
+                            .foregroundStyle(Color.white.opacity(0.35))
+                        Text("Type a word or phrase, then press Return")
+                            .kjbFont(18)
+                            .foregroundStyle(Color.white.opacity(0.6))
+                    }
+                    .frame(maxWidth: .infinity)
+                    Spacer(minLength: 0)
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 8) {
@@ -2263,7 +2322,7 @@ private struct TVSearchView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)
                                             .kjbFont(20, bold: true)
-                                            .foregroundStyle(focusedResult == hit.reference ? Color.white : Color.red)
+                                            .foregroundStyle(focusedResult == hit.reference ? Color.yellow : Color.red)
                                         if let note = hit.note {
                                             Text(note)
                                                 .kjbFont(16)
@@ -2280,15 +2339,23 @@ private struct TVSearchView: View {
                                     .background {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .fill(focusedResult == hit.reference
-                                                  ? Color(red: 0.20, green: 0.24, blue: 0.30)
+                                                  ? Color(red: 0.16, green: 0.19, blue: 0.25)
                                                   : Color.white.opacity(0.055))
+                                    }
+                                    .overlay(alignment: .leading) {
+                                        Capsule()
+                                            .fill(Color.yellow)
+                                            .frame(width: 5)
+                                            .padding(.vertical, 10)
+                                            .padding(.leading, 5)
+                                            .opacity(focusedResult == hit.reference ? 1 : 0)
                                     }
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .stroke(focusedResult == hit.reference
-                                                    ? Color.white
+                                                    ? Color.yellow
                                                     : Color.white.opacity(0.10),
-                                                    lineWidth: focusedResult == hit.reference ? 2 : 1)
+                                                    lineWidth: focusedResult == hit.reference ? 3 : 1)
                                     }
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                     .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
