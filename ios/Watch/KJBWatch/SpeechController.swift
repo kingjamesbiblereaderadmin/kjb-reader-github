@@ -1,447 +1,386 @@
 import AVFoundation
 import SwiftUI
+import os
 
-/// Reads a chapter aloud with the watch's own voice, verse by verse, and tells
-/// the reader which verse is being spoken so it can be highlighted. (The phone
-/// app's recorded voice is far too large to carry on a watch.)
-/// Owner 2026-12-05: the word-by-word position of the voice, kept apart from the
-/// rest of the speech state so only the view that follows it redraws.
+/// Isolated progress channel: verse text can animate without redrawing the
+/// entire reader for every synthesizer callback.
 final class SpeechMeter: ObservableObject {
+    @Published var value: Double = 0
+    /// Exact Swift-Character offset in the printed verse, used by Text.Layout.
+    var characterOffset: Int = 0
+}
+
+/// Independent, lower-frequency progress channel for Watch auto-scroll.
+final class SpeechScrollMeter: ObservableObject {
     @Published var value: Double = 0
 }
 
+/// Coalesces off-main speech callbacks so a busy Watch main queue cannot
+/// accumulate stale word positions behind the voice.
+private final class SpeechCallbackMailbox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var latest: (range: NSRange, utterance: ObjectIdentifier, receivedAt: TimeInterval)?
+    private var scheduled = false
+
+    func offer(_ range: NSRange, utterance: ObjectIdentifier, receivedAt: TimeInterval) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        latest = (range, utterance, receivedAt)
+        guard !scheduled else { return false }
+        scheduled = true
+        return true
+    }
+
+    func take() -> (range: NSRange, utterance: ObjectIdentifier, receivedAt: TimeInterval)? {
+        lock.lock()
+        defer { lock.unlock() }
+        let result = latest
+        latest = nil
+        scheduled = false
+        return result
+    }
+}
+
+/// Watch narration engine.
+///
+/// Design:
+/// - One continuous AVSpeechUtterance per chapter/page (no per-verse audio
+///   restarts, which caused clicks and clipped joins).
+/// - A separately built UTF-16 cue map drives verse, stanza and word highlights.
+/// - A generation token makes callbacks from stopped/replaced utterances inert.
+/// - No timed duplicate-utterance fallback: it could queue a second chapter
+///   behind a slow first start and produce doubled or delayed speech.
 @MainActor
 final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
-    @Published private(set) var playing = false
-    @Published private(set) var paused = false
-    /// The verse being spoken now (nil during the chapter announcement).
-    @Published private(set) var current: Int?
-    /// Owner 2026-12-04: what the voice is on right now, so the reader can light
-    /// up the announcement, the superscription and the closing markers as well as
-    /// the verses.
-    @Published private(set) var spoken: Spoken?
-
     enum Spoken: Equatable {
         case announcement
         case front
-        /// Owner 2026-12-05: a stanza or section heading, carrying the verse it
-        /// opens, so the reader can light the stanza and the verse together.
         case heading(Int)
-        /// Owner 2026-12-05: one line of a title page, numbered, so the page can
-        /// follow the voice down its own lines instead of sitting still while it
-        /// is read.
         case frontLine(Int)
         case verse(Int)
+        case endLine(Int)
         case end
     }
+
+    @Published private(set) var playing = false
+    @Published private(set) var paused = false
+    @Published private(set) var current: Int?
+    @Published private(set) var spoken: Spoken?
     @Published private(set) var active = false
-    /// Owner 2026-12-05: true while the voice is on a stanza or section heading,
-    /// so the stanza is the only thing lit and the verse under it waits its turn.
+    @Published private(set) var lastEvent: String =
+        UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
+
+    let meter = SpeechMeter()
+    let scrollMeter = SpeechScrollMeter()
     var onHeading: Bool {
         if case .heading = spoken { return true }
         return false
     }
-    /// Owner 2026-12-05: how far the voice is through the verse being spoken.
-    /// It changes several times a second, so it lives in its own object: a reader
-    /// that does not follow the voice inside a verse is never redrawn for it,
-    /// which is what made every press on the headset feel slow while reading.
-    let meter = SpeechMeter()
 
-    private let synth = AVSpeechSynthesizer()
-    /// One part of what is being read: the stretch of the utterance that carries
-    /// it, and what it is, so the highlight can follow the voice inside a single
-    /// utterance.
-    private struct Segment {
+    private struct Cue {
         let range: NSRange
-        let spoken: Spoken
+        let kind: Spoken
+        let spokenWords: [Int]
+        let displayWords: [Int]
+        let displayLength: Int
     }
-    private var segments: [Segment] = []
-    /// The words handed to the voice, and the furthest part lit so far, so the
-    /// highlight only ever moves forward.
-    private var spokenText = ""
-    private var litIndex = 0
-    /// The last word reported, and the measured seconds per character, used to
-    /// judge when the final word of a part has been said.
-    private var lastWord: (location: Int, time: Date)?
-    private var secondsPerChar: Double = 0.07
-    private var lastUtterance: ObjectIdentifier?
-    private var onFinished: (() -> Void)?
-    private var generation = 0
-    /// Owner 2026-12-05: whether the voice has reported that it began. The
-    /// headset can take a second to start, and isSpeaking is false until it does,
-    /// so the retry used to fire on a voice that was already on its way and
-    /// queue a second reading behind it, which was heard as a long silence.
-    private var voiceStarted = false
-    /// A pause can arrive before the headset reports that speech has begun.
-    private var pauseWhenStarted = false
-    private var voiceProgress = false
-    /// Watch audio-session status, configured lazily on the first playback
-    /// request so app startup and menu interaction never wait for audio setup.
-    private var watchSessionStatus = "not configured"
-    private var watchSessionConfigured = false
-    /// Owner 2026-12-04: the last thing the voice did, kept where Settings can
-    /// show it, so a silent watch can say why it is silent.
-    @Published private(set) var lastEvent: String =
-        UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
 
-    private func note(_ line: String) {
-        lastEvent = line
-        UserDefaults.standard.set(line, forKey: "voice.lastEvent")
+    nonisolated(unsafe) private let callbackMailbox = SpeechCallbackMailbox()
+    private let synthesizer = AVSpeechSynthesizer()
+    private var cues: [Cue] = []
+    private var utteranceID: ObjectIdentifier?
+    private var generation: UInt64 = 0
+    private var completion: (() -> Void)?
+    private var litCue = -1
+    private var lastCallbackLocation = -1
+    private var pauseOnStart = false
+    private var handoverDeadline: Date?
+    private var voiceProgress = false
+
+    /// Machine-readable timing trace for diagnosing Watch speech/highlight lag.
+    nonisolated private static let diagnosticLogger = Logger(
+        subsystem: "KJBReader", category: "WatchSpeechDiag"
+    )
+
+    nonisolated static func diagnostic(_ event: String, _ detail: String = "") {
+        let uptime = ProcessInfo.processInfo.systemUptime
+        let line = String(format: "KJB_WATCH_DIAG|%.6f|%@|%@", uptime, event, detail)
+        diagnosticLogger.info("\(line, privacy: .public)")
     }
 
     override init() {
         super.init()
-        synth.delegate = self
+        synthesizer.delegate = self
     }
 
-    /// Owner 2026-12-04: read with the British Apple voice. The best quality
-    /// British voice the device offers wins (premium, then enhanced, then the
-    /// standard one), falling back to US English only if there is no British
-    /// voice installed at all.
+    private func note(_ message: String) {
+        lastEvent = message
+        UserDefaults.standard.set(message, forKey: "voice.lastEvent")
+    }
+
+    /// Never silently substitute an American voice for the requested British
+    /// narration. If en-GB is unavailable, return nil and let the caller handle
+    /// the unavailable voice rather than misrepresenting the locale.
     static func britishVoice() -> AVSpeechSynthesisVoice? {
-        // Owner 2026-12-04: on the watch, take the system's own British voice.
-        // The quality-sorted pick can land on a premium voice that was never
-        // downloaded to the watch, and a missing voice speaks nothing at all.
-        #if os(watchOS) || os(visionOS)
-        // Owner 2026-12-04: on the watch and in the headset, take the system's own
-        // British voice. The quality-sorted pick can land on a premium voice that
-        // was never downloaded, and a missing voice speaks nothing at all.
-        if let plain = AVSpeechSynthesisVoice(language: "en-GB") { return plain }
-        if let american = AVSpeechSynthesisVoice(language: "en-US") { return american }
-        #endif
-        let british = AVSpeechSynthesisVoice.speechVoices()
-            .filter { $0.language.hasPrefix("en-GB") && !$0.voiceTraits.contains(.isNoveltyVoice) }
-            .sorted { $0.quality.rawValue > $1.quality.rawValue }
-        return british.first
-            ?? AVSpeechSynthesisVoice(language: "en-GB")
-            ?? AVSpeechSynthesisVoice(language: "en-US")
+        AVSpeechSynthesisVoice(language: "en-GB")
     }
 
-    private func rate(_ speedAsked: Int) -> Float {
-        // Owner 2026-12-05: a speed stored above six, from before the range was
-        // narrowed, is read as six rather than running past the scale.
+    static func standardBritishVoice() -> AVSpeechSynthesisVoice? {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        return voices.first {
+            $0.language == "en-GB" &&
+            $0.quality == .default &&
+            !$0.voiceTraits.contains(.isNoveltyVoice)
+        } ?? AVSpeechSynthesisVoice(language: "en-GB")
+    }
+
+    private func speechRate(_ requested: Int) -> Float {
         #if os(visionOS)
-        let speed = min(4, max(1, speedAsked))
-        #else
-        let speed = min(6, max(1, speedAsked))
-        #endif
-        // Owner 2026-12-05: 5 is the voice's own pace. A step down is gentle, a
-        // step up is twice as wide, because the top of the range is where the
-        // reading actually feels quick: 10 reaches the fastest the voice allows,
-        // twice the normal pace, instead of the 1.5 times the old steps gave.
-        let base = Double(AVSpeechUtteranceDefaultSpeechRate)
-        // Owner 2026-12-05: every platform offers six steps, and they are spread
-        // across the range the ten old steps covered: step 6 is the fastest the
-        // voice allows, twice the normal pace, so the top of the scale is not a
-        // step short of it and 5 stays close to the voice's own pace.
-        // Owner 2026-12-05: an explicit table, because the arithmetic that spread
-        // six steps across the old ten made step 5 fast enough to be called
-        // blazing (0.8, against the voice's own 0.5). Step 4 keeps exactly the
-        // pace the television already gives it, 5 is a step above that, and 6 is
-        // still the fastest the voice allows.
-        // Owner 2026-12-05: the pace is each app's own, not shared. Only the
-        // television's third step was too slow, so only the television is a tenth
-        // faster there; the watch and the headset keep 0.50 and are untouched.
-        #if os(tvOS)
-        let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
-        #elseif os(visionOS)
+        let speed = min(4, max(1, requested))
         let table: [Float] = [0.25, 0.32, 0.40, 0.48]
+        #elseif os(tvOS)
+        let speed = min(6, max(1, requested))
+        let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
         #else
+        let speed = min(6, max(1, requested))
         let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
         #endif
-        let value = table[speed - 1]
-        return Float(min(Double(AVSpeechUtteranceMaximumSpeechRate),
-                         max(Double(AVSpeechUtteranceMinimumSpeechRate), Double(value))))
+        return min(AVSpeechUtteranceMaximumSpeechRate,
+                   max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
     }
 
-    /// Owner 2026-12-04: the superscription, the section headings, the colophon
-    /// and the closing markers are read as well, not just the numbered verses.
-    func start(title: String, verses: [Verse], from verse: Int?, speed: Int,
-               before: [String] = [], after: [String] = [], numberedFront: Bool = false,
-               onFinished: @escaping () -> Void) {
-        stop()
-        generation += 1
-        voiceStarted = false
-        pauseWhenStarted = false
-        voiceProgress = false
-        self.onFinished = onFinished
-        var sessionInfo = "none"
-        #if os(visionOS)
-        // Let visionOS own the app session. Avoid route/category queries on the
-        // main actor during the user's Play interaction.
-        synth.usesApplicationAudioSession = false
-        sessionInfo = "visionOS synthesizer-managed output"
-        #elseif os(watchOS)
-        let session = AVAudioSession.sharedInstance()
-        if !watchSessionConfigured {
-            do {
-                try session.setCategory(.playback, mode: .default, options: [])
-                try session.setActive(true, options: [])
-                watchSessionConfigured = true
-                watchSessionStatus = "configured on first playback"
-            } catch {
-                watchSessionStatus = "configuration error: \(error.localizedDescription)"
-            }
-        }
-        let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
-        sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(watchSessionStatus)"
-        #elseif os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        var trouble = "no error"
-        do {
-            try session.setCategory(.playback, mode: .spokenAudio, options: [])
-            try session.setActive(true, options: [])
-        } catch {
-            trouble = "error \(error.localizedDescription)"
-        }
-        let route = session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
-        sessionInfo = "\(session.category.rawValue) \(session.mode.rawValue) route \(route.isEmpty ? "none" : route) volume \(String(format: "%.2f", session.outputVolume)) \(trouble)"
-        #endif
+    /// UTF-16 offsets are required for AVSpeechSynthesizer callback ranges.
+    private func wordStarts(_ text: String) -> [Int] {
+        let length = (text as NSString).length
+        guard length > 0,
+              let regex = try? NSRegularExpression(pattern: #"\S+"#) else { return [] }
+        return regex.matches(in: text, range: NSRange(location: 0, length: length))
+            .map { $0.range.location }
+    }
 
-        // Owner 2026-12-04: the chapter goes to the voice as one utterance, its
-        // parts joined by a full stop and a space. A separate utterance per verse
-        // left an audible click at every join; one utterance has no joins, and
-        // the ranges below still say which verse is being spoken.
-        var combined = NSMutableAttributedString()
-        var plain = ""
-        var parts: [(NSRange, Spoken)] = []
-        func add(_ piece: String, _ tag: Spoken) {
-            let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// Text.Layout counts Swift Characters, not UTF-16 code units. Keep the
+    /// printed-text offsets in that same unit so wrapped-line selection aligns.
+    private func displayWordStarts(_ text: String) -> [Int] {
+        wordStarts(text).map { offset in
+            let index = String.Index(utf16Offset: offset, in: text)
+            return text.distance(from: text.startIndex, to: index)
+        }
+    }
+
+    /// Builds the speech string and cue map together. All offsets are NSString
+    /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
+    private func makePlan(title: String, verses: [Verse], from verse: Int?,
+                          before: [String], after: [String],
+                          numberedFront: Bool, colophonLineCount: Int)
+        -> (String, [Cue]) {
+        var text = ""
+        var result: [Cue] = []
+
+        func append(_ source: String, kind: Spoken, display: String? = nil) {
+            let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
+            let shown = (display ?? source).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return }
-            // Owner 2026-12-04: the device voice gets the app's own
-            // pronunciation corrections, the same ones the recorded clips are
-            // built from, before it is handed the words.
-            // Owner 2026-12-04: the voice is handed the words exactly as they
-            // are printed. No respelling and no phonetic pins, so nothing stands
-            // between the text and the device's own reading of it.
-            // Owner 2026-12-05: on the watch, archaic words and Bible names get
-            // the same corrections as the main app.
-            #if os(watchOS)
-            let spoken = Pronunciation.matched(trimmed)
+
+            #if os(watchOS) || os(tvOS)
+            let spoken = Pronunciation.matched(trimmed).string
             #else
-            let spoken = NSAttributedString(string: trimmed)
+            let spoken = trimmed
             #endif
-            let spokenPlain = spoken.string
-            guard !spokenPlain.isEmpty else { return }
-            if !plain.isEmpty {
-                combined.append(NSAttributedString(string: " "))
-                plain += " "
-            }
-            let location = (plain as NSString).length
-            combined.append(spoken)
-            plain += spokenPlain
-            // A full stop between parts gives the voice somewhere to breathe,
-            // unless the part already ends in punctuation of its own.
-            if let last = plain.last, !".!?;:\u{2026}".contains(last) {
-                combined.append(NSAttributedString(string: "."))
-                plain += "."
-            }
-            // Owner 2026-12-05: every verse, heading, colophon line and closing
-            // marker is followed by a beat before the next one begins. Without it
-            // the voice ran straight on into the next part while the wash still
-            // sat on the last words of the one before, so the voice was heard
-            // ahead of the light. The ellipsis is not spoken; it is the pause.
-            // Owner 2026-12-05: the ellipsis is a long stall, and after every
-            // verse it held the voice back longer than the light needed, which
-            // was heard as an ellipsis at the end of each one. After a verse, a
-            // colophon line or a closing marker the full stop above is the whole
-            // beat; only a stanza name and a title-page line keep the long hold,
-            // where the page waits on the name.
-            switch tag {
+            guard !spoken.isEmpty else { return }
+
+            if !text.isEmpty { text += " " }
+            let location = (text as NSString).length
+            text += spoken
+                result.append(Cue(
+                range: NSRange(location: location, length: (spoken as NSString).length),
+                kind: kind,
+                spokenWords: wordStarts(spoken),
+                displayWords: displayWordStarts(shown),
+                displayLength: shown.count
+            ))
+
+            // Punctuation provides natural prosody and deliberate stanza/page
+            // breathing room without stopping/restarting the speech engine.
+            let final = text.last ?? " "
+            switch kind {
             case .heading, .frontLine:
-                // Owner 2026-12-05: an ellipsis is not silent. The voice says
-                // "horizontal ellipsis" out loud, which is what was heard after
-                // a title-page line and after a verse. The hold is a second full
-                // stop, which is never voiced as words.
-                combined.append(NSAttributedString(string: " ."))
-                plain += " ."
+                if !".!?;:…".contains(final) { text += " …" }
             default:
-                break
+                if !".!?;:…".contains(final) { text += "." }
             }
-            parts.append((NSRange(location: location,
-                                  length: (spokenPlain as NSString).length), tag))
         }
+
         if verse == nil || verse == 1 {
-            add(title, .announcement)
-            // Owner 2026-12-05: a title page numbers its lines, so the page can
-            // scroll to the one being read.
+            append(title, kind: .announcement)
             for (index, line) in before.enumerated() where !line.isEmpty {
-                add(line, numberedFront ? .frontLine(index) : .front)
+                append(line, kind: numberedFront ? .frontLine(index) : .front)
             }
         }
+
         for item in verses where item.n >= (verse ?? 1) {
-            // Owner 2026-12-05: a stanza name is said as its own sentence and
-            // then held. The hold is written into the words, not made by pausing
-            // the voice: a pause mid-utterance made the voice start the name
-            // again, which is what repeated ALEPH. An ellipsis is not spoken and
-            // gives the reader the beat they need before the verse.
-            if let heading = item.h { // The device voice spells "Vau" out letter by letter, so it is
-            // handed the sound instead. The printed name is unchanged.
-            add(heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw"), .heading(item.n)) }
-            add(item.t.plainVerse, .verse(item.n))
+            if let heading = item.h {
+                let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
+                append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
+            }
+            // Speech omits the printed pilcrow, but the line highlighter
+            // measures the displayed verse. Keep a parallel display string so
+            // word indexes map to the actual printed characters.
+            let display = item.t
+                .replacingOccurrences(of: "[", with: "")
+                .replacingOccurrences(of: "]", with: "")
+                .replacingOccurrences(of: "\u{00B6}", with: "\u{00B6} ")
+            let normalizedDisplay = display
+                .replacingOccurrences(of: "  ", with: " ")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            append(item.t.plainVerse, kind: .verse(item.n), display: normalizedDisplay)
         }
-        // Owner 2026-12-05: the reading always runs to the end of the chapter, so
-        // the colophon and the closing marker belong to it however it began. They
-        // were added only when the chapter started at no verse at all, and the
-        // television always starts from the verse the remote rests on, so a book's
-        // last words and its closing marker were never read there.
-        for line in after where !line.isEmpty { add(line, .end) }
-        guard !parts.isEmpty else {
-            note("nothing to say: \(verses.count) verses, \(before.count) front, title \(title.count) chars")
+
+        for (index, line) in after.enumerated() where !line.isEmpty {
+            append(line, kind: index < colophonLineCount ? .endLine(index) : .end)
+        }
+        return (text, result)
+    }
+
+    func start(title: String, verses: [Verse], from verse: Int?, speed: Int,
+               before: [String] = [], after: [String] = [],
+               numberedFront: Bool = false, colophonLineCount: Int = 0,
+               onFinished: @escaping () -> Void) {
+        // Invalidate the previous playback synchronously before constructing a
+        // new plan. Late callbacks can no longer affect the new chapter.
+        Self.diagnostic("startup_begin", "fromVerse=\(verse ?? 1) verseCount=\(verses.count)")
+        stopPlayback(clearHandover: false)
+        generation &+= 1
+        let request = generation
+        completion = onFinished
+        pauseOnStart = false
+        voiceProgress = false
+        lastCallbackLocation = -1
+        litCue = -1
+        meter.characterOffset = 0
+        meter.value = 0
+        scrollMeter.value = 0
+
+        #if os(watchOS) || os(tvOS) || os(iOS)
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .spokenAudio, options: [])
+            try session.setActive(true)
+        } catch {
+            note("Audio session could not start: \(error.localizedDescription)")
+            completion = nil
             return
         }
-        // Owner 2026-12-04: nothing attributed is left to carry, so the
-        // utterance is built from a plain string again, the way it was before the
-        // pronunciation tags were tried. The watch stayed silent on the
-        // attributed form while the voice still reported that it had started.
-        // Owner 2026-12-05: watchOS can report that an attributed utterance
-        // started while producing no audible speech. Use the same plain-text
-        // utterance on every platform; verse/word highlighting continues to use
-        // the separately retained segment ranges above.
-        let utterance = AVSpeechUtterance(string: plain)
-        utterance.rate = rate(speed)
+        #endif
+
+        let plan = makePlan(title: title, verses: verses, from: verse,
+                            before: before, after: after,
+                            numberedFront: numberedFront,
+                            colophonLineCount: colophonLineCount)
+        guard !plan.0.isEmpty, !plan.1.isEmpty else {
+            note("Nothing to speak: no readable text in this selection")
+            completion = nil
+            return
+        }
+
+        let utterance = AVSpeechUtterance(string: plan.0)
+        utterance.rate = speechRate(speed)
         #if os(visionOS)
-        // Use the voice selected by the user's visionOS system settings.
-        // A nil voice lets AVSpeechSynthesizer choose the system default.
         utterance.voice = nil
         #else
-        utterance.voice = SpeechController.britishVoice()
+        utterance.voice = Self.standardBritishVoice()
         #endif
-        utterance.postUtteranceDelay = 0.2
-        segments = parts.map { Segment(range: $0.0, spoken: $0.1) }
-        spokenText = plain
-        litIndex = 0
-        meter.value = 0
-        lastWord = nil
-        lastUtterance = ObjectIdentifier(utterance)
+        #if os(watchOS)
+        utterance.preUtteranceDelay = 0.25
+        #endif
+        utterance.postUtteranceDelay = 0.15
+
+        cues = plan.1
+        Self.diagnostic("plan_ready", "cueCount=\(plan.1.count) speechChars=\((plan.0 as NSString).length)")
+        utteranceID = ObjectIdentifier(utterance)
         active = true
         playing = true
         paused = false
-        note("asked the voice: \(parts.count) parts, \(combined.length) chars, voice \(utterance.voice?.name ?? "none"), rate \(String(format: "%.2f", utterance.rate)), session \(sessionInfo)")
-        synth.speak(utterance)
-        #if os(visionOS)
-        // didStart can arrive before audible output. Wait for word progress; if
-        // none arrives, cancel the first utterance before trying the system voice.
-        let plainChapter = plain
-        let stamp = generation
-        let keptRate = utterance.rate
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 2_200_000_000)
-            guard self.generation == stamp, self.active, self.playing,
-                  !self.paused, !self.voiceProgress else { return }
-            self.note("no speech progress after startup; retrying with system voice")
-            if self.synth.isSpeaking || self.synth.isPaused {
-                self.synth.stopSpeaking(at: .immediate)
-            }
-            let retry = AVSpeechUtterance(string: plainChapter)
-            retry.rate = keptRate
-            retry.voice = nil
-            self.voiceStarted = false
-            self.lastUtterance = ObjectIdentifier(retry)
-            self.synth.speak(retry)
+        light(cues[0].kind)
+        Self.diagnostic("initial_cue", "kind=\(String(describing: cues[0].kind))")
+        note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
+
+        // The synthesizer owns one continuous chapter utterance. Do not queue
+        // per-verse utterances or launch a timed second copy during startup.
+        synthesizer.speak(utterance)
+
+        // A request token guards the startup state if Stop or a new chapter
+        // arrives before AVSpeechSynthesizer sends its first delegate callback.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            guard let self, self.generation == request,
+                  self.active, self.utteranceID == ObjectIdentifier(utterance) else { return }
+            self.note("Narration request accepted by the Watch speech engine")
         }
-        #else
-        let plainChapter = plain
-        let stamp = generation
-        let keptRate = utterance.rate
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
-            guard self.generation == stamp, self.playing,
-                  !self.synth.isSpeaking, !self.synth.isPaused,
-                  !self.voiceStarted else { return }
-            self.note("quiet after 2.5s, trying the plain voice")
-            let retry = AVSpeechUtterance(string: plainChapter)
-            retry.rate = keptRate
-            retry.voice = AVSpeechSynthesisVoice(language: "en-GB")
-            // Drop the slow first copy, so it can never play unlit
-            // ahead of this one.
-            self.synth.stopSpeaking(at: .immediate)
-            self.lastUtterance = ObjectIdentifier(retry)
-            self.synth.speak(retry)
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 1_600_000_000)
-                guard self.generation == stamp, self.playing,
-                      !self.synth.isSpeaking, !self.synth.isPaused,
-                      !self.voiceStarted else { return }
-                self.note("still quiet, speaking with the system voice")
-                let last = AVSpeechUtterance(string: plainChapter)
-                last.rate = keptRate
-                last.voice = nil
-                // Drop the slow first copy, so it can never play unlit
-            // ahead of this one.
-            self.synth.stopSpeaking(at: .immediate)
-            self.lastUtterance = ObjectIdentifier(last)
-                self.synth.speak(last)
-            }
-        }
-        #endif
     }
 
-    /// Owner 2026-12-04: read a page of text on its own, the way a title page
-    /// is read before the book it opens.
     func read(lines: [String], speed: Int = 5, numbered: Bool = false,
               onFinished: @escaping () -> Void = {}) {
-        let spoken = lines.filter { !$0.isEmpty }
-        guard !spoken.isEmpty else { return }
+        let content = lines.filter { !$0.isEmpty }
+        guard !content.isEmpty else { return }
         if numbered {
-            // Owner 2026-12-05: every line of the page is read as a line of the
-            // page, the first one included. Passing the first as the announcement
-            // left it unlit and shifted every other line by one, so the page lit
-            // the line above the one being said.
             start(title: "", verses: [], from: nil, speed: speed,
-                  before: spoken, after: [], numberedFront: true,
-                  onFinished: onFinished)
+                  before: content, numberedFront: true, onFinished: onFinished)
         } else {
-            start(title: spoken[0], verses: [], from: nil, speed: speed,
-                  before: Array(spoken.dropFirst()), after: [],
-                  onFinished: onFinished)
+            start(title: content[0], verses: [], from: nil, speed: speed,
+                  before: Array(content.dropFirst()), onFinished: onFinished)
         }
     }
 
     func toggle() {
-        if synth.isPaused {
-            pauseWhenStarted = false
-            synth.continueSpeaking()
+        if synthesizer.isPaused {
+            pauseOnStart = false
+            synthesizer.continueSpeaking()
             paused = false
             playing = true
-        } else if synth.isSpeaking {
-            pauseWhenStarted = true
-            synth.pauseSpeaking(at: .word)
+        } else if synthesizer.isSpeaking {
+            pauseOnStart = true
+            synthesizer.pauseSpeaking(at: .word)
             paused = true
             playing = false
         } else if active && playing {
-            // Reflect Pause immediately during visionOS speech startup.
-            pauseWhenStarted = true
+            // Pause is reflected immediately even while the voice warms up.
+            pauseOnStart = true
             paused = true
             playing = false
         } else if active && paused {
-            pauseWhenStarted = false
+            pauseOnStart = false
             paused = false
             playing = true
         }
     }
 
-    /// Owner 2026-12-05: a title page hands the reading to the chapter it opens,
-    /// and the page's own stop can land just after the chapter has begun, cutting
-    /// it off after a few words. While a handover is open that stop is ignored.
-    private var handoverUntil: Date?
     func beginHandover(seconds: TimeInterval = 2.5) {
-        handoverUntil = Date().addingTimeInterval(seconds)
+        handoverDeadline = Date().addingTimeInterval(seconds)
     }
 
     func stop() {
-        if let until = handoverUntil, Date() < until {
-            handoverUntil = nil
-            note("ignored a stop: the page is handing the reading on")
+        if let deadline = handoverDeadline, Date() < deadline {
+            handoverDeadline = nil
+            note("Stop deferred during title-page handover")
             return
         }
-        handoverUntil = nil
-        generation += 1
-        pauseWhenStarted = false
-        onFinished = nil
-        segments.removeAll()
-        lastUtterance = nil
-        if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
+        stopPlayback(clearHandover: true)
+    }
+
+    private func stopPlayback(clearHandover: Bool) {
+        generation &+= 1
+        if clearHandover { handoverDeadline = nil }
+        completion = nil
+        pauseOnStart = false
+        utteranceID = nil
+        cues.removeAll(keepingCapacity: false)
+        litCue = -1
+        lastCallbackLocation = -1
+        meter.value = 0
+        meter.characterOffset = 0
+        if synthesizer.isSpeaking || synthesizer.isPaused {
+            synthesizer.stopSpeaking(at: .immediate)
+        }
         playing = false
         paused = false
         active = false
@@ -449,43 +388,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         spoken = nil
     }
 
-    // MARK: AVSpeechSynthesizerDelegate
-
-    /// Owner 2026-12-04: the voice reports where it is inside the chapter, so
-    /// the highlight moves from verse to verse without the audio ever breaking.
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
-                                       willSpeakRangeOfSpeechString characterRange: NSRange,
-                                       utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            // A speed change replaces the current utterance. AVSpeechSynthesizer
-            // may still deliver a final range callback from the cancelled one;
-            // never let that stale callback move the new reading's highlight.
-            guard ObjectIdentifier(utterance) == self.lastUtterance,
-                  let index = self.segments.lastIndex(where: { $0.range.location <= characterRange.location })
-            else { return }
-            // A late report for a part already left behind is ignored, so the
-            // light never jumps back up the page.
-            guard index >= self.litIndex else { return }
-            self.voiceProgress = true
-            self.litIndex = index
-            let segment = self.segments[index]
-            self.leadHighlight(from: index, word: characterRange)
-            // Owner 2026-12-04: the position inside the verse is reported every
-            // few words, not only when the verse changes.
-            // Owner 2026-12-05: every part reports how far through it the voice
-            // is, not only a verse. A colophon or a title line taller than the
-            // screen can then be followed instead of being read off the bottom.
-            let span = Double(max(1, segment.range.length))
-            let done = Double(max(0, characterRange.location - segment.range.location))
-            self.meter.value = min(1, max(0, done / span))
-            self.light(segment.spoken)
-        }
-    }
-
-    private func light(_ part: Spoken) {
-        guard part != spoken else { return }
-        spoken = part
-        switch part {
+    private func light(_ kind: Spoken) {
+        guard spoken != kind else { return }
+        spoken = kind
+        Self.diagnostic("highlight_state_changed", "kind=\(String(describing: kind))")
+        switch kind {
         case .verse(let number), .heading(let number):
             current = number
         default:
@@ -493,73 +400,159 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
-    /// The highlight moves on ahead of the voice: once the last word of a part
-    /// has had time to be said, the next part lights during the breath between
-    /// them, before it is heard.
-    private func leadHighlight(from index: Int, word: NSRange) {
-        let now = Date()
-        if let last = lastWord, word.location > last.location {
-            let each = now.timeIntervalSince(last.time) / Double(word.location - last.location)
-            // Long gaps are pauses, not the pace of the voice.
-            if each > 0.02, each < 0.15 { secondsPerChar = secondsPerChar * 0.7 + each * 0.3 }
+    private func apply(_ range: NSRange, callbackReceivedAt: TimeInterval) {
+        let appliedAt = ProcessInfo.processInfo.systemUptime
+        let lagMS = max(0, (appliedAt - callbackReceivedAt) * 1000)
+        Self.diagnostic("callback_applied", "loc=\(range.location) lagMs=\(String(format: "%.2f", lagMS))")
+        guard range.location >= lastCallbackLocation else {
+            Self.diagnostic("callback_out_of_order", "loc=\(range.location) last=\(lastCallbackLocation)")
+            return
         }
-        lastWord = (word.location, now)
-        let segment = segments[index]
-        // Only punctuation may follow the final word.
-        let text = spokenText as NSString
-        let end = min(NSMaxRange(segment.range), text.length)
-        let after = NSMaxRange(word)
-        guard after <= end,
-              text.substring(with: NSRange(location: after, length: end - after))
-                .rangeOfCharacter(from: .alphanumerics) == nil,
-              index + 1 < segments.count else { return }
-        let next = segments[index + 1].spoken
-        let wait = min(1.2, max(0.12, Double(word.length) * secondsPerChar))
-        let stamp = generation
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-            // Not after a stop or pause, and never backwards.
-            guard self.generation == stamp, self.playing, self.spoken == segment.spoken,
-                  next != segment.spoken else { return }
-            self.litIndex = index + 1
-            self.meter.value = 0
-            self.light(next)
+        lastCallbackLocation = range.location
+        guard !cues.isEmpty else { return }
+
+        // Binary search the sorted cue ranges; this stays inexpensive even for
+        // long chapters and avoids scanning every verse for every spoken word.
+        var low = 0
+        var high = cues.count
+        while low < high {
+            let middle = (low + high) / 2
+            if NSMaxRange(cues[middle].range) <= range.location {
+                low = middle + 1
+            } else {
+                high = middle
+            }
         }
+        guard low < cues.count, low >= litCue else { return }
+        let cue = cues[low]
+        let offset = max(0, range.location - cue.range.location)
+        let word = cue.spokenWords.lastIndex(where: { $0 <= offset }) ?? 0
+        let displayOffset: Int
+        if cue.displayWords.isEmpty {
+            displayOffset = 0
+        } else {
+            displayOffset = cue.displayWords[min(word, cue.displayWords.count - 1)]
+        }
+
+        voiceProgress = true
+        if low != litCue {
+            if litCue >= 0, litCue < cues.count {
+                let previous = cues[litCue]
+                Self.diagnostic("speech_item_finished", "index=\(litCue) kind=\(String(describing: previous.kind)) reason=next_item")
+            }
+            litCue = low
+            Self.diagnostic("speech_item_started", "index=\(low) kind=\(String(describing: cue.kind))")
+            Self.diagnostic("cue_changed", "index=\(low) kind=\(String(describing: cue.kind)) displayOffset=\(displayOffset)")
+            light(cue.kind)
+        }
+        meter.characterOffset = displayOffset
+        Self.diagnostic("speech_progress", "index=\(low) kind=\(String(describing: cue.kind)) spokenOffset=\(offset) displayOffset=\(displayOffset)")
+        Self.diagnostic("highlight_target", "index=\(low) kind=\(String(describing: cue.kind)) offset=\(displayOffset)")
+        let progress = min(1, max(0,
+            Double(displayOffset) / Double(max(1, cue.displayLength))))
+        // Publish the current word position to the highlight. The scroll
+        // observer converts this into a line bucket and calls scrollTo only
+        // when that bucket changes. Publishing only every 2.5% could delay a
+        // line transition after a short final word, so keep this feed current.
+        meter.value = progress
+        scrollMeter.value = progress
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
-            self.voiceStarted = true
-            self.note("voice started")
-            if self.pauseWhenStarted {
-                self.synth.pauseSpeaking(at: .word)
-                self.paused = true
-                self.playing = false
+    // AVSpeechSynthesizer calls delegates off the UI actor. Preserve every
+    // word-range callback: dropping intermediate callbacks can make the
+    // highlight jump into the middle of a verse (for example, to "magistrates").
+    // Apply immediately when already on the main thread; otherwise enqueue each
+    // callback in order instead of coalescing it to the latest word.
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       willSpeakRangeOfSpeechString characterRange: NSRange,
+                                       utterance: AVSpeechUtterance) {
+        // Timestamp callback arrival separately from main-thread application so
+        // the diagnostic report can distinguish AVFoundation timing from UI queue delay.
+        let receivedAt = ProcessInfo.processInfo.systemUptime
+        Self.diagnostic("callback_received", "loc=\(characterRange.location) main=\(Thread.isMainThread)")
+        // Apply synchronously when AVFoundation is already on the main
+        // thread. Off-main callbacks use a single pending slot: enqueuing one
+        // main-queue task per word lets SwiftUI layout/scroll work build a
+        // backlog, making the highlight trail the spoken audio.
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                guard self.utteranceID == ObjectIdentifier(utterance),
+                      self.active else { return }
+                self.apply(characterRange, callbackReceivedAt: receivedAt)
+            }
+            return
+        }
+
+        let shouldSchedule = callbackMailbox.offer(
+            characterRange, utterance: ObjectIdentifier(utterance), receivedAt: receivedAt)
+        guard shouldSchedule else {
+            Self.diagnostic("callback_coalesced", "loc=\(characterRange.location)")
+            return
+        }
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            MainActor.assumeIsolated {
+                guard let pending = self.callbackMailbox.take(),
+                      self.utteranceID == pending.utterance,
+                      self.active else { return }
+                self.apply(pending.range, callbackReceivedAt: pending.receivedAt)
             }
         }
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
-            self.note("voice cancelled")
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didStart utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                Self.diagnostic("voice_started")
+                self.note("Voice started")
+                if self.pauseOnStart {
+                    self.synthesizer.pauseSpeaking(at: .word)
+                    self.paused = true
+                    self.playing = false
+                }
+            }
         }
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard ObjectIdentifier(utterance) == self.lastUtterance else { return }
-            let done = self.onFinished
-            self.onFinished = nil
-            self.note("voice finished")
-            self.segments.removeAll()
-            self.current = nil
-            self.spoken = nil
-            self.meter.value = 0
-            self.playing = false
-            self.active = false
-            done?()
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didCancel utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                self.note("Voice cancelled")
+            }
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.utteranceID == ObjectIdentifier(utterance),
+                      self.active else { return }
+                if self.litCue >= 0, self.litCue < self.cues.count {
+                    let lastCue = self.cues[self.litCue]
+                    Self.diagnostic("speech_item_finished", "index=\(self.litCue) kind=\(String(describing: lastCue.kind)) reason=utterance_finished")
+                }
+                Self.diagnostic("voice_finished")
+                let finished = self.completion
+                self.completion = nil
+                self.note("Voice finished")
+                self.utteranceID = nil
+                self.cues.removeAll(keepingCapacity: false)
+                self.current = nil
+                self.spoken = nil
+                self.meter.characterOffset = 0
+                self.meter.value = 0
+                self.scrollMeter.value = 0
+                self.playing = false
+                self.paused = false
+                self.active = false
+                finished?()
+            }
         }
     }
 }
