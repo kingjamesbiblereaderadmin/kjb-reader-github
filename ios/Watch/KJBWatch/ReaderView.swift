@@ -190,7 +190,6 @@ struct ReaderView: View {
                     // aside while a testament title page is the thing read.
                     if testamentPage == nil { heading }
                     playerBar
-                    stripOptions
                 }
                 .padding(.horizontal, 1)
                 // Owner 2026-12-04: watchOS keeps its own clock and offers no
@@ -240,28 +239,7 @@ struct ReaderView: View {
     /// compact row, with a clear divider between the two groups.
     private var playerBar: some View {
         HStack(spacing: 1) {
-            barButton("chevron.left", label: "Back") {
-                speech.stop()
-                playingPlace = nil
-                nav.home()
-            }
-            barButton("list.bullet", label: "Book contents") {
-                speech.stop()
-                playingPlace = nil
-                nav.contentsSelector()
-            }
-            barButton("arrow.up", label: "Jump to top",
-                      disabled: speech.playing || startAfterFollow) {
-                jumpToTopRequest &+= 1
-            }
-
-            Rectangle()
-                .fill(Color.primary.opacity(0.22))
-                .frame(width: 1, height: 17)
-                .padding(.horizontal, 1)
-
-            transportButton("backward.end.fill", label: "Previous chapter",
-                            disabled: !canMovePrevious) { move(-1) }
+            // Keep the listening controls first, in the order used most often.
             transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
                             label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
                             disabled: startAfterFollow) {
@@ -284,127 +262,29 @@ struct ReaderView: View {
                 speech.stop()
                 playingPlace = nil
             }
+            transportButton("backward.end.fill", label: "Previous chapter",
+                            disabled: !canMovePrevious) { move(-1) }
             transportButton("forward.end.fill", label: "Next chapter",
                             disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-            transportButton("bookmark", label: "Verse actions and listen from a verse") {
-                verseActions()
+            barButton("house.fill", label: "Main menu") {
+                speech.stop()
+                playingPlace = nil
+                nav.home()
+            }
+            barButton("arrow.up", label: "Jump to top",
+                      disabled: speech.playing || startAfterFollow) {
+                jumpToTopRequest &+= 1
+            }
+            barButton("bookmark.fill", label: "Saved passages") {
+                speech.stop()
+                playingPlace = nil
+                nav.path.append(Route.saved)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 1)
         .padding(.vertical, 1)
         .accessibilityElement(children: .contain)
-    }
-
-    /// Owner 2026-12-04: text size and reading speed sit in the strip as well,
-    /// and change the same settings the rest of the app reads, so a change here
-    /// is the change everywhere.
-    private var stripOptions: some View {
-        // Owner 2026-12-04: the typeface and Continue are small round icons that
-        // cycle on each tap, so the strip keeps one row: typeface, size, speed,
-        // Continue. Each writes the same stored preference Settings shows.
-        HStack(spacing: 4) {
-            faceIcon
-            // The size reads 1 and up, the same scale Settings shows, so it
-            // never reads as a negative.
-            stepper("textformat.size", "\(fontStep + 3)",
-                    down: { changeText(-1) }, up: { changeText(1) },
-                    downOff: fontStep <= -2, upOff: fontStep >= 6,
-                    label: "Text size")
-            stepper("speedometer", "\(speed)",
-                    down: { changeSpeed(-1) }, up: { changeSpeed(1) },
-                    downOff: speed <= 1, upOff: speed >= 4,
-                    label: "Reading speed")
-            continueIcon
-        }
-        .padding(.bottom, 1)
-    }
-
-    /// The typeface as one small round icon: a tap steps Serif, Sans, Dyslexic,
-    /// Legible, writing the same stored choice Settings shows.
-    private var faceIcon: some View {
-        Button { cycleFace() } label: {
-            Image(systemName: "textformat")
-                .font(.system(size: 11, weight: .bold))
-                .frame(width: 27, height: 22)
-                .background(.quaternary, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Typeface, \(face.label)")
-    }
-
-    /// Continue as one small round icon: an arrow when the voice carries on into
-    /// the next chapter, a stop sign when it stops at the end of this one.
-    private var continueIcon: some View {
-        Button { continueOn.toggle() } label: {
-            Image(systemName: continueOn ? "arrow.right.circle.fill" : "stop.circle")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(continueOn ? Color.green : Color.secondary)
-                .frame(width: 27, height: 22)
-                .background(.quaternary, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Continue into the next chapter, \(continueOn ? "on" : "off")")
-    }
-
-    /// Owner 2026-12-04: a minus and a plus either side of the current value, so
-    /// the size and the speed go down as well as up.
-    private func stepper(_ symbol: String, _ value: String,
-                         down: @escaping () -> Void, up: @escaping () -> Void,
-                         downOff: Bool, upOff: Bool, label: String) -> some View {
-        HStack(spacing: 2) {
-            Button(action: down) {
-                Image(systemName: "minus")
-                    .font(.system(size: 9, weight: .bold))
-                    .frame(width: 15, height: 18)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(downOff)
-            .opacity(downOff ? 0.35 : 1)
-            .accessibilityLabel("\(label) down")
-
-            Image(systemName: symbol)
-                .font(.system(size: 9, weight: .semibold))
-            if !value.isEmpty {
-                Text(value)
-                    .font(.system(size: 10, weight: .semibold))
-                    .frame(minWidth: 11)
-            }
-
-            Button(action: up) {
-                Image(systemName: "plus")
-                    .font(.system(size: 9, weight: .bold))
-                    .frame(width: 15, height: 18)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(upOff)
-            .opacity(upOff ? 0.35 : 1)
-            .accessibilityLabel("\(label) up")
-        }
-        .padding(.horizontal, 5)
-        .padding(.vertical, 2)
-        .background(.ultraThinMaterial, in: Capsule())
-    }
-
-    /// Steps the text size by one, inside the range the app offers.
-    private func changeText(_ by: Int) {
-        fontStep = min(6, max(-2, fontStep + by))
-    }
-
-    /// Step to the next typeface, wrapping back to Serif after Legible.
-    private func cycleFace() {
-        let all = ReaderFont.allCases
-        let at = all.firstIndex(of: face) ?? 0
-        faceRaw = all[(at + 1) % all.count].rawValue
-    }
-
-    private func changeSpeed(_ by: Int) {
-        // Owner 2026-12-05: the watch offers six steps, and they cover the whole
-        // range the other platforms spread over ten, so the top of the watch's
-        // scale is the fastest the voice allows rather than a step short of it.
-        speed = min(4, max(1, speed + by))
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
