@@ -2267,6 +2267,7 @@ private struct TVSearchView: View {
                                 .kjbFont(16)
                         }
                         .buttonStyle(TVSearchChipStyle(selected: scope == option))
+                        .focusEffectDisabled()
                     }
                     Button {
                         wholeWords.toggle()
@@ -2277,6 +2278,7 @@ private struct TVSearchView: View {
                             .kjbFont(16)
                     }
                     .buttonStyle(TVSearchChipStyle(selected: wholeWords))
+                    .focusEffectDisabled()
 
                     Spacer(minLength: 0)
                     if search.searched && !search.hits.isEmpty {
