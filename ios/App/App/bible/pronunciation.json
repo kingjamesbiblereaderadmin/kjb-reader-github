@@ -423,7 +423,6 @@
   },
   "ipa": {
     "nebuchadnezzar": "ˌneb.jə.kədˈnez.ə r",
-    "beer-sheba": "ˌbɪəˈʃiː.bə",
     "ahasuerus": "eɪˌhæz.juˈɪə.rəs",
     "mizpah": "ˈmɪz.pə",
     "zerubbabel": "zɪˈrʌb.ə.bəl",
@@ -432,7 +431,8 @@
     "sennacherib": "senˈæk.ə.rɪb",
     "jehoiachin": "dʒɪˈhɔɪ.ə.kɪn",
     "melchizedek": "melˈkɪz.ə.dek",
-    "shibboleth": "ˈʃɪb.əl.eθ"
+    "shibboleth": "ˈʃɪb.əl.eθ",
+    "beersheba": "ˌbɪəˈʃiː.bə"
   },
   "nonVerbs": [
     "aijeleth",
