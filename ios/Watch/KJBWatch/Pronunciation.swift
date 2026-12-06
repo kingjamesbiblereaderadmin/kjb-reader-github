@@ -219,11 +219,16 @@ enum Pronunciation {
             return "leed" + String(word.dropFirst(4))
         // bow: bending is bough, the weapon and the rainbow are boh
         case "bow":
-            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves", "unto", "to", "before", "at"].contains(next) { return "bough" }
+            // The weapon is "boh"; bending is "bough". In the KJB the
+            // unmarked noun is much more common, so do not default to the verb.
+            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves",
+                "myself", "ourselves", "thy", "his", "her", "their", "unto", "to",
+                "before", "at"].contains(next) { return "bough" }
             if next == "the", ["knee", "knees"].contains(next2) { return "bau" }
-            if ["my", "his", "her", "their", "thy", "our", "your", "the", "a", "this", "that", "with", "whose"].contains(prev) { return "boh" }
-            return "bough"
-        case "bows": return "bohz"
+            if ["i", "we", "they", "he", "she", "thou", "ye"].contains(prev) { return "bough" }
+            return "boh"
+        case "bows":
+            return ["down", "before", "unto", "to"].contains(next) ? "boughz" : "bohz"
         case "bowed": return "boughd"
         case "boweth", "bowing": return "bough" + String(word.dropFirst(3))
         // sow: scattering seed is soh, the pig is sau
@@ -235,7 +240,11 @@ enum Pronunciation {
         case "tears": return "teers"
         case "tear": return "tair"
         // wound: an injury is woond, "wound about" is the past of wind
-        case "wound": return ["about", "round", "roundabout"].contains(next) ? "wownd" : "woond"
+        case "wound":
+            // "wound him up" is the past of wind; a wound to the body is
+            // "woond". The two-word and three-word cues preserve that distinction.
+            return ["about", "round", "roundabout", "up"].contains(next)
+                || next2 == "up" ? "wownd" : "woond"
         case "wounds": return "woondz"
         // -ed words the AV gives a syllable of their own
         case "blessed":
