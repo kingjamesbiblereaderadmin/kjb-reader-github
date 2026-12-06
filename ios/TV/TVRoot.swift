@@ -2171,41 +2171,30 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: TVPage.search.icon, close: goHome)
 
-                HStack(spacing: 14) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(Color.white)
-                    ZStack(alignment: .leading) {
-                        if query.isEmpty {
-                            Text("Search the King James Bible")
-                                .kjbFont(24)
-                                .foregroundStyle(Color.white)
-                                .allowsHitTesting(false)
-                        }
-                        TextField("", text: $query)
-                            .textFieldStyle(.plain)
+                ZStack(alignment: .leading) {
+                    if query.isEmpty {
+                        Text("Search the King James Bible")
                             .kjbFont(24)
-                            .foregroundStyle(Color.white)
-                            .tint(Color.white)
-                            // Keep the focused tvOS text field explicitly black;
-                            // a transparent field lets the system's white focus
-                            // treatment wash out the text and the whole search row.
-                            .background(Color.black)
-                            .focused($typing)
-                            .focusEffectDisabled()
-                            .onSubmit { run() }
+                            .foregroundStyle(typing ? Color.black : Color.white)
+                            .allowsHitTesting(false)
                     }
-                    .background(Color.clear)
+                    TextField("", text: $query)
+                        .textFieldStyle(.plain)
+                        .kjbFont(24)
+                        .foregroundStyle(typing ? Color.black : Color.white)
+                        .tint(typing ? Color.black : Color.white)
+                        .background(Color.clear)
+                        .focused($typing)
+                        .focusEffectDisabled()
+                        .onSubmit { run() }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
-                .background(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.black)
-                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(typing ? Color.white : Color.black)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.white.opacity(typing ? 0.70 : 0.30), lineWidth: 1)
+                    Rectangle()
+                        .stroke(Color.white.opacity(typing ? 1 : 0.35), lineWidth: typing ? 2 : 1)
                 )
                 .focusEffectDisabled()
 
