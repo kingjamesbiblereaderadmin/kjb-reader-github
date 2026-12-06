@@ -301,7 +301,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
-                            .background(Color(uiColor: .systemBackground))
+                            .background(Color.black)
                             .id("section-header-menu")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -360,7 +360,7 @@ private struct TVBookList: View {
             // Transparent pinned heading: show only the section text.
             .padding(.bottom, 6)
             // Explicitly clear the pinned header's hosting background on tvOS.
-            .background(Color(uiColor: .systemBackground))
+            .background(Color.black)
             .zIndex(2)
     }
 
