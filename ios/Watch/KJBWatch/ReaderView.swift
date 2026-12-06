@@ -257,7 +257,6 @@ struct ReaderView: View {
     private var playerBar: some View {
         GeometryReader { geometry in
             HStack(spacing: 3) {
-                // Chapter navigation flanks the central Play/Pause control.
                 transportButton("backward.end.fill", label: "Previous chapter",
                                 disabled: !canMovePrevious) { move(-1) }
                 transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
@@ -282,11 +281,14 @@ struct ReaderView: View {
                         jumpToTopRequest &+= 1
                     }
                 }
-                // Keep More as the only menu entry point at every Watch size.
-                // A direct hamburger-to-home button was easily mistaken for More
-                // and bypassed the action overlay entirely.
+
                 Button {
-                    showingReaderActions.toggle()
+                    showingReaderActions = true
+                    // Opening the actions panel is a pause request, not a stop.
+                    // Preserve the spoken position so Play can resume in place.
+                    if speech.playing {
+                        speech.toggle()
+                    }
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 14, weight: .semibold))
@@ -297,7 +299,7 @@ struct ReaderView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("More reader actions")
-                .accessibilityHint("Opens Jump to Top, Book Selector, and Main Menu actions")
+                .accessibilityHint("Opens the full-screen Reader Actions panel")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -305,70 +307,65 @@ struct ReaderView: View {
         .padding(.horizontal, 2)
         .padding(.vertical, 0)
         .accessibilityElement(children: .contain)
+        .fullScreenCover(isPresented: $showingReaderActions) {
+            readerActionsPanel
+        }
     }
 
-    /// Full-screen Watch actions with large targets and an explicit return path.
+    /// A dedicated full-screen destination avoids a tiny floating menu that
+    /// can be clipped, obscured, or difficult to hit on the Watch.
     private var readerActionsPanel: some View {
-        GeometryReader { geometry in
-            VStack(spacing: 6) {
-                Text("Reader Actions")
-                    .font(.headline.weight(.semibold))
-                    .multilineTextAlignment(.center)
+        VStack(spacing: 12) {
+            Text("Reader Actions")
+                .font(.headline)
+                .padding(.bottom, 4)
 
-                Button {
-                    showingReaderActions = false
-                    narrationGeneration &+= 1
-                    speech.stop()
-                    playingPlace = nil
-                    nav.contentsSelector()
-                } label: {
-                    Label("Book Selector", systemImage: "books.vertical")
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                }
-                .buttonStyle(.borderedProminent)
-
-                Button {
-                    showingReaderActions = false
-                    jumpToTopRequest &+= 1
-                } label: {
-                    Label("Jump to Top", systemImage: "arrow.up.to.line")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    showingReaderActions = false
-                    narrationGeneration &+= 1
-                    speech.stop()
-                    playingPlace = nil
-                    nav.home()
-                } label: {
-                    Label("Main Menu", systemImage: "house")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    showingReaderActions = false
-                } label: {
-                    Label("Back to Reading", systemImage: "book")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
+            Button {
+                showingReaderActions = false
+                jumpToTopRequest &+= 1
+            } label: {
+                Label("Jump to Top", systemImage: "arrow.up.to.line")
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .padding(10)
-            .frame(maxWidth: min(geometry.size.width - 20, 300))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-            .overlay {
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.primary.opacity(0.18), lineWidth: 1)
+            .buttonStyle(.bordered)
+
+            Button {
+                showingReaderActions = false
+                narrationGeneration &+= 1
+                speech.stop()
+                playingPlace = nil
+                nav.contentsSelector()
+            } label: {
+                Label("Book Selector", systemImage: "books.vertical")
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.ultraThinMaterial.opacity(0.98))
+            .buttonStyle(.borderedProminent)
+
+            Button {
+                showingReaderActions = false
+                narrationGeneration &+= 1
+                speech.stop()
+                playingPlace = nil
+                nav.home()
+            } label: {
+                Label("Main Menu", systemImage: "house")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+
+            Spacer(minLength: 0)
+
+            Button {
+                showingReaderActions = false
+            } label: {
+                Label("Back to Reading", systemImage: "book")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
         }
-        .ignoresSafeArea()
-        .accessibilityElement(children: .contain)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.regularMaterial)
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
