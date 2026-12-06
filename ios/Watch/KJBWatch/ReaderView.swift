@@ -276,15 +276,6 @@ struct ReaderView: View {
                     Label("Jump to Top", systemImage: "arrow.up.to.line")
                 }
                 .disabled(speech.playing || startAfterFollow)
-                Button {
-                    freshStartRequest &+= 1
-                    startAfterFollow = false
-                    resumeAfterFollow = false
-                    speech.stop()
-                    playingPlace = nil
-                } label: {
-                    Label("Stop Reading", systemImage: "stop.fill")
-                }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 15, weight: .semibold))
