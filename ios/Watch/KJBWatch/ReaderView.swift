@@ -303,64 +303,72 @@ struct ReaderView: View {
         }
     }
 
-    /// Full-display action panel. Jump to Top appears here only when the
-    /// compact toolbar does not already provide it.
+    /// Full-display action panel with a pinned title and independently
+    /// scrollable actions, so the heading never scrolls away.
     private var readerActionsPanel: some View {
         GeometryReader { geometry in
-            VStack(spacing: 8) {
+            VStack(spacing: 0) {
                 Text("Reader Actions")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 2)
+                    .padding(.vertical, 10)
+                    .background(Color.black)
 
-                if geometry.size.width < 190 {
-                    Button {
-                        showingReaderActions = false
-                        jumpToTopRequest &+= 1
-                    } label: {
-                        Label("Jump to Top", systemImage: "arrow.up.to.line")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .contentShape(Rectangle())
+                ScrollView(.vertical) {
+                    VStack(spacing: 8) {
+                        if geometry.size.width < 190 {
+                            Button {
+                                showingReaderActions = false
+                                jumpToTopRequest &+= 1
+                            } label: {
+                                Label("Jump to Top", systemImage: "arrow.up.to.line")
+                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.bordered)
+                        }
+
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.home()
+                        } label: {
+                            Label("Main Menu", systemImage: "house")
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.contentsSelector()
+                        } label: {
+                            Label("Book Selector", systemImage: "books.vertical")
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderedProminent)
+
+                        Button {
+                            showingReaderActions = false
+                        } label: {
+                            Label("Back to Reading", systemImage: "book")
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.bordered)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 8)
+                    .padding(.bottom, 12)
                 }
-
-                Button {
-                    showingReaderActions = false
-                    narrationGeneration &+= 1
-                    speech.stop()
-                    playingPlace = nil
-                    nav.home()
-                } label: {
-                    Label("Main Menu", systemImage: "house")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    showingReaderActions = false
-                    narrationGeneration &+= 1
-                    speech.stop()
-                    playingPlace = nil
-                    nav.contentsSelector()
-                } label: {
-                    Label("Book Selector", systemImage: "books.vertical")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderedProminent)
-
-                Button {
-                    showingReaderActions = false
-                } label: {
-                    Label("Back to Reading", systemImage: "book")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.bordered)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black.ignoresSafeArea())
         }
