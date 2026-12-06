@@ -2181,20 +2181,21 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 ZStack(alignment: .leading) {
+                    TextField("", text: $query)
+                        .textFieldStyle(.plain)
+                        .kjbFont(24)
+                        .foregroundStyle(Color.white)
+                        .tint(Color.yellow)
+                        .background(Color.clear)
+                        .focused($typing)
+                        .focusEffectDisabled()
+                        .onSubmit { run() }
                     if query.isEmpty {
                         Text("Search the King James Bible")
                             .kjbFont(24)
                             .foregroundStyle(Color.white)
                             .allowsHitTesting(false)
                     }
-                    TextField("", text: $query)
-                        .textFieldStyle(.plain)
-                        .kjbFont(24)
-                        .foregroundStyle(Color.white)
-                        .tint(Color.yellow)
-                        .focused($typing)
-                        .focusEffectDisabled()
-                        .onSubmit { run() }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
