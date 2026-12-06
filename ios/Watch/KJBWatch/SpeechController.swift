@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import os
 
 /// Isolated progress channel: verse text can animate without redrawing the
 /// entire reader for every synthesizer callback.
@@ -97,9 +98,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var voiceProgress = false
 
     /// Machine-readable timing trace for diagnosing Watch speech/highlight lag.
+    nonisolated private static let diagnosticLogger = Logger(
+        subsystem: "KJBReader", category: "WatchSpeechDiag"
+    )
+
     nonisolated static func diagnostic(_ event: String, _ detail: String = "") {
         let uptime = ProcessInfo.processInfo.systemUptime
-        print(String(format: "KJB_WATCH_DIAG|%.6f|%@|%@", uptime, event, detail))
+        let line = String(format: "KJB_WATCH_DIAG|%.6f|%@|%@", uptime, event, detail)
+        diagnosticLogger.info("\\(line, privacy: .public)")
     }
 
     override init() {
