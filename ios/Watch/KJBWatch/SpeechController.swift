@@ -296,6 +296,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         #if os(watchOS)
         utterance.preUtteranceDelay = 0.25
+        #elseif os(tvOS)
+        // Give the newly activated TV audio session a brief warm-up before
+        // the first utterance, avoiding a clipped or repeated opening cue.
+        utterance.preUtteranceDelay = 0.35
         #endif
         utterance.postUtteranceDelay = 0.15
 
