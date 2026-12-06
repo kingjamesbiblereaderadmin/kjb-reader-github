@@ -37,6 +37,13 @@ struct TitlePageView: View {
         lines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
+    /// Larger vertical breaks separate the printed title-page sections.
+    /// The wording and reading order remain untouched.
+    private func sectionGapBefore(_ index: Int, testament key: String) -> CGFloat {
+        let starts = key == "old" ? [2, 4, 7, 8] : [2, 5, 8]
+        return starts.contains(index) ? 18 : (index == 0 ? 0 : 5)
+    }
+
     /// The chapter the page stands in front of.
     private var firstChapter: Place? {
         switch target {
@@ -68,6 +75,7 @@ struct TitlePageView: View {
                 case .testament(let key):
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(line)
+                            .padding(.top, sectionGapBefore(index, testament: key))
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
