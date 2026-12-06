@@ -389,6 +389,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func light(_ kind: Spoken) {
         guard spoken != kind else { return }
         spoken = kind
+        Self.diagnostic("highlight_state_changed", "kind=\(String(describing: kind))")
         switch kind {
         case .verse(let number), .heading(let number):
             current = number
