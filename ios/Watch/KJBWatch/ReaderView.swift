@@ -215,15 +215,6 @@ struct ReaderView: View {
                     ))
             }
         }
-        // A full-screen action panel avoids a tiny, edge-anchored popover
-        // that can be clipped or difficult to target on smaller Watch faces.
-        .overlay {
-            if showingReaderActions {
-                readerActionsPanel
-                    .transition(.opacity)
-                    .zIndex(20)
-            }
-        }
         // Owner 2026-12-04: the system bar is hidden so the player and the back
         // button share one row above the words instead of crowding the text.
         .toolbar(.hidden, for: .navigationBar)
@@ -312,20 +303,21 @@ struct ReaderView: View {
         }
     }
 
-    /// A dedicated full-screen destination avoids a tiny floating menu that
-    /// can be clipped, obscured, or difficult to hit on the Watch.
+    /// Full-display action panel with evenly sized, easy-to-hit Watch controls.
     private var readerActionsPanel: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             Text("Reader Actions")
                 .font(.headline)
-                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 2)
 
             Button {
                 showingReaderActions = false
                 jumpToTopRequest &+= 1
             } label: {
                 Label("Jump to Top", systemImage: "arrow.up.to.line")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.bordered)
 
@@ -337,7 +329,8 @@ struct ReaderView: View {
                 nav.contentsSelector()
             } label: {
                 Label("Book Selector", systemImage: "books.vertical")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderedProminent)
 
@@ -349,23 +342,23 @@ struct ReaderView: View {
                 nav.home()
             } label: {
                 Label("Main Menu", systemImage: "house")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.bordered)
-
-            Spacer(minLength: 0)
 
             Button {
                 showingReaderActions = false
             } label: {
                 Label("Back to Reading", systemImage: "book")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.bordered)
         }
-        .padding(12)
+        .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.regularMaterial)
+        .background(Color.black.ignoresSafeArea())
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
