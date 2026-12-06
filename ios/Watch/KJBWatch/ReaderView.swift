@@ -354,14 +354,6 @@ struct ReaderView: View {
                         }
                         .buttonStyle(.borderedProminent)
 
-                        Button {
-                            showingReaderActions = false
-                        } label: {
-                            Label("Back to Reading", systemImage: "book")
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.bordered)
                     }
                     .padding(.horizontal, 8)
                     .padding(.top, 8)
