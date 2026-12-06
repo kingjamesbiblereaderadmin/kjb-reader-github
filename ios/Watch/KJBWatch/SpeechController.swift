@@ -30,7 +30,7 @@ private final class SpeechCallbackMailbox: @unchecked Sendable {
         return true
     }
 
-    func take() -> (range: NSRange, utterance: ObjectIdentifier)? {
+    func take() -> (range: NSRange, utterance: ObjectIdentifier, receivedAt: TimeInterval)? {
         lock.lock()
         defer { lock.unlock() }
         let result = latest
@@ -95,6 +95,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var pauseOnStart = false
     private var handoverDeadline: Date?
     private var voiceProgress = false
+
+    /// Machine-readable timing trace for diagnosing Watch speech/highlight lag.
+    nonisolated static func diagnostic(_ event: String, _ detail: String = "") {
+        let uptime = ProcessInfo.processInfo.systemUptime
+        print(String(format: "KJB_WATCH_DIAG|%.6f|%@|%@", uptime, event, detail))
+    }
 
     override init() {
         super.init()
@@ -233,6 +239,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                onFinished: @escaping () -> Void) {
         // Invalidate the previous playback synchronously before constructing a
         // new plan. Late callbacks can no longer affect the new chapter.
+        Self.diagnostic("startup_begin", "fromVerse=\(verse ?? 1) verseCount=\(verses.count)")
         stopPlayback(clearHandover: false)
         generation &+= 1
         let request = generation
@@ -280,11 +287,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.postUtteranceDelay = 0.15
 
         cues = plan.1
+        Self.diagnostic("plan_ready", "cueCount=\(plan.1.count) speechChars=\((plan.0 as NSString).length)")
         utteranceID = ObjectIdentifier(utterance)
         active = true
         playing = true
         paused = false
         light(cues[0].kind)
+        Self.diagnostic("initial_cue", "kind=\(String(describing: cues[0].kind))")
         note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
 
         // The synthesizer owns one continuous chapter utterance. Do not queue
@@ -382,8 +391,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
-    private func apply(_ range: NSRange) {
-        guard range.location >= lastCallbackLocation else { return }
+    private func apply(_ range: NSRange, callbackReceivedAt: TimeInterval) {
+        let appliedAt = ProcessInfo.processInfo.systemUptime
+        let lagMS = max(0, (appliedAt - callbackReceivedAt) * 1000)
+        Self.diagnostic("callback_applied", "loc=\(range.location) lagMs=\(String(format: "%.2f", lagMS))")
+        guard range.location >= lastCallbackLocation else {
+            Self.diagnostic("callback_out_of_order", "loc=\(range.location) last=\(lastCallbackLocation)")
+            return
+        }
         lastCallbackLocation = range.location
         guard !cues.isEmpty else { return }
 
@@ -413,6 +428,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         voiceProgress = true
         if low != litCue {
             litCue = low
+            Self.diagnostic("cue_changed", "index=\(low) kind=\(String(describing: cue.kind)) displayOffset=\(displayOffset)")
             light(cue.kind)
         }
         meter.characterOffset = displayOffset
@@ -434,6 +450,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
+        // Timestamp callback arrival separately from main-thread application so
+        // the diagnostic report can distinguish AVFoundation timing from UI queue delay.
+        let receivedAt = ProcessInfo.processInfo.systemUptime
+        Self.diagnostic("callback_received", "loc=\(characterRange.location) main=\(Thread.isMainThread)")
         // Apply synchronously when AVFoundation is already on the main
         // thread. Off-main callbacks use a single pending slot: enqueuing one
         // main-queue task per word lets SwiftUI layout/scroll work build a
@@ -442,14 +462,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             MainActor.assumeIsolated {
                 guard self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
-                self.apply(characterRange)
+                self.apply(characterRange, callbackReceivedAt: receivedAt)
             }
             return
         }
 
         let shouldSchedule = callbackMailbox.offer(
-            characterRange, utterance: ObjectIdentifier(utterance))
-        guard shouldSchedule else { return }
+            characterRange, utterance: ObjectIdentifier(utterance), receivedAt: receivedAt)
+        guard shouldSchedule else {
+            Self.diagnostic("callback_coalesced", "loc=\(characterRange.location)")
+            return
+        }
 
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -457,7 +480,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let pending = self.callbackMailbox.take(),
                       self.utteranceID == pending.utterance,
                       self.active else { return }
-                self.apply(pending.range)
+                self.apply(pending.range, callbackReceivedAt: pending.receivedAt)
             }
         }
     }
@@ -467,6 +490,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                Self.diagnostic("voice_started")
                 self.note("Voice started")
                 if self.pauseOnStart {
                     self.synthesizer.pauseSpeaking(at: .word)
