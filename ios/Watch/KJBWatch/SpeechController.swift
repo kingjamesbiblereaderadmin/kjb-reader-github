@@ -208,7 +208,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
             }
-            append(item.t.plainVerse, kind: .verse(item.n))
+            // Speech omits the printed pilcrow, but the line highlighter
+            // measures the displayed verse. Keep a parallel display string so
+            // word indexes map to the actual printed characters.
+            let display = item.t
+                .replacingOccurrences(of: "[", with: "")
+                .replacingOccurrences(of: "]", with: "")
+                .replacingOccurrences(of: "\u{00B6}", with: "\u{00B6} ")
+            let normalizedDisplay = display
+                .replacingOccurrences(of: "  ", with: " ")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            append(item.t.plainVerse, kind: .verse(item.n), display: normalizedDisplay)
         }
 
         for (index, line) in after.enumerated() where !line.isEmpty {
