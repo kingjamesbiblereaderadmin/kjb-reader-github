@@ -634,10 +634,15 @@ struct ReaderView: View {
     private func readTestament(_ key: String, force: Bool = false) {
         // Pause and resume keep their place on the page.
         if !force, speech.active { speech.toggle(); return }
+        narrationGeneration &+= 1
+        let request = narrationGeneration
         speech.stop()
         // Numbered, so each line lights as it is read; Continue then carries
         // on into the first chapter.
         speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
+            // A manual Next/Back cancels this hand-off; only a naturally
+            // completed title-page narration may continue into the chapter.
+            guard narrationGeneration == request, testamentPage == key else { return }
             // Respect the same Continue preference as every other handover.
             // When it is off, finish the title page and remain there.
             if continueOn { openFirstChapter(key, autoRead: true) }
