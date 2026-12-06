@@ -2254,15 +2254,14 @@ private struct TVSearchInput: UIViewRepresentable {
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
         if field.text != text { field.text = text }
-        if !context.coordinator.didSetInitialFocus {
-            context.coordinator.didSetInitialFocus = true
-            DispatchQueue.main.async { field.becomeFirstResponder() }
-        }
+        // Do not call becomeFirstResponder here. tvOS presents its on-screen
+        // keyboard as soon as a UITextField becomes first responder, which traps
+        // the remote in text entry when the Search page first appears. Let the
+        // focus engine enter the field only when the viewer selects it.
     }
 
     final class Coordinator: NSObject, UITextFieldDelegate {
         var parent: TVSearchInput
-        var didSetInitialFocus = false
 
         init(_ parent: TVSearchInput) { self.parent = parent }
 
@@ -2279,8 +2278,10 @@ private struct TVSearchInput: UIViewRepresentable {
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            parent.text = textField.text ?? ""
+            textField.resignFirstResponder()
             parent.onSubmit()
-            return true
+            return false
         }
     }
 }
