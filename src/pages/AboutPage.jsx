@@ -134,8 +134,24 @@ export default function AboutPage() {
             <p className="mt-1">An alphabetical comparison list of biblical names and suggested pronunciations.</p>
           </li>
           <li>
+            <a href="https://www.netministries.org/resources/resource-pronunciation-guide/b" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Net Ministries — Bible Pronunciation Guide</a>
+            <p className="mt-1">An A–Z pronunciation resource with phonetic spellings and audio for biblical names and words.</p>
+          </li>
+          <li>
+            <a href="https://biblespeak.org/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">BibleSpeak — Bible Word Pronunciation Guide</a>
+            <p className="mt-1">A searchable reference with phonetic spellings, spoken examples, meanings and historical context for biblical names, places and terms.</p>
+          </li>
+          <li>
+            <a href="https://www.thehistoricfaith.com/bible-dictionary/pronunciation" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">The Historic Faith — Bible Dictionary Pronunciation Index</a>
+            <p className="mt-1">A large A–Z index linking biblical names to Hebrew or Greek transliterations and recorded pronunciations; transliterations are compared with the KJB's English spellings rather than substituted for them.</p>
+          </li>
+          <li>
             <a href="https://libguides.bodleian.ox.ac.uk/c.php?g=680388&p=4850777" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Oxford English Dictionary — historical dictionary reference</a>
             <p className="mt-1">Used as a reference framework for word history, historical forms, meaning and pronunciation.</p>
+          </li>
+          <li>
+            <a href="https://www.gutenberg.org/ebooks/19033" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Henry Sweet — A Short Historical English Grammar</a>
+            <p className="mt-1">Historical grammar reference for older English verb forms and inflectional endings.</p>
           </li>
           <li>
             <a href="https://academic.oup.com/edited-volume/61882/chapter/547677079" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Oxford Handbook of English Historical Linguistics — Early Modern English</a>
