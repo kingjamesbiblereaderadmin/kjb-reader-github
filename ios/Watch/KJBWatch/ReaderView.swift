@@ -303,62 +303,67 @@ struct ReaderView: View {
         }
     }
 
-    /// Full-display action panel with evenly sized, easy-to-hit Watch controls.
+    /// Full-display action panel. Jump to Top appears here only when the
+    /// compact toolbar does not already provide it.
     private var readerActionsPanel: some View {
-        VStack(spacing: 8) {
-            Text("Reader Actions")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, 2)
+        GeometryReader { geometry in
+            VStack(spacing: 8) {
+                Text("Reader Actions")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 2)
 
-            Button {
-                showingReaderActions = false
-                jumpToTopRequest &+= 1
-            } label: {
-                Label("Jump to Top", systemImage: "arrow.up.to.line")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.bordered)
+                if geometry.size.width < 190 {
+                    Button {
+                        showingReaderActions = false
+                        jumpToTopRequest &+= 1
+                    } label: {
+                        Label("Jump to Top", systemImage: "arrow.up.to.line")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.bordered)
+                }
 
-            Button {
-                showingReaderActions = false
-                narrationGeneration &+= 1
-                speech.stop()
-                playingPlace = nil
-                nav.contentsSelector()
-            } label: {
-                Label("Book Selector", systemImage: "books.vertical")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderedProminent)
+                Button {
+                    showingReaderActions = false
+                    narrationGeneration &+= 1
+                    speech.stop()
+                    playingPlace = nil
+                    nav.home()
+                } label: {
+                    Label("Main Menu", systemImage: "house")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.bordered)
 
-            Button {
-                showingReaderActions = false
-                narrationGeneration &+= 1
-                speech.stop()
-                playingPlace = nil
-                nav.home()
-            } label: {
-                Label("Main Menu", systemImage: "house")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.bordered)
+                Button {
+                    showingReaderActions = false
+                    narrationGeneration &+= 1
+                    speech.stop()
+                    playingPlace = nil
+                    nav.contentsSelector()
+                } label: {
+                    Label("Book Selector", systemImage: "books.vertical")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderedProminent)
 
-            Button {
-                showingReaderActions = false
-            } label: {
-                Label("Back to Reading", systemImage: "book")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                Button {
+                    showingReaderActions = false
+                } label: {
+                    Label("Back to Reading", systemImage: "book")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
+            .padding(8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.ignoresSafeArea())
         }
-        .padding(8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
