@@ -56,6 +56,12 @@ Full-source text and vocabulary audit of the PCE Bible bundled in Android assets
 - hyphenated-words.json, long-words.json, rare-words.json: focused candidate sets
 - known-name-review.csv/json: priority biblical-name shortlist
 
+## Source policy for the batch review
+
+The PCE King James Bible is the sole Bible-text corpus. Name and archaic-word research is limited to freely accessible public-domain historical works: E. W. Bullinger's *Companion Bible*, Appendix 52; Peter Oliver's *The Scripture Lexicon* (1797); Henry Sweet's *An Anglo-Saxon Primer* and *A Short Historical English Grammar*; and Noah Webster's *American Dictionary* (1828). Webster is used for historical meaning and spelling, not as authority for British pronunciation.
+
+No alternative Bible translations, NET Bible material, Thomas Nelson resources, Strong's numbering or commercial Bible-pronunciation services are used. The full candidate list must be reviewed in a batch; heuristic candidates are not certified names or pronunciation errors. Each certified name must have a KJB verse reference, chosen British-English spoken form, syllable/stress note, source reference and confidence/status. Conflicting or unsupported entries remain unresolved.
+
 ## Audio smoke test
 
 - TTS request succeeded for a six-second pronunciation sample using the app’s speech-only respelling rules.

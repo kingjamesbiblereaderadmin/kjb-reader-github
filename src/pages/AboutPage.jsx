@@ -118,48 +118,32 @@ export default function AboutPage() {
       {/* Pronunciation references and method */}
       <ColorSection collapsible edge="from-violet-500 to-indigo-500" iconBg="from-violet-500 to-indigo-500" icon={<BookOpen className="w-5 h-5" />} title="Bible Pronunciation Sources">
         <p className="font-sans text-sm text-foreground/85 leading-relaxed mb-3">
-          KJB Reader's speech corrections are checked against published biblical-name pronunciation guides and historical English references. The goal is clear, consistent British-English reading while preserving the exact printed King James Bible text. Pronunciation traditions can differ, so a guide is treated as evidence rather than as an infallible or universally agreed standard.
+          KJB Reader uses the Pure Cambridge Edition (PCE) of the King James Bible as its sole Bible-text corpus. Pronunciation research is restricted to freely accessible, public-domain historical reference works. No alternative Bible translations, NET Bible material, Thomas Nelson resources, Strong's numbering or commercial Bible-pronunciation services are used as authorities.
         </p>
         <ul className="space-y-3 font-sans text-sm text-foreground/80">
           <li>
-            <a href="https://distinguishingtruth.com/wp-content/uploads/2017/03/bullingers-companion-bible-appendices.pdf" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">The Companion Bible — Appendix 52, “Proper Names”</a>
-            <p className="mt-1">A comparative guide to difficult biblical names, syllable division and stress. Its introduction expressly notes that original pronunciation and modern English usage can vary.</p>
+            <a href="https://berean-classroom.org/LIB_TCB_Appendices.pdf#page=188" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">E. W. Bullinger — The Companion Bible, Appendix 52: Proper Names</a>
+            <p className="mt-1">A historical list of difficult biblical names with syllable divisions and stress marks. Bullinger cautions that original pronunciations and established English usage can differ.</p>
           </li>
           <li>
-            <a href="https://biblecentre.org/content.php?item=1270&mode=7" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">J. B. Jackson — A Dictionary of Proper Bible Names</a>
-            <p className="mt-1">A historical reference for biblical proper names, including stated pronunciation conventions and syllable guidance.</p>
+            <a href="https://upload.wikimedia.org/wikipedia/commons/3/34/The_Scripture_lexicon%3B_or_a_dictionary_of_above_four_thousand_proper_names_of_persons_and_places%2C_mentioned_in_the_Bible_.._%28IA_scripturelexicon00oliviala%29.pdf" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Peter Oliver — The Scripture Lexicon (1797)</a>
+            <p className="mt-1">A public-domain historical Bible-name lexicon covering more than four thousand names, divided into syllables and marked with accents.</p>
           </li>
           <li>
-            <a href="https://irp.cdn-website.com/5e165f12/files/uploaded/Biblical_Pronunciations.pdf" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Biblical Pronunciation Guide</a>
-            <p className="mt-1">An alphabetical comparison list of biblical names and suggested pronunciations.</p>
-          </li>
-          <li>
-            <a href="https://www.netministries.org/resources/resource-pronunciation-guide/b" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Net Ministries — Bible Pronunciation Guide</a>
-            <p className="mt-1">An A–Z pronunciation resource with phonetic spellings and audio for biblical names and words.</p>
-          </li>
-          <li>
-            <a href="https://biblespeak.org/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">BibleSpeak — Bible Word Pronunciation Guide</a>
-            <p className="mt-1">A searchable reference with phonetic spellings, spoken examples, meanings and historical context for biblical names, places and terms.</p>
-          </li>
-          <li>
-            <a href="https://www.thehistoricfaith.com/bible-dictionary/pronunciation" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">The Historic Faith — Bible Dictionary Pronunciation Index</a>
-            <p className="mt-1">A large A–Z index linking biblical names to Hebrew or Greek transliterations and recorded pronunciations; transliterations are compared with the KJB's English spellings rather than substituted for them.</p>
-          </li>
-          <li>
-            <a href="https://libguides.bodleian.ox.ac.uk/c.php?g=680388&p=4850777" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Oxford English Dictionary — historical dictionary reference</a>
-            <p className="mt-1">Used as a reference framework for word history, historical forms, meaning and pronunciation.</p>
+            <a href="https://www.gutenberg.org/ebooks/34316" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Henry Sweet — An Anglo-Saxon Primer (1892)</a>
+            <p className="mt-1">A public-domain historical-language and grammar reference. Used for background on older English forms, not as a substitute Bible text.</p>
           </li>
           <li>
             <a href="https://www.gutenberg.org/ebooks/19033" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Henry Sweet — A Short Historical English Grammar</a>
-            <p className="mt-1">Historical grammar reference for older English verb forms and inflectional endings.</p>
+            <p className="mt-1">A historical account of English sound and grammar changes, including discussion of Early Modern English forms such as “heareth” and “doeth”.</p>
           </li>
           <li>
-            <a href="https://academic.oup.com/edited-volume/61882/chapter/547677079" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Oxford Handbook of English Historical Linguistics — Early Modern English</a>
-            <p className="mt-1">Historical evidence for Early Modern English pronunciation and grammar, including the period and development of older forms.</p>
+            <a href="https://archive.org/details/americandictiona01websrich" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Noah Webster — An American Dictionary of the English Language (1828)</a>
+            <p className="mt-1">A public-domain historical dictionary consulted for period meanings, spelling and word history. Its American pronunciations are not treated as British pronunciation authority.</p>
           </li>
         </ul>
         <p className="font-sans text-xs text-muted-foreground leading-relaxed mt-4">
-          Scope note: these are the reference works consulted for the pronunciation audit. They do not all agree on every name, and listing them does not mean every entry has already been individually certified. The audit records unresolved variants for further review; it does not claim that a modern voice reproduces ancient Hebrew or Greek exactly.
+          Source policy: the KJB/PCE is the only Bible text used to identify names and word forms. Historical reference works are used only to investigate pronunciation, syllable division, stress and older English usage. Where sources disagree or do not cover a name, the entry remains marked for review rather than being presented as certified. The listed works are public-domain historical publications; digitised copies are linked for free access. Public-domain status can vary by jurisdiction.
         </p>
       </ColorSection>
 
