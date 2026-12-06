@@ -18,13 +18,13 @@ final class SpeechScrollMeter: ObservableObject {
 /// accumulate stale word positions behind the voice.
 private final class SpeechCallbackMailbox: @unchecked Sendable {
     private let lock = NSLock()
-    private var latest: (range: NSRange, utterance: ObjectIdentifier)?
+    private var latest: (range: NSRange, utterance: ObjectIdentifier, receivedAt: TimeInterval)?
     private var scheduled = false
 
-    func offer(_ range: NSRange, utterance: ObjectIdentifier) -> Bool {
+    func offer(_ range: NSRange, utterance: ObjectIdentifier, receivedAt: TimeInterval) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        latest = (range, utterance)
+        latest = (range, utterance, receivedAt)
         guard !scheduled else { return false }
         scheduled = true
         return true
