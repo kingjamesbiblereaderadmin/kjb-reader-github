@@ -95,6 +95,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var pauseOnStart = false
     private var handoverDeadline: Date?
     private var voiceProgress = false
+    /// The first tvOS utterance can begin before the system speech engine has
+    /// finished its cold start. Prime it once, silently, before the first real
+    /// chapter so the opening announcement and first verse are not corrupted.
+    #if os(tvOS)
+    private var speechEngineWarmed = false
+    #endif
 
     override init() {
         super.init()
@@ -312,6 +318,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         paused = false
         light(cues[0].kind)
         note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
+
+        // tvOS can produce a clipped/garbled transition after the chapter
+        // announcement on the first playback after a cold app launch. A short,
+        // muted utterance lets AVSpeechSynthesizer initialise its audio/render
+        // path before the real chapter is queued. It is done once per controller
+        // lifetime; later chapters and Stop/Play retain the single-utterance path.
+        #if os(tvOS)
+        if !speechEngineWarmed {
+            let warmup = AVSpeechUtterance(string: "the")
+            warmup.voice = utterance.voice
+            warmup.rate = utterance.rate
+            warmup.volume = 0
+            warmup.preUtteranceDelay = 0
+            warmup.postUtteranceDelay = 0
+            speechEngineWarmed = true
+            synthesizer.speak(warmup)
+        }
+        #endif
 
         // The synthesizer owns one continuous chapter utterance. Do not queue
         // per-verse utterances or launch a timed second copy during startup.
