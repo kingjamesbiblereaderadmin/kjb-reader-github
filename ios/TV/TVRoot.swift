@@ -352,13 +352,12 @@ private struct TVBookList: View {
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
         Text(title)
             .kjbFont(15, bold: true)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.white)
             .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: height, alignment: .center)
-            // Keep the headings black for clear contrast while they scroll
-            // naturally with their section content.
+            // Keep the section headings white against the black menu background.
             .padding(.top, 14)
             .padding(.bottom, 16)
             .background(Color.black)
@@ -2188,7 +2187,11 @@ private struct TVSearchView: View {
                         .tint(Color.yellow)
                         .background(Color.clear)
                         .focused($typing)
+                        // tvOS applies a native hover/focus treatment to editable
+                        // fields that can paint the control white. Suppress it so
+                        // the custom dark field and square yellow outline remain visible.
                         .focusEffectDisabled()
+                        .defaultHoverEffect(nil)
                         .onSubmit { run() }
                     if query.isEmpty {
                         Text("Search the King James Bible")
