@@ -243,36 +243,67 @@ struct ReaderView: View {
     /// This returns the space formerly occupied by the second toolbar row to
     /// the Bible text on the small Watch display.
     private var playerBar: some View {
-        HStack(spacing: 3) {
-            // Chapter navigation flanks the central Play/Pause control.
-            transportButton("backward.end.fill", label: "Previous chapter",
-                            disabled: !canMovePrevious) { move(-1) }
-            transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
-                            disabled: startAfterFollow) {
-                toggleListen()
-            }
-            .overlay {
-                if startAfterFollow {
-                    ProgressView()
-                        .controlSize(.mini)
-                        .tint(.primary)
-                        .allowsHitTesting(false)
+        GeometryReader { geometry in
+            HStack(spacing: 3) {
+                // Chapter navigation flanks the central Play/Pause control.
+                transportButton("backward.end.fill", label: "Previous chapter",
+                                disabled: !canMovePrevious) { move(-1) }
+                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
+                                disabled: startAfterFollow) {
+                    toggleListen()
+                }
+                .overlay {
+                    if startAfterFollow {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .tint(.primary)
+                            .allowsHitTesting(false)
+                    }
+                }
+                transportButton("forward.end.fill", label: "Next chapter",
+                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+
+                if geometry.size.width >= 190 {
+                    compactToolbarButton("line.3.horizontal", label: "Main Menu") {
+                        speech.stop()
+                        playingPlace = nil
+                        nav.home()
+                    }
+                    compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
+                                         disabled: speech.playing || startAfterFollow) {
+                        jumpToTopRequest &+= 1
+                    }
+                } else {
+                    Menu {
+                        Button {
+                            speech.stop()
+                            playingPlace = nil
+                            nav.home()
+                        } label: {
+                            Label("Main Menu", systemImage: "line.3.horizontal")
+                        }
+                        Button {
+                            jumpToTopRequest &+= 1
+                        } label: {
+                            Label("Jump to Top", systemImage: "arrow.up.to.line")
+                        }
+                        .disabled(speech.playing || startAfterFollow)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(width: 30, height: 30)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("More reader actions")
                 }
             }
-            transportButton("forward.end.fill", label: "Next chapter",
-                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-            compactToolbarButton("line.3.horizontal", label: "Main Menu") {
-                speech.stop()
-                playingPlace = nil
-                nav.home()
-            }
-            compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
-                                 disabled: speech.playing || startAfterFollow) {
-                jumpToTopRequest &+= 1
-            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity)
+        .frame(height: 40)
         .padding(.horizontal, 2)
         .padding(.vertical, 0)
         .accessibilityElement(children: .contain)
