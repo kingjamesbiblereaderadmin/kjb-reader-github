@@ -2139,196 +2139,173 @@ private struct TVTestamentPageView: View {
 /// words are marked in each result, and choosing one opens the reader at it.
 private struct TVSearchView: View {
     @EnvironmentObject private var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
     @StateObject private var search = BibleSearch()
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     @FocusState private var typing: Bool
     @FocusState private var focusedResult: String?
-    /// Owner 2026-12-04: how the page sends the remote back to the main menu.
     let goHome: () -> Void
-    /// Owner 2026-12-04: the verse opens on top of the results, so Back to
-    /// Search returns to them with the list still in place.
     @State private var opened: Place?
-    /// Owner 2026-12-04: whole words only, and which testament to look in.
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            TVSidePageHeader(title: "Search", icon: TVPage.search.icon, close: goHome)
+        ScrollViewReader { proxy in
+            VStack(alignment: .leading, spacing: 14) {
+                TVSidePageHeader(title: "Search", icon: TVPage.search.icon, close: goHome)
 
-            HStack(spacing: 14) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(Color.white)
-                ZStack(alignment: .leading) {
-                    if query.isEmpty {
-                        Text("Search the King James Bible")
+                HStack(spacing: 14) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(Color.white)
+                    ZStack(alignment: .leading) {
+                        if query.isEmpty {
+                            Text("Search the King James Bible")
+                                .kjbFont(24)
+                                .foregroundStyle(typing ? Color.black : Color.white)
+                                .allowsHitTesting(false)
+                        }
+                        TextField("", text: $query)
+                            .textFieldStyle(.plain)
                             .kjbFont(24)
                             .foregroundStyle(typing ? Color.black : Color.white)
-                            .allowsHitTesting(false)
+                            .tint(typing ? Color.black : Color.white)
+                            .background(Color.clear)
+                            .focused($typing)
+                            .focusEffectDisabled()
+                            .onSubmit { run() }
                     }
-                    TextField("", text: $query)
-                        .textFieldStyle(.plain)
-                        .kjbFont(24)
-                        .foregroundStyle(typing ? Color.black : Color.white)
-                        .tint(typing ? Color.black : Color.white)
-                        .background(Color.clear)
-                        .focused($typing)
-                        // Disable the native white focus platter; the outer
-                        // search bar supplies the single, restrained focus cue.
-                        .focusEffectDisabled()
-                        .onSubmit { run() }
+                    .background(Color.clear)
                 }
-                .background(Color.clear)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color.white.opacity(typing ? 0.14 : 0.085))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color.white.opacity(typing ? 0.65 : 0.16), lineWidth: 1)
-            )
-            .focusEffectDisabled()
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.white.opacity(typing ? 0.14 : 0.085))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.white.opacity(typing ? 0.65 : 0.16), lineWidth: 1)
+                )
+                .focusEffectDisabled()
 
-            HStack(spacing: 10) {
-                ForEach(TestamentScope.allCases) { option in
+                HStack(spacing: 10) {
+                    ForEach(TestamentScope.allCases) { option in
+                        Button {
+                            scope = option
+                            rerun()
+                        } label: {
+                            Label(option.title,
+                                  systemImage: scope == option ? "largecircle.fill.circle" : "circle")
+                                .kjbFont(16)
+                        }
+                        .buttonStyle(.bordered)
+                    }
                     Button {
-                        scope = option
+                        wholeWords.toggle()
                         rerun()
                     } label: {
-                        Label(option.title,
-                              systemImage: scope == option ? "largecircle.fill.circle" : "circle")
+                        Label("Whole words",
+                              systemImage: wholeWords ? "checkmark.square.fill" : "square")
                             .kjbFont(16)
                     }
                     .buttonStyle(.bordered)
-                }
-                Button {
-                    wholeWords.toggle()
-                    rerun()
-                } label: {
-                    Label("Whole words",
-                          systemImage: wholeWords ? "checkmark.square.fill" : "square")
-                        .kjbFont(16)
-                }
-                .buttonStyle(.bordered)
 
-                if search.searched && !search.hits.isEmpty {
-                    Text(search.hits.count == 1 ? "1 result" : "\\(search.hits.count) results")
-                        .kjbFont(16, bold: true)
-                        .foregroundStyle(Color.white)
-                        .fixedSize()
-                }
-                Spacer(minLength: 0)
-                Button {
-                    // The reader can always return to the first result without
-                    // having to scroll back through a long list.
-                    NotificationCenter.default.post(name: .tvSearchJumpToTop, object: nil)
-                } label: {
-                    Label("Top", systemImage: "arrow.up.to.line")
-                        .kjbFont(16)
-                }
-                .buttonStyle(.bordered)
-                .disabled(search.hits.isEmpty)
-            }
-
-            if search.searching || (search.searched && search.hits.isEmpty) {
-                Spacer(minLength: 0)
-                Label(search.searching ? "Searching…" : "No matching verses",
-                      systemImage: search.searching ? "arrow.triangle.2.circlepath" : "text.magnifyingglass")
-                    .kjbFont(18)
-                    .foregroundStyle(Color.white)
-                    .frame(maxWidth: .infinity)
-                Spacer(minLength: 0)
-            } else {
-                if search.searched && !search.hits.isEmpty {
-                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                        .kjbFont(18)
-                        .foregroundStyle(Color.white)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 2)
-                }
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 8) {
-                        ForEach(search.hits) { hit in
-                        Button { opened = hit.place } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(hit.reference)
-                                    .kjbFont(20, bold: true)
-                                    .foregroundStyle(focusedResult == hit.reference ? Color.black : Color.red)
-                                // Owner 2026-12-04: a superscription or a
-                                // colophon is named as such, so a result with
-                                // no verse number is not read as a verse.
-                                if let note = hit.note {
-                                    Text(note)
-                                        .kjbFont(16)
-                                        .foregroundStyle(focusedResult == hit.reference ? Color.black.opacity(0.75) : Color.secondary)
-                                }
-                                // Owner 2026-12-04: a long verse is shown from around the word
-                                // searched for, with an ellipsis either side.
-                                Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
-                                    .kjbFont(20)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                            .background {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(focusedResult == hit.reference
-                                          ? Color.white
-                                          : Color.white.opacity(0.055))
-                            }
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(focusedResult == hit.reference
-                                            ? Color.white
-                                            : Color.white.opacity(0.10),
-                                            lineWidth: focusedResult == hit.reference ? 2 : 1)
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        }
-                        .buttonStyle(TVMenuRowStyle())
-                        .focused($focusedResult, equals: hit.reference)
-                        .focusEffectDisabled()
+                    if search.searched && !search.hits.isEmpty {
+                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                            .kjbFont(16, bold: true)
+                            .foregroundStyle(Color.white)
+                            .fixedSize()
                     }
-                        }
-                        .padding(.bottom, 40)
-                    }
-                    // Keep the result list's focus treatment inside each card;
-                    // no native tvOS focus platter should paint beyond its row.
-                    .scrollIndicators(.visible)
-                    .onReceive(NotificationCenter.default.publisher(for: .tvSearchJumpToTop)) { _ in
+                    Spacer(minLength: 0)
+                    Button {
                         withAnimation(.easeInOut(duration: 0.25)) {
                             proxy.scrollTo("tv-search-results-top", anchor: .top)
                         }
+                    } label: {
+                        Label("Top", systemImage: "arrow.up.to.line")
+                            .kjbFont(16)
                     }
+                    .buttonStyle(.bordered)
+                    .disabled(search.hits.isEmpty)
+                }
+
+                if search.searching || (search.searched && search.hits.isEmpty) {
+                    Spacer(minLength: 0)
+                    Label(search.searching ? "Searching…" : "No matching verses",
+                          systemImage: search.searching ? "arrow.triangle.2.circlepath" : "text.magnifyingglass")
+                        .kjbFont(18)
+                        .foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity)
+                    Spacer(minLength: 0)
+                } else {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 8) {
+                            Color.clear
+                                .frame(height: 1)
+                                .id("tv-search-results-top")
+
+                            ForEach(search.hits) { hit in
+                                Button {
+                                    opened = hit.place
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(hit.reference)
+                                            .kjbFont(20, bold: true)
+                                            .foregroundStyle(focusedResult == hit.reference ? Color.black : Color.red)
+                                        if let note = hit.note {
+                                            Text(note)
+                                                .kjbFont(16)
+                                                .foregroundStyle(focusedResult == hit.reference
+                                                                 ? Color.black.opacity(0.75)
+                                                                 : Color.secondary)
+                                        }
+                                        Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+                                            .kjbFont(20)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 12)
+                                    .background {
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .fill(focusedResult == hit.reference
+                                                  ? Color.white
+                                                  : Color.white.opacity(0.055))
+                                    }
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .stroke(focusedResult == hit.reference
+                                                    ? Color.white
+                                                    : Color.white.opacity(0.10),
+                                                    lineWidth: focusedResult == hit.reference ? 2 : 1)
+                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                .buttonStyle(TVMenuRowStyle())
+                                .focused($focusedResult, equals: hit.reference)
+                                .focusEffectDisabled()
+                            }
+                        }
+                        .padding(.bottom, 40)
+                    }
+                    .scrollIndicators(.visible)
                 }
             }
+            .padding(.horizontal, 44)
+            .padding(.top, 12)
+            .navigationDestination(item: $opened) { place in
+                TVReader(place: place, highlightVerse: place.verse, markTerm: query,
+                         onMainMenu: goHome)
+            }
+            .navigationTitle("")
+            .onAppear {
+                typing = true
+                DispatchQueue.main.async { typing = true }
+            }
+            .onDisappear { lastSearch = "" }
         }
-        .padding(.horizontal, 44)
-        .padding(.top, 12)
-        .navigationDestination(item: $opened) { place in
-            // Owner 2026-12-04: the verse opens on top of the results, so Back
-            // to Search returns to them.
-            TVReader(place: place, highlightVerse: place.verse, markTerm: query,
-                     onMainMenu: goHome)
-        }
-        .navigationTitle("")
-        .onAppear {
-            typing = true
-            // Owner 2026-12-04: set again once the screen is up, so the first
-            // press does not have to be repeated.
-            DispatchQueue.main.async { typing = true }
-        }
-        // Owner 2026-12-04: the term goes with the results, so returning to a
-        // chapter later finds it plain.
-        .onDisappear { lastSearch = "" }
     }
 
     private func run() {
@@ -2337,8 +2314,6 @@ private struct TVSearchView: View {
                    wholeWords: wholeWords, scope: scope)
     }
 
-    /// A change of option searches again, so the list matches the options
-    /// without the reader having to type the words a second time.
     private func rerun() {
         guard !query.isEmpty else { return }
         run()
