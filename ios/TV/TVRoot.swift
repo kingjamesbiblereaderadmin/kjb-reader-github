@@ -560,7 +560,6 @@ private func playerPanel<Content: View>(_ title: String,
 /// in use, in the reader and on the title page alike.
 private struct TVFaceCycle: View {
     @AppStorage(Pref.face) private var faceRaw = ""
-    @FocusState private var focusedSample: Bool
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -1443,6 +1442,23 @@ private struct TVReader: View {
 
 /// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
 /// Lights a block of text while the voice is on it.
+private struct TVMenuFocusStyle: ViewModifier {
+    let isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isFocused ? Color.white : Color.white.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(isFocused ? Color.white : Color.white.opacity(0.09), lineWidth: 1)
+            )
+            .foregroundStyle(isFocused ? Color.black : Color.primary)
+    }
+}
+
 private struct SpeakingGlow: ViewModifier {
     let on: Bool
     func body(content: Content) -> some View {
@@ -1496,19 +1512,13 @@ ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
                             .kjbFont(14, bold: true)
-                            .foregroundStyle(focused == "credit-\(item.0)" ? Color.black : Color.primary)
                         Text(item.1)
                             .kjbFont(16)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(focused == "credit-\(item.0)" ? Color.white : Color.white.opacity(0.06))
-                    )
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(focused == "credit-\(item.0)" ? Color.white : Color.white.opacity(0.09), lineWidth: 1))
-                    .foregroundStyle(focused == "credit-\(item.0)" ? Color.black : Color.primary)
+                    .modifier(TVMenuFocusStyle(isFocused: focused == "credit-\(item.0)"))
                     .focusable(true)
                     .focused($focused, equals: "credit-\(item.0)")
                     .focusEffectDisabled()
@@ -1524,8 +1534,7 @@ ScrollView {
                 .padding(.vertical, 6)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12).fill(focused == "about-more" ? Color.white : Color.clear))
-                .foregroundStyle(focused == "about-more" ? Color.black : Color.primary)
+                .modifier(TVMenuFocusStyle(isFocused: focused == "about-more"))
                 .focusable(true)
                 .focused($focused, equals: "about-more")
                 .focusEffectDisabled()
@@ -1542,8 +1551,7 @@ ScrollView {
                 .padding(.vertical, 6)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12).fill(focused == "about-contact" ? Color.white : Color.clear))
-                .foregroundStyle(focused == "about-contact" ? Color.black : Color.primary)
+                .modifier(TVMenuFocusStyle(isFocused: focused == "about-contact"))
                 .focusable(true)
                 .focused($focused, equals: "about-contact")
                 .focusEffectDisabled()
@@ -1679,6 +1687,7 @@ private struct TVTextSettingsView: View {
     let close: () -> Void
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
+    @FocusState private var focusedSample: Bool
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -1719,8 +1728,7 @@ ScrollView {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(RoundedRectangle(cornerRadius: 14).fill(focusedSample ? Color.white : Color.white.opacity(0.065)))
-                .foregroundStyle(focusedSample ? Color.black : Color.primary)
+                .modifier(TVMenuFocusStyle(isFocused: focusedSample))
                 .focusable(true)
                 .focused($focusedSample)
                 .focusEffectDisabled()
@@ -2369,12 +2377,7 @@ ScrollView {
                             .padding(.vertical, 8)
                             .padding(.horizontal, 12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(focused == "res-\(section.0)-\(item.0)" ? Color.white : Color.white.opacity(0.06))
-                            )
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(focused == "res-\(section.0)-\(item.0)" ? Color.white : Color.white.opacity(0.09), lineWidth: 1))
-                            .foregroundStyle(focused == "res-\(section.0)-\(item.0)" ? Color.black : Color.primary)
+                            .modifier(TVMenuFocusStyle(isFocused: focused == "res-\(section.0)-\(item.0)"))
                             .focusable(true)
                             .focused($focused, equals: "res-\(section.0)-\(item.0)")
                             .focusEffectDisabled()
