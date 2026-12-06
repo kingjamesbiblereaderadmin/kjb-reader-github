@@ -361,10 +361,16 @@ struct VisionTestamentView: View {
     private var lines: [String] { store.front.testamentLines(key) }
     private var first: Place { Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1) }
 
+    /// Distinguish the printed title-page blocks without changing their text.
+    private func sectionGapBefore(_ index: Int) -> CGFloat {
+        let starts = key == "old" ? [2, 4, 7, 8] : [2, 5, 8]
+        return starts.contains(index) ? 30 : (index == 0 ? 0 : 8)
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 12) {
+                VStack(spacing: 0) {
                     HStack(spacing: 16) {
                         Button("Close") { speech.stop(); close() }
                             .frame(minHeight: 44)
@@ -378,13 +384,11 @@ struct VisionTestamentView: View {
                         }
                         .frame(minHeight: 44)
                     }
-                    Text(key == "old" ? "The Old Testament" : "The New Testament")
-                        .kjbFont(30, bold: true)
-                        .padding(.top, 10)
                     ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                         Text(AttributedString.frontMatter(line,
                                                           size: 20 * ReaderType.scale(fontStep),
                                                           face: face))
+                            .padding(.top, sectionGapBefore(index))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
