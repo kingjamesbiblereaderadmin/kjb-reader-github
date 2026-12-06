@@ -1,40 +1,34 @@
-# KJB Reader pronunciation audit — source register
+# KJB Reader pronunciation audit — source policy
 
-## Bible-text authority
+## Sole pronunciation reference
 
-- **Pure Cambridge Edition (PCE) of the King James Bible** — the only Bible text used to extract names, archaic forms, spellings and verse contexts. No other Bible translation is used as a comparison corpus.
+**Cambridge Dictionary — UK English**
+- https://dictionary.cambridge.org/dictionary/english/
+- Used as the one and only external authority for British-English pronunciation, IPA, syllable stress and spoken forms.
+- Consult the UK pronunciation entry, not the US pronunciation.
+- Record the exact headword and UK IPA/transcription used for each reviewed form.
+- If Cambridge has no entry, or the entry does not resolve the biblical form, mark it **unverified**. Do not substitute another dictionary, pronunciation website, lexicon, Bible translation, or an invented respelling.
 
-## Biblical proper-name references
+## Sole Bible-text authority
 
-1. **E. W. Bullinger, _The Companion Bible_, Appendix 52, “Proper Names.”** Historical name list with syllable divisions and stress marks. The appendix explicitly cautions that original pronunciation and established English usage can differ. Public-domain historical work.
-   - Free scan: https://berean-classroom.org/LIB_TCB_Appendices.pdf#page=188
-2. **Peter Oliver, _The Scripture Lexicon; or a Dictionary of Above Four Thousand Proper Names of Persons and Places, Mentioned in the Bible_ (1797).** Historical Bible-name lexicon with syllable divisions and accents. Public-domain 1797 edition.
-   - Free scan: https://upload.wikimedia.org/wikipedia/commons/3/34/The_Scripture_lexicon%3B_or_a_dictionary_of_above_four_thousand_proper_names_of_persons_and_places%2C_mentioned_in_the_Bible_.._%28IA_scripturelexicon00oliviala%29.pdf
+**Pure Cambridge Edition (PCE) of the King James Bible**
+- The only Bible text used to identify spellings, forms, verse contexts, people, places, nations, tribes and archaic vocabulary.
+- Cambridge Dictionary determines pronunciation only; it does not replace or alter the KJB text.
 
-## Archaic English references
+## Explicit exclusions
 
-3. **Henry Sweet, _An Anglo-Saxon Primer_ (1892).** Public-domain historical grammar and language reference.
-   - Project Gutenberg: https://www.gutenberg.org/ebooks/34316
-4. **Henry Sweet, _A Short Historical English Grammar_.** Public-domain historical account of English sound and grammar development, including Early Modern English forms.
-   - Project Gutenberg: https://www.gutenberg.org/ebooks/19033
-5. **Noah Webster, _An American Dictionary of the English Language_ (1828).** Public-domain period dictionary used for historical meanings, spelling and word history only. Its American pronunciation is not treated as British pronunciation authority.
-   - Internet Archive: https://archive.org/details/americandictiona01websrich
+No other dictionaries or lexicons; no alternative Bible translations; no NET Bible or NET Ministries; no Thomas Nelson materials; no Strong's Concordance, Strong's numbering or Strong's-derived datasets; and no commercial Bible-pronunciation services.
 
-## Excluded sources
+## Batch audit rules
 
-No NET Bible or NET Ministries materials; no Thomas Nelson publications or services; no Strong's Concordance, Strong's numbers or Strong's-derived datasets; no commercial pronunciation services; and no alternative Bible translations.
+- Extract all distinct proper-name forms from all 66 PCE books, including compounds, hyphenated forms, inflections, gentilic forms and variant spellings.
+- Audit archaic vocabulary and context-sensitive homographs separately.
+- Preserve exact KJB/PCE spelling and displayed text.
+- Record each KJB verse reference, contextual sense, Cambridge headword, UK IPA, syllable/stress information and review status.
+- Only mark a form verified when an applicable Cambridge UK entry supports it.
+- Mark names and archaic forms absent from Cambridge as **unverified — no Cambridge entry**. Do not guess or use a second source.
+- Review and apply corrections in one consolidated batch, then run validation/build workflows once after the batch is ready.
 
-## Audit rules
+## Licensing and access note
 
-- Keep the PCE KJB spelling and displayed text unchanged.
-- Audit every distinct proper-name form found in the 66-book PCE corpus, including compounds, hyphenated forms, inflections, gentilic forms and variant spellings.
-- Audit archaic vocabulary and context-sensitive homographs separately from proper names.
-- Record the exact KJB verse references and enough context to disambiguate the sense.
-- Record British-English pronunciation, syllable division, primary stress, source work/page or entry, confidence, and status.
-- Do not mark an entry certified solely because a heuristic or automated voice produced an output.
-- Batch all candidate review and source-backed dictionary changes, then run the validation/build workflow once after the batch is ready.
-- If the historical sources conflict or do not cover an item, retain it as unresolved for explicit review rather than inventing certainty.
-
-## Licensing note
-
-The cited works are historical publications available as public-domain scans or public-domain Project Gutenberg editions. Public-domain status is jurisdiction-dependent; the source register does not claim that every jurisdiction treats every edition or digitisation identically. Links are provided for free access, not to imply endorsement by the hosting archives.
+Cambridge Dictionary is freely accessible online for reference but is a proprietary publication, not open-source or public-domain. The project does not reproduce Cambridge dictionary definitions, audio recordings or other copyrighted content. Cambridge is credited as the source consulted for factual pronunciation information. The PCE KJB is the separate text authority.

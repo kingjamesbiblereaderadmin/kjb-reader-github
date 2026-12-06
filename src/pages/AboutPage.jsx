@@ -118,32 +118,20 @@ export default function AboutPage() {
       {/* Pronunciation references and method */}
       <ColorSection collapsible edge="from-violet-500 to-indigo-500" iconBg="from-violet-500 to-indigo-500" icon={<BookOpen className="w-5 h-5" />} title="Bible Pronunciation Sources">
         <p className="font-sans text-sm text-foreground/85 leading-relaxed mb-3">
-          KJB Reader uses the Pure Cambridge Edition (PCE) of the King James Bible as its sole Bible-text corpus. Pronunciation research is restricted to freely accessible, public-domain historical reference works. No alternative Bible translations, NET Bible material, Thomas Nelson resources, Strong's numbering or commercial Bible-pronunciation services are used as authorities.
+          KJB Reader uses the Pure Cambridge Edition (PCE) of the King James Bible as its sole Bible-text authority. Cambridge Dictionary (UK English) is the sole external pronunciation reference. We follow its UK pronunciation and IPA entries wherever an entry exists.
         </p>
         <ul className="space-y-3 font-sans text-sm text-foreground/80">
           <li>
-            <a href="https://berean-classroom.org/LIB_TCB_Appendices.pdf#page=188" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">E. W. Bullinger — The Companion Bible, Appendix 52: Proper Names</a>
-            <p className="mt-1">A historical list of difficult biblical names with syllable divisions and stress marks. Bullinger cautions that original pronunciations and established English usage can differ.</p>
+            <a href="https://dictionary.cambridge.org/dictionary/english/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Cambridge Dictionary — UK English</a>
+            <p className="mt-1">The single pronunciation reference for British-English IPA, syllable stress and spoken forms. Where Cambridge has no entry for a biblical name or archaic form, KJB Reader marks it as unverified instead of borrowing a pronunciation from another source or guessing.</p>
           </li>
           <li>
-            <a href="https://upload.wikimedia.org/wikipedia/commons/3/34/The_Scripture_lexicon%3B_or_a_dictionary_of_above_four_thousand_proper_names_of_persons_and_places%2C_mentioned_in_the_Bible_.._%28IA_scripturelexicon00oliviala%29.pdf" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Peter Oliver — The Scripture Lexicon (1797)</a>
-            <p className="mt-1">A public-domain historical Bible-name lexicon covering more than four thousand names, divided into syllables and marked with accents.</p>
-          </li>
-          <li>
-            <a href="https://www.gutenberg.org/ebooks/34316" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Henry Sweet — An Anglo-Saxon Primer (1892)</a>
-            <p className="mt-1">A public-domain historical-language and grammar reference. Used for background on older English forms, not as a substitute Bible text.</p>
-          </li>
-          <li>
-            <a href="https://www.gutenberg.org/ebooks/19033" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Henry Sweet — A Short Historical English Grammar</a>
-            <p className="mt-1">A historical account of English sound and grammar changes, including discussion of Early Modern English forms such as “heareth” and “doeth”.</p>
-          </li>
-          <li>
-            <a href="https://archive.org/details/americandictiona01websrich" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Noah Webster — An American Dictionary of the English Language (1828)</a>
-            <p className="mt-1">A public-domain historical dictionary consulted for period meanings, spelling and word history. Its American pronunciations are not treated as British pronunciation authority.</p>
+            <span className="font-medium text-foreground">Pure Cambridge Edition (PCE) of the King James Bible</span>
+            <p className="mt-1">The only Bible text used to identify the exact spelling, form and verse context of every name and word being reviewed. The PCE is the text authority, not a second pronunciation dictionary.</p>
           </li>
         </ul>
         <p className="font-sans text-xs text-muted-foreground leading-relaxed mt-4">
-          Source policy: the KJB/PCE is the only Bible text used to identify names and word forms. Historical reference works are used only to investigate pronunciation, syllable division, stress and older English usage. Where sources disagree or do not cover a name, the entry remains marked for review rather than being presented as certified. The listed works are public-domain historical publications; digitised copies are linked for free access. Public-domain status can vary by jurisdiction.
+          Source policy: Cambridge Dictionary is the sole external pronunciation authority; no other dictionaries, Bible translations, NET Bible material, Thomas Nelson resources, Strong's numbering or commercial Bible-pronunciation services are used. Cambridge Dictionary is freely accessible for reference but is a proprietary publication, not an open-source or public-domain dictionary. Its entries are consulted as reference information; Cambridge text or audio is not copied into the app. Unlisted or disputed names remain explicitly unverified until a Cambridge entry can be established.
         </p>
       </ColorSection>
 
