@@ -248,7 +248,13 @@ enum Pronunciation {
         case "wounds": return "woondz"
         // -ed words the AV gives a syllable of their own
         case "blessed":
-            return ["have", "hast", "has", "hath", "had", "having"].contains(prev) ? "blest" : "bless-ed"
+            // Past-tense "the LORD blessed them" is one syllable. The
+            // adjectival "a blessed hope" keeps the two-syllable form.
+            let adjectiveLead = ["a", "an", "the", "my", "thy", "his", "her",
+                                 "our", "your", "their", "most", "more", "very"].contains(prev)
+            let copulaNext = ["be", "is", "are", "was", "were"].contains(next)
+            let pastAux = ["have", "hast", "has", "hath", "had", "having"].contains(prev)
+            return pastAux || copulaNext || !adjectiveLead ? "blest" : "bless-ed"
         case "blessedness": return "bless-ed-ness"
         case "learned":
             if ["have", "hast", "has", "hath", "had", "having", "never", "ye", "we", "they", "he", "she", "i", "thou"].contains(prev) { return "learnd" }
@@ -258,10 +264,16 @@ enum Pronunciation {
         // Keep the spelling intact so the pinned NAY-kid supplies the sound.
         case "naked": return word
         case "cursed":
-            let past = ["he", "she", "they", "we", "ye", "i", "thou", "it", "had", "have", "hath", "hast"].contains(prev)
-            let object = ["the", "his", "her", "their", "thy", "my", "your", "our", "him", "them", "me", "thee", "this", "that", "a"].contains(next)
-            return past && object ? word : "curs-ed"
-        case "aged": return "ay-jed"
+            // The verb ("the Philistine cursed David") is one syllable;
+            // the adjective/passive participle ("a cursed thing", "is cursed")
+            // retains the extra syllable.
+            let adjectiveLead = ["a", "an", "the", "this", "that", "his", "her",
+                                 "their", "thy", "my", "your", "our", "is", "are",
+                                 "was", "were", "be", "been", "being", "most", "very"].contains(prev)
+            return adjectiveLead ? "curs-ed" : word
+        case "aged":
+            return ["a", "an", "the", "very", "more", "most", "so"].contains(prev)
+                ? "ay-jed" : "ayjd"
         case "crooked": return "crook-ed"
         case "beloved": return "be-lov-ed"
         default: return word
