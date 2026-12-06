@@ -263,7 +263,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         scrollMeter.value = 0
 
-        #if os(watchOS) || os(tvOS) || os(iOS)
+        #if os(watchOS) || os(iOS)
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
@@ -296,10 +296,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         #if os(watchOS)
         utterance.preUtteranceDelay = 0.25
-        #elseif os(tvOS)
-        // Give the newly activated TV audio session a brief warm-up before
-        // the first utterance, avoiding a clipped or repeated opening cue.
-        utterance.preUtteranceDelay = 0.35
         #endif
         utterance.postUtteranceDelay = 0.15
 
