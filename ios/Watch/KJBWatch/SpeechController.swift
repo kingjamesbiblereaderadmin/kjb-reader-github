@@ -432,6 +432,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             light(cue.kind)
         }
         meter.characterOffset = displayOffset
+        Self.diagnostic("highlight_target", "kind=\(String(describing: cue.kind)) offset=\(displayOffset)")
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
         // Publish the current word position to the highlight. The scroll
