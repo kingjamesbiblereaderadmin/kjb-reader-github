@@ -252,7 +252,8 @@ enum Pronunciation {
             // "wound him up" is the past of wind; a wound to the body is
             // "woond". The two-word and three-word cues preserve that distinction.
             return ["about", "round", "roundabout", "up"].contains(next)
-                || next2 == "up" ? "wownd" : "woond"
+                || next2 == "up"
+                || (next == "it" && next2 == "in") ? "wownd" : "woond"
         case "wounds": return "woondz"
         // -ed words the AV gives a syllable of their own
         case "blessed":
