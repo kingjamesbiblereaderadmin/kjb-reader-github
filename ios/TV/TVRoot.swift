@@ -1871,6 +1871,16 @@ private struct TVTestamentPageView: View {
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var lines: [String] { store.front.testamentLines(key) }
 
+    /// Section boundaries in the printed title-page wording.
+    private func sectionGapBefore(_ index: Int) -> CGFloat {
+        let starts = key == "old" ? [2, 4, 7, 8] : [2, 5, 8]
+        return starts.contains(index) ? 58 : (index == 0 ? 0 : 16)
+    }
+
+    private func isMainTitle(_ index: Int) -> Bool {
+        index == 1
+    }
+
     /// The chapter this page stands in front of: Genesis 1 or Matthew 1.
     private var firstChapter: Place {
         Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
@@ -2041,10 +2051,10 @@ private struct TVTestamentPageView: View {
             Spacer(minLength: 0)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Text(line)
-                    // Owner 2026-12-04: the page is already large, so its size is
-                    // capped; growing it with the text setting pushed lines off
-                    // the screen where they could not be seen or followed.
-                    .kjbFont(titleSize(for: line) * fit, bold: line.count <= 16)
+                    .padding(.top, sectionGapBefore(index) * fit)
+                    // The main title is the only bold display line. Supporting
+                    // wording stays regular, like a traditionally printed title page.
+                    .kjbFont(titleSize(for: line) * fit, bold: isMainTitle(index))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2058,7 +2068,7 @@ private struct TVTestamentPageView: View {
                                   ? Color.accentColor.opacity(0.28) : Color.clear)
                     )
                 if index < lines.count - 1 {
-                    Spacer(minLength: 46 * fit)
+                    Spacer(minLength: 0)
                 }
             }
             Rectangle()
@@ -2107,7 +2117,7 @@ private struct TVTestamentPageView: View {
             let perRow = max(1, Int(usableW / (size * 0.52)))
             let rows = max(1, Int(ceil(Double(line.count) / Double(perRow))))
             needed += CGFloat(rows) * size * 1.32
-            if index < lines.count - 1 { needed += 46 }
+            needed += sectionGapBefore(index)
         }
         needed += 36
         guard needed > 0 else { return 1 }
