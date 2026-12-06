@@ -669,6 +669,15 @@ struct VisionReader: View {
                 )
                 guard !Task.isCancelled else { return }
                 verses = loaded
+                // Wait for the lazy stack to create the requested row before
+                // scrolling to a verse opened from Search.
+                if let chosen = highlightVerse {
+                    await Task.yield()
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(chosen, anchor: .top)
+                    }
+                }
                 if carryOn {
                     carryDone()
                     try? await Task.sleep(nanoseconds: 350_000_000)
@@ -677,19 +686,6 @@ struct VisionReader: View {
                 }
             }
             // Reading aloud owns the scroll here too.
-            // Owner 2026-12-04: a verse opened from search is brought into
-            // view at once, so the reader lands on it rather than the top.
-            .onAppear {
-                guard let chosen = highlightVerse else { return }
-                // Owner 2026-12-05: a verse opened from search lands at the top of
-                // the page, not centred, so the verse clicked is the head of the
-                // reading rather than a line in the middle of it.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(chosen, anchor: .top)
-                    }
-                }
-            }
             .coordinateSpace(name: "page")
             .onPreferenceChange(PageRows.self) { rows = $0 }
             .background(
