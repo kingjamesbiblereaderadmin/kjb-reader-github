@@ -2164,6 +2164,9 @@ private struct TVSearchView: View {
                     .foregroundStyle(typing ? Color.black : Color.primary)
                     .tint(typing ? Color.black : Color.white)
                     .focused($typing)
+                    // The enclosing search bar owns the single focus highlight;
+                    // suppress tvOS's separate inner TextField focus treatment.
+                    .focusEffectDisabled()
                     .onSubmit { run() }
                 Button { run() } label: {
                     Label("Search", systemImage: "arrow.right").kjbFont(18, bold: true)
