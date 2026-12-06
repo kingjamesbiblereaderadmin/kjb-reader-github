@@ -272,26 +272,23 @@ struct ReaderView: View {
                                          disabled: speech.playing || startAfterFollow) {
                         jumpToTopRequest &+= 1
                     }
-                    compactToolbarButton("line.3.horizontal", label: "Main Menu") {
-                        speech.stop()
-                        playingPlace = nil
-                        nav.home()
-                    }
-                } else {
-                    Button {
-                        showingReaderActions = true
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 14, weight: .semibold))
-                            .frame(width: 30, height: 30)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .frame(maxWidth: .infinity, minHeight: 40)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("More reader actions")
-                    .accessibilityHint("Opens Jump to Top and Main Menu actions")
                 }
+                // Keep More as the only menu entry point at every Watch size.
+                // A direct hamburger-to-home button was easily mistaken for More
+                // and bypassed the action overlay entirely.
+                Button {
+                    showingReaderActions.toggle()
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: 30, height: 30)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("More reader actions")
+                .accessibilityHint("Opens Jump to Top, Book Selector, and Main Menu actions")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .topTrailing) {
