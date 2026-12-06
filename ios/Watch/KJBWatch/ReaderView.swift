@@ -34,9 +34,16 @@ private struct LineWash: TextRenderer {
     let characterOffset: Int
     /// Glyphs at the start that are not spoken (the verse number and its space).
     let skip: Int
+    /// Keep the first verse's renderer mounted before playback, but do not
+    /// paint a highlight until that verse is actually being spoken.
+    let isActive: Bool
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         let lines = Array(layout)
+        guard isActive else {
+            for line in lines { context.draw(line) }
+            return
+        }
         let counts = lines.map { line in line.reduce(0) { $0 + $1.count } }
         let position = skip + characterOffset
         var before = 0
@@ -61,16 +68,21 @@ private struct SpokenVerse: View {
     let text: Text
     let verseNumber: Int
     let skip: Int
+    let isActive: Bool
     @ObservedObject var meter: SpeechMeter
 
     var body: some View {
         if #available(watchOS 11.0, *) {
-            // Highlight the current printed line using the text's real layout.
+            // The first verse stays mounted with this renderer before Play.
+            // While inactive it only draws the text, warming the exact layout
+            // path that will be used for word-by-word highlighting.
             text.textRenderer(LineWash(verseNumber: verseNumber,
-                                           characterOffset: meter.characterOffset, skip: skip))
+                                       characterOffset: meter.characterOffset,
+                                       skip: skip,
+                                       isActive: isActive))
         } else {
             // watchOS 10 cannot report individual line layout.
-            text.background(Color.accentColor.opacity(0.28))
+            text.background(isActive ? Color.accentColor.opacity(0.28) : Color.clear)
         }
     }
 }
@@ -1227,6 +1239,10 @@ struct ReaderView: View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         // Owner 2026-12-05: the stanza's name is lit on its own while it is said.
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
+        // Keep verse 1's line renderer alive from the initial chapter layout.
+        // Otherwise its first speech callback swaps ordinary Text for a
+        // TextRenderer at the same moment the first highlight is needed.
+        let prewarmFirstVerse = verse.n == verses.first?.n
         // Owner 2026-12-05: this verse carries the stanza name the voice is on.
         let namingThis = namingNow && speech.current == verse.n
         return VStack(alignment: .leading, spacing: 2) {
@@ -1258,7 +1274,7 @@ struct ReaderView: View {
                     .frame(maxWidth: .infinity)
             }
             Group {
-                if speaking {
+                if speaking || prewarmFirstVerse {
                     SpokenVerse(text: verseText(verse),
                                 verseNumber: verse.n,
                                 // The printed number is the only prefix before
@@ -1266,6 +1282,7 @@ struct ReaderView: View {
                                 // string-length differences: pilcrows and bracketed
                                 // PCE text make those lengths differ.
                                 skip: String("\(verse.n) ").count,
+                                isActive: speaking,
                                 meter: speech.meter)
                 } else {
                     verseText(verse)
