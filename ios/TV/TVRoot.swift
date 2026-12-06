@@ -2182,11 +2182,7 @@ private struct TVSearchView: View {
                 TextField(
                     text: $query,
                     prompt: Text("Search the King James Bible")
-                        .kjbFont(24)
-                        .foregroundColor(.white)
-                ) {
-                    Text("Search the King James Bible")
-                }
+                )
                 .textFieldStyle(.plain)
                 .kjbFont(24)
                 .foregroundStyle(Color.white)
