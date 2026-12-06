@@ -235,54 +235,57 @@ struct ReaderView: View {
         }
     }
 
-    /// Unified Watch transport: navigation and audio controls share one
-    /// compact row, with a clear divider between the two groups.
+    /// Two-row Watch control dock. Four primary actions sit on the first
+    /// row; the less frequent destinations sit on the second. Each control
+    /// gets a generous hit area rather than squeezing seven tiny icons together.
     private var playerBar: some View {
-        HStack(spacing: 1) {
-            // Keep the listening controls first, in the order used most often.
-            transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
-                            disabled: startAfterFollow) {
-                toggleListen()
-            }
-            .overlay {
-                if startAfterFollow {
-                    ProgressView()
-                        .controlSize(.mini)
-                        .tint(.primary)
-                        .allowsHitTesting(false)
+        VStack(spacing: 2) {
+            HStack(spacing: 3) {
+                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
+                                disabled: startAfterFollow) {
+                    toggleListen()
                 }
+                .overlay {
+                    if startAfterFollow {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .tint(.primary)
+                            .allowsHitTesting(false)
+                    }
+                }
+                transportButton("stop.fill", label: "Stop reading",
+                                disabled: !speech.active && !speech.playing && !startAfterFollow) {
+                    freshStartRequest &+= 1
+                    startAfterFollow = false
+                    resumeAfterFollow = false
+                    speech.stop()
+                    playingPlace = nil
+                }
+                transportButton("backward.end.fill", label: "Previous chapter",
+                                disabled: !canMovePrevious) { move(-1) }
+                transportButton("forward.end.fill", label: "Next chapter",
+                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
             }
-            transportButton("stop.fill", label: "Stop reading",
-                            disabled: !speech.active && !speech.playing && !startAfterFollow) {
-                // Cancel both active speech and a pending first-play request.
-                freshStartRequest &+= 1
-                startAfterFollow = false
-                resumeAfterFollow = false
-                speech.stop()
-                playingPlace = nil
-            }
-            transportButton("backward.end.fill", label: "Previous chapter",
-                            disabled: !canMovePrevious) { move(-1) }
-            transportButton("forward.end.fill", label: "Next chapter",
-                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-            barButton("house.fill", label: "Main menu") {
-                speech.stop()
-                playingPlace = nil
-                nav.home()
-            }
-            barButton("arrow.up", label: "Jump to top",
-                      disabled: speech.playing || startAfterFollow) {
-                jumpToTopRequest &+= 1
-            }
-            barButton("bookmark.fill", label: "Saved passages") {
-                speech.stop()
-                playingPlace = nil
-                nav.path.append(Route.saved)
+            HStack(spacing: 3) {
+                barButton("line.3.horizontal", label: "Menu") {
+                    speech.stop()
+                    playingPlace = nil
+                    nav.home()
+                }
+                barButton("arrow.up.to.line", label: "Jump to top",
+                          disabled: speech.playing || startAfterFollow) {
+                    jumpToTopRequest &+= 1
+                }
+                barButton("bookmark.fill", label: "Saved passages") {
+                    speech.stop()
+                    playingPlace = nil
+                    nav.path.append(Route.saved)
+                }
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 1)
+        .padding(.horizontal, 2)
         .padding(.vertical, 1)
         .accessibilityElement(children: .contain)
     }
@@ -1225,10 +1228,11 @@ struct ReaderView: View {
                                  action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 11, weight: .semibold))
-                .frame(width: 18, height: 20)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 34, height: 34)
                 .background(.ultraThinMaterial, in: Circle())
-                .contentShape(Circle())
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -1236,17 +1240,17 @@ struct ReaderView: View {
         .accessibilityHint(hint ?? "")
     }
 
-    /// Owner 2026-12-04: the top-bar buttons wear the same glass as the system
-    /// back button beside them, instead of sitting bare on the bar.
+    /// Secondary reader destinations share the same large, predictable hit area.
     private func barButton(_ systemName: String, label: String,
                            disabled: Bool = false,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 11, weight: .semibold))
-                .frame(width: 18, height: 20)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 34, height: 34)
                 .background(.ultraThinMaterial, in: Circle())
-                .contentShape(Circle())
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(disabled)
