@@ -2259,7 +2259,7 @@ private struct TVSearchView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)
                                             .kjbFont(20, bold: true)
-                                            .foregroundStyle(focusedResult == hit.reference ? Color.white : Color.red)
+                                            .foregroundStyle(focusedResult == hit.reference ? Color.yellow : Color.red)
                                         if let note = hit.note {
                                             Text(note)
                                                 .kjbFont(16)
@@ -2276,15 +2276,15 @@ private struct TVSearchView: View {
                                     .background {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .fill(focusedResult == hit.reference
-                                                  ? Color(red: 0.20, green: 0.24, blue: 0.30)
+                                                  ? Color(red: 0.055, green: 0.075, blue: 0.11)
                                                   : Color.white.opacity(0.055))
                                     }
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .stroke(focusedResult == hit.reference
-                                                    ? Color.white
+                                                    ? Color.yellow
                                                     : Color.white.opacity(0.10),
-                                                    lineWidth: focusedResult == hit.reference ? 2 : 1)
+                                                    lineWidth: focusedResult == hit.reference ? 3 : 1)
                                     }
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                     .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
