@@ -2202,11 +2202,11 @@ private struct TVSearchView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.black)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    Rectangle()
                         .stroke(typing ? Color.yellow : Color.white.opacity(0.35),
                                 lineWidth: typing ? 3 : 1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .clipShape(Rectangle())
                 .focusEffectDisabled()
 
                 HStack(spacing: 10) {
