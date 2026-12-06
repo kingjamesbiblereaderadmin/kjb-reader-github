@@ -2178,14 +2178,14 @@ private struct TVSearchView: View {
                         if query.isEmpty {
                             Text("Search the King James Bible")
                                 .kjbFont(24)
-                                .foregroundStyle(typing ? Color.black : Color.white)
+                                .foregroundStyle(Color.white)
                                 .allowsHitTesting(false)
                         }
                         TextField("", text: $query)
                             .textFieldStyle(.plain)
                             .kjbFont(24)
                             .foregroundStyle(typing ? Color.black : Color.white)
-                            .tint(typing ? Color.black : Color.white)
+                            .tint(Color.white)
                             .background(Color.clear)
                             .focused($typing)
                             .focusEffectDisabled()
@@ -2197,11 +2197,11 @@ private struct TVSearchView: View {
                 .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.white.opacity(typing ? 0.14 : 0.085))
+                        .fill(Color.black.opacity(0.42))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.white.opacity(typing ? 0.65 : 0.16), lineWidth: 1)
+                        .stroke(Color.white.opacity(typing ? 0.70 : 0.30), lineWidth: 1)
                 )
                 .focusEffectDisabled()
 
@@ -2228,24 +2228,13 @@ private struct TVSearchView: View {
                     .buttonStyle(.bordered)
 
                     Spacer(minLength: 0)
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo("tv-search-results-top", anchor: .top)
-                        }
-                    } label: {
-                        Label("Top", systemImage: "arrow.up.to.line")
-                            .kjbFont(16)
+                    if search.searched && !search.hits.isEmpty {
+                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                            .kjbFont(16, bold: true)
+                            .foregroundStyle(Color.white)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
                     }
-                    .buttonStyle(.bordered)
-                    .disabled(search.hits.isEmpty)
-                }
-
-                if search.searched && !search.hits.isEmpty {
-                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                        .kjbFont(16, bold: true)
-                        .foregroundStyle(Color.white)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .multilineTextAlignment(.leading)
                 }
 
                 if search.searching || (search.searched && search.hits.isEmpty) {
@@ -2270,16 +2259,15 @@ private struct TVSearchView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)
                                             .kjbFont(20, bold: true)
-                                            .foregroundStyle(focusedResult == hit.reference ? Color.black : Color.red)
+                                            .foregroundStyle(focusedResult == hit.reference ? Color.white : Color.red)
                                         if let note = hit.note {
                                             Text(note)
                                                 .kjbFont(16)
-                                                .foregroundStyle(focusedResult == hit.reference
-                                                                 ? Color.black.opacity(0.75)
-                                                                 : Color.secondary)
+                                                .foregroundStyle(Color.white.opacity(0.82))
                                         }
                                         Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
                                             .kjbFont(20)
+                                            .foregroundStyle(Color.white)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -2288,7 +2276,7 @@ private struct TVSearchView: View {
                                     .background {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .fill(focusedResult == hit.reference
-                                                  ? Color.white
+                                                  ? Color(red: 0.20, green: 0.24, blue: 0.30)
                                                   : Color.white.opacity(0.055))
                                     }
                                     .overlay {
