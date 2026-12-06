@@ -2101,6 +2101,7 @@ private struct TVSearchView: View {
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     @FocusState private var typing: Bool
+    @FocusState private var focusedResult: String?
     /// Owner 2026-12-04: how the page sends the remote back to the main menu.
     let goHome: () -> Void
     /// Owner 2026-12-04: the verse opens on top of the results, so Back to
@@ -2190,10 +2191,22 @@ private struct TVSearchView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.10), lineWidth: 1))
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(focusedResult == hit.reference
+                                          ? Color.accentColor.opacity(0.22)
+                                          : Color.white.opacity(0.055))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(focusedResult == hit.reference
+                                            ? Color.accentColor.opacity(0.9)
+                                            : Color.white.opacity(0.10),
+                                            lineWidth: focusedResult == hit.reference ? 2 : 1)
+                            )
                         }
-                        .buttonStyle(.card)
+                        .buttonStyle(.plain)
+                        .focused($focusedResult, equals: hit.reference)
                     }
                     if search.searched && !search.hits.isEmpty {
                         Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
