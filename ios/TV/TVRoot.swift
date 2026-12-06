@@ -2177,7 +2177,7 @@ private struct TVSearchView: View {
                     if query.isEmpty {
                         Text("Search the King James Bible")
                             .kjbFont(24)
-                            .foregroundStyle(Color.white.opacity(0.58))
+                            .foregroundStyle(Color.white)
                             .allowsHitTesting(false)
                     }
                     TextField("", text: $query)
@@ -2194,10 +2194,11 @@ private struct TVSearchView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.black)
                 .overlay(
-                    Rectangle()
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .stroke(typing ? Color.yellow : Color.white.opacity(0.35),
                                 lineWidth: typing ? 3 : 1)
                 )
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .focusEffectDisabled()
 
                 HStack(spacing: 10) {
