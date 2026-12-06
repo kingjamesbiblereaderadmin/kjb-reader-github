@@ -215,6 +215,15 @@ struct ReaderView: View {
                     ))
             }
         }
+        // A full-screen action panel avoids a tiny, edge-anchored popover
+        // that can be clipped or difficult to target on smaller Watch faces.
+        .overlay {
+            if showingReaderActions {
+                readerActionsPanel
+                    .transition(.opacity)
+                    .zIndex(20)
+            }
+        }
         // Owner 2026-12-04: the system bar is hidden so the player and the back
         // button share one row above the words instead of crowding the text.
         .toolbar(.hidden, for: .navigationBar)
@@ -291,60 +300,78 @@ struct ReaderView: View {
                 .accessibilityHint("Opens Jump to Top, Book Selector, and Main Menu actions")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .topTrailing) {
-                if showingReaderActions {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Reader Actions")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Button {
-                            showingReaderActions = false
-                            jumpToTopRequest &+= 1
-                        } label: {
-                            Label("Jump to Top", systemImage: "arrow.up.to.line")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .disabled(speech.playing || startAfterFollow)
-                        Button {
-                            showingReaderActions = false
-                            narrationGeneration &+= 1
-                            speech.stop()
-                            playingPlace = nil
-                            nav.contentsSelector()
-                        } label: {
-                            Label("Book Selector", systemImage: "books.vertical")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        Button {
-                            showingReaderActions = false
-                            narrationGeneration &+= 1
-                            speech.stop()
-                            playingPlace = nil
-                            nav.home()
-                        } label: {
-                            Label("Main Menu", systemImage: "house")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        Button("Close") {
-                            showingReaderActions = false
-                        }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                    .buttonStyle(.bordered)
-                    .padding(10)
-                    .frame(width: 164)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.primary.opacity(0.18), lineWidth: 1)
-                    }
-                    .zIndex(10)
-                }
-            }
         }
         .frame(height: 40)
         .padding(.horizontal, 2)
         .padding(.vertical, 0)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Full-screen Watch actions with large targets and an explicit return path.
+    private var readerActionsPanel: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 12) {
+                Text("Reader Actions")
+                    .font(.headline.weight(.semibold))
+                    .multilineTextAlignment(.center)
+
+                Text("Choose where you want to go.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Button {
+                    showingReaderActions = false
+                    narrationGeneration &+= 1
+                    speech.stop()
+                    playingPlace = nil
+                    nav.contentsSelector()
+                } label: {
+                    Label("Book Selector", systemImage: "books.vertical")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    showingReaderActions = false
+                    jumpToTopRequest &+= 1
+                } label: {
+                    Label("Jump to Top", systemImage: "arrow.up.to.line")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+
+                Button {
+                    showingReaderActions = false
+                    narrationGeneration &+= 1
+                    speech.stop()
+                    playingPlace = nil
+                    nav.home()
+                } label: {
+                    Label("Main Menu", systemImage: "house")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+
+                Button {
+                    showingReaderActions = false
+                } label: {
+                    Label("Back to Reading", systemImage: "book")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+            }
+            .padding(16)
+            .frame(maxWidth: min(geometry.size.width - 24, 300))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(Color.primary.opacity(0.18), lineWidth: 1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.ultraThinMaterial.opacity(0.98))
+        }
+        .ignoresSafeArea()
         .accessibilityElement(children: .contain)
     }
 
