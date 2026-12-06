@@ -775,7 +775,8 @@
     "zephaniah": "ˌzefəˈnaɪə",
     "zerubbabel": "zəˈrʌbəbəl",
     "zilpah": "ˈzɪlpə",
-    "malachi": "ˈmaləkaɪ"
+    "malachi": "ˈmaləkaɪ",
+    "mizpeh": "ˈmɪz.pə"
   },
   "nonVerbs": [
     "aijeleth",
@@ -1040,7 +1041,6 @@
     "melchisedec": "mel-kiz-uh-dek",
     "mephibosheth": "meh-fib-oh-sheth",
     "mizpah": "miz-pah",
-    "mizpeh": "miz-peh",
     "selah": "see-lah",
     "sennacherib": "sen-ak-uh-rib",
     "shalmaneser": "shal-muh-nee-zer",
@@ -1049,5 +1049,5 @@
     "tirhakah": "tir-hay-kuh",
     "urim": "yoo-rim"
   },
-  "revision": "h38"
+  "revision": "h39"
 }
