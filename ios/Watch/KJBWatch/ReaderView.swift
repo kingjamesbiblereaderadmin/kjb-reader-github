@@ -244,6 +244,10 @@ struct ReaderView: View {
     /// the Bible text on the small Watch display.
     private var playerBar: some View {
         HStack(spacing: 3) {
+            // Chapter navigation flanks the central Play/Pause control;
+            // Stop sits after Next as the less frequent transport action.
+            transportButton("backward.end.fill", label: "Previous chapter",
+                            disabled: !canMovePrevious) { move(-1) }
             transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
                             label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
                             disabled: startAfterFollow) {
@@ -257,6 +261,8 @@ struct ReaderView: View {
                         .allowsHitTesting(false)
                 }
             }
+            transportButton("forward.end.fill", label: "Next chapter",
+                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
             transportButton("stop.fill", label: "Stop reading",
                             disabled: !speech.active && !speech.playing && !startAfterFollow) {
                 freshStartRequest &+= 1
@@ -265,10 +271,6 @@ struct ReaderView: View {
                 speech.stop()
                 playingPlace = nil
             }
-            transportButton("backward.end.fill", label: "Previous chapter",
-                            disabled: !canMovePrevious) { move(-1) }
-            transportButton("forward.end.fill", label: "Next chapter",
-                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
 
             Menu {
                 Button {
