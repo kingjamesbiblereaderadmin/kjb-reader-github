@@ -354,16 +354,7 @@ private struct TVBookList: View {
             // Old Testament heading has the same breathing room before and after pinning.
             .padding(.top, 14)
             .padding(.bottom, 10)
-            // No box: a plain fade keeps rows from showing through the pinned
-            // title. The header sticks while its section scrolls, then the next
-            // section's header pushes it off.
-            .background {
-                LinearGradient(stops: [
-                    .init(color: .black, location: 0),
-                    .init(color: .black, location: 0.7),
-                    .init(color: .black.opacity(0), location: 1)
-                ], startPoint: .top, endPoint: .bottom)
-            }
+            // Transparent pinned heading: show only the section text.
             .padding(.bottom, 6)
             .zIndex(2)
     }
