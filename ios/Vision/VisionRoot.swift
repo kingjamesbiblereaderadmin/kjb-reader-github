@@ -518,10 +518,6 @@ struct VisionReader: View {
 
     private var chapterKey: String { "\(place.abbr)-\(place.chapter)" }
 
-    /// What the kept text was built from: when any of it changes, it is rebuilt.
-    private var renderKey: String {
-        "\(place.abbr)-\(place.chapter)-\(fontStep)-\(faceRaw)-\(highlightVerse ?? 0)-\(highlightTerm)"
-    }
     /// Owner 2026-12-04: the bundled accessibility faces are drawn larger than the
     /// system serif at the same point size, which made the words tall and uneven,
     /// so they are set a little smaller to sit like the serif.
