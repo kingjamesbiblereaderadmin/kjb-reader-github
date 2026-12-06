@@ -115,6 +115,38 @@ export default function AboutPage() {
         </ul>
       </ColorSection>
 
+      {/* Pronunciation references and method */}
+      <ColorSection collapsible edge="from-violet-500 to-indigo-500" iconBg="from-violet-500 to-indigo-500" icon={<BookOpen className="w-5 h-5" />} title="Bible Pronunciation Sources">
+        <p className="font-sans text-sm text-foreground/85 leading-relaxed mb-3">
+          KJB Reader's speech corrections are checked against published biblical-name pronunciation guides and historical English references. The goal is clear, consistent British-English reading while preserving the exact printed King James Bible text. Pronunciation traditions can differ, so a guide is treated as evidence rather than as an infallible or universally agreed standard.
+        </p>
+        <ul className="space-y-3 font-sans text-sm text-foreground/80">
+          <li>
+            <a href="https://distinguishingtruth.com/wp-content/uploads/2017/03/bullingers-companion-bible-appendices.pdf" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">The Companion Bible — Appendix 52, “Proper Names”</a>
+            <p className="mt-1">A comparative guide to difficult biblical names, syllable division and stress. Its introduction expressly notes that original pronunciation and modern English usage can vary.</p>
+          </li>
+          <li>
+            <a href="https://biblecentre.org/content.php?item=1270&mode=7" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">J. B. Jackson — A Dictionary of Proper Bible Names</a>
+            <p className="mt-1">A historical reference for biblical proper names, including stated pronunciation conventions and syllable guidance.</p>
+          </li>
+          <li>
+            <a href="https://irp.cdn-website.com/5e165f12/files/uploaded/Biblical_Pronunciations.pdf" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Biblical Pronunciation Guide</a>
+            <p className="mt-1">An alphabetical comparison list of biblical names and suggested pronunciations.</p>
+          </li>
+          <li>
+            <a href="https://libguides.bodleian.ox.ac.uk/c.php?g=680388&p=4850777" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Oxford English Dictionary — historical dictionary reference</a>
+            <p className="mt-1">Used as a reference framework for word history, historical forms, meaning and pronunciation.</p>
+          </li>
+          <li>
+            <a href="https://academic.oup.com/edited-volume/61882/chapter/547677079" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Oxford Handbook of English Historical Linguistics — Early Modern English</a>
+            <p className="mt-1">Historical evidence for Early Modern English pronunciation and grammar, including the period and development of older forms.</p>
+          </li>
+        </ul>
+        <p className="font-sans text-xs text-muted-foreground leading-relaxed mt-4">
+          Scope note: these are the reference works consulted for the pronunciation audit. They do not all agree on every name, and listing them does not mean every entry has already been individually certified. The audit records unresolved variants for further review; it does not claim that a modern voice reproduces ancient Hebrew or Greek exactly.
+        </p>
+      </ColorSection>
+
       {/* Statement of Faith — expandable sections */}
       <div className="notranslate mb-8" translate="no">
         <h2 className="font-serif text-2xl font-semibold text-foreground mb-4">Statement of Faith</h2>
