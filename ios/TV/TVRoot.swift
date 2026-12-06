@@ -2232,7 +2232,7 @@ private struct TVSearchView: View {
     @StateObject private var search = BibleSearch()
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
-    @FocusState private var typing: Bool
+    @State private var typing = false
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
     @State private var opened: Place?
@@ -2360,10 +2360,6 @@ private struct TVSearchView: View {
                          onMainMenu: goHome)
             }
             .navigationTitle("")
-            .onAppear {
-                typing = true
-                DispatchQueue.main.async { typing = true }
-            }
             .onDisappear { lastSearch = "" }
         }
     }
