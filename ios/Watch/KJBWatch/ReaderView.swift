@@ -906,19 +906,52 @@ struct ReaderView: View {
                         let request = freshStartRequest
                         let firstVerse = verses.first?.n ?? 1
                         Task { @MainActor in
-                            // Wait for the first verse row to be measurable.
-                            // A bounded fallback ensures playback can never be
-                            // stranded by a missing/stale geometry preference.
-                            for _ in 0..<24 {
+                            // A row can report a non-zero frame before SwiftUI
+                            // has finished the scroll/layout pass. Starting speech
+                            // at that point makes the first callbacks race the
+                            // TextRenderer's initial layout; reopening a chapter
+                            // happens to give that layout time to settle.
+                            // Require the opening row to be visible and its frame
+                            // stable across several samples before starting voice.
+                            var stableSamples = 0
+                            var previousTop: CGFloat?
+                            var previousHeight: CGFloat?
+                            for _ in 0..<60 {
                                 guard startAfterFollow,
                                       freshStartRequest == request,
                                       readerVisible, !speech.active else { return }
-                                if rowTops[firstVerse] != nil,
-                                   (rowHeights[firstVerse] ?? 0) > 0 {
-                                    break
+
+                                let top = rowTops[firstVerse]
+                                let height = rowHeights[firstVerse] ?? 0
+                                let visible = top.map {
+                                    screenHeight > 0 && $0 >= -4 && $0 < screenHeight
+                                } ?? false
+                                if let top, height > 0, visible,
+                                   let oldTop = previousTop,
+                                   let oldHeight = previousHeight,
+                                   abs(top - oldTop) < 0.5,
+                                   abs(height - oldHeight) < 0.5 {
+                                    stableSamples += 1
+                                } else {
+                                    stableSamples = 0
                                 }
+                                previousTop = top
+                                previousHeight = height
+                                if stableSamples >= 3 { break }
                                 try? await Task.sleep(nanoseconds: 50_000_000)
                             }
+                            guard startAfterFollow,
+                                  freshStartRequest == request,
+                                  readerVisible, !speech.active,
+                                  stableSamples >= 3 else {
+                                // Do not start narration against an unready or
+                                // stale first-verse layout. A later layout pass
+                                // can be requested again without corrupting cues.
+                                return
+                            }
+                            // Let TextRenderer receive one final settled frame
+                            // before AVSpeechSynthesizer emits its first range.
+                            try? await Task.sleep(nanoseconds: 100_000_000)
                             guard startAfterFollow,
                                   freshStartRequest == request,
                                   readerVisible, !speech.active else { return }
