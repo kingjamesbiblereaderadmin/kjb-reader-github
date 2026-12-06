@@ -253,8 +253,8 @@ private struct TVBookList: View {
         GeometryReader { geometry in
             // Keep individual rows compact with modest breathing room. The larger
             // separation belongs between the Menu, Old Testament and New Testament sections.
-            let rowHeight = min(40, max(30, geometry.size.height * 0.040))
-            let rowGap = min(6, max(4, geometry.size.height * 0.0045))
+            let rowHeight = min(46, max(34, geometry.size.height * 0.046))
+            let rowGap = min(7, max(5, geometry.size.height * 0.0055))
             let rowVerticalInset = min(2, max(1, geometry.size.height * 0.0018))
             let headerHeight = min(42, max(32, geometry.size.height * 0.041))
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
@@ -270,7 +270,7 @@ private struct TVBookList: View {
                                 HStack(spacing: 8) {
                                     Label(item.title == "Font Settings" ? "Font" : item.title,
                                           systemImage: item.icon)
-                                        .kjbFont(18)
+                                        .kjbFont(20)
                                     Spacer(minLength: 0)
                                     if isFocused {
                                         Image(systemName: "chevron.right")
@@ -285,10 +285,10 @@ private struct TVBookList: View {
                                        maxHeight: rowHeight, alignment: .leading)
                                 .background {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
+                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.24) : Color.white.opacity(0.16)))
                                         .overlay {
                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(Color.white.opacity(isFocused ? 0 : 0.16), lineWidth: 1)
+                                                .stroke(Color.white.opacity(isFocused ? 0 : 0.30), lineWidth: 1.2)
                                         }
                                 }
                                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -421,9 +421,9 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 8) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(12, bold: true)
+                    .kjbFont(13, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 16, height: 16)
+                    .frame(width: 18, height: 18)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
                     .kjbFont(18)
@@ -432,7 +432,7 @@ private struct TVBookList: View {
                 Spacer(minLength: 0)
                 if selected == b.abbr {
                     Image(systemName: "chevron.right")
-                        .kjbFont(13, bold: true)
+                        .kjbFont(14, bold: true)
                 }
             }
             .foregroundStyle(isFocused ? Color.black : Color.primary)
