@@ -433,12 +433,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         voiceProgress = true
         if low != litCue {
+            if litCue >= 0, litCue < cues.count {
+                let previous = cues[litCue]
+                Self.diagnostic("speech_item_finished", "index=\(litCue) kind=\(String(describing: previous.kind)) reason=next_item")
+            }
             litCue = low
+            Self.diagnostic("speech_item_started", "index=\(low) kind=\(String(describing: cue.kind))")
             Self.diagnostic("cue_changed", "index=\(low) kind=\(String(describing: cue.kind)) displayOffset=\(displayOffset)")
             light(cue.kind)
         }
         meter.characterOffset = displayOffset
-        Self.diagnostic("highlight_target", "kind=\(String(describing: cue.kind)) offset=\(displayOffset)")
+        Self.diagnostic("speech_progress", "index=\(low) kind=\(String(describing: cue.kind)) spokenOffset=\(offset) displayOffset=\(displayOffset)")
+        Self.diagnostic("highlight_target", "index=\(low) kind=\(String(describing: cue.kind)) offset=\(displayOffset)")
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
         // Publish the current word position to the highlight. The scroll
@@ -524,6 +530,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
+                if self.litCue >= 0, self.litCue < self.cues.count {
+                    let lastCue = self.cues[self.litCue]
+                    Self.diagnostic("speech_item_finished", "index=\(self.litCue) kind=\(String(describing: lastCue.kind)) reason=utterance_finished")
+                }
+                Self.diagnostic("voice_finished")
                 let finished = self.completion
                 self.completion = nil
                 self.note("Voice finished")
