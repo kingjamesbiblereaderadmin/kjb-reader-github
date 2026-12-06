@@ -1907,6 +1907,10 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "text-smaller")
                         .focusEffectDisabled()
                         .disabled(fontStep <= -2)
+                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                            .kjbFont(15, bold: true)
+                            .monospacedDigit()
+                            .foregroundStyle(.primary)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
@@ -1914,14 +1918,11 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "text-larger")
                         .focusEffectDisabled()
                         .disabled(fontStep >= 6)
-                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
-                            .kjbFont(15, bold: true)
-                            .monospacedDigit()
-                            .foregroundStyle(.primary)
                     }
                     TVFaceCycle()
-                    .focused($focus, equals: "text-type")
-                    .focusEffectDisabled()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .focused($focus, equals: "text-type")
+                        .focusEffectDisabled()
                 }
 
                 Spacer(minLength: 0)
