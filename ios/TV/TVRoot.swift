@@ -2178,10 +2178,8 @@ private struct TVSearchInput: UIViewRepresentable {
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = .systemFont(ofSize: 21)
-        // UIKit's tvOS focus treatment can wash over the text field. Keep
-        // the search symbol outside the editable control and disable its
-        // native focus effect; the SwiftUI yellow outline is the indicator.
-        field.focusEffect = nil
+        // Keep the search symbol outside the editable control. The
+        // enclosing SwiftUI view disables the tvOS focus platter.
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
@@ -2255,6 +2253,8 @@ private struct TVSearchView: View {
                         .accessibilityHidden(true)
                     TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
                         .frame(maxWidth: .infinity)
+                        .focusEffectDisabled()
+                        .defaultHoverEffect(nil)
                 }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity)
