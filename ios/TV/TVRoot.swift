@@ -517,10 +517,6 @@ private func playerPanel<Content: View>(_ title: String,
             .tracking(1.4)
             .foregroundStyle(.primary)
         content()
-            // Keep each control usable with the remote without drawing a
-            // nested focus highlight. TOC rows are the only highlighted rows.
-            .buttonStyle(.plain)
-            .focusEffectDisabled()
     }
     .fixedSize(horizontal: false, vertical: true)
     .padding(.vertical, 12)
@@ -531,7 +527,6 @@ private func playerPanel<Content: View>(_ title: String,
         RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(Color.white.opacity(0.06))
     )
-    .focusEffectDisabled()
 }
 
 /// Owner 2026-12-04: one circle button cycles the typefaces, showing the face
@@ -551,7 +546,6 @@ private struct TVFaceCycle: View {
                 .kjbFont(17)
         }
         .accessibilityLabel("Typeface \(face.label). \(face.note)")
-        .focusEffectDisabled()
     }
 }
 
@@ -1096,8 +1090,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "navigate-main")
-                    .focusEffectDisabled()
-
                     if highlightVerse != nil {
                         Button {
                             speech.stop()
@@ -1107,7 +1099,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-search")
-                        .focusEffectDisabled()
                     }
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
@@ -1123,7 +1114,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-title")
-                        .focusEffectDisabled()
                     }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
@@ -1148,7 +1138,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-previous")
-                        .focusEffectDisabled()
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button {
@@ -1163,7 +1152,6 @@ private struct TVReader: View {
                                 .kjbFont(19)
                         }
                         .focused($focusedControl, equals: "navigate-next")
-                        .focusEffectDisabled()
                     }
                 }
 
@@ -1176,7 +1164,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                      .focused($focusedControl, equals: "listen-play")
-                     .focusEffectDisabled()
                     Button {
                         // Stop ends this pass and restores the printed stanza
                         // heading, so Play can announce and highlight it again.
@@ -1187,7 +1174,6 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "listen-stop")
-                    .focusEffectDisabled()
                     .disabled(!speech.active)
                     Button {
                         continueReading.toggle()
@@ -1197,13 +1183,11 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
-                    .focusEffectDisabled()
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "listen-slower")
-                        .focusEffectDisabled()
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
@@ -1211,7 +1195,6 @@ private struct TVReader: View {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "listen-faster")
-                        .focusEffectDisabled()
                         .disabled(speed >= 4)
                     }
                 }
@@ -1223,14 +1206,12 @@ private struct TVReader: View {
                                 .font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "text-smaller")
-                        .focusEffectDisabled()
                         .disabled(fontStep <= -2)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "text-larger")
-                        .focusEffectDisabled()
                         .disabled(fontStep >= 6)
                         Text("Size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
@@ -1240,7 +1221,6 @@ private struct TVReader: View {
                     // the two accessibility faces are reachable while reading.
                     TVFaceCycle()
                     .focused($focusedControl, equals: "text-type")
-                    .focusEffectDisabled()
                     .accessibilityLabel("Typeface \(face.label). \(face.note)")
                 }
 
