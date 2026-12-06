@@ -288,18 +288,32 @@ struct ReaderView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("More reader actions")
-                    .confirmationDialog("Reader Actions", isPresented: $showingReaderActions,
-                                         titleVisibility: .visible) {
-                        Button("Main Menu", systemImage: "line.3.horizontal") {
-                            speech.stop()
-                            playingPlace = nil
-                            nav.home()
+                    .sheet(isPresented: $showingReaderActions) {
+                        VStack(spacing: 12) {
+                            Text("Reader Actions")
+                                .font(.headline)
+                            Button {
+                                showingReaderActions = false
+                                jumpToTopRequest &+= 1
+                            } label: {
+                                Label("Jump to Top", systemImage: "arrow.up.to.line")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .disabled(speech.playing || startAfterFollow)
+                            Button {
+                                showingReaderActions = false
+                                speech.stop()
+                                playingPlace = nil
+                                nav.home()
+                            } label: {
+                                Label("Main Menu", systemImage: "line.3.horizontal")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            Button("Done") {
+                                showingReaderActions = false
+                            }
                         }
-                        Button("Jump to Top", systemImage: "arrow.up.to.line") {
-                            jumpToTopRequest &+= 1
-                        }
-                        .disabled(speech.playing || startAfterFollow)
-                        Button("Cancel", role: .cancel) {}
+                        .padding()
                     }
                 }
             }
