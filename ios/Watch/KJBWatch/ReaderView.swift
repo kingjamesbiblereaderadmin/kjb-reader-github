@@ -310,14 +310,10 @@ struct ReaderView: View {
     /// Full-screen Watch actions with large targets and an explicit return path.
     private var readerActionsPanel: some View {
         GeometryReader { geometry in
-            VStack(spacing: 12) {
+            VStack(spacing: 6) {
                 Text("Reader Actions")
                     .font(.headline.weight(.semibold))
                     .multilineTextAlignment(.center)
-
-                Text("Choose where you want to go.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
 
                 Button {
                     showingReaderActions = false
@@ -327,7 +323,7 @@ struct ReaderView: View {
                     nav.contentsSelector()
                 } label: {
                     Label("Book Selector", systemImage: "books.vertical")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent)
 
@@ -360,8 +356,8 @@ struct ReaderView: View {
                 }
                 .buttonStyle(.bordered)
             }
-            .padding(16)
-            .frame(maxWidth: min(geometry.size.width - 24, 300))
+            .padding(10)
+            .frame(maxWidth: min(geometry.size.width - 20, 300))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
             .overlay {
