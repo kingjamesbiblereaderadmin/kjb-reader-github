@@ -2203,11 +2203,10 @@ private struct TVSearchView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.black)
+                .background(Color.black)
                 .overlay(
                     Rectangle()
-                        .stroke(typing ? Color.yellow : Color.white.opacity(0.35),
-                                lineWidth: typing ? 3 : 1)
+                        .stroke(Color.white.opacity(0.35), lineWidth: 1)
                 )
                 .clipShape(Rectangle())
                 .focusEffectDisabled()
