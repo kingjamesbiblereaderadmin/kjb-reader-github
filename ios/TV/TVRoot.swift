@@ -260,7 +260,7 @@ private struct TVBookList: View {
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: rowGap, pinnedViews: [.sectionHeaders]) {
+                LazyVStack(alignment: .leading, spacing: rowGap) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             let isFocused = focus.wrappedValue == .page(item)
@@ -301,7 +301,6 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
-                            .background(Color.black)
                             .id("section-header-menu")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -314,7 +313,6 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
-                            .background(Color.clear)
                             .id("section-header-old")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -327,7 +325,6 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
-                            .background(Color.clear)
                             .id("section-header-new")
                     }
                 }
@@ -353,15 +350,9 @@ private struct TVBookList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: height, alignment: .center)
-            // Keep this inset on the header itself, not the scrolling stack, so the
-            // Old Testament heading has the same breathing room before and after pinning.
+            // Headings are ordinary scrolling content, not pinned overlays.
             .padding(.top, 14)
-            .padding(.bottom, 10)
-            // Transparent pinned heading: show only the section text.
-            .padding(.bottom, 6)
-            // Explicitly clear the pinned header's hosting background on tvOS.
-            .background(Color.black)
-            .zIndex(2)
+            .padding(.bottom, 16)
     }
 
     /// The TV remote follows the same visual order as the visible contents.
@@ -1688,6 +1679,7 @@ private struct TVTextSettingsView: View {
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedSample: Bool
+    @FocusState private var focusedFontOption: String?
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -1775,29 +1767,37 @@ ScrollView {
                         spacing: 8
                     ) {
                         ForEach(ReaderFont.allCases) { option in
+                            let isFocused = focusedFontOption == option.rawValue
                             Button {
                                 faceRaw = option.rawValue
                             } label: {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 7) {
                                     HStack(spacing: 7) {
                                         Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
-                                            .font(.system(size: 16))
+                                            .font(.system(size: 17, weight: .semibold))
                                         Text(option.label)
                                             .font(option.font(19, bold: true))
                                             .lineLimit(1)
                                             .minimumScaleFactor(0.8)
                                     }
                                     Text(option.note)
-                                        .kjbFont(13)
-                                        .lineLimit(2)
-                                        .minimumScaleFactor(0.8)
+                                        .kjbFont(14)
+                                        .lineLimit(3)
                                         .fixedSize(horizontal: false, vertical: true)
+                                        .foregroundStyle(isFocused ? Color.black.opacity(0.88) : Color.primary.opacity(0.82))
                                 }
-                                .padding(.vertical, 7)
-                                .padding(.horizontal, 4)
-                                .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 10)
+                                .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+                                .background {
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(isFocused ? Color.white : Color.white.opacity(0.055))
+                                }
                             }
-                            .foregroundStyle(.primary)
+                            .buttonStyle(TVMenuRowStyle())
+                            .foregroundStyle(isFocused ? Color.black : Color.primary)
+                            .focused($focusedFontOption, equals: option.rawValue)
+                            .focusEffectDisabled()
                         }
                     }
                 }
@@ -2155,10 +2155,16 @@ private struct TVSearchView: View {
             HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(.secondary)
-                TextField("Search the King James Bible", text: $query)
+                    .foregroundStyle(typing ? Color.black : Color.secondary)
+                TextField(
+                    text: $query,
+                    prompt: Text("Search the King James Bible")
+                        .foregroundStyle(typing ? Color.black.opacity(0.65) : Color.secondary)
+                )
                     .textFieldStyle(.plain)
                     .kjbFont(24)
+                    .foregroundStyle(typing ? Color.black : Color.primary)
+                    .tint(typing ? Color.black : Color.white)
                     .focused($typing)
                     .onSubmit { run() }
                 Button { run() } label: {
@@ -2169,8 +2175,10 @@ private struct TVSearchView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
-            .background(Color.white.opacity(0.085), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.16), lineWidth: 1))
+            .background(typing ? Color.white : Color.white.opacity(0.085),
+                        in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16)
+                .stroke(typing ? Color.white : Color.white.opacity(0.16), lineWidth: 1))
 
             HStack(spacing: 10) {
                 ForEach(TestamentScope.allCases) { option in
