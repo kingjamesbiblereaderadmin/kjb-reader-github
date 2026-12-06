@@ -238,55 +238,73 @@ struct ReaderView: View {
     /// Two-row Watch control dock. Four primary actions sit on the first
     /// row; the less frequent destinations sit on the second. Each control
     /// gets a generous hit area rather than squeezing seven tiny icons together.
+    /// Compact one-row dock: the four frequent reading controls stay visible,
+    /// while destinations and the jump command live in a touch-friendly menu.
+    /// This returns the space formerly occupied by the second toolbar row to
+    /// the Bible text on the small Watch display.
     private var playerBar: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 3) {
-                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
-                                disabled: startAfterFollow) {
-                    toggleListen()
-                }
-                .overlay {
-                    if startAfterFollow {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .tint(.primary)
-                            .allowsHitTesting(false)
-                    }
-                }
-                transportButton("stop.fill", label: "Stop reading",
-                                disabled: !speech.active && !speech.playing && !startAfterFollow) {
-                    freshStartRequest &+= 1
-                    startAfterFollow = false
-                    resumeAfterFollow = false
-                    speech.stop()
-                    playingPlace = nil
-                }
-                transportButton("backward.end.fill", label: "Previous chapter",
-                                disabled: !canMovePrevious) { move(-1) }
-                transportButton("forward.end.fill", label: "Next chapter",
-                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+        HStack(spacing: 3) {
+            transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
+                            disabled: startAfterFollow) {
+                toggleListen()
             }
-            HStack(spacing: 3) {
-                barButton("line.3.horizontal", label: "Menu") {
+            .overlay {
+                if startAfterFollow {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(.primary)
+                        .allowsHitTesting(false)
+                }
+            }
+            transportButton("stop.fill", label: "Stop reading",
+                            disabled: !speech.active && !speech.playing && !startAfterFollow) {
+                freshStartRequest &+= 1
+                startAfterFollow = false
+                resumeAfterFollow = false
+                speech.stop()
+                playingPlace = nil
+            }
+            transportButton("backward.end.fill", label: "Previous chapter",
+                            disabled: !canMovePrevious) { move(-1) }
+            transportButton("forward.end.fill", label: "Next chapter",
+                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+
+            Menu {
+                Button {
                     speech.stop()
                     playingPlace = nil
                     nav.home()
+                } label: {
+                    Label("Main Menu", systemImage: "line.3.horizontal")
                 }
-                barButton("arrow.up.to.line", label: "Jump to top",
-                          disabled: speech.playing || startAfterFollow) {
+                Button {
                     jumpToTopRequest &+= 1
+                } label: {
+                    Label("Jump to Top", systemImage: "arrow.up.to.line")
                 }
-                barButton("bookmark.fill", label: "Saved passages") {
+                .disabled(speech.playing || startAfterFollow)
+                Button {
                     speech.stop()
                     playingPlace = nil
                     nav.path.append(Route.saved)
+                } label: {
+                    Label("Saved Passages", systemImage: "bookmark.fill")
                 }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(width: 34, height: 34)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("More reader actions")
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 2)
-        .padding(.vertical, 1)
+        .padding(.vertical, 0)
         .accessibilityElement(children: .contain)
     }
 
