@@ -2157,12 +2157,12 @@ private struct TVSearchView: View {
             HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(Color.primary)
+                    .foregroundStyle(typing ? Color.black : Color.primary)
                 TextField("Search the King James Bible", text: $query)
                     .textFieldStyle(.plain)
                     .kjbFont(24)
-                    .foregroundStyle(Color.primary)
-                    .tint(Color.white)
+                    .foregroundStyle(typing ? Color.black : Color.primary)
+                    .tint(typing ? Color.black : Color.white)
                     .focused($typing)
                     // Keep one restrained focus treatment around the whole field.
                     .focusEffectDisabled()
