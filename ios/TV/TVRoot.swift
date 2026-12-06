@@ -1238,16 +1238,18 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "text-smaller")
                         .disabled(fontStep <= -2)
+                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                            .kjbFont(15, bold: true)
+                            .monospacedDigit()
+                            .foregroundStyle(.primary)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "text-larger")
                         .disabled(fontStep >= 6)
-                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
-                            .kjbFont(15, bold: true)
-                            .monospacedDigit()
                     }
+                    .frame(maxWidth: .infinity, alignment: .center)
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
                     TVFaceCycle()
