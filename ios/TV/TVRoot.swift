@@ -2171,21 +2171,20 @@ private struct TVSearchView: View {
     var body: some View {
         ScrollViewReader { proxy in
             VStack(alignment: .leading, spacing: 14) {
-                TVSidePageHeader(title: "Search", icon: TVPage.search.icon, close: goHome)
+                TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 ZStack(alignment: .leading) {
                     if query.isEmpty {
                         Text("Search the King James Bible")
                             .kjbFont(24)
-                            .foregroundStyle(typing ? Color.black : Color.white)
+                            .foregroundStyle(Color.white.opacity(0.58))
                             .allowsHitTesting(false)
                     }
                     TextField("", text: $query)
                         .textFieldStyle(.plain)
                         .kjbFont(24)
-                        .foregroundStyle(typing ? Color.black : Color.white)
-                        .tint(typing ? Color.black : Color.white)
-                        .background(typing ? Color.white : Color.black)
+                        .foregroundStyle(Color.white)
+                        .tint(Color.yellow)
                         .focused($typing)
                         .focusEffectDisabled()
                         .onSubmit { run() }
@@ -2193,10 +2192,11 @@ private struct TVSearchView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(typing ? Color.white : Color.black)
+                .background(typing ? Color(red: 0.16, green: 0.18, blue: 0.22) : Color.black)
                 .overlay(
                     Rectangle()
-                        .stroke(Color.white.opacity(typing ? 1 : 0.35), lineWidth: typing ? 2 : 1)
+                        .stroke(typing ? Color.yellow : Color.white.opacity(0.35),
+                                lineWidth: typing ? 3 : 1)
                 )
                 .focusEffectDisabled()
 
