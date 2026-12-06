@@ -288,36 +288,49 @@ struct ReaderView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("More reader actions")
-                    .sheet(isPresented: $showingReaderActions) {
-                        VStack(spacing: 12) {
-                            Text("Reader Actions")
-                                .font(.headline)
-                            Button {
-                                showingReaderActions = false
-                                jumpToTopRequest &+= 1
-                            } label: {
-                                Label("Jump to Top", systemImage: "arrow.up.to.line")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .disabled(speech.playing || startAfterFollow)
-                            Button {
-                                showingReaderActions = false
-                                speech.stop()
-                                playingPlace = nil
-                                nav.home()
-                            } label: {
-                                Label("Main Menu", systemImage: "line.3.horizontal")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            Button("Done") {
-                                showingReaderActions = false
-                            }
-                        }
-                        .padding()
-                    }
+                    .accessibilityHint("Opens Jump to Top and Main Menu actions")
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .topTrailing) {
+                if showingReaderActions {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Reader Actions")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Button {
+                            showingReaderActions = false
+                            jumpToTopRequest &+= 1
+                        } label: {
+                            Label("Jump to Top", systemImage: "arrow.up.to.line")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .disabled(speech.playing || startAfterFollow)
+                        Button {
+                            showingReaderActions = false
+                            speech.stop()
+                            playingPlace = nil
+                            nav.home()
+                        } label: {
+                            Label("Main Menu", systemImage: "line.3.horizontal")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Button("Close") {
+                            showingReaderActions = false
+                        }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(10)
+                    .frame(width: 164)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.primary.opacity(0.18), lineWidth: 1)
+                    }
+                    .zIndex(10)
+                }
+            }
         }
         .frame(height: 40)
         .padding(.horizontal, 2)
