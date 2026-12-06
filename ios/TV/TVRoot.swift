@@ -2157,29 +2157,23 @@ private struct TVSearchView: View {
             HStack(spacing: 14) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(typing ? Color.black : Color.secondary)
+                    .foregroundStyle(Color.primary)
                 TextField("Search the King James Bible", text: $query)
                     .textFieldStyle(.plain)
                     .kjbFont(24)
-                    .foregroundStyle(typing ? Color.black : Color.primary)
-                    .tint(typing ? Color.black : Color.white)
+                    .foregroundStyle(Color.primary)
+                    .tint(Color.white)
                     .focused($typing)
-                    // The enclosing search bar owns the single focus highlight;
-                    // suppress tvOS's separate inner TextField focus treatment.
+                    // Keep one restrained focus treatment around the whole field.
                     .focusEffectDisabled()
                     .onSubmit { run() }
-                Button { run() } label: {
-                    Label("Search", systemImage: "arrow.right").kjbFont(18, bold: true)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
-            .background(typing ? Color.white : Color.white.opacity(0.085),
+            .background(typing ? Color.white.opacity(0.14) : Color.white.opacity(0.085),
                         in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16)
-                .stroke(typing ? Color.white : Color.white.opacity(0.16), lineWidth: 1))
+                .stroke(typing ? Color.white.opacity(0.65) : Color.white.opacity(0.16), lineWidth: 1))
 
             HStack(spacing: 10) {
                 ForEach(TestamentScope.allCases) { option in
