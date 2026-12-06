@@ -14,6 +14,32 @@ final class SpeechScrollMeter: ObservableObject {
     @Published var value: Double = 0
 }
 
+/// Coalesces speech callbacks so a busy Watch main queue never accumulates
+/// stale word positions. Only the newest pending position is delivered.
+private final class SpeechCallbackMailbox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var latest: (range: NSRange, utterance: ObjectIdentifier)?
+    private var scheduled = false
+
+    func offer(_ range: NSRange, utterance: ObjectIdentifier) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        latest = (range, utterance)
+        guard !scheduled else { return false }
+        scheduled = true
+        return true
+    }
+
+    func take() -> (range: NSRange, utterance: ObjectIdentifier)? {
+        lock.lock()
+        defer { lock.unlock() }
+        let result = latest
+        latest = nil
+        scheduled = false
+        return result
+    }
+}
+
 /// Watch narration engine.
 ///
 /// Design:
@@ -58,6 +84,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let displayLength: Int
     }
 
+    nonisolated(unsafe) private let callbackMailbox = SpeechCallbackMailbox()
     private let synthesizer = AVSpeechSynthesizer()
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
@@ -403,21 +430,22 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
-        // AVSpeechSynthesizer commonly delivers word callbacks on the main
-        // thread. Apply them immediately in that case instead of adding another
-        // main-queue turn, which makes the Watch highlight trail the voice.
-        let deliver: () -> Void = { [weak self] in
+        // Never enqueue one main-thread task per word. If SwiftUI is busy
+        // laying out or scrolling, those tasks can queue behind the voice and
+        // make both the highlight and auto-scroll visibly trail. Keep only the
+        // newest callback and schedule at most one main-thread delivery.
+        let shouldSchedule = callbackMailbox.offer(
+            characterRange, utterance: ObjectIdentifier(utterance))
+        guard shouldSchedule else { return }
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             MainActor.assumeIsolated {
-                guard let self,
-                      self.utteranceID == ObjectIdentifier(utterance),
+                guard let pending = self.callbackMailbox.take(),
+                      self.utteranceID == pending.utterance,
                       self.active else { return }
-                self.apply(characterRange)
+                self.apply(pending.range)
             }
-        }
-        if Thread.isMainThread {
-            deliver()
-        } else {
-            DispatchQueue.main.async(execute: deliver)
         }
     }
 
