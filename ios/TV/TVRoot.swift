@@ -281,6 +281,10 @@ private struct TVBookList: View {
                                 }
                             }
                             .focused(focus, equals: .page(item))
+                            // Use only the row's own focus background; suppress tvOS's
+                            // additional inset focus treatment inside the row.
+                            .buttonStyle(.plain)
+                            .focusEffectDisabled()
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
@@ -424,6 +428,9 @@ private struct TVBookList: View {
             }
         }
         .focused(focus, equals: .book(b.abbr))
+            // Keep the book row's custom highlight without a second inner focus effect.
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
     }
 }
 
