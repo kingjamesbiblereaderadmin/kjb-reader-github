@@ -2179,10 +2179,7 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                TextField(
-                    text: $query,
-                    prompt: Text("Search the King James Bible")
-                )
+                TextField("Search the King James Bible", text: $query)
                 .textFieldStyle(.plain)
                 .kjbFont(24)
                 .foregroundStyle(Color.white)
