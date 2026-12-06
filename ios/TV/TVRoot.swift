@@ -1496,7 +1496,7 @@ ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
                             .kjbFont(14, bold: true)
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(focused == "credit-\(item.0)" ? Color.black : Color.primary)
                         Text(item.1)
                             .kjbFont(16)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1516,7 +1516,7 @@ ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("MORE")
                         .kjbFont(14, bold: true)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(focused == "about-more" ? Color.black : Color.primary)
                     Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
                         .kjbFont(16)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1534,7 +1534,7 @@ ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("CONTACT")
                         .kjbFont(14, bold: true)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(focused == "about-contact" ? Color.black : Color.primary)
                     Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
                         .kjbFont(16)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2369,10 +2369,15 @@ ScrollView {
                             .padding(.vertical, 8)
                             .padding(.horizontal, 12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(focused == "res-\(section.0)-\(item.0)" ? Color.white : Color.white.opacity(0.06))
+                            )
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(focused == "res-\(section.0)-\(item.0)" ? Color.white : Color.white.opacity(0.09), lineWidth: 1))
+                            .foregroundStyle(focused == "res-\(section.0)-\(item.0)" ? Color.black : Color.primary)
                             .focusable(true)
                             .focused($focused, equals: "res-\(section.0)-\(item.0)")
+                            .focusEffectDisabled()
                         }
                     }
                 }
