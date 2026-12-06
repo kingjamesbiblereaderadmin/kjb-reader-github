@@ -49,6 +49,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let kind: Spoken
         let spokenWords: [Int]
         let displayWords: [Int]
+        let displayLength: Int
     }
 
     private let synthesizer = AVSpeechSynthesizer()
@@ -150,6 +151,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 kind: kind,
                 spokenWords: wordStarts(spoken),
                 displayWords: displayWordStarts(shown),
+                displayLength: shown.count
             ))
 
             // Punctuation provides natural prosody and deliberate stanza/page
