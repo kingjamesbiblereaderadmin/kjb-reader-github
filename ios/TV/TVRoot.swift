@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private extension Notification.Name {
     static let tvSearchJumpToTop = Notification.Name("tvSearchJumpToTop")
@@ -2160,6 +2161,70 @@ private struct TVTestamentPageView: View {
     }
 }
 
+/// UIKit input avoids the bright native tvOS SwiftUI focus platter.
+private struct TVSearchInput: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var isFocused: Bool
+    let onSubmit: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextField {
+        let field = UITextField()
+        field.backgroundColor = .black
+        field.textColor = .white
+        field.tintColor = .yellow
+        field.borderStyle = .none
+        field.layer.cornerRadius = 28
+        field.layer.masksToBounds = true
+        field.font = .systemFont(ofSize: 24)
+        field.attributedPlaceholder = NSAttributedString(
+            string: "Search the King James Bible",
+            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
+        )
+        field.autocorrectionType = .no
+        field.autocapitalizationType = .none
+        field.returnKeyType = .search
+        field.delegate = context.coordinator
+        field.addTarget(context.coordinator, action: #selector(Coordinator.textChanged(_:)),
+                        for: .editingChanged)
+        return field
+    }
+
+    func updateUIView(_ field: UITextField, context: Context) {
+        context.coordinator.parent = self
+        if field.text != text { field.text = text }
+        if !context.coordinator.didSetInitialFocus {
+            context.coordinator.didSetInitialFocus = true
+            DispatchQueue.main.async { field.becomeFirstResponder() }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: TVSearchInput
+        var didSetInitialFocus = false
+
+        init(_ parent: TVSearchInput) { self.parent = parent }
+
+        @objc func textChanged(_ sender: UITextField) {
+            parent.text = sender.text ?? ""
+        }
+
+        func textFieldDidBeginEditing(_ textField: UITextField) {
+            parent.isFocused = true
+        }
+
+        func textFieldDidEndEditing(_ textField: UITextField) {
+            parent.isFocused = false
+        }
+
+        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            parent.onSubmit()
+            return true
+        }
+    }
+}
+
 /// Owner 2026-12-04: search on the television. The remote's keyboard types, the
 /// words are marked in each result, and choosing one opens the reader at it.
 private struct TVSearchView: View {
@@ -2179,31 +2244,20 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                TextField("Search the King James Bible", text: $query)
-                .textFieldStyle(.plain)
-                .kjbFont(24)
-                .foregroundStyle(Color.white)
-                .tint(Color.yellow)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // Keep tvOS's focused text-field rendering in dark mode so
-                // its native focus treatment cannot turn white text white-on-white.
-                .environment(\.colorScheme, .dark)
-                .background {
-                    Capsule().fill(Color.black)
-                }
-                .overlay {
-                    Capsule().stroke(
-                        typing ? Color.yellow : Color.white.opacity(0.35),
-                        lineWidth: typing ? 3 : 1
-                    )
-                }
-                .clipShape(Capsule())
-                .focused($typing)
-                .focusEffectDisabled()
-                .defaultHoverEffect(nil)
-                .onSubmit { run() }
+                TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                    .background {
+                        Capsule().fill(Color.black)
+                    }
+                    .overlay {
+                        Capsule().stroke(
+                            typing ? Color.yellow : Color.white.opacity(0.35),
+                            lineWidth: typing ? 3 : 1
+                        )
+                    }
+                    .clipShape(Capsule())
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
