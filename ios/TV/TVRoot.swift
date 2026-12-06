@@ -2,6 +2,7 @@ import SwiftUI
 
 private extension Notification.Name {
     static let tvSearchJumpToTop = Notification.Name("tvSearchJumpToTop")
+    static let tvReaderJumpToTop = Notification.Name("tvReaderJumpToTop")
 }
 
 /// The extra pages the television offers beside the Bible itself.
@@ -967,6 +968,11 @@ private struct TVReader: View {
             .scrollIndicators(.visible)
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
+            .onReceive(NotificationCenter.default.publisher(for: .tvReaderJumpToTop)) { _ in
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo("top", anchor: .top)
+                }
+            }
             .onAppear {
                 guard let chosen = highlightVerse else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -1124,6 +1130,13 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "navigate-search")
                     }
+                    Button {
+                        NotificationCenter.default.post(name: .tvReaderJumpToTop, object: nil)
+                    } label: {
+                        Label("Jump to Top", systemImage: "arrow.up.to.line")
+                            .kjbFont(19)
+                    }
+                    .focused($focusedControl, equals: "navigate-top")
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
                             autoPlayCancelled = true
@@ -2211,12 +2224,6 @@ private struct TVSearchView: View {
                     }
                     .buttonStyle(.bordered)
 
-                    if search.searched && !search.hits.isEmpty {
-                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                            .kjbFont(16, bold: true)
-                            .foregroundStyle(Color.white)
-                            .fixedSize()
-                    }
                     Spacer(minLength: 0)
                     Button {
                         withAnimation(.easeInOut(duration: 0.25)) {
@@ -2228,6 +2235,14 @@ private struct TVSearchView: View {
                     }
                     .buttonStyle(.bordered)
                     .disabled(search.hits.isEmpty)
+                }
+
+                if search.searched && !search.hits.isEmpty {
+                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                        .kjbFont(16, bold: true)
+                        .foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .multilineTextAlignment(.leading)
                 }
 
                 if search.searching || (search.searched && search.hits.isEmpty) {
