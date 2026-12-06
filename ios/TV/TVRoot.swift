@@ -285,10 +285,10 @@ private struct TVBookList: View {
                                        maxHeight: rowHeight, alignment: .leading)
                                 .background {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.24) : Color.white.opacity(0.16)))
+                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
                                         .overlay {
                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(Color.white.opacity(isFocused ? 0 : 0.30), lineWidth: 1.2)
+                                                .stroke(Color.white.opacity(isFocused ? 0 : 0.16), lineWidth: 1)
                                         }
                                 }
                                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
