@@ -5,6 +5,8 @@ import SwiftUI
 /// entire reader for every synthesizer callback.
 final class SpeechMeter: ObservableObject {
     @Published var value: Double = 0
+    /// Exact Swift-Character offset in the printed verse, used by Text.Layout.
+    @Published var characterOffset: Int = 0
 }
 
 /// Watch narration engine.
@@ -47,7 +49,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let kind: Spoken
         let spokenWords: [Int]
         let displayWords: [Int]
-        let displayLength: Int
     }
 
     private let synthesizer = AVSpeechSynthesizer()
@@ -144,13 +145,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             if !text.isEmpty { text += " " }
             let location = (text as NSString).length
             text += spoken
-            let displayLength = (shown as NSString).length
-            result.append(Cue(
+                result.append(Cue(
                 range: NSRange(location: location, length: (spoken as NSString).length),
                 kind: kind,
                 spokenWords: wordStarts(spoken),
                 displayWords: displayWordStarts(shown),
-                displayLength: shown.count
             ))
 
             // Punctuation provides natural prosody and deliberate stanza/page
@@ -202,6 +201,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         lastMeterCue = -1
         lastMeterProgress = 0
         meter.value = 0
+        meter.characterOffset = 0
 
         #if os(watchOS) || os(tvOS) || os(iOS)
         do {
@@ -320,6 +320,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         lastMeterCue = -1
         lastMeterProgress = 0
         meter.value = 0
+        meter.characterOffset = 0
         if synthesizer.isSpeaking || synthesizer.isPaused {
             synthesizer.stopSpeaking(at: .immediate)
         }
@@ -374,6 +375,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             litCue = low
             light(cue.kind)
         }
+        meter.characterOffset = displayOffset
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
         #if os(watchOS)
