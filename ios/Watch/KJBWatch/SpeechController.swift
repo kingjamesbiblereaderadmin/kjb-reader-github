@@ -6,7 +6,7 @@ import SwiftUI
 final class SpeechMeter: ObservableObject {
     @Published var value: Double = 0
     /// Exact Swift-Character offset in the printed verse, used by Text.Layout.
-    @Published var characterOffset: Int = 0
+    var characterOffset: Int = 0
 }
 
 /// Watch narration engine.
@@ -202,8 +202,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         litCue = -1
         lastMeterCue = -1
         lastMeterProgress = 0
-        meter.value = 0
         meter.characterOffset = 0
+        meter.value = 0
 
         #if os(watchOS) || os(tvOS) || os(iOS)
         do {
@@ -458,6 +458,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.cues.removeAll(keepingCapacity: false)
                 self.current = nil
                 self.spoken = nil
+                self.meter.characterOffset = 0
                 self.meter.value = 0
                 self.playing = false
                 self.paused = false
