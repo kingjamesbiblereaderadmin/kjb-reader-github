@@ -381,7 +381,7 @@ private struct TVBookList: View {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(18)
+                .kjbFont(20)
                 .foregroundStyle(isFocused ? Color.black : Color.primary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, verticalInset)
@@ -417,12 +417,12 @@ private struct TVBookList: View {
         } label: {
             HStack(spacing: 8) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(13, bold: true)
+                    .kjbFont(14, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 18, height: 18)
+                    .frame(width: 20, height: 20)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(18)
+                    .kjbFont(20)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
