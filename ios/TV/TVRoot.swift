@@ -301,6 +301,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("MENU", height: headerHeight)
+                            .background(Color.clear)
                             .id("section-header-menu")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -313,6 +314,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
+                            .background(Color.clear)
                             .id("section-header-old")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -325,6 +327,7 @@ private struct TVBookList: View {
                         }
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
+                            .background(Color.clear)
                             .id("section-header-new")
                     }
                 }
@@ -356,6 +359,8 @@ private struct TVBookList: View {
             .padding(.bottom, 10)
             // Transparent pinned heading: show only the section text.
             .padding(.bottom, 6)
+            // Explicitly clear the pinned header's hosting background on tvOS.
+            .background(Color.clear)
             .zIndex(2)
     }
 
