@@ -2269,6 +2269,10 @@ private struct TVSearchView: View {
                             )
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    // Disable SwiftUI/tvOS's default white focus platter; the
+                    // field's own yellow border is the sole focus indicator.
+                    .focusEffectDisabled()
+                    .defaultHoverEffect(nil)
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
