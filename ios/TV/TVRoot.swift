@@ -281,8 +281,9 @@ private struct TVBookList: View {
                                 }
                             }
                             .focused(focus, equals: .page(item))
-                            // Keep the menu row's own white selection shape and
-                            // remove only tvOS's extra inset focus treatment.
+                            // Make the whole scroll button the focus target and
+                            // keep its single light-white selection background.
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .buttonStyle(.plain)
                             .focusEffectDisabled()
                         }
@@ -388,6 +389,7 @@ private struct TVBookList: View {
                 }
         }
         .focused(focus, equals: .page(.testament(key)))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.plain)
         .focusEffectDisabled()
     }
@@ -430,6 +432,7 @@ private struct TVBookList: View {
             }
         }
         .focused(focus, equals: .book(b.abbr))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.plain)
         .focusEffectDisabled()
     }
