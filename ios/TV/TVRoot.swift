@@ -2194,11 +2194,18 @@ private struct TVSearchView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.black)
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.35), lineWidth: 1)
-                )
+                // Keep tvOS's focused text-field rendering in dark mode so
+                // its native focus treatment cannot turn white text white-on-white.
+                .environment(\.colorScheme, .dark)
+                .background {
+                    Capsule().fill(Color.black)
+                }
+                .overlay {
+                    Capsule().stroke(
+                        typing ? Color.yellow : Color.white.opacity(0.35),
+                        lineWidth: typing ? 3 : 1
+                    )
+                }
                 .clipShape(Capsule())
                 .focused($typing)
                 .focusEffectDisabled()
