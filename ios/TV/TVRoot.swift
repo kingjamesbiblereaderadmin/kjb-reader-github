@@ -49,7 +49,7 @@ private struct TVSidePageHeader: View {
                 } else {
                     Image(systemName: icon).font(.system(size: 21, weight: .semibold))
                 }
-                Text(title).kjbFont(22, bold: true).lineLimit(1).minimumScaleFactor(0.75)
+                Text(title).kjbFont(20, bold: true).lineLimit(1).minimumScaleFactor(0.75)
             }
             .foregroundStyle(.primary)
         }
@@ -466,7 +466,7 @@ private struct TVChapterPicker: View {
             // across the chapter column, giving the picker a balanced title bar.
             ZStack {
                 Text(book.fullName)
-                    .kjbFont(26, bold: true)
+                    .kjbFont(22, bold: true)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -498,10 +498,10 @@ private struct TVChapterPicker: View {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
-                                .kjbFont(21)
-                                .frame(width: 60, height: 60)
+                                .kjbFont(19)
+                                .frame(width: 52, height: 52)
                                 .contentShape(Circle())
-                                .padding(8)
+                                .padding(6)
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.circle)
@@ -1497,7 +1497,7 @@ ScrollView {
                             .kjbFont(14, bold: true)
                             .foregroundStyle(.primary)
                         Text(item.1)
-                            .kjbFont(18)
+                            .kjbFont(16)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(12)
@@ -1512,7 +1512,7 @@ ScrollView {
                         .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
-                        .kjbFont(18)
+                        .kjbFont(16)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -1525,7 +1525,7 @@ ScrollView {
                         .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
-                        .kjbFont(18)
+                        .kjbFont(16)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -1568,7 +1568,7 @@ private struct TVGospelView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
 
     private var gospelFace: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private var gospelSize: CGFloat { 26 * ReaderType.scale(fontStep) }
+    private var gospelSize: CGFloat { 22 * ReaderType.scale(fontStep) }
 
     /// Owner 2026-12-04: the two addresses the phone shows as links, listed here
     /// as a title and the address to type on another device.
@@ -1618,7 +1618,7 @@ ScrollView {
                                 .kjbFont(26, bold: true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.0)
-                                    .kjbFont(20, bold: true)
+                                    .kjbFont(18, bold: true)
                                 Text(item.1)
                                     .kjbFont(16)
                             }
@@ -1670,7 +1670,7 @@ private struct TVTextSettingsView: View {
          ("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
     }
 
-    private var sampleSize: CGFloat { 26 * ReaderType.scale(fontStep) }
+    private var sampleSize: CGFloat { 22 * ReaderType.scale(fontStep) }
 
     var body: some View {
         // Owner 2026-12-05: Main Menu sits above the page in its own space, so
@@ -2333,7 +2333,7 @@ ScrollView {
                                     .kjbFont(20, bold: true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.0)
-                                        .kjbFont(18, bold: true)
+                                        .kjbFont(16, bold: true)
                                     Text(item.1)
                                         .kjbFont(15)
                                     Text(item.2)
