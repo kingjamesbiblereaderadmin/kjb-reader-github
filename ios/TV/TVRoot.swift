@@ -486,7 +486,7 @@ private struct TVChapterPicker: View {
             Text("CHOOSE A CHAPTER")
                 .kjbFont(16, bold: true)
                 .tracking(2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .center)
 
             ScrollView {
