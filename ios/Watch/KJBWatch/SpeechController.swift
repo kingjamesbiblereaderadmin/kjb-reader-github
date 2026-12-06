@@ -422,12 +422,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
-        // Never enqueue one main-thread task per word. If SwiftUI is busy
-        // laying out or scrolling, those tasks can queue behind the voice and
-        // make both the highlight and auto-scroll visibly trail. Keep only the
-        // newest callback and schedule at most one main-thread delivery.
-        let shouldSchedule = callbackMailbox.offer(
-            characterRange, utterance: ObjectIdentifier(utterance))
+        // AVSpeechSynthesizer reports each range immediately before it is
+        // spoken. Apply synchronously when already on the main thread so the
+        // first word of a new cue (especially verse 1 after the book/chapter
+        // announcement and subscript) is highlighted before the voice advances.
+        // Off-main callbacks are coalesced to avoid building a stale UI queue.
+        let utteranceKey = ObjectIdentifier(utterance)
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                guard self.utteranceID == utteranceKey, self.active else { return }
+                self.apply(characterRange)
+            }
+            return
+        }
+
+        let shouldSchedule = callbackMailbox.offer(characterRange, utterance: utteranceKey)
         guard shouldSchedule else { return }
 
         DispatchQueue.main.async { [weak self] in
