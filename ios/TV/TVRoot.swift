@@ -2171,13 +2171,22 @@ private struct TVSearchInput: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UITextField {
         let field = UITextField()
-        field.backgroundColor = .black
+        field.backgroundColor = .clear
         field.textColor = .white
         field.tintColor = .yellow
         field.borderStyle = .none
-        field.layer.cornerRadius = 28
+        field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = .systemFont(ofSize: 21)
+        let searchIcon = UIImageView(image: UIImage(systemName: "magnifyingglass"))
+        searchIcon.tintColor = UIColor.white.withAlphaComponent(0.65)
+        searchIcon.contentMode = .scaleAspectFit
+        searchIcon.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+        let iconContainer = UIView(frame: CGRect(x: 0, y: 0, width: 42, height: 28))
+        searchIcon.center = CGPoint(x: 16, y: 14)
+        iconContainer.addSubview(searchIcon)
+        field.leftView = iconContainer
+        field.leftViewMode = .always
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
@@ -2245,19 +2254,21 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
                     .background {
-                        Capsule().fill(Color.black)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(Color(red: 0.10, green: 0.11, blue: 0.13))
                     }
                     .overlay {
-                        Capsule().stroke(
-                            typing ? Color.yellow : Color.white.opacity(0.35),
-                            lineWidth: typing ? 3 : 1
-                        )
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .stroke(
+                                typing ? Color.yellow : Color.white.opacity(0.24),
+                                lineWidth: typing ? 2 : 1
+                            )
                     }
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
