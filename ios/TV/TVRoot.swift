@@ -1139,6 +1139,7 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .disabled(speech.active)
+                    .opacity(speech.active ? 0.35 : 1)
                     .focused($focusedControl, equals: "navigate-top")
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
