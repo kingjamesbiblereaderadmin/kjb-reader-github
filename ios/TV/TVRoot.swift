@@ -233,6 +233,14 @@ enum TVFocus: Hashable {
 
 /// One column of books, in Bible order, so pressing down walks the canon rather
 /// than jumping across rows.
+/// Menu rows draw their own focus (a flat white row). A bare ButtonStyle has no
+/// tvOS platter, lift or shadow, so nothing is drawn over the row or its neighbours.
+private struct TVMenuRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     let selected: String?
@@ -284,7 +292,7 @@ private struct TVBookList: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                             .focused(focus, equals: .page(item))
-                            .buttonStyle(.plain)
+                            .buttonStyle(TVMenuRowStyle())
                             .focusEffectDisabled()
                         }
                     } header: {
@@ -392,7 +400,7 @@ private struct TVBookList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .focused(focus, equals: .page(.testament(key)))
-        .buttonStyle(.plain)
+        .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
 
@@ -437,7 +445,7 @@ private struct TVBookList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .focused(focus, equals: .book(b.abbr))
-        .buttonStyle(.plain)
+        .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
 }
