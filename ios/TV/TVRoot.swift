@@ -1,5 +1,9 @@
 import SwiftUI
 
+private extension Notification.Name {
+    static let tvSearchJumpToTop = Notification.Name("tvSearchJumpToTop")
+}
+
 /// The extra pages the television offers beside the Bible itself.
 enum TVPage: Hashable {
     case gospel, search, text, resources, about
@@ -2212,6 +2216,24 @@ private struct TVSearchView: View {
                         .kjbFont(16)
                 }
                 .buttonStyle(.bordered)
+
+                if search.searched && !search.hits.isEmpty {
+                    Text(search.hits.count == 1 ? "1 result" : "\\(search.hits.count) results")
+                        .kjbFont(16, bold: true)
+                        .foregroundStyle(Color.white)
+                        .fixedSize()
+                }
+                Spacer(minLength: 0)
+                Button {
+                    // The reader can always return to the first result without
+                    // having to scroll back through a long list.
+                    NotificationCenter.default.post(name: .tvSearchJumpToTop, object: nil)
+                } label: {
+                    Label("Top", systemImage: "arrow.up.to.line")
+                        .kjbFont(16)
+                }
+                .buttonStyle(.bordered)
+                .disabled(search.hits.isEmpty)
             }
 
             if search.searching || (search.searched && search.hits.isEmpty) {
@@ -2255,30 +2277,38 @@ private struct TVSearchView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
+                            .background {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .fill(focusedResult == hit.reference
                                           ? Color.white
                                           : Color.white.opacity(0.055))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .stroke(focusedResult == hit.reference
                                             ? Color.white
                                             : Color.white.opacity(0.10),
                                             lineWidth: focusedResult == hit.reference ? 2 : 1)
-                            )
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(TVMenuRowStyle())
                         .focused($focusedResult, equals: hit.reference)
                         .focusEffectDisabled()
                     }
+                        }
+                        .padding(.bottom, 40)
                     }
-                    .padding(.bottom, 40)
+                    // Keep the result list's focus treatment inside each card;
+                    // no native tvOS focus platter should paint beyond its row.
+                    .scrollIndicators(.visible)
+                    .onReceive(NotificationCenter.default.publisher(for: .tvSearchJumpToTop)) { _ in
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo("tv-search-results-top", anchor: .top)
+                        }
+                    }
                 }
-                // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
-                // so the room can always see how much is left to scroll.
-                .scrollIndicators(.visible)
             }
         }
         .padding(.horizontal, 44)
