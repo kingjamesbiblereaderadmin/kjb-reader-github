@@ -350,9 +350,11 @@ private struct TVBookList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
             .frame(height: height, alignment: .center)
-            // Headings are ordinary scrolling content, not pinned overlays.
+            // Keep the headings black for clear contrast while they scroll
+            // naturally with their section content.
             .padding(.top, 14)
             .padding(.bottom, 16)
+            .background(Color.black)
     }
 
     /// The TV remote follows the same visual order as the visible contents.
