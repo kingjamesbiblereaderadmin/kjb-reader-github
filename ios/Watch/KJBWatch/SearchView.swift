@@ -4,6 +4,7 @@ import SwiftUI
 /// television and the headset, so a Psalm's superscription, a book's colophon
 /// and a word carrying a ligature are found on every platform alike.
 struct SearchView: View {
+    @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @StateObject private var model = BibleSearch()
     /// Owner 2026-12-04: the page holds the spinner itself for a moment on every
@@ -93,6 +94,7 @@ struct SearchView: View {
                     Label("Top", systemImage: "arrow.up")
                 }
                 .accessibilityLabel("Jump to top of search")
+                    .disabled(speech.playing)
             }
         }
         }

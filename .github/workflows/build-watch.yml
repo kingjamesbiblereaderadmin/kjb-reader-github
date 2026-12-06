@@ -2,7 +2,7 @@ name: Apple Watch — Build and Package Xcode Project
 
 on:
   push:
-    branches: [main]
+    branches: [main, watch-minimal-highlight-test]
     paths:
       - 'ios/Watch/**'
       - 'ios/SharedFonts/**'
@@ -82,3 +82,4 @@ jobs:
           path: ${{ runner.temp }}/watch-build.log
           if-no-files-found: ignore
           retention-days: 14
+# Re-run Watch build for the latest main branch state.

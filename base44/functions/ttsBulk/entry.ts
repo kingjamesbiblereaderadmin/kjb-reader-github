@@ -67,6 +67,7 @@ const PRONOUNCE: Record<string, string> = {
   gomorrah: 'gu-mor-uh',
   saith: 'seth',
   doth: 'duth',
+  moveth: 'moo-vith',
   elizabeth: 'ee-liz-uh-beth',
   sojourneth: 'sodj-ern-eth',
   sojournings: 'sodj-er-nings',

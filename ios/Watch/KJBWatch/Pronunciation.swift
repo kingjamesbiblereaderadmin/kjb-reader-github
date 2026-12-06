@@ -206,10 +206,14 @@ enum Pronunciation {
             return "reed" + String(word.dropFirst(4))
         // live: the verb is liv, the adjective in "a live coal" is lyve
         case "live":
-            return ["coal", "coals"].contains(next) ? "lyve" : "liv"
+            // "live coal" and "live ox" are adjectives (long i); the verb
+            // "live in the land" has the short vowel.
+            return ["coal", "coals", "ox", "dog", "animal", "beast"].contains(next) ? "lyve" : "liv"
         // lead: the metal is led, the verb is leed
         case "lead":
             if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }
+            if next == "in", next2 == "the" { return "led" }
+            if next == "and", ["tin", "brass", "iron", "silver"].contains(next2) { return "led" }
             if ["and", "or"].contains(prev),
                !["the", "a", "an", "his", "her", "their", "thy", "my", "your", "our", "them", "me", "thee", "you", "him", "it", "us", "forth", "away", "up", "out", "into", "unto", "to", "through", "in", "about"].contains(next) {
                 return "led"
@@ -219,11 +223,17 @@ enum Pronunciation {
             return "leed" + String(word.dropFirst(4))
         // bow: bending is bough, the weapon and the rainbow are boh
         case "bow":
-            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves", "unto", "to", "before", "at"].contains(next) { return "bough" }
+            // The weapon is "boh"; bending is "bough". In the KJB the
+            // unmarked noun is much more common, so do not default to the verb.
+            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves",
+                "myself", "ourselves", "thy", "thine", "his", "her", "their", "unto", "to",
+                "before", "at"].contains(next) { return "bough" }
             if next == "the", ["knee", "knees"].contains(next2) { return "bau" }
-            if ["my", "his", "her", "their", "thy", "our", "your", "the", "a", "this", "that", "with", "whose"].contains(prev) { return "boh" }
-            return "bough"
-        case "bows": return "bohz"
+            if next == "the", ["head", "face", "neck"].contains(next2) { return "bough" }
+            if ["i", "we", "they", "he", "she", "thou", "ye"].contains(prev) { return "bough" }
+            return "boh"
+        case "bows":
+            return ["down", "before", "unto", "to"].contains(next) ? "boughz" : "bohz"
         case "bowed": return "boughd"
         case "boweth", "bowing": return "bough" + String(word.dropFirst(3))
         // sow: scattering seed is soh, the pig is sau
@@ -232,14 +242,28 @@ enum Pronunciation {
         case "sowed": return "sohd"
         case "soweth", "sowest": return "soh" + String(word.dropFirst(3))
         // tear: weeping is teer, rending is tair
-        case "tears": return "teers"
-        case "tear": return "tair"
+        case "tear":
+            return ["a", "an", "the", "his", "her", "their", "thy", "my", "your", "our"].contains(prev)
+                && ["eye", "eyes"].contains(next) ? "teer" : "tair"
+        case "tears":
+            return ["down", "apart", "asunder", "off", "through"].contains(next) ? "tairz" : "teers"
         // wound: an injury is woond, "wound about" is the past of wind
-        case "wound": return ["about", "round", "roundabout"].contains(next) ? "wownd" : "woond"
+        case "wound":
+            // "wound him up" is the past of wind; a wound to the body is
+            // "woond". The two-word and three-word cues preserve that distinction.
+            return ["about", "round", "roundabout", "up"].contains(next)
+                || next2 == "up"
+                || (next == "it" && next2 == "in") ? "wownd" : "woond"
         case "wounds": return "woondz"
         // -ed words the AV gives a syllable of their own
         case "blessed":
-            return ["have", "hast", "has", "hath", "had", "having"].contains(prev) ? "blest" : "bless-ed"
+            // Past-tense "the LORD blessed them" is one syllable. The
+            // adjectival "a blessed hope" keeps the two-syllable form.
+            let adjectiveLead = ["a", "an", "the", "my", "thy", "his", "her",
+                                 "our", "your", "their", "most", "more", "very"].contains(prev)
+            let copulaNext = ["be", "is", "are", "was", "were"].contains(next)
+            let pastAux = ["have", "hast", "has", "hath", "had", "having"].contains(prev)
+            return pastAux || copulaNext || !adjectiveLead ? "blest" : "bless-ed"
         case "blessedness": return "bless-ed-ness"
         case "learned":
             if ["have", "hast", "has", "hath", "had", "having", "never", "ye", "we", "they", "he", "she", "i", "thou"].contains(prev) { return "learnd" }
@@ -249,10 +273,17 @@ enum Pronunciation {
         // Keep the spelling intact so the pinned NAY-kid supplies the sound.
         case "naked": return word
         case "cursed":
-            let past = ["he", "she", "they", "we", "ye", "i", "thou", "it", "had", "have", "hath", "hast"].contains(prev)
-            let object = ["the", "his", "her", "their", "thy", "my", "your", "our", "him", "them", "me", "thee", "this", "that", "a"].contains(next)
-            return past && object ? word : "curs-ed"
-        case "aged": return "ay-jed"
+            // The verb ("the Philistine cursed David") is one syllable;
+            // the adjective/passive participle ("a cursed thing", "is cursed")
+            // retains the extra syllable.
+            let adjectiveLead = ["a", "an", "the", "this", "that", "his", "her",
+                                 "their", "thy", "my", "your", "our", "is", "are",
+                                 "was", "were", "be", "been", "being", "art", "most", "very"].contains(prev)
+                || ["be", "is", "are", "was", "were"].contains(next)
+            return adjectiveLead ? "curs-ed" : word
+        case "aged":
+            return ["a", "an", "the", "very", "more", "most", "so"].contains(prev)
+                ? "ay-jed" : "ayjd"
         case "crooked": return "crook-ed"
         case "beloved": return "be-lov-ed"
         default: return word

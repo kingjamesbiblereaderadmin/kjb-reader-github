@@ -22,14 +22,19 @@ struct TitlePageView: View {
     @AppStorage(Pref.speed) private var speed = 5
     @AppStorage(Pref.continueOn) private var continueOn = true
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
-    @State private var jumpToTopRequest = 0
-
     /// The lines this page prints, in the words of the front matter.
     private var lines: [String] {
         switch target {
         case .testament(let key): return store.front.testamentLines(key)
         case .book(let abbr): return store.titlePageLines(abbr)
         }
+    }
+
+    // Keep the displayed line indexes identical to the lines passed to speech.
+    // Blank front-matter rows are not spoken, so they must not shift line one
+    // (or any following line) out of alignment with the spoken highlight.
+    private var visibleLines: [String] {
+        lines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     /// The chapter the page stands in front of.
@@ -43,7 +48,7 @@ struct TitlePageView: View {
     private func readPage() {
         if speech.active { speech.toggle(); return }
         speech.stop()
-        speech.read(lines: lines, speed: speed, numbered: true) {
+        speech.read(lines: visibleLines, speed: speed, numbered: true) {
             // Continue is the owner's preference for every title-page
             // handover, including the Old and New Testament opening pages.
             guard continueOn, let first = firstChapter else { return }
@@ -53,47 +58,6 @@ struct TitlePageView: View {
         }
     }
 
-    private var testamentTimeStrip: some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .frame(height: 42)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-            }
-            .overlay(alignment: .topLeading) {
-                if case .testament = target {
-                    Button {
-                        speech.stop()
-                        nav.contentsSelector()
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 12, weight: .semibold))
-                            .frame(width: 28, height: 28)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.leading, 5)
-                    .padding(.top, 6)
-                    .accessibilityLabel("Back to book selector")
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    jumpToTopRequest &+= 1
-                } label: {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 28, height: 28)
-                        .background(.ultraThinMaterial, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, 5)
-                .padding(.top, 6)
-                .accessibilityLabel("Jump to top of title page")
-            }
-            .frame(maxWidth: .infinity)
-    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -102,7 +66,7 @@ struct TitlePageView: View {
             VStack(spacing: 8) {
                 switch target {
                 case .testament(let key):
-                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
+                    ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
@@ -154,9 +118,6 @@ struct TitlePageView: View {
             guard case .frontLine(let index) = spoken else { return }
             withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
         }
-        .onChange(of: jumpToTopRequest) { _ in
-            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(0, anchor: .top) }
-        }
         }
         HStack(spacing: 8) {
             if target == .testament("new") {
@@ -177,8 +138,13 @@ struct TitlePageView: View {
                     // Back button pops that exact chapter entry; a
                     // destination-style link is invisible to the shared path
                     // and made Back remove the page underneath instead.
+                    // Continue should only carry narration into the
+                    // chapter when the title page was already being read.
+                    // Merely opening a title page and pressing Continue must
+                    // never start audio by itself.
+                    let carryNarration = speech.active && continueOn
                     speech.stop()
-                    nav.carryOn = continueOn
+                    nav.carryOn = carryNarration
                     nav.path.append(first)
                 } label: {
                     if case .testament = target {
@@ -195,15 +161,7 @@ struct TitlePageView: View {
         .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // Reserve the clock/header area instead of drawing over the scrolling
-        // title-page text. This keeps the testament heading from sitting under
-        // the pinned Old/New Testament strip.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            testamentTimeStrip
-        }
-        .tint(target == .testament("new") ? .pink : .orange)
-        .navigationTitle(Text("Title Page").foregroundColor(target == .testament("new") ? .pink : .orange))
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationTitle("")
         .onAppear {
             switch target {
             case .testament(let key): lastTitlePage = key

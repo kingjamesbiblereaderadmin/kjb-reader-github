@@ -80,10 +80,7 @@ struct RouteTitleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // watchOS navigation titles inherit the page tint in some
-            // navigation presentations; set both the title text and tint so
-            // the colour remains consistent across every top-level page.
-            .tint(route.tint)
+            // Colour only the navigation title; keep buttons at system tint.
             .navigationTitle(Text(route.title).foregroundColor(route.tint))
     }
 }
@@ -150,18 +147,6 @@ struct RootView: View {
                     }
                     .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                proxy.scrollTo("homeTop", anchor: .top)
-                            }
-                        } label: {
-                            Label("Top", systemImage: "arrow.up")
-                        }
-                        .accessibilityLabel("Jump to top of home")
-                    }
                 }
             }
             // A custom principal toolbar title keeps the title in the native
@@ -316,6 +301,7 @@ struct RootView: View {
 }
 
 struct ContentsView: View {
+    @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
     // Owner 2026-12-04: the testaments start closed, so the page is two buttons
@@ -326,11 +312,28 @@ struct ContentsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                // The native Liquid Glass Back arrow returns to the previous
-                // page. The first testament row is the scroll-to-top target.
-                // Owner 2026-12-04: DisclosureGroup does not exist on watchOS, so
-            // the testaments open and close with a button of their own.
-            Button { openOld.toggle() } label: {
+                // Main Menu is a normal Contents row, matching the
+                // Old/New Testament rows. The native Back arrow stays in the
+                // navigation bar and continues to pop to the previous page.
+                Button {
+                    nav.home()
+                } label: {
+                    HStack {
+                        Image(systemName: "house.fill")
+                            .symbolRenderingMode(.monochrome)
+                            .foregroundStyle(Color.gray)
+                        Text("Main Menu")
+                            .kjbFont(11, bold: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(Color.orange)
+                    }
+                }
+                .buttonStyle(.plain)
+                .id("contentsTop")
+
+                // The testaments open and close with a button of their own.
+                Button { openOld.toggle() } label: {
                 HStack {
                     Image(systemName: "books.vertical.fill")
                         .symbolRenderingMode(.monochrome)
@@ -343,7 +346,6 @@ struct ContentsView: View {
                 }
             }
             .buttonStyle(.plain)
-            .id("contentsTop")
 
             if openOld {
                 NavigationLink("Title Page", value: TitleTarget.testament("old"))
@@ -378,9 +380,7 @@ struct ContentsView: View {
             }
             }
             .toolbar {
-                // Use watchOS's native navigation back control. A second
-                // custom Back button here was competing with the system pop
-                // action and could make the stack appear to cycle.
+                // Keep the page's Jump to Top control on the trailing side.
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
@@ -390,6 +390,7 @@ struct ContentsView: View {
                         Label("Top", systemImage: "arrow.up")
                     }
                     .accessibilityLabel("Jump to top of contents")
+                    .disabled(speech.playing)
                 }
             }
         }

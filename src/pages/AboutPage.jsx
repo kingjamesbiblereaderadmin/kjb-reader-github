@@ -115,6 +115,26 @@ export default function AboutPage() {
         </ul>
       </ColorSection>
 
+      {/* Pronunciation references and method */}
+      <ColorSection collapsible edge="from-violet-500 to-indigo-500" iconBg="from-violet-500 to-indigo-500" icon={<BookOpen className="w-5 h-5" />} title="Bible Pronunciation Sources">
+        <p className="font-sans text-sm text-foreground/85 leading-relaxed mb-3">
+          KJB Reader uses the Pure Cambridge Edition (PCE) of the King James Bible as its sole Bible-text authority. Cambridge Dictionary (UK English) is the sole external pronunciation reference. We follow its UK pronunciation and IPA entries wherever an entry exists.
+        </p>
+        <ul className="space-y-3 font-sans text-sm text-foreground/80">
+          <li>
+            <a href="https://dictionary.cambridge.org/dictionary/english/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">Cambridge Dictionary — UK English</a>
+            <p className="mt-1">The single pronunciation reference for British-English IPA, syllable stress and spoken forms. Where Cambridge has no entry for a biblical name or archaic form, KJB Reader marks it as unverified instead of borrowing a pronunciation from another source or guessing.</p>
+          </li>
+          <li>
+            <span className="font-medium text-foreground">Pure Cambridge Edition (PCE) of the King James Bible</span>
+            <p className="mt-1">The only Bible text used to identify the exact spelling, form and verse context of every name and word being reviewed. The PCE is the text authority, not a second pronunciation dictionary.</p>
+          </li>
+        </ul>
+        <p className="font-sans text-xs text-muted-foreground leading-relaxed mt-4">
+          Source policy: Cambridge Dictionary is the sole external pronunciation authority; no other dictionaries, Bible translations, NET Bible material, Thomas Nelson resources, Strong's numbering or commercial Bible-pronunciation services are used. Cambridge Dictionary is freely accessible for reference but is a proprietary publication, not an open-source or public-domain dictionary. Its entries are consulted as reference information; Cambridge text or audio is not copied into the app. Unlisted or disputed names remain explicitly unverified until a Cambridge entry can be established.
+        </p>
+      </ColorSection>
+
       {/* Statement of Faith — expandable sections */}
       <div className="notranslate mb-8" translate="no">
         <h2 className="font-serif text-2xl font-semibold text-foreground mb-4">Statement of Faith</h2>

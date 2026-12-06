@@ -11,7 +11,7 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "Gospel"
         case .search: return "Search"
-        case .text: return "Text"
+        case .text: return "Font Settings"
         case .resources: return "Resources"
         case .about: return "About"
         case .testament: return "Title Page"
@@ -22,10 +22,40 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "heart.fill"
         case .search: return "magnifyingglass"
-        case .text: return "textformat.size"
+        case .text: return "textformat"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
         case .testament: return "book.closed"
+        }
+    }
+}
+
+/// Consistent fixed header shared by the Apple TV information pages.
+private struct TVSidePageHeader: View {
+    let title: String
+    let icon: String
+    let close: () -> Void
+    var mark: String? = nil
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: close) {
+                Label("Main Menu", systemImage: "chevron.left").kjbFont(16)
+            }
+            Spacer(minLength: 16)
+            HStack(spacing: 10) {
+                if let mark {
+                    Text(mark).kjbFont(25, bold: true).accessibilityHidden(true)
+                } else {
+                    Image(systemName: icon).font(.system(size: 21, weight: .semibold))
+                }
+                Text(title).kjbFont(22, bold: true).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(.primary)
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
         }
     }
 }
@@ -39,6 +69,7 @@ struct TVRoot: View {
     @State private var book: BookInfo?
     @State private var open: Place?
     @State private var page: TVPage?
+    @State private var sidePage: TVPage?
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
@@ -80,10 +111,14 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, focus: $focus, open: { item in
+                    TVBookList(selected: book?.abbr, selectedPage: lastPage, focus: $focus, open: { item in
                         lastPage = item
-                        page = item
+                        if case .testament = item { page = item } else { sidePage = item }
                     }) { picked in
+                        // Selecting a book from the contents must dismiss any
+                        // open side page (Gospel, Resources, Font, etc.) so the
+                        // chapter picker replaces it in the right-hand column.
+                        sidePage = nil
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
                         // the book, so the chapters could only be reached by
@@ -93,7 +128,20 @@ struct TVRoot: View {
                     .frame(width: 540)
                     .focusSection()
 
-                    if let book {
+                    if let sidePage {
+                        Group {
+                            switch sidePage {
+                            case .gospel: TVGospelView(close: { self.sidePage = nil })
+                            case .search: TVSearchView(goHome: { self.sidePage = nil })
+                            case .text: TVTextSettingsView(close: { self.sidePage = nil })
+                            case .resources: TVResourcesView(close: { self.sidePage = nil })
+                            case .about: TVAboutView(close: { self.sidePage = nil })
+                            case .testament: EmptyView()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .focusSection()
+                    } else if let book {
                         TVChapterPicker(book: book, focus: $focus,
                                         showMenu: { focus = .page(.gospel) }) { place in
                             open = place
@@ -110,6 +158,10 @@ struct TVRoot: View {
                     }
                 }
             }
+            // Keep the home title and its breathing room in a stable,
+            // full-height layout. A side panel's intrinsic content height must
+            // not make the title/header area jump upward when the panel opens.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.horizontal, 40)
             .padding(.top, 20)
             // Gospel is the initial home focus; directional presses now move
@@ -121,20 +173,13 @@ struct TVRoot: View {
                          skipTestamentPage: skipTestamentPage)
             }
             .navigationDestination(item: $page) { item in
-                switch item {
-                case .gospel: TVGospelView()
-                // Owner 2026-12-04: the search view opens the reader itself, so
-                // it hands back only the way to the main menu.
-                case .search: TVSearchView(goHome: { page = nil })
-                case .text: TVTextSettingsView()
-                case .resources: TVResourcesView()
-                case .about: TVAboutView()
-                case .testament(let key): TVTestamentPageView(key: key, autoPlay: autoPlayPage,
-                                                              open: { place, play in
-                    autoPlayChapter = play
-                    skipTestamentPage = play
-                    open = place
-                })
+                if case .testament(let key) = item {
+                    TVTestamentPageView(key: key, autoPlay: autoPlayPage,
+                                        open: { place, play in
+                        autoPlayChapter = play
+                        skipTestamentPage = play
+                        open = place
+                    })
                 }
             }
         }
@@ -162,6 +207,9 @@ struct TVRoot: View {
             // land, and with no page to return to the resting target takes it.
             land(lastPage.map { .page($0) })
         }
+        .onChange(of: sidePage) { value in
+            if value == nil { land(lastPage.map { .page($0) }) }
+        }
         .onChange(of: open) { value in
             // Back from a chapter: focus returns to the book that was opened.
             if value == nil, let book {
@@ -188,108 +236,126 @@ enum TVFocus: Hashable {
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     let selected: String?
+    let selectedPage: TVPage?
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
-    @State private var lastFocusedSection = "menu"
-
-    private func sectionKey(for target: TVFocus?) -> String? {
-        switch target {
-        case .page(.testament(let key)):
-            return key == "old" ? "old" : "new"
-        case .book(let abbr):
-            guard let selected = store.books.first(where: { $0.abbr == abbr }) else { return nil }
-            return selected.ot ? "old" : "new"
-        case .page:
-            return "menu"
-        case .chapter, .menu, .none:
-            return nil
-        }
-    }
 
     var body: some View {
-        // When focus enters a different Contents section, move that section's
-        // heading and its rows together to the top of this same scroll view.
-        // Only react to section changes, never to movement between rows in one
-        // section, so ordinary browsing does not keep snapping back to the top.
-        ScrollViewReader { proxy in
+        GeometryReader { geometry in
+            // Keep individual rows compact with modest breathing room. The larger
+            // separation belongs between the Menu, Old Testament and New Testament sections.
+            let rowHeight = min(34, max(25, geometry.size.height * 0.034))
+            let rowGap = min(5, max(3, geometry.size.height * 0.0035))
+            let rowVerticalInset = min(2, max(1, geometry.size.height * 0.0018))
+            let headerHeight = min(42, max(32, geometry.size.height * 0.041))
+            let sectionGap = min(84, max(64, geometry.size.height * 0.065))
+
             ScrollView {
-            LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
+                LazyVStack(alignment: .leading, spacing: rowGap, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                            let isFocused = focus.wrappedValue == .page(item)
                             Button {
                                 open(item)
                             } label: {
-                                Label(item.title, systemImage: item.icon)
-                                    .kjbFont(22)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 7)
-                                    .padding(.horizontal, 12)
+                                HStack(spacing: 8) {
+                                    Label(item.title == "Font Settings" ? "Font" : item.title,
+                                          systemImage: item.icon)
+                                        .kjbFont(16)
+                                    Spacer(minLength: 0)
+                                    if isFocused {
+                                        Image(systemName: "chevron.right")
+                                            .kjbFont(11, bold: true)
+                                            .foregroundStyle(isFocused ? Color.black : Color.secondary)
+                                    }
+                                }
+                                .foregroundStyle(isFocused ? Color.black : Color.primary)
+                                .frame(maxWidth: .infinity, minHeight: rowHeight,
+                                       maxHeight: rowHeight, alignment: .leading)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, rowVerticalInset)
+                                .background {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(isFocused ? Color.white : (selectedPage == item ? Color.white.opacity(0.17) : Color.clear))
+                                }
                             }
                             .focused(focus, equals: .page(item))
                         }
                     } header: {
-                        contentsSectionHeader("MENU")
+                        contentsSectionHeader("MENU", height: headerHeight)
                             .id("section-header-menu")
+                    } footer: {
+                        Color.clear.frame(height: sectionGap)
                     }
 
                     Section {
-                        titleRow("old", "Title Page")
+                        titleRow("old", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         ForEach(store.books.filter { $0.ot }) { b in
-                            row(b).id(b.abbr)
+                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset).id(b.abbr)
                         }
                     } header: {
-                        contentsSectionHeader("OLD TESTAMENT")
+                        contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
                             .id("section-header-old")
+                    } footer: {
+                        Color.clear.frame(height: sectionGap)
                     }
 
                     Section {
-                        titleRow("new", "Title Page")
+                        titleRow("new", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b).id(b.abbr)
+                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset).id(b.abbr)
                         }
                     } header: {
-                        contentsSectionHeader("NEW TESTAMENT")
+                        contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
                             .id("section-header-new")
                     }
                 }
+                // Horizontal and bottom insets belong to the list; top breathing room
+                // is part of each section header so it remains present while pinned.
                 .padding(.horizontal, 8)
+                .padding(.top, 18)
                 .padding(.bottom, 40)
             }
+            .padding(.top, 12)
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            .onChange(of: focus.wrappedValue) { target in
-                guard let nextSection = sectionKey(for: target),
-                      nextSection != lastFocusedSection else { return }
-                lastFocusedSection = nextSection
-                let headingID = "section-header-\(nextSection)"
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(headingID, anchor: .top)
-                }
-            }
         }
+        .frame(maxHeight: .infinity)
     }
 
-    /// Opaque pinned heading for the active contents section.
-    private func contentsSectionHeader(_ title: String) -> some View {
+    private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
         Text(title)
-            .kjbFont(20, bold: true)
+            .kjbFont(17, bold: true)
             .foregroundStyle(.secondary)
-            .tracking(1.2)
+            .tracking(1.1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .frame(height: 48, alignment: .center)
-            .background(.regularMaterial)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1)
+            .frame(height: height, alignment: .center)
+            // Keep this inset on the header itself, not the scrolling stack, so the
+            // Old Testament heading has the same breathing room before and after pinning.
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+            // The full pinned-header footprint is opaque, not just its rounded label.
+            // This prevents the title-page row or the next section from showing through.
+            .background {
+                Color.black
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color.white.opacity(0.10))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
+                            }
+                            .padding(.horizontal, 2)
+                    }
             }
-            .zIndex(1)
+            .padding(.bottom, 6)
+            .zIndex(2)
     }
 
-    /// Owner 2026-12-04: every row of the contents in the order it appears, so
-    /// up and down always step to the next one even where the focus engine
-    /// cannot find a neighbour.
+    /// The TV remote follows the same visual order as the visible contents.
     private var order: [TVFocus] {
         var rows: [TVFocus] = [.page(.gospel), .page(.search), .page(.text),
                                .page(.about), .page(.resources)]
@@ -300,54 +366,62 @@ private struct TVBookList: View {
         return rows
     }
 
-    /// Owner 2026-12-04: the testament's own title page, the one printed
-    /// before Genesis and before Matthew.
-
-
-
-    private func titleRow(_ key: String, _ label: String) -> some View {
-        Button {
+    private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
+        let isFocused = focus.wrappedValue == .page(.testament(key))
+        return Button {
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
-                .kjbFont(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 10)
+                .kjbFont(16)
+                .foregroundStyle(isFocused ? Color.black : Color.primary)
+                .frame(maxWidth: .infinity, minHeight: rowHeight,
+                       maxHeight: rowHeight, alignment: .leading)
+                .padding(.horizontal, 8)
+                .padding(.vertical, verticalInset)
+                .background {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(isFocused ? Color.white : (selectedPage == .testament(key) ? Color.white.opacity(0.17) : Color.clear))
+                }
         }
         .focused(focus, equals: .page(.testament(key)))
     }
 
-    /// A colour per book so the contents are not a wall of grey.
     private func colour(_ b: BookInfo) -> Color {
         let palette: [Color] = [.orange, .pink, .purple, .blue, .teal, .green, .yellow, .red]
         let i = store.books.firstIndex(of: b) ?? 0
         return palette[i % palette.count]
     }
 
-    private func row(_ b: BookInfo) -> some View {
-        Button {
+    private func row(_ b: BookInfo, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
+        let isFocused = focus.wrappedValue == .book(b.abbr)
+        return Button {
             pick(b)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Text(String(b.name.prefix(1)))
-                    .kjbFont(15, bold: true)
+                    .kjbFont(11, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 26, height: 26)
+                    .frame(width: 14, height: 14)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
-                    .kjbFont(24)
+                    .kjbFont(16)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if selected == b.abbr {
                     Image(systemName: "chevron.right")
-                        .kjbFont(16, bold: true)
+                        .kjbFont(12, bold: true)
                 }
             }
-            .padding(.vertical, 4)
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(isFocused ? Color.black : Color.primary)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: rowHeight,
+                   maxHeight: rowHeight, alignment: .leading)
+            .padding(.vertical, verticalInset)
+            .background {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isFocused ? Color.white : (selected == b.abbr ? Color.white.opacity(0.17) : Color.clear))
+            }
         }
         .focused(focus, equals: .book(b.abbr))
     }
@@ -360,38 +434,47 @@ private struct TVChapterPicker: View {
     let open: (Place) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Keep navigation and the selected book's identity anchored while
-            // only the chapter grid scrolls beneath them.
-            Button {
-                showMenu()
-            } label: {
-                Label("Main Menu", systemImage: "chevron.left")
-                    .kjbFont(20)
+        VStack(alignment: .leading, spacing: 10) {
+            // Navigation stays at the left while the selected book is centred
+            // across the chapter column, giving the picker a balanced title bar.
+            ZStack {
+                Text(book.fullName)
+                    .kjbFont(26, bold: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, 150)
+
+                HStack {
+                    Button {
+                        showMenu()
+                    } label: {
+                        Label("Main Menu", systemImage: "chevron.left")
+                            .kjbFont(18)
+                    }
+                    .focused(focus, equals: .menu)
+                    Spacer(minLength: 0)
+                }
             }
-            .focused(focus, equals: .menu)
+            .frame(minHeight: 42)
 
-            Text(book.fullName)
-                .kjbFont(28, bold: true)
-                .lineLimit(4)
-                .minimumScaleFactor(0.5)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("Choose a chapter")
-                .kjbFont(22)
-                .foregroundStyle(.primary)
+            Text("CHOOSE A CHAPTER")
+                .kjbFont(16, bold: true)
+                .tracking(2)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .center)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 18)], spacing: 18) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
-                                .kjbFont(26)
-                                .frame(width: 88, height: 88)
+                                .kjbFont(21)
+                                .frame(width: 60, height: 60)
                                 .contentShape(Circle())
-                                .padding(12)
+                                .padding(8)
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.circle)
@@ -401,8 +484,8 @@ private struct TVChapterPicker: View {
                 // Keep the focus-effect circle wholly inside the scroll viewport.
                 // The larger top inset protects the first row from the clipped
                 // edge of the chapter picker when it receives initial focus.
-                .padding(.horizontal, 36)
-                .padding(.top, 44)
+                .padding(.horizontal, 28)
+                .padding(.top, 36)
                 .padding(.bottom, 56)
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -426,24 +509,27 @@ private struct TVChapterPicker: View {
 
 /// One titled box in the player column, shared by the reader and the title
 /// page so both carry the same player.
-private func playerPanel<Content: View>(_ title: String,
+private func playerPanel<Content: View>(_ title: String, isFocused: Bool = false,
                                         @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 10) {
         Text(title.uppercased())
             .kjbFont(14, bold: true)
             .tracking(1.4)
-            .foregroundStyle(.primary)
+            .foregroundStyle(isFocused ? Color.black : Color.primary)
         content()
+            // Keep remote navigation on each control, but suppress its nested
+            // focus pill. The complete panel is the single visible highlight.
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
     }
-    // Owner 2026-12-04: at a larger text size the panel grows with its words
-    // instead of cutting them off.
     .fixedSize(horizontal: false, vertical: true)
     .padding(.vertical, 12)
     .padding(.horizontal, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .foregroundStyle(isFocused ? Color.black : Color.primary)
     .background(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color.white.opacity(0.06))
+            .fill(isFocused ? Color.white : Color.white.opacity(0.06))
     )
 }
 
@@ -460,10 +546,52 @@ private struct TVFaceCycle: View {
             let index = all.firstIndex(of: face) ?? 0
             faceRaw = all[(index + 1) % all.count].rawValue
         } label: {
-            Label("Type: \(face.label)", systemImage: "arrow.triangle.2.circlepath")
+            Label("Font: \(face.label)", systemImage: "arrow.triangle.2.circlepath")
                 .kjbFont(17)
         }
         .accessibilityLabel("Typeface \(face.label). \(face.note)")
+    }
+}
+
+/// Follows the synthesizer's character progress and lights the printed
+/// line currently being spoken, rather than washing the entire verse.
+@available(tvOS 18.0, *)
+private struct TVLineWash: TextRenderer {
+    let progress: Double
+    let skip: Int
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        let lines = Array(layout)
+        let counts = lines.map { line in line.reduce(0) { $0 + $1.count } }
+        let total = counts.reduce(0, +)
+        let position = Double(skip) + progress * Double(max(0, total - skip))
+        var before = 0
+        var lit = false
+        for (index, line) in lines.enumerated() {
+            before += counts[index]
+            if !lit, position < Double(before) || index == lines.count - 1 {
+                lit = true
+                context.fill(
+                    Path(roundedRect: line.typographicBounds.rect, cornerRadius: 5),
+                    with: .color(Color.accentColor.opacity(0.35))
+                )
+            }
+            context.draw(line)
+        }
+    }
+}
+
+private struct TVSpokenVerse: View {
+    let text: Text
+    let skip: Int
+    @ObservedObject var meter: SpeechMeter
+
+    var body: some View {
+        if #available(tvOS 18.0, *) {
+            text.textRenderer(TVLineWash(progress: meter.value, skip: skip))
+        } else {
+            text.background(Color.accentColor.opacity(0.30))
+        }
     }
 }
 
@@ -552,11 +680,12 @@ private struct TVReader: View {
     /// position. Comparing verse numbers keeps the printed copy and docked
     /// strip in sync even while speech changes between heading and verse parts.
     private var activeStanzaStart: Verse? {
-        // A paused player no longer owns the reader position: remote scrolling
-        // must take over immediately, just as it does before playback starts.
-        let n = speech.playing
-            ? (speech.current ?? readVerse ?? verses.first?.n)
-            : (manualVerse ?? focusedVerse ?? speech.current ?? readVerse ?? verses.first?.n)
+        // Match Watch: the verse crossing the top of the reading viewport owns
+        // the stanza label. Narration scrolls this viewport as it advances, and
+        // remote navigation changes it immediately in either direction.
+        let n = topVerse ?? (speech.playing
+            ? (speech.current ?? readVerse)
+            : (manualVerse ?? focusedVerse ?? readVerse))
         guard let n else { return nil }
         return verses.last { $0.n <= n && $0.h != nil }
     }
@@ -570,9 +699,39 @@ private struct TVReader: View {
     /// the name moves up into the head, unlit. The docked head is never lit.
     @State private var rows: [Int: CGRect] = [:]
     @State private var pageHeight: CGFloat = 0
+    /// The verse crossing the top of the reading viewport, as on Watch.
+    @State private var topVerse: Int?
+    /// Stanza headings move into the docked strip once their spoken name is complete.
+    @State private var transferredStanzas: Set<Int> = []
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
+    }
+
+    /// The strip must never repeat a printed heading that is still on screen.
+    /// Treat missing geometry as visible until the first complete layout arrives.
+    private var currentStanzaHeadingVisible: Bool {
+        guard let start = activeStanzaStart, pageHeight > 0,
+              let frame = rows[start.n] else { return true }
+        return frame.maxY > 0 && frame.minY < pageHeight
+    }
+
+    private var shouldShowStanzaInStrip: Bool {
+        // Manual scrolling and narration use the same viewport rule:
+        // show the docked label only after its printed heading leaves the page.
+        !currentStanzaHeadingVisible
+    }
+
+    /// Derive stanza position from the actual scroll viewport, not speech.current
+    /// or the last focused verse. This lets manual scrolling take over playback.
+    private func updateReadingPosition(from frames: [Int: CGRect]) {
+        let crossing = frames.filter { $0.value.minY <= 0 && $0.value.maxY > 0 }
+        let visible = frames.filter {
+            $0.value.maxY > 0 && (pageHeight <= 0 || $0.value.minY < pageHeight)
+        }
+        let candidate = crossing.max(by: { $0.value.minY < $1.value.minY })?.key
+            ?? visible.min(by: { $0.value.minY < $1.value.minY })?.key
+        if let candidate { topVerse = candidate }
     }
 
     var body: some View {
@@ -627,7 +786,7 @@ private struct TVReader: View {
             // also focus verse 1: competing focus assignments caused long
             // chapters such as Psalm 119 to steal the remote from Play.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                focusedControl = "play"
+                focusedControl = "listen-play"
                 if let chosen = highlightVerse { focusedVerse = chosen }
             }
             // Owner 2026-12-04: coming from a title page with Continue on, the
@@ -648,8 +807,11 @@ private struct TVReader: View {
             }
         }
         .onChange(of: place) { _ in
-            // A newly opened or continued chapter should land on Play, not
-            // leave focus on a verse or a control from the previous chapter.
+            // A new chapter starts with its printed stanza headings intact.
+            transferredStanzas.removeAll()
+            topVerse = nil
+            readVerse = nil
+            manualVerse = nil
             focusedControl = "play"
         }
         .onAppear {
@@ -699,7 +861,7 @@ private struct TVReader: View {
                 // never shown twice at once.
                 if verses.contains(where: { $0.h != nil }) {
                     ZStack {
-                        if let stanza = currentStanza, !namingNow {
+                        if let stanza = currentStanza, !namingNow, shouldShowStanzaInStrip {
                             Text(AttributedString.verse(stanza.uppercased(), size: textSize * 0.85, face: face))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -712,7 +874,7 @@ private struct TVReader: View {
                     // the spoken heading is shown and highlighted in the text.
                     // Removing this row during ALEPH used to change the chapter
                     // viewport height and push the verses down when BETH began.
-                    .frame(height: stanzaLine)
+                    .frame(height: stanzaLine + 12)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -776,7 +938,8 @@ private struct TVReader: View {
                             .id("end")
                     }
                 }
-                .padding(.vertical, 30)
+                .padding(.top, store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30)
+                .padding(.bottom, 30)
                 .padding(.trailing, 40)
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -797,7 +960,7 @@ private struct TVReader: View {
             // This prevents tvOS focus scrolling from pulling later verses back
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.playing, let verse else { return }
+                guard let verse else { return }
                 // In a chapter with stanza headings, keep the active stanza's
                 // opening verse anchored at the top as focus moves through its
                 // following verses. This prevents tvOS focus scrolling from
@@ -833,8 +996,11 @@ private struct TVReader: View {
             .onChange(of: speech.spoken) { spoken in
                 guard speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
+                // Keep the printed heading in the Bible text. The docked
+                // label follows the viewport and appears only when it scrolls away.
                 readVerse = verse
-                withAnimation(.easeInOut(duration: 0.25)) {
+                topVerse = verse
+                withAnimation(.easeInOut(duration: 0.4)) {
                     proxy.scrollTo(verse, anchor: .top)
                 }
             }
@@ -873,7 +1039,10 @@ private struct TVReader: View {
             // Owner 2026-12-05: the page measures itself and keeps where each
             // verse sits, which is what lets it leave a verse already in view.
             .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { rows = $0 }
+            .onPreferenceChange(PageRows.self) { frames in
+                rows = frames
+                updateReadingPosition(from: frames)
+            }
             .background(
                 GeometryReader { g in
                     Color.clear
@@ -884,7 +1053,7 @@ private struct TVReader: View {
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
             .onChange(of: focusedVerse) { verse in
-                guard !speech.playing, let verse else { return }
+                guard let verse else { return }
                 manualVerse = verse
             }
             .onChange(of: place) { _ in
@@ -898,6 +1067,12 @@ private struct TVReader: View {
                 default: break
                 }
             }
+            // Restore printed stanza headings whenever narration ends or stops.
+            // A transferred heading must not remain hidden on the next replay.
+            .onChange(of: speech.active) { active in
+                guard !active else { return }
+                transferredStanzas.removeAll()
+            }
         }
         }
     }
@@ -907,7 +1082,7 @@ private struct TVReader: View {
     private var controlColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate") {
+                playerPanel("Navigate", isFocused: ["navigate-main", "navigate-search", "navigate-title", "navigate-previous", "navigate-next"].contains(focusedControl ?? "")) {
                     Button {
                         speech.stop()
                         // Owner 2026-12-04: Main Menu always goes to the main
@@ -918,6 +1093,7 @@ private struct TVReader: View {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
                     }
+                    .focused($focusedControl, equals: "navigate-main")
 
                     if highlightVerse != nil {
                         Button {
@@ -927,6 +1103,7 @@ private struct TVReader: View {
                             Label("Back to Search", systemImage: "magnifyingglass")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-search")
                     }
                     if (place.abbr == "GEN" || place.abbr == "MAT"), place.chapter == 1 {
                         Button {
@@ -941,6 +1118,7 @@ private struct TVReader: View {
                             Label("Title Page", systemImage: "book.closed")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-title")
                     }
                     if let previous = store.neighbour(of: place, step: -1) {
                         Button {
@@ -964,6 +1142,7 @@ private struct TVReader: View {
                                   systemImage: "chevron.left")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-previous")
                     }
                     if let next = store.neighbour(of: place, step: 1) {
                         Button {
@@ -977,10 +1156,11 @@ private struct TVReader: View {
                                   systemImage: "chevron.right")
                                 .kjbFont(19)
                         }
+                        .focused($focusedControl, equals: "navigate-next")
                     }
                 }
 
-                playerPanel("Listen") {
+                playerPanel("Listen", isFocused: ["listen-play", "listen-stop", "listen-continue", "listen-slower", "listen-faster"].contains(focusedControl ?? "")) {
                     Button {
                         if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
                     } label: {
@@ -988,15 +1168,17 @@ private struct TVReader: View {
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
                     }
-                    .focused($focusedControl, equals: "play")
+                     .focused($focusedControl, equals: "listen-play")
                     Button {
-                        // Stop halts narration in place. Keep the current
-                        // verse, scroll position and stanza context unchanged.
+                        // Stop ends this pass and restores the printed stanza
+                        // heading, so Play can announce and highlight it again.
                         speech.stop()
+                        transferredStanzas.removeAll()
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
                     }
+                    .focused($focusedControl, equals: "listen-stop")
                     .disabled(!speech.active)
                     Button {
                         continueReading.toggle()
@@ -1005,37 +1187,45 @@ private struct TVReader: View {
                               systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
                             .kjbFont(17)
                     }
+                    .focused($focusedControl, equals: "listen-continue")
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "listen-slower")
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
-                            .foregroundStyle(.primary)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "listen-faster")
                         .disabled(speed >= 4)
                     }
                 }
 
-                playerPanel("Text") {
+                playerPanel("Text", isFocused: ["text-smaller", "text-larger", "text-type"].contains(focusedControl ?? "")) {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
                                 .font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "text-smaller")
                         .disabled(fontStep <= -2)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
                         }
+                        .focused($focusedControl, equals: "text-larger")
                         .disabled(fontStep >= 6)
+                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                            .kjbFont(15, bold: true)
+                            .monospacedDigit()
                     }
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
                     // the two accessibility faces are reachable while reading.
                     TVFaceCycle()
+                    .focused($focusedControl, equals: "text-type")
                     .accessibilityLabel("Typeface \(face.label). \(face.note)")
                 }
 
@@ -1056,7 +1246,7 @@ private struct TVReader: View {
         // Set the initial target on the whole controls focus section, not just
         // the button nested inside its scroll view. This keeps Psalm 119's first
         // verse from winning initial focus over Play.
-        .defaultFocus($focusedControl, "play")
+         .defaultFocus($focusedControl, "listen-play")
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
@@ -1074,6 +1264,7 @@ private struct TVReader: View {
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
+        .padding(.top, 8)
         .padding(.bottom, 8)
         .id("top")
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
@@ -1087,35 +1278,36 @@ private struct TVReader: View {
         // and neither does this now: the rule under the docked head sits right
         // above the stanza the reading has reached, so a second line there read
         // as a double rule with an empty band between them.
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: verse.h == nil ? 6 : 12) {
             // Keep every stanza heading in the Bible text, including the
             // active stanza. The docked strip is a live position indicator,
             // not a replacement for the printed heading; otherwise Beth (and
             // every later stanza) disappears as soon as it becomes current.
+            // Keep the printed stanza heading in the chapter, just as on
+            // Watch. The strip is a position indicator, not a replacement for
+            // the Bible text; it only appears when the heading is out of view
+            // or narration has advanced beyond speaking the heading.
             if let heading = verse.h {
-                // Once the reader has passed a stanza heading, its name
-                // moves into the fixed strip in BOTH manual and spoken reading.
-                // While the voice is actually announcing the heading, keep the
-                // printed heading visible and let the strip step aside; as soon
-                // as its verse begins, show it in the strip and hide this copy.
-                let isActiveStanza = activeStanzaStart?.n == verse.n && (
-                    speech.playing
-                        ? !speech.onHeading
-                        : (manualVerse ?? focusedVerse ?? verses.first?.n ?? 0) >= verse.n
-                )
-                if !isActiveStanza {
-                    Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 3)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(speech.spoken == .heading(verse.n)
-                                      ? Color.accentColor.opacity(0.30) : Color.clear)
-                        )
-                }
+                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 5)
+                    .padding(.bottom, 7)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(speech.spoken == .heading(verse.n)
+                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
             }
-            verseText(verse)
+            if speaking {
+                let words = AttributedString.numberedVerseText(verse, size: textSize,
+                                                               numberSize: textSize * 0.66, face: face)
+                let skip = max(0, String(words.characters).count - verse.t.plainVerse.count)
+                TVSpokenVerse(text: verseText(verse), skip: skip, meter: speech.meter)
+            } else {
+                verseText(verse)
+            }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1124,9 +1316,8 @@ private struct TVReader: View {
                 // Owner 2026-12-04: while the voice is reading, the faded focus
                 // wash is hidden, so the only light on the page is the verse
                 // being spoken; the remote still moves through the chapter.
-                .fill(speaking ? Color.accentColor.opacity(0.30)
-                               : ((speech.playing || arrivingWash) ? Color.clear
-                                  : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear)))
+                .fill((speech.playing || arrivingWash) ? Color.clear
+                      : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
         )
         // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
         // above it. It is applied outside the highlight, so the wash covers the
@@ -1240,7 +1431,7 @@ private struct SpeakingGlow: ViewModifier {
 }
 
 private struct TVAboutView: View {
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first entry as it opens, so
     /// the first down press scrolls instead of being swallowed.
     @FocusState private var focused: String?
@@ -1273,42 +1464,31 @@ private struct TVAboutView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
-                    }
-                    Spacer(minLength: 0)
-                }
+TVSidePageHeader(title: "About", icon: TVPage.about.icon, close: close)
 ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                
-                Text("KJB Reader for Apple TV")
-                    .kjbFont(40, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 12) {
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.0.uppercased())
-                            .kjbFont(16, bold: true)
+                            .kjbFont(14, bold: true)
                             .foregroundStyle(.primary)
                         Text(item.1)
-                            .kjbFont(22)
+                            .kjbFont(18)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.vertical, 6)
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
                     .focusable(true)
                     .focused($focused, equals: "credit-\(item.0)")
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("MORE")
-                        .kjbFont(16, bold: true)
+                        .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
-                        .kjbFont(22)
+                        .kjbFont(18)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -1318,10 +1498,10 @@ ScrollView {
                 // Owner 2026-12-04: where to send feedback and report an issue.
                 VStack(alignment: .leading, spacing: 4) {
                     Text("CONTACT")
-                        .kjbFont(16, bold: true)
+                        .kjbFont(14, bold: true)
                         .foregroundStyle(.primary)
                     Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
-                        .kjbFont(22)
+                        .kjbFont(18)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 6)
@@ -1329,15 +1509,15 @@ ScrollView {
                 .focusable(true)
 
                 Text("Version \(version)")
-                    .kjbFont(18)
+                    .kjbFont(16)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(50)
+            .padding(20)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1356,7 +1536,7 @@ ScrollView {
 /// The same "How to be saved" text the phone and watch show.
 private struct TVGospelView: View {
     @EnvironmentObject var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first block as it opens, so
     /// the first down press moves the page instead of being swallowed.
     @FocusState private var focused: String?
@@ -1378,30 +1558,20 @@ private struct TVGospelView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
-                    }
-                    Spacer(minLength: 0)
-                }
+TVSidePageHeader(title: "Gospel", icon: TVPage.gospel.icon, close: close)
 ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                
-                Text("The Gospel")
-                    .kjbFont(44, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words in the quoted verses
                     // stay italic, as they are in the text.
                     Text(AttributedString.verse(block, size: gospelSize, face: gospelFace))
+                        .multilineTextAlignment(index == 0 ? .center : .leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity,
+                               alignment: index == 0 ? .center : .leading)
                         // Owner 2026-12-04: focus is what lets the remote scroll.
                         .focusable(true)
                         .focused($focused, equals: "block-\(index)")
@@ -1415,7 +1585,7 @@ ScrollView {
                 // bulleted and spaced the way the Resources page lists them.
                 VStack(alignment: .leading, spacing: 14) {
                     Text("MORE:")
-                        .kjbFont(20, bold: true)
+                        .kjbFont(17, bold: true)
                         .tracking(1.5)
                         .padding(.top, 8)
                     ForEach(more, id: \.0) { item in
@@ -1424,9 +1594,9 @@ ScrollView {
                                 .kjbFont(26, bold: true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.0)
-                                    .kjbFont(24, bold: true)
+                                    .kjbFont(20, bold: true)
                                 Text(item.1)
-                                    .kjbFont(18)
+                                    .kjbFont(16)
                             }
                             Spacer(minLength: 0)
                         }
@@ -1440,11 +1610,11 @@ ScrollView {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(50)
+            .padding(24)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1461,7 +1631,7 @@ ScrollView {
 /// Owner 2026-12-04: the text size and typeface for the whole app, so a reader
 /// who needs larger words or an accessibility face sets it once, here.
 private struct TVTextSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -1483,28 +1653,15 @@ private struct TVTextSettingsView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
-                    }
-                    Spacer(minLength: 0)
-                }
+TVSidePageHeader(title: "Font Settings", icon: TVPage.text.icon, close: close, mark: "Aa")
 ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                
-                Text("Text")
-                    .kjbFont(44, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 16) {
 
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(group.0)
-                                .kjbFont(16, bold: true)
+                                .kjbFont(14, bold: true)
                                 .foregroundStyle(.primary)
                             ForEach(group.1) { verse in
                                 AttributedString.numberedVerse(verse, size: sampleSize,
@@ -1516,68 +1673,86 @@ ScrollView {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
+                .padding(18)
+                .background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 14))
                 .focusable(true)
 
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("SIZE")
-                        .kjbFont(20, bold: true)
-                        .tracking(1.5)
-                    HStack(spacing: 22) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 12) {
+                        Text("TYPEFACE")
+                            .kjbFont(17, bold: true)
+                            .tracking(1.5)
+                        Spacer(minLength: 12)
                         Button {
                             changeSize(-1)
                         } label: {
-                            Label("Smaller", systemImage: "textformat.size.smaller")
-                                .kjbFont(22)
+                            Image(systemName: "textformat.size.smaller")
+                                .font(.system(size: 22, weight: .semibold))
+                                .frame(width: 44, height: 40)
+                                .contentShape(Rectangle())
                         }
                         .disabled(fontStep <= -2)
+                        .accessibilityLabel("Decrease text size")
                         Button {
                             changeSize(1)
                         } label: {
-                            Label("Larger", systemImage: "textformat.size.larger")
-                                .kjbFont(22)
+                            Image(systemName: "textformat.size.larger")
+                                .font(.system(size: 22, weight: .semibold))
+                                .frame(width: 44, height: 40)
+                                .contentShape(Rectangle())
                         }
                         .disabled(fontStep >= 6)
-                        Text("Size \(fontStep + 3) of 9")
-                            .kjbFont(20)
+                        .accessibilityLabel("Increase text size")
+                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
                             .foregroundStyle(.primary)
+                            .frame(minWidth: 96, alignment: .trailing)
+                            .accessibilityLabel("Font size \(min(9, max(1, fontStep + 3))) of 9")
                     }
-                }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("TYPEFACE")
-                        .kjbFont(20, bold: true)
-                        .tracking(1.5)
-                    ForEach(ReaderFont.allCases) { option in
-                        Button {
-                            faceRaw = option.rawValue
-                        } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                                Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(size: 20))
-                                VStack(alignment: .leading, spacing: 3) {
-                                    // Each name is set in its own face, so the
-                                    // choice can be judged before it is made.
-                                    Text(option.label)
-                                        .font(option.font(24, bold: true))
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2),
+                        alignment: .leading,
+                        spacing: 8
+                    ) {
+                        ForEach(ReaderFont.allCases) { option in
+                            Button {
+                                faceRaw = option.rawValue
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(spacing: 7) {
+                                        Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
+                                            .font(.system(size: 16))
+                                        Text(option.label)
+                                            .font(option.font(19, bold: true))
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.8)
+                                    }
                                     Text(option.note)
-                                        .kjbFont(17)
+                                        .kjbFont(13)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
-                                Spacer(minLength: 0)
+                                .padding(.vertical, 7)
+                                .padding(.horizontal, 4)
+                                .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
                             }
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .foregroundStyle(.primary)
                         }
-                        .foregroundStyle(.primary)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
             }
-            .padding(50)
+            .padding(24)
         }
+        .padding(.top, 20)
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -1627,13 +1802,13 @@ private struct TVTestamentPageView: View {
             pageText
                 .focusSection()
         }
-        .defaultFocus($focus, "play")
+         .defaultFocus($focus, "listen-play")
         .navigationTitle("")
         .onAppear {
             // Owner 2026-12-04: the focus is set again once the page is on
             // screen, so the first press reaches the player instead of being
             // swallowed by the transition.
-            DispatchQueue.main.async { focus = "play" }
+            DispatchQueue.main.async { focus = "listen-play" }
             guard autoPlay else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
@@ -1643,7 +1818,7 @@ private struct TVTestamentPageView: View {
     private var playerColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                playerPanel("Navigate") {
+                playerPanel("Navigate", isFocused: ["navigate-menu", "navigate-previous", "navigate-next"].contains(focus ?? "")) {
                     Button {
                         speech.stop()
                         dismiss()
@@ -1651,7 +1826,7 @@ private struct TVTestamentPageView: View {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "menu")
+                    .focused($focus, equals: "navigate-menu")
 
                     if let previous = store.neighbour(of: firstChapter, step: -1) {
                         Button {
@@ -1662,7 +1837,7 @@ private struct TVTestamentPageView: View {
                                   systemImage: "chevron.left")
                                 .kjbFont(19)
                         }
-                        .focused($focus, equals: "previous")
+                        .focused($focus, equals: "navigate-previous")
                     }
 
                     Button {
@@ -1673,10 +1848,10 @@ private struct TVTestamentPageView: View {
                               systemImage: "chevron.right")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "next")
+                    .focused($focus, equals: "navigate-next")
                 }
 
-                playerPanel("Listen") {
+                playerPanel("Listen", isFocused: ["listen-play", "listen-stop", "listen-continue", "listen-slower", "listen-faster"].contains(focus ?? "")) {
                     Button {
                         play()
                     } label: {
@@ -1684,7 +1859,7 @@ private struct TVTestamentPageView: View {
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "play")
+                    .focused($focus, equals: "listen-play")
 
                     Button {
                         speech.stop()
@@ -1692,7 +1867,7 @@ private struct TVTestamentPageView: View {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
                     }
-                    .focused($focus, equals: "stop")
+                    .focused($focus, equals: "listen-stop")
                     .disabled(!speech.active)
 
                     Button {
@@ -1702,42 +1877,45 @@ private struct TVTestamentPageView: View {
                               systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
                             .kjbFont(17)
                     }
-                    .focused($focus, equals: "continue")
+                    .focused($focus, equals: "listen-continue")
 
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "slower")
+                        .focused($focus, equals: "listen-slower")
                         .disabled(speed <= 1)
                         Text("Speed \(min(4, speed))")
                             .kjbFont(17)
-                            .foregroundStyle(.primary)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "faster")
+                        .focused($focus, equals: "listen-faster")
                         .disabled(speed >= 4)
                     }
                 }
 
-                playerPanel("Text") {
+                playerPanel("Text", isFocused: ["text-smaller", "text-larger", "text-type"].contains(focus ?? "")) {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
                                 .font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "smaller")
+                        .focused($focus, equals: "text-smaller")
                         .disabled(fontStep <= -2)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .font(.system(size: 17, weight: .semibold))
                         }
-                        .focused($focus, equals: "larger")
+                        .focused($focus, equals: "text-larger")
                         .disabled(fontStep >= 6)
+                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                            .kjbFont(15, bold: true)
+                            .monospacedDigit()
+                            .foregroundStyle(.primary)
                     }
                     TVFaceCycle()
-                    .focused($focus, equals: "type")
+                    .focused($focus, equals: "text-type")
                 }
 
                 Spacer(minLength: 0)
@@ -1900,24 +2078,30 @@ private struct TVSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 22) {
-                Button { goHome() } label: {
-                    Label("Main Menu", systemImage: "chevron.left").kjbFont(22)
-                }
-                TextField("Search the Bible", text: $query)
+        VStack(alignment: .leading, spacing: 14) {
+            TVSidePageHeader(title: "Search", icon: TVPage.search.icon, close: goHome)
+
+            HStack(spacing: 14) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(.secondary)
+                TextField("Search the King James Bible", text: $query)
                     .textFieldStyle(.plain)
-                    .kjbFont(26)
+                    .kjbFont(24)
                     .focused($typing)
                     .onSubmit { run() }
                 Button { run() } label: {
-                    Label("Search", systemImage: "magnifyingglass").kjbFont(22)
+                    Label("Search", systemImage: "arrow.right").kjbFont(18, bold: true)
                 }
+                .buttonStyle(.borderedProminent)
+                .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .background(Color.white.opacity(0.085), in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.16), lineWidth: 1))
 
-            // Owner 2026-12-04: All, the Old Testament or the New, and whole
-            // words on their own rather than inside longer ones.
-            HStack(spacing: 16) {
+            HStack(spacing: 10) {
                 ForEach(TestamentScope.allCases) { option in
                     Button {
                         scope = option
@@ -1925,7 +2109,7 @@ private struct TVSearchView: View {
                     } label: {
                         Label(option.title,
                               systemImage: scope == option ? "largecircle.fill.circle" : "circle")
-                            .kjbFont(20)
+                            .kjbFont(16)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -1935,15 +2119,17 @@ private struct TVSearchView: View {
                 } label: {
                     Label("Whole words",
                           systemImage: wholeWords ? "checkmark.square.fill" : "square")
-                        .kjbFont(20)
+                        .kjbFont(16)
                 }
                 .buttonStyle(.bordered)
             }
 
             if search.searching {
-                Text("Searching…").kjbFont(22).foregroundStyle(.secondary)
+                Label("Searching…", systemImage: "arrow.triangle.2.circlepath")
+                    .kjbFont(18).foregroundStyle(.secondary)
             } else if search.searched && search.hits.isEmpty {
-                Text("Nothing found").kjbFont(22).foregroundStyle(.secondary)
+                Label("No matching verses", systemImage: "text.magnifyingglass")
+                    .kjbFont(18).foregroundStyle(.secondary)
             }
 
             ScrollView {
@@ -1969,12 +2155,11 @@ private struct TVSearchView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.10), lineWidth: 1))
                         }
-                        // Owner 2026-12-04: back to the card style the results
-                        // had, so a result lights the way it always did rather
-                        // than turning white as the list scrolls.
                         .buttonStyle(.card)
                     }
                     if search.searched && !search.hits.isEmpty {
@@ -1990,8 +2175,8 @@ private struct TVSearchView: View {
             // so the room can always see how much is left to scroll.
             .scrollIndicators(.visible)
         }
-        .padding(.horizontal, 60)
-        .padding(.top, 28)
+        .padding(.horizontal, 44)
+        .padding(.top, 12)
         .navigationDestination(item: $opened) { place in
             // Owner 2026-12-04: the verse opens on top of the results, so Back
             // to Search returns to them.
@@ -2027,7 +2212,7 @@ private struct TVSearchView: View {
 /// The phone's Resources list, shown as text: a television cannot open a browser,
 /// so the address is printed for the reader to use on another device.
 private struct TVResourcesView: View {
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first row as it opens, so
     /// the first down press scrolls instead of being swallowed.
     @FocusState private var focused: String?
@@ -2079,57 +2264,48 @@ private struct TVResourcesView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label("Main Menu", systemImage: "chevron.left")
-                            .kjbFont(22)
-                    }
-                    Spacer(minLength: 0)
-                }
+TVSidePageHeader(title: "Resources", icon: TVPage.resources.icon, close: close)
 ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                
-                Text("Resources")
-                    .kjbFont(44, bold: true)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 10) {
 
                 ForEach(sections, id: \.0) { section in
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(section.0.uppercased())
-                            .kjbFont(20, bold: true)
-                            .tracking(1.5)
-                            .padding(.top, 10)
+                            .kjbFont(15, bold: true)
+                            .tracking(1.8)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 14)
+                            .padding(.bottom, 2)
                         ForEach(section.1, id: \.0) { item in
                             HStack(alignment: .top, spacing: 12) {
                                 Text("\u{2022}")
-                                    .kjbFont(24, bold: true)
+                                    .kjbFont(20, bold: true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.0)
-                                        .kjbFont(24, bold: true)
+                                        .kjbFont(18, bold: true)
                                     Text(item.1)
-                                        .kjbFont(18)
+                                        .kjbFont(15)
                                     Text(item.2)
-                                        .kjbFont(16)
+                                        .kjbFont(13)
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.09), lineWidth: 1))
                             .focusable(true)
                             .focused($focused, equals: "res-\(section.0)-\(item.0)")
                         }
                     }
                 }
             }
-            .padding(50)
+            .padding(24)
         }
 }
-        .padding(.horizontal, 50)
-        .padding(.top, 30)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
         // so the room can always see how much is left to scroll.
         .scrollIndicators(.visible)
@@ -2155,6 +2331,7 @@ private struct TVWelcome: View {
     private let features = [
         "Authorised Version, Pure Cambridge Edition",
         "Read or listen, chapter by chapter",
+        "Search the Bible by word or phrase",
         "Serif, Sans, OpenDyslexic and Atkinson Hyperlegible, set on the menu",
         "Works offline, on the television",
     ]
