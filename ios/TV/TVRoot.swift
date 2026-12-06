@@ -2067,9 +2067,6 @@ private struct TVTestamentPageView: View {
                             .fill(speech.spoken == .frontLine(index)
                                   ? Color.accentColor.opacity(0.28) : Color.clear)
                     )
-                if index < lines.count - 1 {
-                    Spacer(minLength: 0)
-                }
             }
             Rectangle()
                 .fill(Color.accentColor)
