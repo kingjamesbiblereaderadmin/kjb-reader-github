@@ -17,8 +17,8 @@ on:
         options: [stable, beta, nightly]
         default: stable
       sdk_version:
-        description: 'ApexHub SDK version (Maven Central, io.github.mr-perfect-252:sdk)'
-        default: '1.0.+'
+        description: 'Exact ApexHub SDK version (Maven Central, io.github.mr-perfect-252:sdk)'
+        default: '1.0.1'
       release_notes:
         description: 'Release notes shown in the in-app update dialog'
         default: ''
