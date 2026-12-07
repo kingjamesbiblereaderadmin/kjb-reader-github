@@ -2,8 +2,9 @@ import SwiftUI
 
 @main
 struct KJBVisionApp: App {
-    @StateObject private var store = BibleStore()
+    @StateObject private var store = BibleStore(deferInitialLoad: true)
     @StateObject private var speech = SpeechController()
+    @State private var storeReady = false
 
     var body: some Scene {
         WindowGroup {
@@ -13,30 +14,52 @@ struct KJBVisionApp: App {
                 #if KJB_PRESS_PROBE
                 PressProbe()
                 #else
-                VisionLaunch()
+                if storeReady {
+                    VisionLaunch()
+                } else {
+                    VisionStartupScreen()
+                }
                 #endif
             }
             .environmentObject(store)
             .environmentObject(speech)
+            .task {
+                #if !KJB_PRESS_PROBE
+                await store.loadInitialData()
+                storeReady = true
+                #endif
+            }
         }
-        // Owner 2026-12-04: the window opens wide enough for the sidebar and the
-        // reading column side by side, and cannot be dragged narrower than that,
-        // so a book name never breaks across lines ("Gen / esis").
         .defaultSize(width: 1280, height: 860)
         .windowResizability(.contentMinSize)
     }
 }
 
-/// Owner 2026-12-04: the window is put on screen straight away, so a slow start
-/// shows the app itself instead of an empty room. The store reads its text in
-/// its initialiser, so an empty book list means the bundled text did not arrive
-/// in this build, and the window says so rather than drawing nothing.
+/// Displayed immediately while the bundled Bible index is decoded off the UI
+/// thread. Keeping this view deliberately lightweight gives visionOS something
+/// to render before the reader's data is ready.
+private struct VisionStartupScreen: View {
+    var body: some View {
+        VStack(spacing: 18) {
+            Text("KJB Reader")
+                .font(.system(size: 34, weight: .semibold))
+            ProgressView()
+                .controlSize(.large)
+            Text("Preparing your Bible…")
+                .font(.system(size: 17))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.regularMaterial)
+    }
+}
+
+/// The reader appears as soon as the asynchronously loaded Bible index is ready.
+/// An empty book list means the bundled text did not arrive in this build.
 struct VisionLaunch: View {
     @EnvironmentObject private var store: BibleStore
 
     var body: some View {
-        // Owner 2026-12-04: a line in the Xcode console the moment the window is
-        // built, so a run that shows the room and no app says how far it got.
         let _ = print("KJB launch: window built, books \(store.books.count), "
                       + "gospel \(store.gospel.count), testaments \(store.front.testaments.count)")
         if store.books.isEmpty {
