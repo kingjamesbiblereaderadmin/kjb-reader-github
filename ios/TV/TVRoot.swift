@@ -1768,7 +1768,7 @@ ScrollView {
                             .disabled(fontStep <= -2)
                             .accessibilityLabel("Decrease text size")
                             Text("Size \(min(9, max(1, fontStep + 3))) of 9")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .kjbFont(15, bold: true)
                                 .monospacedDigit()
                                 .foregroundStyle(.primary)
                                 .fixedSize()
@@ -1801,7 +1801,7 @@ ScrollView {
                                         Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
                                             .font(.system(size: 17, weight: .semibold))
                                         Text(option.label)
-                                            .font(option.font(19, bold: true))
+                                            .font(option.font(19 * ReaderType.scale(fontStep), bold: true))
                                             .lineLimit(1)
                                             .minimumScaleFactor(0.8)
                                     }
@@ -2224,7 +2224,23 @@ private final class TVSearchUITextField: UITextField {
 private struct TVSearchInput: UIViewRepresentable {
     @Binding var text: String
     @Binding var isFocused: Bool
+    @Environment(\.readerFace) private var readerFace
+    @Environment(\.readerScale) private var readerScale
     let onSubmit: () -> Void
+
+    private var inputFont: UIFont {
+        let size = 21 * readerScale
+        switch readerFace {
+        case .serif:
+            return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
+        case .sans:
+            return .systemFont(ofSize: size)
+        case .dyslexic:
+            return UIFont(name: "OpenDyslexic-Regular", size: size) ?? .systemFont(ofSize: size)
+        case .legible:
+            return UIFont(name: "AtkinsonHyperlegible-Regular", size: size) ?? .systemFont(ofSize: size)
+        }
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -2236,7 +2252,7 @@ private struct TVSearchInput: UIViewRepresentable {
         field.borderStyle = .none
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
-        field.font = .systemFont(ofSize: 21)
+        field.font = inputFont
         // The placeholder must remain fully legible on the dark field.
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
@@ -2253,6 +2269,7 @@ private struct TVSearchInput: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
+        field.font = inputFont
         if field.text != text { field.text = text }
         // Do not call becomeFirstResponder here. tvOS presents its on-screen
         // keyboard as soon as a UITextField becomes first responder, which traps
