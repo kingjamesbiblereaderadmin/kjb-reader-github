@@ -2207,6 +2207,32 @@ private struct TVSearchChipStyle: ButtonStyle {
     }
 }
 
+/// Keeps UIKit's tvOS focus transition from repainting the native search field
+/// with the system's bright focused-field background. The text field remains
+/// genuinely focusable, so the Siri Remote and native keyboard keep working.
+private final class TVBlackSearchTextField: UITextField {
+    private func applySearchAppearance() {
+        backgroundColor = .black
+        layer.backgroundColor = UIColor.black.cgColor
+        layer.cornerRadius = 8
+        layer.masksToBounds = true
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext,
+                                 with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        applySearchAppearance()
+        coordinator.addCoordinatedAnimations {
+            self.applySearchAppearance()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        applySearchAppearance()
+    }
+}
+
 private struct TVSearchInput: UIViewRepresentable {
     @Binding var text: String
     @Binding var isFocused: Bool
@@ -2215,7 +2241,7 @@ private struct TVSearchInput: UIViewRepresentable {
     let onSubmit: () -> Void
 
     private var inputFont: UIFont {
-        let size = 30 * readerScale
+        let size = 36 * readerScale
         switch readerFace {
         case .serif:
             return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
@@ -2231,7 +2257,7 @@ private struct TVSearchInput: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextField {
-        let field = UITextField()
+        let field = TVBlackSearchTextField()
         field.backgroundColor = .black
         field.textColor = .white
         field.tintColor = .yellow
@@ -2241,7 +2267,7 @@ private struct TVSearchInput: UIViewRepresentable {
         field.font = inputFont
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
+            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68), .font: inputFont]
         )
         field.autocorrectionType = .no
         field.autocapitalizationType = .none
@@ -2255,6 +2281,10 @@ private struct TVSearchInput: UIViewRepresentable {
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
         field.font = inputFont
+        field.attributedPlaceholder = NSAttributedString(
+            string: "Search the King James Bible",
+            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68), .font: inputFont]
+        )
         if field.text != text { field.text = text }
         if !context.coordinator.didSetInitialFocus {
             context.coordinator.didSetInitialFocus = true
