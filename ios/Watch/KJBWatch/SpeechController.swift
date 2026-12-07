@@ -478,7 +478,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Publishing two observable meter changes for every spoken word made
         // the SwiftUI reader do unnecessary work and delayed its verse wash.
         // Keep the detailed meter only for end matter, where it drives follow-scroll.
-        if case .end = cue.kind {
+        let isEndMatter: Bool
+        switch cue.kind {
+        case .end, .endLine: isEndMatter = true
+        default: isEndMatter = false
+        }
+        if isEndMatter {
             meter.characterOffset = displayOffset
             let progress = min(1, max(0,
                 Double(displayOffset) / Double(max(1, cue.displayLength))))
