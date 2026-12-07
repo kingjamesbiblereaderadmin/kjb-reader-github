@@ -10,11 +10,10 @@
 // be fetched while the current one plays.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { DEFAULT_TTS_VOICE, engineForVoice, normalizeVoice, readStored, writeStored, TTS_STORAGE } from '@/lib/tts/voices';
+import { DEFAULT_TTS_VOICE, normalizeVoice, readStored, writeStored, TTS_STORAGE } from '@/lib/tts/voices';
 import { publishProgress, publishWordMark } from '@/lib/tts/speaking';
 import { localAudioUrlFor } from '@/lib/tts/localAudio';
-import { cachedUrl } from '@/lib/tts/offlineAudio';
+import { cachedUrl, serverAudioUrlFor } from '@/lib/tts/offlineAudio';
 import createClipBuffer from '@/lib/tts/createClipBuffer';
 import watchClipEnd from '@/lib/tts/watchClipEnd';
 import createVersePause from '@/lib/tts/createVersePause';
@@ -149,79 +148,21 @@ function audioCacheKey(clip, voice) {
 }
 
 async function audioUrlFor(clip, voice) {
-  // Only a VERSE can hold a take the device predates. The chapter notes are
-  // bundled from the take stored now, so the device's own copy is always the
-  // current one and is used even for a note that names a revision — which is
-  // what lets the Psalm titles, stanza names and closing lines play offline.
-  const revised = clip.kind === 'verse' && (clip.h22 || clip.h25 || needsPronunciationRefresh(clip.text));
-  const useUpdatedRecording = revised && (typeof navigator === 'undefined' || navigator.onLine !== false);
-  // Bundled audio first: the native apps ship every verse, so a clip already on
-  // the device plays with no request at all. Deliberately not cached in
-  // urlCache -- a loopback port changes between launches.
-  const local = useUpdatedRecording ? null : await localAudioUrlFor(clip.ref);
+  // Playback is read-only: use the native bundle, a user's offline download,
+  // or the already-generated Base44 audio index. Never synthesize on demand.
+  const local = await localAudioUrlFor(clip.ref);
   if (local) return local;
 
-  // A book the reader downloaded for offline listening plays from this device:
-  // the web/PWA's equivalent of the native bundle, and the reason a downloaded
-  // chapter needs no request at all.
-  const stored = useUpdatedRecording ? null : await cachedUrl(clip.ref);
+  const stored = await cachedUrl(clip.ref);
   if (stored) return stored;
 
-  // Nothing on the device and no connection: asking the server can only fail, so
-  // say so straight away instead of retrying a request that cannot go out.
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    throw Object.assign(new Error('Listen needs a connection. Reconnect, then press play again.'), { code: 'offline' });
-  }
+  const serverUrl = await serverAudioUrlFor(clip.ref);
+  if (serverUrl) return serverUrl;
 
-  const revision = clip.h25 ? 'h25' : clip.h22 ? 'h22' : needsPronunciationRefresh(clip.text);
-  const key = audioCacheKey(clip, voice);
-  const hit = urlCache.get(key);
-  if (hit) return hit;
-
-  const messages = {
-    no_key: 'This voice\'s API key is not set up for this app yet.',
-    bad_key: 'The speech API key was rejected.',
-    quota: 'This month\'s speech allowance is used up.',
-    too_long: 'That verse is too long for one clip.',
-    network: 'Could not reach the speech service.',
-    throttled: 'The speech service is busy. Retrying\u2026',
-    busy: 'The voice is catching up. Resuming in a moment\u2026',
-  };
-
-  let last = null;
-  for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
-    try {
-      const res = await base44.functions.invoke('ttsVerse', {
-        text: clip.text,
-        voice,
-        // A corrected take is filed under its own key, so ask for that one
-        // rather than the take it replaced: a verse that printed a face, or a
-        // name the recorded library was heard to get wrong. The reference is
-        // named here so the corrected take plays the moment it exists, without
-        // waiting on the server's own revision lookup.
-        ref: revision ? `${clip.ref}:${revision}` : clip.ref,
-        engine: engineForVoice(voice),
-      });
-      const data = res?.data ?? res;
-      if (data?.url) {
-        urlCache.set(key, data.url);
-        persistUrlCache();
-        return data.url;
-      }
-      const code = data?.error || 'tts_failed';
-      const err = new Error(messages[code] || 'Audio could not be generated.');
-      err.code = code;
-      throw err;
-    } catch (err) {
-      // base44.functions.invoke throws on a 5xx, so a throttled proxy arrives
-      // here as "Request failed with status code 502" with no code of its own.
-      const code = err?.code || (err?.response?.status >= 500 ? 'throttled' : '');
-      last = code && messages[code] ? Object.assign(new Error(messages[code]), { code }) : err;
-      if (code && FINAL_CODES.has(code)) throw last;
-      if (attempt < RETRY_DELAYS.length) await sleep(RETRY_DELAYS[attempt]);
-    }
-  }
-  throw last || new Error('Audio could not be generated.');
+  throw Object.assign(
+    new Error('This recording is not available in the stored audio library.'),
+    { code: 'audio_missing' },
+  );
 }
 
 export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', endMarker = '', onChapterEnd, announcement = null }) {
@@ -383,19 +324,6 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   // Ask for the same clip again, waiting a little longer each time. Nothing is
   // ever stepped over: a verse the speech service could not deliver yet is
   // retried until it plays, so the reading never skips and never dies.
-  const retryLater = useCallback((clip, token, onDone, onFail, onStarted) => {
-    const key = audioCacheKey(clip, voiceRef.current);
-    const attempt = (attemptsRef.current.get(key) || 0) + 1;
-    attemptsRef.current.set(key, attempt);
-    if (attempt > 1) setError('Reconnecting to the speech service\u2026');
-    const delay = Math.min(1500 * 2 ** (attempt - 1), 15000);
-    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-    retryTimerRef.current = setTimeout(() => {
-      retryTimerRef.current = 0;
-      if (token === tokenRef.current) playClipRef.current?.(clip, token, onDone, onFail, onStarted);
-    }, delay);
-  }, []);
-
   const hardStop = useCallback(() => {
     tokenRef.current += 1;
     clearStall();
@@ -450,9 +378,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
         const raw = String(err?.message || '');
         const offline = (typeof navigator !== 'undefined' && navigator.onLine === false) || /failed to fetch|load failed|networkerror|network request failed/i.test(raw);
         setError(offline ? 'Waiting for a connection. The reading resumes on this verse.' : (raw || 'Waiting for the speech service\u2026'));
-        // Never step over the verse: it is asked for again until it plays.
-        setStatus('loading');
-        retryLater(clip, token, onDone, onFail, onStarted);
+        setStatus('error');
       }
       return false;
     }
@@ -461,9 +387,8 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       return false;
     }
     if (!prepared) {
-      // The buffered copy was dropped before it reached the player: ask for the
-      // same verse again rather than moving past it.
-      retryLater(clip, token, onDone, onFail, onStarted);
+      setError('The stored recording could not be prepared.');
+      setStatus('error');
       return false;
     }
 
@@ -550,7 +475,8 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       el.pause();
       urlCache.delete(clipKey);
       persistUrlCache();
-      retryLater(clip, token, onDone, onFail, onStarted);
+      setError('The stored recording could not be played. Please try this verse again.');
+      setStatus('error');
     };
     el.onerror = recover;
     // A clip can fall silent without any event saying so: a request that hangs
