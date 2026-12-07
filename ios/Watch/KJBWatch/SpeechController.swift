@@ -473,15 +473,25 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             litCue = low
             light(cue.kind)
         }
+        #if os(visionOS)
+        // The Vision reader highlights whole verses, not individual words.
+        // Publishing two observable meter changes for every spoken word made
+        // the SwiftUI reader do unnecessary work and delayed its verse wash.
+        // Keep the detailed meter only for end matter, where it drives follow-scroll.
+        if case .end = cue.kind {
+            meter.characterOffset = displayOffset
+            let progress = min(1, max(0,
+                Double(displayOffset) / Double(max(1, cue.displayLength))))
+            meter.value = progress
+        }
+        #else
         meter.characterOffset = displayOffset
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
-        // Publish the current word position to the highlight. The scroll
-        // observer converts this into a line bucket and calls scrollTo only
-        // when that bucket changes. Publishing only every 2.5% could delay a
-        // line transition after a short final word, so keep this feed current.
+        // Keep the word-position feed current so line transitions do not lag.
         meter.value = progress
         scrollMeter.value = progress
+        #endif
     }
 
     // AVSpeechSynthesizer calls delegates off the UI actor. Preserve every
