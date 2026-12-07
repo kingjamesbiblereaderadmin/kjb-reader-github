@@ -371,10 +371,6 @@ final class BibleSearch: ObservableObject {
         searching = true
         searched = true
         hits = []
-        // Owner 2026-12-04: the books are held in memory after the first pass,
-        // so a second search finished in a few milliseconds and its spinner was
-        // never seen. The spinner now stays up for a moment on every search.
-        let began = Date()
         task = Task.detached(priority: .userInitiated) { [weak self] in
             var found: [SearchHit] = []
             func says(_ text: String) -> Bool {
@@ -423,10 +419,6 @@ final class BibleSearch: ObservableObject {
             }
             let result = found
             if Task.isCancelled { return }
-            let remaining = 0.45 - Date().timeIntervalSince(began)
-            if remaining > 0 {
-                try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
-            }
             if Task.isCancelled { return }
             await MainActor.run {
                 guard let self, self.runID == thisRun else { return }
