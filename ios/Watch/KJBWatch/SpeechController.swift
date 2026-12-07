@@ -219,8 +219,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 // immediately after a stanza heading. End the heading with a
                 // firm sentence break and line boundary so the first verse is
                 // not run into the heading by the speech engine.
+                // A full stop gives the stanza heading a clean speech
+                // boundary. Avoid inserting a raw newline into the continuous
+                // AVSpeechUtterance: on tvOS it can create an audible jump at
+                // the ALEPH-to-verse transition.
                 if !".!?;:".contains(final) { text += "." }
-                if case .heading = kind { text += "\n" }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
