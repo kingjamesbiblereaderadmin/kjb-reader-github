@@ -779,20 +779,25 @@ private struct TVReader: View {
         Group {
             if testamentPage {
                 TVTestamentPageView(key: testamentPageKey, autoPlay: testamentPageAutoPlay) { next, play in
-                    place = next
-                    resumeAfterPage = play
-                    testamentPageAutoPlay = false
-                    testamentPage = false
+                    withAnimation(.easeInOut(duration: 0.28)) {
+                        place = next
+                        resumeAfterPage = play
+                        testamentPageAutoPlay = false
+                        testamentPage = false
+                    }
                 }
-                // Owner 2026-12-04: the page takes the reader's own background,
-                // not a black panel of its own.
+                .transition(.opacity)
+                // The title page and chapter use the same soft cross-fade.
             } else {
                 HStack(alignment: .top, spacing: 18) {
                     controlColumn
                         .focusSection()
                     chapter
+                        .id(place)
+                        .transition(.opacity)
                         .focusSection()
                 }
+                .transition(.opacity)
             }
         }
         .navigationTitle("")
@@ -1165,7 +1170,9 @@ private struct TVReader: View {
                             testamentPageKey = place.abbr == "GEN" ? "old" : "new"
                             testamentPageAutoPlay = false
                             resumeAfterPage = false
-                            testamentPage = true
+                            withAnimation(.easeInOut(duration: 0.28)) {
+                                testamentPage = true
+                            }
                         } label: {
                             Label("Title Page", systemImage: "book.closed")
                                 .kjbFont(19)
@@ -1184,11 +1191,15 @@ private struct TVReader: View {
                                 testamentPageKey = "new"
                                 testamentPageAutoPlay = false
                                 resumeAfterPage = false
-                                testamentPage = true
+                                withAnimation(.easeInOut(duration: 0.28)) {
+                                    testamentPage = true
+                                }
                                 return
                             }
-                            place = previous
-                            focusedVerse = nil
+                            withAnimation(.easeInOut(duration: 0.24)) {
+                                place = previous
+                                focusedVerse = nil
+                            }
                         } label: {
                             Label(store.reference(previous.abbr, previous.chapter),
                                   systemImage: "chevron.left")
@@ -1201,8 +1212,10 @@ private struct TVReader: View {
                             autoPlayCancelled = true
                             autoPlayUsed = true
                             speech.stop()
-                            place = next
-                            focusedVerse = nil
+                            withAnimation(.easeInOut(duration: 0.24)) {
+                                place = next
+                                focusedVerse = nil
+                            }
                         } label: {
                             Label(store.reference(next.abbr, next.chapter),
                                   systemImage: "chevron.right")
@@ -1459,12 +1472,16 @@ private struct TVReader: View {
                 speech.stop()
                 testamentPageKey = "new"
                 testamentPageAutoPlay = true
-                testamentPage = true
+                withAnimation(.easeInOut(duration: 0.28)) {
+                    testamentPage = true
+                }
                 return
             }
             guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
-            place = next
+            withAnimation(.easeInOut(duration: 0.24)) {
+                place = next
+            }
             listen(from: nil, announceBook: !sameBook)
         }
     }
