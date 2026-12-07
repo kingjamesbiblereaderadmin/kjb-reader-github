@@ -2239,10 +2239,6 @@ private struct TVSearchInput: UIViewRepresentable {
         field.borderStyle = .none
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
-        // Keep tvOS from drawing its default bright white focus platter over
-        // the custom black search field. The SwiftUI container supplies the
-        // visible yellow focus outline instead.
-        field.focusEffect = nil
         field.font = inputFont
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
