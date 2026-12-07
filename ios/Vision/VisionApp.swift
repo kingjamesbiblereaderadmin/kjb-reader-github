@@ -41,7 +41,7 @@ struct KJBVisionApp: App {
 private struct VisionStartupScreen: View {
     var body: some View {
         VStack(spacing: 18) {
-            Image("AppIcon")
+            Image("LoadingAppIcon")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 112, height: 112)
