@@ -2211,10 +2211,10 @@ private struct TVSearchChipStyle: ButtonStyle {
 /// with the system's bright focused-field background. The text field remains
 /// genuinely focusable, so the Siri Remote and native keyboard keep working.
 private final class TVBlackSearchTextField: UITextField {
-    // Keep the field in the tvOS focus chain. Without this, the remote
-    // cannot move focus to the search box or navigate naturally through the
-    // search page. The black background image and custom SwiftUI outline
-    // provide the visual treatment instead of relying on the focus platter.
+    // The SwiftUI wrapper is the remote-focus target. Keeping the UIKit text
+    // field out of the focus engine prevents tvOS from adding its white platter;
+    // becomeFirstResponder() still presents the native text-entry keyboard.
+    override var canBecomeFocused: Bool { false }
 
     private let searchSurface = UIColor.black
 
@@ -2379,6 +2379,7 @@ private struct TVSearchView: View {
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     @State private var typing = false
+    @FocusState private var searchInputFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
     @State private var opened: Place?
@@ -2391,6 +2392,12 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                    // SwiftUI owns remote focus; the embedded UITextField is
+                    // deliberately not a focus-engine item, avoiding the white
+                    // UIKit focus platter while preserving keyboard entry.
+                    .focusable(true)
+                    .focused($searchInputFocused)
+                    .defaultFocus($searchInputFocused, true)
                     .focusEffectDisabled()
                     .padding(.horizontal, 18)
                     .frame(maxWidth: .infinity)
