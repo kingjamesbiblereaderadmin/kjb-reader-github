@@ -215,15 +215,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // tvOS was clipping the opening words of Psalm 119's verses
-                // immediately after a stanza heading. End the heading with a
-                // firm sentence break and line boundary so the first verse is
-                // not run into the heading by the speech engine.
-                // A full stop gives the stanza heading a clean speech
-                // boundary. Avoid inserting a raw newline into the continuous
-                // AVSpeechUtterance: on tvOS it can create an audible jump at
-                // the ALEPH-to-verse transition.
-                if !".!?;:".contains(final) { text += "." }
+                // tvOS was clipping or audibly jumping at the Psalm 119
+                // stanza-to-verse boundary. Keep one continuous utterance
+                // (a raw newline caused a hard audio jump), but give the stanza
+                // heading the same deliberate ellipsis pause used on Watch.
+                if !".!?;:…".contains(final) { text += " …" }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
