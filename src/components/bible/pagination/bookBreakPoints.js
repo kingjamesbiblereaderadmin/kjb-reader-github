@@ -16,10 +16,14 @@ export default function bookBreakPoints(element) {
         if (match[0] === '\u00ad') {
           // A page cut may fall wherever a line may: any injected point with a
           // letter on both sides. markBookHyphen paints the dash.
-          const left = text.slice(0, end - 1).match(/[A-Za-z\u00ad]+$/)?.[0] || '';
-          const right = text.slice(end).match(/^[A-Za-z\u00ad]+/)?.[0] || '';
+          const left = (text.slice(0, end - 1).match(/[A-Za-z\u00ad]+$/)?.[0] || '').replace(/\u00ad/g, '');
+          const right = (text.slice(end).match(/^[A-Za-z\u00ad]+/)?.[0] || '').replace(/\u00ad/g, '');
+          // A page boundary must never strand a single letter or a one-letter
+          // fragment of a word. Keep at least two actual letters on each side
+          // of every discretionary hyphen, even when narrow-line justification
+          // has additional emergency break points available.
           if (!node.parentElement?.closest('.kjb-verse-text')
-              || !/[A-Za-z]/.test(left) || !/[A-Za-z]/.test(right)) continue;
+              || left.length < 2 || right.length < 2) continue;
         } else if (!match[0] && end < text.length && !/\s/.test(text[end])) {
           // An italic or drop-cap text-node boundary is not a word boundary.
           continue;
