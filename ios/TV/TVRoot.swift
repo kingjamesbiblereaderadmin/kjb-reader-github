@@ -2217,7 +2217,7 @@ private final class TVBlackSearchTextField: UITextField {
     // text input without becoming a focus-engine highlight target.
     override var canBecomeFocused: Bool { false }
 
-    private let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
+    private let searchSurface = UIColor.black
 
     private func applySearchAppearance() {
         backgroundColor = searchSurface
@@ -2274,7 +2274,7 @@ private struct TVSearchInput: UIViewRepresentable {
         // UITextField's tvOS focus treatment can paint a light interior over
         // backgroundColor. A stretchable background image keeps the field
         // black through the focus animation as well.
-        let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
+        let searchSurface = UIColor.black
         let goldPixel = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
             searchSurface.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
