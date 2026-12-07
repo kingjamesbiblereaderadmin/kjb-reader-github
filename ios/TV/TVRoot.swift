@@ -2326,7 +2326,13 @@ private struct TVSearchInput: UIViewRepresentable {
         )
         if field.text != text { field.text = text }
         if activate && !field.isFirstResponder {
-            DispatchQueue.main.async { field.becomeFirstResponder() }
+            DispatchQueue.main.async {
+                guard field.window != nil else { return }
+                field.becomeFirstResponder()
+                // Treat activation as a one-shot request so focus can move
+                // to the other search controls without being stolen back.
+                self.activate = false
+            }
         }
     }
 
@@ -2380,6 +2386,7 @@ private struct TVSearchView: View {
     @AppStorage(Pref.search) private var lastSearch = ""
     @State private var typing = false
     @State private var activateSearchInput = false
+    @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
     @State private var opened: Place?
@@ -2414,6 +2421,7 @@ private struct TVSearchView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(TVMenuRowStyle())
+                .focused($searchFieldFocused)
                 .focusEffectDisabled()
                 .accessibilityLabel("Search the King James Bible")
 
@@ -2518,6 +2526,12 @@ private struct TVSearchView: View {
                          onMainMenu: goHome)
             }
             .navigationTitle("")
+            .defaultFocus($searchFieldFocused, true)
+            .onAppear {
+                // Land the Siri Remote on the search field as soon as this
+                // page opens instead of relying on inferred focus order.
+                DispatchQueue.main.async { searchFieldFocused = true }
+            }
             .onDisappear { lastSearch = "" }
         }
     }
