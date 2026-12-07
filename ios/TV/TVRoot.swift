@@ -119,7 +119,15 @@ struct TVRoot: View {
                     // so left and right always step between them.
                     TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, open: { item in
                         lastPage = item
-                        if case .testament = item { page = item } else { sidePage = item }
+                        if case .testament = item {
+                            page = item
+                        } else {
+                            // Release the home-menu focus before presenting a
+                            // side page. The destination page establishes its
+                            // own focus target when it appears.
+                            focus = nil
+                            sidePage = item
+                        }
                     }) { picked in
                         // Selecting a book from the contents must dismiss any
                         // open side page (Gospel, Resources, Font, etc.) so the
