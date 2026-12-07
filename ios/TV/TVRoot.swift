@@ -2207,12 +2207,6 @@ private struct TVSearchChipStyle: ButtonStyle {
     }
 }
 
-/// UIKit text input. It remains programmatically editable, but is not itself
-/// a tvOS focus target, preventing the system's white focus platter.
-private final class TVSearchUITextField: UITextField {
-    override var canBecomeFocused: Bool { false }
-}
-
 private struct TVSearchInput: UIViewRepresentable {
     @Binding var text: String
     @Binding var isFocused: Bool
@@ -2237,7 +2231,7 @@ private struct TVSearchInput: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextField {
-        let field = TVSearchUITextField()
+        let field = UITextField()
         field.backgroundColor = .black
         field.textColor = .white
         field.tintColor = .yellow
