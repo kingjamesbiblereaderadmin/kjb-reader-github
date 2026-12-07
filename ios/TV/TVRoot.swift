@@ -2313,6 +2313,11 @@ private struct TVSearchView: View {
     @AppStorage(Pref.search) private var lastSearch = ""
     @State private var typing = false
     @FocusState private var focusedResult: String?
+    // Give tvOS a definite SwiftUI focus target as soon as this side page opens.
+    // The search field is a UIKit representable and must not be the initial
+    // focus target; doing so can leave the Siri Remote without a stable target.
+    private enum SearchFocus: Hashable { case allScope }
+    @FocusState private var focusedControl: SearchFocus?
     let goHome: () -> Void
     @State private var opened: Place?
     @State private var wholeWords = false
@@ -2365,6 +2370,7 @@ private struct TVSearchView: View {
                                 .kjbFont(16)
                         }
                         .buttonStyle(TVSearchChipStyle(selected: scope == option))
+                        .focused($focusedControl, equals: option == .all ? .allScope : nil)
                         .focusEffectDisabled()
                     }
                     Button {
@@ -2477,7 +2483,16 @@ private struct TVSearchView: View {
                          onMainMenu: goHome)
             }
             .navigationTitle("")
-            .onDisappear { lastSearch = "" }
+            .onAppear {
+                // Start on a real SwiftUI button, not the embedded UIKit field.
+                // This prevents the focus engine becoming stranded when Search
+                // is opened from the main-menu row.
+                focusedControl = .allScope
+            }
+            .onDisappear {
+                focusedControl = nil
+                lastSearch = ""
+            }
         }
     }
 
