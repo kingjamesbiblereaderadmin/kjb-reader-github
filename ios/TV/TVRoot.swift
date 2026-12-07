@@ -2232,9 +2232,6 @@ private struct TVSearchInput: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UITextField {
         let field = UITextField()
-        // Keep the field focusable for tvOS text entry, but suppress its native
-        // white focus treatment. The SwiftUI border supplies the focus cue.
-        field.focusEffect = nil
         field.backgroundColor = .black
         field.textColor = .white
         field.tintColor = .yellow
@@ -2257,9 +2254,6 @@ private struct TVSearchInput: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
-        // Reassert the visual-only setting without changing focus eligibility
-        // or first-responder behaviour.
-        field.focusEffect = nil
         field.font = inputFont
         if field.text != text { field.text = text }
         if !context.coordinator.didSetInitialFocus {
@@ -2313,6 +2307,7 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                    .focusEffectDisabled()
                     .padding(.horizontal, 18)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
