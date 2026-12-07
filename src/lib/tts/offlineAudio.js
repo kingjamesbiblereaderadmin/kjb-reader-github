@@ -267,6 +267,25 @@ export async function loadIndex({ force = false } = {}) {
   }
 }
 
+/** Resolve a verse/note to its already-generated public MP3 in Base44's index. */
+export async function serverAudioUrlFor(ref) {
+  if (!ref) return null;
+  try {
+    const index = await loadIndex();
+    const parts = String(ref).split(':');
+    if (parts.length < 3) return null;
+    const book = parts[0] === 'JUD' ? 'JDE' : parts[0];
+    const chapter = parts[1];
+    const label = parts.slice(2).join(':');
+    const note = index?.notes?.[`${book}:${chapter}:${label.split(':')[0]}`];
+    if (note) return note;
+    const verse = label.split(':')[0];
+    return index?.books?.[book]?.[`${chapter}:${verse}`] || null;
+  } catch {
+    return null;
+  }
+}
+
 /** How much of this book is on the device: { total, cached, bytes }. */
 export async function bookStatus(book) {
   if (!book) return { total: 0, cached: 0, bytes: 0 };
