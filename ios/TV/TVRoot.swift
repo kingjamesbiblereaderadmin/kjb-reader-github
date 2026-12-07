@@ -2244,6 +2244,7 @@ private final class TVBlackSearchTextField: UITextField {
 private struct TVSearchInput: UIViewRepresentable {
     @Binding var text: String
     @Binding var isFocused: Bool
+    @Binding var activate: Bool
     @Environment(\.readerFace) private var readerFace
     @Environment(\.readerScale) private var readerScale
     let onSubmit: () -> Void
@@ -2324,8 +2325,7 @@ private struct TVSearchInput: UIViewRepresentable {
             attributes: [.foregroundColor: UIColor.white, .font: inputFont]
         )
         if field.text != text { field.text = text }
-        if !context.coordinator.didSetInitialFocus {
-            context.coordinator.didSetInitialFocus = true
+        if activate && !field.isFirstResponder {
             DispatchQueue.main.async { field.becomeFirstResponder() }
         }
     }
@@ -2379,7 +2379,7 @@ private struct TVSearchView: View {
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     @State private var typing = false
-    @FocusState private var searchInputFocused: Bool
+    @State private var activateSearchInput = false
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
     @State private var opened: Place?
@@ -2391,27 +2391,31 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
-                    // SwiftUI owns remote focus; the embedded UITextField is
-                    // deliberately not a focus-engine item, avoiding the white
-                    // UIKit focus platter while preserving keyboard entry.
-                    .focusable(true)
-                    .focused($searchInputFocused)
-                    .defaultFocus($searchInputFocused, true)
-                    .focusEffectDisabled()
-                    .padding(.horizontal, 18)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 54)
-                    .background {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
-                            typing ? Color.yellow : Color.white.opacity(0.35),
-                            lineWidth: typing ? 2 : 1
-                        )
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Button {
+                    // The SwiftUI button is the actual Siri Remote focus target.
+                    // Selecting it activates the embedded non-focusable text field,
+                    // which opens the native tvOS keyboard without the white platter.
+                    activateSearchInput = true
+                } label: {
+                    TVSearchInput(text: $query, isFocused: $typing,
+                                  activate: $activateSearchInput, onSubmit: run)
+                        .padding(.horizontal, 18)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .background {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
+                                typing ? Color.yellow : Color.white.opacity(0.35),
+                                lineWidth: 1
+                            )
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(TVMenuRowStyle())
+                .focusEffectDisabled()
+                .accessibilityLabel("Search the King James Bible")
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
