@@ -41,11 +41,16 @@ struct KJBVisionApp: App {
 private struct VisionStartupScreen: View {
     var body: some View {
         VStack(spacing: 18) {
+            Image(systemName: "book.closed.fill")
+                .font(.system(size: 48, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
+                .padding(22)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
             Text("KJB Reader")
                 .font(.system(size: 34, weight: .semibold))
             ProgressView()
                 .controlSize(.large)
-            Text("Preparing your Bible…")
+            Text("Loading…")
                 .font(.system(size: 17))
                 .foregroundStyle(.secondary)
         }
