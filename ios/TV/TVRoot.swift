@@ -2241,7 +2241,10 @@ private struct TVSearchInput: UIViewRepresentable {
     let onSubmit: () -> Void
 
     private var inputFont: UIFont {
-        let size = 36 * readerScale
+        // The native tvOS text-entry surface renders smaller than ordinary
+        // SwiftUI text at the same point size. Keep a genuinely readable floor
+        // while still respecting larger app-wide font settings.
+        let size = max(40, 44 * readerScale)
         switch readerFace {
         case .serif:
             return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
@@ -2259,12 +2262,38 @@ private struct TVSearchInput: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextField {
         let field = TVBlackSearchTextField()
         field.backgroundColor = .black
+        // UITextField's tvOS focus treatment can paint a light interior over
+        // backgroundColor. A stretchable background image keeps the field
+        // black through the focus animation as well.
+        let blackPixel = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }
+        field.background = blackPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
+        field.disabledBackground = blackPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
         field.textColor = .white
+        field.defaultTextAttributes = [
+            .font: inputFont,
+            .foregroundColor: UIColor.white
+        ]
+        field.typingAttributes = [
+            .font: inputFont,
+            .foregroundColor: UIColor.white
+        ]
         field.tintColor = .yellow
         field.borderStyle = .none
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = inputFont
+        field.defaultTextAttributes = [
+            .font: inputFont,
+            .foregroundColor: UIColor.white
+        ]
+        field.typingAttributes = [
+            .font: inputFont,
+            .foregroundColor: UIColor.white
+        ]
+        field.backgroundColor = .black
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
             attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68), .font: inputFont]
