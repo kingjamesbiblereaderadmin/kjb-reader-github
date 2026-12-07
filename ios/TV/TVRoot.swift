@@ -2414,7 +2414,7 @@ private struct TVSearchView: View {
                         }
                         .overlay {
                             RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
-                                typing ? Color.yellow : Color.white.opacity(0.35),
+                                searchFieldFocused ? Color.yellow : Color.white.opacity(0.35),
                                 lineWidth: 1
                             )
                         }
