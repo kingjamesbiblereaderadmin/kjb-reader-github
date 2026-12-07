@@ -28,14 +28,9 @@ struct VisionRoot: View {
         NavigationStack {
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) {
-                    Text("KJB Reader")
-                        .font(.system(size: 22, weight: .semibold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 14)
                     List {
-                        // Keep pages above the books so they are found first.
-                        Section("Pages") {
+                        // Keep menu actions above the books so they are found first.
+                        Section("Menu") {
                             Button("Gospel") { page = .gospel }
                                 .visionTap()
                                 .keyboardShortcut("g", modifiers: .command)
