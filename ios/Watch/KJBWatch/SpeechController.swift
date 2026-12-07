@@ -149,8 +149,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let speed = min(4, max(1, requested))
         let table: [Float] = [0.25, 0.32, 0.40, 0.48]
         #elseif os(tvOS)
-        let speed = min(6, max(1, requested))
-        let table: [Float] = [0.30, 0.40, 0.55, 0.60, 0.65, 1.00]
+        let speed = min(8, max(1, requested))
+        let table: [Float] = [0.18, 0.22, 0.27, 0.33, 0.42, 0.55, 0.72, 1.00]
         #else
         let speed = min(6, max(1, requested))
         let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
