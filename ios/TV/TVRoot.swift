@@ -2212,8 +2212,11 @@ private struct TVSearchChipStyle: ButtonStyle {
 /// genuinely focusable, so the Siri Remote and native keyboard keep working.
 private final class TVBlackSearchTextField: UITextField {
     private func applySearchAppearance() {
-        backgroundColor = .black
-        layer.backgroundColor = UIColor.black.cgColor
+        // Use a dark gold-tinted focus surface so tvOS never presents a
+        // bright white field behind the search text.
+        let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
+        backgroundColor = searchSurface
+        layer.backgroundColor = searchSurface.cgColor
         layer.cornerRadius = 8
         layer.masksToBounds = true
     }
@@ -2265,8 +2268,9 @@ private struct TVSearchInput: UIViewRepresentable {
         // UITextField's tvOS focus treatment can paint a light interior over
         // backgroundColor. A stretchable background image keeps the field
         // black through the focus animation as well.
+        let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
         let blackPixel = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
-            UIColor.black.setFill()
+            searchSurface.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
         }
         field.background = blackPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
@@ -2293,10 +2297,10 @@ private struct TVSearchInput: UIViewRepresentable {
             .font: inputFont,
             .foregroundColor: UIColor.white
         ]
-        field.backgroundColor = .black
+        field.backgroundColor = searchSurface
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68), .font: inputFont]
+            attributes: [.foregroundColor: UIColor.white, .font: inputFont]
         )
         field.autocorrectionType = .no
         field.autocapitalizationType = .none
@@ -2312,7 +2316,7 @@ private struct TVSearchInput: UIViewRepresentable {
         field.font = inputFont
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68), .font: inputFont]
+            attributes: [.foregroundColor: UIColor.white, .font: inputFont]
         )
         if field.text != text { field.text = text }
         if !context.coordinator.didSetInitialFocus {
@@ -2333,6 +2337,22 @@ private struct TVSearchInput: UIViewRepresentable {
 
         func textFieldDidBeginEditing(_ textField: UITextField) {
             parent.isFocused = true
+            // Reassert high-contrast text after tvOS applies its focus transition.
+            textField.textColor = .white
+            textField.defaultTextAttributes = [
+                .font: parent.inputFont,
+                .foregroundColor: UIColor.white
+            ]
+            textField.typingAttributes = [
+                .font: parent.inputFont,
+                .foregroundColor: UIColor.white
+            ]
+            if textField.text?.isEmpty != false {
+                textField.attributedPlaceholder = NSAttributedString(
+                    string: "Search the King James Bible",
+                    attributes: [.foregroundColor: UIColor.white, .font: parent.inputFont]
+                )
+            }
         }
 
         func textFieldDidEndEditing(_ textField: UITextField) {
