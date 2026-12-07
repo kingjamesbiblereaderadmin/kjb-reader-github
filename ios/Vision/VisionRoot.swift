@@ -636,20 +636,22 @@ struct VisionReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.frontMatter(colophon, size: textSize, face: face))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 10)
-                            // Owner 2026-12-05: the colophon and the closing
-                            // marker light while the voice reads them.
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(speech.active && {
-                                        if case .endLine = speech.spoken { return true }
-                                        return false
-                                    }() ? Color.accentColor.opacity(0.30) : Color.clear)
-                            )
-                            .id("colophon")
+                        VStack(spacing: 3) {
+                            ForEach(Array(colophonLines(colophon).enumerated()), id: \.offset) { index, line in
+                                Text(AttributedString.frontMatter(line, size: textSize, face: face))
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(speech.active && speech.spoken == .endLine(index)
+                                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    )
+                                    .id("colophon-\(index)")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 10)
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -755,7 +757,11 @@ struct VisionReader: View {
                 default: followsEndMatter = false
                 }
                 guard followsEndMatter else { return }
-                let target = (speech.spoken == .end) ? "end" : "colophon"
+                let target: AnyHashable
+                switch speech.spoken {
+                case .endLine(let index): target = "colophon-\(index)"
+                default: target = "end"
+                }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo(target, anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
@@ -905,6 +911,13 @@ struct VisionReader: View {
             .contentShape(Rectangle())
     }
 
+    /// Match Apple Watch: every printed colophon line is its own speech and highlight unit.
+    private func colophonLines(_ text: String) -> [String] {
+        text.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
     private func listen(announceBook: Bool = true) {
         // Owner 2026-12-04: the PCE title at the start of a book, and only the
         // chapter when the reading carries on inside it. A book has no title
@@ -913,12 +926,14 @@ struct VisionReader: View {
         let announcement = announceBook ? "\(name), chapter \(place.chapter)"
                                         : "Chapter \(place.chapter)"
         let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        let after = [store.front.colophonText(place.abbr, place.chapter),
-                     store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        let colophon = store.front.colophonText(place.abbr, place.chapter)
+        let lines = colophon.map { colophonLines($0) } ?? []
+        let marker = [store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        let after = lines + marker
         speech.start(title: announcement,
                      verses: verses, from: nil, speed: speed,
                      before: before, after: after,
-                     colophonLineCount: store.front.colophonText(place.abbr, place.chapter) == nil ? 0 : 1) {
+                     colophonLineCount: lines.count) {
             // Owner 2026-12-04: keep reading when a chapter ends.
             guard let next = store.neighbour(of: place, step: 1) else { return }
             // Owner 2026-12-05: the end of Malachi hands over to the New
