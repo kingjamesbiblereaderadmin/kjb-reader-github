@@ -215,11 +215,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // tvOS was clipping or audibly jumping at the Psalm 119
-                // stanza-to-verse boundary. Keep one continuous utterance
-                // (a raw newline caused a hard audio jump), but give the stanza
-                // heading the same deliberate ellipsis pause used on Watch.
-                if !".!?;:…".contains(final) { text += " …" }
+                // Keep the stanza heading and its first verse in the same
+                // utterance. A full stop and an ellipsis both produced an
+                // audible break at this boundary on Apple TV; a comma asks
+                // the voice for a short, connected pause without a hard reset.
+                if case .heading = kind {
+                    if !".!?;:,".contains(final) { text += "," }
+                } else if !".!?;:…".contains(final) {
+                    text += " …"
+                }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
