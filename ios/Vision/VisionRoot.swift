@@ -569,12 +569,17 @@ struct VisionReader: View {
                         Text(store.book(place.abbr)?.fullName ?? place.abbr)
                             .kjbFont(30, bold: true)
                             .multilineTextAlignment(.center)
-                        // Owner 2026-12-04: the chapter is the book name's
-                        // colour, not a faded grey.
                         Text("Chapter \(place.chapter)")
                             .kjbFont(18, bold: false)
                     }
                     .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(speech.active && speech.spoken == .announcement
+                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
                     .padding(.bottom, 6)
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
@@ -639,10 +644,12 @@ struct VisionReader: View {
                             // marker light while the voice reads them.
                             .background(
                                 RoundedRectangle(cornerRadius: 6)
-                                    .fill(speech.active && speech.spoken == .end
-                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    .fill(speech.active && {
+                                        if case .endLine = speech.spoken { return true }
+                                        return false
+                                    }() ? Color.accentColor.opacity(0.30) : Color.clear)
                             )
-                            .id("end")
+                            .id("colophon")
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -741,9 +748,16 @@ struct VisionReader: View {
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
-                guard speech.active, speech.spoken == .end else { return }
+                guard speech.active else { return }
+                let followsEndMatter: Bool
+                switch speech.spoken {
+                case .end, .endLine: followsEndMatter = true
+                default: followsEndMatter = false
+                }
+                guard followsEndMatter else { return }
+                let target = (speech.spoken == .end) ? "end" : "colophon"
                 withAnimation(.linear(duration: 0.3)) {
-                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
+                    proxy.scrollTo(target, anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
             .onDisappear { speech.stop() }
@@ -903,7 +917,8 @@ struct VisionReader: View {
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,
                      verses: verses, from: nil, speed: speed,
-                     before: before, after: after) {
+                     before: before, after: after,
+                     colophonLineCount: store.front.colophonText(place.abbr, place.chapter) == nil ? 0 : 1) {
             // Owner 2026-12-04: keep reading when a chapter ends.
             guard let next = store.neighbour(of: place, step: 1) else { return }
             // Owner 2026-12-05: the end of Malachi hands over to the New
