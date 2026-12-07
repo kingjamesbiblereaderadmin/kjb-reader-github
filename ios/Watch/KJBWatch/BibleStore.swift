@@ -52,18 +52,16 @@ final class BibleStore: ObservableObject {
             let books = Self.load("books", as: [BookInfo].self) ?? []
             let gospel = Self.load("gospel", as: [String].self) ?? []
             let front = Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter()
-            let saved: [SavedVerse] = {
-                guard let data = UserDefaults.standard.data(forKey: Self.savedKey),
-                      let list = try? JSONDecoder().decode([SavedVerse].self, from: data) else {
-                    return []
-                }
-                return list.map { item in
-                    var migrated = item
-                    if migrated.mark == nil { migrated.mark = .yellow }
-                    return migrated
-                }
-            }()
-            return (books, gospel, front, saved)
+            let savedData = UserDefaults.standard.data(forKey: Self.savedKey)
+            let originalSaved = savedData.flatMap {
+                try? JSONDecoder().decode([SavedVerse].self, from: $0)
+            } ?? []
+            let saved = originalSaved.map { item in
+                var migrated = item
+                if migrated.mark == nil { migrated.mark = .yellow }
+                return migrated
+            }
+            return (books, gospel, front, saved, saved != originalSaved)
         }.value
         books = loaded.0
         gospel = loaded.1
@@ -71,11 +69,7 @@ final class BibleStore: ObservableObject {
         saved = loaded.3
         // Persist the one-time legacy highlight migration after returning to
         // the main actor; the detached task performs no writes to app state.
-        if let data = UserDefaults.standard.data(forKey: Self.savedKey),
-           let original = try? JSONDecoder().decode([SavedVerse].self, from: data),
-           original != loaded.3 {
-            saveSaved()
-        }
+        if loaded.4 { saveSaved() }
     }
 
     nonisolated static func load<T: Decodable>(_ name: String, as type: T.Type) -> T? {
