@@ -802,11 +802,9 @@ private struct TVReader: View {
             } else {
                 HStack(alignment: .top, spacing: 18) {
                     controlColumn
-                        .background(Color.black)
                         // Keep the player/navigation column in front of the
-                        // moving chapter. The incoming page must never draw
-                        // through the player controls during chapter or stanza
-                        // follow transitions.
+                        // moving chapter. Preserve the player's existing
+                        // appearance and colours.
                         .zIndex(2)
                         .focusSection()
                     chapter
