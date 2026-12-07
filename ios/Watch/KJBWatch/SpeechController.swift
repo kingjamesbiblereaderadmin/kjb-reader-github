@@ -215,15 +215,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // Keep the stanza heading and its first verse in the same
-                // utterance. A full stop and an ellipsis both produced an
-                // audible break at this boundary on Apple TV; a comma asks
-                // the voice for a short, connected pause without a hard reset.
-                if case .heading = kind {
-                    if !".!?;:,".contains(final) { text += "," }
-                } else if !".!?;:…".contains(final) {
-                    text += " …"
-                }
+                // Keep the established continuous-utterance stanza pause.
+                if !".!?;:…".contains(final) { text += " …" }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
@@ -337,7 +330,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             warmup.rate = utterance.rate
             warmup.volume = 0
             warmup.preUtteranceDelay = 0
-            warmup.postUtteranceDelay = 0
+            // Let the synthesizer finish its silent cold-start render and
+            // settle the audio output before the first audible chapter begins.
+            warmup.postUtteranceDelay = 0.4
             speechEngineWarmed = true
             synthesizer.speak(warmup)
         }
