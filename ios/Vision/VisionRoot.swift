@@ -362,6 +362,13 @@ struct VisionTestamentView: View {
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private var lines: [String] { store.front.testamentLines(key) }
+
+    // Keep spoken cue indexes identical to the Watch title page. Empty source
+    // rows are layout spacing only; they must not shift the highlighted line.
+    private var visibleLines: [String] {
+        lines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
     private var first: Place { Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1) }
 
     /// Distinguish the printed title-page blocks without changing their text.
@@ -387,7 +394,7 @@ struct VisionTestamentView: View {
                         }
                         .frame(minHeight: 44)
                     }
-                    ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(AttributedString.frontMatter(line,
                                                           size: 20 * ReaderType.scale(fontStep),
                                                           face: face))
@@ -429,7 +436,7 @@ struct VisionTestamentView: View {
         // A paused title-page reading is still active; resume it instead of
         // stopping and restarting the page from its first line.
         if speech.active { speech.toggle(); return }
-        speech.read(lines: lines, speed: speed, numbered: true) {
+        speech.read(lines: visibleLines, speed: speed, numbered: true) {
             guard continueOn else { return }
             close()
             open(first)
