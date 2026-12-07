@@ -41,6 +41,11 @@ struct KJBVisionApp: App {
 private struct VisionStartupScreen: View {
     var body: some View {
         VStack(spacing: 18) {
+            Image("AppIcon")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 112, height: 112)
+                .clipShape(RoundedRectangle(cornerRadius: 24))
             Text("KJB Reader")
                 .font(.system(size: 34, weight: .semibold))
             ProgressView()
