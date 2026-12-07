@@ -871,6 +871,11 @@ private struct TVReader: View {
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
+        .onChange(of: speech.active) { active in
+            if active && focusedControl == nil {
+                focusedControl = "listen-play"
+            }
+        }
         .onDisappear { speech.stop() }
     }
 
@@ -1241,13 +1246,13 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "listen-slower")
                         .disabled(speed <= 1)
-                        Text("Speed \(min(4, speed))")
+                        Text("Speed \(min(8, speed))/8")
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "listen-faster")
-                        .disabled(speed >= 4)
+                        .disabled(speed >= 8)
                     }
                 }
 
@@ -1408,7 +1413,7 @@ private struct TVReader: View {
     }
 
     private func changeSpeed(_ step: Int) {
-        let next = min(4, max(1, speed + step))
+        let next = min(8, max(1, speed + step))
         guard next != speed else { return }
         speed = next
         if speech.active {
@@ -1914,6 +1919,11 @@ private struct TVTestamentPageView: View {
             guard autoPlay else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
+        .onChange(of: speech.active) { active in
+            if active && focus == nil {
+                focus = "listen-play"
+            }
+        }
         .onDisappear { if !handedOver { speech.stop() } }
     }
 
@@ -1994,14 +2004,14 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "listen-slower")
                         .focusEffectDisabled()
                         .disabled(speed <= 1)
-                        Text("Speed \(min(4, speed))")
+                        Text("Speed \(min(8, speed))/8")
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focus, equals: "listen-faster")
                         .focusEffectDisabled()
-                        .disabled(speed >= 4)
+                        .disabled(speed >= 8)
                     }
                 }
 
@@ -2060,7 +2070,6 @@ private struct TVTestamentPageView: View {
             Spacer(minLength: 0)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Text(line)
-                    .padding(.top, sectionGapBefore(index) * fit)
                     // The main title is the only bold display line. Supporting
                     // wording stays regular, like a traditionally printed title page.
                     .kjbFont(titleSize(for: line) * fit, bold: isMainTitle(index))
@@ -2068,14 +2077,15 @@ private struct TVTestamentPageView: View {
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    // Owner 2026-12-05: each line of the page is lit as it is said
-                    // and kept in view, the same as the phone and the watch.
-                    .id(index)
+                    // Keep the speaking wash on the printed line itself, not the
+                    // large section spacing above it.
                     .background(
                         RoundedRectangle(cornerRadius: 8)
                             .fill(speech.spoken == .frontLine(index)
                                   ? Color.accentColor.opacity(0.28) : Color.clear)
                     )
+                    .padding(.top, sectionGapBefore(index) * fit)
+                    .id(index)
             }
             Rectangle()
                 .fill(Color.accentColor)
@@ -2150,7 +2160,7 @@ private struct TVTestamentPageView: View {
     }
 
     private func changeSpeed(_ step: Int) {
-        let next = min(4, max(1, speed + step))
+        let next = min(8, max(1, speed + step))
         guard next != speed else { return }
         speed = next
         if speech.active {
