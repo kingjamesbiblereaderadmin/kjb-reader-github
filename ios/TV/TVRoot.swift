@@ -2237,8 +2237,12 @@ private struct TVSearchInput: UIViewRepresentable {
         field.textColor = .white
         field.tintColor = .yellow
         field.borderStyle = .none
-        field.layer.cornerRadius = 28
+        field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
+        // Keep tvOS from drawing its default bright white focus platter over
+        // the custom black search field. The SwiftUI container supplies the
+        // visible yellow focus outline instead.
+        field.focusEffect = nil
         field.font = inputFont
         field.attributedPlaceholder = NSAttributedString(
             string: "Search the King James Bible",
@@ -2312,15 +2316,15 @@ private struct TVSearchView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
                     .background {
-                        Capsule().fill(Color.black)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
                     }
                     .overlay {
-                        Capsule().stroke(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
                             typing ? Color.yellow : Color.white.opacity(0.35),
-                            lineWidth: typing ? 3 : 1
+                            lineWidth: typing ? 2 : 1
                         )
                     }
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
