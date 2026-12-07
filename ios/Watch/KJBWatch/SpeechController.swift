@@ -215,9 +215,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // tvOS speech can vocalise or stumble over the Unicode ellipsis
-                // at stanza boundaries. A normal full stop gives it a clean pause.
+                // tvOS was clipping the opening words of Psalm 119's verses
+                // immediately after a stanza heading. End the heading with a
+                // firm sentence break and line boundary so the first verse is
+                // not run into the heading by the speech engine.
                 if !".!?;:".contains(final) { text += "." }
+                if case .heading = kind { text += "\n" }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
