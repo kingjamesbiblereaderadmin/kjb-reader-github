@@ -215,12 +215,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // Keep stanza headings and verses in one continuous utterance.
-                // A Unicode ellipsis was leaving an audible clipped/breathy
-                // artefact at the heading-to-verse boundary. Use a plain full
-                // stop instead; deliberately do not insert a newline or restart
-                // the synthesizer, both of which caused a hard audio jump.
-                if !".!?;:".contains(final) { text += "." }
+                // tvOS was clipping or audibly jumping at the Psalm 119
+                // stanza-to-verse boundary. Keep one continuous utterance
+                // (a raw newline caused a hard audio jump), but give the stanza
+                // heading the same deliberate ellipsis pause used on Watch.
+                if !".!?;:…".contains(final) { text += " …" }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
