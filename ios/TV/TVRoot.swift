@@ -2211,11 +2211,10 @@ private struct TVSearchChipStyle: ButtonStyle {
 /// with the system's bright focused-field background. The text field remains
 /// genuinely focusable, so the Siri Remote and native keyboard keep working.
 private final class TVBlackSearchTextField: UITextField {
-    // Do not let the tvOS focus engine attach its default white focus platter
-    // to the text field. It is made first responder programmatically, so it
-    // can still present the native on-screen keyboard and accept Siri Remote
-    // text input without becoming a focus-engine highlight target.
-    override var canBecomeFocused: Bool { false }
+    // Keep the field in the tvOS focus chain. Without this, the remote
+    // cannot move focus to the search box or navigate naturally through the
+    // search page. The black background image and custom SwiftUI outline
+    // provide the visual treatment instead of relying on the focus platter.
 
     private let searchSurface = UIColor.black
 
