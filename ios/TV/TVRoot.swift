@@ -2291,6 +2291,14 @@ private struct TVSearchInput: UIViewRepresentable {
             .foregroundColor: UIColor.white
         ]
         field.tintColor = .yellow
+        let searchIcon = UIImageView(image: UIImage(systemName: "magnifyingglass"))
+        searchIcon.tintColor = .white
+        searchIcon.contentMode = .scaleAspectFit
+        let iconContainer = UIView(frame: CGRect(x: 0, y: 0, width: 48, height: 44))
+        searchIcon.frame = CGRect(x: 8, y: 7, width: 30, height: 30)
+        iconContainer.addSubview(searchIcon)
+        field.leftView = iconContainer
+        field.leftViewMode = .always
         field.borderStyle = .none
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
@@ -2371,8 +2379,12 @@ private struct TVSearchInput: UIViewRepresentable {
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            // Capture the final typed value before submitting, then dismiss the
+            // keyboard explicitly. This keeps the bound query visible after Enter.
+            parent.text = textField.text ?? parent.text
             parent.onSubmit()
-            return true
+            textField.resignFirstResponder()
+            return false
         }
     }
 }
@@ -2528,11 +2540,13 @@ private struct TVSearchView: View {
             .navigationTitle("")
             .defaultFocus($searchFieldFocused, true)
             .onAppear {
+                // Restore the last submitted keyword instead of reopening with
+                // an empty field. Keep the saved value when leaving this page.
+                if query.isEmpty, !lastSearch.isEmpty { query = lastSearch }
                 // Land the Siri Remote on the search field as soon as this
                 // page opens instead of relying on inferred focus order.
                 DispatchQueue.main.async { searchFieldFocused = true }
             }
-            .onDisappear { lastSearch = "" }
         }
     }
 
