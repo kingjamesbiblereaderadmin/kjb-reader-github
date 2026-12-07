@@ -8,6 +8,16 @@ name: Build visionOS app
 # macOS. Its version record is 1.0, so the marketing version defaults to 1.0 and
 # only the build number moves.
 on:
+  # Automatically compile a Vision Pro simulator build whenever Vision Pro,
+  # its shared native Bible/speech sources, or this workflow changes.
+  # Device archives and App Store uploads remain manual below.
+  push:
+    branches: [main]
+    paths:
+      - "ios/Vision/**"
+      - "ios/Watch/KJBWatch/**"
+      - "ios/SharedFonts/**"
+      - ".github/workflows/build-visionos.yml"
   workflow_dispatch:
     inputs:
       mode:
@@ -73,7 +83,7 @@ jobs:
         run: cd ios/Vision && xcodegen generate
 
       - name: Build for visionOS Simulator
-        if: ${{ github.event.inputs.mode == 'simulator' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         run: |
           set -o pipefail
           xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
