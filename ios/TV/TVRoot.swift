@@ -659,6 +659,17 @@ private struct TVReader: View {
     @State private var testamentPage = false
     @State private var testamentPageKey = "new"
     @State private var testamentPageAutoPlay = false
+    /// Direction of the next page movement: forward enters from the right,
+    /// backward enters from the left, like turning through a book.
+    @State private var transitionEdge: Edge = .trailing
+
+    private var pageTransition: AnyTransition {
+        let exitEdge: Edge = transitionEdge == .trailing ? .leading : .trailing
+        return .asymmetric(
+            insertion: .move(edge: transitionEdge).combined(with: .opacity),
+            removal: .move(edge: exitEdge).combined(with: .opacity)
+        )
+    }
     /// Owner 2026-12-04: true while the reader is landing on a chapter that will
     /// start speaking by itself, so verse 1 never flashes as selected.
     @State private var arrivingWash = false
@@ -779,25 +790,24 @@ private struct TVReader: View {
         Group {
             if testamentPage {
                 TVTestamentPageView(key: testamentPageKey, autoPlay: testamentPageAutoPlay) { next, play in
-                    withAnimation(.easeInOut(duration: 0.28)) {
+                    transitionEdge = .trailing
+                    withAnimation(.easeInOut(duration: 0.38)) {
                         place = next
                         resumeAfterPage = play
                         testamentPageAutoPlay = false
                         testamentPage = false
                     }
                 }
-                .transition(.opacity)
-                // The title page and chapter use the same soft cross-fade.
+                .transition(pageTransition)
             } else {
                 HStack(alignment: .top, spacing: 18) {
                     controlColumn
                         .focusSection()
                     chapter
                         .id(place)
-                        .transition(.opacity)
+                        .transition(pageTransition)
                         .focusSection()
                 }
-                .transition(.opacity)
             }
         }
         .navigationTitle("")
@@ -1170,7 +1180,8 @@ private struct TVReader: View {
                             testamentPageKey = place.abbr == "GEN" ? "old" : "new"
                             testamentPageAutoPlay = false
                             resumeAfterPage = false
-                            withAnimation(.easeInOut(duration: 0.28)) {
+                            transitionEdge = .leading
+                            withAnimation(.easeInOut(duration: 0.38)) {
                                 testamentPage = true
                             }
                         } label: {
@@ -1191,12 +1202,14 @@ private struct TVReader: View {
                                 testamentPageKey = "new"
                                 testamentPageAutoPlay = false
                                 resumeAfterPage = false
-                                withAnimation(.easeInOut(duration: 0.28)) {
+                                transitionEdge = .leading
+                                withAnimation(.easeInOut(duration: 0.38)) {
                                     testamentPage = true
                                 }
                                 return
                             }
-                            withAnimation(.easeInOut(duration: 0.24)) {
+                            transitionEdge = .leading
+                            withAnimation(.easeInOut(duration: 0.34)) {
                                 place = previous
                                 focusedVerse = nil
                             }
@@ -1212,7 +1225,8 @@ private struct TVReader: View {
                             autoPlayCancelled = true
                             autoPlayUsed = true
                             speech.stop()
-                            withAnimation(.easeInOut(duration: 0.24)) {
+                            transitionEdge = .trailing
+                            withAnimation(.easeInOut(duration: 0.34)) {
                                 place = next
                                 focusedVerse = nil
                             }
@@ -1472,14 +1486,16 @@ private struct TVReader: View {
                 speech.stop()
                 testamentPageKey = "new"
                 testamentPageAutoPlay = true
-                withAnimation(.easeInOut(duration: 0.28)) {
+                transitionEdge = .trailing
+                withAnimation(.easeInOut(duration: 0.38)) {
                     testamentPage = true
                 }
                 return
             }
             guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
-            withAnimation(.easeInOut(duration: 0.24)) {
+            transitionEdge = .trailing
+            withAnimation(.easeInOut(duration: 0.34)) {
                 place = next
             }
             listen(from: nil, announceBook: !sameBook)
