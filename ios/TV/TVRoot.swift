@@ -2207,20 +2207,84 @@ private struct TVSearchChipStyle: ButtonStyle {
     }
 }
 
-/// Native SwiftUI search input. Keeping text entry in SwiftUI avoids
-/// mixing UIKit first-responder handling with tvOS remote focus navigation.
-private struct TVSearchInput: View {
+/// UIKit input avoids the bright native tvOS SwiftUI focus platter.
+private struct TVSearchInput: UIViewRepresentable {
     @Binding var text: String
-    @FocusState.Binding var isFocused: Bool
+    @Binding var isFocused: Bool
+    @Environment(\.readerFace) private var readerFace
+    @Environment(\.readerScale) private var readerScale
     let onSubmit: () -> Void
 
-    var body: some View {
-        TextField("Search the King James Bible", text: $text)
-            .textFieldStyle(.plain)
-            .foregroundStyle(Color.white)
-            .tint(.yellow)
-            .focused($isFocused)
-            .onSubmit(onSubmit)
+    private var inputFont: UIFont {
+        let size = 21 * readerScale
+        switch readerFace {
+        case .serif:
+            return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
+        case .sans:
+            return .systemFont(ofSize: size)
+        case .dyslexic:
+            return UIFont(name: "OpenDyslexic-Regular", size: size) ?? .systemFont(ofSize: size)
+        case .legible:
+            return UIFont(name: "AtkinsonHyperlegible-Regular", size: size) ?? .systemFont(ofSize: size)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextField {
+        let field = UITextField()
+        field.backgroundColor = .black
+        field.textColor = .white
+        field.tintColor = .yellow
+        field.borderStyle = .none
+        field.layer.cornerRadius = 28
+        field.layer.masksToBounds = true
+        field.font = inputFont
+        field.attributedPlaceholder = NSAttributedString(
+            string: "Search the King James Bible",
+            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.68)]
+        )
+        field.autocorrectionType = .no
+        field.autocapitalizationType = .none
+        field.returnKeyType = .search
+        field.delegate = context.coordinator
+        field.addTarget(context.coordinator, action: #selector(Coordinator.textChanged(_:)),
+                        for: .editingChanged)
+        return field
+    }
+
+    func updateUIView(_ field: UITextField, context: Context) {
+        context.coordinator.parent = self
+        field.font = inputFont
+        if field.text != text { field.text = text }
+        if !context.coordinator.didSetInitialFocus {
+            context.coordinator.didSetInitialFocus = true
+            DispatchQueue.main.async { field.becomeFirstResponder() }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: TVSearchInput
+        var didSetInitialFocus = false
+
+        init(_ parent: TVSearchInput) { self.parent = parent }
+
+        @objc func textChanged(_ sender: UITextField) {
+            parent.text = sender.text ?? ""
+        }
+
+        func textFieldDidBeginEditing(_ textField: UITextField) {
+            parent.isFocused = true
+        }
+
+        func textFieldDidEndEditing(_ textField: UITextField) {
+            parent.isFocused = false
+        }
+
+        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            parent.onSubmit()
+            return true
+        }
     }
 }
 
@@ -2231,13 +2295,8 @@ private struct TVSearchView: View {
     @StateObject private var search = BibleSearch()
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
-    @FocusState private var typing = false
+    @State private var typing = false
     @FocusState private var focusedResult: String?
-    // Give tvOS a definite SwiftUI focus target as soon as this side page opens.
-    // The search field is a UIKit representable and must not be the initial
-    // focus target; doing so can leave the Siri Remote without a stable target.
-    private enum SearchFocus: Hashable { case allScope }
-    @FocusState private var focusedControl: SearchFocus?
     let goHome: () -> Void
     @State private var opened: Place?
     @State private var wholeWords = false
@@ -2248,36 +2307,20 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                GeometryReader { geometry in
-                    HStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 19, weight: .medium))
-                            .foregroundStyle(Color.white)
-                            .frame(width: 24)
-                            .accessibilityHidden(true)
-                        TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
-                            .frame(width: max(1, geometry.size.width - 68), height: 54)
-                            .focusEffectDisabled()
-                            .defaultHoverEffect(nil)
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(width: geometry.size.width, height: 54, alignment: .leading)
+                TVSearchInput(text: $query, isFocused: $typing, onSubmit: run)
+                    .padding(.horizontal, 18)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
                     .background {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(Color(red: 0.10, green: 0.11, blue: 0.13))
+                        Capsule().fill(Color.black)
                     }
                     .overlay {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .stroke(
-                                typing ? Color.yellow : Color.white.opacity(0.24),
-                                lineWidth: typing ? 2 : 1
-                            )
+                        Capsule().stroke(
+                            typing ? Color.yellow : Color.white.opacity(0.35),
+                            lineWidth: typing ? 3 : 1
+                        )
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    .focusEffectDisabled()
-                    .defaultHoverEffect(nil)
-                }
-                .frame(height: 54)
+                    .clipShape(Capsule())
 
                 HStack(spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
@@ -2289,9 +2332,7 @@ private struct TVSearchView: View {
                                   systemImage: scope == option ? "largecircle.fill.circle" : "circle")
                                 .kjbFont(16)
                         }
-                        .buttonStyle(TVSearchChipStyle(selected: scope == option))
-                        .focused($focusedControl, equals: option == .all ? .allScope : nil)
-                        .focusEffectDisabled()
+                        .buttonStyle(.bordered)
                     }
                     Button {
                         wholeWords.toggle()
@@ -2301,8 +2342,7 @@ private struct TVSearchView: View {
                               systemImage: wholeWords ? "checkmark.square.fill" : "square")
                             .kjbFont(16)
                     }
-                    .buttonStyle(TVSearchChipStyle(selected: wholeWords))
-                    .focusEffectDisabled()
+                    .buttonStyle(.bordered)
 
                     Spacer(minLength: 0)
                     if search.searched && !search.hits.isEmpty {
@@ -2321,18 +2361,6 @@ private struct TVSearchView: View {
                         .kjbFont(18)
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
-                    Spacer(minLength: 0)
-                } else if query.isEmpty && !search.searched {
-                    Spacer(minLength: 0)
-                    VStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 44, weight: .light))
-                            .foregroundStyle(Color.white.opacity(0.35))
-                        Text("Type a word or phrase, then press Return")
-                            .kjbFont(18)
-                            .foregroundStyle(Color.white.opacity(0.6))
-                    }
-                    .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                 } else {
                     ScrollView {
@@ -2368,14 +2396,6 @@ private struct TVSearchView: View {
                                                   ? Color(red: 0.055, green: 0.075, blue: 0.11)
                                                   : Color.white.opacity(0.055))
                                     }
-                                    .overlay(alignment: .leading) {
-                                        Capsule()
-                                            .fill(Color.yellow)
-                                            .frame(width: 5)
-                                            .padding(.vertical, 10)
-                                            .padding(.leading, 5)
-                                            .opacity(focusedResult == hit.reference ? 1 : 0)
-                                    }
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .stroke(focusedResult == hit.reference
@@ -2403,16 +2423,7 @@ private struct TVSearchView: View {
                          onMainMenu: goHome)
             }
             .navigationTitle("")
-            .onAppear {
-                // Start on a real SwiftUI button, not the embedded UIKit field.
-                // This prevents the focus engine becoming stranded when Search
-                // is opened from the main-menu row.
-                focusedControl = .allScope
-            }
-            .onDisappear {
-                focusedControl = nil
-                lastSearch = ""
-            }
+            .onDisappear { lastSearch = "" }
         }
     }
 
