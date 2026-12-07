@@ -249,6 +249,7 @@ private struct TVMenuRowStyle: ButtonStyle {
 
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
+    @Environment(\.readerScale) private var readerScale
     let selected: String?
     let selectedPage: TVPage?
     let activePage: TVPage?
@@ -260,10 +261,10 @@ private struct TVBookList: View {
         GeometryReader { geometry in
             // Keep individual rows compact with modest breathing room. The larger
             // separation belongs between the Menu, Old Testament and New Testament sections.
-            let rowHeight = min(46, max(34, geometry.size.height * 0.046))
+            let rowHeight = min(46, max(34, geometry.size.height * 0.046)) * readerScale
             let rowGap = min(7, max(5, geometry.size.height * 0.0055))
             let rowVerticalInset = min(2, max(1, geometry.size.height * 0.0018))
-            let headerHeight = min(42, max(32, geometry.size.height * 0.041))
+            let headerHeight = min(42, max(32, geometry.size.height * 0.041)) * readerScale
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
             ScrollView {
@@ -419,7 +420,7 @@ private struct TVBookList: View {
                 Text(String(b.name.prefix(1)))
                     .kjbFont(14, bold: true)
                     .foregroundStyle(.black.opacity(0.75))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 20 * readerScale, height: 20 * readerScale)
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
                     .kjbFont(18)
