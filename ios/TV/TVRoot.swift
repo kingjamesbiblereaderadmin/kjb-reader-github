@@ -2211,14 +2211,20 @@ private struct TVSearchChipStyle: ButtonStyle {
 /// with the system's bright focused-field background. The text field remains
 /// genuinely focusable, so the Siri Remote and native keyboard keep working.
 private final class TVBlackSearchTextField: UITextField {
+    // Do not let the tvOS focus engine attach its default white focus platter
+    // to the text field. It is made first responder programmatically, so it
+    // can still present the native on-screen keyboard and accept Siri Remote
+    // text input without becoming a focus-engine highlight target.
+    override var canBecomeFocused: Bool { false }
+
+    private let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
+
     private func applySearchAppearance() {
-        // Use a dark gold-tinted focus surface so tvOS never presents a
-        // bright white field behind the search text.
-        let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
         backgroundColor = searchSurface
         layer.backgroundColor = searchSurface.cgColor
         layer.cornerRadius = 8
         layer.masksToBounds = true
+        setNeedsDisplay()
     }
 
     override func didUpdateFocus(in context: UIFocusUpdateContext,
@@ -2269,12 +2275,12 @@ private struct TVSearchInput: UIViewRepresentable {
         // backgroundColor. A stretchable background image keeps the field
         // black through the focus animation as well.
         let searchSurface = UIColor(red: 0.20, green: 0.16, blue: 0.035, alpha: 1)
-        let blackPixel = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
+        let goldPixel = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
             searchSurface.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
         }
-        field.background = blackPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
-        field.disabledBackground = blackPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
+        field.background = goldPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
+        field.disabledBackground = goldPixel.resizableImage(withCapInsets: .zero, resizingMode: .stretch)
         field.textColor = .white
         field.defaultTextAttributes = [
             .font: inputFont,
