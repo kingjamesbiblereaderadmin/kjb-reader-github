@@ -2231,7 +2231,7 @@ private struct TVSearchView: View {
     @StateObject private var search = BibleSearch()
     @State private var query = ""
     @AppStorage(Pref.search) private var lastSearch = ""
-    @State private var typing = false
+    @FocusState private var typing = false
     @FocusState private var focusedResult: String?
     // Give tvOS a definite SwiftUI focus target as soon as this side page opens.
     // The search field is a UIKit representable and must not be the initial
