@@ -45,7 +45,23 @@ function DiscordIcon({ className }) {
   );
 }
 
-const RESOURCES = [];
+const RESOURCES = [
+  {
+    category: 'KJB Resources',
+    icon: BookOpen,
+    bg: 'bg-amber-50 dark:bg-amber-950/30',
+    color: 'text-amber-700 dark:text-amber-300',
+    expandable: true,
+    items: [
+      {
+        title: 'YouTube Video Resource',
+        desc: 'Video resource for further study.',
+        url: 'https://www.youtube.com/watch?v=huz4PDShKvQ',
+        label: 'Watch on YouTube',
+      },
+    ],
+  },
+];
 
 export default function ResourcesPage() {
   const [expandedSections, setExpandedSections] = useState(() => ({
