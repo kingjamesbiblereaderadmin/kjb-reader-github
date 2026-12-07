@@ -29,10 +29,11 @@ final class BibleStore: ObservableObject {
            let place = try? JSONDecoder().decode(Place.self, from: data) {
             last = place
         }
-        if let data = UserDefaults.standard.data(forKey: Self.savedKey),
+        if !deferInitialLoad,
+           let data = UserDefaults.standard.data(forKey: Self.savedKey),
            let list = try? JSONDecoder().decode([SavedVerse].self, from: data) {
-            // Every saved verse is a colour highlight. Older saved-only entries
-            // receive the default yellow highlight during migration.
+            // Watch and Apple TV retain eager loading. Vision Pro decodes saved
+            // highlights after its lightweight launch screen has appeared.
             saved = list.map { item in
                 var migrated = item
                 if migrated.mark == nil { migrated.mark = .yellow }
@@ -51,11 +52,30 @@ final class BibleStore: ObservableObject {
             let books = Self.load("books", as: [BookInfo].self) ?? []
             let gospel = Self.load("gospel", as: [String].self) ?? []
             let front = Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter()
-            return (books, gospel, front)
+            let saved: [SavedVerse] = {
+                guard let data = UserDefaults.standard.data(forKey: Self.savedKey),
+                      let list = try? JSONDecoder().decode([SavedVerse].self, from: data) else {
+                    return []
+                }
+                return list.map { item in
+                    var migrated = item
+                    if migrated.mark == nil { migrated.mark = .yellow }
+                    return migrated
+                }
+            }()
+            return (books, gospel, front, saved)
         }.value
         books = loaded.0
         gospel = loaded.1
         front = loaded.2
+        saved = loaded.3
+        // Persist the one-time legacy highlight migration after returning to
+        // the main actor; the detached task performs no writes to app state.
+        if let data = UserDefaults.standard.data(forKey: Self.savedKey),
+           let original = try? JSONDecoder().decode([SavedVerse].self, from: data),
+           original != loaded.3 {
+            saveSaved()
+        }
     }
 
     nonisolated static func load<T: Decodable>(_ name: String, as type: T.Type) -> T? {
