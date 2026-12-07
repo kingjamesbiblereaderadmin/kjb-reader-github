@@ -2207,108 +2207,20 @@ private struct TVSearchChipStyle: ButtonStyle {
     }
 }
 
-/// Keep the editable control dark even while tvOS moves focus onto it.
-private final class TVSearchUITextField: UITextField {
-    private let searchFill = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        backgroundColor = searchFill
-        textColor = .white
-        tintColor = .yellow
-    }
-
-    override func didUpdateFocus(in context: UIFocusUpdateContext,
-                                 with coordinator: UIFocusAnimationCoordinator) {
-        super.didUpdateFocus(in: context, with: coordinator)
-        coordinator.addCoordinatedAnimations {
-            self.backgroundColor = self.searchFill
-            self.textColor = .white
-            self.tintColor = .yellow
-        }
-    }
-}
-
-/// UIKit input avoids the bright native tvOS SwiftUI focus platter.
-private struct TVSearchInput: UIViewRepresentable {
+/// Native SwiftUI search input. Keeping text entry in SwiftUI avoids
+/// mixing UIKit first-responder handling with tvOS remote focus navigation.
+private struct TVSearchInput: View {
     @Binding var text: String
-    @Binding var isFocused: Bool
-    @Environment(\.readerFace) private var readerFace
-    @Environment(\.readerScale) private var readerScale
+    @FocusState.Binding var isFocused: Bool
     let onSubmit: () -> Void
 
-    private var inputFont: UIFont {
-        let size = 21 * readerScale
-        switch readerFace {
-        case .serif:
-            return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
-        case .sans:
-            return .systemFont(ofSize: size)
-        case .dyslexic:
-            return UIFont(name: "OpenDyslexic-Regular", size: size) ?? .systemFont(ofSize: size)
-        case .legible:
-            return UIFont(name: "AtkinsonHyperlegible-Regular", size: size) ?? .systemFont(ofSize: size)
-        }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    func makeUIView(context: Context) -> UITextField {
-        let field = TVSearchUITextField()
-        field.backgroundColor = UIColor(red: 0.10, green: 0.11, blue: 0.13, alpha: 1)
-        field.textColor = .white
-        field.tintColor = .yellow
-        field.borderStyle = .none
-        field.layer.cornerRadius = 8
-        field.layer.masksToBounds = true
-        field.font = inputFont
-        // The placeholder must remain fully legible on the dark field.
-        field.attributedPlaceholder = NSAttributedString(
-            string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white]
-        )
-        field.autocorrectionType = .no
-        field.autocapitalizationType = .none
-        field.returnKeyType = .search
-        field.delegate = context.coordinator
-        field.addTarget(context.coordinator, action: #selector(Coordinator.textChanged(_:)),
-                        for: .editingChanged)
-        return field
-    }
-
-    func updateUIView(_ field: UITextField, context: Context) {
-        context.coordinator.parent = self
-        field.font = inputFont
-        if field.text != text { field.text = text }
-        // Do not call becomeFirstResponder here. tvOS presents its on-screen
-        // keyboard as soon as a UITextField becomes first responder, which traps
-        // the remote in text entry when the Search page first appears. Let the
-        // focus engine enter the field only when the viewer selects it.
-    }
-
-    final class Coordinator: NSObject, UITextFieldDelegate {
-        var parent: TVSearchInput
-
-        init(_ parent: TVSearchInput) { self.parent = parent }
-
-        @objc func textChanged(_ sender: UITextField) {
-            parent.text = sender.text ?? ""
-        }
-
-        func textFieldDidBeginEditing(_ textField: UITextField) {
-            parent.isFocused = true
-        }
-
-        func textFieldDidEndEditing(_ textField: UITextField) {
-            parent.isFocused = false
-        }
-
-        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-            parent.text = textField.text ?? ""
-            textField.resignFirstResponder()
-            parent.onSubmit()
-            return false
-        }
+    var body: some View {
+        TextField("Search the King James Bible", text: $text)
+            .textFieldStyle(.plain)
+            .foregroundStyle(Color.white)
+            .tint(.yellow)
+            .focused($isFocused)
+            .onSubmit(onSubmit)
     }
 }
 
