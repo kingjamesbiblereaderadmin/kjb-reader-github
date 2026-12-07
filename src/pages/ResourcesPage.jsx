@@ -54,8 +54,8 @@ const RESOURCES = [
     expandable: true,
     items: [
       {
-        title: 'YouTube Video Resource',
-        desc: 'Video resource for further study.',
+        title: 'The TBS Greek Doesn’t Match the KJB',
+        desc: 'A video discussing how the TBS Greek does not match the King James Bible.',
         url: 'https://www.youtube.com/watch?v=huz4PDShKvQ',
         label: 'Watch on YouTube',
       },
