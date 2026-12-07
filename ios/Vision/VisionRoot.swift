@@ -22,89 +22,97 @@ struct VisionRoot: View {
     @State private var testamentCarry = false
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                // Owner 2026-12-04: the pages sit above the books, where they are
-                // found first, instead of under all sixty-six.
-                Section("Pages") {
-                    Button("Gospel") { page = .gospel }
-                        .visionTap()
-                        .keyboardShortcut("g", modifiers: .command)
-                    Button("Resources") { page = .resources }
-                        .visionTap()
-                        .keyboardShortcut("r", modifiers: .command)
-                    Button("Search") { page = .search }
-                        .visionTap()
-                        .keyboardShortcut("f", modifiers: .command)
-                    Button("About") { page = .about }
-                        .visionTap()
-                        .keyboardShortcut("i", modifiers: .command)
-                    Button("Text") { page = .text }
-                        .visionTap()
-                        .keyboardShortcut(",", modifiers: .command)
+        // A fixed sidebar is deliberate here. NavigationSplitView automatically
+        // hides its sidebar at narrower visionOS window sizes, which made the
+        // entire book list disappear when the reader resized the window.
+        NavigationStack {
+            HStack(alignment: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    Text("KJB Reader")
+                        .font(.system(size: 22, weight: .semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 14)
+                    List {
+                        // Keep pages above the books so they are found first.
+                        Section("Pages") {
+                            Button("Gospel") { page = .gospel }
+                                .visionTap()
+                                .keyboardShortcut("g", modifiers: .command)
+                            Button("Resources") { page = .resources }
+                                .visionTap()
+                                .keyboardShortcut("r", modifiers: .command)
+                            Button("Search") { page = .search }
+                                .visionTap()
+                                .keyboardShortcut("f", modifiers: .command)
+                            Button("About") { page = .about }
+                                .visionTap()
+                                .keyboardShortcut("i", modifiers: .command)
+                            Button("Text") { page = .text }
+                                .visionTap()
+                                .keyboardShortcut(",", modifiers: .command)
+                        }
+                        Section("Old Testament") {
+                            Button("Title Page") { testament = "old" }
+                                .visionTap()
+                            ForEach(store.books.filter { $0.ot }) { b in
+                                Button(b.name) { book = b }
+                                    .lineLimit(1)
+                                    .visionTap()
+                            }
+                        }
+                        Section("New Testament") {
+                            Button("Title Page") { testament = "new" }
+                                .visionTap()
+                            ForEach(store.books.filter { !$0.ot }) { b in
+                                Button(b.name) { book = b }
+                                    .lineLimit(1)
+                                    .visionTap()
+                            }
+                        }
+                    }
+                    .scrollIndicators(.visible)
                 }
-                Section("Old Testament") {
-                    Button("Title Page") { testament = "old" }
-                        .visionTap()
-                    ForEach(store.books.filter { $0.ot }) { b in
-                        Button(b.name) { book = b }
-                            .lineLimit(1)
-                            .visionTap()
+                .frame(width: 280)
+                Divider()
+                Group {
+                    if let book {
+                        VisionChapterPicker(book: book, open: { picked in
+                            place = picked
+                            self.book = nil
+                        }, close: { self.book = nil })
+                    } else if let key = testament {
+                        VisionTestamentView(key: key,
+                                            carryOn: testamentCarry,
+                                            carryDone: { testamentCarry = false },
+                                            close: { testament = nil },
+                                            open: { picked in
+                                                testament = nil
+                                                book = nil
+                                                place = picked
+                                                carryOnOpen = true
+                                            })
+                    } else {
+                        VisionReader(place: place,
+                                     chapters: {
+                            self.book = store.book(place.abbr)
+                        },
+                                     openTestament: { key in
+                                         testament = key == "old" ? "old" : "new"
+                                         testamentCarry = true
+                                     },
+                                     showTestament: { key in
+                                         testament = key == "old" ? "old" : "new"
+                                     },
+                                     carryOn: carryOnOpen,
+                                     carryDone: { carryOnOpen = false })
                     }
                 }
-                Section("New Testament") {
-                    Button("Title Page") { testament = "new" }
-                        .visionTap()
-                    ForEach(store.books.filter { !$0.ot }) { b in
-                        Button(b.name) { book = b }
-                            .lineLimit(1)
-                            .visionTap()
-                    }
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .navigationSplitViewColumnWidth(min: 250, ideal: 290, max: 400)
-            // Owner 2026-12-05: the contents show a scroll bar the eyes can take
-            // hold of and drag, instead of one that only appears while scrolling.
-            .scrollIndicators(.visible)
             .navigationTitle("KJB Reader")
-        } detail: {
-            if let book {
-                VisionChapterPicker(book: book, open: { picked in
-                    place = picked
-                    self.book = nil
-                }, close: { self.book = nil })
-            } else if let key = testament {
-                VisionTestamentView(key: key,
-                                    carryOn: testamentCarry,
-                                    carryDone: { testamentCarry = false },
-                                    close: { testament = nil },
-                                    open: { picked in
-                                        testament = nil
-                                        book = nil
-                                        place = picked
-                                        carryOnOpen = true
-                                    })
-            } else {
-                VisionReader(place: place,
-                             chapters: {
-                    // "Chapters" in the reader: back to this book's chapter grid.
-                    self.book = store.book(place.abbr)
-                },
-                             openTestament: { key in
-                                 testament = key == "old" ? "old" : "new"
-                                 testamentCarry = true
-                             },
-                             showTestament: { key in
-                                 testament = key == "old" ? "old" : "new"
-                             },
-                             // Owner 2026-12-05: a title page hands the reading
-                             // on, so the chapter it opens speaks at once.
-                             carryOn: carryOnOpen,
-                             carryDone: { carryOnOpen = false })
-            }
         }
-        // Owner 2026-12-04: a floor under the whole window, so the sidebar and the
-        // text never squeeze each other.
+        // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
         .sheet(item: $page) { item in
             switch item {
@@ -515,6 +523,7 @@ struct VisionReader: View {
     @Environment(\.dismiss) private var dismiss
     /// Chapter JSON is loaded off the main thread by the Vision-only cache.
     @State private var verses: [Verse] = []
+    @State private var isLoadingChapter = false
     /// Owner 2026-12-05: where each verse sits and how tall the page is, so a
     /// verse already in view is read where it stands.
     @State private var rows: [Int: CGRect] = [:]
@@ -668,11 +677,13 @@ struct VisionReader: View {
             // is now lazy: SwiftUI creates attributed text only for rows it needs,
             // rather than formatting every verse before the page can respond.
             .task(id: chapterKey) {
+                isLoadingChapter = true
                 let loaded = await VisionBibleLoader.shared.verses(
                     place.abbr, chapter: place.chapter
                 )
                 guard !Task.isCancelled else { return }
                 verses = loaded
+                isLoadingChapter = false
                 // Wait for the lazy stack to create the requested row before
                 // scrolling to a verse opened from Search.
                 if let chosen = highlightVerse {
@@ -690,6 +701,18 @@ struct VisionReader: View {
                 }
             }
             // Reading aloud owns the scroll here too.
+            .overlay {
+                if isLoadingChapter {
+                    VStack(spacing: 12) {
+                        ProgressView()
+                        Text("Loading chapter…")
+                            .font(.system(size: 16, weight: .medium))
+                    }
+                    .padding(24)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    .allowsHitTesting(false)
+                }
+            }
             .coordinateSpace(name: "page")
             .onPreferenceChange(PageRows.self) { rows = $0 }
             .background(
