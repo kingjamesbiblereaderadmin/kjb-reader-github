@@ -6,9 +6,9 @@ import SwiftUI
 /// phone app uses), and keeps the reader's place, saved verses and highlights.
 @MainActor
 final class BibleStore: ObservableObject {
-    let books: [BookInfo]
-    let gospel: [String]
-    let front: FrontMatter
+    private(set) var books: [BookInfo]
+    private(set) var gospel: [String]
+    private(set) var front: FrontMatter
 
     @Published var last: Place? {
         didSet { saveLast() }
@@ -19,10 +19,12 @@ final class BibleStore: ObservableObject {
     private static let lastKey = "kjb.last"
     private static let savedKey = "kjb.saved"
 
-    init() {
-        books = Self.load("books", as: [BookInfo].self) ?? []
-        gospel = Self.load("gospel", as: [String].self) ?? []
-        front = Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter()
+    init(deferInitialLoad: Bool = false) {
+        // Vision Pro defers bundled JSON decoding until after its launch view
+        // has appeared. Watch and Apple TV keep their existing eager loading.
+        books = deferInitialLoad ? [] : (Self.load("books", as: [BookInfo].self) ?? [])
+        gospel = deferInitialLoad ? [] : (Self.load("gospel", as: [String].self) ?? [])
+        front = deferInitialLoad ? FrontMatter() : (Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter())
         if let data = UserDefaults.standard.data(forKey: Self.lastKey),
            let place = try? JSONDecoder().decode(Place.self, from: data) {
             last = place
@@ -38,6 +40,22 @@ final class BibleStore: ObservableObject {
             }
             if saved != list { saveSaved() }
         }
+    }
+
+    /// Vision Pro calls this after its launch screen is visible. File reads and
+    /// JSON decoding happen on a detached task; published app data is assigned
+    /// back on the main actor when decoding has finished.
+    func loadInitialData() async {
+        guard books.isEmpty else { return }
+        let loaded = await Task.detached(priority: .userInitiated) {
+            let books = Self.load("books", as: [BookInfo].self) ?? []
+            let gospel = Self.load("gospel", as: [String].self) ?? []
+            let front = Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter()
+            return (books, gospel, front)
+        }.value
+        books = loaded.0
+        gospel = loaded.1
+        front = loaded.2
     }
 
     nonisolated static func load<T: Decodable>(_ name: String, as type: T.Type) -> T? {
