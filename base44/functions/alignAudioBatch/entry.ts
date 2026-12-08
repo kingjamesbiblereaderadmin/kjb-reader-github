@@ -3,13 +3,26 @@ import { secrets } from 'base44:runtime';
 import { measureRecordedWords } from '../../shared/recordedWordTiming.ts';
 import { recordingTimingQuery, timingReference } from '../../shared/timingScope.ts';
 
+// The GitHub Actions schedule carries a token of its own, so timing can be
+// measured from the repository without an admin session and without copying
+// an admin's credentials into it.
+function hasBulkToken(req) {
+  const given = req.headers.get('x-kjb-bulk-token') || '';
+  if (!given) return false;
+  return [Deno.env.get('TTS_BULK_TOKEN'), Deno.env.get('KJB_CRON_TOKEN'), Deno.env.get('GITHUB_CRON_TOKEN')]
+    .filter(Boolean)
+    .some((token) => token === given);
+}
+
 // Admin-only backfill over the EXISTING recordings. Never accepts caller audio.
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => e.status === 401 ? null : Promise.reject(e));
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!hasBulkToken(req)) {
+      const user = await base44.auth.me().catch((e) => e.status === 401 ? null : Promise.reject(e));
+      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
     const body = await req.json().catch(() => ({}));
     const key = secrets.get('Azure');
     if (!key) return Response.json({ error: 'Speech key is not configured' }, { status: 503 });
