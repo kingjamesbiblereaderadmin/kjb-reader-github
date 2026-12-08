@@ -1,13 +1,4 @@
-// The Hebrew letters that head the stanzas of Psalm 119, as the Authorised
-// Version prints them (ALEPH … TAU). Lower-case syllables, because an all-caps
-// spelling makes a neural voice read the letters out one by one.
-const STANZA_NAMES: Record<string, string> = {
-  aleph: 'ah-lef', beth: 'beth', gimel: 'gih-mel', daleth: 'dah-leth',
-  he: 'hay', vau: 'vaw', zain: 'zay-in', cheth: 'khet', teth: 'teth',
-  jod: 'yode', caph: 'kaf', lamed: 'lah-med', mem: 'mem', nun: 'noon',
-  samech: 'sah-mek', ain: 'ah-yin', pe: 'pay', tsaddi: 'tsah-dee',
-  koph: 'kofe', resch: 'resh', schin: 'sheen', tau: 'taw',
-};
+import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 
 // One source-cleaning path for live speech, batch speech and repair selection.
 // Only spoken input changes. The printed Bible is never modified.
@@ -40,8 +31,10 @@ export function normalizeSpeechText(raw) {
   // letters, and the voice says them as such ("he", "pea", "jod") instead of
   // "hay", "pay", "yode". No verse can be affected.
   if (/^[A-Za-z]+[.,]?$/.test(whole)) {
-    const stanza = STANZA_NAMES[whole.replace(/[^A-Za-z]/g, '').toLowerCase()];
-    if (stanza) return stanza;
+    const key = whole.replace(/[^A-Za-z]/g, '').toLowerCase()
+      .replace(/^tsaddi$/, 'tzaddi').replace(/^resch$/, 'resh');
+    const stanza = STANZA_PRONUNCIATIONS[key];
+    if (stanza?.spoken) return stanza.spoken;
   }
   return whole;
 }

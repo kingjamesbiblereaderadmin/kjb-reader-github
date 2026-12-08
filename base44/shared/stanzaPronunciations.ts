@@ -24,9 +24,9 @@ export const STANZA_PRONUNCIATIONS = {
   samech: { spoken: null, ipa: null, entry: 'samekh', revision: 81987126 },
   ain: { spoken: 'eye-in', ipa: 'ˈaɪ.ɪn', entry: 'ayin', revision: 93678587 },
   pe: { spoken: 'pay', ipa: 'peɪ', entry: 'pe', revision: 96018081 },
-  tsaddi: { spoken: 'tsah-dee', ipa: 'ˈtsɑːdi', entry: 'tsade', revision: 95497996 },
+  tzaddi: { spoken: 'tsah-dee', ipa: 'ˈtsɑːdi', entry: 'tsade', revision: 95497996 },
   koph: { spoken: 'cough', ipa: 'kɒf', entry: 'qoph', revision: 92944372 },
-  resch: { spoken: 'resh', ipa: 'ɹɛʃ', entry: 'resh', revision: 93626012 },
+  resh: { spoken: 'resh', ipa: 'ɹɛʃ', entry: 'resh', revision: 93626012 },
   schin: { spoken: 'shin', ipa: 'ʃɪn', entry: 'shin', revision: 95613500 },
   tau: { spoken: 'taw', ipa: 'tɔː', entry: 'tau', revision: 96167191 },
 };

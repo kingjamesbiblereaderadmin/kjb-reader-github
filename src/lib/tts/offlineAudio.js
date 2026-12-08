@@ -30,7 +30,7 @@ const INDEX_KEY = 'index';
 // audio-4: the British (RP) re-voice gave nearly every verse a new clip URL.
 // Bumping the label makes every device fetch the index again at once instead of
 // keeping a day-old one that still points at the older take.
-const INDEX_REVISION = 'audio-4';
+const INDEX_REVISION = 'audio-5-wiktionary-stanzas';
 const INDEX_MAX_AGE = 24 * 60 * 60 * 1000;
 const PROGRESS_EVERY = 10;
 

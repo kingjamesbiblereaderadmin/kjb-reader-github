@@ -356,8 +356,11 @@ function splitEth(text: string) {
 // Three or more letters are required before the ending so that short words
 // like "teeth" and "death" are left alone.
 function speechText(raw: string) {
-  // British (RP) standard, checked word by word against Wiktionary's British
-  // entry (CC BY-SA 4.0, credited on the Credits page). Four steps, in order:
+  // Wiktionary is the sole dictionary source (CC BY-SA 4.0, credited in-app).
+  // Psalm 119 letter adaptations carry exact entry revisions in
+  // stanzaPronunciations.ts. Three entries lack complete English IPA and get
+  // no custom respelling; unlabelled IPA is not claimed as verified RP.
+  // Four preparation steps, in order:
   //   1. the source markup is cleaned up (apostrophes, pilcrows);
   //   2. the words the AV spells the same but says differently by sense
   //      ("read" reed/red, "lead", "bow", "sow") take the form the verse gives
