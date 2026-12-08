@@ -28,14 +28,32 @@ enum TVFocusSound {
     /// True while the voice is reading.
     static var silenced = false {
         didSet {
+            // Invalidate the previous sweep whether playback starts or stops.
+            sweepGeneration &+= 1
             guard silenced else { return }
+
+            // Make the counters describe this reading session, not hours of
+            // ordinary remote navigation before Play was pressed.
+            suppressedFocusUpdates = 0
+            unsuppressedFocusUpdates = 0
+            UserDefaults.standard.set(0, forKey: "voice.tvFocusSuppressed")
+            UserDefaults.standard.set(0, forKey: "voice.tvFocusAllowed")
+
             coverVisibleViews()
-            // The reader swaps a verse's layout when the voice reaches it, so a
-            // class can appear after narration has already started. One more
-            // pass a moment later catches it.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                if silenced { coverVisibleViews() }
-            }
+            scheduleSweep(generation: sweepGeneration)
+        }
+    }
+
+    /// SwiftUI can create new focusable view subclasses as verses change.
+    /// Keep covering the live hierarchy throughout narration, not just once
+    /// at startup and once 600 ms later.
+    private static var sweepGeneration = 0
+
+    private static func scheduleSweep(generation: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            guard silenced, generation == sweepGeneration else { return }
+            coverVisibleViews()
+            scheduleSweep(generation: generation)
         }
     }
 
