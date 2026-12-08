@@ -28,23 +28,19 @@ export default async function(req) {
     if (!key) return Response.json({ error: 'Speech key is not configured' }, { status: 503 });
     if (body.chapterKey && !/^[1-3A-Z]{3}:\d{1,3}$/.test(body.chapterKey)) return Response.json({ error: 'Invalid chapter' }, { status: 400 });
     const db = base44.asServiceRole;
-    // The audio and every correction come first. While verses are still being
-    // voiced, or a corrected take is still queued, measuring word timing is work
-    // the next run would have to redo on takes it replaces, and it competes for
-    // the same run window. So the backfill waits until all 66 books carry their
-    // plain take, the corrected-name pass has walked the Bible and the notes are
-    // done, then runs on that run, alongside the offline packs (a book needs its
-    // timing before its pack is built). A single clip passed by id is
-    // unaffected: that is the alignment of one recording just made.
+    // The backfill waits only for the plain library to be complete: measuring a
+    // verse before it is voiced would be work redone on the take that replaces
+    // it, and it competes for the same run window. It used to wait for the
+    // correction passes as well, but a corrected take is filed as a row of its
+    // own (a verse re-voiced under :p5), so nothing measured on the plain take
+    // is thrown away by it: the corrected rows simply arrive afterwards and are
+    // measured on the run after they are voiced. Waiting for that walk to reach
+    // the last book instead held thousands of recordings unmeasured for hours
+    // while this queue stood still. A single clip passed by id is unaffected:
+    // that is the alignment of one recording just made.
     if (body.backfill === true) {
       const voiced = await db.entities.TtsClip.count({ voice: 'en-GB-RyanNeural', ref: { $regex: ':p3$' } });
-      // Both correction passes keep a cursor row whose book is empty only once
-      // they have reached the last book; a missing row means they never ran.
-      const cursorRows = await db.entities.TtsStat.filter({ key: { $in: ['pins_queue', 'notes_queue'] } }, { limit: 5 });
-      const cursors: Record<string, string> = {};
-      (cursorRows.items || cursorRows).forEach((row: any) => { cursors[row.key] = row.book || ''; });
-      const correctionsDone = cursors.pins_queue === '' && cursors.notes_queue === '';
-      if (voiced < 31102 || !correctionsDone) {
+      if (voiced < 31102) {
         const pending = await db.entities.TtsClip.count({
           ...recordingTimingQuery(''),
           $or: [{ timing_version: { $exists: false } }, { timing_version: null }, { timing_version: -1 }],
@@ -57,7 +53,6 @@ export default async function(req) {
           complete: false,
           deferred: false,
           waitingForRecordings: Math.max(0, 31102 - voiced),
-          waitingForCorrections: !correctionsDone,
         });
       }
     }
