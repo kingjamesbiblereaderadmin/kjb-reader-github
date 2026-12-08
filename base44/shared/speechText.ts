@@ -12,6 +12,7 @@ import { MOBY_IPA } from './mobyIpa.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
 import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
+import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -302,6 +303,9 @@ export const PRONOUNCE: Record<string, string> = {
 // transcribes, so the voice would otherwise read them off their letters. Added
 // here, before the pattern below is built, so they are matched like the rest.
 Object.assign(PRONOUNCE, BIBLE_NAME_READINGS);
+// The odd spellings no dictionary covers (rareWordReadings.ts): houghed,
+// pourtrayed, tekel, sabachthani and the rest.
+Object.assign(PRONOUNCE, RARE_WORD_READINGS);
 const PRONOUNCE_RE = new RegExp(
   `\\b(${Object.keys(PRONOUNCE).sort((a, b) => b.length - a.length).join('|')})\\b`,
   'gi',
