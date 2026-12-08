@@ -26,7 +26,10 @@ const CONCURRENCY = 20;
 // minute for one account and refuses anything that looks like a burst. They go
 // up one at a time, spaced well under that ceiling, so a verse that has already
 // been voiced is never thrown away on a refusal.
-const UPLOAD_INTERVAL_MS = 900;
+// GitHub refuses more than about eighty file uploads a minute for one account.
+// Recording is paced by this, not by the speech service (which voices far
+// faster than this allows), so the spacing sits just under that ceiling.
+const UPLOAD_INTERVAL_MS = 800;
 const SAVE_EVERY = 20;
 // Where the queue has got to. Kept in the database so a call picks up exactly
 // where the last one stopped instead of searching for the gap every time.
