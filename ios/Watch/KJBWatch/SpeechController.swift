@@ -292,18 +292,26 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 #endif
             default:
                 #if os(tvOS)
-                if stanzaBoundary {
-                    // Keep the final verse of a Psalm 119 stanza connected to
-                    // the following stanza heading. A hard full stop here was
-                    // producing a small audible break/glitch on Apple TV.
-                    if final == "." {
-                        text.removeLast()
-                        text += ","
-                    } else if !".!?;:,".contains(final) {
-                        text += ","
+                switch kind {
+                case .announcement, .front, .endLine, .end:
+                    // These are structural labels, not sentence endings.
+                    // An inserted full stop made Apple TV pause after the
+                    // chapter announcement and subscript/colophon text.
+                    // Leave the normal inter-cue space to join the next line.
+                    break
+                default:
+                    if stanzaBoundary {
+                        // Keep the final verse of a Psalm 119 stanza connected
+                        // to the following stanza heading.
+                        if final == "." {
+                            text.removeLast()
+                            text += ","
+                        } else if !".!?;:,".contains(final) {
+                            text += ","
+                        }
+                    } else if !".!?;:…".contains(final) {
+                        text += "."
                     }
-                } else if !".!?;:…".contains(final) {
-                    text += "."
                 }
                 #else
                 if !".!?;:…".contains(final) { text += "." }
