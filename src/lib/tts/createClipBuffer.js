@@ -73,8 +73,10 @@ export default function createClipBuffer(resolveUrl) {
     });
     entries.set(key, entry);
     // A later prefetch used to be able to release the clip being handed over,
-    // which left the player waiting on a clip that no longer existed.
-    while (entries.size > 4) {
+    // which left the player waiting on a clip that no longer existed. The cap
+    // has to be wider than the look-ahead, or the verses fetched for the reader
+    // would be thrown away before their turn came.
+    while (entries.size > 8) {
       const oldest = [...entries.keys()].find((k) => !pinned.has(k));
       if (oldest == null) break;
       entries.get(oldest).release();

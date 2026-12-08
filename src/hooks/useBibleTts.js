@@ -128,6 +128,11 @@ hydrateUrlCache();
 // A verse that cannot be voiced right now is usually a throttled speech
 // resource or a hiccup in the proxy, and both clear within seconds. Waiting and
 // asking again is what stops a chapter from dying on its third verse.
+// How many verses ahead of the one speaking are fetched. One or two ahead left
+// the reader waiting part-way through a chapter: a run of short verses is read
+// faster than they can be downloaded, so the next verse arrived late even though
+// the opening ones were ready.
+const LOOK_AHEAD = 5;
 const RETRY_DELAYS = [1500, 3500, 7000];
 // How long a clip may sit with a frozen media clock before it is treated as
 // stalled. Long enough to ride out a phone buffering a streamed verse, short
@@ -697,8 +702,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // Warm the verse while the label speaks, and do not move the highlight
       // until the verse itself starts: the book name and chapter line carry the
       // highlight for as long as the announcement lasts.
-      prefetch(list[i]);
-      prefetch(list[i + 1]);
+      for (let ahead = 0; ahead <= LOOK_AHEAD; ahead += 1) prefetch(list[i + ahead]);
       const fallThrough = () => {
         if (!introRef.current) setIntroChapterKey(null);
         playAtRef.current?.(i, token);
@@ -749,8 +753,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       setHighlightClip(list[i]);
       lastClipRef.current = { chapterKey, kind: list[i].kind, words: words(list[i]) };
     });
-    prefetch(list[i + 1]);
-    prefetch(list[i + 2]);
+    for (let ahead = 1; ahead <= LOOK_AHEAD; ahead += 1) prefetch(list[i + ahead]);
     await playing;
   }, [playClip, chapterKey, prefetch]);
 

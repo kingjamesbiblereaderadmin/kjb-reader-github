@@ -276,7 +276,9 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   useEffect(() => {
     if (lastChapterRef.current === chapterKey) return;
     lastChapterRef.current = chapterKey;
-    autoStartRef.current = readingRef.current ? { chapterKey } : null;
+    // Continue is the reader's word on moving into another chapter by itself:
+    // with it off, opening a chapter leaves the reading where it was.
+    autoStartRef.current = readingRef.current && autoContinueRef.current ? { chapterKey } : null;
     // The moment of silence between the two chapters is the same session, not
     // the reading being closed, so the player panel is left exactly as it was.
     if (autoStartRef.current) autoContinuingRef.current = true;
