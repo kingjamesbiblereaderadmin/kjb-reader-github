@@ -1277,24 +1277,26 @@ private struct TVReader: View {
                     }
                     .focused($focusedControl, equals: "listen-continue")
                     #if os(tvOS)
-                    Text("AUDIO DIAGNOSTICS (recent events)\n" + speech.diagnosticLog.split(separator: "\n").reversed().prefix(8).joined(separator: "\n") + "\n" + TVFocusSound.diagnosticSummary)
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    let diagnosticsText = "KJB READER AUDIO DIAGNOSTICS\n" +
+                        speech.diagnosticLog.split(separator: "\n").reversed().prefix(30).joined(separator: "\n") +
+                        "\n" + TVFocusSound.diagnosticSummary
+                    ScrollView {
+                        Text(diagnosticsText)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 90, maxHeight: 150)
                     Button {
                         showingDiagnosticsQR = true
                     } label: {
-                        Label("Share Diagnostics (QR Code)", systemImage: "qrcode")
+                        Label("View / Copy Full Diagnostics (QR)", systemImage: "qrcode")
                             .kjbFont(16)
                     }
                     .focused($focusedControl, equals: "listen-diagnostics-share")
                     .sheet(isPresented: $showingDiagnosticsQR) {
-                        TVDiagnosticsQRSheet(
-                            text: "KJB READER AUDIO DIAGNOSTICS\n" +
-                                speech.diagnosticLog.split(separator: "\n").reversed().prefix(8).joined(separator: "\n") +
-                                "\n" + TVFocusSound.diagnosticSummary
-                        )
+                        TVDiagnosticsQRSheet(text: diagnosticsText)
                     }
                     #endif
                     HStack(spacing: 12) {
@@ -2837,13 +2839,17 @@ private struct TVDiagnosticsQRSheet: View {
             } else {
                 Text("Unable to create the diagnostics QR code.")
             }
-            Text("Open the Camera app on your iPhone and scan this code. Choose Copy to copy the diagnostic text, then paste it into your ChatGPT conversation.")
+            Text("Scan with your iPhone Camera, tap the detected text, then choose Copy. The log below is also selectable.")
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 760)
-            Text("Only the latest diagnostic events are included.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            ScrollView {
+                Text(text)
+                    .font(.system(size: 11, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: 1000, maxHeight: 220)
             Button("Done") { dismiss() }
                 .font(.headline)
         }
