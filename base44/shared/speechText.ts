@@ -297,6 +297,17 @@ export const IPA_NAMES: Record<string, string> = {
   ...MOBY_IPA,
   ...WIKTIONARY_IPA_FLAT,
 };
+// A plural name ("Hittites", "Jebusites") is the same name with an English
+// plural ending, so it is not listed twice: the ending follows the sound it
+// lands on, exactly as English forms it. Without this a verse reading "the
+// Jebusites" fell back to the letters while "the Jebusite" was pinned.
+const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
+  ? `${ipa}ɪz`
+  : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
+for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA })) {
+  IPA_NAMES[`${word}s`] = withPlural(ipa);
+  if (/s$/.test(word)) IPA_NAMES[`${word}es`] = withPlural(ipa);
+}
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because

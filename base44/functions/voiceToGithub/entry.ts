@@ -15,6 +15,7 @@ import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
+import { nameTargetsForBook, NAME_REVISION } from '../../shared/nameTargets.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 // The speech service is the slow part (a few seconds a verse), so the pace is
@@ -34,6 +35,9 @@ const SAVE_EVERY = 20;
 // Where the queue has got to. Kept in the database so a call picks up exactly
 // where the last one stopped instead of searching for the gap every time.
 const QUEUE_KEY = 'plain_queue';
+// Where the name re-voice pass has got to. Its own row, so the plain queue and
+// the name pass never move each other's place.
+const NAMES_KEY = 'names_queue';
 // One recorder at a time. The app's own five-minute schedule and the GitHub
 // Actions job both call this, and when they ran side by side they voiced the
 // same verses at the same moment: every verse was paid for twice and the
@@ -107,17 +111,17 @@ async function releaseLock(db, id) {
   await db.entities.TtsStat.update(id, { updated: new Date(0).toISOString() });
 }
 
-async function readCursor(db) {
-  const rows = await db.entities.TtsStat.filter({ key: QUEUE_KEY });
+async function readCursor(db, key = QUEUE_KEY) {
+  const rows = await db.entities.TtsStat.filter({ key });
   return (rows.items || rows)[0]?.book || '';
 }
 
-async function writeCursor(db, bookCode) {
-  const rows = await db.entities.TtsStat.filter({ key: QUEUE_KEY });
+async function writeCursor(db, bookCode, key = QUEUE_KEY) {
+  const rows = await db.entities.TtsStat.filter({ key });
   const existing = (rows.items || rows)[0];
   const payload = { book: bookCode, updated: new Date().toISOString() };
   if (existing) await db.entities.TtsStat.update(existing.id, payload);
-  else await db.entities.TtsStat.create({ key: QUEUE_KEY, ...payload });
+  else await db.entities.TtsStat.create({ key, ...payload });
 }
 
 export default async function (req) {
@@ -192,6 +196,79 @@ export default async function (req) {
       }
     };
 
+    // Voices one verse and files it on its book's release. Shared by the plain
+    // queue and the name re-voice pass, so a take is filed the same way
+    // whichever pass made it.
+    const fileOne = async (item: { expected: string; text: string }) => {
+      const ref = item.expected;
+      const book = ref.split(':')[0];
+      try {
+        if (!releases.has(book)) {
+          const opening = loadClipRelease(headers, book);
+          releases.set(book, opening);
+          opening.catch(() => releases.delete(book));
+        }
+        const release = await releases.get(book);
+        const bytes = await voiceWithRetry(speechText(item.text).text);
+        const name = clipName(ref);
+        await uploadWithRetry(release, name, bytes);
+        rows.push({
+          hash: await sha256Hex(`azure|${VOICE}|ref:${ref}`),
+          voice: VOICE,
+          chars: item.text.length,
+          url: clipUrl(clipTag(book), name),
+          ref,
+        });
+        return true;
+      } catch (error) {
+        failures.push({ ref, error: String((error as Error)?.message || error) });
+        return false;
+      }
+    };
+
+    // The verses that print a dictionary name come first: a listener notices a
+    // name, there are only about 2,700 of them, and each is filed under :p4 so
+    // the audio index serves it in place of the plain take. Every run spends its
+    // opening stretch here, then carries on with the plain queue.
+    let nameBook = BOOK_CODES.indexOf((await readCursor(db, NAMES_KEY)) || BOOK_CODES[0]);
+    if (nameBook < 0) nameBook = 0;
+    let namesFiled = 0;
+    const namesUntil = body.namesOnly === true ? deadline : Date.now() + 90000;
+    while (nameBook < BOOK_CODES.length && Date.now() < namesUntil && namesFiled < cap) {
+      const bookCode = BOOK_CODES[nameBook];
+      const { pending } = await nameTargetsForBook(db, bookCode);
+      if (!pending.length) {
+        nameBook += 1;
+        await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
+        continue;
+      }
+      let at = 0;
+      let done = 0;
+      while (at < pending.length && Date.now() < namesUntil && namesFiled < cap) {
+        const wave = pending.slice(at, at + CONCURRENCY);
+        at += wave.length;
+        await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
+        if (rows.length >= SAVE_EVERY) await save();
+      }
+      // Out of time, or a verse failed: the book stays where it is so the next
+      // run comes back for the rest instead of walking past them.
+      if (at < pending.length || done < pending.length) break;
+      nameBook += 1;
+      await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
+    }
+    await save();
+
+    if (body.namesOnly === true) {
+      const complete = nameBook >= BOOK_CODES.length;
+      await releaseLock(db, lockId);
+      lockId = null;
+      return Response.json({
+        names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: NAME_REVISION },
+        complete,
+        failures: failures.slice(0, 20),
+      });
+    }
+
     let bookIndex = BOOK_CODES.indexOf((await readCursor(db)) || BOOK_CODES[0]);
     if (bookIndex < 0) bookIndex = 0;
 
@@ -208,31 +285,7 @@ export default async function (req) {
       while (at < pending.length && Date.now() < deadline && recorded < cap) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
-        await Promise.all(wave.map(async (item) => {
-          const ref = item.expected;
-          const book = ref.split(':')[0];
-          try {
-            if (!releases.has(book)) {
-              const opening = loadClipRelease(headers, book);
-              releases.set(book, opening);
-              opening.catch(() => releases.delete(book));
-            }
-            const release = await releases.get(book);
-            const bytes = await voiceWithRetry(speechText(item.text).text);
-            const name = clipName(ref);
-            await uploadWithRetry(release, name, bytes);
-            rows.push({
-              hash: await sha256Hex(`azure|${VOICE}|ref:${ref}`),
-              voice: VOICE,
-              chars: item.text.length,
-              url: clipUrl(clipTag(book), name),
-              ref,
-            });
-            filed += 1;
-          } catch (error) {
-            failures.push({ ref, error: String((error as Error)?.message || error) });
-          }
-        }));
+        await Promise.all(wave.map(async (item) => { if (await fileOne(item)) filed += 1; }));
         if (rows.length >= SAVE_EVERY) await save();
       }
       if (at < pending.length) break;
@@ -249,6 +302,12 @@ export default async function (req) {
     const complete = bookIndex >= BOOK_CODES.length && left.complete;
     const result = {
       recorded,
+      names: {
+        recorded: namesFiled,
+        book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null,
+        complete: nameBook >= BOOK_CODES.length,
+        revision: NAME_REVISION,
+      },
       book: BOOK_CODES[Math.min(bookIndex, BOOK_CODES.length - 1)] || null,
       remaining: complete ? 0 : (left.remaining ?? 1),
       complete,
