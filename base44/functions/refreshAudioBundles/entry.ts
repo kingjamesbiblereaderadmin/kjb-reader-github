@@ -3,13 +3,27 @@ import { pendingPronunciationTargets } from '../../shared/pronunciationTargets.t
 import { AUDIO_VOICE, archiveBook, githubHeaders, loadAudioRelease, refreshBookArchive } from '../../shared/audioArchive.ts';
 import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
 
+// The GitHub Actions recording run carries the recorder's own token, so the
+// pack rebuild is driven by the same workflow that voices the verses: the run
+// records, then rebuilds the packs, and the app plays them from the release.
+// Nothing here waits on the app's own scheduler.
+async function isOwner(req) {
+  const expected = Deno.env.get('TTS_BULK_TOKEN') || '';
+  const given = req.headers.get('x-kjb-bulk-token') || '';
+  if (expected && given && given === expected) return true;
+  const cronToken = Deno.env.get('KJB_CRON_TOKEN') || Deno.env.get('GITHUB_CRON_TOKEN') || '';
+  return Boolean(cronToken && given && given === cronToken);
+}
+
 // Refresh existing per-book archives. Never synthesises or discards verses.
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((error) => error.status === 401 ? null : Promise.reject(error));
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!(await isOwner(req))) {
+      const user = await base44.auth.me().catch((error) => error.status === 401 ? null : Promise.reject(error));
+      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
     const body = await req.json().catch(() => ({}));
     const maxBooks = body.maxBooks == null ? 6 : Number(body.maxBooks);
     if (!Number.isInteger(maxBooks) || maxBooks < 1 || maxBooks > 20) return Response.json({ error: 'Choose between one and twenty books' }, { status: 400 });
