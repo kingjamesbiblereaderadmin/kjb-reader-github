@@ -9,7 +9,7 @@
 // Storage is one object store keyed by verse reference ("GEN:1:1"), so a book is
 // exactly the rows whose key starts with "<BOOK>:", and removing a book is a
 // prefix delete. The index of what exists on the server is kept beside it in a
-// small meta store, refreshed at most daily.
+// small meta store and replaced only when the library's version changes.
 
 import { Capacitor } from '@capacitor/core';
 import { appParams } from '@/lib/app-params';
@@ -31,7 +31,11 @@ const INDEX_KEY = 'index';
 // Bumping the label makes every device fetch the index again at once instead of
 // keeping a day-old one that still points at the older take.
 const INDEX_REVISION = 'audio-5-wiktionary-stanzas';
-const INDEX_MAX_AGE = 24 * 60 * 60 * 1000;
+// The index stays on the device until the library itself changes, so it is
+// never re-downloaded on a timer. Asking whether it changed is one tiny
+// request, made at most this often per session rather than per verse.
+const VERSION_CHECK_MS = 10 * 60 * 1000;
+let versionCheck = { at: 0, version: null };
 const PROGRESS_EVERY = 10;
 
 export const QUOTA_MESSAGE = 'This device has no space left for offline audio. Remove a downloaded book and try again.';
@@ -237,15 +241,40 @@ export async function downloadedBooks() {
 }
 
 /**
+ * The library's version as the server currently publishes it, or null when the
+ * question cannot be asked (offline, or the request failed). Cached for a few
+ * minutes because this is asked on every verse lookup otherwise.
+ */
+async function libraryVersion() {
+  if (Date.now() - versionCheck.at < VERSION_CHECK_MS) return versionCheck.version;
+  try {
+    const res = await fetch(`${indexUrl()}?version=1`, { cache: 'no-cache' });
+    const data = res.ok ? await res.json() : null;
+    versionCheck = { at: Date.now(), version: data?.version || null };
+    return versionCheck.version;
+  } catch {
+    versionCheck = { at: Date.now(), version: null };
+    return null;
+  }
+}
+
+/**
  * The list of every voiced verse on the server, grouped by book, kept on the
- * device and refreshed at most once a day. Offline, the copy already here is
- * what makes a downloaded book playable, so it is returned instead of throwing.
+ * device until the library changes. Offline, the copy already here is what
+ * makes a downloaded book playable, so it is returned instead of throwing.
  */
 export async function loadIndex({ force = false } = {}) {
   const stored = await readMeta(INDEX_KEY);
-  const fresh = stored?.books && stored.generatedAt && stored.revision === INDEX_REVISION
-    && Date.now() - Date.parse(stored.generatedAt) < INDEX_MAX_AGE;
-  if (stored?.books && fresh && !force) return stored;
+  // The label is this app's own stamp, not the server's revision string: it is
+  // what a release bumps to force every device onto a fresh list at once. It is
+  // stored beside the index so the check survives a reload.
+  const usable = stored?.books && stored.label === INDEX_REVISION;
+  if (usable && !force) {
+    const version = await libraryVersion();
+    // No answer means nothing can be compared, so the copy stands rather than
+    // being thrown away and re-downloaded on a guess.
+    if (!version || version === stored.version) return stored;
+  }
 
   try {
     const res = await fetch(indexUrl(), { cache: 'no-cache' });
@@ -254,7 +283,9 @@ export async function loadIndex({ force = false } = {}) {
     if (!data?.books) throw new Error('index is empty');
     await writeMeta(INDEX_KEY, {
       generatedAt: data.generatedAt || new Date().toISOString(),
+      label: INDEX_REVISION,
       revision: data.revision || '',
+      version: data.version || '',
       count: Number(data.count) || 0,
       books: data.books,
     });

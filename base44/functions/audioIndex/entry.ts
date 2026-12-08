@@ -4,9 +4,9 @@
 // each verse one at a time to discover its URL would mean 1,533 calls and the
 // same number of cache misses on a fresh device, so the client needs one list:
 // { books: { GEN: { "1:1": "<mp3 url>", ... } } }. That is roughly 3 MB of JSON
-// for the whole Bible, served from module memory for an hour and from the
-// browser's HTTP cache for the same, so it is fetched about once a day per
-// device rather than once per visit.
+// for the whole Bible, served from module memory for an hour. A device keeps it
+// until the library changes, asking ?version=1 (a few bytes) instead of
+// re-downloading the list on a timer.
 //
 // Read-only and unauthenticated on purpose: the reader plays without an
 // account, and the only thing this returns is public clip URLs.
@@ -33,7 +33,9 @@ const OK_HEADERS = {
 // One build serves every reader for an hour. The clip library only grows, so a
 // stale hour is never a problem: a verse missing from the list is simply fetched
 // the normal way, exactly as before.
-let cached: { at: number; body: string } | null = null;
+let cached: { at: number; body: string; version: string } | null = null;
+
+const VERSION_HEADERS = { 'Cache-Control': 'public, max-age=60', ...CORS_HEADERS };
 
 export default async function (req) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -42,6 +44,27 @@ export default async function (req) {
   }
 
   const now = Date.now();
+
+  // A device keeps the whole index until the library itself changes, so it
+  // needs a cheap way to ask "has anything been recorded since my copy?".
+  // This answers with the newest recording date only, and it reports the
+  // version of the build currently being served, so a device re-downloads
+  // once per rebuild instead of chasing the table between builds.
+  if (new URL(req.url).searchParams.get('version') === '1') {
+    if (cached && now - cached.at < CACHE_MS) {
+      return Response.json({ version: cached.version }, { headers: VERSION_HEADERS });
+    }
+    try {
+      const client = createClientFromRequest(req);
+      const db = client.asServiceRole || client;
+      const newest = await db.entities.TtsClip.filter({}, { sort: '-created_date', limit: 1 });
+      const row = (Array.isArray(newest) ? newest : newest?.items || [])[0];
+      return Response.json({ version: `${INDEX_REVISION}:${row?.created_date || ''}` }, { headers: VERSION_HEADERS });
+    } catch (error) {
+      return Response.json({ error: error?.message || 'version_failed' }, { status: 500, headers: CORS_HEADERS });
+    }
+  }
+
   if (cached && now - cached.at < CACHE_MS) {
     return new Response(cached.body, { status: 200, headers: OK_HEADERS });
   }
@@ -66,6 +89,9 @@ export default async function (req) {
     const noteRevisions: Record<string, number> = {};
     const noteRecordedAt: Record<string, string> = {};
     let cursor: string | null = null;
+    // The newest recording in the build is the build's version: it is what a
+    // device compares its own copy against.
+    let newest = '';
 
     for (let page = 0; page < MAX_PAGES; page += 1) {
       const res = await db.entities.TtsClip.filter(
@@ -93,6 +119,7 @@ export default async function (req) {
         const revisionKey = `${book}:${key}`;
         const bucket = books[book] || (books[book] = {});
         const at = String(row?.created_date || '');
+        if (at > newest) newest = at;
         const newer = revision > (revisions[revisionKey] || 0)
           || (revision === (revisions[revisionKey] || 0) && at > (recordedAt[revisionKey] || ''));
         if (!bucket[key] || newer) {
@@ -127,14 +154,16 @@ export default async function (req) {
     let count = 0;
     for (const bucket of Object.values(books)) count += Object.keys(bucket).length;
 
+    const version = `${INDEX_REVISION}:${newest}`;
     const body = JSON.stringify({
       generatedAt: new Date().toISOString(),
       revision: INDEX_REVISION,
+      version,
       count,
       books,
       notes,
     });
-    cached = { at: now, body };
+    cached = { at: now, body, version };
     return new Response(body, { status: 200, headers: OK_HEADERS });
   } catch (error) {
     return Response.json({ error: error?.message || 'index_failed' }, { status: 500, headers: CORS_HEADERS });
