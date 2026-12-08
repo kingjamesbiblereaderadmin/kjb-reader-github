@@ -25,7 +25,7 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Voice missing verses to GitHub
         env:
@@ -111,6 +111,61 @@ jobs:
               echo "Waited $waits time(s) for the recording run already in progress."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # A pack is only built from a book whose clips all carry word timing, so
+      # the timing queue is worked through here, right before the packs.
+      - name: Measure missing word timing
+        env:
+          TOKEN: ${{ secrets.KJB_CRON_TOKEN || secrets.KJB_CRON_TOKE }}
+        run: |
+          set -uo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "KJB_CRON_TOKEN is not set; skipping word timing." >&2
+            exit 0
+          fi
+          started=$(date +%s)
+          stalls=0
+          {
+            echo ""
+            echo "### Word timing"
+            echo ""
+            echo "| Pass | Measured | Reused | Left | Needs review |"
+            echo "| --- | --- | --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          pass=1
+          while [ "$pass" -le 4 ] && [ $(( $(date +%s) - started )) -lt 600 ]; do
+            body=$(curl -sS --max-time 280 -w '\n%{http_code}' -X POST \
+              'https://kingjamesbiblereader.base44.app/functions/alignAudioBatch' \
+              -H "x-kjb-bulk-token: $TOKEN" \
+              -H 'content-type: application/json' \
+              -d '{"backfill":true}') || true
+            code=$(printf '%s' "$body" | tail -n1)
+            json=$(printf '%s' "$body" | sed '$d')
+            echo "timing pass $pass -> HTTP $code"
+            echo "$json"
+            if [ "$code" != "200" ]; then
+              echo "| $pass | failed (HTTP $code) | - | - | - |" >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+            read -r aligned reused remaining needs_review deferred <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(int(d.get("aligned") or 0), int(d.get("reused") or 0), int(d.get("remaining") or 0), int(d.get("needsReview") or 0), 1 if d.get("deferred") else 0)')"
+            echo "measured +$aligned, reused +$reused, $remaining left, $needs_review for review"
+            echo "| $pass | +$aligned | +$reused | $remaining | $needs_review |" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' "$remaining" > timing.txt
+            if [ "$remaining" -le 0 ]; then
+              echo "Every recording carries word timing."
+              break
+            fi
+            # Nothing moved: the speech service is refusing the work or a clip
+            # cannot be measured at all. Stop rather than repeat the same call.
+            if [ "$aligned" -le 0 ] && [ "$reused" -le 0 ]; then
+              stalls=$((stalls + 1))
+              if [ "$stalls" -ge 2 ]; then break; fi
+            else
+              stalls=0
+            fi
+            if [ "$deferred" = "1" ]; then sleep 30; else sleep 5; fi
+            pass=$((pass + 1))
+          done
 
       # The offline packs are rebuilt by this same run once every verse has been
       # voiced: each book's archive is repopulated from the library, so a pack
