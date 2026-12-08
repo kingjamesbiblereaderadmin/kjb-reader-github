@@ -6,9 +6,13 @@
 // What is in it, and why each one is here: the printed spelling misleads the
 // voice, so the word would be said from its letters.
 //   hough       "hough" is an alternative form of hock - Wiktionary gives UK
-//               /hɒk/, homophone of hock, so "hok". Its obsolete /hʌf/ is
-//               where a "huffed" reading comes from; it is not the standard
-//               one. (Joshua 11:6 is the one verse that prints it bare.)
+//               /hɒk/ and US /hɑk/, both homophones of hock, so "hok". "How"
+//               is not a current reading: Wiktionary's etymology notes /haʊ/
+//               is what the word would have become by regular sound change,
+//               but that was replaced by /hɒk/ from the old hamstring compound.
+//               The obsolete /hʌf/ is where a "huffed" reading comes from; it is
+//               not the standard one. (Joshua 11:6 prints it bare; the three
+//               "houghed" verses are the same word as its past tense.)
 //   houghed     the same word as its past tense, "hokt".
 //   withs       withes, the cords of Samson's binding - "withz"
 //   pourtrayed  the old spelling of portrayed - "por-TRAYD"
