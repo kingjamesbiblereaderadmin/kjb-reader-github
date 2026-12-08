@@ -1,0 +1,10 @@
+{
+  "name": "kjb-recording-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Voices the verses Base44 has not recorded yet, serves the mp3s, and files them into the app's clip library.",
+  "scripts": {
+    "start": "node index.js"
+  }
+}

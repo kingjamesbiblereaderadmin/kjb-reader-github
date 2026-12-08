@@ -1,0 +1,95 @@
+/* Shared chapter-opening typography. Keep the floated cap independent of
+   the larger opening-word remainder, including italic/search-marked starts. */
+.kjb-dropcap-rest {
+  font-size: 1.125em;
+  line-height: 1;
+  font-variant-caps: normal;
+  letter-spacing: 0.01em;
+}
+
+/* Times' optical italic reduction is useful in ordinary prose, but would
+   shrink BOTH the large cap and its following letters at a chapter opening. */
+html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-verse-text:has(> .kjb-dropcap-group.italic) > .kjb-dropcap-copy > em:first-child {
+  font-size: 1em;
+}
+
+@layer base {
+  .kjb-dropcap-group {
+    float: left;
+    display: flex;
+    align-items: flex-start;
+    height: var(--kjb-dc-height, auto);
+    padding-right: 0.14em;
+    /* Playback uses the verse body behind the float. Saved highlights use
+       the same palette class as the adjacent copy, not a second mixed tint. */
+    background-color: transparent;
+    border-radius: 0.25rem;
+    /* Natural height clears after the cap without adding a blank verse. */
+  }
+  /* Cap and copy are sibling surfaces using the actual palette classes.
+     The enclosing verse text must never paint behind either one. */
+  .kjb-verse-text:has(> .kjb-dropcap-group) {
+    background: transparent !important;
+  }
+  .kjb-dropcap-group[data-cap-tint] {
+    border-radius: 0.25rem 0 0 0.25rem;
+  }
+  .kjb-dropcap-copy {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .kjb-verse-text:hover > .kjb-dropcap-hover:not([data-cap-match]) {
+    background-color: hsl(var(--secondary) / 0.6);
+  }
+  .kjb-dropcap-col { container-type: inline-size; }
+  .cursive-em-style .kjb-dropcap-group {
+    padding: 0.12em 0.26em 0.18em 0.1em;
+    margin: -0.12em -0.12em -0.18em -0.1em;
+  }
+  .kjb-dropcap-letter {
+    /* Measured ink aligns with the opening word's cap line and the second
+       body baseline; the float box still occupies exactly two body lines.
+       The width guard only engages at extreme zoom in a narrow column. */
+    font-size: min(var(--kjb-dc-f, 3.8em), 55cqw);
+    line-height: var(--kjb-dc-lh, 0.857);
+    position: relative;
+    top: var(--kjb-dc-dy, 0);
+    flex-shrink: 0;
+    font-weight: 700;
+    font-variant-caps: normal;
+    color: inherit;
+    font-family: 'Cormorant Garamond', 'Merriweather', Georgia, serif;
+  }
+  .kjb-dropcap-group-para { --kjb-dc-f: 4.65em; }
+  .kjb-dropcap-letter:not(.x),
+  .kjb-dropcap-num:not(.x),
+  .kjb-fb-dropcap-num:not(.x) { font-weight: 700 !important; }
+  /* Book view: the big letter shares the verse's own face, and the heaviest
+     weight keeps its strokes solid at that size — at 700 the counters are so
+     open beside thin stems that the cap read as an outline rather than ink. */
+  .kjb-fb-dropcap:not(.x) {
+    font-family: inherit;
+    font-weight: 900 !important;
+  }
+
+  /* One word, not an extra word-space after an italic capital. */
+  em > .kjb-dropcap-group,
+  em > .kjb-fb-dropcap-group { padding-right: 0.14em; }
+
+  .kjb-select-dropcap-box {
+    background: hsl(var(--primary) / 0.1);
+    border: 1px solid hsl(var(--primary) / 0.3);
+    border-radius: 0.4em;
+    padding: 0.2em 0.3em;
+  }
+  .kjb-dropcap-num {
+    font-size: 0.62em;
+    font-weight: 700;
+    line-height: 1;
+    margin-right: 0.18em;
+    margin-top: 0.1em;
+    color: hsl(var(--accent));
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: transparent !important;
+  }
+}

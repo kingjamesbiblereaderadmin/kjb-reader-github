@@ -1,0 +1,19 @@
+/* Player layout belongs to the player, including the minimized header.
+   Container queries also cover the narrow book panel on a desktop. */
+.kjb-tts-player { min-width: 0; container: kjb-player / inline-size; }
+.kjb-tts-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.kjb-tts-transport { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+.kjb-tts-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 100%; min-width: 0; }
+.kjb-tts-controls button { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+.kjb-tts-controls svg { flex-shrink: 0; }
+.kjb-tts-options > :has([data-testid='tts-remove-download-btn']) { grid-column: 1 / -1; flex-wrap: wrap; justify-content: center; }
+@container kjb-player (max-width: 38rem) {
+  .kjb-tts-controls { flex-direction: column; align-items: stretch; gap: 8px; }
+  .kjb-tts-transport { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); width: min(100%, 12rem); align-self: center; }
+  .kjb-tts-transport > button { width: 100%; padding-inline: 0; }
+  .kjb-tts-transport .kjb-tts-label { display: none; }
+  .kjb-tts-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); width: 100%; }
+  .kjb-tts-options > button { width: 100%; padding-inline: 4px; }
+  .kjb-tts-options .kjb-tts-label { display: none; }
+  .kjb-tts-options > [data-testid='tts-download-progress'] { grid-column: span 2; justify-content: center; }
+}

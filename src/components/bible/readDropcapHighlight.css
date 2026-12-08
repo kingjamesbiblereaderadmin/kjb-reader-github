@@ -1,0 +1,28 @@
+/* Drop-cap playback has one measured paint layer, not nested inline washes.
+   One SVG path uses nonzero filling, so even overlapping rectangles tint once. */
+.kjb-reader-content:has([data-kjb-measured-speaking]),
+.kjb-fb-flow:has([data-kjb-measured-speaking]) {
+  isolation: isolate;
+}
+.kjb-reader-content:has([data-kjb-measured-speaking]) { position: relative; }
+:root .kjb-reader-content [data-kjb-measured-speaking],
+:root .kjb-reader-content [data-kjb-measured-speaking] *,
+:root .kjb-flipbook .kjb-fb-flow [data-kjb-measured-speaking],
+:root .kjb-flipbook .kjb-fb-flow [data-kjb-measured-speaking] * {
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: none;
+}
+.kjb-dropcap-playback-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.kjb-dropcap-playback-layer path { fill: hsl(var(--accent)); fill-opacity: 0.10; fill-rule: nonzero; }
+.kjb-dropcap-playback-layer[data-columns='true'] path { fill-opacity: 0.14; }
+.dark .kjb-dropcap-playback-layer path { fill-opacity: 0.28; }
+@media print { .kjb-dropcap-playback-layer { display: none; } }

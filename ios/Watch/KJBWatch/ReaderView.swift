@@ -1,0 +1,1607 @@
+import SwiftUI
+
+/// Reports each visible verse's complete frame in one preference update.
+/// Keeping top and bottom together prevents a scroll tick from combining a
+/// fresh top edge with a stale bottom edge and selecting the wrong stanza.
+private struct RowFrames: PreferenceKey {
+    static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+private struct RowHeight: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+/// Measures the printed stanza label itself, not its containing verse row.
+private struct StanzaTop: PreferenceKey {
+    static var defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+/// Lights only the printed line the voice is on, using the text's real layout.
+@available(watchOS 11.0, *)
+private struct LineWash: TextRenderer {
+    /// Verse identity lets the diagnostic trace correlate target offsets with rendered lines.
+    let verseNumber: Int
+    /// Exact Swift-Character offset in the printed verse, excluding its number.
+    let characterOffset: Int
+    /// Glyphs at the start that are not spoken (the verse number and its space).
+    let skip: Int
+    /// Keep the first verse's renderer mounted before playback, but do not
+    /// paint a highlight until that verse is actually being spoken.
+    let isActive: Bool
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        let lines = Array(layout)
+        guard isActive else {
+            for line in lines { context.draw(line) }
+            return
+        }
+        let counts = lines.map { line in line.reduce(0) { $0 + $1.count } }
+        let position = skip + characterOffset
+        var before = 0
+        var lit = false
+        for (index, line) in lines.enumerated() {
+            before += counts[index]
+            if !lit, position < before || index == lines.count - 1 {
+                lit = true
+                context.fill(Path(roundedRect: line.typographicBounds.rect, cornerRadius: 3),
+                             with: .color(Color.accentColor.opacity(0.35)))
+            }
+            context.draw(line)
+        }
+    }
+}
+
+/// The verse being read. Only this view follows the voice word by word, so the
+/// rest of the chapter is not redrawn.
+private struct SpokenVerse: View {
+    let text: Text
+    let verseNumber: Int
+    let skip: Int
+    let isActive: Bool
+    @ObservedObject var meter: SpeechMeter
+
+    var body: some View {
+        if #available(watchOS 11.0, *) {
+            // The first verse stays mounted with this renderer before Play.
+            // While inactive it only draws the text, warming the exact layout
+            // path that will be used for word-by-word highlighting.
+            text.textRenderer(LineWash(verseNumber: verseNumber,
+                                       characterOffset: meter.characterOffset,
+                                       skip: skip,
+                                       isActive: isActive))
+        } else {
+            // watchOS 10 cannot report individual line layout.
+            text.background(isActive ? Color.accentColor.opacity(0.28) : Color.clear)
+        }
+    }
+}
+
+struct ReaderView: View {
+    @EnvironmentObject var store: BibleStore
+    @EnvironmentObject var speech: SpeechController
+    @EnvironmentObject private var nav: Nav
+    @AppStorage(Pref.fontStep) private var fontStep = 0
+    // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
+    @AppStorage(Pref.face) private var faceRaw = ""
+    private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
+    @AppStorage(Pref.speed) private var speed = 5
+    // (see onAppear: a speed stored above six is brought back inside the
+    // watch's range)
+    @AppStorage(Pref.continueOn) private var continueOn = true
+    // Owner 2026-12-04: the watch's own Text Size setting scales the words too,
+    // on top of the in-app size.
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Owner 2026-12-04: the reader draws its own top row, so the back button is
+    /// the app's own and the player sits beside it, out of the words.
+    @Environment(\.dismiss) private var dismiss
+
+    @State var place: Place
+    /// Owner 2026-12-05: set when Continue on a title page opens this chapter, so
+    /// the voice carries on from the page instead of stopping on its last line.
+    var carryOn: Bool = false
+    @State private var startedCarry = false
+    @State private var readerVisible = false
+    /// Owner 2026-12-04: the search term, marked in the verses it matched.
+    @AppStorage(Pref.search) private var lastSearch = ""
+    @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
+    /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
+    /// chapter being read rather than resuming another one.
+    @State private var playingPlace: Place?
+    /// The verse at the top of the screen, used to name the stanza in the strip.
+    @State private var topVerse: Int?
+    @State private var verses: [Verse] = []
+    @State private var picked: Verse?
+    @State private var jump: Int?
+    /// Owner 2026-12-04: how tall the screen is and how tall each verse row is,
+    /// so a verse taller than the screen is brought in from its top instead of
+    /// having its beginning hidden above the middle.
+    @State private var screenHeight: CGFloat = 0
+    @State private var rowHeights: [Int: CGFloat] = [:]
+    /// Owner 2026-12-05: where each verse row sits, so the screen can tell
+    /// whether the verse being read is already in view.
+    @State private var rowTops: [Int: CGFloat] = [:]
+    /// Position of each printed stanza label in the scrolling text viewport.
+    @State private var stanzaTops: [Int: CGFloat] = [:]
+    /// Owner 2026-12-04: how far the tall verse on screen has been followed.
+    @State private var followed: Double = 0
+    /// Throttle the Watch's final-marker follow; speech progress can arrive several times per word.
+    @State private var endFollowedBucket = -1
+    /// A Play press while paused asks the scroll view to return to the exact
+    /// verse the watch voice has highlighted, even if the reader was scrolled
+    /// far away while playback was paused.
+    @State private var followRequest = 0
+    /// Manual top command; kept separate from verse-follow requests so it
+    /// cannot interfere with stanza tracking or narration auto-scroll.
+    @State private var jumpToTopRequest = 0
+    @State private var showingReaderActions = false
+    /// Invalidates completion callbacks when manual navigation cancels narration.
+    @State private var narrationGeneration = 0
+    /// Resume only after the saved spoken verse has been brought back into view.
+    @State private var resumeAfterFollow = false
+    /// Each fresh Play press owns one startup request. This prevents duplicate
+    /// layout callbacks or an old delayed start from submitting speech twice.
+    @State private var freshStartRequest = 0
+    /// First-time Play waits for the opening verse or its stanza heading to
+    /// reach the top of the reading area before narration begins.
+    @State private var startAfterFollow = false
+    /// The testament title page standing over the reader: "new" after Malachi 4.
+    @State private var testamentPage: String?
+    /// Owner 2026-12-05: set when the page took the screen by itself, so the page
+    /// starts its own reading from onAppear instead of a timer fired behind it.
+    @State private var pageCarry = false
+    /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
+    /// too, or the title page's Continue cannot hand the reading on.
+    init(place: Place, carryOn: Bool = false) {
+        _place = State(initialValue: place)
+        _jump = State(initialValue: place.verse)
+        self.carryOn = carryOn
+    }
+
+    private var size: CGFloat { (15 + CGFloat(fontStep) * 2) * typeScale }
+
+    /// How much the system Text Size setting stretches the text.
+    private var typeScale: CGFloat {
+        switch typeSize {
+        case .small: return 0.9
+        case .medium: return 1.0
+        case .large: return 1.1
+        case .xLarge: return 1.2
+        case .xxLarge: return 1.3
+        case .xxxLarge: return 1.4
+        default: return 1.6
+        }
+    }
+
+    var body: some View {
+        // Owner 2026-12-04: the words take the whole screen and scroll beneath
+        // the strip and the clock, the way the main menu scrolls under the
+        // watch's clock, instead of being pushed down by a reserved bar.
+        reading
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 2) {
+                    // The book name and chapter sit above the player, in the
+                    // strip and nowhere in the body of the text, and they step
+                    // aside while a testament title page is the thing read.
+                    if testamentPage == nil { heading }
+                    playerBar
+                }
+                .padding(.horizontal, 1)
+                // Owner 2026-12-04: watchOS keeps its own clock and offers no
+                // way to hide it. The material still runs to the very top so no
+                // blank band appears, but the heading starts below the clock
+                // rather than under it, so the two never overlap.
+                .padding(.top, 34)
+                .padding(.bottom, 2)
+                .background(.ultraThinMaterial)
+            }
+            .ignoresSafeArea(edges: .top)
+        // Owner 2026-12-04: the New Testament title page takes the screen after
+        // Malachi 4, and Matthew 1 follows it.
+        .overlay {
+            if let key = testamentPage {
+                testamentOverlay(key)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing),
+                        removal: .move(edge: .leading)
+                    ))
+            }
+        }
+        // Owner 2026-12-04: the system bar is hidden so the player and the back
+        // button share one row above the words instead of crowding the text.
+        .toolbar(.hidden, for: .navigationBar)
+        // Owner 2026-12-04: leaving the reader, by the back button or by the
+        // swipe, stops the voice. Opening the verse sheet is not leaving.
+        .onAppear { readerVisible = true }
+        // A fresh Play request can reach its layout task just before SwiftUI
+        // marks this reader visible. If that task exits on the visibility
+        // guard, retry the same pending request as soon as the reader appears;
+        // otherwise Play can remain silently stranded until the chapter changes.
+        .onChange(of: readerVisible) { visible in
+            guard visible, startAfterFollow, !speech.active else { return }
+            followRequest &+= 1
+        }
+        .onDisappear {
+            readerVisible = false
+            if picked == nil {
+                speech.stop()
+                resetStanzaTracking()
+            }
+        }
+    }
+
+    /// Two-row Watch control dock. Four primary actions sit on the first
+    /// row; the less frequent destinations sit on the second. Each control
+    /// gets a generous hit area rather than squeezing seven tiny icons together.
+    /// Compact one-row dock: the four frequent reading controls stay visible,
+    /// while destinations and the jump command live in a touch-friendly menu.
+    /// This returns the space formerly occupied by the second toolbar row to
+    /// the Bible text on the small Watch display.
+    private var playerBar: some View {
+        GeometryReader { geometry in
+            HStack(spacing: 3) {
+                transportButton("backward.end.fill", label: "Previous chapter",
+                                disabled: !canMovePrevious) { move(-1) }
+                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
+                                disabled: startAfterFollow) {
+                    toggleListen()
+                }
+                .overlay {
+                    if startAfterFollow {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .tint(.primary)
+                            .allowsHitTesting(false)
+                    }
+                }
+                transportButton("forward.end.fill", label: "Next chapter",
+                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+
+                if geometry.size.width >= 190 {
+                    compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
+                                         disabled: speech.playing || startAfterFollow) {
+                        jumpToTopRequest &+= 1
+                    }
+                }
+
+                Button {
+                    showingReaderActions = true
+                    // Opening the actions panel is a pause request, not a stop.
+                    // Preserve the spoken position so Play can resume in place.
+                    if speech.playing {
+                        speech.toggle()
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: 30, height: 30)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("More reader actions")
+                .accessibilityHint("Opens the full-screen Reader Actions panel")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(height: 40)
+        .padding(.horizontal, 2)
+        .padding(.vertical, 0)
+        .accessibilityElement(children: .contain)
+        .fullScreenCover(isPresented: $showingReaderActions) {
+            readerActionsPanel
+        }
+    }
+
+    /// Full-display action panel with a pinned title and independently
+    /// scrollable actions, so the heading never scrolls away.
+    private var readerActionsPanel: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                Text("Reader Actions")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color.black)
+
+                ScrollView(.vertical) {
+                    VStack(spacing: 8) {
+                        if geometry.size.width < 190 {
+                            Button {
+                                showingReaderActions = false
+                                jumpToTopRequest &+= 1
+                            } label: {
+                                Label("Jump to Top", systemImage: "arrow.up.to.line")
+                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.bordered)
+                        }
+
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.home()
+                        } label: {
+                            Label("Main Menu", systemImage: "house")
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.contentsSelector()
+                        } label: {
+                            Label("Book Selector", systemImage: "books.vertical")
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderedProminent)
+
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.top, 8)
+                    .padding(.bottom, 12)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.ignoresSafeArea())
+        }
+    }
+
+    /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
+    /// above the words so it stays in view while the chapter scrolls.
+    private var heading: some View {
+        VStack(spacing: 0) {
+            Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                .kjbFont(12, bold: true)
+                // Owner 2026-12-05: the book name and the chapter light while
+                // the voice announces them, as the television's docked head
+                // does. In Psalm 119 the stanza name took the light instead, so
+                // the announcement had none and the strip looked wrong.
+                .background(
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
+                // Owner 2026-12-04: the book name is centred and fits on one
+                // line when it can; a name too long for the width wraps at whole
+                // words onto a second row, never broken mid-word, and only a
+                // name too long for two rows shrinks a little.
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+            // Owner 2026-12-04: the chapter, the stanza and the subscript are
+            // the book name's colour, not a faded grey.
+            Text("Chapter \(place.chapter)")
+                .kjbFont(9)
+                .background(
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
+            // The printed heading is the only visible stanza label while it
+            // remains in the reading area. Once it has scrolled past the top,
+            // the fixed strip takes over as the position indicator. This avoids
+            // showing the same stanza in both places during narration.
+            if let stanza = currentStanza,
+               !currentStanzaHeadingVisible {
+                Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 1)
+            }
+            // Owner 2026-12-04: the subscript sits in the strip with the book
+            // name and chapter, so the chapter's opening line stays in view
+            // instead of scrolling away, and the body of the text does not
+            // repeat it. Bracketed words stay italic.
+            if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                Text(AttributedString.frontMatter(sub, size: 9, face: face))
+                    // Apply the wash to the text itself, just like the book
+                    // title above; layout and top spacing must not enlarge it.
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(speech.active && speech.spoken == .front
+                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 1)
+    }
+
+    /// Owner 2026-12-05: the voice is on the book name and chapter, so the strip
+    /// lights those two and nothing else.
+    private var announcing: Bool {
+        speech.active && speech.spoken == .announcement
+    }
+
+    /// Owner 2026-12-05: the voice is on a stanza name, which the page carries and
+    /// lights; the strip never lights.
+    private var namingNow: Bool {
+        speech.playing && speech.onHeading
+    }
+
+    /// The strip follows the verse at the top of the visible reading area,
+    /// whether speech is playing or not. Playback scrolls this same area as the
+    /// spoken verse advances; if the reader manually scrolls during playback,
+    /// the visible position takes over immediately instead of the stale spoken
+    /// verse pinning the strip to an earlier stanza.
+    /// Choose the first verse row that actually intersects the top edge of
+    /// the reading viewport. Measuring both edges prevents a later stanza from
+    /// being selected just because its row begins within an arbitrary 24pt band.
+    /// Scroll narration only when the next verse is out of view or is
+    /// approaching the lower edge. A verse that is already comfortably readable
+    /// stays where it is; highlighting still advances independently.
+    private func needsNarrationFollow(_ verse: Int) -> Bool {
+        guard screenHeight > 0,
+              let top = rowTops[verse],
+              let height = rowHeights[verse], height > 0 else {
+            return true
+        }
+        // Keep roughly one and a half lines of breathing room at the bottom.
+        let margin = max(12, size * 1.5)
+        let bottom = top + height
+        return bottom <= 0 || top >= screenHeight ||
+               top < -margin || bottom > screenHeight - margin
+    }
+
+    private func updateTopVerse(frames: [Int: CGRect]) {
+        // Scroll geometry is reported continuously. Publishing every fractional
+        // point back into @State invalidates the entire reader tree on every
+        // scroll frame, competing with touch handling and making long chapters
+        // feel frozen. Four-point buckets are visually imperceptible on Watch,
+        // but greatly reduce redundant SwiftUI body/layout work.
+        let measuredTops = frames.mapValues { (frame: CGRect) -> CGFloat in
+            (frame.minY / 4).rounded() * 4
+        }
+        if rowTops != measuredTops {
+            rowTops = measuredTops
+        }
+        guard !frames.isEmpty else {
+            if topVerse != nil { topVerse = nil }
+            return
+        }
+        // Prefer the row actually crossing the viewport's top edge. If the
+        // top edge falls in spacing, use the first visible row below it.
+        let crossing = frames.filter { $0.value.minY <= 0 && $0.value.maxY > 0 }
+        let visible = frames.filter { $0.value.maxY > 0 && (screenHeight <= 0 || $0.value.minY < screenHeight) }
+        let candidate = crossing.max(by: { $0.value.minY < $1.value.minY })?.key
+            ?? visible.min(by: { $0.value.minY < $1.value.minY })?.key
+        if candidate != topVerse { topVerse = candidate }
+    }
+
+    private var currentStanzaVerse: Verse? {
+        // The visible reading position is authoritative, whether the voice is
+        // playing, paused, or stopped. Playback already scrolls this viewport
+        // as it advances, while manual scrolling must immediately take over
+        // and move the stanza indicator in either direction.
+        // Never pin the strip to speech.current: that prevents manual scrolling
+        // from changing the stanza while narration is active or paused.
+        // Never fall back to verse 1: an empty LazyVStack preference during a
+        // scroll transition must not send Psalm 119 back to ALEPH.
+        guard let n = topVerse else { return nil }
+        return verses.last { $0.n <= n && $0.h != nil }
+    }
+
+    private var currentStanza: String? {
+        currentStanzaVerse?.h
+    }
+
+    /// True while the current stanza's printed heading is still on screen.
+    /// Until row geometry arrives, treat it as visible to avoid a duplicate
+    /// strip label during the first render.
+    private var currentStanzaHeadingVisible: Bool {
+        guard let headingVerse = currentStanzaVerse else { return true }
+        // LazyVStack drops rows after they scroll well offscreen. If this
+        // heading was the stanza selected by the top verse but its row is no
+        // longer being reported, it has scrolled away and the strip must keep
+        // showing it rather than treating missing geometry as visible.
+        guard let y = stanzaTops[headingVerse.n] else {
+            return topVerse == nil || topVerse! < headingVerse.n
+        }
+        return y > -18
+    }
+
+    /// The testament title page: read it, or carry on into its first chapter.
+    private func testamentOverlay(_ key: String) -> some View {
+        VStack(spacing: 6) {
+            ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 6) {
+                    // Owner 2026-12-05: this copy of the title page follows the
+                    // voice down its lines too, so both ways of opening it behave
+                    // the same and neither reads off the bottom of the watch.
+                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
+                        Text(line)
+                            .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 2)
+                            .id(index)
+                            .background(
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(speech.spoken == .frontLine(index)
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                // The first line begins below the fixed clock strip; later
+                // lines can scroll underneath that strip.
+                .padding(.top, 42)
+                .padding(.bottom, 10)
+            }
+            .onChange(of: jumpToTopRequest) { _ in
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(0, anchor: .top)
+                }
+            }
+            .onChange(of: speech.spoken) { spoken in
+                guard case .frontLine(let index) = spoken else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+            }
+            }
+            HStack(spacing: 8) {
+                // The New Testament cover has a distinct Previous action to
+                // Malachi 4; Back to Menu is fixed in the top clock strip.
+                if key == "new" {
+                    Button { openPrevious(Place(abbr: "MAL", chapter: 4)) } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 12))
+                    }
+                    .accessibilityLabel("Previous: Malachi 4")
+                }
+                Button { readTestament(key) } label: {
+                    Label(speech.playing ? "Pause" : "Listen",
+                          systemImage: speech.playing ? "pause.fill" : "play.fill")
+                        .font(.system(size: 12))
+                }
+                // Owner 2026-12-05: the way on is an arrow beside the way back, so
+                // the two buttons read as one pair and no word is needed.
+                Button { openFirstChapter(key, autoRead: false) } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                }
+                .accessibilityLabel("Continue to \(store.reference(key == "old" ? "GEN" : "MAT", 1))")
+            }
+            .padding(.bottom, 2)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color.black)
+        // The strip and menu control are anchored to the physical top edge,
+        // in the Watch clock area, while the title text scrolls underneath.
+        .overlay(alignment: .top) {
+            testamentTimeStrip
+        }
+        .ignoresSafeArea(edges: .top)
+        // Owner 2026-12-05: the page starts its own reading the moment it takes
+        // the screen, line by line, instead of relying on a timer fired from the
+        // chapter behind it. A stop from that chapter can land just after, so if
+        // the page is still silent a moment later it starts once more; a page
+        // already speaking is never started twice.
+        .onAppear {
+            guard pageCarry else { return }
+            pageCarry = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                readTestament(key, force: true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    if !speech.active { readTestament(key, force: true) }
+                }
+            }
+        }
+    }
+
+    private var testamentTimeStrip: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .frame(height: 42)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+            }
+            .overlay(alignment: .topLeading) {
+                Button {
+                    speech.stop()
+                    nav.contentsSelector()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 28, height: 28)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 5)
+                .padding(.top, 6)
+                .accessibilityLabel("Back to main menu")
+            }
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(true)
+    }
+
+    /// Owner 2026-12-05: a page that took the screen by itself reads even if the
+    /// voice still reports itself busy from the chapter just finished. That stale
+    /// state was why the page sometimes sat silent after Malachi and sometimes
+    /// read: the tap turned into a pause instead of a start.
+    private func readTestament(_ key: String, force: Bool = false) {
+        // Pause and resume keep their place on the page.
+        if !force, speech.active { speech.toggle(); return }
+        narrationGeneration &+= 1
+        let request = narrationGeneration
+        speech.stop()
+        // Numbered, so each line lights as it is read; Continue then carries
+        // on into the first chapter.
+        speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
+            // A manual Next/Back cancels this hand-off; only a naturally
+            // completed title-page narration may continue into the chapter.
+            guard narrationGeneration == request, testamentPage == key else { return }
+            // Respect the same Continue preference as every other handover.
+            // When it is off, finish the title page and remain there.
+            if continueOn { openFirstChapter(key, autoRead: true) }
+        }
+    }
+
+    /// Owner 2026-12-05: back out of a title page into the chapter that stands
+    /// before it, so the page can be left the way it was entered.
+    private func openPrevious(_ previous: Place) {
+        narrationGeneration &+= 1
+        speech.stop()
+        testamentPage = nil
+        place = previous
+        load()
+    }
+
+    private func openFirstChapter(_ key: String, autoRead: Bool = false) {
+        let next = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
+        narrationGeneration &+= 1
+        let request = narrationGeneration
+        speech.stop()
+        withAnimation(.easeInOut(duration: 0.35)) {
+            testamentPage = nil
+            place = next
+        }
+        load()
+
+        // Manual Next from a title page is always silent, even when the
+        // global Continue preference is enabled. Clear any queued carry-over
+        // request so the chapter task cannot mistake this navigation for an
+        // automatic narration hand-off.
+        guard autoRead else {
+            nav.carryOn = false
+            pageCarry = false
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            guard narrationGeneration == request,
+                  place.abbr == next.abbr,
+                  place.chapter == next.chapter,
+                  !speech.active else { return }
+            listen(from: nil)
+        }
+    }
+
+    private var reading: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    // The Psalm's superscription sits above verse 1, italic and
+                    // centred, exactly where the phone puts it.
+                    // Owner 2026-12-04: the hint is at the head of the chapter,
+                    // where it is seen, not at the foot below everything else.
+                    Text("Hold a verse, or tap the bookmark, to save it with a highlight colour or listen from it.")
+                        // The head of the chapter, so a new chapter can be
+                        // scrolled to its very top.
+                        .id(0)
+                        .font(.system(size: 8))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 2)
+                    ForEach(verses) { verse in
+                        verseRow(verse)
+                            // Owner 2026-12-04: the paragraph gap sits above a
+                            // pilcrow verse, not beside the mark.
+                            .padding(.top, verse.startsParagraph ? 10 : 0)
+                            .id(verse.n)
+                            // A tap used to open the verse menu, which fought the
+                            // scroll gesture. Hold instead, so dragging always
+                            // scrolls and the menu still opens.
+                            .onLongPressGesture(minimumDuration: 0.35) { picked = verse }
+                            // A VoiceOver reader cannot hold a verse, so the same
+                            // menu is offered as an action.
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAction(named: Text("Verse actions")) { picked = verse }
+                    }
+                    // The book's colophon closes the last chapter, and the two
+                    // end markers close Malachi and Revelation.
+                    if let colophon = store.front.colophonText(place.abbr, place.chapter) {
+                        VStack(spacing: 3) {
+                            ForEach(Array(colophonLines(colophon).enumerated()), id: \.offset) { index, line in
+                                Text(AttributedString.frontMatter(line, size: size, face: face))
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 3)
+                                            .fill(speech.active && speech.spoken == .endLine(index)
+                                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    )
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity)
+                                    .id("end-\(index)")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
+                    }
+                    if let end = store.front.endMarker(place.abbr, place.chapter) {
+                        Text(end)
+                            .font(.system(size: size * 0.75, weight: .semibold, design: .serif))
+                            .tracking(2)
+                            .textCase(.uppercase)
+                            // Owner 2026-12-05: the closing marker is the
+                            // text's own colour, not a faded grey.
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 10)
+                            // Owner 2026-12-05: the closing marker lights too.
+                            .background(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(speech.active && speech.spoken == .end
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                            )
+                            .id("end")
+                    }
+                    // Chapter navigation belongs at the foot of the reading
+                    // page on both sides. Hide the pair during narration so
+                    // neither control intrudes beneath the final verses.
+                    if !speech.active {
+                        HStack(spacing: 12) {
+                            if canMovePrevious {
+                                Button {
+                                    move(-1)
+                                } label: {
+                                    if place.abbr == "GEN" && place.chapter == 1 {
+                                        Text("‹ Old Testament")
+                                    } else if let previous = store.neighbour(of: place, step: -1) {
+                                        Text("‹ \(store.reference(previous.abbr, previous.chapter))")
+                                    } else {
+                                        Text("‹ Previous")
+                                    }
+                                }
+                                .font(.system(size: 12))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            }
+                            Spacer(minLength: 0)
+                            if let next = store.neighbour(of: place, step: 1) {
+                                Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
+                                    .font(.system(size: 12))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            } else if place.abbr == "MAL" && place.chapter == 4 {
+                                Button("New Testament ›") { move(1) }
+                                    .font(.system(size: 12))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 6)
+                    }
+
+                }
+                .padding(.horizontal, 3)
+                .padding(.bottom, 8)
+            }
+            .scrollIndicators(.visible)
+            .coordinateSpace(name: "kjbScroll")
+            .background(
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { screenHeight = g.size.height }
+                        .onChange(of: g.size.height) { screenHeight = $0 }
+                }
+            )
+            .onPreferenceChange(RowHeight.self) { heights in
+                rowHeights.merge(heights) { _, new in new }
+            }
+            .onPreferenceChange(RowFrames.self) { frames in
+                updateTopVerse(frames: frames)
+
+                // Fresh playback is started by the explicit request task below,
+                // not by this preference callback. A preference value may not
+                // change when the reader is already at the top, which previously
+                // left Play waiting forever for a callback that never arrived.
+            }
+            .onPreferenceChange(StanzaTop.self) { tops in
+                // Stanza labels move with every scroll pixel. Quantise their
+                // positions so the fixed strip does not invalidate the reader
+                // body for imperceptible geometry changes.
+                let measured = tops.mapValues { ($0 / 4).rounded() * 4 }
+                if stanzaTops != measured {
+                    stanzaTops = measured
+                }
+            }
+            .task(id: "\(place.abbr)-\(place.chapter)") {
+                load()
+                // A chapter opened by Continue on a title page waits for the
+                // navigation animation to finish before the Watch starts speaking.
+                if (carryOn || nav.carryOn), !startedCarry {
+                    startedCarry = true
+                    nav.carryOn = false
+                    speech.beginHandover()
+                    try? await Task.sleep(nanoseconds: 950_000_000)
+                    // Settings and other pushed pages can leave this reader
+                    // underneath the navigation stack. Do not let the delayed
+                    // Continue hand-off start audio after the reader has gone
+                    // off-screen (for example, while changing the font).
+                    guard !Task.isCancelled, readerVisible else { return }
+                    if !speech.active { listen(from: nil) }
+                }
+
+                guard let target = jump else {
+                    // Owner 2026-12-04: a new chapter opens at its head, whether
+                    // it was reached from the strip or from the foot of the
+                    // chapter, instead of holding the old scroll position.
+                    proxy.scrollTo(0, anchor: .top)
+                    return
+                }
+                jump = nil
+                // Owner 2026-12-04: the jump is made again until the verse row
+                // has actually been laid out, however many tries that takes, and
+                // a few more after that in case the scroll did not take.
+                var tries = 0
+                while rowHeights[target] == nil && tries < 40 {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    tries += 1
+                }
+                for _ in 0..<3 {
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                }
+            }
+            // Reading aloud owns the scroll: the verse being spoken is brought
+            // into the middle of the screen as it changes. A verse taller than
+            // the screen is brought in from its top instead, so its beginning is
+            // never hidden above the middle.
+            // Owner 2026-12-04: a new speed is heard at once. The voice cannot
+            // change pace mid-utterance, so the chapter starts again from the
+            // verse being read, with no announcement in the way.
+            // Owner 2026-12-05: a speed stored above six is brought back inside
+            // the watch's range as the chapter opens.
+            .onAppear { speed = min(4, max(1, speed)) }
+            .onChange(of: speed) { _ in
+                // Restart the current verse at the new rate, not the chapter.
+                // Then explicitly request the reader to follow that verse:
+                // after a stop/restart the spoken verse can be the same number,
+                // so relying only on its change event can leave the screen still.
+                guard speech.playing, playingPlace == place, let verse = speech.current else { return }
+                speech.stop()
+                listen(from: verse, announce: false)
+                followRequest &+= 1
+            }
+            .onChange(of: followRequest) { _ in
+                // A Play press is an explicit reposition request. On Watch,
+                // animated scrolls queue behind one another and feel very slow;
+                // use a single immediate alignment, then one short layout settle.
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+
+                if !speech.active {
+                    if startAfterFollow, !verses.isEmpty {
+                        // Always return to the opening before a fresh chapter
+                        // read. Then wait explicitly for layout instead of
+                        // depending on a preference callback that may not fire
+                        // when the scroll position was already unchanged.
+                        withTransaction(transaction) {
+                            proxy.scrollTo(0, anchor: .top)
+                        }
+                        let request = freshStartRequest
+                        let firstVerse = verses.first?.n ?? 1
+                        Task { @MainActor in
+                            // A row can report a non-zero frame before SwiftUI
+                            // has finished the scroll/layout pass. Starting speech
+                            // at that point makes the first callbacks race the
+                            // TextRenderer's initial layout; reopening a chapter
+                            // happens to give that layout time to settle.
+                            // Require the opening row to be visible and its frame
+                            // stable across several samples before starting voice.
+                            var stableSamples = 0
+                            var previousTop: CGFloat?
+                            var previousHeight: CGFloat?
+                            for _ in 0..<60 {
+                                guard startAfterFollow,
+                                      freshStartRequest == request,
+                                      readerVisible, !speech.active else { return }
+
+                                let top = rowTops[firstVerse]
+                                let height = rowHeights[firstVerse] ?? 0
+                                let visible = top.map {
+                                    screenHeight > 0 && $0 >= -4 && $0 < screenHeight
+                                } ?? false
+                                if let top, height > 0, visible,
+                                   let oldTop = previousTop,
+                                   let oldHeight = previousHeight,
+                                   abs(top - oldTop) < 0.5,
+                                   abs(height - oldHeight) < 0.5 {
+                                    stableSamples += 1
+                                } else {
+                                    stableSamples = 0
+                                }
+                                previousTop = top
+                                previousHeight = height
+                                if stableSamples >= 3 { break }
+                                try? await Task.sleep(nanoseconds: 50_000_000)
+                            }
+                            guard startAfterFollow,
+                                  freshStartRequest == request,
+                                  readerVisible, !speech.active,
+                                  stableSamples >= 3 else {
+                                // Do not start narration against an unready or
+                                // stale first-verse layout. A later layout pass
+                                // can be requested again without corrupting cues.
+                                return
+                            }
+                            // Let TextRenderer receive one final settled frame
+                            // before AVSpeechSynthesizer emits its first range.
+                            try? await Task.sleep(nanoseconds: 100_000_000)
+                            guard startAfterFollow,
+                                  freshStartRequest == request,
+                                  readerVisible, !speech.active else { return }
+                            startAfterFollow = false
+                            listen(from: nil)
+                        }
+                    } else {
+                        let target: AnyHashable = speech.spoken == .end
+                            ? AnyHashable("end") : AnyHashable(0)
+                        withTransaction(transaction) {
+                            proxy.scrollTo(target, anchor: .top)
+                        }
+                        if resumeAfterFollow {
+                            Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 140_000_000)
+                                guard resumeAfterFollow, speech.paused else { return }
+                                resumeAfterFollow = false
+                                speech.toggle()
+                            }
+                        }
+                    }
+                    return
+                }
+
+                if let verse = speech.current {
+                    let height = rowHeights[verse] ?? 0
+                    let currentTop = rowTops[verse]
+                    let currentHeight = rowHeights[verse] ?? 0
+                    let alreadyVisible = currentTop.map {
+                        $0 < screenHeight && $0 + currentHeight > 0
+                    } ?? false
+                    if resumeAfterFollow {
+                        // Resume is an explicit return to the paused reading
+                        // position: put that verse at the top before speaking.
+                        withTransaction(transaction) {
+                            proxy.scrollTo(verse, anchor: .top)
+                        }
+                    } else if currentHeight > screenHeight, screenHeight > 0 {
+                        let lineHeight = size * 1.25
+                        // Keep the spoken line at its current reading position.
+                        let index = max(0, floor(CGFloat(speech.meter.value) * currentHeight / lineHeight) - 1)
+                        let anchor = index * lineHeight / (currentHeight - screenHeight)
+                        withTransaction(transaction) {
+                            proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                        }
+                    } else if !alreadyVisible {
+                        // Restore an off-screen verse near the middle, not at
+                        // the top edge, so resuming does not shove the text up.
+                        withTransaction(transaction) {
+                            proxy.scrollTo(verse, anchor: .center)
+                        }
+                    }
+                    Task { @MainActor in
+                        // The first jump materialises a distant lazy row. One
+                        // layout pass is enough; avoid chained animated retries.
+                        try? await Task.sleep(nanoseconds: 140_000_000)
+                        guard speech.active, speech.current == verse else { return }
+                        let laidOutHeight = rowHeights[verse] ?? 0
+                        let laidOutTop = rowTops[verse]
+                        let stillVisible = laidOutTop.map {
+                            $0 < screenHeight && $0 + laidOutHeight > 0
+                        } ?? false
+                        if resumeAfterFollow {
+                            // Reassert the top alignment after the lazy row has
+                            // completed layout, then resume from the saved word.
+                            withTransaction(transaction) {
+                                proxy.scrollTo(verse, anchor: .top)
+                            }
+                        } else if laidOutHeight > screenHeight, screenHeight > 0 {
+                            let lineHeight = size * 1.25
+                            // Retain the same one-line delay after the lazy row has its final layout.
+                            let index = max(0, floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight) - 1)
+                            let anchor = index * lineHeight / (laidOutHeight - screenHeight)
+                            withTransaction(transaction) {
+                                proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                            }
+                        } else if !stillVisible {
+                            withTransaction(transaction) {
+                                proxy.scrollTo(verse, anchor: .center)
+                            }
+                        }
+                        if resumeAfterFollow {
+                            guard resumeAfterFollow, speech.paused else { return }
+                            resumeAfterFollow = false
+                            speech.toggle()
+                        }
+                    }
+                } else {
+                    let target: AnyHashable = speech.spoken == .end
+                        ? AnyHashable("end") : AnyHashable(0)
+                    withTransaction(transaction) {
+                        proxy.scrollTo(target, anchor: .top)
+                    }
+                    if resumeAfterFollow {
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 140_000_000)
+                            guard resumeAfterFollow, speech.paused else { return }
+                            resumeAfterFollow = false
+                            speech.toggle()
+                        }
+                    }
+                }
+            }
+            .onChange(of: jumpToTopRequest) { _ in
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(0, anchor: .top)
+                }
+            }
+            // When a stanza name moves into the fixed strip, the following
+            // verse is a new reading position even though SpeechController keeps
+            // the same verse number for both the heading and its verse. Follow
+            // that transition explicitly: align the verse with the top of the
+            // scrollable text area. This covers every stanza, including Daleth
+            // and Vau, rather than relying on a current-verse change that never
+            // fires between the heading and its own verse.
+            .onChange(of: speech.spoken) { spoken in
+                // A new spoken part starts a fresh follow interval. In particular,
+                // the final marker must not inherit the previous part's throttle bucket.
+                if spoken != .end { endFollowedBucket = -1 }
+                guard speech.active else { return }
+                switch spoken {
+                case .heading(let verse):
+                    guard verses.first(where: { $0.n == verse })?.h != nil else { return }
+                    // First bring the printed heading into view. It remains
+                    // highlighted there for the whole spoken stanza name.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo("stanza-\(verse)", anchor: .center)
+                    }
+                case .verse(let verse):
+                    guard verses.first(where: { $0.n == verse })?.h != nil else { return }
+                    followed = 0
+                    // The heading has finished. Align the verse text to the
+                    // top edge so the printed Hebrew stanza label is fully
+                    // above the viewport rather than remaining visible above
+                    // verse 1. The strip takes over only after that heading
+                    // has actually left the reading area.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo("verse-text-\(verse)", anchor: .top)
+                    }
+                case .endLine(let index):
+                    // Colophon lines are separate speech segments. Bring each
+                    // one into view as it is spoken, just like title-page lines.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo("end-\(index)", anchor: .center)
+                    }
+                default:
+                    break
+                }
+            }
+            .onChange(of: speech.current) { verse in
+                guard speech.active, let verse = verse else { return }
+                // Do not move a stanza heading while its name is being spoken.
+                // The .spoken observer first reveals and highlights the printed
+                // heading, then moves the verse text only when narration begins.
+                guard !speech.onHeading else { return }
+                followed = 0
+                // Owner 2026-12-05: the screen only moves within the verse being
+                // read. A verse already whole on the screen is read where it
+                // stands, and when the screen does move it brings that verse's
+                // first line to the top, so it never travels up into the verses
+                // behind or down into the ones below.
+                // Only treat the verse as visible when the LazyVStack has
+                // actually reported its position and a measured height. An
+                // off-screen row has no preference value; treating its missing
+                // position as zero made verse 1 look visible after a fresh Play,
+                // so the watch stayed at the reader's old scroll position.
+                // Psalm 119 is arranged in eight-verse alphabetic stanzas.
+                // On the small Watch viewport, Beth's consecutive verses can
+                // remain inside the measured frame long enough that the normal
+                // "already visible" shortcut leaves the page apparently still
+                // while narration advances. Keep this chapter moving one verse
+                // at a time so the words being spoken continue through the stanza.
+                if place.abbr == "PSA", place.chapter == 119 {
+                    // Psalm 119 keeps its lightweight stanza-aware path, but
+                    // does not jump on every verse. Let the highlight advance
+                    // in place until the verse is out of view or near the bottom.
+                    guard needsNarrationFollow(verse) else { return }
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo(verse, anchor: .center)
+                    }
+                    return
+                }
+                guard let top = rowTops[verse],
+                      let height = rowHeights[verse], height > 0 else {
+                    // An unmeasured row must still be brought into view. The
+                    // explicit .spoken observer below aligns stanza-opening
+                    // verses at the text area's top once the heading leaves.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                    return
+                }
+                // Keep the page still while the next verse remains comfortably
+                // readable. Only follow when it is clipped well above, off-screen,
+                // or approaching the bottom edge of the reading area.
+                guard needsNarrationFollow(verse) else { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    proxy.scrollTo(verse, anchor: height > screenHeight ? .top : .center)
+                }
+            }
+            // Owner 2026-12-04: a verse taller than the screen used to sit stuck
+            // on its top half while the voice read on. The screen now follows the
+            // voice down the verse, a step at a time.
+            .onReceive(speech.scrollMeter.$value) { value in
+                guard speech.active, let verse = speech.current else { return }
+                let height = rowHeights[verse] ?? 0
+                guard height > screenHeight, screenHeight > 0 else { return }
+                // Once a line is finished and the voice is on the next, the
+                // text moves up one line, keeping the lit line at the top.
+                let lineHeight = size * 1.25
+                // Scroll only after the voice has moved on to the next line.
+                let index = max(0, floor(CGFloat(value) * height / lineHeight) - 1)
+                guard Double(index) != followed else { return }
+                followed = Double(index)
+                let anchor = index * lineHeight / (height - screenHeight)
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                }
+            }
+            // Owner 2026-12-05: the colophon and the closing marker are followed
+            // too, so a colophon taller than the screen is read to its end with
+            // the words still in view.
+            .onReceive(speech.meter.$value) { value in
+                guard speech.active, speech.spoken == .end else { return }
+                // AVSpeechSynthesizer can report progress several times per word.
+                // Do not enqueue a fresh Watch scroll for every callback: that can
+                // saturate SwiftUI's layout work and stall the highlight and controls.
+                let bucket = min(12, max(0, Int(value * 12)))
+                guard bucket != endFollowedBucket else { return }
+                endFollowedBucket = bucket
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
+                }
+            }
+        }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        // Owner 2026-12-04: the system bar goes, so the words run up under the
+        // watch's own clock instead of a reserved bar holding that height.
+        .toolbar(.hidden, for: .navigationBar)
+        // Owner 2026-12-04: the player sits at the top of the screen beside the
+        // back button, so the words keep the whole screen below it.
+        .sheet(item: $picked) { verse in
+            VerseActions(place: place, verse: verse) { start in
+                picked = nil
+                if start { listen(from: verse.n) }
+            }
+        }
+    }
+
+    private func verseRow(_ verse: Verse) -> some View {
+        let mark = store.mark(place.abbr, place.chapter, verse.n)
+        // Owner 2026-12-05: the stanza's name is lit on its own while it is said.
+        let speaking = speech.active && speech.current == verse.n && !speech.onHeading
+        // Keep verse 1's line renderer alive from the initial chapter layout.
+        // Otherwise its first speech callback swaps ordinary Text for a
+        // TextRenderer at the same moment the first highlight is needed.
+        let prewarmFirstVerse = verse.n == verses.first?.n
+        // Owner 2026-12-05: this verse carries the stanza name the voice is on.
+        let namingThis = namingNow && speech.current == verse.n
+        return VStack(alignment: .leading, spacing: 2) {
+            // Keep every stanza heading in the actual chapter text as well as
+            // showing the current stanza in the top strip. This means scrolling
+            // backwards never leaves the reader without the printed heading.
+            if let heading = verse.h {
+                // Keep the printed heading in the chapter even after its name
+                // moves into the fixed strip. The strip is a position indicator,
+                // not a replacement for the Bible's printed stanza heading.
+                Text(AttributedString.verse(heading.uppercased(), size: size, face: face))
+                    // Match the book-title wash: highlight only the text's
+                    // own bounds, before the row's full-width layout modifiers.
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(namingThis ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
+                    .id("stanza-\(verse.n)")
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.preference(
+                                key: StanzaTop.self,
+                                value: [verse.n: g.frame(in: .named("kjbScroll")).minY]
+                            )
+                        }
+                    )
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
+            Group {
+                if speaking || prewarmFirstVerse {
+                    SpokenVerse(text: verseText(verse),
+                                verseNumber: verse.n,
+                                // The printed number is the only prefix before
+                                // the displayed verse text. Do not infer this from
+                                // string-length differences: pilcrows and bracketed
+                                // PCE text make those lengths differ.
+                                skip: String("\(verse.n) ").count,
+                                isActive: speaking,
+                                meter: speech.meter)
+                } else {
+                    verseText(verse)
+                }
+            }
+                .fixedSize(horizontal: false, vertical: true)
+                .id("verse-text-\(verse.n)")
+                .padding(.horizontal, 3)
+                .padding(.vertical, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(mark?.color.opacity(0.32) ?? Color.clear)
+                )
+        }
+        .contentShape(Rectangle())
+        // Owner 2026-12-04: the row reports its own height, so the reader knows
+        // whether the verse fits on the screen.
+        .background(
+            GeometryReader { g in
+                let frame = g.frame(in: .named("kjbScroll"))
+                Color.clear.preference(key: RowHeight.self, value: [verse.n: g.size.height])
+                Color.clear.preference(key: RowFrames.self, value: [verse.n: frame])
+            }
+        )
+    }
+
+    /// Smaller visual controls for the five-button Watch toolbar. The
+    /// flexible frame preserves a generous hit region while the icon stays compact.
+    private func compactToolbarButton(_ systemName: String, label: String,
+                                      disabled: Bool = false,
+                                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 13, weight: .semibold))
+                .frame(width: 28, height: 28)
+                .background(.ultraThinMaterial, in: Circle())
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+    }
+
+    /// A transport control with identical dimensions, so state changes never
+    /// alter the top-bar layout or move adjacent controls.
+    private func transportButton(_ systemName: String, label: String,
+                                 disabled: Bool = false, hint: String? = nil,
+                                 action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 34, height: 34)
+                .background(.ultraThinMaterial, in: Circle())
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+        .accessibilityHint(hint ?? "")
+    }
+
+    /// Secondary reader destinations share the same large, predictable hit area.
+    private func barButton(_ systemName: String, label: String,
+                           disabled: Bool = false,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 34, height: 34)
+                .background(.ultraThinMaterial, in: Circle())
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+    }
+
+    /// Owner 2026-12-04: the bookmark opens the verse actions for the verse
+    /// being read, or for the first verse when nothing is playing.
+    private func verseActions() {
+        let number = (speech.active ? speech.current : nil) ?? verses.first?.n
+        guard let number = number, let verse = verses.first(where: { $0.n == number }) else { return }
+        picked = verse
+    }
+
+    private func verseText(_ verse: Verse) -> Text {
+        // Owner 2026-12-04: verse numbers are always shown; there is no setting
+        // to hide them, as in the printed edition.
+        let words = AttributedString.numberedVerseText(verse, size: size,
+                                                      numberSize: size * 0.6, face: face)
+        // Owner 2026-12-04: a verse opened from search marks the words searched
+        // for and nothing else; the verse itself is left plain.
+        if let chosen = place.verse, verse.n == chosen, !lastSearch.isEmpty {
+            return Text(words.marking(lastSearch))
+        }
+        // Owner 2026-12-04: nothing is washed outside a search, so a term left
+        // over from an earlier search never lights the chapter up again.
+        return Text(words)
+    }
+
+    /// The first chapters have a Previous destination: their testament title page.
+    private var canMovePrevious: Bool {
+        (place.abbr == "GEN" && place.chapter == 1)
+            || (place.abbr == "MAT" && place.chapter == 1)
+            || store.neighbour(of: place, step: -1) != nil
+    }
+
+    /// Owner 2026-12-04: true when the voice belongs to the chapter on screen.
+    private var isPlayingHere: Bool { speech.active && playingPlace == place }
+
+    /// Play reads this chapter; Pause only pauses this chapter. A voice left
+    /// over from another chapter is stopped first, so Play never plays elsewhere.
+    private func toggleListen() {
+        if let key = testamentPage { readTestament(key); return }
+        if isPlayingHere {
+            // A pause/resume does not emit a new current-verse event. Explicitly
+            // request a scroll to the voice's saved word-highlight position
+            // before resuming, so Play works after the reader has been scrolled
+            // elsewhere on the watch.
+            if speech.paused {
+                // Defer resume until followRequest has scrolled to the saved
+                // spoken verse and the lazy row has completed layout.
+                resumeAfterFollow = true
+                followRequest &+= 1
+                return
+            }
+            speech.toggle()
+            return
+        }
+        narrationGeneration &+= 1
+        speech.stop()
+        playingPlace = nil
+        // On a fresh start, first position the page at verse 1 or its stanza
+        // heading. The matching request task waits for layout, with a timeout,
+        // before starting the chapter announcement and narration.
+        freshStartRequest &+= 1
+        startAfterFollow = true
+        followRequest &+= 1
+    }
+
+    /// Clear all viewport-derived Psalm 119 stanza state when the reader
+    /// changes chapter or leaves the reader. Pause/resume deliberately does
+    /// not call this, so the current stanza remains stable while paused.
+    private func resetStanzaTracking() {
+        topVerse = nil
+        rowTops.removeAll()
+        rowHeights.removeAll()
+        stanzaTops.removeAll()
+        followed = 0
+        resumeAfterFollow = false
+        startAfterFollow = false
+    }
+
+    private func load() {
+        lastTitlePage = ""
+        verses = store.verses(place.abbr, chapter: place.chapter)
+        store.last = Place(abbr: place.abbr, chapter: place.chapter)
+    }
+
+    private func move(_ step: Int) {
+        narrationGeneration &+= 1
+        // Manual chapter navigation always stops the Watch player. A chapter
+        // change is not a request to continue narration; only the Play control
+        // or the explicit Continue hand-off from a title page may start speech.
+        speech.stop()
+        resetStanzaTracking()
+        pageCarry = false
+        // Manual Previous from Genesis 1 opens the Old Testament title page.
+        // Keep this separate from chapter lookup because Genesis has no earlier
+        // chapter in the Bible. The title page opens silently; Listen is explicit.
+        if step < 0, place.abbr == "GEN", place.chapter == 1 {
+            testamentPage = "old"
+            return
+        }
+        // Previous from Matthew 1 returns directly to Malachi 4.
+        // The New Testament title page is reached by moving forward from
+        // Malachi 4, not by pressing Previous in Matthew 1.
+        if step < 0, place.abbr == "MAT", place.chapter == 1 {
+            guard let previous = store.neighbour(of: place, step: -1) else { return }
+            let previousVerses = store.verses(previous.abbr, chapter: previous.chapter)
+            withTransaction(Transaction(animation: nil)) {
+                verses = previousVerses
+                place = previous
+                jump = nil
+                testamentPage = nil
+                resetStanzaTracking()
+            }
+            store.last = previous
+            return
+        }
+        // Owner 2026-12-04: the end of the Old Testament shows the New Testament
+        // title page, as the phone does, and Matthew 1 follows it.
+        if step > 0, place.abbr == "MAL", place.chapter == 4 {
+            speech.stop()
+            testamentPage = "new"
+            // Manual navigation opens the title page silently. Its own Listen
+            // control starts narration when explicitly requested.
+            pageCarry = false
+            return
+        }
+        guard let next = store.neighbour(of: place, step: step) else { return }
+
+        // Prepare the destination chapter before changing the visible place.
+        // Publishing the new reference and its verses in one non-animated
+        // transaction prevents the old Psalm 119 page from flashing between
+        // rapid Previous/Next presses, including at chapter 118 and 120.
+        let nextVerses = store.verses(next.abbr, chapter: next.chapter)
+        withTransaction(Transaction(animation: nil)) {
+            verses = nextVerses
+            place = next
+            jump = nil
+            resetStanzaTracking()
+        }
+        store.last = next
+    }
+
+    /// Keep each printed colophon line as its own reading and highlight unit.
+    private func colophonLines(_ text: String) -> [String] {
+        text.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// Start reading aloud, or pause and resume what is already playing.
+    private func listen(from verse: Int?, announceBook: Bool = true, announce: Bool = true) {
+        if verse == nil && speech.active { speech.toggle(); return }
+        // Owner 2026-12-04: the PCE title at the start of a book, and only the
+        // chapter when the reading carries on inside it. A book has no title
+        // page of its own, so only the testament's page is read.
+        let name = store.book(place.abbr)?.fullName ?? place.abbr
+        let announcement = !announce ? ""
+            : (announceBook ? "\(name), chapter \(place.chapter)"
+                            : "Chapter \(place.chapter)")
+        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        let colophon = store.front.colophonText(place.abbr, place.chapter)
+        let lines = colophon.map { colophonLines($0) } ?? []
+        let marker = [store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
+        let after = lines + marker
+        playingPlace = place
+        narrationGeneration &+= 1
+        let request = narrationGeneration
+        let spokenPlace = place
+        speech.start(title: announcement, verses: verses, from: verse, speed: speed,
+                     before: before, after: after, colophonLineCount: lines.count) {
+            // Ignore completion callbacks from narration cancelled by manual navigation.
+            guard narrationGeneration == request, place == spokenPlace else { return }
+            // The chapter is finished: carry on into the next one, unless the
+            // owner has switched Continue off in Settings, in which case the
+            // reading stops at the end of the chapter.
+            guard continueOn else { return }
+            // Owner 2026-12-04: Malachi 4 is followed by the New Testament title
+            // page, read aloud, and then by Matthew 1.
+            if place.abbr == "MAL", place.chapter == 4 {
+                // Let the New Testament page turn fully onto the display before
+                // starting its narration. Force prevents stale synthesizer state
+                // from Malachi being treated as a Pause action.
+                withAnimation(.easeInOut(duration: 0.30)) {
+                    testamentPage = "new"
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    guard testamentPage == "new" else { return }
+                    readTestament("new", force: true)
+                }
+                return
+            }
+            guard let next = store.neighbour(of: place, step: 1) else { return }
+            let sameBook = next.abbr == place.abbr
+            place = next
+            load()
+            listen(from: nil, announceBook: !sameBook)
+        }
+    }
+}
+
+/// A saved verse is its colour highlight; choosing a colour saves it.
+struct VerseActions: View {
+    @EnvironmentObject var store: BibleStore
+    let place: Place
+    let verse: Verse
+    let done: (Bool) -> Void
+
+    var body: some View {
+        let saved = store.isSaved(place.abbr, place.chapter, verse.n)
+        let current = store.mark(place.abbr, place.chapter, verse.n)
+        List {
+            Text(store.reference(place.abbr, place.chapter, verse.n))
+                .font(.system(size: 12, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Button { done(true) } label: { Label("Listen from here", systemImage: "play.fill") }
+            Section("Save with colour") {
+                HStack(spacing: 8) {
+                    ForEach(Mark.allCases) { mark in
+                        Button {
+                            store.setMark(mark, place.abbr, place.chapter, verse.n)
+                            done(false)
+                        } label: {
+                            Circle().fill(mark.color)
+                                .frame(width: 22, height: 22)
+                                .overlay(Circle().stroke(Color.white, lineWidth: current == mark ? 2 : 0))
+                                .overlay(Circle().stroke(Color.primary.opacity(current == mark ? 0 : 0.35), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Save with \(mark.rawValue) highlight")
+                        .accessibilityAddTraits(current == mark ? .isSelected : [])
+                    }
+                }
+                if saved {
+                    Button(role: .destructive) {
+                        store.setMark(nil, place.abbr, place.chapter, verse.n)
+                        done(false)
+                    } label: {
+                        Label("Remove saved verse", systemImage: "bookmark.slash")
+                    }
+                }
+            }
+        }
+    }
+}

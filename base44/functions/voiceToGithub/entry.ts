@@ -1,0 +1,265 @@
+// Records the verses the library is still missing, storing each clip on the
+// GitHub release for its book instead of platform storage.
+//
+// Two things make a run fast. It works book by book from a saved place in the
+// library, so it never has to work out the pending verses of the whole Bible
+// (that search alone used to take minutes of every call, which is why a call
+// only ever managed a batch or two). And a clip goes up the moment it is
+// voiced, while the next verses are already being spoken, so filing and speech
+// run at the same time instead of one after the other.
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
+import { pendingForBook } from '../../shared/pronunciationTargets.ts';
+import { BOOK_CODES } from '../../shared/bibleBookCodes.ts';
+import { speechText } from '../../shared/speechText.ts';
+import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
+import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
+import { githubHeaders } from '../../shared/audioArchive.ts';
+
+const VOICE = 'en-GB-RyanNeural';
+// The speech service is the slow part (a few seconds a verse), so the pace is
+// the number of lines in flight. Above about twenty at once it answers 429 and
+// refuses them, which wastes the work, so the ceiling is set where it accepts
+// every request.
+const CONCURRENCY = 20;
+// Uploads are what GitHub rate-limits: it allows about eighty file uploads a
+// minute for one account and refuses anything that looks like a burst. They go
+// up one at a time, spaced well under that ceiling, so a verse that has already
+// been voiced is never thrown away on a refusal.
+// GitHub refuses more than about eighty file uploads a minute for one account.
+// Recording is paced by this, not by the speech service (which voices far
+// faster than this allows), so the spacing sits just under that ceiling.
+const UPLOAD_INTERVAL_MS = 800;
+const SAVE_EVERY = 20;
+// Where the queue has got to. Kept in the database so a call picks up exactly
+// where the last one stopped instead of searching for the gap every time.
+const QUEUE_KEY = 'plain_queue';
+// One recorder at a time. The app's own five-minute schedule and the GitHub
+// Actions job both call this, and when they ran side by side they voiced the
+// same verses at the same moment: every verse was paid for twice and the
+// library moved no faster. A call that finds another working steps aside and
+// the next one picks the work up immediately.
+const LOCK_KEY = 'record_lock';
+const LOCK_MS = 260000;
+const VERSE_TOTAL = 31102;
+
+// The speech service answers 429 when more requests arrive at once than it
+// accepts. Waiting a moment and asking again voices the verse in this run
+// instead of leaving it for the next one.
+async function voiceWithRetry(text: string) {
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    try {
+      return await synthesizeSpeech(text, VOICE);
+    } catch (error) {
+      const status = (error as any)?.status;
+      if ((status !== 429 && status !== 503) || attempt === 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 700 * attempt + Math.random() * 500));
+    }
+  }
+  throw new Error('Speech service did not answer');
+}
+
+async function sha256Hex(text: string) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function isOwner(req) {
+  const expected = Deno.env.get('TTS_BULK_TOKEN') || '';
+  const given = req.headers.get('x-kjb-bulk-token') || '';
+  if (expected && given && given === expected) return true;
+  // The GitHub Actions schedule carries a token of its own, so recording keeps
+  // running while the app's own scheduler is blocked and the bulk token never
+  // has to be copied into the repository.
+  const cronToken = Deno.env.get('KJB_CRON_TOKEN') || Deno.env.get('GITHUB_CRON_TOKEN') || '';
+  if (cronToken && given && given === cronToken) return true;
+  try {
+    const me = await createClientFromRequest(req).auth.me();
+    return me?.role === 'admin';
+  } catch {
+    return false;
+  }
+}
+
+// How much of the library is still unvoiced. A single count, not a scan of
+// every verse, so asking costs nothing.
+async function progress(db) {
+  try {
+    const done = await db.entities.TtsClip.count({ voice: VOICE, ref: { $regex: ':p3$' } });
+    return { remaining: Math.max(0, VERSE_TOTAL - done), complete: done >= VERSE_TOTAL };
+  } catch {
+    return { remaining: null, complete: false };
+  }
+}
+
+async function takeLock(db) {
+  const rows = await db.entities.TtsStat.filter({ key: LOCK_KEY }, { limit: 1 });
+  const held = (rows.items || rows)[0];
+  if (held && Date.now() - Date.parse(held.updated || '') < LOCK_MS) return null;
+  const body = { key: LOCK_KEY, updated: new Date().toISOString() };
+  const row = held ? await db.entities.TtsStat.update(held.id, body) : await db.entities.TtsStat.create(body);
+  return row.id;
+}
+
+// Handing the lock back the moment a call finishes is what lets the two
+// schedules take turns instead of waiting out the lock's expiry.
+async function releaseLock(db, id) {
+  await db.entities.TtsStat.update(id, { updated: new Date(0).toISOString() });
+}
+
+async function readCursor(db) {
+  const rows = await db.entities.TtsStat.filter({ key: QUEUE_KEY });
+  return (rows.items || rows)[0]?.book || '';
+}
+
+async function writeCursor(db, bookCode) {
+  const rows = await db.entities.TtsStat.filter({ key: QUEUE_KEY });
+  const existing = (rows.items || rows)[0];
+  const payload = { book: bookCode, updated: new Date().toISOString() };
+  if (existing) await db.entities.TtsStat.update(existing.id, payload);
+  else await db.entities.TtsStat.create({ key: QUEUE_KEY, ...payload });
+}
+
+export default async function (req) {
+  let lockId: string | null = null;
+  let db: any = null;
+  try {
+    if (!(await isOwner(req))) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    const body = await req.json().catch(() => ({}));
+    const client = createClientFromRequest(req);
+    db = client.asServiceRole;
+
+    if (body.statusOnly === true) return Response.json(await progress(db));
+
+    lockId = await takeLock(db);
+    if (!lockId) {
+      const left = await progress(db);
+      return Response.json({ busy: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
+    }
+
+    const { accessToken } = await db.connectors.getConnection('github');
+    const headers = githubHeaders(accessToken);
+    // Verses of one book are voiced at once, and each would otherwise try to
+    // create the same release, so the promise is shared rather than its result.
+    const releases = new Map<string, Promise<any>>();
+    const failures: { ref: string; error: string }[] = [];
+    const rows: any[] = [];
+    let recorded = 0;
+    const deadline = Date.now() + 235000;
+    // A bounded run (used to check the path end to end) voices only this many.
+    const cap = Number(body.limit) > 0 ? Number(body.limit) : Infinity;
+
+    const save = async () => {
+      if (!rows.length) return;
+      const batch = rows.splice(0, rows.length);
+      // A row already in the library is already voiced; never store it twice.
+      const have = await db.entities.TtsClip.filter({ ref: { $in: batch.map((r) => r.ref) } }, { limit: 500 });
+      const seen = new Set((have.items || have).map((r) => r.ref));
+      const fresh = batch.filter((r) => !seen.has(r.ref));
+      if (!fresh.length) return;
+      await db.entities.TtsClip.bulkCreate(fresh);
+      recorded += fresh.length;
+    };
+
+    // Uploads stay one at a time and spaced, but each starts as soon as its own
+    // clip is voiced — the next verses are being spoken meanwhile.
+    let nextUploadAt = 0;
+    let uploads: Promise<void> = Promise.resolve();
+    const pacedUpload = (work: () => Promise<void>) => {
+      const run = uploads.then(async () => {
+        const wait = nextUploadAt - Date.now();
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+        nextUploadAt = Date.now() + UPLOAD_INTERVAL_MS;
+        await work();
+      });
+      uploads = run.then(() => {}, () => {});
+      return run;
+    };
+
+    // GitHub refuses bursts outright. A verse that has already been voiced is
+    // worth waiting for: the window passes in a minute or two and sending it
+    // again costs nothing, while voicing it a second time costs Azure credits.
+    const uploadWithRetry = async (release: any, name: string, bytes: Uint8Array) => {
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          return await pacedUpload(() => uploadClip(headers, release, name, bytes));
+        } catch (error) {
+          const message = String((error as Error)?.message || '');
+          const refused = /secondary rate limit|\(403\)|\(429\)/.test(message);
+          if (!refused || attempt >= 3) throw error;
+          await new Promise((resolve) => setTimeout(resolve, attempt * 45000));
+        }
+      }
+    };
+
+    let bookIndex = BOOK_CODES.indexOf((await readCursor(db)) || BOOK_CODES[0]);
+    if (bookIndex < 0) bookIndex = 0;
+
+    while (bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap) {
+      const bookCode = BOOK_CODES[bookIndex];
+      const { pending } = await pendingForBook(db, bookCode, true);
+      if (!pending.length) {
+        bookIndex += 1;
+        await writeCursor(db, BOOK_CODES[bookIndex] || '');
+        continue;
+      }
+      let at = 0;
+      let filed = 0;
+      while (at < pending.length && Date.now() < deadline && recorded < cap) {
+        const wave = pending.slice(at, at + CONCURRENCY);
+        at += wave.length;
+        await Promise.all(wave.map(async (item) => {
+          const ref = item.expected;
+          const book = ref.split(':')[0];
+          try {
+            if (!releases.has(book)) {
+              const opening = loadClipRelease(headers, book);
+              releases.set(book, opening);
+              opening.catch(() => releases.delete(book));
+            }
+            const release = await releases.get(book);
+            const bytes = await voiceWithRetry(speechText(item.text).text);
+            const name = clipName(ref);
+            await uploadWithRetry(release, name, bytes);
+            rows.push({
+              hash: await sha256Hex(`azure|${VOICE}|ref:${ref}`),
+              voice: VOICE,
+              chars: item.text.length,
+              url: clipUrl(clipTag(book), name),
+              ref,
+            });
+            filed += 1;
+          } catch (error) {
+            failures.push({ ref, error: String((error as Error)?.message || error) });
+          }
+        }));
+        if (rows.length >= SAVE_EVERY) await save();
+      }
+      if (at < pending.length) break;
+      // Only a book whose verses all went up is left behind; a book with any
+      // failure stays where it is so the next run comes back for those verses
+      // instead of walking past them.
+      if (filed < pending.length) break;
+      bookIndex += 1;
+      await writeCursor(db, BOOK_CODES[bookIndex] || '');
+    }
+    await save();
+
+    const left = await progress(db);
+    const complete = bookIndex >= BOOK_CODES.length && left.complete;
+    const result = {
+      recorded,
+      book: BOOK_CODES[Math.min(bookIndex, BOOK_CODES.length - 1)] || null,
+      remaining: complete ? 0 : (left.remaining ?? 1),
+      complete,
+      failures: failures.slice(0, 20),
+    };
+    await releaseLock(db, lockId);
+    lockId = null;
+    return Response.json(result);
+  } catch (error) {
+    if (lockId && db) await releaseLock(db, lockId).catch(() => {});
+    console.error('[voiceToGithub]', error.message);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

@@ -1,0 +1,1030 @@
+name: Build Apple Apps
+
+# Serialize iOS builds: concurrent runs race on the ASC "next build number"
+# query (two runs can grab the same number -> altool 90189 Redundant Binary
+# Upload) and churn duplicate provisioning requests.
+concurrency:
+  group: build-apple
+  cancel-in-progress: false
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Build confirmation. Set to no to skip all build jobs.'
+        required: false
+        default: 'yes'
+        type: choice
+        options: [no, yes]
+      upload:
+        description: 'Override the .github/asc-upload-mode repo toggle'
+        required: false
+        default: 'auto'
+        type: choice
+        options: [auto, upload, skip]
+      platform:
+        description: 'Build platform for this run'
+        required: false
+        default: 'all'
+        type: choice
+        options: [all, ios, macos]
+      build_number:
+        description: 'Optional macOS build number (blank = next App Store build number)'
+        required: false
+        default: ''
+        type: string
+      marketing_version:
+        description: 'Marketing version override (blank = 2.<build_number>, auto-bumped past any closed ASC version)'
+        required: false
+        default: ''
+        type: string
+      rename_asc_version:
+        description: 'Rename the editable ASC version record(s) to the release run name before building'
+        required: false
+        default: 'rename'
+        type: choice
+        options: [skip, rename]
+      asc_version_name:
+        description: 'ASC version name to rename to (blank = 2.<build_number>; also becomes the marketing version)'
+        required: false
+        default: ''
+        type: string
+      release_notes:
+        description: 'App Store What''s New text, one line per bullet (blank = leave the existing notes)'
+        required: false
+        default: ''
+        type: string
+      release_notes_ios:
+        description: 'What''s New for iOS/iPadOS only, one line per bullet (blank = use release_notes)'
+        required: false
+        default: ''
+        type: string
+      release_notes_macos:
+        description: 'What''s New for macOS only, one line per bullet (blank = use release_notes)'
+        required: false
+        default: ''
+        type: string
+      release_notes_locale:
+        description: 'Locale the App Store release notes are written to'
+        required: false
+        default: 'en-GB'
+        type: string
+      include_watch:
+        description: 'Embed the Apple Watch app in the iOS build (it ships with the iPhone app)'
+        required: false
+        default: 'embed'
+        type: choice
+        options: [embed, skip]
+      submit_for_review:
+        description: 'Upload only by default. Choose submit to also sync the What''s New header, attach the build and send it to App Review'
+        required: false
+        default: 'skip'
+        type: choice
+        options: [skip, submit]
+
+jobs:
+
+  # Optional pre-build rename of the App Store Connect version record.
+  # `rename_asc_version: rename` resolves this release's marketing version
+  # (x.xxx, e.g. 2.422) and renames the newest editable version record on both
+  # platforms to it, so the ASC name matches the binary and the
+  # "iOS/MacOS App Version: X.XXX" What's New header
+  # so the record, the binary's CFBundleShortVersionString and the What's New
+  # header all agree. Best-effort: a rename ASC refuses (e.g. the version is
+  # already WAITING_FOR_REVIEW, or the name is not above the highest closed
+  # version) logs a warning and the build continues.
+  asc-rename-version:
+    if: ${{ inputs.confirm != 'no' && inputs.rename_asc_version == 'rename' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    outputs:
+      version: ${{ steps.relver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python deps (script imports jwt/requests at module top)
+        run: pip install --quiet pyjwt requests cryptography
+      - name: Resolve the release build number (same rule as the build jobs)
+        # The ASC name must match the build number this run will ship, so this
+        # mirrors the build jobs' resolution: pinned dispatch input, else the
+        # next collision-free ASC build number. No --revoke-dev-certs here: the
+        # rename must not touch signing assets.
+        id: relbuild
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.build_number }}" ]; then
+            BUILD="${{ inputs.build_number }}"
+            echo "Using pinned build number from dispatch input: $BUILD"
+          else
+            BUILD=$(python3 scripts/asc-next-build.py)
+          fi
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "Release build number: $BUILD"
+      - name: Resolve the marketing version for this release
+        # Same resolver as the build jobs, so the ASC record name is exactly the
+        # marketing version that ends up in the binary and in the
+        # "iOS/MacOS App Version: X.XXX" What's New header.
+        id: relver
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          REQUESTED: ${{ inputs.marketing_version || inputs.asc_version_name || format('2.{0}', steps.relbuild.outputs.build) }}
+        run: |
+          set -euo pipefail
+          V=$(python3 scripts/asc-next-version.py --app 6813352869 --platform all --requested "$REQUESTED")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Marketing version for this release: $V (requested: $REQUESTED)"
+      - name: Rename the editable ASC version record to the marketing version
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TARGET: ${{ steps.relver.outputs.version }}
+        run: |
+          set -o pipefail
+          python3 scripts/asc-rename-version.py --app 6813352869 --platform all --to "$TARGET" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  ios:
+    needs: asc-rename-version
+    # The version-rename job is optional. GitHub normally skips dependent jobs
+    # when a need is skipped, so always() is required for rename_asc_version=skip
+    # to still proceed with the actual app build.
+    if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode 27.0 (GM)
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.0"
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Install deps
+        run: npm install
+      - name: Stamp build date into Info.plist (shown in Settings -> Last Updated)
+        run: |
+          D="$(date -u +%Y-%m-%d)"
+          PB=/usr/libexec/PlistBuddy
+          "$PB" -c "Set :KJBBuildDate $D" ios/App/App/Info.plist 2>/dev/null || "$PB" -c "Add :KJBBuildDate string $D" ios/App/App/Info.plist
+          echo "Stamped KJBBuildDate=$D"
+      - name: Build web + sync
+        run: npm run build && npx cap sync ios
+      - name: Prepare iOS offline bundle
+        run: node scripts/prepare-ios-offline.js
+      - name: Install pods
+        run: cd ios/App && pod install
+
+      - name: Attach the fully-resolved Xcode project (web synced + Pods installed)
+        # Capacitor's pods are local path pods: the Pods project references
+        # sources directly in ../../../node_modules/@capacitor/*, which the
+        # artifact must carry (same relative depth) or Xcode fails with
+        # "Unable to resolve module dependency: 'Capacitor'".
+        run: |
+          mkdir -p /tmp/xcstage/ios /tmp/xcstage/node_modules/@capacitor /tmp/xcstage/OPEN-ME-IN-XCODE.xcworkspace
+          cp -RL ios/App /tmp/xcstage/ios/App
+          # Carry the Apple Watch app too, with its project generated in place, so
+          # the delivered zip can run the watch scheme in a watch simulator as well.
+          cp -RL ios/Watch /tmp/xcstage/ios/Watch
+          if command -v xcodegen >/dev/null 2>&1 || brew install xcodegen >/dev/null 2>&1; then
+            ( cd /tmp/xcstage/ios/Watch && xcodegen generate ) || echo "::warning::watch project not generated in the staged artifact"
+          fi
+          for p in ios app preferences screen-orientation share; do
+            cp -RL "node_modules/@capacitor/$p" "/tmp/xcstage/node_modules/@capacitor/$p"
+          done
+          printf '%s\n' \
+            "KJB READER - MAIN APP (ready to launch)" \
+            "" \
+            "1. Double-click OPEN-ME-IN-XCODE.xcworkspace (this folder's icon)." \
+            "   Do NOT open App.xcodeproj on its own - the Capacitor module only" \
+            "   loads through the workspace, and opening the bare project shows" \
+            "   'Unable to resolve module dependency: Capacitor'." \
+            "2. Pick a simulator or your device." \
+            "3. Press Cmd+R." \
+            "" \
+            "Apple Watch: pick the KJBWatch scheme (ios/Watch/KJBWatch.xcodeproj) and a" \
+            "watch simulator. Pair it with the app's iPhone simulator to test together." \
+            "" \
+            "No pod install, no terminal. The web build is already synced in." \
+            > /tmp/xcstage/README.txt
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<Workspace' \
+            '   version = "1.0">' \
+            '   <FileRef location = "group:ios/App/App.xcodeproj"></FileRef>' \
+            '   <FileRef location = "group:ios/App/Pods/Pods.xcodeproj"></FileRef>' \
+            '   <FileRef location = "group:ios/Watch/KJBWatch.xcodeproj"></FileRef>' \
+            '</Workspace>' \
+            > /tmp/xcstage/OPEN-ME-IN-XCODE.xcworkspace/contents.xcworkspacedata
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: KJB-Reader-Main-Xcode
+          path: /tmp/xcstage/
+          retention-days: 14
+
+      - name: Verify the staged Xcode project builds standalone (as delivered)
+        # Proves the delivered zip opens and builds exactly like a fresh
+        # unzip on a Mac: build the staged copy from its root workspace,
+        # not from the repo checkout.
+        run: |
+          xcodebuild -workspace /tmp/xcstage/OPEN-ME-IN-XCODE.xcworkspace \
+            -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/xcverify CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Upload simulator app (runs in Simulator.app without Xcode)
+        uses: actions/upload-artifact@v6
+        with:
+          name: KJB-Reader-MAIN-simapp
+          path: /tmp/xcverify/Build/Products/Debug-iphonesimulator/App.app
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Determine next build number (queries ASC, avoids collisions)
+        id: nextbuild
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          # Honor the dispatch input so an iOS run can be pinned to the same
+          # build number the macOS job uses (owner rule 2026-11-25: both
+          # platforms always ship the identical build number).
+          if [ -n "${{ inputs.build_number }}" ]; then
+            NEXT="${{ inputs.build_number }}"
+            echo "Using pinned build number from dispatch input: $NEXT"
+          else
+            python3 -m venv /tmp/ascvenv
+            /tmp/ascvenv/bin/pip install pyjwt requests cryptography
+            NEXT=$(/tmp/ascvenv/bin/python scripts/asc-next-build.py)
+          fi
+          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "Next build number: $NEXT"
+
+      - name: Resolve marketing version (queries ASC, avoids collisions)
+        id: nextver
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          REQUESTED: ${{ inputs.marketing_version || inputs.asc_version_name || needs.asc-rename-version.outputs.version || format('2.{0}', steps.nextbuild.outputs.next) }}
+        run: |
+          python3 -m venv /tmp/ascvenv 2>/dev/null || true
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          NEXT=$(/tmp/ascvenv/bin/python scripts/asc-next-version.py --app 6813352869 --platform all --requested "$REQUESTED")
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "Next marketing version: $NEXT (requested: $REQUESTED)"
+
+      - name: Write App Store release notes (iOS)
+        # The App Store counterpart of the Build Android release_notes option.
+        # The header and the AI footer are added by the script, so the dispatch
+        # input only carries the bullets. release_notes_ios wins over the shared
+        # release_notes, so iOS and macOS can ship different notes.
+        if: ${{ inputs.release_notes_ios != '' || inputs.release_notes != '' }}
+        continue-on-error: true
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_RELEASE_NOTES: ${{ inputs.release_notes_ios || inputs.release_notes }}
+          TARGET: ${{ steps.nextver.outputs.version }}
+          LOCALE: ${{ inputs.release_notes_locale }}
+        run: |
+          set -o pipefail
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascvenv/bin/python scripts/asc-write-notes.py \
+            --app 6813352869 --platform IOS \
+            --version "$TARGET" --locale "$LOCALE" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Write signing key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          if printf '%s' "$ASC_KEY_P8" | head -c 5 | grep -q 'BEGIN'; then
+            printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 -d > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          fi
+          jq -n --arg key_id "$ASC_KEY_ID" --arg issuer "$ASC_ISSUER_ID" \
+            --rawfile p8 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            '{key_id:$key_id, issuer_id:$issuer, key:$p8, in_house:false}' > ios/ci/asc_key_runtime.json
+      # Development signing cannot work here (no registered devices on the
+      # account), and `xcodebuild archive` with CODE_SIGNING_ALLOWED=NO does a
+      # plain build without creating an .xcarchive. So: build unsigned into a
+      # known DerivedData path, then assemble the .xcarchive by hand. The export
+      # step below re-signs it with an Apple Distribution certificate + App
+      # Store profile created via the ASC API key (-allowProvisioningUpdates).
+      - name: Fetch Listen audio into the app bundle
+        # 66 per-book archives (~1.5 GB) unpack into ios/App/App/public/audio,
+        # which the Xcode project ships as a folder reference. Runs after the
+        # staged project and simulator artifacts are captured, so those stay
+        # small; only the signed archive carries the audio.
+        env:
+          AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
+        run: node scripts/fetch-audio-bundle.js ios
+
+      - name: Build the Apple Watch app for embedding
+        # Owner 2026-12-02: the watch app ships inside the iOS app. App Store
+        # Connect has no separate watch app record, so the only way it reaches
+        # users is nested in this bundle, with the same build number.
+        if: ${{ inputs.include_watch == 'embed' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          brew install xcodegen >/dev/null 2>&1 || true
+          ( cd ios/Watch && xcodegen generate )
+          # Archive, not build: a plain build with automatic signing is
+          # development-signed and refuses an Apple Distribution identity, while
+          # the archive action signs for distribution, which is what a nested app
+          # inside a distribution iOS build needs. The App Store Connect key auth
+          # is what lets xcodebuild create the watch App ID and its profile.
+          xcodebuild -project ios/Watch/KJBWatch.xcodeproj -scheme KJBWatch \
+            -configuration Release -destination 'generic/platform=watchOS' \
+            -archivePath "$PWD/build/KJBWatch.xcarchive" \
+            -derivedDataPath "$PWD/build/watch-derived" \
+            MARKETING_VERSION="${{ steps.nextver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ steps.nextbuild.outputs.next }}" \
+            CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive > /tmp/xcode-watch.log 2>&1 || {
+              grep -E "error:" /tmp/xcode-watch.log | head -30
+              tail -30 /tmp/xcode-watch.log
+              exit 1
+            }
+          echo "--- xcodebuild archive result: $(ls -d build/KJBWatch.xcarchive 2>/dev/null || echo MISSING)"
+          tail -5 /tmp/xcode-watch.log
+          # xcodebuild can exit 0 without leaving the app where we expect it, so
+          # look for it anywhere in the workspace, not just under build/.
+          WATCH_APP=$(find "$PWD" -name 'KJBWatch.app' -not -path '*/node_modules/*' 2>/dev/null | head -1)
+          if [ -z "$WATCH_APP" ]; then
+            echo "::error::no KJBWatch.app under build/ after archive"
+            echo "--- build tree:"; find build -maxdepth 3 -name '*.xcarchive' -o -maxdepth 2 -type d | head -20
+            echo "--- archive log tail:"; tail -40 /tmp/xcode-watch.log
+            exit 1
+          fi
+          echo "watch app archived: $WATCH_APP"
+          codesign -dv "$WATCH_APP" 2>&1 | grep -E 'Authority|Identifier' || true
+
+      - name: Build (unsigned) and assemble xcarchive
+        run: |
+          set -euxo pipefail
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/derived \
+            CURRENT_PROJECT_VERSION=${{ steps.nextbuild.outputs.next }} \
+            MARKETING_VERSION="${{ steps.nextver.outputs.version }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          APP=build/derived/Build/Products/Release-iphoneos/App.app
+          VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
+          BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+          mkdir -p build/App.xcarchive/Products/Applications
+          cp -R "$APP" build/App.xcarchive/Products/Applications/
+          ARC=build/App.xcarchive/Products/Applications/App.app
+          # The unsigned build embeds no entitlements, and -exportArchive takes
+          # entitlements from the archive's existing signature — so without
+          # this step the exported IPA is signed with EMPTY entitlements and
+          # the App Group (share-sheet hand-off) silently goes missing.
+          # Ad-hoc signing the bundles here embeds each target's entitlements;
+          # the export step then re-signs with the distribution identity while
+          # preserving them. If the profile can't cover the App Group, export
+          # fails loudly here instead of shipping a broken share extension.
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$ARC"
+          codesign --force --sign - --entitlements ios/App/Share/KJBShare.entitlements "$ARC/PlugIns/KJBShare.appex"
+          cat > build/App.xcarchive/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>ApplicationProperties</key>
+            <dict>
+              <key>ApplicationPath</key><string>Applications/App.app</string>
+              <key>CFBundleIdentifier</key><string>com.kingjamesbiblereader.twa</string>
+              <key>CFBundleShortVersionString</key><string>$VER</string>
+              <key>CFBundleVersion</key><string>$BUILD</string>
+              <key>SigningIdentity</key><string></string>
+              <key>Team</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            </dict>
+            <key>ArchiveVersion</key><integer>2</integer>
+            <key>CreationDate</key><date>$(date -u +%Y-%m-%dT%H:%M:%SZ)</date>
+            <key>Name</key><string>App</string>
+            <key>SchemeName</key><string>App</string>
+            <key>Project</key><dict><key>Name</key><string>App</string></dict>
+          </dict>
+          </plist>
+          EOF
+          find build/App.xcarchive -maxdepth 3
+      - name: Embed the Apple Watch app in the archive
+        if: ${{ inputs.include_watch == 'embed' }}
+        run: |
+          set -euo pipefail
+          # The archive keeps its product under
+          # build/watch-derived/Build/Intermediates.noindex/ArchiveIntermediates/...,
+          # which is deeper than the old -maxdepth 5 search, so search the
+          # workspace instead.
+          WATCH_APP=$(find "$PWD" -name 'KJBWatch.app' -not -path '*/node_modules/*' 2>/dev/null | head -1)
+          IOS_APP=$(find build -name 'App.app' -path '*.xcarchive/Products/Applications/*' | head -1)
+          [ -n "$WATCH_APP" ] || { echo "watch app missing from the watch archive"; exit 1; }
+          [ -n "$IOS_APP" ] || { echo "App.app missing from the xcarchive"; exit 1; }
+          ./scripts/embed-watch.sh "$WATCH_APP" "$IOS_APP"
+
+      - name: Verify the archive carries the Listen audio
+        # A short bundle would show up as silent verses in the app, so fail the
+        # build rather than ship one.
+        run: |
+          ARC=build/App.xcarchive/Products/Applications/App.app
+          N=$(find "$ARC/public/audio" -name '*.mp3' | wc -l | tr -d ' ')
+          B=$(find "$ARC/public/audio" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+          NOTES=$(find "$ARC/public/audio" -name '*_[A-Za-z]*.mp3' | wc -l | tr -d ' ')
+          echo "audio in .app: $B books, $N clips ($NOTES chapter notes)"
+          test "$B" -eq 66
+          # 31,102 verses plus the chapter's printed notes (superscriptions,
+          # colophons, stanza letters, title pages, the two closing lines).
+          test "$N" -ge 31102
+          test "$NOTES" -ge 200
+
+      - name: Generate export options (with team ID)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          sed 's|</dict>|<key>teamID</key><string>'"$APPLE_TEAM_ID"'</string></dict>|' ios/ci/ExportOptions.plist > ios/ci/ExportOptions-runtime.plist
+          plutil -lint ios/ci/ExportOptions-runtime.plist
+      - name: Ensure App Group capability (diagnose export auth failures)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: /tmp/ascvenv/bin/python scripts/asc-ensure-app-groups.py
+      - name: Export IPA (signs with Apple Distribution)
+        run: |
+          # Retry once: xcodebuild -exportArchive intermittently fails with
+          # "data couldn't be read" when the App Store Connect profile
+          # download hiccups; a second attempt goes through.
+          try_export () {
+            xcodebuild -exportArchive -archivePath build/App.xcarchive \
+              -exportOptionsPlist ios/ci/ExportOptions-runtime.plist \
+              -exportPath build/ipa \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+              -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+              -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+          }
+          try_export || { sleep 30; try_export; }
+
+      - name: Collect distribution diagnostics safely on export failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="$RUNNER_TEMP/ios-export-diagnostics"
+          mkdir -p "$DEST"
+          # Stage only Xcode distribution-log directories. Never ask
+          # upload-artifact to recursively scan /var/folders: that tree also
+          # contains protected LaunchServices databases and causes EACCES.
+          while IFS= read -r -d '' LOG_DIR; do
+            cp -R "$LOG_DIR" "$DEST/" 2>/dev/null || true
+          done < <(find /var/folders -type d -name 'App_*.xcdistributionlogs' -prune -print0 2>/dev/null || true)
+          find "$DEST" -maxdepth 2 -print
+
+      - name: Upload distribution diagnostics on export failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-export-diagnostics
+          path: ${{ runner.temp }}/ios-export-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
+      # The archive is assembled by hand from an unsigned build, so confirm the
+      # signed IPA really carries the share extension and the App Group
+      # entitlement on both the app and the extension. A missing extension fails
+      # the job before upload; a missing App Group is reported as a warning.
+      - name: Verify the watch app is inside the IPA
+        if: ${{ inputs.include_watch == 'embed' }}
+        # ITMS-90493 'at Payload/App.app/Watch we expect to see only 1 bundle you
+        # have 0 bundles' means the folder is there but empty, which is what a
+        # copied symlink produces. Check the exported IPA itself.
+        run: |
+          set -euo pipefail
+          IPA=$(find build -name '*.ipa' | head -1)
+          echo "ipa: $IPA"
+          WORK=$(mktemp -d)
+          unzip -q "$IPA" -d "$WORK"
+          WATCH="$WORK/Payload/App.app/Watch"
+          echo "--- Payload/App.app/Watch:"
+          ls -la "$WATCH" 2>&1 || true
+          COUNT=$(find "$WATCH" -maxdepth 1 -name '*.app' -type d 2>/dev/null | wc -l | tr -d ' ')
+          echo "watch bundles: $COUNT"
+          [ "$COUNT" = "1" ] || { echo "::error::the IPA does not carry exactly one watch app in Watch/"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$WATCH/KJBWatch.app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WATCH/KJBWatch.app/Info.plist"
+
+      - name: Verify share extension in IPA
+        run: |
+          set -u
+          rm -rf /tmp/ipacheck && mkdir -p /tmp/ipacheck
+          unzip -q build/ipa/App.ipa -d /tmp/ipacheck
+          APP=/tmp/ipacheck/Payload/App.app
+          APPEX="$APP/PlugIns/KJBShare.appex"
+          GROUP=group.com.kingjamesbiblereader.twa
+          {
+            echo "### Share extension check"
+            echo "PlugIns contents:"; ls -1 "$APP/PlugIns" 2>&1 | sed 's/^/- /'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ ! -d "$APPEX" ]; then
+            echo "::error::KJBShare.appex is missing from the IPA - the share sheet entry would not ship"
+            exit 1
+          fi
+          PB=/usr/libexec/PlistBuddy
+          {
+            echo "- extension display name: $($PB -c 'Print :CFBundleDisplayName' "$APPEX/Info.plist")"
+            echo "- app version/build: $($PB -c 'Print :CFBundleShortVersionString' "$APP/Info.plist") ($($PB -c 'Print :CFBundleVersion' "$APP/Info.plist"))"
+            echo "- extension version/build: $($PB -c 'Print :CFBundleShortVersionString' "$APPEX/Info.plist") ($($PB -c 'Print :CFBundleVersion' "$APPEX/Info.plist"))"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          for T in "$APP" "$APPEX"; do
+            ENT="$(codesign -d --entitlements :- "$T" 2>/dev/null || codesign -d --xml --entitlements - "$T" 2>/dev/null || true)"
+            if printf '%s' "$ENT" | grep -q "$GROUP"; then
+              echo "- $(basename "$T"): App Group entitlement present" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$(basename "$T") is missing the $GROUP entitlement - the share sheet 'Look up' hand-off would silently do nothing"
+              echo "- $(basename "$T"): App Group entitlement MISSING" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          done
+          SV="$APP/public/__native/spotlight-verses.json"
+          if [ -f "$SV" ]; then
+            echo "::error::spotlight-verses.json is in the IPA - per-verse Spotlight rows were removed; delete the stale file and the prepare step that generates it"
+            exit 1
+          else
+            echo "- spotlight-verses.json: absent (per-verse Spotlight rows removed by design)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Resolve upload mode
+        id: uploadmode
+        run: |
+          MODE="$(head -1 .github/asc-upload-mode 2>/dev/null | tr -d '[:space:]')"
+          DISPATCH="${{ inputs.upload }}"
+          if [ "$DISPATCH" = "upload" ] || [ "$DISPATCH" = "skip" ]; then
+            MODE="$DISPATCH"
+          fi
+          echo "Repo toggle: $(head -1 .github/asc-upload-mode 2>/dev/null || echo '<missing>'); dispatch input: $DISPATCH -> mode=$MODE"
+          if [ "$MODE" = "skip" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Upload mode: SKIP (build-only run)"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Upload mode: UPLOAD"
+          fi
+      - name: Upload to App Store Connect
+        if: steps.uploadmode.outputs.skip != 'true'
+        run: |
+          # Keep fastlane's output and surface the reason as a run annotation +
+          # job summary, so a failed upload can be diagnosed from the run page
+          # (annotations are readable without opening the raw log).
+          # --skip_app_version_update: upload the binary only. ASC refuses to
+          # create a version while the platform already has one that is not
+          # live (e.g. 2.116 sitting in READY_FOR_REVIEW), which used to fail
+          # the whole upload. Version records are created separately via the
+          # API once the previous release ships.
+          set +e
+          fastlane deliver --api_key_path ios/ci/asc_key_runtime.json --ipa build/ipa/App.ipa --skip_screenshots --skip_metadata --skip_app_version_update true --run_precheck_before_submit false 2>&1 | tee /tmp/deliver.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            REASON="$(tail -18 /tmp/deliver.log | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' '|' | cut -c1-2000)"
+            echo "::error title=ASC upload failed (fastlane exit $rc)::${REASON}"
+            {
+              echo "### ASC upload failed (exit $rc)"
+              echo '```'
+              tail -40 /tmp/deliver.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
+      - name: Upload skipped (build-only)
+        if: steps.uploadmode.outputs.skip == 'true'
+        run: echo "Skipped the App Store Connect upload per .github/asc-upload-mode (or the dispatch input). The build+export still validated this commit."
+      - name: Submit to App Store review (iOS)
+        # Owner 2026-12-04: off unless submit is chosen, so an upload run stops at
+        # the upload. When chosen, this syncs
+        # the What's New header to the version being submitted, attaches the
+        # build this run uploaded and hands the version to App Review. A pair
+        # that does not match (binary version != record, nothing editable, build
+        # still processing) is refused with an annotation and the run keeps its
+        # uploaded build.
+        if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
+        continue-on-error: false
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUILD_NUMBER: ${{ steps.nextbuild.outputs.next }}
+          MARKETING_VERSION: ${{ steps.nextver.outputs.version }}
+        run: |
+          set -o pipefail
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascvenv/bin/python scripts/asc-submit-review.py \
+            --app 6813352869 --platform IOS \
+            --version "$MARKETING_VERSION" --build "$BUILD_NUMBER" \
+            --wait-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: KJB-Reader-MAIN-iOS
+          path: |
+            build/ipa/App.ipa
+            build/App.xcarchive
+          if-no-files-found: warn
+          retention-days: 14
+  macos:
+    needs: asc-rename-version
+    # The version-rename job is optional. Keep the macOS build runnable when
+    # rename_asc_version=skip; see the matching iOS job condition above.
+    if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
+    runs-on: xcode-27
+    env:
+      APP_NAME: KJB Reader
+      BUNDLE_ID: com.kingjamesbiblereader.twa
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode 27.0 (GM)
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.0"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Stamp build date into Info.plist (shown in Settings -> Last Updated)
+        run: |
+          D="$(date -u +%Y-%m-%d)"
+          PB=/usr/libexec/PlistBuddy
+          "$PB" -c "Set :KJBBuildDate $D" ios/App/App/Info.plist 2>/dev/null || "$PB" -c "Add :KJBBuildDate string $D" ios/App/App/Info.plist
+          echo "Stamped KJBBuildDate=$D"
+      - name: Build web app and sync Capacitor
+        run: npm run build && npx cap sync ios
+
+      - name: Install CocoaPods
+        run: cd ios/App && pod install
+
+      - name: Determine build number
+        id: nextbuild
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.build_number }}" ]; then
+            NEXT="${{ inputs.build_number }}"
+          else
+            python3 -m venv /tmp/ascvenv
+            /tmp/ascvenv/bin/pip install pyjwt requests cryptography
+            NEXT=$(/tmp/ascvenv/bin/python scripts/asc-next-build.py --revoke-dev-certs)
+          fi
+          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "macOS build number: $NEXT"
+
+      - name: Resolve marketing version (queries ASC, avoids collisions)
+        id: nextver
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          REQUESTED: ${{ inputs.marketing_version || inputs.asc_version_name || needs.asc-rename-version.outputs.version || format('2.{0}', steps.nextbuild.outputs.next) }}
+        run: |
+          python3 -m venv /tmp/ascvenv 2>/dev/null || true
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          NEXT=$(/tmp/ascvenv/bin/python scripts/asc-next-version.py --app 6813352869 --platform all --requested "$REQUESTED")
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "Next marketing version: $NEXT (requested: $REQUESTED)"
+
+      - name: Write App Store release notes (macOS)
+        # The App Store counterpart of the Build Android release_notes option.
+        # The header and the AI footer are added by the script, so the dispatch
+        # input only carries the bullets. release_notes_macos wins over the
+        # shared release_notes, so iOS and macOS can ship different notes.
+        if: ${{ inputs.release_notes_macos != '' || inputs.release_notes != '' }}
+        continue-on-error: true
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_RELEASE_NOTES: ${{ inputs.release_notes_macos || inputs.release_notes }}
+          TARGET: ${{ steps.nextver.outputs.version }}
+          LOCALE: ${{ inputs.release_notes_locale }}
+        run: |
+          set -o pipefail
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascvenv/bin/python scripts/asc-write-notes.py \
+            --app 6813352869 --platform MAC_OS \
+            --version "$TARGET" --locale "$LOCALE" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Write App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          if printf '%s' "$ASC_KEY_P8" | head -c 5 | grep -q 'BEGIN'; then
+            printf '%s\n' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          fi
+
+      - name: Resolve main KJB Reader App Store app ID
+        id: ascapp
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          APP_ID=$(/tmp/ascvenv/bin/python - <<'PYAPP'
+          import os, time, jwt, requests
+          key_path = os.path.expanduser("~/.appstoreconnect/private_keys/AuthKey_" + os.environ["ASC_KEY_ID"] + ".p8")
+          key = open(key_path).read()
+          token = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"]})
+          r = requests.get("https://api.appstoreconnect.apple.com/v1/apps", params={"filter[bundleId]": "com.kingjamesbiblereader.twa", "limit": 10}, headers={"Authorization": "Bearer " + token})
+          r.raise_for_status()
+          apps = r.json().get("data", [])
+          if len(apps) != 1:
+              raise SystemExit(f"Expected exactly one main KJB Reader app, found {len(apps)}")
+          print(apps[0]["id"])
+          PYAPP
+          )
+          echo "app_id=$APP_ID" >> "$GITHUB_OUTPUT"
+          echo "Main KJB Reader App Store ID: $APP_ID"
+
+      - name: Apply macOS entitlements for this build
+        run: |
+          set -euo pipefail
+          cp ios/App/App/App-mac.entitlements ios/App/App/App.entitlements
+          cp ios/App/Share/KJBShare-mac.entitlements ios/App/Share/KJBShare.entitlements
+
+      - name: List Mac Catalyst development profiles (read-only)
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          /tmp/ascvenv/bin/python - <<'PYPROFILES'
+          import os, time, jwt, requests
+          key_path = os.path.expanduser("~/.appstoreconnect/private_keys/AuthKey_" + os.environ["ASC_KEY_ID"] + ".p8")
+          key = open(key_path).read()
+          token = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"]})
+          prefix = "Mac Catalyst Team Provisioning Profile: com.kingjamesbiblereader.twa"
+          url = "https://api.appstoreconnect.apple.com/v1/profiles"
+          params = {"filter[profileType]": "MAC_CATALYST_APP_DEVELOPMENT", "limit": 200}
+          found = 0
+          while url:
+              r = requests.get(url, params=params, headers={"Authorization": "Bearer " + token})
+              r.raise_for_status()
+              body = r.json()
+              for p in body.get("data", []):
+                  a = p.get("attributes", {})
+                  if (a.get("name") or "").startswith(prefix):
+                      found += 1
+                      print("%s | %s | %s | %s" % (p.get("id"), a.get("name"), a.get("profileState"), a.get("expirationDate")))
+              url = (body.get("links") or {}).get("next")
+              params = None
+          if found == 0:
+              print("none found")
+          PYPROFILES
+
+      - name: Fetch Listen audio into the app bundle
+        # 66 per-book archives (~1.5 GB) unpack into ios/App/App/public/audio,
+        # which the Xcode project ships as a folder reference. Runs after the
+        # staged project and simulator artifacts are captured, so those stay
+        # small; only the signed archive carries the audio.
+        env:
+          AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
+        run: node scripts/fetch-audio-bundle.js ios
+
+      - name: Build signed macOS archive
+        env:
+          BUILD_NUMBER: ${{ steps.nextbuild.outputs.next }}
+        run: |
+          set -euxo pipefail
+          rm -rf build/macos build/derived-macos
+          mkdir -p build
+          # Xcode contacts the Apple developer portal to create/download the
+          # Mac Catalyst profile. A dropped connection there surfaces as
+          # "The network connection was lost" followed by a misleading "No
+          # profiles for ... were found" — transient, so retry those only.
+          attempt=1
+          while true; do
+          set +e
+          xcodebuild archive \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=macOS,variant=Mac Catalyst' \
+            -archivePath build/macos/KJB-Reader.xcarchive \
+            -derivedDataPath build/derived-macos \
+            -sdk macosx \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8" \
+            -authenticationKeyID '${{ secrets.ASC_KEY_ID }}' \
+            -authenticationKeyIssuerID '${{ secrets.ASC_ISSUER_ID }}' \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            MARKETING_VERSION="${{ steps.nextver.outputs.version }}" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
+            CODE_SIGN_STYLE=Automatic \
+            SUPPORTS_MACCATALYST=YES \
+            TARGETED_DEVICE_FAMILY="1,2,6" \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=YES 2>&1 | tee build/macos-archive.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" -eq 0 ]; then break; fi
+          if [ "$attempt" -lt 3 ] && grep -qiE 'network connection was lost|could not connect to the server|request timed out|not connected to the internet' build/macos-archive.log; then
+            attempt=$((attempt + 1))
+            echo "Transient network error talking to Apple; retrying (attempt $attempt of 3)"
+            sleep 20
+            rm -rf build/macos build/derived-macos
+            continue
+          fi
+          exit "$rc"
+          done
+
+      # xcodebuild exits 65 for almost everything and the real reason is buried
+      # in the log. On failure, surface the error lines as annotations + the job
+      # summary and keep the full log as an artifact.
+      - name: Report macOS archive errors
+        if: failure() && hashFiles('build/macos-archive.log') != ''
+        run: |
+          PAT='error:|ARCHIVE FAILED|No profiles|No signing certificate|Provisioning profile|requires a provisioning|certificate|Maximum number'
+          grep -E "$PAT" build/macos-archive.log | sort -u | head -25 | while IFS= read -r line; do
+            echo "::error title=macOS archive::${line:0:400}"
+          done
+          {
+            echo '### macOS archive errors'
+            echo '```'
+            grep -E "$PAT" build/macos-archive.log | sort -u | head -60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload macOS archive log
+        if: failure() && hashFiles('build/macos-archive.log') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: macos-archive-log
+          path: build/macos-archive.log
+
+      - name: Resolve upload mode
+        id: uploadmode
+        run: |
+          MODE="$(head -1 .github/asc-upload-mode 2>/dev/null | tr -d '[:space:]')"
+          DISPATCH="${{ inputs.upload }}"
+          if [ "$DISPATCH" = "upload" ] || [ "$DISPATCH" = "skip" ]; then
+            MODE="$DISPATCH"
+          fi
+          echo "Repo toggle: $(head -1 .github/asc-upload-mode 2>/dev/null || echo '<missing>'); dispatch input: $DISPATCH -> mode=$MODE"
+          if [ "$MODE" = "skip" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Upload mode: SKIP (build-only run)"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Upload mode: UPLOAD"
+          fi
+      - name: Export signed macOS package
+        if: steps.uploadmode.outputs.skip != 'true'
+        env:
+          BUILD_NUMBER: ${{ steps.nextbuild.outputs.next }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euxo pipefail
+          mkdir -p build/macos-export
+          cat > build/macos-export/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath build/macos/KJB-Reader.xcarchive \
+            -exportPath build/macos-export \
+            -exportOptionsPlist build/macos-export/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8" \
+            -authenticationKeyID '${{ secrets.ASC_KEY_ID }}' \
+            -authenticationKeyIssuerID '${{ secrets.ASC_ISSUER_ID }}'
+          find build/macos-export -maxdepth 2 -type f -print
+
+      - name: Upload macOS package to App Store Connect
+        if: steps.uploadmode.outputs.skip != 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          # Surface altool's reason as a run annotation + job summary: the raw
+          # log needs a token that cannot download it, annotations do not.
+          set -uxo pipefail
+          PKG=$(find build/macos-export -maxdepth 1 -type f \( -name '*.pkg' -o -name '*.zip' \) | head -1)
+          test -n "$PKG"
+          set +e
+          xcrun altool --upload-package "$PKG" \
+            --type macos \
+            --apple-id "${{ steps.ascapp.outputs.app_id }}" \
+            --bundle-id "$BUNDLE_ID" \
+            --bundle-version "${{ steps.nextbuild.outputs.next }}" \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee /tmp/altool.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            REASON="$(tail -25 /tmp/altool.log | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' '|' | cut -c1-1800)"
+            echo "::error title=macOS ASC upload failed (altool exit $rc)::${REASON}"
+            {
+              echo "### macOS ASC upload failed (exit $rc)"
+              echo '```'
+              tail -40 /tmp/altool.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
+
+      - name: Submit to App Store review (macOS)
+        # The App Store counterpart of the Play upload's completed status and on
+        # by default: the upload step only puts the binary in ASC, so this syncs
+        # the What's New header to the version being submitted, attaches the
+        # build this run uploaded and hands the version to App Review.
+        #
+        # Not fatal: App Store Connect refuses to open a second macOS version
+        # while one is still in review (409 ENTITY_ERROR.RELATIONSHIP.INVALID),
+        # and that is not a build failure. The pkg is already uploaded, so the
+        # run warns and keeps it instead of painting the whole release red; the
+        # version can be created and the build attached once that review lands.
+        if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
+        continue-on-error: true
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUILD_NUMBER: ${{ steps.nextbuild.outputs.next }}
+          MARKETING_VERSION: ${{ steps.nextver.outputs.version }}
+        run: |
+          set -o pipefail
+          /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascvenv/bin/python scripts/asc-submit-review.py \
+            --app 6813352869 --platform MAC_OS \
+            --version "$MARKETING_VERSION" --build "$BUILD_NUMBER" \
+            --wait-minutes 45 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: KJB-Reader-MAIN-macOS
+          path: |
+            build/macos-export/*
+            build/macos/KJB-Reader.xcarchive
+          if-no-files-found: warn
+          retention-days: 14
+
+
+  # Keep the app English (UK) only: strip en-US localizations wherever ASC
+  # currently allows it. Best-effort and never fails the build -- while a
+  # version is under review ASC refuses locale deletions app-wide (409);
+  # the next run after the review clears performs the cleanup.
+  asc-uk-only-metadata:
+    if: ${{ inputs.confirm != 'no' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python deps (script imports jwt/requests at module top)
+        run: pip install --quiet pyjwt requests cryptography
+      - name: Strip en-US localizations (best-effort)
+        continue-on-error: true
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/asc-strip-enus.py

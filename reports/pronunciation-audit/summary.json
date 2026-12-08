@@ -1,0 +1,31 @@
+{
+  "sourceBytes": 4345930,
+  "lines": 33863,
+  "detectedBooks": 66,
+  "chapterHeadings": 1189,
+  "numberedVerseLines": 29913,
+  "unnumberedFirstVerses": 1189,
+  "reconstructedVerseCount": 31102,
+  "uniqueWordForms": 12577,
+  "totalWordOccurrences": 792818,
+  "hyphenatedWordForms": 266,
+  "apostropheWordForms": 0,
+  "longWordForms": 428,
+  "rareWordForms": 5430,
+  "reviewCandidates": 8767,
+  "bookCoverage": {
+    "beginsGenesis": true,
+    "endsRevelation": true
+  },
+  "expected": {
+    "chapters": 1189,
+    "verses": 31102
+  },
+  "integrityPass": true,
+  "notes": [
+    "Text audit covers the full PCE source and maps references across all 66 canonical books using canonical book order.",
+    "Review candidates are heuristic flags, not confirmed pronunciation errors.",
+    "Audio samples have not yet been synthesized/listened to, so audio pronunciation remains unverified.",
+    "Verse 1 is unnumbered in the source and reconstructed as chapter verse 1."
+  ]
+}
