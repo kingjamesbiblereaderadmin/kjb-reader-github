@@ -45,6 +45,11 @@ const NAMES_KEY = 'pins_queue';
 // the next one picks the work up immediately.
 const LOCK_KEY = 'record_lock';
 const LOCK_MS = 260000;
+// Set by any caller that found the recorder busy. The call holding the recorder
+// reads it between waves and hands the recorder over once the other call has
+// waited half a minute, so a queued run gets its turn instead of waiting out a
+// whole ten-minute window.
+const WAIT_KEY = 'record_waiting';
 const VERSE_TOTAL = 31102;
 
 // The speech service answers 429 when more requests arrive at once than it
@@ -111,6 +116,16 @@ async function releaseLock(db, id) {
   await db.entities.TtsStat.update(id, { updated: new Date(0).toISOString() });
 }
 
+// The waiting stamp: the time the queued caller first found the recorder busy,
+// or an empty stamp once nobody is waiting.
+async function setWaiting(db, waiting: boolean) {
+  const rows = await db.entities.TtsStat.filter({ key: WAIT_KEY }, { limit: 1 });
+  const row = (rows.items || rows)[0];
+  const body = { key: WAIT_KEY, updated: (waiting ? new Date() : new Date(0)).toISOString() };
+  if (row) await db.entities.TtsStat.update(row.id, body);
+  else await db.entities.TtsStat.create(body);
+}
+
 async function readCursor(db, key = QUEUE_KEY) {
   const rows = await db.entities.TtsStat.filter({ key });
   return (rows.items || rows)[0]?.book || '';
@@ -148,9 +163,11 @@ export default async function (req) {
 
     lockId = await takeLock(db);
     if (!lockId) {
+      await setWaiting(db, true).catch(() => {});
       const left = await progress(db);
       return Response.json({ busy: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
     }
+    await setWaiting(db, false).catch(() => {});
 
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
@@ -183,11 +200,16 @@ export default async function (req) {
     const failures: { ref: string; error: string }[] = [];
     const rows: any[] = [];
     let recorded = 0;
-    // Ten minutes of continuous work per call. The uploads are the ceiling
-    // (GitHub allows about eighty a minute), so the fastest run is one that
-    // never stops to be restarted: every restart costs the queueing wait and
-    // the first book's scan before a single verse goes up.
-    const deadline = Date.now() + 600000;
+    // Set when another caller is waiting for the recorder: the loops stop at
+    // the end of the wave in hand and the lock goes back.
+    let yieldNow = false;
+    // A request is cut at five minutes, so the window has to end well before
+    // that. Ten minutes was asked for here before, and every call was killed
+    // mid-wave: the lock was never handed back, the next caller read it as busy
+    // for another four minutes, and the run after that found it busy too. That
+    // is what kept the recorder looking permanently occupied. Finishing inside
+    // the cut lets each call release the lock and the next one start at once.
+    const deadline = Date.now() + 210000;
     // A bounded run (used to check the path end to end) voices only this many.
     const cap = Number(body.limit) > 0 ? Number(body.limit) : Infinity;
 
@@ -278,59 +300,27 @@ export default async function (req) {
     // one, voicing and paying for the same verses twice.
     const touchLock = async () => {
       if (lockId) await db.entities.TtsStat.update(lockId, { updated: new Date().toISOString() }).catch(() => {});
+      try {
+        const waitingRows = await db.entities.TtsStat.filter({ key: WAIT_KEY }, { limit: 1 });
+        const waiting = (waitingRows.items || waitingRows)[0];
+        if (waiting && Date.now() - Date.parse(waiting.updated || '') > 30000) {
+          yieldNow = true;
+          await setWaiting(db, false);
+        }
+      } catch {}
     };
 
-    // The verses that print a dictionary name come first: a listener notices a
-    // name, there are only about 2,700 of them, and each is filed under :p4 so
-    // the audio index serves it in place of the plain take. Every run spends its
-    // opening stretch here, then carries on with the plain queue.
-    let nameBook = BOOK_CODES.indexOf((await readCursor(db, NAMES_KEY)) || BOOK_CODES[0]);
-    if (nameBook < 0) nameBook = 0;
-    let namesFiled = 0;
-    // Half the call each, so neither queue is starved: the name pass had a
-    // fixed ninety seconds and spent the rest of the run idle behind the plain
-    // queue, which is what kept its rate at a third of the upload ceiling.
-    const namesUntil = body.namesOnly === true ? deadline : Date.now() + Math.round((deadline - Date.now()) / 2);
-    while (nameBook < BOOK_CODES.length && Date.now() < namesUntil && namesFiled < cap) {
-      const bookCode = BOOK_CODES[nameBook];
-      const { pending } = await pinTargetsForBook(db, bookCode);
-      if (!pending.length) {
-        nameBook += 1;
-        await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
-        continue;
-      }
-      let at = 0;
-      let done = 0;
-      while (at < pending.length && Date.now() < namesUntil && namesFiled < cap) {
-        const wave = pending.slice(at, at + CONCURRENCY);
-        at += wave.length;
-        await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
-        if (rows.length >= SAVE_EVERY) await save();
-        await touchLock();
-      }
-      // Out of time, or a verse failed: the book stays where it is so the next
-      // run comes back for the rest instead of walking past them.
-      if (at < pending.length || done < pending.length) break;
-      nameBook += 1;
-      await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
-    }
-    await save();
-
-    if (body.namesOnly === true) {
-      const complete = nameBook >= BOOK_CODES.length;
-      await releaseLock(db, lockId);
-      lockId = null;
-      return Response.json({
-        names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
-        complete,
-        failures: failures.slice(0, 20),
-      });
-    }
-
+    // A verse in the plain queue has no audio at all, while a name re-voice only
+    // refines a verse the reader can already hear. The plain queue therefore goes
+    // first and keeps the window until it is finished; the name pass takes
+    // whatever time is left. (The name pass used to go first, and a single wave
+    // of it can take minutes, so the plain queue was regularly left with no time
+    // at all - which is why verses stayed silent while runs kept working.)
+    const namesOnly = body.namesOnly === true;
     let bookIndex = BOOK_CODES.indexOf((await readCursor(db)) || BOOK_CODES[0]);
     if (bookIndex < 0) bookIndex = 0;
 
-    while (bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap) {
+    while (!namesOnly && !yieldNow && bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap) {
       const bookCode = BOOK_CODES[bookIndex];
       const { pending } = await pendingForBook(db, bookCode, true);
       if (!pending.length) {
@@ -340,7 +330,7 @@ export default async function (req) {
       }
       let at = 0;
       let filed = 0;
-      while (at < pending.length && Date.now() < deadline && recorded < cap) {
+      while (at < pending.length && Date.now() < deadline && recorded < cap && !yieldNow) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) filed += 1; }));
@@ -356,6 +346,48 @@ export default async function (req) {
       await writeCursor(db, BOOK_CODES[bookIndex] || '');
     }
     await save();
+
+    // The verses that print a dictionary name come next: a listener notices a
+    // name, and each is filed under its own key so the audio index serves it in
+    // place of the plain take.
+    let nameBook = BOOK_CODES.indexOf((await readCursor(db, NAMES_KEY)) || BOOK_CODES[0]);
+    if (nameBook < 0) nameBook = 0;
+    let namesFiled = 0;
+    while (!yieldNow && nameBook < BOOK_CODES.length && Date.now() < deadline && namesFiled < cap) {
+      const bookCode = BOOK_CODES[nameBook];
+      const { pending } = await pinTargetsForBook(db, bookCode);
+      if (!pending.length) {
+        nameBook += 1;
+        await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
+        continue;
+      }
+      let at = 0;
+      let done = 0;
+      while (at < pending.length && Date.now() < deadline && namesFiled < cap && !yieldNow) {
+        const wave = pending.slice(at, at + CONCURRENCY);
+        at += wave.length;
+        await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
+        if (rows.length >= SAVE_EVERY) await save();
+        await touchLock();
+      }
+      // Out of time, or a verse failed: the book stays where it is so the next
+      // run comes back for the rest instead of walking past them.
+      if (at < pending.length || done < pending.length) break;
+      nameBook += 1;
+      await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
+    }
+    await save();
+
+    if (namesOnly) {
+      const complete = nameBook >= BOOK_CODES.length;
+      await releaseLock(db, lockId);
+      lockId = null;
+      return Response.json({
+        names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
+        complete,
+        failures: failures.slice(0, 20),
+      });
+    }
 
     const left = await progress(db);
     const complete = bookIndex >= BOOK_CODES.length && left.complete;
