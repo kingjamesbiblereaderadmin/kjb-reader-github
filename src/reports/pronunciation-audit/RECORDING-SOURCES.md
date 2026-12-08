@@ -31,11 +31,25 @@ and ɹ is written r for the speech engine; nothing else is altered.
 | Written syllable breaks for -eth verbs | 154 | `ETH_SILENT_E` in `base44/shared/speechText.ts` |
 | General -eth and -est splitting | rule | `base44/shared/verbEndings.ts` |
 
-The 204 are the real limit, not a shortcut. Enos has no pronunciation section
-on Wiktionary, and Methuselah is marked `{{rfp|en}}` (request for
-pronunciation), so both keep the app's own respelling. The same is true of
-Hezekiah, Sennacherib, Nebuchadnezzar, Melchizedek, Zerubbabel, Mephibosheth and
-Jehoshaphat, among others.
+The 204 are the real limit, not a shortcut. Two of them were checked line by
+line and recorded with their revision in `WIKTIONARY_NO_ENGLISH_PRONUNCIATION`
+(`base44/shared/wiktionaryIpa.ts`):
+
+- **Enos**, en.wiktionary.org/wiki/Enos, revision 96194133: the English entry
+  has an etymology, a proper-noun section, a translations table and anagrams.
+  It has no pronunciation section. The only one on the page belongs to Old
+  Czech.
+- **Methuselah**, en.wiktionary.org/wiki/Methuselah, revision 95938488: the
+  pronunciation section contains nothing but `{{rfp|en}}`, Wiktionary's marker
+  for a pronunciation still wanted.
+
+Neither word can be cited to Wiktionary, so both keep the app's own respelling.
+The same is true of Hezekiah, Sennacherib, Nebuchadnezzar, Melchizedek,
+Zerubbabel, Mephibosheth and Jehoshaphat, among others.
+
+For reference, Wiktionary does give Enoch as `/ˈiːnək/`, `/ˈiːnɒk/` (revision
+95939037). That is the neighbouring Hebrew name, not Enos, so it is not used as
+Enos's pronunciation.
 
 ## Cache and re-recording
 

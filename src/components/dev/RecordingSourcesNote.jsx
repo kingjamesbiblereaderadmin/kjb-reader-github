@@ -15,7 +15,7 @@ const FROM_WIKTIONARY = [
 ];
 
 const NOT_FROM_WIKTIONARY = [
-  '204 of the 221 corrected words, including Enos and Methuselah. Wiktionary has no English pronunciation for them at all: Enos has no pronunciation section, and Methuselah is marked “request for pronunciation”. Those keep KJB Reader’s own respelling.',
+  '204 of the 221 corrected words, including Enos and Methuselah. Their Wiktionary entries exist but give no English pronunciation, which was checked at a named revision: Enos (revision 96194133) has no pronunciation section at all, and Methuselah (revision 95938488) has only the marker for a pronunciation still wanted. Those keep KJB Reader’s own respelling.',
   '22 context rules for words the Authorised Version spells alike: read, lead, bow, sow, tear, wound, learned, blessed, cursed.',
   '154 written syllable breaks for -eth verbs, plus the general -eth and -est split.',
 ];

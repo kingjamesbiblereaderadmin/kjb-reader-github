@@ -36,7 +36,30 @@ export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   teraphim: { ipa: 'ˈtɛrəfɪm', entry: 'teraphim', revision: 95939065 },
 };
 
-// Words Wiktionary gives no pronunciation for, kept so the gap is visible
+// Entries that exist but carry no English pronunciation. Checked at the
+// revision below, so the absence is a recorded fact and not a guess. These
+// words therefore keep the app's own respelling in speechText.ts.
+//
+// Enos: the English entry has a proper-noun section, a translations table and
+// anagrams, and no pronunciation section at all (the only one on the page
+// belongs to Old Czech). Methuselah: the pronunciation section holds nothing
+// but {{rfp|en}}, Wiktionary's own marker for a pronunciation still wanted.
+export type WiktionaryAbsence = { entry: string; revision: number; note: string };
+
+export const WIKTIONARY_NO_ENGLISH_PRONUNCIATION: Record<string, WiktionaryAbsence> = {
+  enos: {
+    entry: 'Enos',
+    revision: 96194133,
+    note: 'English entry has no pronunciation section (only Old Czech does)',
+  },
+  methuselah: {
+    entry: 'Methuselah',
+    revision: 95938488,
+    note: 'pronunciation section contains only {{rfp|en}}, a request for pronunciation',
+  },
+};
+
+// Words with no English pronunciation of their own, kept so the gap is visible
 // rather than assumed. Everything else the app corrects is in this position:
 // no dictionary entry exists, so the respelling in speechText.ts is the app's
 // own and is labelled as such on the Recording Status page.
