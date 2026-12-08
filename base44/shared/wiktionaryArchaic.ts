@@ -10,9 +10,10 @@
 // words a listener would notice (bdellium, ossifrage, cockatrice, bittern,
 // camphire, chrysolite, behemoth, satyr, chamois, brigandine, potsherd) - words
 // the library had no reading for and that everyday English does not cover.
-// Words of this kind that are NOT here yet (habergeon, stacte, ouches, taches,
-// crisping, wimples, glede, lapwing) still fall back to the respelling table. Each was read from Wiktionary, converted to
-// British (non-rhotic) form, and checked to be a clean phonemic transcription.
+// Words of this kind that Wiktionary has no entry for (stacte, ouches, taches,
+// wimples) keep the reading they already have. Each entry was read from
+// Wiktionary, converted to British (non-rhotic) form, and checked to be a clean
+// phonemic transcription.
 //
 // What is not in it: proper names (mobyIpaNames.ts and the app's own
 // respellings cover those), everyday modern words the voice already says right,
@@ -25,7 +26,7 @@ export const WIKTIONARY_ARCHAIC_SOURCE = {
   title: 'Wiktionary',
   licence: 'Creative Commons Attribution-ShareAlike 4.0',
   url: 'https://en.wiktionary.org/',
-  words: 607,
+  words: 625,
 };
 
 const TABLE = `
@@ -636,6 +637,24 @@ wheaten ˈwiːtən 91115271
 whereabout ˌwɛərəˈbaʊt 84012410
 wherewithal ˈwɛəwɪðɔːl 95938386
 whirlwind ˈwɜːlwɪnd 93734477
+beryl ˈberəl 95938089
+bittern ˈbɪtən 91625552
+censer ˈsɛnsə 95857918
+chode tʃəʊd 95938356
+cormorant ˈkɔːmərənt 93622913
+crisping ˈkrɪspɪŋ 93687263
+dieth ˈdaɪəθ 95938695
+glede ɡliːd 95399078
+gourd ɡʊəd 93392443
+habergeon ˈhæbədʒən 95938516
+jasper ˈdʒæspə 93702744
+lapwing ˈlæpwɪŋ 90794396
+pelican ˈpɛlɪkən 95412078
+psaltery ˈsɒltəri 95938693
+spikenard ˈspaɪknɑːd 95939018
+stork stɔːk 93725072
+swan swɒn 95717401
+timbrel ˈtɪmbrəl 93762269
 `;
 
 export const WIKTIONARY_ARCHAIC: Record<string, { ipa: string; revision: string }> = Object.fromEntries(

@@ -33,6 +33,37 @@ const EST_VERBS: Record<string, string> = {
   'sojournest': 'sojourn-est', 'perceivest': 'perceiv-est', 'understandest': 'understand-est',
   'beholdest': 'behold-est', 'weepest': 'weep-est', 'rejoicest': 'rejoic-est', 'wouldest': 'would-est',
   'couldest': 'could-est', 'shouldest': 'should-est', 'mayest': 'may-est', 'mightest': 'might-est',
+  // The rest of the Authorised Version's -est verbs, in the same spoken form the
+  // watchOS app already uses (ios/App/App/bible/pronunciation.json), so both
+  // apps read the same words the same way. A stem that ends in a silent e keeps
+  // it ("camest" → "came-est", "brakest" → "brake-est"), which the generic rule
+  // below cannot know on its own.
+  'sawest': 'saw-est', 'camest': 'came-est', 'madest': 'made-est', 'gavest': 'gav-est',
+  'wentest': 'went-est', 'fleddest': 'fled-est', 'visitest': 'visit-est', 'liftest': 'lift-est',
+  'settest': 'set-est', 'preparest': 'prepare-est', 'heardest': 'heard-est',
+  'forgavest': 'forgav-est', 'desirest': 'desire-est', 'waterest': 'water-est',
+  'broughtest': 'brought-est', 'brakest': 'brake-est', 'holdest': 'hold-est', 'leddest': 'led-est',
+  'knewest': 'knew-est', 'oughtest': 'ought-est', 'tillest': 'till-est', 'findest': 'find-est',
+  'seekest': 'seek-est', 'begettest': 'beget-est', 'defendest': 'defend-est',
+  'maintainest': 'maintain-est', 'fillest': 'fill-est', 'preventest': 'prevent-est',
+  'inhabitest': 'inhabit-est', 'anointest': 'anoint-est', 'deliverest': 'deliver-est',
+  'preservest': 'preserve-est', 'favourest': 'favour-est', 'upholdest': 'uphold-est',
+  'sellest': 'sell-est', 'sleepest': 'sleep-est', 'breakest': 'break-est',
+  'slanderest': 'slander-est', 'thoughtest': 'thought-est', 'delightest': 'delight-est',
+  'boastest': 'boast-est', 'tellest': 'tell-est', 'renderest': 'render-est',
+  'choosest': 'choose-est', 'causest': 'cause-est', 'enrichest': 'enrich-est',
+  'settlest': 'settle-est', 'blessest': 'bless-est', 'crownest': 'crown-est', 'awakest': 'awake-est',
+  'withdrawest': 'withdraw-est', 'feedest': 'feed-est', 'spakest': 'spake-est',
+  'swarest': 'sware-est', 'carriest': 'carry-est', 'chastenest': 'chasten-est',
+  'executest': 'execute-est', 'tookest': 'took-est', 'coverest': 'cover-est',
+  'stretchest': 'stretch-est', 'renewest': 'renew-est', 'puttest': 'put-est',
+  'compassest': 'compass-est', 'satisfiest': 'satisfy-est', 'considerest': 'consider-est',
+  'savourest': 'savour-est', 'carest': 'care-est', 'regardest': 'regard-est', 'stonest': 'stone-est',
+  'answerest': 'answer-est', 'destroyest': 'destroy-est', 'readest': 'read-est',
+  'tarriest': 'tarry-est', 'commandest': 'command-est', 'revilest': 'revile-est',
+  'persuadest': 'persuade-est', 'sufferest': 'suffer-est', 'exceedest': 'exceed-est',
+  'rebellest': 'rebel-est', 'chargest': 'charge-est', 'meetest': 'meet-est', 'meanest': 'mean-est',
+  'huntest': 'hunt-est', 'belongest': 'belong-est', 'fellest': 'fell-est',
 };
 
 // Every word in the Bible that really does end in -est in modern English:
@@ -46,7 +77,7 @@ const MODERN_EST = new Set(`barest basest best chest chiefest choicest closest d
   earnest eldest faintest fairest fastest fattest fewest finest forest goodliest greatest guest
   harvest highest holiest honest hottest interest lest lightest lowest manifest meanest mightiest
   modest nest pest poorest priest protest request rest smallest stillest straitest strongest
-  tempest test trimmest vest vilest west wrest youngest`.split(/\s+/));
+  tempest test trimmest valiantest vest vilest west wrest youngest`.split(/\s+/));
 
 // One -est verb as it is spoken: the stem, then its own final syllable. A
 // doubled final consonant comes off ("abhorrest" → "abhor-est"), and a stem
@@ -55,7 +86,11 @@ function splitOneEst(word: string) {
   if (MODERN_EST.has(word.toLowerCase())) return word;
   const stem = word.slice(0, -3);
   if (stem.length < 3) return word;
-  const short = stem.replace(/([bcdfghjklmnpqrstvwxz])\1$/i, '$1');
+  // A doubled final consonant comes off only where doubling was just spelling
+  // ("abhorrest" → "abhor", "committest" → "commit"). A doubled l, s or f is
+  // kept: "callest" is "call-est", never "cal-est", which would be read with a
+  // short a.
+  const short = stem.replace(/([bdgmnprt])\1$/i, '$1');
   const fixed = /i$/i.test(short) ? `${short.slice(0, -1)}y` : short;
   return `${fixed}-est`;
 }
@@ -67,14 +102,28 @@ export function splitEstVerbs(text, hasIpa) {
   });
 }
 
-// The same verbs with the pronoun's -st added after the past tense: "calledst",
-// "humbledst", "saidst", "didst". A neural voice runs the whole cluster
-// together, so the stem keeps its own ending and the -st follows it.
+// The past tense with the pronoun's -st on the end: "calledst", "humbledst",
+// "multipliedst". These are two syllables, but a neural voice runs the whole
+// cluster together, so the stem keeps its own ending and the -st follows it.
+// The one-syllable forms ("didst", "hadst", "saidst") are left as written:
+// they are a single syllable and splitting them would add one.
 export function splitPastSt(text, hasIpa) {
-  return text.replace(/\b([A-Za-z]{3,}dst)\b/g, (word) => {
+  return text.replace(/\b([A-Za-z]{3,}edst)\b/g, (word) => {
     if (hasIpa(word)) return word;
-    if (!/edst$/i.test(word)) return `${word.slice(0, -2)}-st`;
-    const stem = word.slice(0, -4).replace(/([bcdfghjklmnpqrstvwxz])\1$/i, '$1');
-    return `${stem}-edst`;
+    const stem = word.slice(0, -4).replace(/([bdgmnprt])\1$/i, '$1');
+    // "multipliedst", "testifiedst", "driedst": the stem is really -fy.
+    const fixed = /i$/i.test(stem) ? `${stem.slice(0, -1)}y` : stem;
+    return `${fixed}-edst`;
   });
+}
+
+// True for a printed word whose spoken form the two rules above change. The
+// verse it stands in can then be voiced again, so the corrected reading is what
+// a listener hears instead of the take recorded from the letters
+// (pinTargets.ts).
+export function isSplitVerbForm(word: string) {
+  const w = word.toLowerCase();
+  if (/^[a-z]{3,}edst$/.test(w)) return true;
+  if (!/^[a-z]{6,}est$/.test(w)) return false;
+  return !MODERN_EST.has(w) && !EST_VERBS[w];
 }

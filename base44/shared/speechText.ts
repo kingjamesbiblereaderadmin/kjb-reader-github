@@ -282,6 +282,20 @@ export const PRONOUNCE: Record<string, string> = {
   unblameable: 'un-BLAY-muh-bul',
   unblameably: 'un-BLAY-muh-blee',
   unreproveable: 'un-ri-PROO-vuh-bul',
+  // The readings the watchOS app already uses for these (pronunciation.json in
+  // the iOS bundle), so a verse sounds the same on every platform. Each is a
+  // word the voice otherwise reads off its letters.
+  chedorlaomer: 'ked-or-lay-OH-mer',
+  esaias: 'ee-ZAY-us',
+  hereticks: 'HER-uh-tiks',
+  jubile: 'JOO-buh-lee',
+  melchisedec: 'mel-KIZ-uh-dek',
+  mephibosheth: 'me-FIB-oh-sheth',
+  mizpah: 'MIZ-pah',
+  selah: 'SEE-lah',
+  shibboleth: 'SHIB-oh-leth',
+  tirhakah: 'tir-HAY-kuh',
+  urim: 'YOO-rim',
 };
 const PRONOUNCE_RE = new RegExp(
   `\\b(${Object.keys(PRONOUNCE).sort((a, b) => b.length - a.length).join('|')})\\b`,

@@ -17,6 +17,7 @@ import { loadPceBible, BOOK_ORDER, processVerse } from './biblePceData.ts';
 import { BOOK_CODES } from './bibleBookCodes.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
+import { isSplitVerbForm } from './verbEndings.ts';
 
 export const PIN_REVISION = 'p5';
 
@@ -38,6 +39,10 @@ const ARCHAIC_RESPELLED = [
   'bishoprick', 'bondservice', 'lookingglasses', 'couchingplace', 'fallowdeer',
   'eveningtide', 'hungerbitten', 'swaddlingband', 'winterhouse', 'restingplace',
   'feedingplace', 'covenantbreakers', 'unblameable', 'unblameably', 'unreproveable',
+  // The readings taken from the watchOS app (speechText.ts): words the voice
+  // read off their letters, now spelled for it on both platforms.
+  'chedorlaomer', 'esaias', 'hereticks', 'jubile', 'melchisedec', 'mephibosheth',
+  'mizpah', 'selah', 'shibboleth', 'tirhakah', 'urim',
 ];
 
 const PINNED = (() => {
@@ -61,7 +66,11 @@ const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 function pinnedIn(text: string) {
   if (HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
-    if (PINNED.has(match[0].toLowerCase())) return true;
+    const word = match[0].toLowerCase();
+    // A verse printing a pinned word, or an archaic verb whose -est / -edst
+    // ending the voice used to run together, needs a take voiced from the
+    // corrected reading.
+    if (PINNED.has(word) || isSplitVerbForm(word)) return true;
   }
   return false;
 }
