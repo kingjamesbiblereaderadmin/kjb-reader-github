@@ -16,18 +16,27 @@ export default async function(req) {
     // minutes — without this lock the two would voice the same verses and pay
     // for them twice. The stamp is refreshed by every call, so it only reads
     // as stale once nothing has actually been running for four minutes.
+    let lockId = null;
     if (body.statusOnly !== true) {
       const page = await db.entities.TtsStat.filter({ key: 'repair_lock' }, { limit: 1 });
       const lock = (page.items || page)[0] || null;
       const age = lock?.updated ? Date.now() - Date.parse(lock.updated) : Infinity;
-      if (age < 330000) return Response.json({ busy: true, lockedSince: lock.updated });
+      if (age < 60000) return Response.json({ busy: true, lockedSince: lock.updated });
       const stamp = new Date().toISOString();
-      if (lock) await db.entities.TtsStat.update(lock.id, { updated: stamp });
-      else await db.entities.TtsStat.create({ key: 'repair_lock', updated: stamp });
+      if (lock) { lockId = lock.id; await db.entities.TtsStat.update(lock.id, { updated: stamp }); }
+      else { const created = await db.entities.TtsStat.create({ key: 'repair_lock', updated: stamp }); lockId = created?.id || null; }
     }
-    // Use almost the whole five minutes the schedule allows between runs, so
-    // the gap where nothing is recording is as short as the platform permits.
-    const deadline = Date.now() + 270000;
+    // The stamp is refreshed after every batch, so it is never older than the
+    // batch currently being voiced. A run therefore holds the lock while it
+    // works and releases it the moment it stops, which is what lets the next
+    // scheduled run start instead of waiting a whole cycle.
+    const touchLock = async () => {
+      if (!lockId) return;
+      await db.entities.TtsStat.update(lockId, { updated: new Date().toISOString() }).catch(() => {});
+    };
+    // Record for three and a half of the five minutes between scheduled runs,
+    // so the next run starts promptly instead of finding a lock still held.
+    const deadline = Date.now() + 210000;
     const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true);
     const status = { repaired: 0, remaining: pending.length, scannedBooks, scannedChapters, scannedVerses,
       targetedVerses: candidates.length, latestByBook, voice: 'en-GB-RyanNeural',
@@ -40,23 +49,55 @@ export default async function(req) {
     // Subsequent runs discover only missing revision keys, rather than charging
     // for completed work again.
     const BATCH = 40;
-    const passes = body.backfill === true ? 40 : 1;
-    for (let pass = 0; pass < passes && Date.now() < deadline - 30000; pass += 1) {
-      // Record exactly the take whose absence put it in the queue. Recomputing
-      // a legacy closing/stanza key in the bulk endpoint can save the wrong take
-      // and leave the requested one missing on every subsequent run.
-      const items = pending.slice(pass * BATCH, (pass + 1) * BATCH)
-        .map(({ text, expected }) => ({ ref: expected, text }));
-      if (!items.length) break;
-      const result = await base44.functions.invoke('ttsBulk', { voice: 'en-GB-RyanNeural', items });
-      const data = result.data || result;
-      status.repaired += data.stored || 0;
-      status.remaining -= data.results?.length || 0;
-      if (data.error || data.failures?.length) {
-        return Response.json({ ...status, error: data.error || 'Some repairs need review', failures: data.failures || [] }, { status: 502 });
+    // Two batches are voiced at once, and each already voices several lines in
+    // parallel, so a round covers eighty verses in about the time one batch used
+    // to take. A run therefore clears the queue in a couple of minutes.
+    const PARALLEL = body.backfill === true ? 2 : 1;
+    let cursor = 0;
+    let failure = null;
+    let anyProgress = false;
+    let retried = false;
+    while (cursor < pending.length && Date.now() < deadline - 30000) {
+      const start = cursor;
+      const batches = [];
+      for (let i = 0; i < PARALLEL && cursor < pending.length; i += 1) {
+        // Record exactly the take whose absence put it in the queue. Recomputing
+        // a legacy closing/stanza key in the bulk endpoint can save the wrong
+        // take and leave the requested one missing on every subsequent run.
+        batches.push(pending.slice(cursor, cursor + BATCH)
+          .map(({ text, expected }) => ({ ref: expected, text })));
+        cursor += BATCH;
       }
-      if (!data.results?.length) return Response.json({ ...status, error: 'No recording progress was saved' }, { status: 502 });
+      const settled = await Promise.allSettled(batches.map((items) =>
+        base44.functions.invoke('ttsBulk', { voice: 'en-GB-RyanNeural', items })));
+      let progressed = false;
+      for (const outcome of settled) {
+        if (outcome.status !== 'fulfilled') continue;
+        const data = outcome.value?.data || outcome.value || {};
+        status.repaired += data.stored || 0;
+        status.remaining -= data.results?.length || 0;
+        if (data.results?.length) progressed = true;
+        if (!failure && (data.error || data.failures?.length)) failure = data;
+      }
+      await touchLock();
+      if (progressed) { anyProgress = true; continue; }
+      // A burst of storage uploads can fail transiently when several voices
+      // finish together. Pause briefly and try the same verses once more before
+      // giving up on this run; the rest stay queued for the next one.
+      if (!retried) {
+        retried = true;
+        cursor = start;
+        await new Promise((resolve) => setTimeout(resolve, 6000));
+        continue;
+      }
+      break;
     }
+    // A line that failed is left for the next run rather than turning the whole
+    // run red: the verses that did record are saved either way.
+    if (!anyProgress) {
+      return Response.json({ ...status, error: failure?.error || 'No recording progress was saved', failures: failure?.failures || [] }, { status: 502 });
+    }
+    if (failure) return Response.json({ ...status, error: 'Some lines need review', failures: failure.failures || [], complete: false });
     return Response.json({ ...status, complete: status.remaining === 0 });
   } catch (error) {
     console.error('[repairPronunciationBatch]', error.message);

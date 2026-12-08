@@ -26,7 +26,7 @@ const MAX_CHARS = 900;
 // the better part of a minute, so a library-wide repair crawled. Three in flight
 // keeps the speech proxy and the clip writes well inside their limits (a failed
 // line is retried, and only a line that truly fails is left for the next run).
-const CONCURRENCY = 3;
+const CONCURRENCY = 4;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
