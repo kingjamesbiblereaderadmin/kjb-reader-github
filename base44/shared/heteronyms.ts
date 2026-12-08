@@ -202,7 +202,14 @@ export function applyHeteronyms(text: string): { text: string; changed: boolean;
   // "En-gedi", "Kirjath-jearim"). A hyphen makes the voice read two words, so
   // the printed hyphen is dropped and the name is spoken as one word — which is
   // also what lets its pinned form (BETH-li-hem, BETHEL) apply.
-  const joined = String(text || '').replace(/([A-Z][a-z]+)-(?=[a-z])/g, '$1');
+  // Every hyphen in the name goes, not just the first: "Abel-beth-maachah",
+  // "Beth-lehem-judah" and "Maher-shalal-hash-baz" are one name each. A capital
+  // after a hyphen ("Meribah-Kadesh") is folded to lower case, because a capital
+  // inside a word makes the voice pause as if it were two.
+  const joined = String(text || '').replace(
+    /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/g,
+    (name) => name.replace(/-([A-Za-z'])/g, (_, letter) => letter.toLowerCase()),
+  );
   const source = joined.replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {

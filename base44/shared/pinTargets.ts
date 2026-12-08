@@ -52,7 +52,14 @@ const PINNED = (() => {
 
 const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
 
+// The Authorised Version hyphenates compound names ("Beth-lehem", "Beth-el",
+// "En-gedi", "Obed-edom"). The spoken text joins each one into a single word,
+// but the library was recorded before it did, so a verse printing one is voiced
+// again to say the name whole.
+const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
+
 function pinnedIn(text: string) {
+  if (HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     if (PINNED.has(match[0].toLowerCase())) return true;
   }

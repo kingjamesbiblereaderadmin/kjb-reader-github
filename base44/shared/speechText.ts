@@ -60,6 +60,11 @@ export const PRONOUNCE: Record<string, string> = {
   'jehovah-jireh': 'je-ho-vuh-JY-ruh',
   'jehovah-nissi': 'je-ho-vuh-NISS-eye',
   'jehovah-shalom': 'je-ho-vuh-shah-LOHM',
+  // The hyphenated names are joined into one word before they are respelled
+  // (see applyHeteronyms), so the joined spelling needs its own entry.
+  jehovahjireh: 'je-ho-vuh-JY-ruh',
+  jehovahnissi: 'je-ho-vuh-NISS-eye',
+  jehovahshalom: 'je-ho-vuh-shah-LOHM',
   nebuchadnezzar: 'neb-yuh-kud-NEZ-er',
   zaphnathpaaneah: 'zaf-nath-puh-NAY-uh',
   mahershalalhashbaz: 'muh-HER-shuh-lal-hash-BAZ',

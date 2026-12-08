@@ -74,9 +74,11 @@ the file's own note, which had named eight words it does not contain
 
 ## Still open
 
-- The Hebrew fragments above (lehem, sarea, barnea, gedi, hohze…) are place names
-  split from their prefix by a hyphen in the source text ("Beth-lehem"), so each
-  half is spoken on its own. Fixing them means fixing the hyphenation of the
-  source, not a pronunciation table.
+- The Hebrew fragments above (lehem, sarea, barnea, gedi, hohze…) are halves of
+  names the source text hyphenates ("Beth-lehem"). They are no longer spoken as
+  halves: the spoken text now joins every hyphen in a name, all 263 printed forms
+  ("Abel-beth-maachah" and "Maher-shalal-hash-baz" included), and the 665 verses
+  that print one are pinned for re-recording. The library recorded before that
+  change still says the halves, so those verses need the new take to be heard.
 - A word read as spelled is only verified by listening. A one-word audition clip
   per word costs a fraction of a cent and is the way to check the rest.
