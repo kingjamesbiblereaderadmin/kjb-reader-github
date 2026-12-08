@@ -302,10 +302,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         scrollMeter.value = 0
 
-        #if os(watchOS) || os(iOS)
+        #if os(watchOS) || os(iOS) || os(tvOS)
         do {
             let session = AVAudioSession.sharedInstance()
+            // tvOS had no session of its own, so the system created one the
+            // first time the voice produced sound — that route/format switch
+            // landed mid-utterance, which is the "weird sound" the owner hears
+            // after the book name or stanza on a first play. Activating the
+            // session up front removes the late switch.
+            #if os(tvOS)
+            try session.setCategory(.playback, mode: .default, options: [])
+            #else
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
+            #endif
             try session.setActive(true)
         } catch {
             note("Audio session could not start: \(error.localizedDescription)")
@@ -356,12 +365,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Do not queue audible speech behind a timed warm-up delay. Wait
             // for AVSpeechSynthesizer's completion callback so the first
             // chapter begins only after the silent render has fully finished.
-            // Prime the exact heading pronunciation used at the reported
-            // first-play boundary. A generic function word did not exercise
-            // the same phonemes as the Aleph stanza heading.
-            let warmup = AVSpeechUtterance(string: "Aleph")
+            // Prime the exact hand-off the owner hears garbled on a cold
+            // launch: the announcement running into the first stanza heading
+            // or verse. A single word only warmed the engine's first buffer;
+            // the silent pass now speaks the real opening (announcement plus
+            // the start of what follows it), so the buffer change that the
+            // glitch came from has already happened before any audible speech.
+            var opening = plan.0.components(separatedBy: ". ").first ?? ""
+            if let next = plan.0.components(separatedBy: ". ").dropFirst().first {
+                opening += ". " + next.split(separator: " ").prefix(5).joined(separator: " ")
+            }
+            let warmup = AVSpeechUtterance(string: opening.hasSuffix(".") ? opening : opening + ".")
             warmup.voice = utterance.voice
-            warmup.rate = utterance.rate
+            // Rendered faster than the narration itself, so the extra priming
+            // pass costs a brief silence instead of a whole spoken sentence.
+            warmup.rate = min(AVSpeechUtteranceMaximumSpeechRate, utterance.rate + 0.3)
             warmup.volume = 0
             warmup.preUtteranceDelay = 0
             warmup.postUtteranceDelay = 0
