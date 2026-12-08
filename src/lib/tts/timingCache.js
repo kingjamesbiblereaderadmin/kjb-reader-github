@@ -48,7 +48,7 @@ export function loadWordTimings(chapterKey, voice) {
 // and the audio_hash fallback below still tell two takes of the same verse
 // apart. (A Psalm stanza label such as PSA:119:h1 has no fourth segment, so it
 // is left exactly as it is.)
-const plainRef = (ref) => String(ref || '').replace(/^([1-3A-Z]{3}:\d{1,3}:[^:]+):(?:h\d+|v\d+)$/, '$1');
+const plainRef = (ref) => String(ref || '').replace(/^([1-3A-Z]{3}:\d{1,3}:[^:]+):(?:h\d+|v\d+|p\d+)$/, '$1');
 
 export async function wordTimingFor(clip, voice, url, bytes) {
   if (!clip.ref) return null;
