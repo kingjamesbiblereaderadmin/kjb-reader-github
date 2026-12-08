@@ -12,6 +12,7 @@
 // a verse voiced here is a cache hit for the reader, and vice versa.
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
+import { secrets } from 'base44:runtime';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
 import { splitVerbEndings, splitEstVerbs } from '../../shared/verbEndings.ts';
 import { applyHeteronyms } from '../../shared/heteronyms.ts';
@@ -27,7 +28,7 @@ const MAX_CHARS = 900;
 // couple of seconds on the speech service, so the run is only as fast as the
 // number of lines in flight. Eight keeps the proxy busy without flooding it; a
 // line the proxy refuses for rate is waited out and retried, never lost.
-const CONCURRENCY = 8;
+const CONCURRENCY = 12;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -402,7 +403,11 @@ async function azureSpeech(text: string, voice: string) {
   // its speech key. No region secret is registered, so the resource's region is
   // fixed here rather than read from an unregistered name. Without a key the
   // clip is voiced through the speech proxy below.
-  const key = Deno.env.get('Azure');
+  // The key lives in the app's registered secrets. Reading it with the runtime
+  // secrets API is what actually finds it — the old Deno.env lookup never did,
+  // so every line was being voiced through the proxy app instead of straight to
+  // Azure, which is far slower and pushed back under a burst.
+  const key = secrets.get('Azure');
   const region = 'southeastasia';
   if (!key) return azureViaProxy(text, voice);
   const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${xmlEscape(text)}</voice></speak>`;
