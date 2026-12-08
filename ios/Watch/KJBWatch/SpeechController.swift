@@ -260,7 +260,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
-                let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
+                var voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
+                // Apple TV's system voice can leave an audible artefact at the
+                // Aleph-to-verse boundary with the ordinary English spelling.
+                // Use a speech-only respelling; printed text and highlighting
+                // continue to show the original "ALEPH" heading.
+                if heading.caseInsensitiveCompare("Aleph") == .orderedSame {
+                    voiceHeading = "Ah-lef"
+                }
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
             }
             // Speech omits the printed pilcrow, but the line highlighter
