@@ -513,10 +513,7 @@ export default async function (req) {
     return json({ stored: fresh.length, skipped: rows0.length - fresh.length });
   }
 
-  // The stored-audio library is the playback source. Keep the store-only mode
-  // above for importing MP3s generated elsewhere, but disable all live TTS.
-  return json({ error: 'generation_disabled', detail: 'Only pre-generated audio may be stored or played.' }, 410);
-
+  // Owner-only batch voicing (plain Azure, no pronunciation overrides).
   const items = Array.isArray(body.items) ? body.items : [];
   if (!voice) return json({ error: 'no_voice' }, 400);
   if (!items.length) return json({ error: 'no_items' }, 400);
