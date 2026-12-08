@@ -165,7 +165,7 @@ async function audioUrlFor(clip, voice) {
   );
 }
 
-export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', endMarker = '', onChapterEnd, announcement = null }) {
+export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', endMarker = '', onChapterEnd, announcement = null, warm = false }) {
   const [voice, setVoiceState] = useState(() => normalizeVoice(readStored(TTS_STORAGE.voice, DEFAULT_TTS_VOICE)));
   const [rate, setRateState] = useState(() => Number(readStored(TTS_STORAGE.rate, 1)) || 1);
   const [status, setStatus] = useState('idle'); // idle | loading | playing | paused | error
@@ -298,6 +298,21 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
 
   const bufferRef = useRef(null);
   if (!bufferRef.current) bufferRef.current = createClipBuffer(audioUrlFor);
+
+  // Pressing Listen used to open on a second or two of silence: nothing is
+  // fetched until a clip is asked for, and the announcement, verse 1 and the
+  // verse after it are three separate downloads. While the player is open and
+  // silent, those opening clips are fetched in the background, so the first
+  // press speaks at once.
+  useEffect(() => {
+    if (!warm || statusRef.current !== 'idle' || !clips.length) return;
+    const intro = announcementRef.current;
+    const opening = [
+      ...(Array.isArray(intro) ? intro : intro ? [intro] : []),
+      ...clips.slice(0, 2),
+    ];
+    opening.forEach((clip) => bufferRef.current?.prepare(clip, voiceRef.current).catch(() => {}));
+  }, [warm, clips]);
   const activeBufferRef = useRef(null);
   const endCleanupRef = useRef(null);
   const versePauseRef = useRef(null);
@@ -354,6 +369,19 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     setIntroChapterKey(null);
     setStatus('idle');
   }, []);
+
+  // Opening another chapter or another book while the reading is still going
+  // left the voice of the chapter just left talking from a page that is no
+  // longer on screen, and the new chapter's "Book, chapter" announcement never
+  // got its turn. The reading stops where it is instead; rolling on to the next
+  // chapter at the end of a chapter is the player's own doing, and by then the
+  // reading has already gone idle, so it is untouched.
+  const chapterAtRef = useRef(chapterKey);
+  useEffect(() => {
+    if (chapterAtRef.current === chapterKey) return;
+    chapterAtRef.current = chapterKey;
+    if (statusRef.current === 'playing' || statusRef.current === 'loading') hardStop();
+  }, [chapterKey, hardStop]);
 
   const playClip = useCallback(async (clip, token, onDone, onFail, onStarted) => {
     // A pending retry for an older clip must never fire over this one.

@@ -1,6 +1,6 @@
 {
   "name": "Plain Azure Re-record (p1)",
-  "description": "Re-records all 31,102 verses with the British (RP) pronunciations, filed under the current plain key (p3). Verses already on that key are skipped, so a repeated run never pays twice; an empty queue generates no speech. Each run records for as much of its five-minute window as it can, and a lock stops two runs voicing the same verses.",
+  "description": "Re-records the remaining verses in the British (RP) voice, filed under the current plain key (p3). Verses already on that key are skipped, so a repeated run never pays twice; an empty queue generates no speech. Each run records for as much of its five-minute window as it can, and a lock stops two runs voicing the same verses.",
   "trigger": {
     "condition": null,
     "config": {

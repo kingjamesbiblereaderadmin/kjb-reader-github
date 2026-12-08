@@ -1,0 +1,45 @@
+{
+  "name": "Bible Re-record (p3)",
+  "description": "Voices the verses still missing the plain (p3) take straight from Azure and files each clip on its book's GitHub release. No integration credits are used, and verses already recorded are skipped. Each run works for as much of its five-minute window as it can.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Singapore",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "do": [
+      {
+        "record_missing": {
+          "call": "invoke_backend_function",
+          "then": "end",
+          "with": {
+            "args": {},
+            "function_name": "voiceToGithub"
+          },
+          "x-base44": {
+            "description": "Voices the verses still missing, with no platform credits",
+            "title": "Voice missing verses (direct Azure)"
+          }
+        }
+      }
+    ],
+    "document": {
+      "dsl": "1.0.0",
+      "name": "bible_rerecord_p3",
+      "namespace": "base44",
+      "version": "1.0"
+    }
+  }
+}

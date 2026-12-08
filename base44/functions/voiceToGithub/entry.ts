@@ -14,11 +14,15 @@ import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../s
 import { githubHeaders } from '../../shared/audioArchive.ts';
 
 const VOICE = 'en-GB-RyanNeural';
-// Sixteen at once is the sweet spot: about four times the old pace, and it
-// stays under GitHub's secondary rate limit. Twenty-four went faster still but
-// tripped that limit on the burst of uploads into one book's release, and those
-// verses had to be voiced a second time.
-const CONCURRENCY = 16;
+// The speech service is the slow part (a few seconds a verse), so the pace is
+// the number of lines in flight: forty at once is a couple of times the old
+// pace and still far below what Azure accepts.
+const CONCURRENCY = 40;
+// Uploads are what GitHub rate-limits: it allows about eighty file uploads a
+// minute for one account, and a wider burst is refused outright. They go up one
+// at a time, spaced under that ceiling, so a verse that has already been voiced
+// is never thrown away on a refusal.
+const UPLOAD_INTERVAL_MS = 800;
 const SAVE_EVERY = 30;
 
 async function sha256Hex(text: string) {
@@ -76,21 +80,30 @@ export default async function (req) {
     while (cursor < cap && Date.now() < deadline) {
       const wave = pending.slice(cursor, cursor + CONCURRENCY);
       cursor += wave.length;
+      const voiced: { item: any; ref: string; book: string; name: string; bytes: Uint8Array; release: any }[] = [];
       await Promise.all(wave.map(async (item) => {
         const ref = item.expected;
         const book = ref.split(':')[0];
         try {
-          // The promise itself is kept, not its result: six verses of one book
-          // are voiced at once, and each would otherwise try to create the same
-          // release, so five of them failed on the tag the first had just made.
+          // The promise itself is kept, not its result: verses of one book are
+          // voiced at once, and each would otherwise try to create the same
+          // release, so the rest failed on the tag the first had just made.
           if (!releases.has(book)) {
             const opening = loadClipRelease(headers, book);
             releases.set(book, opening);
             opening.catch(() => releases.delete(book));
           }
           const release = await releases.get(book);
-          const name = clipName(ref);
           const bytes = await synthesizeSpeech(speechText(item.text).text, VOICE);
+          voiced.push({ item, ref, book, name: clipName(ref), bytes, release });
+        } catch (error) {
+          failures.push({ ref, error: String((error as Error)?.message || error) });
+        }
+      }));
+      // Filing the clips is a separate, paced step: the whole wave is voiced
+      // first, then its files go up one at a time.
+      for (const { item, ref, book, name, bytes, release } of voiced) {
+        try {
           await uploadClip(headers, release, name, bytes);
           rows.push({
             hash: await sha256Hex(`azure|${VOICE}|ref:${ref}`),
@@ -102,7 +115,8 @@ export default async function (req) {
         } catch (error) {
           failures.push({ ref, error: String((error as Error)?.message || error) });
         }
-      }));
+        await new Promise((resolve) => setTimeout(resolve, UPLOAD_INTERVAL_MS));
+      }
       if (rows.length >= SAVE_EVERY) await save();
     }
     await save();

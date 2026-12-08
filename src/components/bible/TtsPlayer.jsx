@@ -175,7 +175,9 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const endedVersesRef = useRef(null);
   const endedChapterRef = useRef(null);
   const prevPosRef = useRef({ book: bookName || label, chapter });
-  const announcedRef = useRef(false);
+  // The book whose name was last spoken, so a chapter that rolls into a NEW book
+  // says that book's name instead of a bare chapter number.
+  const announcedRef = useRef(null);
   // Follow the spoken verse with the page, until the reader scrolls by hand.
   const followRef = useRef(true);
   // Suppress one scroll: the clip that starts playback must never move the page.
@@ -306,11 +308,11 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       // A title page speaks its own words and names no book, so the chapter
       // that follows it must still say where the reader is: rolling from the
       // New Testament title page into Matthew 1 announced only "Chapter one".
-      const bookChanged = prev.book !== fullName || !announcedRef.current || prev.chapter === 0;
+      const bookChanged = announcedRef.current !== fullName || prev.chapter === 0;
       // Full titles and chapter numbers have separate, offline-ready recordings.
       // The title page's own clip names neither book nor chapter, so it must
       // not count as the announcement that has already said where we are.
-      if (!titleText) announcedRef.current = true;
+      if (!titleText) announcedRef.current = fullName;
       skipScrollRef.current = true;
       followRef.current = true;
       tts.start(1, titleText ? null : bookAnnouncement(bookKey, spokenBook(fullName), chapter, bookChanged));
