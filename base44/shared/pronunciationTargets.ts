@@ -8,7 +8,11 @@ import { normalizeSpeechText } from './normalizeSpeechText.ts';
 export const PRONUNCIATION_REVISIONS = ['h5', 'h6', 'h7', 'h8', 'h9', 'h10', 'h11', 'h12', 'h13', 'h14', 'h15', 'h16', 'h17', 'h18', 'h19', 'h20', 'h21', 'h22', 'h23', 'h24', 'h25', 'h26', 'h27', 'h28', 'h29', 'h30', 'h31', 'h32', 'h33', 'h34', 'v2'];
 const BOOKS = BOOK_CODES;
 
-export async function pendingPronunciationTargets(db, revision = '') {
+// Plain regeneration: every verse that was ever recorded under a pronunciation
+// revision is re-voiced from the printed text alone, filed under this key.
+export const PLAIN_REVISION = 'p1';
+
+export async function pendingPronunciationTargets(db, revision = '', plain = false) {
   const bible = await loadPceBible();
   const candidates = [];
   let scannedVerses = 0;
@@ -35,7 +39,7 @@ export async function pendingPronunciationTargets(db, revision = '') {
         const current = stanzaEnd ? 'h25' : applyHeteronyms(normalizeSpeechText(text)).revision || (closing ? 'v2' : '');
         if (!PRONUNCIATION_REVISIONS.includes(current) || (revision && revision !== current)) return;
         const ref = `${BOOKS[index]}:${chapter}:${verse.verse}`;
-        candidates.push({ ref, text, expected: `${ref}:${current}` });
+        candidates.push({ ref, text, expected: `${ref}:${plain ? PLAIN_REVISION : current}` });
       });
     });
   });
