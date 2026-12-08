@@ -28,6 +28,30 @@ export default async function(req) {
     if (!key) return Response.json({ error: 'Speech key is not configured' }, { status: 503 });
     if (body.chapterKey && !/^[1-3A-Z]{3}:\d{1,3}$/.test(body.chapterKey)) return Response.json({ error: 'Invalid chapter' }, { status: 400 });
     const db = base44.asServiceRole;
+    // The audio comes first. While verses are still being voiced, measuring
+    // word timing is work the next recording run would have to redo on takes it
+    // replaces, and it competes for the same run window. So the backfill waits
+    // until every verse has a plain take, then runs alongside the offline packs
+    // (which a book needs its timing for anyway). A single clip passed by id is
+    // unaffected: that is the alignment of one recording just made.
+    if (body.backfill === true) {
+      const voiced = await db.entities.TtsClip.count({ voice: 'en-GB-RyanNeural', ref: { $regex: ':p3$' } });
+      if (voiced < 31102) {
+        const pending = await db.entities.TtsClip.count({
+          ...recordingTimingQuery(''),
+          $or: [{ timing_version: { $exists: false } }, { timing_version: null }, { timing_version: -1 }],
+        });
+        return Response.json({
+          aligned: 0,
+          reused: 0,
+          remaining: pending,
+          needsReview: 0,
+          complete: false,
+          deferred: false,
+          waitingForRecordings: 31102 - voiced,
+        });
+      }
+    }
     // Include verses, announcements, titles, Hebrew names and printed notes.
     // Inline clips are allowed, but never used as database query values.
     const query = recordingTimingQuery(body.chapterKey || '');

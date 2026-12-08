@@ -2,18 +2,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
 import { AUDIO_VOICE, archiveBook, githubHeaders, loadAudioRelease, refreshBookArchive } from '../../shared/audioArchive.ts';
 import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
+import { hasBulkToken } from '../../shared/bulkToken.ts';
 
 // The GitHub Actions recording run carries the recorder's own token, so the
 // pack rebuild is driven by the same workflow that voices the verses: the run
 // records, then rebuilds the packs, and the app plays them from the release.
 // Nothing here waits on the app's own scheduler.
-async function isOwner(req) {
-  const expected = Deno.env.get('TTS_BULK_TOKEN') || '';
-  const given = req.headers.get('x-kjb-bulk-token') || '';
-  if (expected && given && given === expected) return true;
-  const cronToken = Deno.env.get('KJB_CRON_TOKEN') || Deno.env.get('GITHUB_CRON_TOKEN') || '';
-  return Boolean(cronToken && given && given === cronToken);
-}
+const isOwner = hasBulkToken;
 
 // Refresh existing per-book archives. Never synthesises or discards verses.
 export default async function(req) {

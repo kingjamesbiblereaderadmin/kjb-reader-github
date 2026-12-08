@@ -69,7 +69,7 @@ const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
 // again to say the name whole.
 const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 
-function pinnedIn(text: string) {
+export function pinnedIn(text: string) {
   if (HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = match[0].toLowerCase();
