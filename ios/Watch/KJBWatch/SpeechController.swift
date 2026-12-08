@@ -188,7 +188,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         var text = ""
         var result: [Cue] = []
 
-        func append(_ source: String, kind: Spoken, display: String? = nil) {
+        func append(_ source: String, kind: Spoken, display: String? = nil,
+                    stanzaBoundary: Bool = false) {
             let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
             let shown = (display ?? source).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return }
@@ -228,7 +229,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
             default:
+                #if os(tvOS)
+                if stanzaBoundary {
+                    // Keep the final verse of a Psalm 119 stanza connected to
+                    // the following stanza heading. A hard full stop here was
+                    // producing a small audible break/glitch on Apple TV.
+                    if final == "." {
+                        text.removeLast()
+                        text += ","
+                    } else if !".!?;:,".contains(final) {
+                        text += ","
+                    }
+                } else if !".!?;:…".contains(final) {
+                    text += "."
+                }
+                #else
                 if !".!?;:…".contains(final) { text += "." }
+                #endif
             }
         }
 
@@ -239,7 +256,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             }
         }
 
-        for item in verses where item.n >= (verse ?? 1) {
+        for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
                 let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
@@ -254,7 +271,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let normalizedDisplay = display
                 .replacingOccurrences(of: "  ", with: " ")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            append(item.t.plainVerse, kind: .verse(item.n), display: normalizedDisplay)
+            let endsStanza = index + 1 < verses.count && verses[index + 1].h != nil
+            append(item.t.plainVerse, kind: .verse(item.n), display: normalizedDisplay,
+                   stanzaBoundary: endsStanza)
         }
 
         for (index, line) in after.enumerated() where !line.isEmpty {
