@@ -9,6 +9,10 @@ import { renderProtectedText } from '@/lib/protectDefenceTerms';
 // parent via onReorder(categoryName, reorderedItems).
 export default function DefenceCategoryList({ cat, isAdmin, adminMode, onReorder, onEdit, onDelete, onAdd }) {
   const draggable = isAdmin && adminMode && !!onReorder;
+  const formatLinksForCopy = (item) => [
+    item.url ? `${item.label || 'Part 1'}: ${item.url}` : '',
+    item.url2 ? `${item.label2 || 'Part 2'}: ${item.url2}` : '',
+  ].filter(Boolean).join('\n');
 
   const card = (item, provided) => (
     <div
@@ -39,7 +43,7 @@ export default function DefenceCategoryList({ cat, isAdmin, adminMode, onReorder
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0 mt-1">
-          <CopyButton text={item.url} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" />
+          <CopyButton text={`${item.title}\n${item.desc}\n${formatLinksForCopy(item)}`} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" />
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" title="Open">
             <ExternalLink className="w-4 h-4" />
           </a>
