@@ -2810,6 +2810,7 @@ private struct TVWelcome: View {
 /// Displays recent Apple TV speech events as a plain-text QR payload.
 private struct TVDiagnosticsQRSheet: View {
     let text: String
+    @Environment(\.dismiss) private var dismiss
 
     private var qrImage: UIImage? {
         let payload = String(text.suffix(1200))
@@ -2843,7 +2844,7 @@ private struct TVDiagnosticsQRSheet: View {
             Text("Only the latest diagnostic events are included.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("Done") { }
+            Button("Done") { dismiss() }
                 .font(.headline)
         }
         .padding(36)
