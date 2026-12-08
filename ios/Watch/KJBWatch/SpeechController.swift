@@ -77,6 +77,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func diagnostic(_ message: String) {
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
         let entry = "\(stamp)  \(message)"
+        // Xcode: every audio event is written directly to the debug console.
+        print("[KJB AUDIO DIAGNOSTICS] \(entry)")
         let prior = UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? ""
         let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(24)
         diagnosticLog = lines.joined(separator: "\n")

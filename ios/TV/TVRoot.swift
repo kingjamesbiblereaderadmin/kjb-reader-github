@@ -681,7 +681,6 @@ private struct TVReader: View {
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
     @State private var continueReading = true
-    @State private var showingDiagnosticsQR = false
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -1276,29 +1275,6 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
-                    #if os(tvOS)
-                    let diagnosticsText = "KJB READER AUDIO DIAGNOSTICS\n" +
-                        speech.diagnosticLog.split(separator: "\n").reversed().prefix(30).joined(separator: "\n") +
-                        "\n" + TVFocusSound.diagnosticSummary
-                    ScrollView {
-                        Text(diagnosticsText)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .textSelection(.enabled)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 90, maxHeight: 150)
-                    Button {
-                        showingDiagnosticsQR = true
-                    } label: {
-                        Label("View / Copy Full Diagnostics (QR)", systemImage: "qrcode")
-                            .kjbFont(16)
-                    }
-                    .focused($focusedControl, equals: "listen-diagnostics-share")
-                    .sheet(isPresented: $showingDiagnosticsQR) {
-                        TVDiagnosticsQRSheet(text: diagnosticsText)
-                    }
-                    #endif
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
@@ -2809,50 +2785,4 @@ private struct TVWelcome: View {
 
 }
 
-/// Displays recent Apple TV speech events as a plain-text QR payload.
-private struct TVDiagnosticsQRSheet: View {
-    let text: String
-    @Environment(\.dismiss) private var dismiss
 
-    private var qrImage: UIImage? {
-        let payload = String(text.suffix(1200))
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(payload.utf8)
-        filter.correctionLevel = "L"
-        guard let output = filter.outputImage else { return nil }
-        let scaled = output.transformed(by: CGAffineTransform(scaleX: 8, y: 8))
-        guard let cgImage = CIContext().createCGImage(scaled, from: scaled.extent) else { return nil }
-        return UIImage(cgImage: cgImage)
-    }
-
-    var body: some View {
-        VStack(spacing: 18) {
-            Text("AUDIO DIAGNOSTICS").font(.title2.bold())
-            if let qrImage {
-                Image(uiImage: qrImage)
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 420, height: 420)
-                    .background(Color.white)
-                    .padding(12)
-            } else {
-                Text("Unable to create the diagnostics QR code.")
-            }
-            Text("Scan with your iPhone Camera, tap the detected text, then choose Copy. The log below is also selectable.")
-                .font(.body)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 760)
-            ScrollView {
-                Text(text)
-                    .font(.system(size: 11, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: 1000, maxHeight: 220)
-            Button("Done") { dismiss() }
-                .font(.headline)
-        }
-        .padding(36)
-    }
-}
