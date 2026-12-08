@@ -17,6 +17,9 @@ on:
 
 permissions:
   contents: read
+  # Needed to queue the next run while verses are still missing: GitHub drops
+  # scheduled runs, which is what left the recording stalled for hours.
+  actions: write
 
 jobs:
   record:
@@ -48,10 +51,46 @@ jobs:
               continue
             fi
             remaining=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("remaining"); print(r if isinstance(r,int) else 1)')
-            echo "remaining: $remaining"
+            recorded=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("recorded"); print(r if isinstance(r,int) else 0)')
+            echo "remaining: $remaining (recorded $recorded this pass)"
+            printf '%s %s\n' "$remaining" "$recorded" > progress.txt
             if [ "$remaining" -le 0 ]; then
               echo "Audio library complete."
               break
             fi
             sleep 5
           done
+
+      # Recording used to stop for good whenever GitHub dropped the half-hourly
+      # schedule. The run now queues its own successor, so it only stops when the
+      # library is finished or a run makes no progress at all.
+      - name: Queue the next run while verses are missing
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ ! -f progress.txt ]; then
+            echo "No progress recorded; not chaining."
+            exit 0
+          fi
+          read -r remaining recorded < progress.txt
+          if [ "${remaining:-0}" -le 0 ]; then
+            echo "Audio library complete."
+            exit 0
+          fi
+          if [ "${recorded:-0}" -le 0 ]; then
+            echo "Nothing was recorded this run; not chaining."
+            exit 0
+          fi
+          queued=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?status=queued&per_page=1" \
+            | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("workflow_runs",[])))' || echo 0)
+          if [ "${queued:-0}" -gt 0 ]; then
+            echo "A run is already queued."
+            exit 0
+          fi
+          curl -sS -o /dev/null -w 'dispatch -> %{http_code}\n' -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/record-bible-audio.yml/dispatches" \
+            -d '{"ref":"main"}'
