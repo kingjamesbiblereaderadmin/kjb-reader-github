@@ -18,6 +18,7 @@ targets:
       - path: Assets.xcassets
       - path: TVApp.swift
       - path: TVRoot.swift
+      - path: TVNarrationHost.swift
       - path: ../Watch/KJBWatch/Models.swift
       - path: ../Watch/KJBWatch/BibleStore.swift
       - path: ../Watch/KJBWatch/SpeechController.swift
