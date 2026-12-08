@@ -1232,7 +1232,7 @@ export const BIBLE_NAME_READINGS: Record<string, string> = {
   hazazontamar: 'haz-uh-zon-TAY-mar',
   hazelelponi: 'haz-uh-LEL-poh-nye',
   hazerim: 'huh-ZEE-rim',
-  hazexontamar: 'haz-ee-zon-TAY-mar',
+  hazezontamar: 'haz-ee-zon-TAY-mar',
   haziel: 'HAY-zee-el',
   hazo: 'HAY-zoh',
   heberites: 'HEE-ber-ites',

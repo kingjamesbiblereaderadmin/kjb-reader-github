@@ -12,6 +12,8 @@ import { MOBY_IPA } from './mobyIpa.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
 import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
+import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
+import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
@@ -303,6 +305,10 @@ export const PRONOUNCE: Record<string, string> = {
 // transcribes, so the voice would otherwise read them off their letters. Added
 // here, before the pattern below is built, so they are matched like the rest.
 Object.assign(PRONOUNCE, BIBLE_NAME_READINGS);
+// The names no dictionary transcribes, written in alphabetical blocks
+// (bibleNameReadingsRest.ts, bibleNameReadingsRest2.ts).
+Object.assign(PRONOUNCE, BIBLE_NAME_READINGS_REST);
+Object.assign(PRONOUNCE, BIBLE_NAME_READINGS_REST2);
 // The odd spellings no dictionary covers (rareWordReadings.ts): houghed,
 // pourtrayed, tekel, sabachthani and the rest.
 Object.assign(PRONOUNCE, RARE_WORD_READINGS);
