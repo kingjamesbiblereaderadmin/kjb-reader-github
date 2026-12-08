@@ -14,8 +14,63 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { secrets } from 'base44:runtime';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
+import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
+import { githubHeaders } from '../../shared/audioArchive.ts';
 
 const ENGINE = 'azure';
+
+// Platform storage uploads are billed as integration credits. When the
+// workspace's credits run out every line is voiced and then thrown away
+// (upload_failed), paying Azure for audio nobody can play. The clip releases on
+// GitHub cost nothing and serve each file at a permanent public URL, so a line
+// whose storage upload is refused is filed there instead.
+let github: Promise<{ headers: any; releases: Map<string, Promise<any>> }> | null = null;
+let githubQueue: Promise<void> = Promise.resolve();
+let githubNextAt = 0;
+
+function githubContext(client: any) {
+  if (!github) {
+    github = (async () => {
+      const { accessToken } = await client.asServiceRole.connectors.getConnection('github');
+      return { headers: githubHeaders(accessToken), releases: new Map<string, Promise<any>>() };
+    })();
+  }
+  return github;
+}
+
+// GitHub refuses bursts, so one clip goes up at a time, spaced under its limit.
+function pacedGithubUpload(work: () => Promise<void>) {
+  const run = githubQueue.then(async () => {
+    const wait = githubNextAt - Date.now();
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    githubNextAt = Date.now() + 900;
+    await work();
+  });
+  githubQueue = run.then(() => {}, () => {});
+  return run;
+}
+
+async function uploadClipToGithub(client: any, ref: string, bytes: Uint8Array) {
+  const { headers, releases } = await githubContext(client);
+  const book = String(ref).split(':')[0];
+  if (!releases.has(book)) {
+    const opening = loadClipRelease(headers, book);
+    releases.set(book, opening);
+    opening.catch(() => releases.delete(book));
+  }
+  const release = await releases.get(book);
+  const name = clipName(ref);
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await pacedGithubUpload(() => uploadClip(headers, release, name, bytes));
+      return clipUrl(clipTag(book), name);
+    } catch (error) {
+      const message = String((error as Error)?.message || '');
+      if (!/secondary rate limit|\(403\)|\(429\)/.test(message) || attempt >= 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 45000));
+    }
+  }
+}
 // The app holds no Azure key of its own: the Speech key lives in the agent app,
 // which voices a line and hands back the published mp3. Setting
 // AZURE_SPEECH_KEY here skips the hop.
@@ -330,6 +385,15 @@ export default async function (req) {
             if (!/rate limit|too many/i.test(message) || attempt === 3) break;
             await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
           }
+        }
+      }
+      if (!url && audioBytes) {
+        // Platform storage refused it (normally: out of integration credits).
+        // File the clip on GitHub instead of throwing the voicing away.
+        try {
+          url = await uploadClipToGithub(client, item.key, audioBytes);
+        } catch (err) {
+          console.error('[ttsBulk] github upload failed', item.ref, String((err as Error)?.message || err));
         }
       }
       if (!url) {

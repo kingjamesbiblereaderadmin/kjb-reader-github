@@ -3,6 +3,8 @@ import { PRONUNCIATION_REVISIONS, PLAIN_REVISION, pendingPronunciationTargets } 
 
 // Only the specific repairs found by the whole-Bible text audit are regenerated.
 export default async function(req) {
+  let db: any = null;
+  let lockId: string | null = null;
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => e.status === 401 ? null : Promise.reject(e));
@@ -10,29 +12,32 @@ export default async function(req) {
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     const body = await req.json().catch(() => ({}));
     if (body.revision && !PRONUNCIATION_REVISIONS.includes(body.revision)) return Response.json({ error: 'Invalid pronunciation revision' }, { status: 400 });
-    const db = base44.asServiceRole;
+    db = base44.asServiceRole;
     // One re-record at a time. A run now keeps calling itself back-to-back
     // until the queue is empty, while the schedule still fires every five
     // minutes — without this lock the two would voice the same verses and pay
     // for them twice. The stamp is refreshed by every call, so it only reads
     // as stale once nothing has actually been running for four minutes.
-    let lockId = null;
     if (body.statusOnly !== true) {
-      const page = await db.entities.TtsStat.filter({ key: 'repair_lock' }, { limit: 1 });
+      // The GitHub schedule's recorder takes this same lock: with two of them
+      // running, every verse was voiced and paid for twice and the library
+      // moved no faster. The window matches the one that recorder holds it for.
+      const page = await db.entities.TtsStat.filter({ key: 'record_lock' }, { limit: 1 });
       const lock = (page.items || page)[0] || null;
       const age = lock?.updated ? Date.now() - Date.parse(lock.updated) : Infinity;
-      if (age < 60000) return Response.json({ busy: true, lockedSince: lock.updated });
+      if (age < 260000) return Response.json({ busy: true, lockedSince: lock.updated });
       const stamp = new Date().toISOString();
       if (lock) { lockId = lock.id; await db.entities.TtsStat.update(lock.id, { updated: stamp }); }
-      else { const created = await db.entities.TtsStat.create({ key: 'repair_lock', updated: stamp }); lockId = created?.id || null; }
+      else { const created = await db.entities.TtsStat.create({ key: 'record_lock', updated: stamp }); lockId = created?.id || null; }
     }
     // The stamp is refreshed after every batch, so it is never older than the
     // batch currently being voiced. A run therefore holds the lock while it
     // works and releases it the moment it stops, which is what lets the next
     // scheduled run start instead of waiting a whole cycle.
     const touchLock = async () => {
-      if (!lockId) return;
-      await db.entities.TtsStat.update(lockId, { updated: new Date().toISOString() }).catch(() => {});
+      const id = lockId;
+      if (!id) return;
+      await db.entities.TtsStat.update(id, { updated: new Date().toISOString() }).catch(() => {});
     };
     // Record for most of the five minutes between scheduled runs, so the next
     // run starts promptly instead of finding a lock still held.
@@ -139,5 +144,10 @@ export default async function(req) {
   } catch (error) {
     console.error('[repairPronunciationBatch]', error.message);
     return Response.json({ error: error.message }, { status: 500 });
+  } finally {
+    // Hand the shared recorder lock straight back, so the next scheduled run
+    // (or the GitHub schedule) starts at once instead of waiting out the
+    // staleness window.
+    if (lockId && db) await db.entities.TtsStat.update(lockId, { updated: new Date(0).toISOString() }).catch(() => {});
   }
 }
