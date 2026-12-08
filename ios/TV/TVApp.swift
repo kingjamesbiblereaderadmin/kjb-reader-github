@@ -13,6 +13,9 @@ struct KJBTVApp: App {
             TVRoot()
                 .environmentObject(store)
                 .environmentObject(speech)
+                // The audio route opens with the app, so the first press of
+                // Play does not have to switch it while the voice is starting.
+                .onAppear { speech.prepareAudio() }
                 .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
                 .environment(\.readerScale, ReaderType.scale(fontStep))
         }
