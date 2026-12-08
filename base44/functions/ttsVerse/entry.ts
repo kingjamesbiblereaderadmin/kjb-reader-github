@@ -120,6 +120,8 @@ const PRONOUNCE: Record<string, string> = {
   doth: 'duth',
   moveth: 'moo-vith',
   elizabeth: 'ee-liz-uh-beth',
+  // Enos is "EE-nos", like Enoch: the voice read the letters and said "EN-nas".
+  enos: 'EE-nos',
   sojourneth: 'sodj-ern-eth',
   sojournings: 'sodj-er-nings',
   sojourning: 'sodj-er-ning',

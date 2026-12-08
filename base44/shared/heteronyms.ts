@@ -175,6 +175,8 @@ export function applyHeteronyms(text: string): { text: string; changed: boolean;
   // "lucre" was read off the letters, so it is voiced again from the pin.
   const lucreUpdated = /\blucre\b/i.test(text);
   const cainanUpdated = /\bcainan\b/i.test(text);
+  // Enos was voiced as "EN-nas" from the letters; it is pinned to "EE-nos" now,
+  // so every verse that prints the name is voiced once more.
   const enosUpdated = /\benos\b/i.test(text);
   const nakedUpdated = /\bnaked\b/i.test(text);
   const blessedUpdated = /\bblessed\b/i.test(text);
@@ -247,5 +249,5 @@ export function applyHeteronyms(text: string): { text: string; changed: boolean;
   const contextUpdated = /\b(?:read|readeth|readest|reading|lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|wound|wounds|learned|prophesy|prophesied|prophesieth|prophesying|prophesyings|prophesyest|prophecy|incense|shew|shewed|shewedst|shewest|sheweth|shewing|shewn|shewbread|shewbreads|victuals|blessedness)\b/i.test(text)
     || /\blive\s+coals?\b/i.test(text);
   const britishUpdated = /\b(?:judaea|judæa)\b/i.test(text);
-  return { text: out, changed, revision: pronounIUpdated ? 'h35' : liveUpdated ? 'h34' : britishUpdated ? 'h32' : contextUpdated ? 'h31' : lucreUpdated ? 'h30' : propheciesUpdated ? 'h29' : elijahUpdated ? 'h28' : hyphenatedName ? 'h27' : repinnedUpdated ? 'h26' : siteNamesUpdated ? 'h24' : namesUpdated ? 'h23' : heretickUpdated ? 'h20' : sowUpdated ? 'h19' : baptizeUpdated ? 'h18' : sosthenesUpdated ? 'h17' : cainanUpdated ? 'h16' : enosUpdated ? 'h15' : nakedUpdated ? 'h14' : satUpdated ? 'h13' : adarUpdated ? 'h12' : cursedUpdated ? 'h10' : blessedUpdated ? 'h8' : auditUpdated ? 'h7' : tearsUpdated ? 'h6' : evilUpdated ? 'h5' : newlyUpdated ? 'h4' : updated ? 'h3' : changed ? 'h2' : '' };
+  return { text: out, changed, revision: enosUpdated ? 'h36' : pronounIUpdated ? 'h35' : liveUpdated ? 'h34' : britishUpdated ? 'h32' : contextUpdated ? 'h31' : lucreUpdated ? 'h30' : propheciesUpdated ? 'h29' : elijahUpdated ? 'h28' : hyphenatedName ? 'h27' : repinnedUpdated ? 'h26' : siteNamesUpdated ? 'h24' : namesUpdated ? 'h23' : heretickUpdated ? 'h20' : sowUpdated ? 'h19' : baptizeUpdated ? 'h18' : sosthenesUpdated ? 'h17' : cainanUpdated ? 'h16' : nakedUpdated ? 'h14' : satUpdated ? 'h13' : adarUpdated ? 'h12' : cursedUpdated ? 'h10' : blessedUpdated ? 'h8' : auditUpdated ? 'h7' : tearsUpdated ? 'h6' : evilUpdated ? 'h5' : newlyUpdated ? 'h4' : updated ? 'h3' : changed ? 'h2' : '' };
 }

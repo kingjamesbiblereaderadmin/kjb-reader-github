@@ -66,7 +66,9 @@ export default function pronunciationRevision(text) {
   // the offline bundle holds.
   if (/\bsosthenes\b/i.test(text)) return 'h17';
   if (/\bcainan\b/i.test(text)) return 'h16';
-  if (/\benos\b/i.test(text)) return 'h15';
+  // Enos was read "EN-nas" off the letters; it is now pinned to "EE-nos", so
+  // every verse printing the name asks for the corrected take.
+  if (/\benos\b/i.test(text)) return 'h36';
   if (/\bnaked\b/i.test(text)) return 'h14';
   if (/\bsatest\b/i.test(text)) return 'h13';
   if (/\badar\b/i.test(text)) return 'h12';
