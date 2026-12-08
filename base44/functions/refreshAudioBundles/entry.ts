@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
-import { archiveBook, githubHeaders, loadAudioRelease, refreshBookArchive } from '../../shared/audioArchive.ts';
+import { AUDIO_VOICE, archiveBook, githubHeaders, loadAudioRelease, refreshBookArchive } from '../../shared/audioArchive.ts';
+import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
 
 // Refresh existing per-book archives. Never synthesises or discards verses.
 export default async function(req) {
@@ -22,9 +23,23 @@ export default async function(req) {
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
     const release = await loadAudioRelease(headers);
+    // The name re-voice pass files a verse's corrected take under its own key
+    // (:p5), and the app plays whichever take is newest. A book whose corrected
+    // takes are newer than its archive is therefore out of date even when none
+    // of its plain recordings changed since the last refresh.
+    const pinPage = await db.entities.TtsClip.filter(
+      { voice: AUDIO_VOICE, ref: { $regex: `:${PIN_REVISION}$` } },
+      { sort: '-created_date', limit: 500 },
+    );
+    const pinNewest = new Map<string, string>();
+    (pinPage.items || pinPage).forEach((row: any) => {
+      const book = String(row.ref).split(':')[0];
+      if (!pinNewest.has(book)) pinNewest.set(book, row.created_date);
+    });
     const pending = Object.entries(targets.latestByBook).filter(([book, date]) => {
       const asset = release.assets.find((item) => item.name === `${archiveBook(book)}.zip`);
-      return !asset || Date.parse(asset.updated_at) < Date.parse(String(date));
+      const newest = [date, pinNewest.get(book)].filter(Boolean).sort().at(-1);
+      return !asset || Date.parse(asset.updated_at) < Date.parse(String(newest));
     }).sort(([a], [b]) => {
       const size = (book) => release.assets.find((item) => item.name === `${archiveBook(book)}.zip`)?.size || 0;
       return size(a) - size(b);
@@ -54,7 +69,18 @@ export default async function(req) {
       const deadline = Date.now() + 190000;
       for (const [book, latest] of pending.slice(0, maxBooks)) {
         if (Date.now() > deadline) break;
-        const expected = targets.candidates.filter((item) => item.ref.startsWith(`${book}:`)).map((item) => item.expected);
+        // One file per verse: where the corrected take exists it is packed
+        // instead of the plain one, so the offline packs say what the app says.
+        // A verse whose corrected take is still queued keeps its plain take for
+        // now; the book is left stale and picked up again once it is recorded.
+        const { candidates: pinned, pending: pinnedPending } = await pinTargetsForBook(db, book);
+        const queued = new Set(pinnedPending.map((row) => row.expected));
+        const corrected = new Map(
+          pinned.filter((row) => !queued.has(row.expected)).map((row) => [row.ref, row.expected]),
+        );
+        const expected = targets.candidates
+          .filter((item) => item.ref.startsWith(`${book}:`))
+          .map((item) => corrected.get(item.ref) || item.expected);
         const result = await refreshBookArchive({ db, release, book, expected, latest, headers });
         if (result.waitingForTiming) return Response.json({ updatedBooks, remainingBooks: pending.length - updatedBooks.length, waitingForTiming: book });
         updatedBooks.push(result);
