@@ -13,7 +13,8 @@
           "with": {
             "function_name": "repairPronunciationBatch",
             "args": {
-              "backfill": true
+              "backfill": true,
+              "plain": true
             }
           },
           "then": "record_full_titles",
@@ -42,7 +43,7 @@
     ]
   },
   "name": "Finish Bible Pronunciation Repairs",
-  "description": "Completes targeted British-English recording corrections through h32, including the h31 context corrections. Completed revision keys are skipped. Recording completion is not pronunciation verification. The existing finite schedule is unchanged; an empty queue generates no speech.",
+  "description": "Re-records every previously overridden verse as plain Azure speech (no pronunciation overrides), filed under the p1 key. Verses already on p1 are skipped. Recording completion is not pronunciation verification. The existing finite schedule is unchanged; an empty queue generates no speech.",
   "trigger": {
     "condition": null,
     "config": {
