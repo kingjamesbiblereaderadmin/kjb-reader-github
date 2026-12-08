@@ -135,6 +135,17 @@ export default async function (req) {
 
     if (body.statusOnly === true) return Response.json(await progress(db));
 
+    // A pause switch, so recording can be stopped from the app the moment a run
+    // is no longer wanted: while the row's `book` holds '1' every call returns
+    // at once instead of voicing verses with a pronunciation table that is about
+    // to be replaced. Nothing is deleted, so clearing the flag resumes exactly
+    // where the queue stopped.
+    const pauseRows = await db.entities.TtsStat.filter({ key: 'record_pause' }, { limit: 1 });
+    if (((pauseRows.items || pauseRows)[0]?.book || '') === '1') {
+      const left = await progress(db);
+      return Response.json({ paused: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
+    }
+
     lockId = await takeLock(db);
     if (!lockId) {
       const left = await progress(db);
