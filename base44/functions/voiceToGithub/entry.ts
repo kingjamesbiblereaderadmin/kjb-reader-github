@@ -37,7 +37,7 @@ async function isOwner(req) {
   // The GitHub Actions schedule carries a token of its own, so recording keeps
   // running while the app's own scheduler is blocked and the bulk token never
   // has to be copied into the repository.
-  const cronToken = Deno.env.get('GITHUB_CRON_TOKEN') || '';
+  const cronToken = Deno.env.get('KJB_CRON_TOKEN') || Deno.env.get('GITHUB_CRON_TOKEN') || '';
   if (cronToken && given && given === cronToken) return true;
   try {
     const me = await createClientFromRequest(req).auth.me();
