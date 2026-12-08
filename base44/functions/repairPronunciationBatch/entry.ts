@@ -10,6 +10,21 @@ export default async function(req) {
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     const body = await req.json().catch(() => ({}));
     if (body.revision && !PRONUNCIATION_REVISIONS.includes(body.revision)) return Response.json({ error: 'Invalid pronunciation revision' }, { status: 400 });
+    const db = base44.asServiceRole;
+    // One re-record at a time. A run now keeps calling itself back-to-back
+    // until the queue is empty, while the schedule still fires every five
+    // minutes — without this lock the two would voice the same verses and pay
+    // for them twice. The stamp is refreshed by every call, so it only reads
+    // as stale once nothing has actually been running for four minutes.
+    if (body.statusOnly !== true) {
+      const page = await db.entities.TtsStat.filter({ key: 'repair_lock' }, { limit: 1 });
+      const lock = (page.items || page)[0] || null;
+      const age = lock?.updated ? Date.now() - Date.parse(lock.updated) : Infinity;
+      if (age < 240000) return Response.json({ busy: true, lockedSince: lock.updated });
+      const stamp = new Date().toISOString();
+      if (lock) await db.entities.TtsStat.update(lock.id, { updated: stamp });
+      else await db.entities.TtsStat.create({ key: 'repair_lock', updated: stamp });
+    }
     const deadline = Date.now() + 190000;
     const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true);
     const status = { repaired: 0, remaining: pending.length, scannedBooks, scannedChapters, scannedVerses,

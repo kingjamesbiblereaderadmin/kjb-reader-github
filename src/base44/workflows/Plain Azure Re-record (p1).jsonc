@@ -1,0 +1,79 @@
+{
+  "name": "Plain Azure Re-record (p1)",
+  "description": "Re-records every previously overridden verse as plain Azure speech, filed under the p1 key. Verses already on p1 are skipped; an empty queue generates no speech. Each run carries straight on with the next batch as soon as one finishes, until nothing is left.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Singapore",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "after_count",
+      "ends_on_date": null,
+      "ends_after_count": 500
+    }
+  },
+  "definition": {
+    "do": [
+      {
+        "rerecord_plain": {
+          "call": "invoke_backend_function",
+          "then": "check_progress",
+          "with": {
+            "args": {
+              "backfill": true,
+              "plain": true
+            },
+            "function_name": "repairPronunciationBatch"
+          },
+          "x-base44": {
+            "description": "Skips verses already on p1",
+            "title": "Re-record overridden verses (plain)"
+          }
+        }
+      },
+      {
+        "check_progress": {
+          "switch": [
+            {
+              "when": "${ .rerecord_plain.remaining > 0 and .rerecord_plain.repaired > 0 }",
+              "then": "short_pause",
+              "x-base44": {
+                "title": "Verses still to record"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ],
+          "x-base44": {
+            "title": "Anything left?",
+            "description": "Stops when the queue is empty"
+          }
+        }
+      },
+      {
+        "short_pause": {
+          "wait": "PT2S",
+          "then": "rerecord_plain",
+          "x-base44": {
+            "title": "Next batch straight away",
+            "description": "No gap between batches"
+          }
+        }
+      }
+    ],
+    "document": {
+      "dsl": "1.0.0",
+      "name": "plain_azure_rerecord",
+      "namespace": "base44",
+      "version": "1.0"
+    }
+  }
+}
