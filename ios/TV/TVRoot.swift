@@ -961,7 +961,7 @@ private struct TVReader: View {
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 8)
-                        .modifier(SpeakingGlow(on: speech.spoken == .front))
+                        // Diagnostic build: narration reads without visual highlighting.
                 }
             }
             .padding(.bottom, 4)
@@ -994,7 +994,7 @@ private struct TVReader: View {
                             )
                             .focusable(true)
                             .focused($focusedBlock, equals: "end")
-                            .modifier(SpeakingGlow(on: speech.spoken == .end))
+                            // Diagnostic build: no spoken-part highlighting.
                             // Owner 2026-12-05: the page can find the closing
                             // words by this name and follow them down.
                             .id("end")
@@ -1376,13 +1376,13 @@ private struct TVReader: View {
         .padding(.top, 8)
         .padding(.bottom, 8)
         .id("top")
-        .modifier(SpeakingGlow(on: speech.spoken == .announcement))
+        // Diagnostic build: no announcement highlighting.
     }
 
     private func verseRow(_ verse: Verse) -> some View {
         // Owner 2026-12-05: while the stanza's name is being said, the stanza is
         // the light on the page and the verse below it waits its turn.
-        let speaking = speech.active && speech.current == verse.n && !speech.onHeading
+        let speaking = false // Diagnostic build: render plain, unhighlighted Bible text.
         // Owner 2026-12-05: the watch draws no rule above a stanza's first verse,
         // and neither does this now: the rule under the docked head sits right
         // above the stanza the reading has reached, so a second line there read
@@ -1405,18 +1405,10 @@ private struct TVReader: View {
                     .padding(.bottom, 7)
                     .background(
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(speech.spoken == .heading(verse.n)
-                                  ? Color.accentColor.opacity(0.30) : Color.clear)
+                            .fill(Color.clear)
                     )
             }
-            if speaking {
-                let words = AttributedString.numberedVerseText(verse, size: textSize,
-                                                               numberSize: textSize * 0.66, face: face)
-                let skip = max(0, String(words.characters).count - verse.t.plainVerse.count)
-                TVSpokenVerse(text: verseText(verse), skip: skip, meter: speech.meter)
-            } else {
-                verseText(verse)
-            }
+            // Plain text only: speech still runs, but does not animate or mark words.
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1451,19 +1443,7 @@ private struct TVReader: View {
     private func verseText(_ verse: Verse) -> Text {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                        numberSize: textSize * 0.66, face: face)
-        // Owner 2026-12-04: from search, only the chosen verse is washed, so the
-        // reader shows the verse that was clicked rather than every match.
-        if let chosen = highlightVerse {
-            guard verse.n == chosen else { return Text(words) }
-            // Owner 2026-12-04: in the reader only the search term is marked,
-            // the same way the results mark it, instead of the whole verse.
-            if let term = markTerm, !term.isEmpty { return Text(words.marking(term)) }
-            // Owner 2026-12-05: the keyword is the mark. With no term to mark,
-            // the verse stays plain rather than being washed whole.
-            return Text(words)
-        }
-        // Owner 2026-12-04: nothing is washed outside a search, so a term left
-        // over from an earlier search never lights the chapter up again.
+        // Diagnostic build: do not mark search terms or the selected search verse.
         return Text(words)
     }
 
