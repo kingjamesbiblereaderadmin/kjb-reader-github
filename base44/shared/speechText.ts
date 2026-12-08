@@ -7,6 +7,7 @@
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { splitVerbEndings, splitEstVerbs } from './verbEndings.ts';
 import { applyHeteronyms } from './heteronyms.ts';
+import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -274,11 +275,13 @@ export const ETH_SILENT_E: Record<string, string> = {
   'edifieth': 'edify-eth', 'mortifieth': 'mortify-eth',
 };
 
-// Standard British (RP) pronunciations, written in IPA because that is the
-// international standard the voice understands directly. A word listed here is
-// never respelled: it keeps its printed spelling and travels as a phoneme tag.
-// Plain mode: no IPA pins. Azure reads the printed text as it is.
-export const IPA_NAMES: Record<string, string> = {};
+// The IPA the recorder sends, built from the Wiktionary table in
+// wiktionaryIpa.ts. A word listed there keeps its printed spelling and travels
+// as a phoneme tag instead of a respelling. A word Wiktionary has no
+// pronunciation for is not listed, and falls back to the respellings below.
+export const IPA_NAMES: Record<string, string> = Object.fromEntries(
+  Object.entries(WIKTIONARY_IPA).map(([word, entry]) => [word, entry.ipa]),
+);
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because

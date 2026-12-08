@@ -11,7 +11,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingForBook } from '../../shared/pronunciationTargets.ts';
 import { BOOK_CODES } from '../../shared/bibleBookCodes.ts';
-import { speechText } from '../../shared/speechText.ts';
+import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
@@ -49,7 +49,7 @@ const VERSE_TOTAL = 31102;
 async function voiceWithRetry(text: string) {
   for (let attempt = 1; attempt <= 4; attempt += 1) {
     try {
-      return await synthesizeSpeech(text, VOICE);
+      return await synthesizeSpeech(text, VOICE, IPA_NAMES);
     } catch (error) {
       const status = (error as any)?.status;
       if ((status !== 429 && status !== 503) || attempt === 4) throw error;
