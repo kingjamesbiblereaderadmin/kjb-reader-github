@@ -172,6 +172,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const continueRef = useRef(false);
   // Outlives continueRef, which is consumed before the new audio starts.
   const autoContinuingRef = useRef(false);
+  // The same handoff as state, so the bar re-renders in its playing shape the
+  // moment a chapter ends instead of flicking back to the idle one and forward
+  // again a second later.
+  const [handoff, setHandoff] = useState(false);
   const endedVersesRef = useRef(null);
   const endedChapterRef = useRef(null);
   const prevPosRef = useRef({ book: bookName || label, chapter });
@@ -223,7 +227,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       if (chapterKeyRef.current === endedChapterRef.current) {
         // The reader never left the chapter: ask it once more.
         if (onNextChapterRef.current?.()) { armContinueWatch(); return; }
+        // Nothing is coming: the session really has stopped.
         continueRef.current = false;
+        autoContinuingRef.current = false;
+        setHandoff(false);
         return;
       }
       // The next chapter is open but silent: read it from its first verse.
@@ -240,9 +247,11 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     endedChapterRef.current = chapterKey;
     skipScrollRef.current = true;
     continueRef.current = true;
+    setHandoff(true);
     if (!onNextChapter()) {
       continueRef.current = false;
       autoContinuingRef.current = false;
+      setHandoff(false);
     }
     armContinueWatch();
   }, [onNextChapter, verses, chapterKey, armContinueWatch]);
@@ -563,21 +572,35 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     autoHideRef.current = setTimeout(() => onOpenChange?.(false), 6000);
   };
   useEffect(() => {
-    onActiveChange?.(tts.isActive);
-    if (!tts.isActive) {
-      // Chapter handoff briefly goes idle. It is still the same session,
-      // even after the new chapter has consumed continueRef to start audio.
-      if (autoContinuingRef.current) return;
+    // A chapter handoff is still the same session, so the headphones' live mark
+    // never blinks off between two chapters.
+    const active = tts.isActive || handoff || autoContinuingRef.current;
+    onActiveChange?.(active);
+    if (!active) {
       autoOpenedRef.current = false;
       clearTimeout(autoHideRef.current);
       return;
     }
-    autoContinuingRef.current = false;
+    // Real playback again (a chapter started, or the same one resumed): the
+    // handoff is over, and the panel is not reopened mid-session.
+    if (tts.isActive) {
+      autoContinuingRef.current = false;
+      setHandoff(false);
+    }
     if (autoOpenedRef.current) return;
     showPlayerForStart();
-    // Only react to playback starting or stopping.
+    // Only react to the session starting or stopping.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tts.isActive]);
+  }, [tts.isActive, handoff]);
+
+  // If the handoff dies before any audio starts (the next chapter could not be
+  // voiced at all), the bar goes back to its idle shape instead of holding
+  // Pause for good.
+  useEffect(() => {
+    if (!tts.error) return;
+    autoContinuingRef.current = false;
+    setHandoff(false);
+  }, [tts.error]);
   useEffect(() => () => clearTimeout(autoHideRef.current), []);
   useEffect(() => () => onActiveChange?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -668,8 +691,14 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
 
   const withFollow = (fn) => () => { followRef.current = true; fn(); };
 
+  // Between two chapters the hook goes idle for the second the next chapter
+  // takes to arrive. That gap is still the same listening session, so the bar
+  // keeps its playing shape instead of flicking back to Play, greying its verse
+  // arrows and losing the live mark, then forward again.
+  const continuing = !tts.isActive && (handoff || autoContinuingRef.current);
+
   // Closed: nothing to show. The component stays mounted, so audio carries on.
-  const idle = !tts.isActive;
+  const idle = !tts.isActive && !continuing;
   if (!open && !tts.error) return null;
 
   // The same wrapping controls serve the toolbar, minimized header and book.
@@ -679,7 +708,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     <section className={`${shell} kjb-tts-player`} aria-label="Audio player">
         <div className="kjb-tts-controls">
         <div className="kjb-tts-transport">
-          <button onClick={withFollow(tts.prev)} disabled={idle} aria-label="Previous verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>
+          <button onClick={continuing ? undefined : withFollow(tts.prev)} disabled={idle} aria-label="Previous verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>
             <SkipBack className="w-4 h-4" />
           </button>
           {idle && !netOnline && !offlineBook.downloaded && !previewMode && !bundledAudio ? (
@@ -698,15 +727,15 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             </button>
           ) : (
             <button
-              onClick={idle ? startFromView : onPlayPause}
+              onClick={continuing ? undefined : idle ? startFromView : onPlayPause}
               data-testid={idle ? 'tts-listen-btn' : undefined}
-              aria-label={tts.status === 'playing' || tts.status === 'loading' ? 'Pause' : 'Play'}
+              aria-label={tts.status === 'playing' || tts.status === 'loading' || continuing ? 'Pause' : 'Play'}
               className="h-10 w-14 flex items-center justify-center rounded-lg bg-primary text-primary-foreground dark:text-white hover:opacity-95 transition-opacity touch-manipulation"
             >
-              {tts.status === 'playing' || tts.status === 'loading' ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              {tts.status === 'playing' || tts.status === 'loading' || continuing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </button>
           )}
-          <button onClick={withFollow(tts.next)} disabled={idle} aria-label="Next verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>
+          <button onClick={continuing ? undefined : withFollow(tts.next)} disabled={idle} aria-label="Next verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>
             <SkipForward className="w-4 h-4" />
           </button>
         </div>
