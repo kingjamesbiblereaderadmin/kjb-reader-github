@@ -2,11 +2,11 @@
 // Version prints them (ALEPH … TAU). Lower-case syllables, because an all-caps
 // spelling makes a neural voice read the letters out one by one.
 const STANZA_NAMES: Record<string, string> = {
-  aleph: 'ah-lef', beth: 'bayth', gimel: 'gih-mel', daleth: 'dah-leth',
-  he: 'hay', vau: 'vaw', zain: 'zah-yin', cheth: 'kheth', teth: 'tayth',
+  aleph: 'ah-lef', beth: 'beth', gimel: 'gih-mel', daleth: 'dah-leth',
+  he: 'hay', vau: 'vaw', zain: 'zay-in', cheth: 'khet', teth: 'teth',
   jod: 'yode', caph: 'kaf', lamed: 'lah-med', mem: 'mem', nun: 'noon',
   samech: 'sah-mek', ain: 'ah-yin', pe: 'pay', tsaddi: 'tsah-dee',
-  koph: 'kofe', resch: 'raysh', schin: 'sheen', tau: 'taw',
+  koph: 'kofe', resch: 'resh', schin: 'sheen', tau: 'taw',
 };
 
 // One source-cleaning path for live speech, batch speech and repair selection.
