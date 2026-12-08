@@ -14,7 +14,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { secrets } from 'base44:runtime';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
-import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
+import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { buildSsml } from '../../shared/azureSpeech.ts';
 
@@ -64,7 +64,7 @@ async function uploadClipToGithub(client: any, ref: string, bytes: Uint8Array) {
   for (let attempt = 1; ; attempt += 1) {
     try {
       await pacedGithubUpload(() => uploadClip(headers, release, name, bytes));
-      return clipUrl(clipTag(book), name);
+      return clipUrl(release.tag_name, name);
     } catch (error) {
       const message = String((error as Error)?.message || '');
       if (!/secondary rate limit|\(403\)|\(429\)/.test(message) || attempt >= 3) throw error;

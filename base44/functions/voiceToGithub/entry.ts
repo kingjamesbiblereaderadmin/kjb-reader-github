@@ -13,7 +13,7 @@ import { pendingForBook } from '../../shared/pronunciationTargets.ts';
 import { BOOK_CODES } from '../../shared/bibleBookCodes.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
-import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
+import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
 
@@ -284,7 +284,7 @@ export default async function (req) {
           hash: await sha256Hex(`azure|${VOICE}|ref:${ref}`),
           voice: VOICE,
           chars: item.text.length,
-          url: clipUrl(clipTag(book), name),
+          url: clipUrl(release.tag_name, name),
           ref,
         });
         return true;

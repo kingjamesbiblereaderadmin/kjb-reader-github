@@ -11,7 +11,7 @@ import { noteTargetsForBook, NOTE_REVISION } from '../../shared/noteTargets.ts';
 import { BOOK_CODES } from '../../shared/bibleBookCodes.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
-import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
+import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { hasBulkToken } from '../../shared/bulkToken.ts';
 
@@ -145,7 +145,7 @@ export default async function (req) {
           hash: await sha256Hex(`azure|${VOICE}|ref:${item.expected}`),
           voice: VOICE,
           chars: item.text.length,
-          url: clipUrl(clipTag(book), name),
+          url: clipUrl(release.tag_name, name),
           ref: item.expected,
         });
         return true;

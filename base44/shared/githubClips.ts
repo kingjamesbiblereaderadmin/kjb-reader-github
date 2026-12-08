@@ -5,36 +5,63 @@
 // permanent, public URL, so a verse can be filed there instead and the reader
 // plays it exactly like any other clip.
 //
-// One release per book: a release is a flat list of assets, so keeping them
-// together by book keeps each list short and makes a single book easy to remove.
+// Releases are split by book, and then by part: GitHub refuses a release with
+// more than a thousand assets, and the biggest books need far more than that
+// once the plain takes, the corrected takes and the printed notes are counted.
+// A new part is opened as soon as a book's release is full, so nothing is lost
+// to the cap. (Matthew, Luke and Acts each lost over a thousand takes to it
+// before the parts existed: the upload was refused and the refusal was read as
+// "already there", so the rows pointed at files that were never created.)
 
 import { AUDIO_REPO, archiveBook, githubRequest } from './audioArchive.ts';
 
-export const clipTag = (book: string) => `clips-${archiveBook(book)}`;
+// GitHub's own limit: a release holds at most a thousand assets.
+const ASSET_LIMIT = 1000;
+// A book has never needed more than four parts; the ceiling only stops the
+// lookup walking forever if something unexpected fills every one of them.
+const MAX_PARTS = 12;
+
+export const clipTag = (book: string, part = 1) =>
+  part <= 1 ? `clips-${archiveBook(book)}` : `clips-${archiveBook(book)}-${part}`;
 export const clipName = (ref: string) => `${ref.replace(/:/g, '_')}.mp3`;
 export const clipUrl = (tag: string, name: string) =>
   `https://github.com/${AUDIO_REPO}/releases/download/${tag}/${name}`;
 
-// The release for a book, created on first use. A published release is required:
-// assets on a draft release are not downloadable without a token.
+// The release a book's next clip goes on: the first part with room left. A
+// published release is required — assets on a draft release are not
+// downloadable without a token.
 export async function loadClipRelease(headers: Record<string, string>, book: string) {
-  const tag = clipTag(book);
-  const found = await fetch(`https://api.github.com/repos/${AUDIO_REPO}/releases/tags/${tag}`, {
-    headers,
-    signal: AbortSignal.timeout(30000),
-  });
-  if (found.ok) return found.json();
-  if (found.status !== 404) throw new Error(`Clip release lookup failed (${found.status})`);
-  const created = await githubRequest(`https://api.github.com/repos/${AUDIO_REPO}/releases`, headers, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tag_name: tag, name: `Verse clips (${archiveBook(book)})`, draft: false, prerelease: false }),
-  });
-  return created.json();
+  for (let part = 1; part <= MAX_PARTS; part += 1) {
+    const tag = clipTag(book, part);
+    const found = await fetch(`https://api.github.com/repos/${AUDIO_REPO}/releases/tags/${tag}`, {
+      headers,
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!found.ok && found.status !== 404) throw new Error(`Clip release lookup failed (${found.status})`);
+    if (found.ok) {
+      const release = await found.json();
+      if ((release.assets || []).length < ASSET_LIMIT) return release;
+      continue;
+    }
+    const created = await githubRequest(`https://api.github.com/repos/${AUDIO_REPO}/releases`, headers, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tag_name: tag,
+        name: `Verse clips (${archiveBook(book)}${part > 1 ? ` part ${part}` : ''})`,
+        draft: false,
+        prerelease: false,
+      }),
+    });
+    return created.json();
+  }
+  throw new Error(`Every clip release for ${book} is full`);
 }
 
 // Uploads one verse. An asset that is already there is not an error: a re-run
-// after a partial batch finds its earlier work and carries on.
+// after a partial batch finds its earlier work and carries on. Every other
+// refusal is raised, because a clip that was not uploaded must not be filed as
+// if it were.
 export async function uploadClip(headers: Record<string, string>, release: any, name: string, bytes: Uint8Array) {
   const uploadUrl = release.upload_url.replace(/\{.*$/, '') + `?name=${encodeURIComponent(name)}`;
   const response = await fetch(uploadUrl, {
@@ -44,6 +71,7 @@ export async function uploadClip(headers: Record<string, string>, release: any, 
     signal: AbortSignal.timeout(60000),
   });
   if (response.ok) return response.json();
-  if (response.status === 422) return null;
-  throw new Error(`Clip upload failed (${response.status}): ${(await response.text()).slice(0, 160)}`);
+  const detail = (await response.text()).slice(0, 200);
+  if (response.status === 422 && /already_exists/i.test(detail)) return null;
+  throw new Error(`Clip upload failed (${response.status}): ${detail.slice(0, 160)}`);
 }
