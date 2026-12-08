@@ -69,6 +69,12 @@ const RESOURCES = [
         url: 'https://www.youtube.com/watch?v=huz4PDShKvQ',
         label: 'Watch on YouTube',
       },
+      {
+        title: 'Additional KJB Resource Video',
+        desc: 'Additional video resource for KJB study.',
+        url: 'https://www.youtube.com/watch?v=oP8Wf1yDshI',
+        label: 'Watch on YouTube',
+      },
     ],
   },
 ];
