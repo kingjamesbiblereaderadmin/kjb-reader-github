@@ -27,7 +27,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.KJB_CRON_TOKEN || secrets.KJB_CRON_TOKE }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           if [ -z "${TOKEN:-}" ]; then
             echo "KJB_CRON_TOKEN is not set for this repository." >&2
             exit 1
@@ -37,16 +37,17 @@ jobs:
               'https://kingjamesbiblereader.base44.app/functions/voiceToGithub' \
               -H "x-kjb-bulk-token: ${TOKEN}" \
               -H 'content-type: application/json' \
-              -d '{}')
+              -d '{}') || true
             code=$(printf '%s' "$body" | tail -n1)
             json=$(printf '%s' "$body" | sed '$d')
             echo "pass $pass -> HTTP $code"
             echo "$json"
             if [ "$code" != "200" ]; then
-              echo "Recording call failed." >&2
-              exit 1
+              echo "This pass failed; trying the next one." >&2
+              sleep 20
+              continue
             fi
-            remaining=$(printf '%s' "$json" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("remaining", 0))')
+            remaining=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("remaining"); print(r if isinstance(r,int) else 1)')
             echo "remaining: $remaining"
             if [ "$remaining" -le 0 ]; then
               echo "Audio library complete."
