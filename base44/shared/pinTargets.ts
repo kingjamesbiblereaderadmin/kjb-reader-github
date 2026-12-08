@@ -24,9 +24,25 @@ export const PIN_REVISION = 'p5';
 // plural of a word that already ends in s. A plural is the same word with an
 // English ending (speechText.ts derives its IPA), so a verse reading "the
 // Jebusites" is re-voiced along with one reading "the Jebusite".
+// The archaic spellings given an app respelling (speechText.ts, PRONOUNCE)
+// after the audit of every word in the text. They are targeted too: a verse
+// already recorded read the letters of "musick" or "subtil", so it needs a take
+// that says the word.
+const ARCHAIC_RESPELLED = [
+  'musick', 'publick', 'publickly', 'rasor', 'subtil', 'lothe', 'catterpiller',
+  'caterpiller', 'catterpillers', 'caterpillers', 'chesnut', 'cuckow', 'villany',
+  'lunatick', 'heretick', 'havock', 'intreaty', 'intreaties', 'expences', 'pluckt',
+  'fetcht', 'forsomuch', 'handywork', 'suretiship', 'crookbackt', 'motheaten',
+  'dryshod', 'selfwill', 'selfwilled', 'mighties', 'counsellers', 'seatward',
+  'handstaves', 'firstfruit', 'firstripe', 'mercyseat', 'winefat', 'townclerk',
+  'bishoprick', 'bondservice', 'lookingglasses', 'couchingplace', 'fallowdeer',
+  'eveningtide', 'hungerbitten', 'swaddlingband', 'winterhouse', 'restingplace',
+  'feedingplace', 'covenantbreakers', 'unblameable', 'unblameably', 'unreproveable',
+];
+
 const PINNED = (() => {
   const set = new Set<string>();
-  for (const word of [...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES)]) {
+  for (const word of [...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED]) {
     set.add(word);
     set.add(`${word}s`);
     if (/s$/.test(word)) set.add(`${word}es`);
