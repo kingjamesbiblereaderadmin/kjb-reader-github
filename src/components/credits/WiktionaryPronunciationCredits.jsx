@@ -8,7 +8,7 @@ export default function WiktionaryPronunciationCredits() {
       <div className="mt-3 space-y-3 text-muted-foreground leading-relaxed">
         <p>Adapted from Wiktionary contributors, checked 8 December 2026. Wiktionary is the only dictionary source used for these letter names. Each link opens the exact revision consulted, with contributor history available there.</p>
         <p>The English IPA below is transcribed from the linked entries. Where alternatives are listed, the selected variant is shown. Speech-engine respellings are KJB Reader adaptations of this IPA, not dictionary quotations or independently verified recordings. Unlabelled English IPA is not claimed as verified Received Pronunciation.</p>
-        <p>CHETH has rhyme information but no complete English IPA in the checked entry; TETH and SAMECH also lack complete English IPA there. No custom phonetic override is supplied for these three: the voice reads their printed names, with pronunciation unverified.</p>
+        <p>CHETH has rhyme information but no complete English IPA in the checked entry; TETH and SAMECH also lack complete English IPA there. For these three the app supplies its own approximate respelling, so the voice says a word rather than spelling the letters out. That approximation is not taken from Wiktionary, and its pronunciation is unverified.</p>
         <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {wiktionaryStanzaSources.map(([label, entry, revision, ipa]) => (
             <li key={label}>

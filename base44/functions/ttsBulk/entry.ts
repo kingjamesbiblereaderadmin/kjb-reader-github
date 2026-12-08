@@ -364,8 +364,9 @@ function splitEth(text: string) {
 function speechText(raw: string) {
   // Wiktionary is the sole dictionary source (CC BY-SA 4.0, credited in-app).
   // Psalm 119 letter adaptations carry exact entry revisions in
-  // stanzaPronunciations.ts. Three entries lack complete English IPA and get
-  // no custom respelling; unlabelled IPA is not claimed as verified RP.
+  // stanzaPronunciations.ts. Three entries lack complete English IPA and take an
+  // app-supplied approximation instead, so the voice says a word rather than
+  // spelling the letters; unlabelled IPA is not claimed as verified RP.
   // Four preparation steps, in order:
   //   1. the source markup is cleaned up (apostrophes, pilcrows);
   //   2. the words the AV spells the same but says differently by sense
