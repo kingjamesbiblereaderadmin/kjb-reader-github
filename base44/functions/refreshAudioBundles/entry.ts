@@ -13,7 +13,11 @@ export default async function(req) {
     const maxBooks = body.maxBooks == null ? 6 : Number(body.maxBooks);
     if (!Number.isInteger(maxBooks) || maxBooks < 1 || maxBooks > 20) return Response.json({ error: 'Choose between one and twenty books' }, { status: 400 });
     const db = base44.asServiceRole;
-    const targets = await pendingPronunciationTargets(db);
+    // The archives carry the same takes the app plays, and the app now plays
+    // the plain re-recorded library (the `p3` keys), not the older per-revision
+    // repair takes. Reading only the repair set left every archive looking
+    // current while none of the new audio ever reached them.
+    const targets = await pendingPronunciationTargets(db, '', true, true);
     if (targets.pending.length) return Response.json({ waitingForRecordings: targets.pending.length, updatedBooks: [] });
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
