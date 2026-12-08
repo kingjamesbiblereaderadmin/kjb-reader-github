@@ -267,6 +267,9 @@ private struct TVBookList: View {
     let pick: (BookInfo) -> Void
 
     var body: some View {
+        // Handle vertical remote movement explicitly; this avoids tvOS losing
+        // navigation between lazy rows after returning from a pushed page.
+        ScrollViewReader { proxy in
         GeometryReader { geometry in
             // Keep individual rows compact with modest breathing room. The larger
             // separation belongs between the Menu, Old Testament and New Testament sections.
@@ -314,6 +317,7 @@ private struct TVBookList: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                             .focused(focus, equals: .page(item))
+                            .id(TVFocus.page(item))
                             .buttonStyle(TVMenuRowStyle())
                             .focusEffectDisabled()
                         }
@@ -358,6 +362,20 @@ private struct TVBookList: View {
             .scrollIndicators(.visible)
         }
         .frame(maxHeight: .infinity)
+        .onMoveCommand { direction in
+            guard direction == .up || direction == .down else { return }
+            let rows = order
+            let current = focus.wrappedValue ?? .page(.gospel)
+            guard let index = rows.firstIndex(of: current) else { return }
+            let nextIndex = index + (direction == .down ? 1 : -1)
+            guard rows.indices.contains(nextIndex) else { return }
+            let next = rows[nextIndex]
+            focus.wrappedValue = next
+            withAnimation(.easeInOut(duration: 0.2)) {
+                proxy.scrollTo(next, anchor: .center)
+            }
+        }
+        }
     }
 
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
@@ -410,6 +428,7 @@ private struct TVBookList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .focused(focus, equals: .page(.testament(key)))
+        .id(TVFocus.page(.testament(key)))
         .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
@@ -459,6 +478,7 @@ private struct TVBookList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .focused(focus, equals: .book(b.abbr))
+        .id(TVFocus.book(b.abbr))
         .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
