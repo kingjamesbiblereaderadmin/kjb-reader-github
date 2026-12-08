@@ -1,37 +1,67 @@
 import SwiftUI
+import AVFoundation
 
+/// Temporary diagnostic entry point. This deliberately bypasses the Bible
+/// reader, SpeechController, engine warm-up, cue mapping, focus and scrolling.
 @main
 struct KJBTVApp: App {
-    @StateObject private var store = BibleStore()
-    @StateObject private var speech = SpeechController()
-    // Owner 2026-12-04: one text size and typeface for the whole app.
-    @AppStorage(Pref.fontStep) private var fontStep = 0
-    @AppStorage(Pref.face) private var faceRaw = ""
-
     var body: some Scene {
         WindowGroup {
-            // The narration host is deliberately NOT wrapped around the whole
-            // app: hosting the root inside a second UIHostingController breaks
-            // the tvOS focus engine, so the home screen stops scrolling and the
-            // remote cannot move between items. Focus and scrolling matter more
-            // than the navigation click, so the app keeps its normal root.
-            TVRoot()
-                .environmentObject(store)
-                .environmentObject(speech)
-                // The audio route opens with the app, so the first press of
-                // Play does not have to switch it while the voice is starting.
-                .onAppear {
-                    speech.prepareAudio()
-                    speech.onWillStart = { TVFocusSound.silenced = true }
-                    speech.onDidStop = { TVFocusSound.silenced = false }
-                    TVFocusSound.installIfNeeded()
-                }
-                // Owner 2026-12-08: the system's focus click is held back while
-                // the voice is reading, so narration is not dotted with it. It
-                // returns as soon as reading stops, and the app keeps its normal
-                // root, so focus and scrolling are untouched.
-                .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
-                .environment(\.readerScale, ReaderType.scale(fontStep))
+            TVMinimalAudioTestView()
         }
+    }
+}
+
+private struct TVMinimalAudioTestView: View {
+    @State private var didStart = false
+    @State private var synthesizer = AVSpeechSynthesizer()
+    @State private var status = "Starting plain speech test…"
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("KJB Reader — Minimal Audio Test")
+                .font(.largeTitle)
+            Text(status)
+                .font(.title2)
+            Text("One plain sentence will play automatically.")
+                .font(.body)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear(perform: startOnce)
+    }
+
+    private func startOnce() {
+        guard !didStart else { return }
+        didStart = true
+
+        let session = AVAudioSession.sharedInstance()
+        do {
+            // Match the production tvOS playback session, without any reader
+            // setup, focus hooks, observers or silent engine warm-up.
+            try session.setCategory(.playback, mode: .default, options: [])
+            try session.setActive(true)
+        } catch {
+            status = "Audio session error: \(error.localizedDescription)"
+            print("[KJB TV MINIMAL TEST] AUDIO SESSION ERROR: \(error)")
+            return
+        }
+
+        let voice = AVSpeechSynthesisVoice.speechVoices().first {
+            $0.language == "en-GB" &&
+            $0.quality == .default &&
+            !$0.voiceTraits.contains(.isNoveltyVoice)
+        } ?? AVSpeechSynthesisVoice(language: "en-GB")
+
+        let utterance = AVSpeechUtterance(
+            string: "The Lord is my shepherd; I shall not want."
+        )
+        utterance.voice = voice
+        utterance.rate = 0.35
+        utterance.postUtteranceDelay = 0.15
+
+        status = "Speaking with \(voice?.name ?? "the system default voice")"
+        print("[KJB TV MINIMAL TEST] SESSION READY; category=playback; mode=default")
+        print("[KJB TV MINIMAL TEST] SPEAK; voice=\(voice?.name ?? "system"); rate=0.35; chars=44")
+        synthesizer.speak(utterance)
     }
 }
