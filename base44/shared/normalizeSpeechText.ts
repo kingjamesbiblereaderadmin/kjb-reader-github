@@ -1,3 +1,14 @@
+// The Hebrew letters that head the stanzas of Psalm 119, as the Authorised
+// Version prints them (ALEPH … TAU). Lower-case syllables, because an all-caps
+// spelling makes a neural voice read the letters out one by one.
+const STANZA_NAMES: Record<string, string> = {
+  aleph: 'ah-lef', beth: 'bayth', gimel: 'gih-mel', daleth: 'dah-leth',
+  he: 'hay', vau: 'vaw', zain: 'zah-yin', cheth: 'kheth', teth: 'tayth',
+  jod: 'yode', caph: 'kaf', lamed: 'lah-med', mem: 'mem', nun: 'noon',
+  samech: 'sah-mek', ain: 'ah-yin', pe: 'pay', tsaddi: 'tsah-dee',
+  koph: 'kofe', resch: 'raysh', schin: 'sheen', tau: 'taw',
+};
+
 // One source-cleaning path for live speech, batch speech and repair selection.
 // Only spoken input changes. The printed Bible is never modified.
 export function normalizeSpeechText(raw) {
@@ -23,5 +34,14 @@ export function normalizeSpeechText(raw) {
   for (const name of ['John', 'Daniel']) {
     s = s.replace(new RegExp(`(^|[^A-Za-z])I\\s+${name}\\b`, 'g'), `$1I, ${name}`);
   }
-  return s.replace(/\s+/g, ' ').trim();
+  const whole = s.replace(/\s+/g, ' ').trim();
+  // A stanza name stands alone as its own line, so it is matched only when it
+  // is the entire line: "HE", "PE" and "JOD" are otherwise ordinary words and
+  // letters, and the voice says them as such ("he", "pea", "jod") instead of
+  // "hay", "pay", "yode". No verse can be affected.
+  if (/^[A-Za-z]+[.,]?$/.test(whole)) {
+    const stanza = STANZA_NAMES[whole.replace(/[^A-Za-z]/g, '').toLowerCase()];
+    if (stanza) return stanza;
+  }
+  return whole;
 }
