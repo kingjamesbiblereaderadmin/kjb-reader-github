@@ -1,0 +1,56 @@
+name: Record Bible audio
+
+# Voices the verses the audio library is still missing and files each clip on
+# its book's GitHub release. Calls the app's own recording function, so no
+# Base44 integration credits are used and nothing depends on the Base44
+# scheduler. Needs one repository secret: KJB_CRON_TOKEN, matching the app's
+# KJB_CRON_TOKEN secret.
+
+concurrency:
+  group: record-bible-audio
+  cancel-in-progress: false
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Voice missing verses to GitHub
+        env:
+          TOKEN: ${{ secrets.KJB_CRON_TOKEN || secrets.KJB_CRON_TOKE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "KJB_CRON_TOKEN is not set for this repository." >&2
+            exit 1
+          fi
+          for pass in 1 2 3 4 5 6; do
+            body=$(curl -sS -w '\n%{http_code}' -X POST \
+              'https://kingjamesbiblereader.base44.app/functions/voiceToGithub' \
+              -H "x-kjb-bulk-token: ${TOKEN}" \
+              -H 'content-type: application/json' \
+              -d '{}')
+            code=$(printf '%s' "$body" | tail -n1)
+            json=$(printf '%s' "$body" | sed '$d')
+            echo "pass $pass -> HTTP $code"
+            echo "$json"
+            if [ "$code" != "200" ]; then
+              echo "Recording call failed." >&2
+              exit 1
+            fi
+            remaining=$(printf '%s' "$json" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("remaining", 0))')
+            echo "remaining: $remaining"
+            if [ "$remaining" -le 0 ]; then
+              echo "Audio library complete."
+              break
+            fi
+            sleep 5
+          done
