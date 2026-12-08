@@ -100,6 +100,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// chapter so the opening announcement and first verse are not corrupted.
     #if os(tvOS)
     private var speechEngineWarmed = false
+    private var warmupUtteranceID: ObjectIdentifier?
+    private var pendingWarmupUtterance: AVSpeechUtterance?
     #endif
 
     override init() {
@@ -215,8 +217,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // Keep the established continuous-utterance stanza pause.
-                if !".!?;:…".contains(final) { text += " …" }
+                // A comma keeps the stanza heading connected to its first verse.
+                // Ellipses caused an audible cut at this exact Apple TV boundary.
+                if case .heading = kind {
+                    if !".!?;:,".contains(final) { text += "," }
+                } else if !".!?;:…".contains(final) {
+                    text += " …"
+                }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
@@ -325,22 +332,26 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // lifetime; later chapters and Stop/Play retain the single-utterance path.
         #if os(tvOS)
         if !speechEngineWarmed {
+            // Do not queue audible speech behind a timed warm-up delay. Wait
+            // for AVSpeechSynthesizer's completion callback so the first
+            // chapter begins only after the silent render has fully finished.
             let warmup = AVSpeechUtterance(string: "the")
             warmup.voice = utterance.voice
             warmup.rate = utterance.rate
             warmup.volume = 0
             warmup.preUtteranceDelay = 0
-            // Let the synthesizer finish its silent cold-start render and
-            // settle the audio output before the first audible chapter begins.
-            warmup.postUtteranceDelay = 0.4
-            speechEngineWarmed = true
+            warmup.postUtteranceDelay = 0
+            warmupUtteranceID = ObjectIdentifier(warmup)
+            pendingWarmupUtterance = utterance
             synthesizer.speak(warmup)
+        } else {
+            synthesizer.speak(utterance)
         }
-        #endif
-
+        #else
         // The synthesizer owns one continuous chapter utterance. Do not queue
         // per-verse utterances or launch a timed second copy during startup.
         synthesizer.speak(utterance)
+        #endif
 
         // A request token guards the startup state if Stop or a new chapter
         // arrives before AVSpeechSynthesizer sends its first delegate callback.
@@ -407,6 +418,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         completion = nil
         pauseOnStart = false
         utteranceID = nil
+        #if os(tvOS)
+        pendingWarmupUtterance = nil
+        warmupUtteranceID = nil
+        #endif
         cues.removeAll(keepingCapacity: false)
         litCue = -1
         lastCallbackLocation = -1
@@ -561,7 +576,22 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        didFinish utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.utteranceID == ObjectIdentifier(utterance),
+                guard let self else { return }
+                #if os(tvOS)
+                if self.warmupUtteranceID == ObjectIdentifier(utterance) {
+                    self.warmupUtteranceID = nil
+                    self.speechEngineWarmed = true
+                    let pending = self.pendingWarmupUtterance
+                    self.pendingWarmupUtterance = nil
+                    if let pending,
+                       self.utteranceID == ObjectIdentifier(pending),
+                       self.active {
+                        self.synthesizer.speak(pending)
+                    }
+                    return
+                }
+                #endif
+                guard self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
 
                 let finished = self.completion
