@@ -154,6 +154,29 @@ export default async function (req) {
 
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
+
+    // GitHub allows a fixed number of requests an hour, and the uploads use
+    // nearly all of it. A run that starts with none left would only spend its
+    // window on refusals, so it steps aside and the next run picks the work up
+    // once the quota has refilled. Nothing is voiced before an upload, so no
+    // speech is ever paid for and then thrown away.
+    try {
+      const quotaResponse = await fetch('https://api.github.com/rate_limit', { headers });
+      const quota = await quotaResponse.json().catch(() => null);
+      const core = quota?.resources?.core;
+      if (core && typeof core.remaining === 'number' && core.remaining < 200) {
+        await releaseLock(db, lockId);
+        lockId = null;
+        const left = await progress(db);
+        return Response.json({
+          rateLimited: true,
+          resetsAt: new Date(core.reset * 1000).toISOString(),
+          recorded: 0,
+          remaining: left.remaining ?? 1,
+          complete: false,
+        });
+      }
+    } catch {}
     // Verses of one book are voiced at once, and each would otherwise try to
     // create the same release, so the promise is shared rather than its result.
     const releases = new Map<string, Promise<any>>();
