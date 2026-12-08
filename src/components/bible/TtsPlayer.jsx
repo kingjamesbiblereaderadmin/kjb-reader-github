@@ -251,7 +251,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // every way playback can begin (a press, a saved place picked up again, a
   // start after the app was closed) names the book and chapter first.
   const chapterIntro = chapter >= 1 ? bookAnnouncement(bookKey, spokenBook(bookName || label), chapter) : null;
-  const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, endMarker, onChapterEnd: handleChapterEnd, announcement: chapterIntro });
+  // While the player is open and silent, its opening clips are fetched in the
+  // background so the first press speaks at once instead of after a few seconds
+  // of silence.
+  const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, endMarker, onChapterEnd: handleChapterEnd, announcement: chapterIntro, warm: open });
   useReaderSpeakingHighlight({ ...tts, chapterKey, targetsFor: speakingTargets });
   // The chapter-end watch above reaches the player through this ref, because
   // the player itself is created after the callback it feeds.
@@ -552,7 +555,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // is not a book name, so a session that starts there has still announced
     // nothing: the chapter it rolls into must say "Matthew, chapter 1" rather
     // than a bare "Chapter 1" with no word of which book is open.
-    announcedRef.current = chapter >= 1;
+    announcedRef.current = chapter >= 1 ? (bookName || label) : null;
     tts.start(verse, intro);
   };
 
@@ -565,7 +568,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     if (tts.resumeSaved()) {
       autoContinuingRef.current = false;
       showPlayerForStart();
-      announcedRef.current = chapter >= 1;
+      announcedRef.current = chapter >= 1 ? (bookName || label) : null;
       return;
     }
     playFrom(firstVisibleVerse() ?? startVerse);
