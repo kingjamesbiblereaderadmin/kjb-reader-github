@@ -15,6 +15,12 @@ on:
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
+    inputs:
+      push_play:
+        description: 'Upload the finished build to Google Play even if the packs were already current'
+        type: choice
+        options: [no, yes]
+        default: no
 
 permissions:
   contents: read
@@ -25,7 +31,7 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Voice missing verses to GitHub
         env:
@@ -134,7 +140,13 @@ jobs:
             echo "| --- | --- | --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
           pass=1
-          while [ "$pass" -le 4 ] && [ $(( $(date +%s) - started )) -lt 600 ]; do
+          # Work the queue to the end before anything is rebuilt: a pack is only
+          # built from a book whose clips all carry word timing, so stopping after
+          # a few passes rebuilt the books that happened to be measured and skipped
+          # the rest, which looked like the timing had finished. The budget leaves
+          # room for the packs and the Play upload in the same run; if it runs out,
+          # the next run carries on from where this one stopped.
+          while [ $(( $(date +%s) - started )) -lt 2700 ]; do
             body=$(curl -sS --max-time 280 -w '\n%{http_code}' -X POST \
               'https://kingjamesbiblereader.base44.app/functions/alignAudioBatch' \
               -H "x-kjb-bulk-token: $TOKEN" \
@@ -177,13 +189,24 @@ jobs:
           TOKEN: ${{ secrets.KJB_CRON_TOKEN || secrets.KJB_CRON_TOKE }}
         run: |
           set -uo pipefail
+          # The packs carry word timing, so they are only built once every
+          # recording has been measured. A half-measured library would pack books
+          # the reader cannot follow, and the packs would have to be rebuilt again.
+          if [ ! -f timing.txt ] || [ "$(cat timing.txt)" != "0" ]; then
+            echo 1 > packs.txt
+            echo "Word timing is not finished; the packs wait for it."
+            exit 0
+          fi
           echo 0 > packs.txt
+          rebuilt_total=0
           if [ ! -f progress.txt ]; then
+            echo 1 > packs.txt
             echo "No recording progress; not rebuilding packs."
             exit 0
           fi
           read -r remaining recorded < progress.txt
           if [ "${remaining:-1}" -gt 0 ]; then
+            echo 1 > packs.txt
             echo "Verses are still missing; the packs wait until the library is complete."
             exit 0
           fi
@@ -218,6 +241,7 @@ jobs:
             updated=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); u=d.get("updatedBooks"); print(len(u) if isinstance(u,list) else 0)')
             echo "rebuilt $updated books this pass, $left left"
             echo "| $pass | $updated | $left |" >> "$GITHUB_STEP_SUMMARY"
+            rebuilt_total=$(( ${rebuilt_total:-0} + updated ))
             printf '%s\n' "$left" > packs.txt
             if [ "$left" -le 0 ]; then
               echo "Offline packs up to date."
@@ -225,6 +249,48 @@ jobs:
             fi
             sleep 3
           done
+          # A build is only uploaded when THIS run finished the packs. Once they
+          # are current, later runs have nothing to rebuild and must not send the
+          # same release to Google Play again.
+          left_now=$(cat packs.txt 2>/dev/null || echo 1)
+          if [ "${left_now:-1}" -le 0 ] && [ "${rebuilt_total:-0}" -gt 0 ]; then
+            echo "The packs finished in this run; the Android upload follows."
+            touch packs_finished.txt
+          fi
+
+      # The Listen audio ships inside the app, so a build only carries the new
+      # packs once they are rebuilt. Nothing goes to Google Play while the timing
+      # or the packs are still outstanding: the next run picks it up.
+      - name: Upload the Android build to Google Play
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_PLAY: ${{ inputs.push_play || 'no' }}
+        run: |
+          set -uo pipefail
+          if [ ! -f timing.txt ] || [ "$(cat timing.txt)" != "0" ]; then
+            echo "Word timing is not finished; not uploading a build."
+            exit 0
+          fi
+          if [ ! -f packs.txt ] || [ "$(cat packs.txt)" -gt 0 ]; then
+            echo "The offline packs are not up to date; not uploading a build."
+            exit 0
+          fi
+          if [ "${PUSH_PLAY:-no}" != "yes" ] && [ ! -f packs_finished.txt ]; then
+            echo "The packs were already current before this run; not uploading again."
+            exit 0
+          fi
+          busy=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/build-android.yml/runs?per_page=1" \
+            | python3 -c 'import json,sys; runs=json.load(sys.stdin).get("workflow_runs",[]); print(1 if runs and runs[0].get("status") in ("queued","in_progress","waiting","requested") else 0)' || echo 0)
+          if [ "${busy:-0}" -gt 0 ]; then
+            echo "An Android build is already queued or running."
+            exit 0
+          fi
+          curl -sS -o /dev/null -w 'play upload -> %{http_code}\n' -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/build-android.yml/dispatches" \
+            -d '{"ref":"main","inputs":{"confirm":"yes","play_track":"production","play_status":"completed"}}'
 
       # Recording used to stop for good whenever GitHub dropped the half-hourly
       # schedule. The run now queues its own successor, so it only stops when the
