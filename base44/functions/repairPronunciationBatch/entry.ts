@@ -20,12 +20,14 @@ export default async function(req) {
       const page = await db.entities.TtsStat.filter({ key: 'repair_lock' }, { limit: 1 });
       const lock = (page.items || page)[0] || null;
       const age = lock?.updated ? Date.now() - Date.parse(lock.updated) : Infinity;
-      if (age < 240000) return Response.json({ busy: true, lockedSince: lock.updated });
+      if (age < 330000) return Response.json({ busy: true, lockedSince: lock.updated });
       const stamp = new Date().toISOString();
       if (lock) await db.entities.TtsStat.update(lock.id, { updated: stamp });
       else await db.entities.TtsStat.create({ key: 'repair_lock', updated: stamp });
     }
-    const deadline = Date.now() + 190000;
+    // Use almost the whole five minutes the schedule allows between runs, so
+    // the gap where nothing is recording is as short as the platform permits.
+    const deadline = Date.now() + 270000;
     const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true);
     const status = { repaired: 0, remaining: pending.length, scannedBooks, scannedChapters, scannedVerses,
       targetedVerses: candidates.length, latestByBook, voice: 'en-GB-RyanNeural',
@@ -38,7 +40,7 @@ export default async function(req) {
     // Subsequent runs discover only missing revision keys, rather than charging
     // for completed work again.
     const BATCH = 40;
-    const passes = body.backfill === true ? 6 : 1;
+    const passes = body.backfill === true ? 40 : 1;
     for (let pass = 0; pass < passes && Date.now() < deadline - 30000; pass += 1) {
       // Record exactly the take whose absence put it in the queue. Recomputing
       // a legacy closing/stanza key in the bulk endpoint can save the wrong take
