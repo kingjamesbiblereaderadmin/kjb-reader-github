@@ -76,10 +76,13 @@ export async function noteTargetsForBook(db: any, bookCodeValue: string) {
     );
     (page.items || page).forEach((row: any) => { if (row.url) have.add(row.ref); });
   }
-  // Only a note that is already recorded is corrected. A note with no clip at
-  // all is a gap in the library, not a wrong reading, and is left alone.
+  // Every note the reader prints gets its corrected take, including the few
+  // that had no clip at all: a cover page or subscription with no audio is a
+  // silence in the middle of the reading, not something to leave as it was.
+  // (A row with no url is a placeholder from an earlier pass, so it counts as
+  // missing, exactly like a note with no row.)
   const pending = candidates
-    .filter((row) => have.has(row.ref) && !have.has(revised(row.ref)))
+    .filter((row) => !have.has(revised(row.ref)))
     .map((row) => ({ ...row, expected: revised(row.ref) }));
   return { candidates, pending };
 }
