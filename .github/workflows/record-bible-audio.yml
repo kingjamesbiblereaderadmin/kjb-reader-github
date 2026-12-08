@@ -71,7 +71,7 @@ jobs:
               sleep 20
               continue
             fi
-            read -r status remaining recorded names_recorded book names_book <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); n=d.get("names") or {}; f=lambda v,g: v if isinstance(v,int) else g; print("rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok", f(d.get("remaining"),1), f(d.get("recorded"),0), f(n.get("recorded"),0), d.get("book") or "-", n.get("book") or "-")')"
+            read -r status remaining recorded names_recorded book names_book names_done <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); n=d.get("names") or {}; f=lambda v,g: v if isinstance(v,int) else g; print("rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok", f(d.get("remaining"),1), f(d.get("recorded"),0), f(n.get("recorded"),0), d.get("book") or "-", n.get("book") or "-", 1 if n.get("complete") else 0)')"
             # Another run is recording: it holds the lock, so this one waits for
             # it rather than spending its passes on instant refusals. A run that
             # dies mid-stretch keeps the lock for about four minutes, so a short
@@ -92,7 +92,8 @@ jobs:
             read -r rate eta <<< "$(python3 -c 'import sys; l,d,s=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]); p=d/s if s>0 else 0; print(f"{p*60:.1f}", "done" if l<=0 else ("unknown" if p<=0 else f"{l/p/3600:.1f} h"))' "$remaining" "$total_plain" "$elapsed")"
             echo "$status: plain +$recorded at $book, corrected names +$names_recorded at $names_book, $remaining verses left, $rate/min, ETA $eta ($elapsed s so far)"
             echo "| $pass | +$recorded | +$names_recorded | $book | $names_book | $remaining | $rate | $eta |" >> "$GITHUB_STEP_SUMMARY"
-            printf '%s %s\n' "$remaining" "$recorded" > progress.txt
+            printf '%s %s %s\n' "$remaining" "$recorded" "$names_recorded" > progress.txt
+            printf '%s\n' "${names_done:-0}" > names.txt
             if [ "$remaining" -le 0 ]; then
               echo "Audio library complete."
               break
@@ -238,14 +239,19 @@ jobs:
             echo "No progress recorded; not chaining."
             exit 0
           fi
-          read -r remaining recorded < progress.txt
+          read -r remaining recorded names_recorded < progress.txt
           packs=0
           if [ -f packs.txt ]; then read -r packs < packs.txt; fi
-          if [ "${remaining:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ]; then
-            echo "Audio library and offline packs complete."
+          # The corrected-name pass walks the Bible on its own cursor, so the run
+          # keeps going until it has reached the end too, not only until every
+          # verse has a plain take.
+          names_done=0
+          if [ -f names.txt ]; then read -r names_done < names.txt; fi
+          if [ "${remaining:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ] && [ "${names_done:-0}" -ge 1 ]; then
+            echo "Audio library, offline packs and corrected names complete."
             exit 0
           fi
-          if [ "${recorded:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ]; then
+          if [ "${recorded:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ] && [ "${names_recorded:-0}" -le 0 ]; then
             echo "Nothing was recorded this run; not chaining."
             exit 0
           fi
