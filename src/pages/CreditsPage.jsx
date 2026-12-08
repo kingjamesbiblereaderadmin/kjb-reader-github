@@ -239,6 +239,7 @@ export default function CreditsPage() {
               [<span key="x"><strong className="text-foreground">Xcode + WebKit (WKWebView)</strong></span>, "Apple's tools — compile, sign, and render the iOS app."],
               [<span key="a"><strong className="text-foreground">App Store Connect</strong></span>, 'distributes the iOS app on the App Store.'],
               [<span key="l"><strong className="text-foreground">Lucide</strong></span>, 'open source (ISC License) — the interface icons.'],
+              [<span key="w"><strong className="text-foreground">Wiktionary</strong></span>, 'the free dictionary, licensed CC BY-SA 4.0 — the reference used to check how Bible names and archaic words are spoken in the Listen player. Only the pronunciations were consulted; no dictionary entry text is reproduced in this app.'],
               [<span key="h"><strong className="text-foreground">LibreOffice hyphenation patterns</strong></span>, "open source (LGPL/MPL) — break points for long words in the two-column printed layout; they derive from Franklin Liang's algorithm created for Donald Knuth's TeX typesetting system."],
               [<span key="s"><strong className="text-foreground">Special thanks</strong></span>, 'to Elvish Ishaan for fixing bugs and issues.']
             ].filter(([name]) => !(isAppleStoreApp() && (name.key === 'g' || name.key === 'p'))).map(([name, purpose], i) => (
@@ -248,6 +249,10 @@ export default function CreditsPage() {
               </p>
             ))}
           </div>
+          <p className="font-sans text-[11px] text-muted-foreground leading-relaxed mt-3">
+            Wiktionary content is available under the{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Creative Commons Attribution-ShareAlike 4.0 License</a>.
+          </p>
         </Section>
 
         {/* Trademarks & Legal Notices */}

@@ -27,7 +27,9 @@ export default function pronunciationRevision(text) {
   // "First John" one it remembers (and the one an older bundle still holds).
   if (/(?:^|[^A-Za-z])I,?\s+(?:John|Daniel)\b/.test(text)) return 'h35';
   if (/\b(?:livest|liveth)\b/i.test(text)) return 'h34';
-  // Cambridge's UK form replaces the previous custom Judaea pronunciation.
+  // Judaea was re-voiced with a British (RP) reading checked against
+  // Wiktionary, replacing the earlier custom pronunciation. The revision key
+  // is unchanged, so no verse is voiced again for the source change.
   if (/\b(?:judaea|judæa)\b/i.test(text)) return 'h32';
   if (/\b(?:read|readeth|readest|reading|lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|wound|wounds|learned|prophesy|prophesied|prophesieth|prophesying|prophesyings|prophesyest|prophecy|incense|shew|shewed|shewedst|shewest|sheweth|shewing|shewn|shewbread|shewbreads|victuals|blessedness)\b/i.test(text)
       || /\blive\s+coals?\b/i.test(text)) return 'h31';

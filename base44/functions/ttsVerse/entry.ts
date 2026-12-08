@@ -366,7 +366,9 @@ const ETH_SILENT_E: Record<string, string> = {
 };
 
 // Standard British (RP) pronunciations, written in IPA because that is the
-// international standard the voice understands directly. A word listed here is
+// international standard the voice understands directly. Each transcription is
+// the app's own, checked against Wiktionary (CC BY-SA 4.0, credited on the
+// Credits page); no dictionary's entry data is copied here. A word listed here is
 // never respelled: it keeps its printed spelling and travels as a phoneme tag,
 // so the engine says the dictionary form instead of guessing at the letters.
 // baptizeth is deliberately absent from the respell table: the IPA entry
