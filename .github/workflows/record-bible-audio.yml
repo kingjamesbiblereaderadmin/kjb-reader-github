@@ -46,13 +46,15 @@ jobs:
           remaining=1
           rate=0
           eta=unknown
+          waits=0
           {
             echo "### Recording"
             echo ""
             echo "| Pass | Plain voiced | Names voiced | Plain at | Names at | Left to voice | Verses/min | ETA |"
             echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
-          for pass in 1 2 3 4; do
+          pass=1
+          while [ "$pass" -le 4 ]; do
             body=$(curl -sS --max-time 660 -w '\n%{http_code}' -X POST \
               'https://kingjamesbiblereader.base44.app/functions/voiceToGithub' \
               -H "x-kjb-bulk-token: $TOKEN" \
@@ -65,10 +67,25 @@ jobs:
             if [ "$code" != "200" ]; then
               echo "This pass failed; trying the next one." >&2
               echo "| $pass | failed (HTTP $code) | - | - | - | - | - | - |" >> "$GITHUB_STEP_SUMMARY"
+              pass=$((pass + 1))
               sleep 20
               continue
             fi
             read -r status remaining recorded names_recorded book names_book <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); n=d.get("names") or {}; f=lambda v,g: v if isinstance(v,int) else g; print("rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok", f(d.get("remaining"),1), f(d.get("recorded"),0), f(n.get("recorded"),0), d.get("book") or "-", n.get("book") or "-")')"
+            # Another run is recording: it holds the lock, so this one waits for
+            # it rather than spending its passes on instant refusals. A run that
+            # dies mid-stretch keeps the lock for about four minutes, so a short
+            # wait is enough to pick the work straight back up.
+            if [ "$status" = "busy" ]; then
+              waits=$((waits + 1))
+              echo "another run is recording; waiting for it to finish (check $waits)"
+              if [ "$waits" -ge 20 ]; then
+                echo "Another run kept the recorder for half an hour; stopping here."
+                break
+              fi
+              sleep 90
+              continue
+            fi
             total_plain=$((total_plain + recorded))
             total_names=$((total_names + names_recorded))
             elapsed=$(( $(date +%s) - started ))
@@ -83,11 +100,16 @@ jobs:
             if [ "$status" = "rate-limited" ] || [ "$status" = "paused" ]; then
               break
             fi
+            pass=$((pass + 1))
             sleep 5
           done
           {
             echo ""
             echo "**This run:** $total_plain plain verses and $total_names corrected names voiced. **$remaining left to voice, ETA $eta.**"
+            if [ "$waits" -gt 0 ]; then
+              echo ""
+              echo "Waited $waits time(s) for the recording run already in progress."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       # The offline packs are rebuilt by this same run once every verse has been
