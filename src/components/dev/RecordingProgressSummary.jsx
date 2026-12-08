@@ -1,5 +1,10 @@
 import React from 'react';
 
+// Stored clip dates arrive without a timezone ("2026-12-08T13:08:59.668000")
+// but are always UTC. Without the suffix the browser would read them as local
+// time and show a clock hours out, so pin them to UTC before formatting.
+const serverDate = (value) => new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
+
 export default function RecordingProgressSummary({ status }) {
   const total = status.targetedVerses;
   const done = total - status.remaining;
@@ -20,7 +25,7 @@ export default function RecordingProgressSummary({ status }) {
         <div><dt className="text-muted-foreground">Remaining</dt><dd className="text-xl font-semibold tabular-nums">{status.remaining.toLocaleString()} verses</dd></div>
         <div><dt className="text-muted-foreground">Estimated time remaining</dt><dd className="text-xl font-semibold">{eta}</dd></div>
         <div><dt className="text-muted-foreground">Recent pace</dt><dd className="tabular-nums">{status.recordingsPerMinute == null ? 'Not available yet' : `${Math.round(status.recordingsPerMinute)} clips/minute`}</dd></div>
-        <div><dt className="text-muted-foreground">Last recording saved</dt><dd>{status.lastRecordingAt ? new Date(status.lastRecordingAt).toLocaleString() : 'None yet'}</dd></div>
+        <div><dt className="text-muted-foreground">Last recording saved</dt><dd>{status.lastRecordingAt ? serverDate(status.lastRecordingAt).toLocaleString() : 'None yet'}</dd></div>
       </dl>
       <p className="text-sm text-muted-foreground">The estimate uses the last 15 minutes of recording activity, including gaps between batches. It can change and does not include packaging, app builds or listening review.</p>
       <p className="text-sm text-muted-foreground">Recording completion does not verify pronunciation. The Apple TV sound issue is separate from this recorded audio library.</p>
