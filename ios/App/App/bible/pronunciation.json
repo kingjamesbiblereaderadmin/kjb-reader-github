@@ -421,19 +421,7 @@
     "marrieth": "marry-eth",
     "maketh": "make-eth"
   },
-  "ipa": {
-    "nebuchadnezzar": "ˌneb.jə.kədˈnez.ə r",
-    "ahasuerus": "eɪˌhæz.juˈɪə.rəs",
-    "mizpah": "ˈmɪz.pə",
-    "zerubbabel": "zɪˈrʌb.ə.bəl",
-    "capernaum": "kəˈpɜː.ni.əm",
-    "artaxerxes": "ˌɑː.təˈzɜːk.siːz",
-    "sennacherib": "senˈæk.ə.rɪb",
-    "jehoiachin": "dʒɪˈhɔɪ.ə.kɪn",
-    "melchizedek": "melˈkɪz.ə.dek",
-    "shibboleth": "ˈʃɪb.əl.eθ",
-    "beersheba": "ˌbɪəˈʃiː.bə"
-  },
+  "ipa": {},
   "nonVerbs": [
     "aijeleth",
     "alameth",
