@@ -16,7 +16,9 @@ const FROM_WIKTIONARY = [
 
 const FROM_MOBY = [
   '89 corrected words that Wiktionary has no English pronunciation for, including Enos (ˈiːnəs), Hezekiah, Nebuchadnezzar, Melchizedek, Jehoshaphat and Isaiah. Transcribed from Moby Pronunciator II, 177,267 entries, released into the public domain as Project Gutenberg eBook 3205.',
-  'Moby is an American database from 1993 whose proper-name entries came from an unproofed synthesiser-generated list, so it is corroboration and coverage rather than a guarantee. Ten entries where it is wrong or too American to follow are recorded with the reason and keep KJB Reader’s own respelling instead.',
+  '302 Old Testament names the app had never corrected by hand, such as Sennacherib, Belteshazzar, Ahithophel and the cities of the nations. They are now said from the dictionary instead of being guessed from their letters.',
+  'New Testament names are not in that table. Jonas, Booz, Esaias, Elisabeth, Thamar and the rest are Greek forms of older names, so they are read as they are written, from their letters, rather than given the older name’s reading.',
+  'Moby is an American database from 1993 whose proper-name entries came from an unproofed synthesiser-generated list, so it is corroboration and coverage rather than a guarantee. Entries where it is wrong or too American to follow are recorded with the reason and keep KJB Reader’s own respelling instead.',
 ];
 
 const NOT_FROM_A_DICTIONARY = [

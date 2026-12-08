@@ -9,6 +9,7 @@ import { splitVerbEndings, splitEstVerbs } from './verbEndings.ts';
 import { applyHeteronyms } from './heteronyms.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { MOBY_IPA } from './mobyIpa.ts';
+import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -282,10 +283,20 @@ export const ETH_SILENT_E: Record<string, string> = {
 // for. A word in either table keeps its printed spelling and travels as a
 // phoneme tag instead of a respelling. A word in neither falls back to the
 // respellings below, which are the app's own.
+//
+// mobyIpaNames.ts sits underneath both: the Old Testament names the app never
+// corrected by hand, so a name like Sennacherib or Belteshazzar is said from a
+// dictionary instead of being guessed from its letters. New Testament names are
+// deliberately not in it - Jonas, Booz, Esaias and the rest are read as they
+// are written, from their letters.
 const WIKTIONARY_IPA_FLAT: Record<string, string> = Object.fromEntries(
   Object.entries(WIKTIONARY_IPA).map(([word, entry]) => [word, entry.ipa]),
 );
-export const IPA_NAMES: Record<string, string> = { ...MOBY_IPA, ...WIKTIONARY_IPA_FLAT };
+export const IPA_NAMES: Record<string, string> = {
+  ...MOBY_IPA_NAMES,
+  ...MOBY_IPA,
+  ...WIKTIONARY_IPA_FLAT,
+};
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
