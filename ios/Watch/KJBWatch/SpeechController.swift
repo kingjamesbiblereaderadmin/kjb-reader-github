@@ -99,6 +99,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// a cold speech engine can clip or garble its first audible milliseconds.
     #if os(tvOS)
     private var speechEngineWarmed = false
+    /// Renders a throwaway utterance into buffers so every voice model is
+    /// loaded before the first real reading. The fault the owner hears is the
+    /// cold engine starving at the first short pause — after the book name,
+    /// a stanza name or the superscript — which lands as a click. A stop/play
+    /// or a chapter change cures it because by then the engine is warm, so the
+    /// first play must be made warm before it starts rather than after.
+    private let warmUpSynthesizer = AVSpeechSynthesizer()
+    private var enginePrimed = false
     #endif
 
     override init() {
@@ -125,7 +133,27 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         try? session.setActive(true)
         #endif
+        #if os(tvOS)
+        primeEngine()
+        #endif
     }
+
+    #if os(tvOS)
+    /// Loads the voice models ahead of the first reading, silently.
+    ///
+    /// `write` renders the utterance to buffers and never reaches the
+    /// speakers, so priming costs the reader no sound and no wait: by the time
+    /// a chapter is opened and Play is pressed, the engine answers at once and
+    /// no pause inside the reading is left to starve.
+    private func primeEngine() {
+        guard !enginePrimed else { return }
+        enginePrimed = true
+        let warm = AVSpeechUtterance(string: "One. Two. Three. Four.")
+        warm.voice = Self.standardBritishVoice()
+        warm.rate = speechRate(5)
+        warmUpSynthesizer.write(warm) { _ in }
+    }
+    #endif
 
     /// Returns the best available British voice when one is installed.
     static func britishVoice() -> AVSpeechSynthesisVoice? {

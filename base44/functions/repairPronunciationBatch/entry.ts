@@ -52,7 +52,7 @@ export default async function(req) {
     // Six batches are voiced at once, and each voices eight lines in parallel,
     // so a round covers up to 240 verses in about the time one batch used to
     // take. That is what turns a two-day job into a couple of hours.
-    const PARALLEL = body.backfill === true ? 8 : 1;
+    const PARALLEL = body.backfill === true ? 12 : 1;
     let cursor = 0;
     let failure = null;
     let anyProgress = false;

@@ -26,9 +26,10 @@ const MAX_ITEMS = 40;
 const MAX_CHARS = 900;
 // Many lines at a time: the whole Bible is 31,102 clips and each one waits a
 // couple of seconds on the speech service, so the run is only as fast as the
-// number of lines in flight. Eight keeps the proxy busy without flooding it; a
-// line the proxy refuses for rate is waited out and retried, never lost.
-const CONCURRENCY = 12;
+// number of lines in flight. Azure's standard resource takes far more than
+// this at once; a line the service pushes back on for rate is waited out and
+// retried, never lost, so going wide costs nothing but a moment on a burst.
+const CONCURRENCY = 24;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
