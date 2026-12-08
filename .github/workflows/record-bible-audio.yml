@@ -3,7 +3,8 @@ name: Record Bible audio
 # Voices the verses the audio library is still missing and files each clip on
 # its book's GitHub release. Calls the app's own recording function, so no
 # Base44 integration credits are used and nothing depends on the Base44
-# scheduler. Needs one repository secret: KJB_CRON_TOKEN, matching the app's
+# scheduler. The same run rebuilds the offline audio packs once the library is
+# complete, so the packs carry the takes the app plays. Needs one repository secret: KJB_CRON_TOKEN, matching the app's
 # KJB_CRON_TOKEN secret.
 
 concurrency:
@@ -61,6 +62,54 @@ jobs:
             sleep 5
           done
 
+      # The offline packs are rebuilt by this same run once every verse has been
+      # voiced: each book's archive is repopulated from the library, so a pack
+      # built before a verse was re-voiced carries the take the app now plays.
+      - name: Rebuild the offline audio packs
+        if: success()
+        env:
+          TOKEN: ${{ secrets.KJB_CRON_TOKEN || secrets.KJB_CRON_TOKE }}
+        run: |
+          set -uo pipefail
+          echo 0 > packs.txt
+          if [ ! -f progress.txt ]; then
+            echo "No recording progress; not rebuilding packs."
+            exit 0
+          fi
+          read -r remaining recorded < progress.txt
+          if [ "${remaining:-1}" -gt 0 ]; then
+            echo "Verses are still missing; the packs wait until the library is complete."
+            exit 0
+          fi
+          for pass in 1 2 3; do
+            body=$(curl -sS --max-time 260 -w '\n%{http_code}' -X POST \
+              'https://kingjamesbiblereader.base44.app/functions/refreshAudioBundles' \
+              -H "x-kjb-bulk-token: ${TOKEN}" \
+              -H 'content-type: application/json' \
+              -d '{"maxBooks":20}') || true
+            code=$(printf '%s' "$body" | tail -n1)
+            json=$(printf '%s' "$body" | sed '$d')
+            echo "refresh $pass -> HTTP $code"
+            echo "$json"
+            if [ "$code" != "200" ]; then
+              echo "This rebuild pass failed; trying the next one." >&2
+              sleep 10
+              continue
+            fi
+            waiting=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("waitingForRecordings"); print(r if isinstance(r,int) else 0)')
+            left=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("remainingBooks"); print(r if isinstance(r,int) else 0)')
+            if [ "$waiting" -gt 0 ]; then
+              echo "$waiting verses still wait to be voiced; the packs follow once they are."
+              break
+            fi
+            printf '%s\n' "$left" > packs.txt
+            if [ "$left" -le 0 ]; then
+              echo "Offline packs up to date."
+              break
+            fi
+            sleep 3
+          done
+
       # Recording used to stop for good whenever GitHub dropped the half-hourly
       # schedule. The run now queues its own successor, so it only stops when the
       # library is finished or a run makes no progress at all.
@@ -75,11 +124,13 @@ jobs:
             exit 0
           fi
           read -r remaining recorded < progress.txt
-          if [ "${remaining:-0}" -le 0 ]; then
-            echo "Audio library complete."
+          packs=0
+          if [ -f packs.txt ]; then read -r packs < packs.txt; fi
+          if [ "${remaining:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ]; then
+            echo "Audio library and offline packs complete."
             exit 0
           fi
-          if [ "${recorded:-0}" -le 0 ]; then
+          if [ "${recorded:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ]; then
             echo "Nothing was recorded this run; not chaining."
             exit 0
           fi
