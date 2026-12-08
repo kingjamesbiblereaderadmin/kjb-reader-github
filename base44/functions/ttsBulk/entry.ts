@@ -12,7 +12,6 @@
 // a verse voiced here is a cache hit for the reader, and vice versa.
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
-import { applyHeteronyms, CORRECTED_IPA } from '../../shared/heteronyms.ts';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
 import { splitVerbEndings, splitEstVerbs } from '../../shared/verbEndings.ts';
 
@@ -318,37 +317,9 @@ const ETH_SILENT_E: Record<string, string> = {
 // so the engine says the dictionary form instead of guessing at the letters.
 // baptizeth is deliberately absent from the respell table: the IPA entry
 // below carries the whole word, so splitting it would leave the tag behind.
-const IPA_NAMES: Record<string, string> = {
-  ...CORRECTED_IPA,
-  // The "-ize" verbs carry their stress on the last syllable, and left to the
-  // engine the first syllable takes it ("BAP-tize"). Pinned in IPA like the
-  // names above, so the stress cannot drift.
-  baptized: 'bæpˈtaɪzd', baptizing: 'bæpˈtaɪzɪŋ', baptizeth: 'bæpˈtaɪzɪθ',
-  baptizest: 'bæpˈtaɪzɪst', baptize: 'bæpˈtaɪz',
-  pharaoh: 'ˈfeərəʊ', jehovah: 'dʒɪˈhəʊvə', jerusalem: 'dʒəˈruːsələm',
-  israel: 'ˈɪzreɪl', isaiah: 'aɪˈzaɪə', hezekiah: 'ˌhezɪˈkaɪə',
-  nebuchadnezzar: 'ˌnebjʊkədˈnezə', melchizedek: 'melˈkɪzɪdek',
-  methuselah: 'məˈθjuːzələ', habakkuk: 'ˈhæbəkʊk', zechariah: 'ˌzekəˈraɪə',
-  zephaniah: 'ˌzefəˈnaɪə', nehemiah: 'ˌniːɪˈmaɪə', jeremiah: 'ˌdʒerɪˈmaɪə',
-  obadiah: 'ˌəʊbəˈdaɪə', rehoboam: 'ˌriːəˈbəʊəm', josiah: 'dʒəʊˈsaɪə',
-  uzziah: 'ʌˈzaɪə', manasseh: 'məˈnæsə', ephraim: 'ˈiːfreɪɪm',
-  capernaum: 'kəˈpɜːneɪəm', gethsemane: 'ɡeθˈseməni', golgotha: 'ˈɡɒlɡəθə',
-  thessalonica: 'ˌθesələˈnaɪkə', laodicea: 'ˌleɪədɪˈsiːə', colossae: 'kəˈlɒsi',
-  galatia: 'ɡəˈleɪʃə', philippi: 'fɪˈlɪpaɪ', ephesus: 'ˈefəsəs',
-  antioch: 'ˈæntiɒk', iconium: 'aɪˈkəʊniəm', cyrene: 'saɪˈriːni',
-  pharisees: 'ˈfærɪsiːz', sadducees: 'ˈsædjʊsiːz', pilate: 'ˈpaɪlət',
-  barabbas: 'bəˈræbəs', nicodemus: 'ˌnɪkəˈdiːməs', zacchaeus: 'zæˈkiːəs',
-  bartholomew: 'bɑːˈθɒləmjuː', cornelius: 'kɔːˈniːliəs', theophilus: 'θiˈɒfɪləs',
-  gamaliel: 'ɡəˈmeɪliəl', ananias: 'ˌænəˈnaɪəs', sapphira: 'səˈfaɪrə',
-  epaphroditus: 'ɪˌpæfrəˈdaɪtəs', philemon: 'fɪˈliːmən', apollos: 'əˈpɒləs',
-  aquila: 'ˈækwɪlə', phoebe: 'ˈfiːbi', amorites: 'ˈæməraɪts',
-  hittites: 'ˈhɪtaɪts', hivites: 'ˈhaɪvaɪts', jebusites: 'ˈdʒebjʊsaɪts',
-  perizzites: 'ˈperɪzaɪts', girgashites: 'ˈɡɜːɡəʃaɪts',
-  amalekites: 'əˈmæləkaɪts', ishmaelites: 'ˈɪʃmeɪlaɪts',
-  midianites: 'ˈmɪdiənaɪts', moabites: 'ˈməʊəbaɪts', edomites: 'ˈiːdəmaɪts',
-  kenites: 'ˈkiːnaɪts', philistines: 'fɪˈlɪstaɪnz', canaanites: 'ˈkeɪnənaɪts',
-};
-const IPA_RE = new RegExp(`\\b(${Object.keys(IPA_NAMES).join('|')})\\b`, 'gi');
+// Plain mode: no IPA pins. Azure reads the printed text as it is.
+const IPA_NAMES: Record<string, string> = {};
+const IPA_RE = /(?!)/g; // never matches: plain mode
 const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // Escaped text in, phoneme tags out. Only the listed names are wrapped.
@@ -382,12 +353,9 @@ function splitEth(text: string) {
 // Three or more letters are required before the ending so that short words
 // like "teeth" and "death" are left alone.
 function speechText(raw: string) {
-  const fixed = applyHeteronyms(normalizeSpeechText(raw));
-  return {
-    text: splitEstVerbs(splitEth(respell(fixed.text)), hasIpa),
-    changed: fixed.changed,
-    revision: fixed.revision,
-  };
+  // Plain Azure: only the markup clean-up. No respelling, no heteronym fixes,
+  // no -eth splitting, no phoneme tags.
+  return { text: normalizeSpeechText(raw), changed: false, revision: '' };
 }
 
 function xmlEscape(value: string) {
@@ -424,7 +392,7 @@ async function azureSpeech(text: string, voice: string) {
   const key = Deno.env.get('Azure');
   const region = 'southeastasia';
   if (!key) return azureViaProxy(text, voice);
-  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${phonemeMarkup(xmlEscape(text))}</voice></speak>`;
+  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${xmlEscape(text)}</voice></speak>`;
   let upstream: Response;
   try {
     upstream = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
@@ -563,7 +531,7 @@ export default async function (req) {
     if (text.length > MAX_CHARS) return json({ error: 'too_long', ref, max: MAX_CHARS }, 400);
     // A verse with a settled pronunciation gets its own cache key so it is
     // voiced once more; the caller still hears back the reference it sent.
-    const keyed = /:(?:v\d+|h\d+|book-full|chapter(?:-c2)?)$/.test(ref);
+    const keyed = /:(?:v\d+|h\d+|p\d+|book-full|chapter(?:-c2)?)$/.test(ref);
     clean.push({ ref, key: !keyed && spoken.revision ? `${ref}:${spoken.revision}` : ref, text });
   }
 
