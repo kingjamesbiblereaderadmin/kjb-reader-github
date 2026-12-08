@@ -68,6 +68,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     @Published private(set) var active = false
     @Published private(set) var lastEvent: String =
         UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
+    @Published private(set) var diagnosticLog: String =
+        UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? "No diagnostic events yet"
+
+    private func diagnostic(_ message: String) {
+        let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
+        let entry = "\(stamp)  \(message)"
+        let prior = UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? ""
+        let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(24)
+        diagnosticLog = lines.joined(separator: "\n")
+        UserDefaults.standard.set(diagnosticLog, forKey: "voice.tvDiagnosticLog")
+    }
 
     let meter = SpeechMeter()
     let scrollMeter = SpeechScrollMeter()
@@ -117,6 +128,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func note(_ message: String) {
         lastEvent = message
         UserDefaults.standard.set(message, forKey: "voice.lastEvent")
+        #if os(tvOS)
+        diagnostic(message)
+        #endif
     }
 
     /// Opens the audio route as the app starts, rather than at the instant the
@@ -409,6 +423,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         // The synthesizer owns one continuous chapter utterance. Do not queue
         // per-verse utterances or launch a timed second copy during startup.
+        #if os(tvOS)
+        diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); rate=\(String(format: "%.2f", utterance.rate)); voice=\(utterance.voice?.name ?? "system"); preDelay=\(utterance.preUtteranceDelay); postDelay=\(utterance.postUtteranceDelay)")
+        #endif
         synthesizer.speak(utterance)
         // A request token guards the startup state if Stop or a new chapter
         // arrives before AVSpeechSynthesizer sends its first delegate callback.
@@ -535,6 +552,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if low != litCue {
             litCue = low
             light(cue.kind)
+            #if os(tvOS)
+            let label: String
+            switch cue.kind {
+            case .announcement: label = "BOOK/CHAPTER ANNOUNCEMENT"
+            case .front: label = "FRONT MATTER"
+            case .heading(let n): label = "STANZA HEADING verse \(n)"
+            case .frontLine(let n): label = "FRONT LINE \(n + 1)"
+            case .verse(let n): label = "VERSE \(n)"
+            case .endLine(let n): label = "SUBSCRIPT/COLOPHON LINE \(n + 1)"
+            case .end: label = "END MATTER"
+            }
+            diagnostic("CUE ENTER: \(label); callbackOffset=\(range.location); cueIndex=\(low)")
+            #endif
         }
         #if os(visionOS)
         // The Vision reader highlights whole verses, not individual words.
@@ -605,7 +635,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
-                self.note("Voice started")
+                self.note("SYNTH DID START; isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 if self.pauseOnStart {
                     self.synthesizer.pauseSpeaking(at: .word)
                     self.paused = true
@@ -620,7 +650,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
-                self.note("Voice cancelled")
+                self.note("SYNTH DID CANCEL; active=\(self.active); cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking)")
             }
         }
     }
@@ -635,7 +665,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
                 let finished = self.completion
                 self.completion = nil
-                self.note("Voice finished")
+                self.note("SYNTH DID FINISH; active=\(self.active); cueIndex=\(self.litCue)")
                 self.utteranceID = nil
                 self.cues.removeAll(keepingCapacity: false)
                 self.current = nil

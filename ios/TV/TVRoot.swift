@@ -1274,6 +1274,14 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
+                    #if os(tvOS)
+                    Text("AUDIO DIAGNOSTICS (recent events)\\n" + speech.diagnosticLog.split(separator: "\\n").reversed().prefix(8).joined(separator: "\\n"))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(8)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    #endif
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
