@@ -12,7 +12,7 @@ const BOOKS = BOOK_CODES;
 // revision is re-voiced from the printed text alone, filed under this key.
 export const PLAIN_REVISION = 'p3';
 
-export async function pendingPronunciationTargets(db, revision = '', plain = false) {
+export async function pendingPronunciationTargets(db, revision = '', plain = false, all = false) {
   const bible = await loadPceBible();
   const candidates = [];
   let scannedVerses = 0;
@@ -37,7 +37,10 @@ export async function pendingPronunciationTargets(db, revision = '', plain = fal
         const closing = !!bible.__colophons?.[`${book}:${chapter}`]
           && Number(verse.verse) === Number(verses[verses.length - 1].verse);
         const current = stanzaEnd ? 'h25' : applyHeteronyms(normalizeSpeechText(text)).revision || (closing ? 'v2' : '');
-        if (!PRONUNCIATION_REVISIONS.includes(current) || (revision && revision !== current)) return;
+        // `all` re-voices the whole Bible, not only the verses a pronunciation
+        // revision touched: every verse gets a take under the plain key, so the
+        // library is voiced in one voice, one pass, start to finish.
+        if (!all && (!PRONUNCIATION_REVISIONS.includes(current) || (revision && revision !== current))) return;
         const ref = `${BOOKS[index]}:${chapter}:${verse.verse}`;
         candidates.push({ ref, text, expected: `${ref}:${plain ? PLAIN_REVISION : current}` });
       });

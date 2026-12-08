@@ -37,7 +37,7 @@ export default async function(req) {
     // Record for three and a half of the five minutes between scheduled runs,
     // so the next run starts promptly instead of finding a lock still held.
     const deadline = Date.now() + 210000;
-    const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true);
+    const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true, body.all === true);
     const status = { repaired: 0, remaining: pending.length, scannedBooks, scannedChapters, scannedVerses,
       targetedVerses: candidates.length, latestByBook, voice: 'en-GB-RyanNeural',
       pronunciationStandard: 'Standard British English (Received Pronunciation)', pronunciationVerified: false,
