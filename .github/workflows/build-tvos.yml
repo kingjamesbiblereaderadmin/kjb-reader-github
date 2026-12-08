@@ -14,7 +14,9 @@ on:
 jobs:
   build-apple-tv:
     name: Build Apple TV app (tvOS Simulator)
-    runs-on: macos-15
+    # Use the Intel macOS pool to avoid the recurring ARM hosted-runner
+    # provisioning failures that cancel jobs before any build step starts.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
 
