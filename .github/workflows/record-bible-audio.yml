@@ -68,23 +68,11 @@ jobs:
               sleep 20
               continue
             fi
-            read -r status remaining recorded names_recorded book names_book <<< "$(printf '%s' "$json" | python3 -c '
-import json,sys
-d = json.load(sys.stdin)
-num = lambda v, f: v if isinstance(v, int) else f
-n = d.get("names") or {}
-status = "rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok"
-print(status, num(d.get("remaining"), 1), num(d.get("recorded"), 0), num(n.get("recorded"), 0), d.get("book") or "-", n.get("book") or "-")
-')"
+            read -r status remaining recorded names_recorded book names_book <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); n=d.get("names") or {}; f=lambda v,g: v if isinstance(v,int) else g; print("rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok", f(d.get("remaining"),1), f(d.get("recorded"),0), f(n.get("recorded"),0), d.get("book") or "-", n.get("book") or "-")')"
             total_plain=$((total_plain + recorded))
             total_names=$((total_names + names_recorded))
             elapsed=$(( $(date +%s) - started ))
-            read -r rate eta <<< "$(python3 -c '
-import sys
-left, done, secs = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
-per_sec = done / secs if secs > 0 else 0
-print(f"{per_sec * 60:.1f}", "done" if left <= 0 else ("unknown" if per_sec <= 0 else f"{left / per_sec / 3600:.1f} h"))
-' "$remaining" "$total_plain" "$elapsed")"
+            read -r rate eta <<< "$(python3 -c 'import sys; l,d,s=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]); p=d/s if s>0 else 0; print(f"{p*60:.1f}", "done" if l<=0 else ("unknown" if p<=0 else f"{l/p/3600:.1f} h"))' "$remaining" "$total_plain" "$elapsed")"
             echo "$status: plain +$recorded at $book, corrected names +$names_recorded at $names_book, $remaining verses left, $rate/min, ETA $eta ($elapsed s so far)"
             echo "| $pass | +$recorded | +$names_recorded | $book | $names_book | $remaining | $rate | $eta |" >> "$GITHUB_STEP_SUMMARY"
             printf '%s %s\n' "$remaining" "$recorded" > progress.txt
