@@ -323,11 +323,23 @@ export default function KjbDefencePage() {
             {allExpanded ? 'Collapse All' : 'Expand All'}
           </button>
           <button
-            onClick={() => {
+            onClick={async () => {
               const bullet = (i) => `• ${i.title}:\n  ${i.desc}\n  ${formatDefenceResourceLinks(i)}`;
               const text = `KJB Defence:\n\n${categories.map((cat) => `${cat.name}:\n\n${cat.items.map(bullet).join('\n\n')}`).join('\n\n')}`;
-              navigator.clipboard.writeText(text);
-              toast.success('Copied all resources to clipboard.');
+              try {
+                if (navigator.clipboard?.writeText && window.isSecureContext) await navigator.clipboard.writeText(text);
+                else throw new Error('Clipboard API unavailable');
+              } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+              }
+              toast.success('Copied all resources, including every link.');
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-secondary text-secondary-foreground font-sans text-sm font-medium hover:bg-accent/20 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
           >
