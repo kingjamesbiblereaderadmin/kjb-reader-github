@@ -365,9 +365,17 @@ private struct TVBookList: View {
         .onMoveCommand { direction in
             guard direction == .up || direction == .down else { return }
             let rows = order
-            let current = focus.wrappedValue ?? .page(.gospel)
-            guard let index = rows.firstIndex(of: current) else { return }
-            let nextIndex = index + (direction == .down ? 1 : -1)
+            // Focus can be temporarily left on a chapter/menu target when
+            // a destination closes. Never swallow the remote command in that
+            // state: re-enter the contents list at its first/last row.
+            let current = focus.wrappedValue
+            let index = current.flatMap { rows.firstIndex(of: $0) }
+            let nextIndex: Int
+            if let index {
+                nextIndex = index + (direction == .down ? 1 : -1)
+            } else {
+                nextIndex = direction == .down ? 0 : rows.count - 1
+            }
             guard rows.indices.contains(nextIndex) else { return }
             let next = rows[nextIndex]
             focus.wrappedValue = next
