@@ -7,10 +7,11 @@
 // wins over every other table.
 //
 // What is in it: the archaic vocabulary of the Authorised Version and the rare
-// words a listener would notice (bdellium, habergeon, stacte, ouches, taches,
-// crisping, wimples, glede, ossifrage, lapwing, cockatrice, bittern, camphire,
-// chrysolite and the rest) - words the library had no reading for and that
-// everyday English does not cover. Each was read from Wiktionary, converted to
+// words a listener would notice (bdellium, ossifrage, cockatrice, bittern,
+// camphire, chrysolite, behemoth, satyr, chamois, brigandine, potsherd) - words
+// the library had no reading for and that everyday English does not cover.
+// Words of this kind that are NOT here yet (habergeon, stacte, ouches, taches,
+// crisping, wimples, glede, lapwing) still fall back to the respelling table. Each was read from Wiktionary, converted to
 // British (non-rhotic) form, and checked to be a clean phonemic transcription.
 //
 // What is not in it: proper names (mobyIpaNames.ts and the app's own
@@ -29,9 +30,9 @@ export const WIKTIONARY_ARCHAIC_SOURCE = {
 
 const TABLE = `
 abasing əˈbeɪsɪŋ 79505407
-abhorring æbˈhɔːɪŋ 92176211
+abhorring æbˈhɔːrɪŋ 92176211
 abolish əˈbɒlɪʃ 95458562
-abominably əˈbɑmənəbli 95860304
+abominably əˈbɒmɪnəbli 95860304
 abounding əˈbaʊndɪŋ 93674832
 abstinence ˈæbstɪnəns 95437274
 acceptably ækˈsɛptəbli 95867587
@@ -45,11 +46,11 @@ admiration ˌædməˈreɪʃən 95937817
 admired ədˈmaɪəd 90294051
 admonish ədˈmɒnɪʃ 95937836
 admonition ˌædməˈnɪʃən 95708605
-adulterer əˈdʌltəə 94545442
+adulterer əˈdʌltərə 94545442
 affectionately əˈfɛkʃənətli 95724500
 affections əˈfɛkʃənz 90518793
 affright əˈfraɪt 93675393
-afresh ʌˈfɛʃ 95853669
+afresh əˈfrɛʃ 95853669
 aground əˈgraʊnd 94545573
 alabaster ˈæləˌbæstə 95938608
 alienate ˈeɪliəneɪt 93676058
@@ -62,7 +63,7 @@ amiable ˈeɪmiəbəl 94545838
 amounting əˈmaʊntɪŋ 79885026
 bathed beɪðd 83297514
 battered ˈbætəd 95585833
-battering ˈbætəˌrɪŋg 94547491
+battering ˈbætərɪŋ 94547491
 bdellium ˈdɛliəm 95938721
 beauties ˈbjuːtiz 75296748
 beautify ˈbjuːtɪfaɪ 93679535
@@ -71,8 +72,8 @@ begging ˈbɛgɪŋ 89281129
 beguile bɪˈgaɪl 95447012
 behemoth bəˈhiːməθ 95937580
 bellies ˈbɛliz 90952884
-bellow ˈbɛloʊ 93533855
-bellows ˈbɛloʊz 95610239
+bellow ˈbɛləʊ 93533855
+bellows ˈbɛləʊz 95610239
 benevolence bəˈnɛvələns 96181171
 bestir bɪˈstɜː 95716388
 bethink bɪˈθɪŋk 88198369
@@ -89,18 +90,18 @@ bloodthirsty ˈblʌdθəːsti 89637321
 bloomed bluːmd 92412117
 blossoms ˈblɒsəms 79549985
 blueness ˈbluːnəs 93681091
-boasted ˈboʊstɪd 92412132
-boasting ˈboʊstɪŋ 93681179
+boasted ˈbəʊstɪd 92412132
+boasting ˈbəʊstɪŋ 93681179
 boisterous ˈbɔɪstəəs 95905477
 bolted ˈbəʊltɪd 79876296
 bountiful ˈbaʊntɪfəl 95938704
 bowshot ˈbəʊʃɒt 93681684
 brandish ˈbrændɪʃ 93681822
-bravery ˈbreɪvəi 95937946
+bravery ˈbreɪvəri 95937946
 brawler ˈbrɔːlə 95938827
 brayed breɪd 80225462
 breakings ˈbreɪkɪŋz 55119455
-bribery ˈbraɪbəi 95437315
+bribery ˈbraɪbəri 95437315
 bribes braɪbz 91021254
 brigandine ˈbrɪgənˌdiːn 95938030
 bruises ˈbruːzɪz 82861068
@@ -154,7 +155,7 @@ comfortless ˈkʌmfətləs 95941195
 commendation ˌkɒmənˈdeɪʃən 92725578
 commodious kəˈməʊdɪəs 95938852
 commotion kəˈməʊʃən 91724823
-compacted kəmˈpæktəd 92725579
+compacted kəmˈpæktɪd 92725579
 comprehend kɒmprɪˈhɛnd 93773612
 conceit kənˈsiːt 95938100
 conceiving kənˈsiːvɪŋ 93685958
@@ -165,7 +166,7 @@ condescend ˌkɒndɪˈsɛnd 95938126
 confection kənˈfɛkʃən 95668392
 confederacy kənˈfɛdəəsi 91183568
 confessing kənˈfɛsɪŋ 93686045
-confidently ˈkɑnfɪdəntli 91443648
+confidently ˈkɒnfɪdəntli 91443648
 disappoint dɪsəˈpɔɪnt 95938428
 discerning dɪˈsɜːnɪŋ 90304233
 discomfiture dɪsˈkʌmfɪtʃə 94553041
@@ -193,15 +194,15 @@ distraction dɪsˈtrækʃən 95586274
 ditches ˈdɪtʃɪz 82328397
 divider dɪˈvaɪdə 93690057
 divination ˌdɪvɪˈneɪʃən 95466983
-doleful ˈdoʊlfəl 94553320
+doleful ˈdəʊlfəl 94553320
 dominions dəˈmɪnjənz 79550137
 doting ˈdəʊtɪŋ 92442539
 doubtful ˈdaʊtfəl 93690479
 dropsy ˈdrɒpsi 95411686
 droves drəʊvz 79379724
-drowsiness ˈdræʊːzinəs 94553572
+drowsiness ˈdraʊzinəs 94553572
 dunghill ˈdʌŋhɪl 95953730
-earing ˈɪəɪŋ 95938088
+earing ˈɪərɪŋ 95938088
 edified ˈɛdɪfaɪd 90633522
 effectually ɪˈfɛktjʊəli 90783596
 effeminate ɪˈfɛmɪnət 95632995
@@ -210,16 +211,16 @@ eloquent ˈɛləˌkwənt 94554034
 embalm ɪmˈbɑːm 95938346
 enchanter ɛnˈtʃɑːntə 95565487
 enchantment ɪnˈtʃæntmənt 95729409
-endeavouring ɪnˈdɛvəɪŋ 85361019
+endeavouring ɪnˈdɛvərɪŋ 85361019
 engrave ɪnˈgreɪv 95635426
 engraven ɛnˈgreɪvən 92142374
 enjoin ɛnˈdʒɔɪn 95938742
 enlighten ɪnˈlaɪtən 94554276
 enrich ɪnˈrɪtʃ 94554292
 ensign ˈɛnsɪn 95423487
-entangle ɪnˈtaŋgəl 92133111
+entangle ɪnˈtæŋgəl 92133111
 enticing ɛnˈtaɪsɪŋ 94554324
-entrances ˈɛntrənsəz 79444586
+entrances ˈɛntrənsɪz 79444586
 errand ˈɛrənd 93692563
 escaping ɪsˈkeɪpɪŋ 93692556
 eschew ɛsˈtʃuː 95938022
@@ -233,14 +234,14 @@ extremity ɪkˈstɛmɪti 92714453
 eyebrows ˈaɪˌbraʊz 84828559
 eyesight ˈaɪˌsaɪt 90575951
 faintest ˈfeɪntəst 81009372
-fairer ˈfɛəə 88460161
-fairest ˈfɛrɪst 79322803
+fairer ˈfɛərə 88460161
+fairest ˈfɛərɪst 79322803
 fallow ˈfæləʊ 95478467
-famish ˈfamɪʃ 95938916
+famish ˈfæmɪʃ 95938916
 famished ˈfæmɪʃt 95452513
 farthing ˈfɑːðɪŋ 92326018
 fastening ˈfɑːsənɪŋ 93457955
-fatling ˈfatlɪŋ 95939071
+fatling ˈfætlɪŋ 95939071
 fearfully ˈfɪəfəli 90783561
 feigned ˈfeɪnd 92966296
 feignedly ˈfeɪnɪdli 86697293
@@ -252,7 +253,7 @@ finisher ˈfɪnɪʃə 95939059
 firebrand ˈfaɪəbrænd 95853384
 flagon ˈflægən 92513608
 flakes ˈfleɪks 79564923
-flattery ˈflætəi 93440518
+flattery ˈflætəri 93440518
 flayed fleɪd 86617106
 fleeing ˈfliːɪŋ 93694571
 fleshly ˈflɛʃli 95939060
@@ -264,9 +265,9 @@ fodder ˈfɒdə 94555770
 forefathers ˈfɔːˌfɑːðəz 79715987
 foreigner ˈfɒrɪnə 94555899
 foreknow ˌfɔːˈnəʊ 95941468
-foresaw fɔːˈsɔ 94637398
+foresaw fɔːˈsɔː 94637398
 foretell fɔːˈtɛl 93633263
-foretold fɔːˈtoʊld 95878838
+foretold fɔːˈtəʊld 95878838
 forgetful fəˈgɛtfəl 90108408
 forgetfulness fəˈgɛtfʊlnɪs 92448140
 forgetting fəˈgɛtɪŋ 93695340
@@ -280,11 +281,11 @@ hateful ˈheɪtfəl 95495224
 hatefully ˈheɪtfəli 95939028
 hating ˈheɪtɪŋ 96158377
 headlong ˈhɛdlɒŋ 94557766
-headstone ˈhɛdstoʊn 84551492
+headstone ˈhɛdstəʊn 84551492
 healer ˈhiːlə 95993785
 healings ˈhiːlɪŋz 86704978
 heaped hiːpt 91055513
-hearer ˈhɪəə 93699228
+hearer ˈhɪərə 93699228
 heartily ˈhɑːtɪli 89715438
 hearty ˈhɑːti 95643678
 heaved hiːvd 92330502
@@ -293,7 +294,7 @@ hemlock ˈhɛmˌlɒk 95856662
 hereof hɪəˈrɒv 85526307
 heresy ˈhɛrəsi 95670816
 highness ˈhaɪnəs 93478194
-hindmost ˈhaɪndmoʊst 86697681
+hindmost ˈhaɪndməʊst 86697681
 holier ˈhəʊliə 79703300
 holiest ˈhəʊliɪst 80577631
 holily ˈhəʊlɪli 94558175
@@ -310,14 +311,14 @@ hurtful ˈhɜːtfəl 94558479
 husbandry ˈhʌzbəndri 95308621
 hypocritical hɪpəˈkrɪtɪkəl 95856173
 idleness ˈaɪdəlnəs 93809496
-idolater ˌaɪˈdɑlətə 95938723
+idolater aɪˈdɒlətə 95938723
 idolatrous aɪˈdɒlətrəs 93700859
 ignominy ˈɪgnəˌmɪni 94558762
 impart ɪmˈpɑːt 94558849
 impediment ɪmˈpɛdɪmənt 95938535
 impenitent ɪmˈpɛnɪtənt 93082959
-impoverish ɪmˈpɒvəɪʃ 95847681
-impoverished ɪmˈpɑvəɪʃt 92013734
+impoverish ɪmˈpɒvərɪʃ 95847681
+impoverished ɪmˈpɒvərɪʃt 92013734
 imprisoned ɪmˈprɪzənd 91406386
 impudent ˈɪmpjʊdənt 95938304
 impute ɪmˈpjuːt 91603312
@@ -349,7 +350,7 @@ manifestly ˈmænɪfɛstli 93706471
 manservant ˈmænˌsɜːvənt 95938872
 marched mɑːtʃt 80224566
 marrying ˈmæriɪŋ 93706643
-martyr ˈmɐːtə 95813133
+martyr ˈmɑːtə 95813133
 marvellously ˈmɑːvələsli 92369104
 mattock ˈmætək 92335966
 melons ˈmɛlənz 86530689
@@ -363,12 +364,12 @@ minish ˈmɪnɪʃ 88490208
 minstrel ˈmɪnstrəl 95547743
 mischief ˈmɪstʃɪf 95938401
 misused mɪsˈjuːzd 95843038
-mocking ˈmɑkɪŋ 86435232
-moloch ˈmɒlɒk 95548120
+mocking ˈmɒkɪŋ 86435232
+moloch ˈmoʊlɒk 95548120
 morsel ˈmɔːsəl 91127018
 mortally ˈmɔːtəli 86560515
 mortify ˈmɔːtɪfaɪ 95938829
-mouldy ˈmoʊldi 93708618
+mouldy ˈməʊldi 93708618
 mournfully ˈmɔːnfəli 95609737
 munition ˌmjuˈnɪʃən 95941424
 mutter ˈmʌtə 94563573
@@ -376,8 +377,8 @@ muzzle ˈmʌzəl 95937839
 napkin ˈnæpˌkɪn 96126873
 narrowly ˈnærəʊli 94563697
 naught nɔːt 92337820
-nearer ˈnɪəə 93746665
-necessities nɪˈsɛsətiz 75232567
+nearer ˈnɪərə 93746665
+necessities nɪˈsɛsɪtiz 75232567
 necromancer ˈnɛkrəʊˌmænsə 92286270
 negligent ˈnɛglɪdʒənt 95804417
 newness ˈnjuːnəs 93709746
@@ -426,14 +427,14 @@ pricking ˈprɪkɪŋ 91820992
 pricks prɪks 75300155
 principality prɪnsɪˈpælɪti 94568120
 prised praɪzd 75307696
-procure prəˈkjɔː 93716521
-procured prəˈkjɔːd 79546049
+procure prəˈkjʊə 93716521
+procured prəˈkjʊəd 79546049
 profess prəˈfɛs 95610198
 professed prəˈfɛst 89337542
 proselyte ˈprɒsəlaɪt 95938696
 prostitute ˈprɒstɪˌtjuːt 95937697
 protested prəˈtɛstɪd 88223288
-provocation ˌprɑvəˈkeɪʃən 94568392
+provocation ˌprɒvəˈkeɪʃən 94568392
 prudence ˈpruːdənts 95941479
 pruned pruːnd 75307342
 pruning ˈpruːnɪŋ 90781091
@@ -446,10 +447,10 @@ raiser ˈreɪzə 90616793
 rampart ˈræmpɑːt 91127755
 ravenous ˈrævənəs 95452498
 reaping ˈriːpɪŋ 87499565
-recompensing ˈɛkəmpɛnsɪŋ 93718379
+recompensing ˌriːkəmˈpɛnsɪŋ 93718379
 recount rɪˈkaʊnt 95982410
-redound rəˈdaʊnd 95643975
-reformation ˌɛfəˈmeɪʃən 92341961
+redound rɪˈdaʊnd 95643975
+reformation ˌrɛfəˈmeɪʃən 92341961
 rehearse rɪˈhɜːs 94581876
 reigning ˈreɪnɪŋ 88449143
 replenish rɪˈplɛnɪʃ 95938749
@@ -457,9 +458,9 @@ reproof rɪˈpruːf 90565194
 reputed rɪˈpjutɪd 93719015
 resemblance rɪˈzɛmbləns 95965541
 resisted rɪˈzɪstɪd 79578412
-respite ˈɛspɪt 94569855
+respite ˈrɛspaɪt 94569855
 restrain rɪˈstreɪn 93719167
-revile rəˈvaɪl 95938841
+revile rɪˈvaɪl 95938841
 rewarder rɪˈwɔːdə 93147966
 ribband ˈrɪbˌbænd 93719377
 richly ˈrɪtʃli 89281314
@@ -469,7 +470,7 @@ ringleader ˈrɪŋˌliːdə 96191831
 riotous ˈraɪətəs 89053164
 roaring ˈrɔːrɪŋ 93719584
 roebuck ˈrəʊbʌk 93719677
-rudder ˈrʌdəː 94637339
+rudder ˈrʌdə 94637339
 ruinous ˈruːɪnəs 95587769
 rumour ˈruːmə 91072819
 rushes ˈrʌʃɪz 87931073
@@ -478,8 +479,8 @@ saffron ˈsæfrɒn 95994695
 saltness ˈsɔːltnəs 95939166
 salutation ˌsæljəˈteɪʃən 95943694
 salutations ˌsæljʊˈteɪʃənz 89529994
-sardine sɑːˈdiːn 95938530
-sardonyx sɑːˈdɒnɪks 95939122
+sardine ˈsɑːdaɪn 95938530
+sardonyx ˈsɑːdənɪks 95939122
 satiate ˈseɪʃɪeɪt 95963595
 satiated ˈseɪʃɪeɪtɪd 95707471
 satyr ˈsætə 95566516
@@ -507,9 +508,9 @@ sobriety səˈbraɪɪti 91987744
 solace ˈsɒlɪs 90130783
 solemnity səˈlɛmnɪti 93723565
 solemnly ˈsɒləmli 90575282
-sorcerer ˈsɔːsəə 95661668
-sorceress ˈsɔːsəəs 94592189
-sorcery ˈsɔːsəi 95466987
+sorcerer ˈsɔːsərə 95661668
+sorceress ˈsɔːsərəs 94592189
+sorcery ˈsɔːsəri 95466987
 sorely ˈsɔːli 93529269
 sowing ˈsəʊɪŋ 95866334
 sparing ˈspɛəɪŋ 95568642
@@ -527,7 +528,7 @@ stooping ˈstuːpɪŋ 93775851
 storehouse ˈstɔːhaʊs 96022027
 strake ˈstreɪk 95938033
 strangely ˈstreɪndʒli 93746124
-strengthenedst ˈstɛŋkθɪndɪst 84847389
+strengthenedst ˈstrɛŋθəndɪst 84847389
 stripling ˈstrɪplɪŋ 95938748
 strived ˈstraɪvd 91684076
 striven ˈstrɪvən 90948820
@@ -537,7 +538,7 @@ subvert səbˈvɜːt 90039381
 succour ˈsʌkə 95938804
 sundry ˈsʌndri 95941149
 superfluity ˌsuːpəˈfluːɪti 95875443
-superfluous sjʊˈpɜːfluəs 95660560
+superfluous suːˈpɜːfluəs 95660560
 superstitious ˌsjuːpəˈstɪʃəs 92411270
 supplant səˈplɑːnt 90118016
 supple ˈsʌpəl 96198091
@@ -571,15 +572,15 @@ tortoise ˈtɔːtəs 93433707
 traitor ˈtreɪtə 95799419
 trample ˈtræmpəl 95938606
 tranquillity træŋˈkwɪlɪti 93751650
-treachery ˈtɛtʃəi 94575277
+treachery ˈtrɛtʃəri 94575277
 treasured ˈtɛʒəd 91985752
-treatise ˈtriːtɪs 93317054
-tributary ˈtrɪbjʊtəi 95670148
+treatise ˈtriːtɪz 93317054
+tributary ˈtrɪbjʊtəri 95670148
 troublous ˈtrʌbləs 93729348
 trough trɒf 95722125
 trusting ˈtrʌstɪŋ 91105843
 trusty ˈtrʌsti 93973991
-tumult ˈtʃuːmʌlt 95707650
+tumult ˈtjuːmʌlt 95707650
 tumultuous tjʊˈmʌltjʊəs 95707654
 twinkling ˈtwɪŋklɪŋ 91099833
 twofold ˈtuːfəʊld 95645135
@@ -592,18 +593,18 @@ unicorn ˈjuːnɪkɔːn 95949125
 unjustly ʌnˈdʒʌstli 89281254
 unloose ˌʌnˈluːs 95939088
 unperfect ʌnˈpɜːfɛkt 91379850
-unshod ʌnˈʃɑd 89286307
+unshod ʌnˈʃɒd 89286307
 untoward ˌʌntʊˈwɔːd 96165810
 unwittingly ʌnˈwɪtɪŋli 94576853
 upbraid ˌʌpˈbreɪd 95937464
 upheld ʌpˈhɛld 91805627
 uprising ˈʌpˌraɪzɪŋ 94576918
 urbane ɜːˈbeɪn 93139506
-usurer ˈjuːzjəə 92521493
+usurer ˈjuːzjərə 92521493
 vagabond ˈvægəbɒnd 95941278
 vainly ˈveɪnli 93940561
 vanished ˈvænɪʃt 92044296
-vehement ˈviːhəmənt 94577130
+vehement ˈviːəmənt 94577130
 venomous ˈvɛnəməs 95636868
 verity ˈvɛrɪti 96166718
 vermilion vəˈmɪljən 94511625
@@ -623,16 +624,16 @@ watchful ˈwɒtʃfəl 95637391
 watercourse ˈwɔːtəˌkɔːs 92715691
 waxing ˈwæksɪŋ 93734023
 wayside ˈweɪsaɪd 92961189
-weaken ˈwikən 92400847
+weaken ˈwiːkən 92400847
 weakened ˈwiːkənd 92439832
-weariness ˈwɪəinɪs 94577715
-wearisome ˈwɪəisəm 92400868
+weariness ˈwɪərinəs 94577715
+wearisome ˈwɪərisəm 92400868
 weasel ˈwiːzəl 93781128
 wedlock ˈwɛdlɒk 93746491
 weighty ˈweɪti 96123366
 wellspring ˈwɛlsprɪŋ 94577798
 wheaten ˈwiːtən 91115271
-whereabout ˌhwɛəəˈbaʊt 84012410
+whereabout ˌwɛərəˈbaʊt 84012410
 wherewithal ˈwɛəwɪðɔːl 95938386
 whirlwind ˈwɜːlwɪnd 93734477
 `;
