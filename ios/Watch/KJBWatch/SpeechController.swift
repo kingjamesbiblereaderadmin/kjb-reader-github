@@ -115,6 +115,52 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var enginePrimed = false
     private var enginePriming = false
     private var pendingStart: (() -> Void)?
+    private var audioDiagnosticObservers: [NSObjectProtocol] = []
+
+    /// Records the tvOS audio route and format without changing playback.
+    private func audioSnapshot() -> String {
+        let session = AVAudioSession.sharedInstance()
+        let outputs = session.currentRoute.outputs.map {
+            "\($0.portType.rawValue):\($0.portName)"
+        }.joined(separator: ",")
+        return "category=\(session.category.rawValue); mode=\(session.mode.rawValue); rate=\(Int(session.sampleRate)); channels=\(session.outputNumberOfChannels); outputs=[\(outputs)]"
+    }
+
+    private func installAudioDiagnostics() {
+        guard audioDiagnosticObservers.isEmpty else { return }
+        let center = NotificationCenter.default
+        audioDiagnosticObservers.append(center.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: AVAudioSession.sharedInstance(), queue: .main
+        ) { [weak self] notification in
+            let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            let reason = raw.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.diagnostic("AUDIO ROUTE CHANGE: reason=\(reason.map { String(describing: $0) } ?? "unknown"); \(self.audioSnapshot())")
+            }
+        })
+        audioDiagnosticObservers.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: AVAudioSession.sharedInstance(), queue: .main
+        ) { [weak self] notification in
+            let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let type = raw.flatMap { AVAudioSession.InterruptionType(rawValue: $0) }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.diagnostic("AUDIO INTERRUPTION: type=\(type.map { String(describing: $0) } ?? "unknown"); \(self.audioSnapshot())")
+            }
+        })
+        audioDiagnosticObservers.append(center.addObserver(
+            forName: AVAudioSession.mediaServicesWereResetNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.diagnostic("AUDIO MEDIA SERVICES RESET: \(self.audioSnapshot())")
+            }
+        })
+    }
     #endif
 
     override init() {
@@ -145,6 +191,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         try? session.setActive(true)
         #endif
         #if os(tvOS)
+        installAudioDiagnostics()
+        diagnostic("AUDIO PREPARED: \(audioSnapshot())")
         primeEngine()
         #endif
     }
@@ -448,6 +496,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // per-verse utterances or launch a timed second copy during startup.
         #if os(tvOS)
         diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); rate=\(String(format: "%.2f", utterance.rate)); voice=\(utterance.voice?.name ?? "system"); preDelay=\(utterance.preUtteranceDelay); postDelay=\(utterance.postUtteranceDelay)")
+        diagnostic("AUDIO AT SPEAK REQUEST: \(audioSnapshot())")
         #endif
         synthesizer.speak(utterance)
         // A request token guards the startup state if Stop or a new chapter
@@ -596,7 +645,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             case .endLine(let n): label = "SUBSCRIPT/COLOPHON LINE \(n + 1)"
             case .end: label = "END MATTER"
             }
-            diagnostic("CUE ENTER: \(label); callbackOffset=\(range.location); cueIndex=\(low)")
+            diagnostic("CUE ENTER: \(label); callbackOffset=\(range.location); cueIndex=\(low); audio=\(audioSnapshot())")
             #endif
         }
         #if os(visionOS)
@@ -669,6 +718,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
                 self.note("SYNTH DID START; isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
+                #if os(tvOS)
+                self.diagnostic("AUDIO AT SYNTH START: \(self.audioSnapshot())")
+                #endif
                 if self.pauseOnStart {
                     self.synthesizer.pauseSpeaking(at: .word)
                     self.paused = true
