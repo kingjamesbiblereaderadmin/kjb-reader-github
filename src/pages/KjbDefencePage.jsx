@@ -58,6 +58,13 @@ const PROTECTED_TERM_BY_CATEGORY = {
   'Living Bible Exposed': 'Living Bible',
   'ESV & NIV Exposed': 'ESV & NIV',
 };
+function formatDefenceResourceLinks(item) {
+  return [
+    item.url ? `${item.label || 'Part 1'}: ${item.url}` : '',
+    item.url2 ? `${item.label2 || 'Part 2'}: ${item.url2}` : '',
+  ].filter(Boolean).join('\n  ');
+}
+
 function renderCategoryName(name) {
   const term = PROTECTED_TERM_BY_CATEGORY[name];
   const idx = term ? name.indexOf(term) : -1;
@@ -273,7 +280,7 @@ export default function KjbDefencePage() {
     categories.forEach((cat) => {
       html += `<h2 translate="no" style="font-size:15pt;margin:24pt 0 8pt 0;border-bottom:1px solid #ccc;padding-bottom:4pt;">${esc(cat.name)}</h2>`;
       cat.items.forEach((it) => {
-        html += `<h3 translate="no" style="font-size:13pt;margin:12pt 0 2pt 0;">${esc(it.title)}</h3><p style="font-size:11pt;line-height:1.5;margin:0 0 4pt 0;">${esc(it.desc)}</p><p style="font-size:10pt;color:#2a5ac8;margin:0 0 4pt 0;">${esc(it.url)}</p>`;
+        html += `<h3 translate="no" style="font-size:13pt;margin:12pt 0 2pt 0;">${esc(it.title)}</h3><p style="font-size:11pt;line-height:1.5;margin:0 0 4pt 0;">${esc(it.desc)}</p><p style="font-size:10pt;color:#2a5ac8;margin:0 0 4pt 0;">${esc(formatDefenceResourceLinks(it).replace(/\n/g, '<br>'))}</p>`;
       });
     });
     printHtml(html);
@@ -317,7 +324,7 @@ export default function KjbDefencePage() {
           </button>
           <button
             onClick={() => {
-              const bullet = (i) => `• ${i.title}:\n  ${i.desc}\n  ${i.url}`;
+              const bullet = (i) => `• ${i.title}:\n  ${i.desc}\n  ${formatDefenceResourceLinks(i)}`;
               const text = `KJB Defence:\n\n${categories.map((cat) => `${cat.name}:\n\n${cat.items.map(bullet).join('\n\n')}`).join('\n\n')}`;
               navigator.clipboard.writeText(text);
               toast.success('Copied all resources to clipboard.');
@@ -377,7 +384,7 @@ export default function KjbDefencePage() {
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <CopyButton
-                        text={`${cat.name}:\n\n${cat.items.map((i) => `• ${i.title}\n  ${i.desc}\n  ${i.url}`).join('\n\n')}`}
+                        text={`${cat.name}:\n\n${cat.items.map((i) => `• ${i.title}\n  ${i.desc}\n  ${formatDefenceResourceLinks(i)}`).join('\n\n')}`}
                         className={`p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 ${cat.style.color} cursor-pointer`}
                       />
                       <ChevronDown className={`w-4 h-4 ${cat.style.color} transition-transform ${isOpen ? 'rotate-180' : ''}`} />
