@@ -16,6 +16,7 @@ import { secrets } from 'base44:runtime';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
+import { buildSsml } from '../../shared/azureSpeech.ts';
 
 const ENGINE = 'azure';
 
@@ -118,15 +119,6 @@ async function sha256Hex(text: string) {
 // a verse identically. The table, the "-eth" splits and the spoken text used to
 // sit here; they moved there so both callers share one copy.
 
-function xmlEscape(value: string) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
 async function azureViaProxy(text: string, voice: string) {
   try {
     const upstream = await fetch(AZURE_PROXY_URL, {
@@ -156,7 +148,7 @@ async function azureSpeech(text: string, voice: string) {
   const key = secrets.get('Azure');
   const region = 'southeastasia';
   if (!key) return azureViaProxy(text, voice);
-  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${xmlEscape(text)}</voice></speak>`;
+  const ssml = buildSsml(text, voice, IPA_NAMES);
   let upstream: Response;
   try {
     upstream = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {

@@ -35,10 +35,14 @@ function ssmlBody(text: string, ipa: Record<string, string>) {
   return out + xmlEscape(text.slice(last));
 }
 
+export function buildSsml(text: string, voice: string, ipa: Record<string, string> = {}) {
+  return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${ssmlBody(text, ipa)}</voice></speak>`;
+}
+
 export async function synthesizeSpeech(text: string, voice: string, ipa: Record<string, string> = {}) {
   const key = secrets.get('Azure');
   if (!key) throw new Error('Speech key is not configured');
-  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${ssmlBody(text, ipa)}</voice></speak>`;
+  const ssml = buildSsml(text, voice, ipa);
   const response = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
     headers: {
