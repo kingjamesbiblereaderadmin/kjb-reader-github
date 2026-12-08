@@ -1894,11 +1894,10 @@ export default function BibleReader() {
   const stanzaList = useMemo(() => verses
     .filter((v) => v.heading && Number(v.verse))
     .map((v) => ({ verse: Number(v.verse), heading: v.heading })), [verses]);
-  const titlePageSpoken = isViewingTitlePage ? (pos.abbr === 'GEN'
-    ? "The Holy Bible. Containing the Old and New Testaments. Translated out of the original tongues, and with the former translations diligently compared and revised, by His Majesty's special command. Appointed to be read in churches. Authorised King James Bible."
-    : pos.abbr === 'MAT'
-      ? "The New Testament of our Lord and Saviour Jesus Christ. Translated out of the original Greek, and with the former translations diligently compared and revised, by His Majesty's special command. Appointed to be read in churches."
-      : `${book?.testament === 'new' ? 'New Testament' : 'Old Testament'}. ${book?.name || ''}. ${book?.chapters || 0} ${book?.chapters === 1 ? 'chapter' : 'chapters'}.`) : '';
+  // A cover page is announced by its book's full name, not read out: the cover
+  // itself is a page to look at, and the chapter it opens then says only its
+  // number, with the superscription or stanza name if the chapter prints one.
+  const titlePageSpoken = isViewingTitlePage ? (book?.name || '') : '';
   // The player is rendered in both header states (the toolbar becomes the slim
   // bar when the header is hidden), so hiding the header no longer unmounts it.
   const ttsAttached = ttsPlayerVisible;

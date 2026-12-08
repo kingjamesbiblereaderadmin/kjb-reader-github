@@ -362,14 +362,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       // whenever the book changes after that. A refresh, or starting on chapter
       // 2 rather than chapter 1, is a fresh start: "Genesis, chapter 2", not a
       // bare "Chapter 2" with no word of where you are.
-      // A title page speaks its own words and names no book, so the chapter
-      // that follows it must still say where the reader is: rolling from the
-      // New Testament title page into Matthew 1 announced only "Chapter one".
-      const bookChanged = announcedRef.current !== fullName || prev.chapter === 0;
+      // A cover page names its book as it opens, so rolling from it into
+      // chapter 1 is a continuation like any other: "Chapter one", with the
+      // superscription or stanza name if the chapter prints one.
+      const bookChanged = announcedRef.current !== fullName;
       // Full titles and chapter numbers have separate, offline-ready recordings.
-      // The title page's own clip names neither book nor chapter, so it must
-      // not count as the announcement that has already said where we are.
-      if (!titleText) announcedRef.current = fullName;
+      announcedRef.current = fullName;
       skipScrollRef.current = true;
       followRef.current = true;
       tts.start(1, titleText ? null : bookAnnouncement(bookKey, spokenBook(fullName), chapter, bookChanged));
@@ -619,11 +617,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // only need "Chapter 4". Marking it here is what keeps continuous playback
     // from naming the book again at a chapter boundary, which used to happen
     // whenever the player briefly went idle between chapters.
-    // A title page ("The New Testament of our Lord and Saviour Jesus Christ…")
-    // is not a book name, so a session that starts there has still announced
-    // nothing: the chapter it rolls into must say "Matthew, chapter 1" rather
-    // than a bare "Chapter 1" with no word of which book is open.
-    announcedRef.current = chapter >= 1 ? (bookName || label) : null;
+    // A cover page names its book as it opens, so a session that starts there
+    // has already said where the reader is: the chapter it rolls into needs
+    // only its own number.
+    announcedRef.current = bookName || label;
     tts.start(verse, intro);
   };
 
@@ -636,7 +633,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     if (tts.resumeSaved()) {
       autoContinuingRef.current = false;
       showPlayerForStart();
-      announcedRef.current = chapter >= 1 ? (bookName || label) : null;
+      announcedRef.current = bookName || label;
       return;
     }
     playFrom(firstVisibleVerse() ?? startVerse);

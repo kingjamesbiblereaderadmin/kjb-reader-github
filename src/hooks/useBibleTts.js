@@ -254,12 +254,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const clips = useMemo(() => {
     const list = [];
     const key = chapterKey || '';
-    // A title page ("The Holy Bible…", "The New Testament…", a book's own title
-    // page) is spoken as one piece before its chapter 1: it is the page the
-    // reader is looking at, so listening starts there and rolls on into the text.
-    const title = cleanVerseForSpeech(titleText);
-    if (title) {
-      list.push({ verse: 0, kind: 'title', text: title, ref: `${key}:title` });
+    // A cover page is not read out line by line. Listening says where the reader
+    // is — the book's full name, the recording already filed for it — and the
+    // chapter that follows adds its own number ("Chapter one") with the
+    // superscription or stanza name if it prints one.
+    const cover = cleanVerseForSpeech(titleText);
+    if (cover) {
+      list.push({ verse: 0, kind: 'title', text: cover, ref: `${key}:book-full` });
       return list;
     }
     const sub = cleanVerseForSpeech(subscript);
