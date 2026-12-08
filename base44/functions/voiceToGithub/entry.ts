@@ -14,8 +14,11 @@ import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../s
 import { githubHeaders } from '../../shared/audioArchive.ts';
 
 const VOICE = 'en-GB-RyanNeural';
-// Six at once keeps the speech service and the upload API both comfortable.
-const CONCURRENCY = 6;
+// Sixteen at once is the sweet spot: about four times the old pace, and it
+// stays under GitHub's secondary rate limit. Twenty-four went faster still but
+// tripped that limit on the burst of uploads into one book's release, and those
+// verses had to be voiced a second time.
+const CONCURRENCY = 16;
 const SAVE_EVERY = 30;
 
 async function sha256Hex(text: string) {
