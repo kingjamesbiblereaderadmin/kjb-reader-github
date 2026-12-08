@@ -5,7 +5,7 @@
     "hash": {
       "type": "string",
       "maxLength": 64,
-      "description": "sha256 of voice + spoken text \u2014 the cache key"
+      "description": "sha256 of voice + spoken text - the cache key"
     },
     "voice": {
       "type": "string",
@@ -14,7 +14,7 @@
     },
     "chars": {
       "type": "integer",
-      "description": "Characters sent to ElevenLabs (what was billed)"
+      "description": "Characters sent to the speech service (what was billed)"
     },
     "url": {
       "type": "string",
