@@ -37,6 +37,13 @@ function CopyButton({ text, className }) {
   );
 }
 
+function formatResourceLinks(item) {
+  return [
+    item.url ? `${item.label || 'Part 1'}: ${item.url}` : '',
+    item.url2 ? `${item.label2 || 'Part 2'}: ${item.url2}` : '',
+  ].filter(Boolean).join('\n');
+}
+
 function DiscordIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -135,7 +142,7 @@ export default function ResourcesPage() {
     RESOURCES.forEach((section) => {
       html += `<h2 style="font-size:15pt;margin:24pt 0 8pt 0;border-bottom:1px solid #ccc;padding-bottom:4pt;">${esc(section.category)}</h2>`;
       section.items.forEach((item) => {
-        html += `<h3 style="font-size:13pt;margin:12pt 0 2pt 0;">${esc(item.title)}</h3><p style="font-size:11pt;line-height:1.5;margin:0 0 4pt 0;">${esc(item.desc)}</p><p style="font-size:10pt;color:#2a5ac8;margin:0 0 4pt 0;">${esc(item.url)}</p>`;
+        html += `<h3 style="font-size:13pt;margin:12pt 0 2pt 0;">${esc(item.title)}</h3><p style="font-size:11pt;line-height:1.5;margin:0 0 4pt 0;">${esc(item.desc)}</p><p style="font-size:10pt;color:#2a5ac8;margin:0 0 4pt 0;">${esc(formatResourceLinks(item).replace(/\n/g, '<br>'))}</p>`;
       });
     });
 
@@ -501,7 +508,7 @@ export default function ResourcesPage() {
                   </div>
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <CopyButton 
-                      text={`${section.category}\n\n${section.items.map(item => `${item.title}\n${item.desc}\n${item.url}`).join('\n\n')}`} 
+                      text={`${section.category}\n\n${section.items.map(item => `${item.title}\n${item.desc}\n${formatResourceLinks(item)}`).join('\n\n')}`} 
                       className={`p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 ${section.color} transition-colors cursor-pointer`} 
                     />
                     {section.expandable &&
@@ -535,7 +542,7 @@ export default function ResourcesPage() {
                           </p>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0 mt-1">
-                          <CopyButton text={item.url} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" />
+                          <CopyButton text={`${item.title}\n${item.desc}\n${formatResourceLinks(item)}`} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" />
                           <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-accent transition-colors" />
                         </div>
                       </div>
