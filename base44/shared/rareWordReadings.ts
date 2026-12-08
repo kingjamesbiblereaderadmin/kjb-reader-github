@@ -5,7 +5,10 @@
 //
 // What is in it, and why each one is here: the printed spelling misleads the
 // voice, so the word would be said from its letters.
-//   houghed     "hough" is hock - "hokt", not "howed"
+//   houghed     "hough" is an alternative form of hock - Wiktionary gives UK
+//               /hɒk/, homophone of hock, and houghed as its past tense, so
+//               "hokt". Its obsolete /hʌf/ is where a "huffed" reading comes
+//               from; it is not the standard one.
 //   withs       withes, the cords of Samson's binding - "withz"
 //   pourtrayed  the old spelling of portrayed - "por-TRAYD"
 //   ospray      the osprey - "OSS-pray"
