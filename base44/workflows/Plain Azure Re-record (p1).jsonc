@@ -1,0 +1,48 @@
+{
+  "name": "Plain Azure Re-record (p1)",
+  "description": "Re-records every previously overridden verse as plain Azure speech, filed under the p1 key. Verses already on p1 are skipped; an empty queue generates no speech.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Singapore",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "after_count",
+      "ends_on_date": null,
+      "ends_after_count": 40
+    }
+  },
+  "definition": {
+    "do": [
+      {
+        "rerecord_plain": {
+          "call": "invoke_backend_function",
+          "then": "end",
+          "with": {
+            "args": {
+              "backfill": true,
+              "plain": true
+            },
+            "function_name": "repairPronunciationBatch"
+          },
+          "x-base44": {
+            "description": "Skips verses already on p1",
+            "title": "Re-record overridden verses (plain)"
+          }
+        }
+      }
+    ],
+    "document": {
+      "dsl": "1.0.0",
+      "name": "plain_azure_rerecord",
+      "namespace": "base44",
+      "version": "1.0"
+    }
+  }
+}
