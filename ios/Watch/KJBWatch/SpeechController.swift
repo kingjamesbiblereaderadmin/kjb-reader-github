@@ -260,14 +260,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
-                var voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
-                // Apple TV's system voice can leave an audible artefact at the
-                // Aleph-to-verse boundary with the ordinary English spelling.
-                // Use a speech-only respelling; printed text and highlighting
-                // continue to show the original "ALEPH" heading.
-                if heading.caseInsensitiveCompare("Aleph") == .orderedSame {
-                    voiceHeading = "Ah-lef"
-                }
+                let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
             }
             // Speech omits the printed pilcrow, but the line highlighter
@@ -363,7 +356,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Do not queue audible speech behind a timed warm-up delay. Wait
             // for AVSpeechSynthesizer's completion callback so the first
             // chapter begins only after the silent render has fully finished.
-            let warmup = AVSpeechUtterance(string: "the")
+            // Prime the exact heading pronunciation used at the reported
+            // first-play boundary. A generic function word did not exercise
+            // the same phonemes as the Aleph stanza heading.
+            let warmup = AVSpeechUtterance(string: "Aleph")
             warmup.voice = utterance.voice
             warmup.rate = utterance.rate
             warmup.volume = 0
