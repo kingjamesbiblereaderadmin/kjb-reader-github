@@ -218,10 +218,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // A comma keeps the stanza heading connected to its first verse.
-                // Ellipses caused an audible cut at this exact Apple TV boundary.
+                // Do not append punctuation to Psalm stanza headings on Apple TV.
+                // The comma itself was leaving an audible artefact between the
+                // heading (for example, "Aleph") and the first verse. The normal
+                // inter-cue space is enough to keep the words separate.
                 if case .heading = kind {
-                    if !".!?;:,".contains(final) { text += "," }
+                    break
                 } else if !".!?;:…".contains(final) {
                     text += " …"
                 }
