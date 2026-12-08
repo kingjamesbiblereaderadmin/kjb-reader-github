@@ -63,7 +63,9 @@ export const PRONOUNCE: Record<string, string> = {
   ramothgilead: 'RAY-moth-GIL-ee-ad',
   habakkuk: 'huh-BAK-uhk',
   melchizedek: 'mel-KIZ-uh-dek',
-  methuselah: 'muh-THOO-zuh-luh',
+  // "muh-THOO-zuh-luh" dropped the "y" glide and came out "mother Zulu", so
+  // the glide is written in: muh-THYOO-zuh-luh (məˈθjuːzələ).
+  methuselah: 'muh-THYOO-zuh-luh',
   jehoshaphat: 'juh-HOSH-uh-fat',
   belshazzar: 'bel-SHAZ-er',
   zerubbabel: 'zuh-RUB-uh-bel',

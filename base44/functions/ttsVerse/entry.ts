@@ -164,7 +164,8 @@ const PRONOUNCE: Record<string, string> = {
   ramothgilead: 'RAY-moth-GIL-ee-ad',
   habakkuk: 'huh-BAK-uhk',
   melchizedek: 'mel-KIZ-uh-dek',
-  methuselah: 'muh-THOO-zuh-luh',
+  // Keeps the "y" glide: məˈθjuːzələ, not "muh-THOO-zuh-luh".
+  methuselah: 'muh-THYOO-zuh-luh',
   jehoshaphat: 'juh-HOSH-uh-fat',
   belshazzar: 'bel-SHAZ-er',
   zerubbabel: 'zuh-RUB-uh-bel',
