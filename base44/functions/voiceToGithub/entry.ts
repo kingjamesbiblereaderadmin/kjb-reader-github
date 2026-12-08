@@ -15,7 +15,7 @@ import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipTag, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
-import { nameTargetsForBook, NAME_REVISION } from '../../shared/nameTargets.ts';
+import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 // The speech service is the slow part (a few seconds a verse), so the pace is
@@ -37,7 +37,7 @@ const SAVE_EVERY = 20;
 const QUEUE_KEY = 'plain_queue';
 // Where the name re-voice pass has got to. Its own row, so the plain queue and
 // the name pass never move each other's place.
-const NAMES_KEY = 'names_queue';
+const NAMES_KEY = 'pins_queue';
 // One recorder at a time. The app's own five-minute schedule and the GitHub
 // Actions job both call this, and when they ran side by side they voiced the
 // same verses at the same moment: every verse was paid for twice and the
@@ -247,7 +247,7 @@ export default async function (req) {
     const namesUntil = body.namesOnly === true ? deadline : Date.now() + 90000;
     while (nameBook < BOOK_CODES.length && Date.now() < namesUntil && namesFiled < cap) {
       const bookCode = BOOK_CODES[nameBook];
-      const { pending } = await nameTargetsForBook(db, bookCode);
+      const { pending } = await pinTargetsForBook(db, bookCode);
       if (!pending.length) {
         nameBook += 1;
         await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
@@ -274,7 +274,7 @@ export default async function (req) {
       await releaseLock(db, lockId);
       lockId = null;
       return Response.json({
-        names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: NAME_REVISION },
+        names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
         complete,
         failures: failures.slice(0, 20),
       });
@@ -317,7 +317,7 @@ export default async function (req) {
         recorded: namesFiled,
         book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null,
         complete: nameBook >= BOOK_CODES.length,
-        revision: NAME_REVISION,
+        revision: PIN_REVISION,
       },
       book: BOOK_CODES[Math.min(bookIndex, BOOK_CODES.length - 1)] || null,
       remaining: complete ? 0 : (left.remaining ?? 1),
