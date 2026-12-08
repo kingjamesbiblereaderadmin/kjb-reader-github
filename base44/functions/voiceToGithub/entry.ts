@@ -30,7 +30,7 @@ const CONCURRENCY = 20;
 // GitHub refuses more than about eighty file uploads a minute for one account.
 // Recording is paced by this, not by the speech service (which voices far
 // faster than this allows), so the spacing sits just under that ceiling.
-const UPLOAD_INTERVAL_MS = 800;
+const UPLOAD_INTERVAL_MS = 700;
 const SAVE_EVERY = 20;
 // Where the queue has got to. Kept in the database so a call picks up exactly
 // where the last one stopped instead of searching for the gap every time.
@@ -183,7 +183,11 @@ export default async function (req) {
     const failures: { ref: string; error: string }[] = [];
     const rows: any[] = [];
     let recorded = 0;
-    const deadline = Date.now() + 235000;
+    // Ten minutes of continuous work per call. The uploads are the ceiling
+    // (GitHub allows about eighty a minute), so the fastest run is one that
+    // never stops to be restarted: every restart costs the queueing wait and
+    // the first book's scan before a single verse goes up.
+    const deadline = Date.now() + 600000;
     // A bounded run (used to check the path end to end) voices only this many.
     const cap = Number(body.limit) > 0 ? Number(body.limit) : Infinity;
 
@@ -193,7 +197,15 @@ export default async function (req) {
       // A row already in the library is already voiced; never store it twice.
       const have = await db.entities.TtsClip.filter({ ref: { $in: batch.map((r) => r.ref) } }, { limit: 500 });
       const seen = new Set((have.items || have).map((r) => r.ref));
-      const fresh = batch.filter((r) => !seen.has(r.ref));
+      // Never file the same verse twice. The library is keyed by its ref, so a
+      // repeat would be a second row for a take that already exists and the
+      // reader would play that verse twice; seen grows as the batch is filtered
+      // so a ref repeated inside one batch is caught too.
+      const fresh = batch.filter((r) => {
+        if (seen.has(r.ref)) return false;
+        seen.add(r.ref);
+        return true;
+      });
       if (!fresh.length) return;
       await db.entities.TtsClip.bulkCreate(fresh);
       recorded += fresh.length;
@@ -260,6 +272,14 @@ export default async function (req) {
       }
     };
 
+    // A run now works for ten minutes at a stretch, longer than the lock's
+    // four-minute staleness window, so the stamp is refreshed between waves.
+    // Without this another caller would read the run as dead and start a second
+    // one, voicing and paying for the same verses twice.
+    const touchLock = async () => {
+      if (lockId) await db.entities.TtsStat.update(lockId, { updated: new Date().toISOString() }).catch(() => {});
+    };
+
     // The verses that print a dictionary name come first: a listener notices a
     // name, there are only about 2,700 of them, and each is filed under :p4 so
     // the audio index serves it in place of the plain take. Every run spends its
@@ -267,7 +287,10 @@ export default async function (req) {
     let nameBook = BOOK_CODES.indexOf((await readCursor(db, NAMES_KEY)) || BOOK_CODES[0]);
     if (nameBook < 0) nameBook = 0;
     let namesFiled = 0;
-    const namesUntil = body.namesOnly === true ? deadline : Date.now() + 90000;
+    // Half the call each, so neither queue is starved: the name pass had a
+    // fixed ninety seconds and spent the rest of the run idle behind the plain
+    // queue, which is what kept its rate at a third of the upload ceiling.
+    const namesUntil = body.namesOnly === true ? deadline : Date.now() + Math.round((deadline - Date.now()) / 2);
     while (nameBook < BOOK_CODES.length && Date.now() < namesUntil && namesFiled < cap) {
       const bookCode = BOOK_CODES[nameBook];
       const { pending } = await pinTargetsForBook(db, bookCode);
@@ -283,6 +306,7 @@ export default async function (req) {
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
         if (rows.length >= SAVE_EVERY) await save();
+        await touchLock();
       }
       // Out of time, or a verse failed: the book stays where it is so the next
       // run comes back for the rest instead of walking past them.
@@ -321,6 +345,7 @@ export default async function (req) {
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) filed += 1; }));
         if (rows.length >= SAVE_EVERY) await save();
+        await touchLock();
       }
       if (at < pending.length) break;
       // Only a book whose verses all went up is left behind; a book with any
