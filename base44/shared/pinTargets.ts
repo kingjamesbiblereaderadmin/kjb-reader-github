@@ -1,0 +1,72 @@
+// The verses whose text prints a word the dictionaries now say.
+//
+// The library was voiced from the printed text, so a reading pinned after a
+// verse was recorded only reaches that verse when the verse is voiced again.
+// Filing the new take under its own key (:p5) is what makes the audio index
+// prefer it without the reader changing: a plain take ranks above every other
+// revision, and a higher number wins, so p5 is served in place of p3 the moment
+// it exists.
+//
+// Only the words that were pinned for the first time are targeted - the Old
+// Testament names (mobyIpaNames.ts) and the archaic vocabulary
+// (wiktionaryArchaic.ts). A verse whose words were already pinned when its take
+// was made is left alone: voicing it again would pay for audio that is already
+// right.
+
+import { loadPceBible, BOOK_ORDER, processVerse } from './biblePceData.ts';
+import { BOOK_CODES } from './bibleBookCodes.ts';
+import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
+import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
+
+export const PIN_REVISION = 'p5';
+
+// Every form of every pinned word: the word itself, its plural, and the "-es"
+// plural of a word that already ends in s. A plural is the same word with an
+// English ending (speechText.ts derives its IPA), so a verse reading "the
+// Jebusites" is re-voiced along with one reading "the Jebusite".
+const PINNED = (() => {
+  const set = new Set<string>();
+  for (const word of [...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES)]) {
+    set.add(word);
+    set.add(`${word}s`);
+    if (/s$/.test(word)) set.add(`${word}es`);
+  }
+  return set;
+})();
+
+const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
+
+function pinnedIn(text: string) {
+  for (const match of text.matchAll(WORD_RE)) {
+    if (PINNED.has(match[0].toLowerCase())) return true;
+  }
+  return false;
+}
+
+export async function pinTargetsForBook(db: any, bookCode: string) {
+  const bible: any = await loadPceBible();
+  const index = BOOK_CODES.indexOf(bookCode);
+  if (index < 0) throw new Error(`Unknown book code: ${bookCode}`);
+  const book = BOOK_ORDER[index];
+  const candidates: { ref: string; text: string; expected: string }[] = [];
+  Object.entries(bible[book] || {}).forEach(([chapter, verses]) => {
+    if (!Array.isArray(verses)) return;
+    verses.forEach((verse: any) => {
+      const text = processVerse(verse, { book, chapter: Number(chapter) }).text;
+      if (!pinnedIn(text)) return;
+      const ref = `${bookCode}:${chapter}:${verse.verse}`;
+      candidates.push({ ref, text, expected: `${ref}:${PIN_REVISION}` });
+    });
+  });
+  const seen = new Set<string>();
+  for (let at = 0; at < candidates.length; at += 500) {
+    const page = await db.entities.TtsClip.filter(
+      { voice: 'en-GB-RyanNeural', ref: { $in: candidates.slice(at, at + 500).map((row) => row.expected) } },
+      { limit: 500 },
+    );
+    (page.items || page).forEach((row: any) => {
+      if (row.url) seen.add(row.ref);
+    });
+  }
+  return { candidates, pending: candidates.filter((row) => !seen.has(row.expected)) };
+}

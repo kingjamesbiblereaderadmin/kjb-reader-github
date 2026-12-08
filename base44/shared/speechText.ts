@@ -10,6 +10,7 @@ import { applyHeteronyms } from './heteronyms.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { MOBY_IPA } from './mobyIpa.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
+import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -292,10 +293,17 @@ export const ETH_SILENT_E: Record<string, string> = {
 const WIKTIONARY_IPA_FLAT: Record<string, string> = Object.fromEntries(
   Object.entries(WIKTIONARY_IPA).map(([word, entry]) => [word, entry.ipa]),
 );
+// The archaic and obscure words, from Wiktionary (wiktionaryArchaic.ts). They
+// are spread last because Wiktionary is the primary source: a word listed there
+// wins over every other table.
+const WIKTIONARY_ARCHAIC_FLAT: Record<string, string> = Object.fromEntries(
+  Object.entries(WIKTIONARY_ARCHAIC).map(([word, entry]) => [word, entry.ipa]),
+);
 export const IPA_NAMES: Record<string, string> = {
   ...MOBY_IPA_NAMES,
   ...MOBY_IPA,
   ...WIKTIONARY_IPA_FLAT,
+  ...WIKTIONARY_ARCHAIC_FLAT,
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
@@ -304,7 +312,7 @@ export const IPA_NAMES: Record<string, string> = {
 const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
   ? `${ipa}ɪz`
   : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
-for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA })) {
+for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...WIKTIONARY_ARCHAIC_FLAT })) {
   IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
