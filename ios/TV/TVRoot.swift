@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreImage.CIFilterBuiltins
 
 private extension Notification.Name {
     static let tvSearchJumpToTop = Notification.Name("tvSearchJumpToTop")
@@ -680,6 +681,7 @@ private struct TVReader: View {
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
     @State private var continueReading = true
+    @State private var showingDiagnosticsQR = false
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -1280,6 +1282,20 @@ private struct TVReader: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        showingDiagnosticsQR = true
+                    } label: {
+                        Label("Share Diagnostics (QR Code)", systemImage: "qrcode")
+                            .kjbFont(16)
+                    }
+                    .focused($focusedControl, equals: "listen-diagnostics-share")
+                    .sheet(isPresented: $showingDiagnosticsQR) {
+                        TVDiagnosticsQRSheet(
+                            text: "KJB READER AUDIO DIAGNOSTICS\n" +
+                                speech.diagnosticLog.split(separator: "\n").reversed().prefix(8).joined(separator: "\n") +
+                                "\n" + TVFocusSound.diagnosticSummary
+                        )
+                    }
                     #endif
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
@@ -2789,4 +2805,47 @@ private struct TVWelcome: View {
         .onAppear { DispatchQueue.main.async { ready = true } }
     }
 
+}
+
+/// Displays recent Apple TV speech events as a plain-text QR payload.
+private struct TVDiagnosticsQRSheet: View {
+    let text: String
+
+    private var qrImage: UIImage? {
+        let payload = String(text.suffix(1200))
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(payload.utf8)
+        filter.correctionLevel = "L"
+        guard let output = filter.outputImage else { return nil }
+        let scaled = output.transformed(by: CGAffineTransform(scaleX: 8, y: 8))
+        guard let cgImage = CIContext().createCGImage(scaled, from: scaled.extent) else { return nil }
+        return UIImage(cgImage: cgImage)
+    }
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Text("AUDIO DIAGNOSTICS").font(.title2.bold())
+            if let qrImage {
+                Image(uiImage: qrImage)
+                    .interpolation(.none)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 420, height: 420)
+                    .background(Color.white)
+                    .padding(12)
+            } else {
+                Text("Unable to create the diagnostics QR code.")
+            }
+            Text("Open the Camera app on your iPhone and scan this code. Choose Copy to copy the diagnostic text, then paste it into your ChatGPT conversation.")
+                .font(.body)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 760)
+            Text("Only the latest diagnostic events are included.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button("Done") { }
+                .font(.headline)
+        }
+        .padding(36)
+    }
 }
