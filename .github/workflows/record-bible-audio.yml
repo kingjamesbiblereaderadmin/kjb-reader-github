@@ -36,10 +36,26 @@ jobs:
             echo "KJB_CRON_TOKEN is not set for this repository." >&2
             exit 1
           fi
+          # Progress is printed pass by pass and written to the run's summary
+          # page, so a run can be followed without reading the raw responses:
+          # which book each queue has reached, how fast it is going and how long
+          # the rest will take.
+          started=$(date +%s)
+          total_plain=0
+          total_names=0
+          remaining=1
+          rate=0
+          eta=unknown
+          {
+            echo "### Recording"
+            echo ""
+            echo "| Pass | Plain voiced | Names voiced | Plain at | Names at | Left to voice | Verses/min | ETA |"
+            echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
           for pass in 1 2 3 4; do
             body=$(curl -sS --max-time 660 -w '\n%{http_code}' -X POST \
               'https://kingjamesbiblereader.base44.app/functions/voiceToGithub' \
-              -H "x-kjb-bulk-token: ${TOKEN}" \
+              -H "x-kjb-bulk-token: $TOKEN" \
               -H 'content-type: application/json' \
               -d '{}') || true
             code=$(printf '%s' "$body" | tail -n1)
@@ -48,19 +64,43 @@ jobs:
             echo "$json"
             if [ "$code" != "200" ]; then
               echo "This pass failed; trying the next one." >&2
+              echo "| $pass | failed (HTTP $code) | - | - | - | - | - | - |" >> "$GITHUB_STEP_SUMMARY"
               sleep 20
               continue
             fi
-            remaining=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("remaining"); print(r if isinstance(r,int) else 1)')
-            recorded=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("recorded"); print(r if isinstance(r,int) else 0)')
-            echo "remaining: $remaining (recorded $recorded this pass)"
+            read -r status remaining recorded names_recorded book names_book <<< "$(printf '%s' "$json" | python3 -c '
+import json,sys
+d = json.load(sys.stdin)
+num = lambda v, f: v if isinstance(v, int) else f
+n = d.get("names") or {}
+status = "rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok"
+print(status, num(d.get("remaining"), 1), num(d.get("recorded"), 0), num(n.get("recorded"), 0), d.get("book") or "-", n.get("book") or "-")
+')"
+            total_plain=$((total_plain + recorded))
+            total_names=$((total_names + names_recorded))
+            elapsed=$(( $(date +%s) - started ))
+            read -r rate eta <<< "$(python3 -c '
+import sys
+left, done, secs = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+per_sec = done / secs if secs > 0 else 0
+print(f"{per_sec * 60:.1f}", "done" if left <= 0 else ("unknown" if per_sec <= 0 else f"{left / per_sec / 3600:.1f} h"))
+' "$remaining" "$total_plain" "$elapsed")"
+            echo "$status: plain +$recorded at $book, corrected names +$names_recorded at $names_book, $remaining verses left, $rate/min, ETA $eta ($elapsed s so far)"
+            echo "| $pass | +$recorded | +$names_recorded | $book | $names_book | $remaining | $rate | $eta |" >> "$GITHUB_STEP_SUMMARY"
             printf '%s %s\n' "$remaining" "$recorded" > progress.txt
             if [ "$remaining" -le 0 ]; then
               echo "Audio library complete."
               break
             fi
+            if [ "$status" = "rate-limited" ] || [ "$status" = "paused" ]; then
+              break
+            fi
             sleep 5
           done
+          {
+            echo ""
+            echo "**This run:** $total_plain plain verses and $total_names corrected names voiced. **$remaining left to voice, ETA $eta.**"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # The offline packs are rebuilt by this same run once every verse has been
       # voiced: each book's archive is repopulated from the library, so a pack
@@ -81,6 +121,12 @@ jobs:
             echo "Verses are still missing; the packs wait until the library is complete."
             exit 0
           fi
+          {
+            echo "### Offline packs"
+            echo ""
+            echo "| Pass | Books rebuilt | Books left |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
           for pass in 1 2 3; do
             body=$(curl -sS --max-time 260 -w '\n%{http_code}' -X POST \
               'https://kingjamesbiblereader.base44.app/functions/refreshAudioBundles' \
@@ -100,8 +146,12 @@ jobs:
             left=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("remainingBooks"); print(r if isinstance(r,int) else 0)')
             if [ "$waiting" -gt 0 ]; then
               echo "$waiting verses still wait to be voiced; the packs follow once they are."
+              echo "| $pass | waiting on $waiting verses | - |" >> "$GITHUB_STEP_SUMMARY"
               break
             fi
+            updated=$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); u=d.get("updatedBooks"); print(len(u) if isinstance(u,list) else 0)')
+            echo "rebuilt $updated books this pass, $left left"
+            echo "| $pass | $updated | $left |" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' "$left" > packs.txt
             if [ "$left" -le 0 ]; then
               echo "Offline packs up to date."
