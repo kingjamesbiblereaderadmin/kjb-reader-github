@@ -27,7 +27,7 @@ export default function RecordingProgressSummary({ status }) {
         <div><dt className="text-muted-foreground">Recent pace</dt><dd className="tabular-nums">{status.recordingsPerMinute == null ? 'Not available yet' : `${Math.round(status.recordingsPerMinute)} clips/minute`}</dd></div>
         <div><dt className="text-muted-foreground">Last recording saved</dt><dd>{status.lastRecordingAt ? serverDate(status.lastRecordingAt).toLocaleString() : 'None yet'}</dd></div>
       </dl>
-      <p className="text-sm text-muted-foreground">The estimate uses the last 15 minutes of recording activity, including gaps between batches. It can change and does not include packaging, app builds or listening review.</p>
+      <p className="text-sm text-muted-foreground">The estimate uses the pace of the most recent recording run, so time spent idle between runs is not counted. It can change and does not include packaging, app builds or listening review.</p>
       <p className="text-sm text-muted-foreground">Recording completion does not verify pronunciation. The Apple TV sound issue is separate from this recorded audio library.</p>
     </section>
   );

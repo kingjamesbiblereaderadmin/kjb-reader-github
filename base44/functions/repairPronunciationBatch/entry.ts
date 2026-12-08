@@ -48,15 +48,37 @@ export default async function(req) {
       // paths do not pay for this extra query. Actual completion still uses
       // distinct expected references from the inventory, never a raw row count.
       const checkedAt = new Date();
-      const recent = await db.entities.TtsClip.count({
+      // Pace is measured over the stretch of time that was actually recording,
+      // not over the whole fifteen-minute window. Recording happens in runs, so
+      // a quarter of an hour usually contains a minute or two of voicing and
+      // thirteen minutes of standing idle; dividing by all fifteen made a
+      // forty-minute job read as a day and a half. Walk back from the newest
+      // clip while the clips keep coming (a pause of over two minutes ends the
+      // run) and divide by that run's own duration.
+      const recentPage = await db.entities.TtsClip.filter({
         voice: status.voice,
         ref: { $regex: body.plain === true ? `^[A-Z0-9]{3}:\\d+:\\d+:${PLAIN_REVISION}$` : '^[A-Z0-9]{3}:\\d+:\\d+:[hv]\\d+$' },
         created_date: { $gte: new Date(checkedAt.getTime() - 900000).toISOString() },
-      });
+      }, { sort: '-created_date', limit: 500 });
+      const recentRows = recentPage.items || recentPage;
+      const stamp = (value) => Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
+      const newest = recentRows.length ? stamp(recentRows[0].created_date) : null;
+      let oldest = newest;
+      let recent = 0;
+      for (const row of recentRows) {
+        const at = stamp(row.created_date);
+        if (oldest - at > 120000) break;
+        oldest = at;
+        recent += 1;
+      }
+      // At least a minute, so two clips landing together cannot read as a rate
+      // of thousands a minute.
+      const runMinutes = recent ? Math.max(1, (newest - oldest) / 60000) : null;
+      const perMinute = recent ? recent / runMinutes : null;
       const lastRecordingAt = Object.values(latestByBook).sort().at(-1) || null;
       return Response.json({ ...status, checkedAt: checkedAt.toISOString(), lastRecordingAt,
-        recordingsPerMinute: recent > 0 ? recent / 15 : null,
-        etaSeconds: !pending.length ? 0 : recent > 0 ? Math.ceil(pending.length * 900 / recent) : null });
+        recordingsPerMinute: perMinute,
+        etaSeconds: !pending.length ? 0 : perMinute ? Math.ceil(pending.length * 60 / perMinute) : null });
     }
     if (!pending.length) return Response.json(status);
     // Each pass voices a full batch (the bulk endpoint's own maximum), so a run
