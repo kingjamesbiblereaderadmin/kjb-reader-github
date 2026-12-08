@@ -60,7 +60,8 @@ async function sha256Hex(text: string) {
 
 // The respellings, the "-eth" splits and the spoken text itself live in
 // ../../shared/speechText.ts, so this endpoint and the off-platform runner voice
-// a verse identically.
+// a verse identically. The table, the "-eth" splits and the spoken text used to
+// sit here; they moved there so both callers share one copy.
 
 function xmlEscape(value: string) {
   return value
