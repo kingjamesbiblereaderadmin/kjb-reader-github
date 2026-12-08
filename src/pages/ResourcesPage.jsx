@@ -70,8 +70,8 @@ const RESOURCES = [
         label: 'Watch on YouTube',
       },
       {
-        title: 'Additional KJB Resource Video',
-        desc: 'Additional video resource for KJB study.',
+        title: '2017-02-07 Dr. Sam Gipp - The Greek Game - Agape, Phileo',
+        desc: 'Dr. Sam Gipp discusses the Greek words agape and phileo in this teaching.',
         url: 'https://www.youtube.com/watch?v=oP8Wf1yDshI',
         label: 'Watch on YouTube',
       },
