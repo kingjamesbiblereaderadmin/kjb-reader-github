@@ -81,11 +81,25 @@ enum TVFocusSound {
     /// only inherits the answer is silenced through the class that declares it,
     /// so nothing has to be covered twice.
     private static func cover(_ cls: AnyClass?) {
-        guard let cls, let method = class_getInstanceMethod(cls, selector) else { return }
+        guard let cls else { return }
+
+        // UIFocusEnvironment declares this as an optional Objective-C method.
+        // UIView/UIViewController do not necessarily have an implementation
+        // for the runtime to replace. Install our fallback directly on those
+        // base classes so every descendant inherits a real sound decision.
+        guard let method = class_getInstanceMethod(cls, selector) else {
+            _ = class_addMethod(cls, selector, replacementIMP, "@@:@")
+            return
+        }
+
         let implementation = method_getImplementation(method)
-        // Already ours: nothing of this class's own to keep.
+        // Already ours: this class inherits the installed fallback, or was
+        // covered on an earlier pass. Do not replace it or lose its original.
         guard implementation != replacementIMP else { return }
 
+        // If this class merely inherits the implementation, replace the
+        // declaring class once. This preserves the original implementation
+        // for subclasses that provide their own focus sound.
         var declaring = cls
         while let parent = class_getSuperclass(declaring),
               let inherited = class_getInstanceMethod(parent, selector),
