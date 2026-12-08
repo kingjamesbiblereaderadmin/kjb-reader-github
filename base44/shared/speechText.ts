@@ -5,7 +5,7 @@
 // module, so a verse voiced off-platform sounds exactly like one voiced here.
 
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
-import { splitVerbEndings, splitEstVerbs } from './verbEndings.ts';
+import { splitVerbEndings, splitEstVerbs, splitPastSt } from './verbEndings.ts';
 import { applyHeteronyms } from './heteronyms.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { MOBY_IPA } from './mobyIpa.ts';
@@ -399,6 +399,6 @@ export function splitEth(text: string) {
 // reads the word the way the Authorised Version is read aloud: "pleas-eth".
 export function speechText(raw: string) {
   const british = respell(applyHeteronyms(normalizeSpeechText(raw)).text);
-  const plain = splitEstVerbs(splitEth(british), hasIpa);
+  const plain = splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa);
   return { text: plain, changed: false, revision: '' };
 }

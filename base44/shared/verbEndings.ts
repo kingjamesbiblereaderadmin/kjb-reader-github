@@ -35,9 +35,46 @@ const EST_VERBS: Record<string, string> = {
   'couldest': 'could-est', 'shouldest': 'should-est', 'mayest': 'may-est', 'mightest': 'might-est',
 };
 
+// Every word in the Bible that really does end in -est in modern English:
+// superlatives (greatest, holiest) and nouns and adjectives that only look like
+// these verbs (guest, priest, forest, rest). They are read as written. The list
+// is exactly the Bible's own set, taken from a 370,105-word English list, so a
+// verb form can never be mistaken for one of them. Archaic verbs that happen to
+// appear in that word list (carest, diddest, leftest) are deliberately left out:
+// they are two syllables and are split below.
+const MODERN_EST = new Set(`barest basest best chest chiefest choicest closest detest dishonest
+  earnest eldest faintest fairest fastest fattest fewest finest forest goodliest greatest guest
+  harvest highest holiest honest hottest interest lest lightest lowest manifest meanest mightiest
+  modest nest pest poorest priest protest request rest smallest stillest straitest strongest
+  tempest test trimmest vest vilest west wrest youngest`.split(/\s+/));
+
+// One -est verb as it is spoken: the stem, then its own final syllable. A
+// doubled final consonant comes off ("abhorrest" → "abhor-est"), and a stem
+// written with i takes y ("criest" → "cry-est").
+function splitOneEst(word: string) {
+  if (MODERN_EST.has(word.toLowerCase())) return word;
+  const stem = word.slice(0, -3);
+  if (stem.length < 3) return word;
+  const short = stem.replace(/([bcdfghjklmnpqrstvwxz])\1$/i, '$1');
+  const fixed = /i$/i.test(short) ? `${short.slice(0, -1)}y` : short;
+  return `${fixed}-est`;
+}
+
 export function splitEstVerbs(text, hasIpa) {
   return text.replace(/\b([A-Za-z]{2,}est)\b/g, (word) => {
     if (hasIpa(word)) return word;
-    return EST_VERBS[word.toLowerCase()] || word;
+    return EST_VERBS[word.toLowerCase()] || splitOneEst(word);
+  });
+}
+
+// The same verbs with the pronoun's -st added after the past tense: "calledst",
+// "humbledst", "saidst", "didst". A neural voice runs the whole cluster
+// together, so the stem keeps its own ending and the -st follows it.
+export function splitPastSt(text, hasIpa) {
+  return text.replace(/\b([A-Za-z]{3,}dst)\b/g, (word) => {
+    if (hasIpa(word)) return word;
+    if (!/edst$/i.test(word)) return `${word.slice(0, -2)}-st`;
+    const stem = word.slice(0, -4).replace(/([bcdfghjklmnpqrstvwxz])\1$/i, '$1');
+    return `${stem}-edst`;
   });
 }
