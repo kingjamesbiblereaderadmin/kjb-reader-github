@@ -1279,7 +1279,6 @@ private struct TVReader: View {
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .lineLimit(8)
-                        .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     #endif
                     HStack(spacing: 12) {
