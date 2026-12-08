@@ -132,7 +132,7 @@ hydrateUrlCache();
 // the reader waiting part-way through a chapter: a run of short verses is read
 // faster than they can be downloaded, so the next verse arrived late even though
 // the opening ones were ready.
-const LOOK_AHEAD = 5;
+const LOOK_AHEAD = 8;
 const RETRY_DELAYS = [1500, 3500, 7000];
 // How long a clip may sit with a frozen media clock before it is treated as
 // stalled. Long enough to ride out a phone buffering a streamed verse, short
@@ -740,8 +740,10 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // between clips and the handover that follows it.
       if (token === tokenRef.current && list[i + 1]) setHighlightClip(list[i + 1]);
       const nextClip = () => { if (token === tokenRef.current) playAtRef.current?.(i + 1, token); };
-      if (list[i].kind === 'sub') versePauseRef.current.wait(nextClip, 500);
-      else if (list[i].kind === 'verse') versePauseRef.current.wait(nextClip, 250);
+      // The breath between verses: a clip already keeps a whisker of its own
+      // trailing silence (clipTrim), so this is only the extra pause on top.
+      if (list[i].kind === 'sub') versePauseRef.current.wait(nextClip, 350);
+      else if (list[i].kind === 'verse') versePauseRef.current.wait(nextClip, 120);
       else nextClip();
     };
     // What was last HEARD is recorded only once the clip actually sounds. It used

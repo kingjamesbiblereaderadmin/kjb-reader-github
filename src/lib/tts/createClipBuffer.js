@@ -76,7 +76,10 @@ export default function createClipBuffer(resolveUrl) {
     // which left the player waiting on a clip that no longer existed. The cap
     // has to be wider than the look-ahead, or the verses fetched for the reader
     // would be thrown away before their turn came.
-    while (entries.size > 8) {
+    // Must stay wider than the player's look-ahead (8 verses), or the clip it
+    // just fetched for the next verse is evicted before its turn comes and
+    // fetched all over again at the moment it is needed.
+    while (entries.size > 12) {
       const oldest = [...entries.keys()].find((k) => !pinned.has(k));
       if (oldest == null) break;
       entries.get(oldest).release();

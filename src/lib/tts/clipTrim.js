@@ -19,7 +19,7 @@ const queued = new Map(); // url -> promise, so a clip is only ever measured onc
 const SILENCE = 0.02;
 // A whisker of each pause is kept, so no consonant is clipped at either end.
 const KEEP_LEAD = 0.03;
-const KEEP_TAIL = 0.12;
+const KEEP_TAIL = 0.05;
 // A clip is never trimmed by more than this, whatever it measures: a runaway
 // number must not eat into the words.
 const MAX_LEAD = 1.2;

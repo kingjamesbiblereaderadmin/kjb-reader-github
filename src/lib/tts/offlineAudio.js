@@ -34,7 +34,7 @@ const INDEX_REVISION = 'audio-5-wiktionary-stanzas';
 // The index stays on the device until the library itself changes, so it is
 // never re-downloaded on a timer. Asking whether it changed is one tiny
 // request, made at most this often per session rather than per verse.
-const VERSION_CHECK_MS = 10 * 60 * 1000;
+const VERSION_CHECK_MS = 30 * 60 * 1000;
 let versionCheck = { at: 0, version: null };
 const PROGRESS_EVERY = 10;
 
@@ -258,6 +258,42 @@ async function libraryVersion() {
   }
 }
 
+// Downloads the list and replaces the copy on the device.
+async function fetchIndex() {
+  const res = await fetch(indexUrl(), { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`index ${res.status}`);
+  const data = await res.json();
+  if (!data?.books) throw new Error('index is empty');
+  await writeMeta(INDEX_KEY, {
+    generatedAt: data.generatedAt || new Date().toISOString(),
+    label: INDEX_REVISION,
+    revision: data.revision || '',
+    version: data.version || '',
+    count: Number(data.count) || 0,
+    books: data.books,
+  });
+  // A re-voiced verse gets a new clip URL. Clips are kept by verse reference,
+  // so a book already on the device would otherwise keep playing the older
+  // take for ever: any clip whose URL no longer matches the index is dropped
+  // here and fetched again the next time it is needed.
+  await pruneStaleClips(data.books);
+  return data;
+}
+
+// One refresh at a time: every verse lookup asks for the index.
+let refreshing = null;
+function refreshInBackground(stored) {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    const version = await libraryVersion();
+    // No answer means nothing can be compared, so the copy stands rather than
+    // being thrown away and re-downloaded on a guess.
+    if (!version || version === stored.version) return;
+    await fetchIndex();
+  })().catch(() => {}).finally(() => { refreshing = null; });
+  return refreshing;
+}
+
 /**
  * The list of every voiced verse on the server, grouped by book, kept on the
  * device until the library changes. Offline, the copy already here is what
@@ -270,31 +306,17 @@ export async function loadIndex({ force = false } = {}) {
   // stored beside the index so the check survives a reload.
   const usable = stored?.books && stored.label === INDEX_REVISION;
   if (usable && !force) {
-    const version = await libraryVersion();
-    // No answer means nothing can be compared, so the copy stands rather than
-    // being thrown away and re-downloaded on a guess.
-    if (!version || version === stored.version) return stored;
+    // The copy already on the device answers at once. The library is being
+    // re-recorded all day, so its version keeps moving, and waiting for the
+    // fresh multi-megabyte list before the first verse is what made pressing
+    // Listen slow. The check runs behind the reading instead, so the next
+    // press already holds the newer list.
+    refreshInBackground(stored);
+    return stored;
   }
 
   try {
-    const res = await fetch(indexUrl(), { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`index ${res.status}`);
-    const data = await res.json();
-    if (!data?.books) throw new Error('index is empty');
-    await writeMeta(INDEX_KEY, {
-      generatedAt: data.generatedAt || new Date().toISOString(),
-      label: INDEX_REVISION,
-      revision: data.revision || '',
-      version: data.version || '',
-      count: Number(data.count) || 0,
-      books: data.books,
-    });
-    // A re-voiced verse gets a new clip URL. Clips are kept by verse reference,
-    // so a book already on the device would otherwise keep playing the older
-    // take for ever: any clip whose URL no longer matches the index is dropped
-    // here and fetched again the next time it is needed.
-    await pruneStaleClips(data.books);
-    return data;
+    return await fetchIndex();
   } catch (err) {
     if (stored?.books) return stored;
     throw err;
@@ -346,7 +368,9 @@ export async function bookStatus(book) {
  */
 export async function downloadBook(book, onProgress, signal) {
   if (!book) throw new Error('No book to download.');
-  const index = await loadIndex();
+  // Downloading wants the exact list, not the copy the player is reading from:
+  // a book recorded minutes ago is only complete in the newer one.
+  const index = await loadIndex({ force: true });
   const entries = Object.entries(index?.books?.[book] || {});
   if (!entries.length) throw new Error('This book has no audio ready to download yet.');
 
