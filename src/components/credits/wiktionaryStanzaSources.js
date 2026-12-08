@@ -19,9 +19,9 @@ export const wiktionaryStanzaSources = [
   ['SAMECH', 'samekh', 81987126, null],
   ['AIN', 'ayin', 93678587, 'ˈaɪ.ɪn'],
   ['PE', 'pe', 96018081, 'peɪ'],
-  ['TSADDI', 'tsade', 95497996, 'ˈtsɑːdi'],
+  ['TZADDI', 'tsade', 95497996, 'ˈtsɑːdi'],
   ['KOPH', 'qoph', 92944372, 'kɒf'],
-  ['RESCH', 'resh', 93626012, 'ɹɛʃ'],
+  ['RESH', 'resh', 93626012, 'ɹɛʃ'],
   ['SCHIN', 'shin', 95613500, 'ʃɪn'],
   ['TAU', 'tau', 96167191, 'tɔː'],
 ];

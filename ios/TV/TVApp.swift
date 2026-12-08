@@ -10,16 +10,19 @@ struct KJBTVApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TVNarrationHost(speech: speech) {
-                TVRoot()
-                    .environmentObject(store)
-                    .environmentObject(speech)
-                    .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
-                    .environment(\.readerScale, ReaderType.scale(fontStep))
-            }
-            // Navigation retains its normal sound outside narration. While
-            // reading, UIKit focus changes must not inject clicks into speech.
-            .onAppear { speech.prepareAudio() }
+            // The narration host is deliberately NOT wrapped around the whole
+            // app: hosting the root inside a second UIHostingController breaks
+            // the tvOS focus engine, so the home screen stops scrolling and the
+            // remote cannot move between items. Focus and scrolling matter more
+            // than the navigation click, so the app keeps its normal root.
+            TVRoot()
+                .environmentObject(store)
+                .environmentObject(speech)
+                // The audio route opens with the app, so the first press of
+                // Play does not have to switch it while the voice is starting.
+                .onAppear { speech.prepareAudio() }
+                .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
+                .environment(\.readerScale, ReaderType.scale(fontStep))
         }
     }
 }

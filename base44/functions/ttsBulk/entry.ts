@@ -312,6 +312,12 @@ const ETH_SILENT_E: Record<string, string> = {
   'smiteth': 'smite-eth', 'spareth': 'spare-eth', 'striketh': 'strike-eth', 'striveth': 'strive-eth',
   'subdueth': 'subdue-eth', 'sufficeth': 'suffice-eth', 'taketh': 'take-eth', 'tarrieth': 'tarry-eth', 'tasteth': 'taste-eth',
   'troubleth': 'trouble-eth', 'wasteth': 'waste-eth', 'writeth': 'write-eth',
+  // Verbs in -ieth: the stem is really "-fy", and a written "i" closes the
+  // syllable ("pacifi-eth" reads "pa-si-fee-eth"). Keep the y: "pacify-eth".
+  'pacifieth': 'pacify-eth', 'glorifieth': 'glorify-eth', 'justifieth': 'justify-eth',
+  'sanctifieth': 'sanctify-eth', 'satisfieth': 'satisfy-eth', 'multiplieth': 'multiply-eth',
+  'purifieth': 'purify-eth', 'testifieth': 'testify-eth', 'magnifieth': 'magnify-eth',
+  'edifieth': 'edify-eth', 'mortifieth': 'mortify-eth',
 };
 
 // Standard British (RP) pronunciations, written in IPA because that is the
@@ -356,8 +362,12 @@ function splitEth(text: string) {
 // Three or more letters are required before the ending so that short words
 // like "teeth" and "death" are left alone.
 function speechText(raw: string) {
-  // British (RP) standard, checked word by word against Wiktionary's British
-  // entry (CC BY-SA 4.0, credited on the Credits page). Four steps, in order:
+  // Wiktionary is the sole dictionary source (CC BY-SA 4.0, credited in-app).
+  // Psalm 119 letter adaptations carry exact entry revisions in
+  // stanzaPronunciations.ts. Three entries lack complete English IPA and take an
+  // app-supplied approximation instead, so the voice says a word rather than
+  // spelling the letters; unlabelled IPA is not claimed as verified RP.
+  // Four preparation steps, in order:
   //   1. the source markup is cleaned up (apostrophes, pilcrows);
   //   2. the words the AV spells the same but says differently by sense
   //      ("read" reed/red, "lead", "bow", "sow") take the form the verse gives

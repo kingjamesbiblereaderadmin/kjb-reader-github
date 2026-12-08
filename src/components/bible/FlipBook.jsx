@@ -433,6 +433,10 @@ export default React.forwardRef(function FlipBook({
   // are handled exactly, by the visible-share turn below.
   const turnToRef = useRef(turnTo);
   useLayoutEffect(() => { turnToRef.current = turnTo; });
+  // The page on screen, readable from the turn effect below without making the
+  // page number one of its dependencies (a hand turn must not be pulled back).
+  const pageNowRef = useRef(page);
+  useLayoutEffect(() => { pageNowRef.current = page; });
   const spokenAt = !speaking ? '' : speaking.intro || speaking.kind === 'title' ? 'intro'
     : speaking.kind === 'sub' ? '[data-fb-sec="sub"]' : speaking.kind === 'col' ? '[data-fb-sec="col"]'
       : speaking.kind === 'end' ? 'end'
@@ -452,10 +456,17 @@ export default React.forwardRef(function FlipBook({
     const target = spokenAt === 'intro' ? (carry ? page : 0)
       : spokenAt === 'end' ? pageCount - 1 : pageOf(spokenAt, progress, completed);
     if (target == null) return undefined;
+    // A bridged handover leaves the chapter's own first page already printed on
+    // the right of the open spread, with the page just finished still on the
+    // left. It is already in front of the listener, so turning to it — for the
+    // chapter announcement or for verse 1 — was the flip that broke a handover
+    // on the same open page (one column or two). Only text past that page needs
+    // a turn.
+    if (hasBridge && pageNowRef.current <= firstPage && target <= firstPage + 1) return undefined;
     turnToRef.current?.(target);
     // Only when the voice moves or the pages are re-laid: turning by hand stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spokenAt, speaking?.playing, pageCount, step, loading, chapterKey, carry]);
+  }, [spokenAt, speaking?.playing, pageCount, step, loading, chapterKey, carry, hasBridge, firstPage]);
 
   // A verse can run past the foot of the page it starts on, and the voice reads
   // on regardless — so the book used to sit on the page holding only the first

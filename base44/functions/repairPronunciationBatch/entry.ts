@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
-import { PRONUNCIATION_REVISIONS, pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
+import { PRONUNCIATION_REVISIONS, PLAIN_REVISION, pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
 
 // Only the specific repairs found by the whole-Bible text audit are regenerated.
 export default async function(req) {
@@ -43,7 +43,22 @@ export default async function(req) {
       pronunciationStandard: 'Standard British English (Received Pronunciation)', pronunciationVerified: false,
       verificationNote: 'Text scanning and recording completion do not verify spoken pronunciation. Independent listening review is still required.',
       complete: pending.length === 0 };
-    if (body.statusOnly === true || !pending.length) return Response.json(status);
+    if (body.statusOnly === true) {
+      // Read-only progress for the owner's status page. Recording and repair
+      // paths do not pay for this extra query. Actual completion still uses
+      // distinct expected references from the inventory, never a raw row count.
+      const checkedAt = new Date();
+      const recent = await db.entities.TtsClip.count({
+        voice: status.voice,
+        ref: { $regex: body.plain === true ? `^[A-Z0-9]{3}:\\d+:\\d+:${PLAIN_REVISION}$` : '^[A-Z0-9]{3}:\\d+:\\d+:[hv]\\d+$' },
+        created_date: { $gte: new Date(checkedAt.getTime() - 900000).toISOString() },
+      });
+      const lastRecordingAt = Object.values(latestByBook).sort().at(-1) || null;
+      return Response.json({ ...status, checkedAt: checkedAt.toISOString(), lastRecordingAt,
+        recordingsPerMinute: recent > 0 ? recent / 15 : null,
+        etaSeconds: !pending.length ? 0 : recent > 0 ? Math.ceil(pending.length * 900 / recent) : null });
+    }
+    if (!pending.length) return Response.json(status);
     // Each pass voices a full batch (the bulk endpoint's own maximum), so a run
     // gets through the repair list in a few minutes instead of a few hours.
     // Subsequent runs discover only missing revision keys, rather than charging

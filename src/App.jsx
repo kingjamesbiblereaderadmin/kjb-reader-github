@@ -10,6 +10,7 @@ import { HeaderHideProvider } from '@/lib/HeaderHideContext';
 import { SoftReloadProvider, useSoftReload } from '@/lib/SoftReloadContext';
 import AppLayout from '@/components/layout/AppLayout';
 import ChunkErrorBoundary from '@/components/ChunkErrorBoundary';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 
 // Lazy-load pages. Each import() factory is kept as a reference so we can
@@ -48,6 +49,8 @@ const loaders = {
   Contact: () => import('@/pages/ContactPage').catch((err) => { console.error('Failed to load ContactPage:', err); throw err; }),
   Accessibility: () => import('@/pages/AccessibilityPage').catch((err) => { console.error('Failed to load AccessibilityPage:', err); throw err; }),
   Register: () => import('@/pages/Register.jsx').catch((err) => { console.error('Failed to load Register:', err); throw err; }),
+  Mfa: () => import('@/pages/Mfa.jsx'),
+  RecordingStatus: () => import('@/pages/RecordingStatus.jsx'),
   OAuthConsent: () => import('@/pages/OAuthConsent.jsx').catch((err) => { console.error('Failed to load OAuthConsent:', err); throw err; }),
 
   Credits: () => import('@/pages/CreditsPage').catch((err) => { console.error('Failed to load CreditsPage:', err); throw err; }),
@@ -100,6 +103,8 @@ const ResetPasswordPage = lazy(loaders.ResetPassword);
 const ContactPage = lazy(loaders.Contact);
 const AccessibilityPage = lazy(loaders.Accessibility);
 const RegisterPage = lazy(loaders.Register);
+const MfaPage = lazy(loaders.Mfa);
+const RecordingStatus = lazy(loaders.RecordingStatus);
 const OAuthConsentPage = lazy(loaders.OAuthConsent);
 const CreditsPage = lazy(loaders.Credits);
 const SpanishResourcesPage = lazy(loaders.Spanish);
@@ -341,6 +346,10 @@ const AuthenticatedApp = () => {
             <Route path="/forgot-password" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><ForgotPasswordPage /></SafeAreaPad></Suspense>} />
             <Route path="/reset-password" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><ResetPasswordPage /></SafeAreaPad></Suspense>} />
             <Route path="/register" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><RegisterPage /></SafeAreaPad></Suspense>} />
+            <Route path="/mfa" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><MfaPage /></SafeAreaPad></Suspense>} />
+            <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login?returnTo=%2Frecording-status" replace />} />}>
+              <Route path="/recording-status" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><RecordingStatus /></SafeAreaPad></Suspense>} />
+            </Route>
             <Route path="/oauth/consent" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><OAuthConsentPage /></SafeAreaPad></Suspense>} />
             <Route path="/credits" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><CreditsPage /></SafeAreaPad></Suspense>} />
             <Route path="/changelog" element={<Suspense fallback={<RouteLoader />}><SafeAreaPad><ChangelogPage /></SafeAreaPad></Suspense>} />

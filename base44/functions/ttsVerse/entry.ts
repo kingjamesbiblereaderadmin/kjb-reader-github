@@ -363,6 +363,12 @@ const ETH_SILENT_E: Record<string, string> = {
   'smiteth': 'smite-eth', 'spareth': 'spare-eth', 'striketh': 'strike-eth', 'striveth': 'strive-eth',
   'subdueth': 'subdue-eth', 'sufficeth': 'suffice-eth', 'taketh': 'take-eth', 'tarrieth': 'tarry-eth', 'tasteth': 'taste-eth',
   'troubleth': 'trouble-eth', 'wasteth': 'waste-eth', 'writeth': 'write-eth',
+  // Verbs in -ieth: the stem is really "-fy", and a written "i" closes the
+  // syllable ("pacifi-eth" reads "pa-si-fee-eth"). Keep the y: "pacify-eth".
+  'pacifieth': 'pacify-eth', 'glorifieth': 'glorify-eth', 'justifieth': 'justify-eth',
+  'sanctifieth': 'sanctify-eth', 'satisfieth': 'satisfy-eth', 'multiplieth': 'multiply-eth',
+  'purifieth': 'purify-eth', 'testifieth': 'testify-eth', 'magnifieth': 'magnify-eth',
+  'edifieth': 'edify-eth', 'mortifieth': 'mortify-eth',
 };
 
 // Standard British (RP) pronunciations, written in IPA because that is the
