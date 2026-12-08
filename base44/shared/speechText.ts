@@ -11,6 +11,7 @@ import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { MOBY_IPA } from './mobyIpa.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
+import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -297,6 +298,10 @@ export const PRONOUNCE: Record<string, string> = {
   tirhakah: 'tir-HAY-kuh',
   urim: 'YOO-rim',
 };
+// The Bible's proper names (bibleNameReadings.ts) - the words no dictionary
+// transcribes, so the voice would otherwise read them off their letters. Added
+// here, before the pattern below is built, so they are matched like the rest.
+Object.assign(PRONOUNCE, BIBLE_NAME_READINGS);
 const PRONOUNCE_RE = new RegExp(
   `\\b(${Object.keys(PRONOUNCE).sort((a, b) => b.length - a.length).join('|')})\\b`,
   'gi',

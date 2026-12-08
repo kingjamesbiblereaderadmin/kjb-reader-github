@@ -17,6 +17,7 @@ import { loadPceBible, BOOK_ORDER, processVerse } from './biblePceData.ts';
 import { BOOK_CODES } from './bibleBookCodes.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
+import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
 import { isSplitVerbForm } from './verbEndings.ts';
 
 export const PIN_REVISION = 'p5';
@@ -47,7 +48,9 @@ const ARCHAIC_RESPELLED = [
 
 const PINNED = (() => {
   const set = new Set<string>();
-  for (const word of [...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED]) {
+  // The Bible's proper names (bibleNameReadings.ts) are pinned for the same
+  // reason: a verse that prints one was recorded before the reading existed.
+  for (const word of [...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...Object.keys(BIBLE_NAME_READINGS)]) {
     set.add(word);
     set.add(`${word}s`);
     if (/s$/.test(word)) set.add(`${word}es`);
