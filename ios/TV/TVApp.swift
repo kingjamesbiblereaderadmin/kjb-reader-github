@@ -22,15 +22,14 @@ struct KJBTVApp: App {
                 // Play does not have to switch it while the voice is starting.
                 .onAppear {
                     speech.prepareAudio()
+                    speech.onWillStart = { TVFocusSound.silenced = true }
+                    speech.onDidStop = { TVFocusSound.silenced = false }
                     TVFocusSound.installIfNeeded()
                 }
                 // Owner 2026-12-08: the system's focus click is held back while
                 // the voice is reading, so narration is not dotted with it. It
                 // returns as soon as reading stops, and the app keeps its normal
                 // root, so focus and scrolling are untouched.
-                .onChange(of: speech.active) { active in
-                    TVFocusSound.silenced = active
-                }
                 .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
                 .environment(\.readerScale, ReaderType.scale(fontStep))
         }

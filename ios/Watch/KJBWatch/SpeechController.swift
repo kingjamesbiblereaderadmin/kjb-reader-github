@@ -66,6 +66,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     @Published private(set) var current: Int?
     @Published private(set) var spoken: Spoken?
     @Published private(set) var active = false
+    /// Synchronous platform hooks avoid a focus-sound race around first playback.
+    var onWillStart: (() -> Void)?
+    var onDidStop: (() -> Void)?
     @Published private(set) var lastEvent: String =
         UserDefaults.standard.string(forKey: "voice.lastEvent") ?? "none yet"
     @Published private(set) var diagnosticLog: String =
@@ -404,6 +407,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         cues = plan.1
         utteranceID = ObjectIdentifier(utterance)
+        #if os(tvOS)
+        onWillStart?()
+        #endif
         active = true
         playing = true
         paused = false
@@ -433,7 +439,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             try? await Task.sleep(nanoseconds: 500_000_000)
             guard let self, self.generation == request,
                   self.active, self.utteranceID == ObjectIdentifier(utterance) else { return }
+            #if os(tvOS)
+            self.note("Narration request accepted by the Apple TV speech engine")
+            #else
             self.note("Narration request accepted by the Watch speech engine")
+            #endif
         }
     }
 
@@ -503,6 +513,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         playing = false
         paused = false
         active = false
+        #if os(tvOS)
+        onDidStop?()
+        #endif
         current = nil
         spoken = nil
     }

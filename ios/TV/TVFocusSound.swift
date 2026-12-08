@@ -22,7 +22,7 @@ enum TVFocusSound {
     private(set) static var suppressedFocusUpdates = 0
     private(set) static var unsuppressedFocusUpdates = 0
     static var diagnosticSummary: String {
-        "FOCUS SOUND: suppressed=\\(suppressedFocusUpdates), allowed=\\(unsuppressedFocusUpdates)"
+        "FOCUS SOUND: suppressed=\(suppressedFocusUpdates), allowed=\(unsuppressedFocusUpdates)"
     }
 
     /// True while the voice is reading.
