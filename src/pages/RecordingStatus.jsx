@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { repairPronunciationBatch } from '@/functions/repairPronunciationBatch';
 import { voiceToGithub } from '@/functions/voiceToGithub';
 import RecordingProgressSummary from '@/components/dev/RecordingProgressSummary';
+import RecordingSourcesNote from '@/components/dev/RecordingSourcesNote';
 
 export default function RecordingStatus() {
   const [recording, setRecording] = useState(null);
@@ -55,6 +56,7 @@ export default function RecordingStatus() {
         {query.isPending && <p role="status" className="py-8">Loading recording progress…</p>}
         {query.isError && <p role="alert" className="rounded-lg border border-destructive p-4">Unable to load current progress. Make sure you are signed in as an admin, then try again. Any earlier figures below may be out of date.</p>}
         {query.data && <RecordingProgressSummary status={query.data} />}
+        <RecordingSourcesNote />
         <div className="space-y-3 rounded-lg border border-border p-4">
           <p className="text-sm text-muted-foreground">Voices the missing verses and files each clip on its book's GitHub release, so no integration credits are used. The page updates as it works.</p>
           <button type="button" onClick={runGithub} disabled={recording?.running} className="min-h-11 rounded-lg bg-primary text-primary-foreground px-5 font-medium disabled:opacity-50">{recording?.running ? `Recording… ${recording.recorded} filed` : 'Voice missing verses to GitHub'}</button>
