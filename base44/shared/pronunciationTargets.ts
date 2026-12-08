@@ -67,3 +67,38 @@ export async function pendingPronunciationTargets(db, revision = '', plain = fal
   return { candidates, pending: candidates.filter((row) => !seen.has(row.expected)), latestByBook,
     scannedBooks, scannedChapters, scannedVerses };
 }
+
+// The same candidates as above, but for one book only. Working out the whole
+// Bible (every verse processed, then its recorded clips looked up) takes
+// minutes; one book takes about a second. A recording run that only needs the
+// book it is on spends its time voicing instead of searching.
+export async function pendingForBook(db, bookCode, plain = true) {
+  const bible = await loadPceBible();
+  const index = BOOKS.indexOf(bookCode);
+  if (index < 0) throw new Error(`Unknown book code: ${bookCode}`);
+  const book = BOOK_ORDER[index];
+  const candidates = [];
+  Object.entries(bible[book] || {}).forEach(([chapter, verses]) => {
+    if (!Array.isArray(verses)) return;
+    verses.forEach((verse, at) => {
+      const text = processVerse(verse, { book, chapter: Number(chapter) }).text;
+      const stanzaEnd = !!verses[at + 1]?.heading;
+      const closing = !!bible.__colophons?.[`${book}:${chapter}`]
+        && Number(verse.verse) === Number(verses[verses.length - 1].verse);
+      const current = stanzaEnd ? 'h25' : applyHeteronyms(normalizeSpeechText(text)).revision || (closing ? 'v2' : '');
+      const ref = `${bookCode}:${chapter}:${verse.verse}`;
+      candidates.push({ ref, text, expected: `${ref}:${plain ? PLAIN_REVISION : current}` });
+    });
+  });
+  const seen = new Set();
+  for (let at = 0; at < candidates.length; at += 500) {
+    const page = await db.entities.TtsClip.filter(
+      { voice: 'en-GB-RyanNeural', ref: { $in: candidates.slice(at, at + 500).map((row) => row.expected) } },
+      { limit: 500 },
+    );
+    (page.items || page).forEach((row) => {
+      if (row.url) seen.add(row.ref);
+    });
+  }
+  return { candidates, pending: candidates.filter((row) => !seen.has(row.expected)) };
+}
