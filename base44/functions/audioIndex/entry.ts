@@ -86,8 +86,9 @@ export default async function (req) {
         let key = ref.slice(cut + 1);
         if (!key) continue;
         // Prefer the newest pronunciation revision regardless of row order.
-        const suffix = key.match(/:h(\d+)$/);
-        const revision = suffix ? Number(suffix[1]) : 0;
+        // A plain (:pN) take is always newer than any :hN take.
+        const suffix = key.match(/:([hp])(\d+)$/);
+        const revision = suffix ? (suffix[1] === 'p' ? 1000 : 0) + Number(suffix[2]) : 0;
         if (suffix) key = key.slice(0, -suffix[0].length);
         const revisionKey = `${book}:${key}`;
         const bucket = books[book] || (books[book] = {});
