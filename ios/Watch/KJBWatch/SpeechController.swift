@@ -610,7 +610,20 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     if let pending,
                        self.utteranceID == ObjectIdentifier(pending),
                        self.active {
-                        self.synthesizer.speak(pending)
+                        // Let the first silent render fully drain before the
+                        // audible utterance enters the same tvOS audio pipeline.
+                        // Starting immediately from didFinish can overlap the
+                        // speech engine's first-play output hand-off and leave
+                        // a short click/garble at the first stanza boundary.
+                        let request = self.generation
+                        Task { @MainActor [weak self, weak pending] in
+                            try? await Task.sleep(nanoseconds: 300_000_000)
+                            guard let self, let pending,
+                                  self.generation == request,
+                                  self.active,
+                                  self.utteranceID == ObjectIdentifier(pending) else { return }
+                            self.synthesizer.speak(pending)
+                        }
                     }
                     return
                 }
