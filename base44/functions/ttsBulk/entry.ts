@@ -353,9 +353,13 @@ function splitEth(text: string) {
 // Three or more letters are required before the ending so that short words
 // like "teeth" and "death" are left alone.
 function speechText(raw: string) {
-  // Plain Azure: only the markup clean-up. No respelling, no heteronym fixes,
-  // no -eth splitting, no phoneme tags.
-  return { text: normalizeSpeechText(raw), changed: false, revision: '' };
+  // Plain Azure: the markup clean-up, then the verb endings that a neural voice
+  // gets wrong when they are left as printed. No other respelling, no heteronym
+  // fixes, no phoneme tags. "pleaseth" needs its own final syllable or the
+  // engine splits it as "please" + "s" + "eth", and "seest" is read as one
+  // syllable ("ceased") unless it is written "see-est".
+  const plain = splitEstVerbs(splitEth(normalizeSpeechText(raw)), hasIpa);
+  return { text: plain, changed: false, revision: '' };
 }
 
 function xmlEscape(value: string) {

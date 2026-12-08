@@ -10,7 +10,7 @@ const BOOKS = BOOK_CODES;
 
 // Plain regeneration: every verse that was ever recorded under a pronunciation
 // revision is re-voiced from the printed text alone, filed under this key.
-export const PLAIN_REVISION = 'p1';
+export const PLAIN_REVISION = 'p2';
 
 export async function pendingPronunciationTargets(db, revision = '', plain = false) {
   const bible = await loadPceBible();
