@@ -15,6 +15,8 @@ struct KJBTVApp: App {
 private struct TVMinimalAudioTestView: View {
     @State private var didStart = false
     @State private var synthesizer = AVSpeechSynthesizer()
+    @State private var warmUpSynthesizer = AVSpeechSynthesizer()
+    @State private var didFinishWarmUp = false
     @State private var status = "Starting plain speech test…"
 
     var body: some View {
@@ -59,9 +61,25 @@ private struct TVMinimalAudioTestView: View {
         utterance.rate = 0.35
         utterance.postUtteranceDelay = 0.15
 
-        status = "Speaking with \(voice?.name ?? "the system default voice")"
-        print("[KJB TV MINIMAL TEST] SESSION READY; category=playback; mode=default")
-        print("[KJB TV MINIMAL TEST] SPEAK; voice=\(voice?.name ?? "system"); rate=0.35; chars=44")
-        synthesizer.speak(utterance)
+        status = "Silently warming speech engine…"
+        print("[KJB TV WARM-UP TEST] SESSION READY; category=playback; mode=default")
+        print("[KJB TV WARM-UP TEST] SILENT WARM-UP STARTED; voice=\(voice?.name ?? "system")")
+
+        // Reintroduce only the production silent-render warm-up. No Bible
+        // reader, cue map, focus hooks, observers, highlighting or scrolling.
+        let warm = AVSpeechUtterance(string: "One. Two. Three. Four.")
+        warm.voice = voice
+        warm.rate = 0.35
+        warmUpSynthesizer.write(warm) { buffer in
+            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 else { return }
+            DispatchQueue.main.async {
+                guard !didFinishWarmUp else { return }
+                didFinishWarmUp = true
+                status = "Warm-up complete; speaking with \(voice?.name ?? "the system default voice")"
+                print("[KJB TV WARM-UP TEST] SILENT WARM-UP COMPLETE")
+                print("[KJB TV WARM-UP TEST] SPEAK; voice=\(voice?.name ?? "system"); rate=0.35; chars=44")
+                synthesizer.speak(utterance)
+            }
+        }
     }
 }
