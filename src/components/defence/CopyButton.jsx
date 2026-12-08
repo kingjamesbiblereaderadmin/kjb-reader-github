@@ -3,12 +3,20 @@ import { Copy, CheckCircle } from 'lucide-react';
 
 export default function CopyButton({ text, className }) {
   const [copied, setCopied] = useState(false);
-  const handle = (e) => {
+  const handle = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    try { navigator.clipboard.writeText(text); } catch {
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
       const ta = document.createElement('textarea');
       ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
