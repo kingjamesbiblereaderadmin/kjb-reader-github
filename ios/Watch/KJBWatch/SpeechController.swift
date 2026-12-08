@@ -109,18 +109,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var pauseOnStart = false
     private var handoverDeadline: Date?
     private var voiceProgress = false
-    /// The first tvOS utterance after launch gets a moment of leading silence:
-    /// a cold speech engine can clip or garble its first audible milliseconds.
     #if os(tvOS)
-    private var speechEngineWarmed = false
-    /// Renders a throwaway utterance into buffers so every voice model is
-    /// loaded before the first real reading. The fault the owner hears is the
-    /// cold engine starving at the first short pause — after the book name,
-    /// a stanza name or the superscript — which lands as a click. A stop/play
-    /// or a chapter change cures it because by then the engine is warm, so the
-    /// first play must be made warm before it starts rather than after.
+    /// The silent render must finish before the first audible utterance begins.
     private let warmUpSynthesizer = AVSpeechSynthesizer()
     private var enginePrimed = false
+    private var enginePriming = false
+    private var pendingStart: (() -> Void)?
     #endif
 
     override init() {
@@ -156,19 +150,27 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     #if os(tvOS)
-    /// Loads the voice models ahead of the first reading, silently.
-    ///
-    /// `write` renders the utterance to buffers and never reaches the
-    /// speakers, so priming costs the reader no sound and no wait: by the time
-    /// a chapter is opened and Play is pressed, the engine answers at once and
-    /// no pause inside the reading is left to starve.
+    /// Render a short utterance silently and mark the engine ready only when
+    /// AVFoundation sends its terminal, zero-length PCM buffer.
     private func primeEngine() {
-        guard !enginePrimed else { return }
-        enginePrimed = true
+        guard !enginePrimed, !enginePriming else { return }
+        enginePriming = true
+        note("SILENT SPEECH ENGINE WARM-UP STARTED")
         let warm = AVSpeechUtterance(string: "One. Two. Three. Four.")
         warm.voice = Self.standardBritishVoice()
         warm.rate = speechRate(5)
-        warmUpSynthesizer.write(warm) { _ in }
+        warmUpSynthesizer.write(warm) { [weak self] buffer in
+            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 else { return }
+            Task { @MainActor [weak self] in
+                guard let self, self.enginePriming else { return }
+                self.enginePriming = false
+                self.enginePrimed = true
+                self.note("SILENT SPEECH ENGINE WARM-UP COMPLETE")
+                let pending = self.pendingStart
+                self.pendingStart = nil
+                pending?()
+            }
+        }
     }
     #endif
 
@@ -360,6 +362,22 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         scrollMeter.value = 0
 
+        #if os(tvOS)
+        if !enginePrimed {
+            pendingStart = { [weak self] in
+                guard let self, self.generation == request else { return }
+                self.start(title: title, verses: verses, from: verse, speed: speed,
+                           before: before, after: after,
+                           numberedFront: numberedFront,
+                           colophonLineCount: colophonLineCount,
+                           onFinished: onFinished)
+            }
+            note("WAITING FOR SILENT SPEECH ENGINE WARM-UP")
+            primeEngine()
+            return
+        }
+        #endif
+
         #if os(watchOS) || os(iOS) || os(tvOS)
         do {
             let session = AVAudioSession.sharedInstance()
@@ -416,17 +434,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         light(cues[0].kind)
         note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
 
-        // The route is opened at launch (prepareAudio), so there is nothing to
-        // warm up here and no silent pass to sit through: speaking starts on the
-        // first press. Only the session's first utterance carries a moment of
-        // leading silence, where a cold engine's clipped opening is heard as
-        // nothing instead of as a strange sound after the book name.
-        #if os(tvOS)
-        if !speechEngineWarmed {
-            speechEngineWarmed = true
-            utterance.preUtteranceDelay = 0.5
-        }
-        #endif
+        // The tvOS speech engine is fully rendered and ready before reaching
+        // this point, so the first real utterance needs no artificial delay.
         // The synthesizer owns one continuous chapter utterance. Do not queue
         // per-verse utterances or launch a timed second copy during startup.
         #if os(tvOS)
@@ -498,6 +507,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     private func stopPlayback(clearHandover: Bool) {
         generation &+= 1
+        #if os(tvOS)
+        pendingStart = nil
+        #endif
         if clearHandover { handoverDeadline = nil }
         completion = nil
         pauseOnStart = false
