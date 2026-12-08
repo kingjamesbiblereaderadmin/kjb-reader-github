@@ -678,6 +678,9 @@ private struct TVReader: View {
     /// starts speaking once the page has gone.
     @State private var resumeAfterPage = false
     @AppStorage(Pref.speed) private var speed = 5
+    // Temporary Apple TV sound-isolation test: preserve highlighting while
+    // disabling narration-driven scrolling and programmatic focus changes.
+    private let diagnosticDisableNarrationAutoScroll = true
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
     @State private var continueReading = true
@@ -894,11 +897,6 @@ private struct TVReader: View {
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
-        .onChange(of: speech.active) { active in
-            if active && focusedControl == nil {
-                focusedControl = "listen-play"
-            }
-        }
         .onDisappear { speech.stop() }
     }
 
@@ -1027,7 +1025,8 @@ private struct TVReader: View {
             // This prevents tvOS focus scrolling from pulling later verses back
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { verse in
-                guard let verse else { return }
+                // Do not let verse focus trigger scrolling during narration in this test.
+                guard !(speech.active && diagnosticDisableNarrationAutoScroll), let verse else { return }
                 // In a chapter with stanza headings, keep the active stanza's
                 // opening verse anchored at the top as focus moves through its
                 // following verses. This prevents tvOS focus scrolling from
@@ -1061,7 +1060,8 @@ private struct TVReader: View {
             // begin. Follow the spoken-part transition explicitly so the
             // opening verse, not the previous stanza, lands at the top.
             .onChange(of: speech.spoken) { spoken in
-                guard speech.active, case .verse(let verse) = spoken,
+                // Preserve speech highlighting, but suppress this automatic scroll.
+                guard !diagnosticDisableNarrationAutoScroll, speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
                 // Keep the printed heading in the Bible text. The docked
                 // label follows the viewport and appears only when it scrolls away.
@@ -1072,7 +1072,8 @@ private struct TVReader: View {
                 withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
             }
             .onChange(of: speech.current) { verse in
-                guard speech.active, let verse = verse else { return }
+                // Preserve speech highlighting, but suppress this automatic scroll.
+                guard !diagnosticDisableNarrationAutoScroll, speech.active, let verse = verse else { return }
                 readVerse = verse
                 // Owner 2026-12-04: the first verse of a stanza brings the whole
                 // page to the top, so the stanza's printed heading sits at the head
@@ -1098,7 +1099,8 @@ private struct TVReader: View {
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
-                guard speech.active, speech.spoken == .end else { return }
+                // Preserve end-matter highlighting, but suppress its automatic scroll.
+                guard !diagnosticDisableNarrationAutoScroll, speech.active, speech.spoken == .end else { return }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
@@ -1129,6 +1131,8 @@ private struct TVReader: View {
             }
             // The superscription and the closing markers are lit while spoken.
             .onChange(of: speech.spoken) { spoken in
+                // Suppress the announcement auto-scroll during this diagnostic test.
+                guard !diagnosticDisableNarrationAutoScroll else { return }
                 switch spoken {
                 case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("top", anchor: .top) }
                 default: break
