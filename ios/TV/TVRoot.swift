@@ -1275,7 +1275,7 @@ private struct TVReader: View {
                     }
                     .focused($focusedControl, equals: "listen-continue")
                     #if os(tvOS)
-                    Text("AUDIO DIAGNOSTICS (recent events)\\n" + speech.diagnosticLog.split(separator: "\\n").reversed().prefix(8).joined(separator: "\\n") + "\\n" + TVFocusSound.diagnosticSummary)
+                    Text("AUDIO DIAGNOSTICS (recent events)\n" + speech.diagnosticLog.split(separator: "\n").reversed().prefix(8).joined(separator: "\n") + "\n" + TVFocusSound.diagnosticSummary)
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .lineLimit(8)
