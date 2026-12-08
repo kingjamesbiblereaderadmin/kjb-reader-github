@@ -1066,9 +1066,9 @@ private struct TVReader: View {
                 // label follows the viewport and appears only when it scrolls away.
                 readVerse = verse
                 topVerse = verse
-                withAnimation(.easeInOut(duration: 0.4)) {
-                    proxy.scrollTo(verse, anchor: .top)
-                }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
