@@ -11,7 +11,7 @@ export default async function(req) {
     const body = await req.json().catch(() => ({}));
     if (body.revision && !PRONUNCIATION_REVISIONS.includes(body.revision)) return Response.json({ error: 'Invalid pronunciation revision' }, { status: 400 });
     const deadline = Date.now() + 190000;
-    const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '');
+    const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true);
     const status = { repaired: 0, remaining: pending.length, scannedBooks, scannedChapters, scannedVerses,
       targetedVerses: candidates.length, latestByBook, voice: 'en-GB-RyanNeural',
       pronunciationStandard: 'Standard British English (Received Pronunciation)', pronunciationVerified: false,
