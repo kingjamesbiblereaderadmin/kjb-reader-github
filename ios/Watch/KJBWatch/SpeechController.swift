@@ -616,9 +616,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                         // speech engine's first-play output hand-off and leave
                         // a short click/garble at the first stanza boundary.
                         let request = self.generation
-                        Task { @MainActor [weak self, weak pending] in
+                        Task { @MainActor [weak self, pending] in
+                            // Retain the queued narration until it is handed
+                            // to AVSpeechSynthesizer. The controller clears its
+                            // own pending reference above, so a weak capture
+                            // could otherwise deallocate this utterance here.
                             try? await Task.sleep(nanoseconds: 300_000_000)
-                            guard let self, let pending,
+                            guard let self,
                                   self.generation == request,
                                   self.active,
                                   self.utteranceID == ObjectIdentifier(pending) else { return }
