@@ -98,6 +98,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let spokenWords: [Int]
         let displayWords: [Int]
         let displayLength: Int
+        let spokenText: String
     }
 
     nonisolated(unsafe) private let callbackMailbox = SpeechCallbackMailbox()
@@ -108,6 +109,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var completion: (() -> Void)?
     private var litCue = -1
     private var lastCallbackLocation = -1
+    #if os(tvOS)
+    private var lastCallbackUptime: TimeInterval?
+    #endif
     private var pauseOnStart = false
     private var handoverDeadline: Date?
     private var voiceProgress = false
@@ -319,7 +323,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 kind: kind,
                 spokenWords: wordStarts(spoken),
                 displayWords: displayWordStarts(shown),
-                displayLength: shown.count
+                displayLength: shown.count,
+                spokenText: spoken
             ))
 
             // Punctuation provides natural prosody and deliberate stanza/page
@@ -415,6 +420,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         pauseOnStart = false
         voiceProgress = false
         lastCallbackLocation = -1
+        #if os(tvOS)
+        lastCallbackUptime = nil
+        #endif
         litCue = -1
         meter.characterOffset = 0
         meter.value = 0
@@ -530,11 +538,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     func toggle() {
         if synthesizer.isPaused {
+            #if os(tvOS)
+            diagnostic("USER REQUEST: RESUME; cueIndex=\(litCue); audio=\(audioSnapshot())")
+            #endif
             pauseOnStart = false
             synthesizer.continueSpeaking()
             paused = false
             playing = true
         } else if synthesizer.isSpeaking {
+            #if os(tvOS)
+            diagnostic("USER REQUEST: PAUSE; cueIndex=\(litCue); audio=\(audioSnapshot())")
+            #endif
             pauseOnStart = true
             synthesizer.pauseSpeaking(at: .word)
             paused = true
@@ -556,6 +570,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func stop() {
+        #if os(tvOS)
+        diagnostic("USER REQUEST: STOP; cueIndex=\(litCue); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); audio=\(audioSnapshot())")
+        #endif
         if let deadline = handoverDeadline, Date() < deadline {
             handoverDeadline = nil
             note("Stop deferred during title-page handover")
@@ -606,6 +623,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         guard range.location >= lastCallbackLocation else {
             return
         }
+        #if os(tvOS)
+        let callbackUptime = ProcessInfo.processInfo.systemUptime
+        let callbackGap = lastCallbackUptime.map {
+            String(format: "%.1fms", (callbackUptime - $0) * 1000)
+        } ?? "first"
+        lastCallbackUptime = callbackUptime
+        #endif
         lastCallbackLocation = range.location
         guard !cues.isEmpty else { return }
 
@@ -647,7 +671,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             case .endLine(let n): label = "SUBSCRIPT/COLOPHON LINE \(n + 1)"
             case .end: label = "END MATTER"
             }
-            diagnostic("CUE ENTER: \(label); callbackOffset=\(range.location); cueIndex=\(low); audio=\(audioSnapshot())")
+            let cueText = cue.spokenText
+                .replacingOccurrences(of: "\n", with: " ")
+                .replacingOccurrences(of: "\r", with: " ")
+            diagnostic("CUE ENTER: \(label); text=\"\(cueText)\"; callbackOffset=\(range.location); cueRange=\(cue.range.location)..<\(NSMaxRange(cue.range)); cueIndex=\(low); callbackGap=\(callbackGap); uptime=\(String(format: "%.3f", callbackUptime)); audio=\(audioSnapshot())")
             #endif
         }
         #if os(visionOS)
@@ -733,11 +760,40 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didPause utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                self.note("SYNTH DID PAUSE; cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
+                #if os(tvOS)
+                self.diagnostic("AUDIO AT SYNTH PAUSE: \(self.audioSnapshot())")
+                #endif
+            }
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didContinue utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                self.note("SYNTH DID CONTINUE; cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
+                #if os(tvOS)
+                self.diagnostic("AUDIO AT SYNTH CONTINUE: \(self.audioSnapshot())")
+                #endif
+            }
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didCancel utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
                 self.note("SYNTH DID CANCEL; active=\(self.active); cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking)")
+                #if os(tvOS)
+                self.diagnostic("AUDIO AT SYNTH CANCEL: \(self.audioSnapshot())")
+                #endif
             }
         }
     }
@@ -753,6 +809,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 let finished = self.completion
                 self.completion = nil
                 self.note("SYNTH DID FINISH; active=\(self.active); cueIndex=\(self.litCue)")
+                #if os(tvOS)
+                self.diagnostic("AUDIO AT SYNTH FINISH: \(self.audioSnapshot())")
+                #endif
                 self.utteranceID = nil
                 self.cues.removeAll(keepingCapacity: false)
                 self.current = nil
