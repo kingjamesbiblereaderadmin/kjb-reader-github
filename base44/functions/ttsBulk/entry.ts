@@ -23,11 +23,11 @@ const ENGINE = 'azure';
 const AZURE_PROXY_URL = 'https://solene-921ed14e.base44.app/functions/ttsAzure';
 const MAX_ITEMS = 40;
 const MAX_CHARS = 900;
-// A few lines at a time. One at a time was safe but slow: a batch of twenty took
-// the better part of a minute, so a library-wide repair crawled. Three in flight
-// keeps the speech proxy and the clip writes well inside their limits (a failed
-// line is retried, and only a line that truly fails is left for the next run).
-const CONCURRENCY = 4;
+// Many lines at a time: the whole Bible is 31,102 clips and each one waits a
+// couple of seconds on the speech service, so the run is only as fast as the
+// number of lines in flight. Eight keeps the proxy busy without flooding it; a
+// line the proxy refuses for rate is waited out and retried, never lost.
+const CONCURRENCY = 8;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -587,8 +587,10 @@ export default async function (req) {
       // wide: wait and try that line again rather than losing it, because a lost
       // line is a verse that has to be paid for a second time.
       let made = await azureSpeech(item.text, voice);
-      for (let attempt = 0; attempt < 4 && !made.ok && /rate limit/i.test(String((made as any).detail || (made as any).error || '')); attempt++) {
-        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+      // A burst wide enough to be pushed back is waited out and retried, not
+      // dropped: a dropped line is a verse that has to be paid for twice.
+      for (let attempt = 0; attempt < 5 && !made.ok && /rate limit|quota/i.test(String((made as any).detail || (made as any).error || '')); attempt++) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
         made = await azureSpeech(item.text, voice);
       }
       if (!made.ok) {
@@ -617,12 +619,21 @@ export default async function (req) {
         audioBytes = new Uint8Array((made as any).audio as ArrayBuffer);
       }
       if (!url && audioBytes) {
-        try {
-          const file = new File([audioBytes], `kjb-${hash.slice(0, 16)}.mp3`, { type: 'audio/mpeg' });
-          const uploaded = await client.integrations.Core.UploadFile({ file });
-          url = uploaded?.file_url || '';
-        } catch (err) {
-          console.error('[ttsBulk] upload failed', item.ref, (err as Error)?.message);
+        // Storage accepts a limited number of uploads a second. A busy run is
+        // right at that edge, so a refused upload is paused and tried again
+        // before the line is given up on.
+        for (let attempt = 0; attempt < 4 && audioBytes; attempt += 1) {
+          try {
+            const file = new File([audioBytes], `kjb-${hash.slice(0, 16)}.mp3`, { type: 'audio/mpeg' });
+            const uploaded = await client.integrations.Core.UploadFile({ file });
+            url = uploaded?.file_url || '';
+            break;
+          } catch (err) {
+            const message = String((err as Error)?.message || err);
+            console.error('[ttsBulk] upload failed', item.ref, message);
+            if (!/rate limit|too many/i.test(message) || attempt === 3) break;
+            await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+          }
         }
       }
       if (!url) {

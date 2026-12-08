@@ -34,9 +34,9 @@ export default async function(req) {
       if (!lockId) return;
       await db.entities.TtsStat.update(lockId, { updated: new Date().toISOString() }).catch(() => {});
     };
-    // Record for three and a half of the five minutes between scheduled runs,
-    // so the next run starts promptly instead of finding a lock still held.
-    const deadline = Date.now() + 210000;
+    // Record for most of the five minutes between scheduled runs, so the next
+    // run starts promptly instead of finding a lock still held.
+    const deadline = Date.now() + 240000;
     const { candidates, pending, latestByBook, scannedBooks, scannedChapters, scannedVerses } = await pendingPronunciationTargets(base44.asServiceRole, body.revision || '', body.plain === true, body.all === true);
     const status = { repaired: 0, remaining: pending.length, scannedBooks, scannedChapters, scannedVerses,
       targetedVerses: candidates.length, latestByBook, voice: 'en-GB-RyanNeural',
@@ -49,10 +49,10 @@ export default async function(req) {
     // Subsequent runs discover only missing revision keys, rather than charging
     // for completed work again.
     const BATCH = 40;
-    // Two batches are voiced at once, and each already voices several lines in
-    // parallel, so a round covers eighty verses in about the time one batch used
-    // to take. A run therefore clears the queue in a couple of minutes.
-    const PARALLEL = body.backfill === true ? 2 : 1;
+    // Six batches are voiced at once, and each voices eight lines in parallel,
+    // so a round covers up to 240 verses in about the time one batch used to
+    // take. That is what turns a two-day job into a couple of hours.
+    const PARALLEL = body.backfill === true ? 6 : 1;
     let cursor = 0;
     let failure = null;
     let anyProgress = false;
