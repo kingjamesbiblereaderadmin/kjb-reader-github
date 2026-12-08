@@ -1,6 +1,6 @@
 {
   "name": "Plain Azure Re-record (p1)",
-  "description": "Re-records every previously overridden verse as plain Azure speech, filed under the p1 key. Verses already on p1 are skipped; an empty queue generates no speech. Each run records for as much of its five-minute window as it can, and a lock stops two runs voicing the same verses.",
+  "description": "Re-records every previously overridden verse with the British (RP) pronunciations, filed under the current plain key (p3). Verses already on that key are skipped; an empty queue generates no speech. Each run records for as much of its five-minute window as it can, and a lock stops two runs voicing the same verses.",
   "trigger": {
     "condition": null,
     "config": {

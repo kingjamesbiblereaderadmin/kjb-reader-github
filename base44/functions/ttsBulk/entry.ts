@@ -14,6 +14,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
 import { splitVerbEndings, splitEstVerbs } from '../../shared/verbEndings.ts';
+import { applyHeteronyms } from '../../shared/heteronyms.ts';
 
 const ENGINE = 'azure';
 // The app holds no Azure key of its own: the Speech key lives in the agent app,
@@ -353,12 +354,20 @@ function splitEth(text: string) {
 // Three or more letters are required before the ending so that short words
 // like "teeth" and "death" are left alone.
 function speechText(raw: string) {
-  // Plain Azure: the markup clean-up, then the verb endings that a neural voice
-  // gets wrong when they are left as printed. No other respelling, no heteronym
-  // fixes, no phoneme tags. "pleaseth" needs its own final syllable or the
-  // engine splits it as "please" + "s" + "eth", and "seest" is read as one
-  // syllable ("ceased") unless it is written "see-est".
-  const plain = splitEstVerbs(splitEth(normalizeSpeechText(raw)), hasIpa);
+  // British (RP) standard, checked word by word against Wiktionary's British
+  // entry (CC BY-SA 4.0, credited on the Credits page). Four steps, in order:
+  //   1. the source markup is cleaned up (apostrophes, pilcrows);
+  //   2. the words the AV spells the same but says differently by sense
+  //      ("read" reed/red, "lead", "bow", "sow") take the form the verse gives
+  //      them, and the hard names take their British respelling;
+  //   3. the name respellings above add the rest ("Nebuchadnezzar", "Pharaoh");
+  //   4. the verb endings get their own final syllable, because a neural voice
+  //      splits "pleaseth" as "please" + "s" + "eth" and reads "seest" as one
+  //      syllable ("ceased") unless it is written "see-est".
+  // No phoneme tags: the respellings are ordinary syllables, so the same text
+  // works through the direct Azure call and through the speech proxy alike.
+  const british = respell(applyHeteronyms(normalizeSpeechText(raw)).text);
+  const plain = splitEstVerbs(splitEth(british), hasIpa);
   return { text: plain, changed: false, revision: '' };
 }
 
