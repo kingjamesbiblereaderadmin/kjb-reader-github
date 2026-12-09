@@ -122,10 +122,36 @@ export default async function (req) {
       return run;
     };
 
+    // One row per note, always. A note filed twice — a pass that ran before the
+    // previous take was written, a retry after a timeout — used to leave two
+    // rows for the same label, so the library slowly filled with duplicates of
+    // the same few seconds of audio (titles, colophons, subscripts, the closing
+    // line, book names and chapter numbers). An existing row is updated in
+    // place instead of a second one being added.
     const save = async () => {
       if (!rows.length) return;
       const batch = rows.splice(0, rows.length);
-      await db.entities.TtsClip.bulkCreate(batch);
+      const existing = new Map<string, any>();
+      for (let at = 0; at < batch.length; at += 200) {
+        const page = await db.entities.TtsClip.filter(
+          { ref: { $in: batch.slice(at, at + 200).map((row: any) => row.ref) } },
+          { limit: 200 },
+        );
+        (page.items || page).forEach((row: any) => existing.set(row.ref, row));
+      }
+      const fresh: any[] = [];
+      for (const row of batch) {
+        const have = existing.get(row.ref);
+        if (have) {
+          await db.entities.TtsClip.update(have.id, {
+            url: row.url, hash: row.hash, chars: row.chars, voice: row.voice,
+          });
+        } else {
+          fresh.push(row);
+          existing.set(row.ref, row);
+        }
+      }
+      if (fresh.length) await db.entities.TtsClip.bulkCreate(fresh);
       recorded += batch.length;
     };
 
