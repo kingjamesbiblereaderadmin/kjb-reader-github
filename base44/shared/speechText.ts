@@ -21,6 +21,7 @@ import { JOINED_WORD_READINGS } from './joinedWordReadings.ts';
 import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
+import { respellToIpa } from './respellToIpa.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -408,7 +409,19 @@ export const IPA_NAMES: Record<string, string> = {
 const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
   ? `${ipa}ɪz`
   : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
-for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA })) {
+// A name no dictionary transcribes has its reading written as syllables
+// ("uh-bag-thuh"). Spoken as text, a syllable that is a word of its own is read
+// as that word: "AN-tee-ok" came out "AN-tee-okay". Each such reading is turned
+// into IPA once, here, so every name reaches the voice as phonemes and none is
+// left to be read as a word.
+const DERIVED_IPA: Record<string, string> = {};
+for (const [word, reading] of Object.entries(PRONOUNCE)) {
+  if (!reading.includes('-')) continue;
+  if (Object.prototype.hasOwnProperty.call(IPA_NAMES, word)) continue;
+  DERIVED_IPA[word] = respellToIpa(reading);
+}
+Object.assign(IPA_NAMES, DERIVED_IPA);
+for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
