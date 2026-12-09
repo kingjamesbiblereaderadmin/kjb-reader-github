@@ -307,8 +307,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let speed = min(4, max(1, requested))
         let table: [Float] = [0.25, 0.32, 0.40, 0.48]
         #elseif os(tvOS)
-        let speed = min(8, max(1, requested))
-        let table: [Float] = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.48, 0.55]
+        // TEMPORARY DIAGNOSTIC BUILD: force the slowest supported test rate
+        // so individual word pronunciation can be inspected without changing
+        // the continuous-utterance or cue-boundary implementation.
+        _ = requested
+        return max(AVSpeechUtteranceMinimumSpeechRate,
+                   min(AVSpeechUtteranceMaximumSpeechRate, 0.15))
         #else
         let speed = min(6, max(1, requested))
         let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
