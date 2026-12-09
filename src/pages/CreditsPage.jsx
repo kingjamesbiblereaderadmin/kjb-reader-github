@@ -134,22 +134,24 @@ function Section({ edge, icon, iconBg, eyebrow, title, children }) {
   );
 }
 
-export default function CreditsPage() {
+export default function CreditsPage({ embedded = false } = {}) {
   const navigate = useNavigate();
   const goBack = () => {
     if (window.history.length > 1) navigate(-1);
     else navigate('/');
   };
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-accent/5 to-background">
-      <div className="w-full max-w-3xl mx-auto px-5 sm:px-8 lg:px-12 py-10 pb-24">
+    <div className={embedded ? "w-full mt-10" : "min-h-screen bg-gradient-to-br from-background via-accent/5 to-background"}>
+      <div className={embedded ? "w-full max-w-3xl mx-auto" : "w-full max-w-3xl mx-auto px-5 sm:px-8 lg:px-12 py-10 pb-24"}>
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/30 mb-4">
-            <Heart className="w-7 h-7 text-white" />
-          </div>
-          <h1 className="font-serif text-4xl font-bold mb-2 bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-rose-500 dark:from-indigo-400 dark:via-fuchsia-400 dark:to-rose-400 bg-clip-text text-transparent">About &amp; Credits</h1>
+          {!embedded && (
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/30 mb-4">
+              <Heart className="w-7 h-7 text-white" />
+            </div>
+          )}
+          <h2 className={embedded ? "font-serif text-2xl font-semibold mb-2 text-foreground" : "font-serif text-4xl font-bold mb-2 bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-rose-500 dark:from-indigo-400 dark:via-fuchsia-400 dark:to-rose-400 bg-clip-text text-transparent"}>{embedded ? "Credits" : "About & Credits"}</h2>
           <p className="font-sans text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
             What KJB Reader is made of, the tools and people behind it, and the legal notices that come with it.
           </p>
@@ -174,15 +176,17 @@ export default function CreditsPage() {
           </div>
         </div>
 
-        <div className="text-center mb-6">
-          <button
-            onClick={goBack}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-transparent border border-border text-foreground font-sans text-sm font-medium hover:border-accent transition-all duration-200"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back
-          </button>
-        </div>
+        {!embedded && (
+          <div className="text-center mb-6">
+            <button
+              onClick={goBack}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-transparent border border-border text-foreground font-sans text-sm font-medium hover:border-accent transition-all duration-200"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
+          </div>
+        )}
 
         {/* Bible Text */}
         <Section edge="from-amber-500 to-amber-400" iconBg="from-amber-500 to-orange-500" eyebrow="The text" icon={<BookOpen className="w-5 h-5" />} title="Bible Text">
