@@ -1073,7 +1073,13 @@ private struct TVReader: View {
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, let verse = verse else { return }
+                // Verse 1 is already at the top when a chapter opens. Avoid
+                // issuing a redundant animated ScrollViewReader movement at
+                // the exact announcement-to-first-verse speech boundary.
+                // This isolates any sound caused by the reader UI transition.
+                let openingVerse = readVerse == nil && verse == 1
                 readVerse = verse
+                if openingVerse { return }
                 // Owner 2026-12-04: the first verse of a stanza brings the whole
                 // page to the top, so the stanza's printed heading sits at the head
                 // of the screen while its name is read; every other verse keeps
