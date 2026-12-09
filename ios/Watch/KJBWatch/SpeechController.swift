@@ -38,6 +38,14 @@ private final class SpeechCallbackMailbox: @unchecked Sendable {
         scheduled = false
         return result
     }
+
+    /// Discard word-range callbacks from the previous utterance on a fresh start.
+    func reset() {
+        lock.lock()
+        defer { lock.unlock() }
+        latest = nil
+        scheduled = false
+    }
 }
 
 /// Watch narration engine.
@@ -423,6 +431,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let shown = (display ?? source).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return }
 
+            #if os(tvOS)
+            diagnostic("PLAN CUE SOURCE; kind=\(kind); raw=\(source.debugDescription); display=\(shown.debugDescription); containsPilcrow=\(source.contains("\\u{00B6}"))")
+            #endif
+
             #if os(watchOS) || os(tvOS)
             let corrected = Pronunciation.matched(trimmed).string
             #else
@@ -430,9 +442,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             #endif
             guard !corrected.isEmpty else { return }
             #if os(tvOS)
+            diagnosticText("CUE \(kind) NORMALIZED", corrected)
             let diagnosticSpeech = spellOutForDiagnostic(corrected, display: shown)
             let spoken = diagnosticSpeech.0
             let mappedDisplayWords = diagnosticSpeech.1
+            diagnosticText("CUE \(kind) SPOKEN LETTERS", diagnosticSpeech.0)
             #else
             let spoken = corrected
             let mappedDisplayWords = displayWordStarts(shown)
@@ -530,6 +544,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         for (index, line) in after.enumerated() where !line.isEmpty {
             append(line, kind: index < colophonLineCount ? .endLine(index) : .end)
         }
+        #if os(tvOS)
+        diagnosticText("COMPLETE SPEECH PLAN", text)
+        diagnostic("PLAN CUE SUMMARY: " + result.enumerated().map { index, cue in
+            "\(index):\(cue.kind) range=\(cue.range.location)+\(cue.range.length) text=\(cue.spokenText.debugDescription)"
+        }.joined(separator: " || "))
+        #endif
         return (text, result)
     }
 
@@ -543,6 +563,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         diagnostic("START REQUEST; title=\(title); fromVerse=\(verse.map(String.init) ?? "beginning"); active=\(active); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); previousUtterances=\(utteranceBases.count)")
         #endif
         stopPlayback(clearHandover: false, reason: "new start replaced previous playback")
+        callbackMailbox.reset()
+        #if os(tvOS)
+        diagnostic("FRESH START RESET COMPLETE; callbacks=cleared; pendingStart=\(pendingStart == nil ? "nil" : "present"); pauseOnStart=\(pauseOnStart)")
+        #endif
         generation &+= 1
         let request = generation
         completion = onFinished
@@ -625,6 +649,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Book/chapter announcements, subscripts, stanza headings and verses
         // remain separate progress cues, but no longer stop/restart audio at
         // their boundaries. Punctuation in makePlan supplies natural phrasing.
+        #if os(tvOS)
+        diagnosticText("AVFOUNDATION INPUT", plan.0)
+        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=\(Self.standardBritishVoice()?.identifier ?? "system-default"); postDelay=0.15")
+        #endif
         let utterance = makeUtterance(plan.0)
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(utterance, 0)]
         cues = plan.1
@@ -734,8 +762,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         diagnostic("STOP PLAYBACK ENTER; reason=\(reason); active=\(active); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); queued=\(utteranceBases.count); utterance=\(utteranceID.map { String(describing: $0) } ?? "none"); generation=\(generation)")
         #endif
         generation &+= 1
+        callbackMailbox.reset()
         #if os(tvOS)
         pendingStart = nil
+        diagnostic("FRESH STOP STATE CLEARED; pendingStart=nil; callbackMailbox=empty; generation=\(generation)")
         #endif
         if clearHandover { handoverDeadline = nil }
         completion = nil
