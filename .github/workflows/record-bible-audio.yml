@@ -12,6 +12,11 @@ concurrency:
   cancel-in-progress: false
 
 on:
+  # A commit that touches .github/record-trigger starts a recording run straight
+  # away, so the chain can be set going without waiting for the schedule.
+  push:
+    paths:
+      - '.github/record-trigger'
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
