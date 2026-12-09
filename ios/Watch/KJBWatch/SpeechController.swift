@@ -370,10 +370,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             #endif
 
             #if os(tvOS)
-            // Temporary isolation test: send the original text to AVSpeech.
-            // Pronunciation.matched adds respellings and syllable hyphens,
-            // which can make the voice articulate fragments at startup.
+            // Keep the printed pilcrow as a layout/paragraph marker only.
+            // Passing U+00B6 directly to AVSpeech can produce a stray spoken
+            // fragment at a verse boundary (the short "sh/zh" sound).
+            // Replace it with whitespace so adjacent words remain separated;
+            // the verse punctuation below supplies the audible paragraph pause.
             let corrected = trimmed
+                .replacingOccurrences(of: "\u{00B6}", with: " ")
+                .split(whereSeparator: { $0.isWhitespace })
+                .joined(separator: " ")
             #elseif os(watchOS)
             let corrected = Pronunciation.matched(trimmed).string
             #else
