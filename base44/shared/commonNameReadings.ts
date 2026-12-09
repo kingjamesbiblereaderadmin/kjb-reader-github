@@ -41,6 +41,10 @@ export const COMMON_NAME_IPA: Record<string, string> = {
   sinite: 'ˈsaɪnaɪt',
   hamathite: 'ˈhæməθaɪt',
   sodom: 'ˈsɒdəm',
+  // Arioch (Genesis 14:1, Daniel 2): no English IPA exists on Wiktionary, and
+  // the hyphenated respelling "AIR-ee-ok" was read off its segments ("A" … "O K")
+  // by the engine. A whole-word IPA is the only form it cannot split.
+  arioch: 'ˈeəriɒk',
   lud: 'lʌd',
   gether: 'ˈɡiːθə',
   hazarmaveth: 'hæˈzɑːməveθ',
