@@ -16,7 +16,7 @@ export default function FontPreviewCard({ name, preview = 'Aa', purpose, cssFami
         </span>
         <div className="min-w-0">
           <p className="font-sans text-sm font-semibold text-foreground notranslate" translate="no">{name}</p>
-          <p className="font-sans text-[11px] text-muted-foreground leading-snug mt-0.5">{purpose}</p>
+          <p className="font-sans text-[11px] text-foreground/80 leading-snug mt-0.5">{purpose}</p>
         </div>
       </div>
     </div>
