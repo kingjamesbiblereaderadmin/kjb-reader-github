@@ -10,6 +10,37 @@ import { hasBulkToken } from '../../shared/bulkToken.ts';
 // Nothing here waits on the app's own scheduler.
 const isOwner = hasBulkToken;
 
+// The Listen audio ships inside the Android app, so the build is started once
+// the packs are current. Only when the packs are newer than the last build, and
+// never while one is queued or running, so the five-minute refresh cannot send
+// the same release to Google Play twice. NOTE: the build's confirm input is a
+// yes/no choice, and GitHub reads those two words as booleans, so an API
+// dispatch is refused ("yes") or skipped ("true") until the workflow quotes
+// them (options: ['no', 'yes']). The dispatch is kept for the day it is fixed;
+// until then a build is started from the Actions tab with "yes" chosen.
+const AUDIO_REPO_URL = 'https://api.github.com/repos/kingjamesbiblereaderadmin/kjb-reader-github';
+
+async function pushAndroidBuild(headers) {
+  const [releases, runs] = await Promise.all([
+    fetch(`${AUDIO_REPO_URL}/releases?per_page=30`, { headers }).then((response) => response.json()),
+    fetch(`${AUDIO_REPO_URL}/actions/workflows/build-android.yml/runs?per_page=1`, { headers }).then((response) => response.json()),
+  ]);
+  const latest = (runs?.workflow_runs || [])[0];
+  if (latest && ['queued', 'in_progress', 'waiting', 'requested'].includes(latest.status)) return;
+  const release = (releases || []).find((item) => item.tag_name === 'audio-v1');
+  const newestPack = (release?.assets || [])
+    .filter((item) => item.name.endsWith('.zip'))
+    .map((item) => item.updated_at)
+    .sort()
+    .at(-1) || '';
+  if (!newestPack || (latest && newestPack < latest.created_at)) return;
+  await fetch(`${AUDIO_REPO_URL}/actions/workflows/build-android.yml/dispatches`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: 'main', inputs: { confirm: 'yes', play_track: 'production', play_status: 'completed' } }),
+  });
+}
+
 // Refresh existing per-book archives. Never synthesises or discards verses.
 export default async function(req) {
   try {
@@ -102,7 +133,10 @@ export default async function(req) {
         // honest while still letting a run that really died be taken over.
         await db.entities.TtsStat.update(lock.id, { updated: new Date().toISOString() }).catch(() => {});
       }
-      return Response.json({ updatedBooks, remainingBooks: pending.length - updatedBooks.length, complete: updatedBooks.length === pending.length });
+      const remainingBooks = pending.length - updatedBooks.length;
+      // Every pack is current: start the build that carries the new audio.
+      if (remainingBooks === 0) await pushAndroidBuild(headers).catch((error) => console.error('[refreshAudioBundles] build', error.message));
+      return Response.json({ updatedBooks, remainingBooks, complete: remainingBooks === 0 });
     } finally {
       await db.entities.TtsStat.delete(lock.id).catch(() => {});
     }

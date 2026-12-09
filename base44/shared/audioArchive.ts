@@ -43,12 +43,18 @@ export async function refreshBookArchive({ db, release, book, expected, latest, 
   }
   if (!asset) throw new Error(`Original ${name} is unavailable; no archive was changed`);
   const rows = [];
-  let cursor;
-  do {
-    const page = await db.entities.TtsClip.filter({ voice: AUDIO_VOICE, ref: { $in: expected } }, { limit: 500, sort: '-created_date', cursor });
-    rows.push(...(page.items || page));
-    cursor = page.has_more ? page.next_cursor : null;
-  } while (cursor);
+  // One lookup for a whole book puts thousands of refs into the query string,
+  // and the request is answered with 414 (URI too long) before it ever reaches
+  // the records: that is why the largest books could never finish their archive.
+  // Looked up 500 at a time, every book fits.
+  for (let at = 0; at < expected.length; at += 500) {
+    let cursor;
+    do {
+      const page = await db.entities.TtsClip.filter({ voice: AUDIO_VOICE, ref: { $in: expected.slice(at, at + 500) } }, { limit: 500, sort: '-created_date', cursor });
+      rows.push(...(page.items || page));
+      cursor = page.has_more ? page.next_cursor : null;
+    } while (cursor);
+  }
   const recordings = new Map();
   rows.forEach((row) => { if (!recordings.has(row.ref)) recordings.set(row.ref, row); });
   if (expected.some((ref) => !recordings.has(ref))) throw new Error(`${book} still has missing pronunciation recordings`);
