@@ -153,7 +153,7 @@ function say(word: string, prev: string, next: string, next2: string): string {
  * `changed` is true when at least one word was rewritten, which is what tells
  * the cache that this verse needs a fresh clip.
  */
-export function applyHeteronyms(text: string): { text: string; changed: boolean; revision: string } {
+export function applyHeteronyms(text: string, preserveWord = (_word: string) => false): { text: string; changed: boolean; revision: string } {
   let changed = false;
   // Only these corrections get a new recording key. Existing h2 recordings for
   // other settled pronunciations are retained and are not generated again.
@@ -213,6 +213,8 @@ export function applyHeteronyms(text: string): { text: string; changed: boolean;
   const source = joined.replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
+    // An explicit dictionary pin must survive this earlier legacy respeller.
+    if (preserveWord(word)) return word;
     const replacement = RESPELL[word.toLowerCase()];
     if (!replacement) return word;
     changed = true;

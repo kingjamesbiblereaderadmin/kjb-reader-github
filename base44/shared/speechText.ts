@@ -399,9 +399,10 @@ export const IPA_NAMES: Record<string, string> = {
 const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
   ? `${ipa}ɪz`
   : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
-for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...WIKTIONARY_ARCHAIC_FLAT })) {
-  IPA_NAMES[`${word}s`] = withPlural(ipa);
-  if (/s$/.test(word)) IPA_NAMES[`${word}es`] = withPlural(ipa);
+for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT })) {
+  // A derived ending must never overwrite an explicitly sourced whole word.
+  if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
+  if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
@@ -427,7 +428,7 @@ export function splitEth(text: string) {
 // voice can split it as "please" + "s" + "eth"; with the break written in it
 // reads the word the way the Authorised Version is read aloud: "pleas-eth".
 export function speechText(raw: string) {
-  const british = respell(applyHeteronyms(normalizeSpeechText(raw)).text);
+  const british = respell(applyHeteronyms(normalizeSpeechText(raw), hasIpa).text);
   const plain = splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa);
   return { text: plain, changed: false, revision: '' };
 }

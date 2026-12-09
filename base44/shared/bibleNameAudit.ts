@@ -1,0 +1,61 @@
+// Whole-source inventory, not a claim that capitalization identifies every
+// proper noun. Known table names and additional capitalized candidates are
+// reported separately. Actual listening is never marked verified by this scan.
+import { loadPceBible, BOOK_ORDER, NAME_TO_FULL, SUBSCRIPTS, COLOPHONS } from './biblePceData.ts';
+import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
+import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
+import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
+import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
+import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
+import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
+import { PRONOUNCE, IPA_NAMES, speechText } from './speechText.ts';
+import { normalizeSpeechText } from './normalizeSpeechText.ts';
+import { buildSsml } from './speechSsml.ts';
+
+let inventory: any = null;
+const keyOf = (word: string) => word.toLowerCase().replace(/'s$/, '').replace(/-/g, '');
+const explicit = new Set([...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(MOBY_IPA_NAMES)]);
+
+export async function bibleNameInventory() {
+  if (inventory) return inventory;
+  const bible = await loadPceBible();
+  const words = new Map<string, any>();
+  let verses = 0;
+  let chapters = 0;
+  const add = (text: string, ref: string) => {
+    const clean = normalizeSpeechText(text);
+    for (const match of clean.matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)) {
+      const spelling = match[0].replace(/'s$/, '');
+      const key = keyOf(spelling);
+      let row = words.get(key);
+      if (!row) { row = { key, spelling, occurrences: 0, capital: 0, lower: 0, internal: 0, references: [] }; words.set(key, row); }
+      row.occurrences += 1;
+      if (/^[A-Z]/.test(spelling)) { row.capital += 1; row.spelling = spelling; if (/\S/.test(clean.slice(0, match.index))) row.internal += 1; }
+      else row.lower += 1;
+      if (row.references.length < 3 && !row.references.includes(ref)) row.references.push(ref);
+    }
+  };
+  for (const book of BOOK_ORDER) {
+    for (const [chapter, entries] of Object.entries(bible[book] || {})) {
+      if (!Array.isArray(entries)) continue;
+      chapters += 1;
+      for (const verse of entries) { verses += 1; add(verse.text, `${book} ${chapter}:${verse.verse}`); }
+    }
+    add(NAME_TO_FULL[book] || book, `${book}: book announcement`);
+  }
+  for (const [ref, text] of Object.entries(SUBSCRIPTS)) add(text, `${ref}: superscription`);
+  for (const [ref, text] of Object.entries(COLOPHONS)) add(text, `${ref}: subscription`);
+  const rows = [...words.values()].filter(row => explicit.has(row.key) || row.capital > 0).map(row => {
+    const knownName = explicit.has(row.key) || (row.capital > 0 && !!PRONOUNCE[row.key]);
+    const spoken = speechText(row.spelling).text;
+    const source = WIKTIONARY_IPA[row.key] || WIKTIONARY_ARCHAIC[row.key];
+    const ipa = IPA_NAMES[row.key] || null;
+    const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
+    const dictionaryReachesEngine = !!ipa && ssml.includes(`>${row.spelling.replace(/-/g, '')}</phoneme>`);
+    const sourceKind = source ? 'wiktionary' : ipa ? 'unverified_moby_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
+    return { ...row, knownName, candidateOnly: !knownName, sourceKind, spoken, ipa, dictionaryReachesEngine, pronunciationVerified: false,
+      ...(source ? { sourceEntry: source.entry, sourceRevision: source.revision } : {}) };
+  }).sort((a, b) => a.key.localeCompare(b.key));
+  inventory = { books: BOOK_ORDER.filter(book => bible[book]).length, chapters, verses, notes: Object.keys(SUBSCRIPTS).length + Object.keys(COLOPHONS).length, rows };
+  return inventory;
+}
