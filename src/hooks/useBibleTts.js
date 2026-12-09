@@ -467,6 +467,12 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       el.onended = el.ontimeupdate = el.onerror = el.onplaying = null;
       el.pause();
       publishProgress(1, clip.ref, prepared.wordClock?.length ?? null);
+      console.debug('[KJB TTS] clip finished', {
+        ref: clip.ref, kind: clip.kind,
+        currentTime: Number(el.currentTime.toFixed(3)),
+        duration: Number.isFinite(el.duration) ? Number(el.duration.toFixed(3)) : null,
+        at: new Date().toISOString(),
+      });
       onDone();
     };
 
@@ -589,7 +595,16 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       if (token !== tokenRef.current || audioRef.current !== el) return;
       lastSoundRef.current = Date.now();
       startWordMark();
-      if (!started) { started = true; setAudibleClip(clip); onStarted?.(); }
+      if (!started) {
+        started = true;
+        console.debug('[KJB TTS] clip started', {
+          ref: clip.ref, kind: clip.kind,
+          currentTime: Number(el.currentTime.toFixed(3)),
+          at: new Date().toISOString(),
+        });
+        setAudibleClip(clip);
+        onStarted?.();
+      }
       if (!holdRef.current) setStatus('playing');
     };
     el.onended = finish;
@@ -741,11 +756,16 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // between clips and the handover that follows it.
       if (token === tokenRef.current && list[i + 1]) setHighlightClip(list[i + 1]);
       const nextClip = () => { if (token === tokenRef.current) playAtRef.current?.(i + 1, token); };
-      // The breath between verses: a clip already keeps a whisker of its own
-      // trailing silence (clipTrim), so this is only the extra pause on top.
-      if (list[i].kind === 'sub') versePauseRef.current.wait(nextClip, 350);
-      else if (list[i].kind === 'verse') versePauseRef.current.wait(nextClip, 120);
-      else nextClip();
+      // Leave a clearer breath after every verse. The recording already
+      // retains its own natural trailing silence; this is an additional pause
+      // before the next verse or heading is allowed to begin.
+      if (list[i].kind === 'sub') {
+        console.debug('[KJB TTS] transition pause', { after: list[i].ref, milliseconds: 350 });
+        versePauseRef.current.wait(nextClip, 350);
+      } else if (list[i].kind === 'verse') {
+        console.debug('[KJB TTS] transition pause', { after: list[i].ref, milliseconds: 350 });
+        versePauseRef.current.wait(nextClip, 350);
+      } else nextClip();
     };
     // What was last HEARD is recorded only once the clip actually sounds. It used
     // to be recorded before the chapter announcement played, so the announcement's
