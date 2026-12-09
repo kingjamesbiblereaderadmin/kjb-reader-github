@@ -26,6 +26,7 @@ import { getGospelResults } from '@/lib/gospelVerses';
 import { getOccurrenceLabel, scrollToOccurrence, emphasizeOccurrence } from '@/lib/occurrenceLabel';
 import { useReaderUrlSync } from '@/lib/useReaderUrlSync';
 import useColumnLeaderFlush from '@/lib/useColumnLeaderFlush';
+import useColumnFill from '@/hooks/useColumnFill';
 import { useReaderNavigation } from '@/lib/useReaderNavigation';
 import { readScrollCache, saveScrollCache, saveScrollY } from '@/lib/scrollCache';
 import { useToolbarState } from '@/lib/useToolbarState';
@@ -702,6 +703,10 @@ export default function BibleReader() {
   // top (matching the left column), while mid-column pilcrow verses keep
   // their paragraph gap above.
   useColumnLeaderFlush(columnsContainerRef, [columnMode, paragraphMode, zoomLevel, fontFamily, a11yFont, verses, loading, error, filterMode, selectedVerses, selectMode, pos?.abbr, pos?.chapter]);
+  // True only when the chapter is long enough to fill both columns; a short one
+  // prints one full-width column rather than leaving the right one empty.
+  const columnsFill = useColumnFill(columnsContainerRef, columnMode,
+    `${pos?.abbr}|${pos?.chapter}|${zoomLevel}|${fontFamily}|${a11yFont}|${paragraphMode}|${verses.length}|${loading}|${error}|${filterMode}`);
   const posRef = useRef(pos);
   useEffect(() => { posRef.current = pos; }, [pos]);
   const book = BIBLE_BOOKS.find(b => b.abbr === pos.abbr) || BIBLE_BOOKS[0];
@@ -2153,7 +2158,10 @@ export default function BibleReader() {
           // whole chapter (which left just the reference/highlight visible).
           const activeFilter = filterMode && selectedVerses.size > 0;
           const shownVerses = verses.filter(v => !activeFilter || verseInSelection(v));
-          const useColumns = columnMode && shownVerses.length > 6;
+          // Two columns only when the text actually fills them. A chapter of
+          // short verses fitted entirely in the first column used to print a
+          // blank right-hand column beside it; it now prints one full column.
+          const useColumns = columnMode && shownVerses.length > 6 && columnsFill;
 
           const renderVerse = (v, isFirstOverall) => (
             <React.Fragment key={`${pos.abbr}-${pos.chapter}-${v.verse}`}>
@@ -2192,7 +2200,7 @@ export default function BibleReader() {
               stretched the line above around two words. The verses already carry
               the app's own break points (soft hyphens), and manual is what makes
               them break, with a visible dash, so every justified line fills. */}
-          <div ref={useColumns ? columnsContainerRef : null} data-testid={useColumns ? 'kjb-two-col-container' : undefined} className={`${useColumns ? 'kjb-two-col text-justify hyphens-manual' : 'text-justify hyphens-manual'} ${paragraphMode ? 'text-justify px-2 sm:px-4' : ''}`} style={useColumns ? { fontSize: 'inherit', columnCount: 2, columnGap: fontFamily === 'cursive' ? '3.5rem' : '2.5rem', columnRule: '1px solid hsl(var(--border))' } : { fontSize: 'inherit' }}>
+          <div ref={columnMode ? columnsContainerRef : null} data-testid={useColumns ? 'kjb-two-col-container' : undefined} className={`${useColumns ? 'kjb-two-col text-justify hyphens-manual' : 'text-justify hyphens-manual'} ${paragraphMode ? 'text-justify px-2 sm:px-4' : ''}`} style={useColumns ? { fontSize: 'inherit', columnCount: 2, columnGap: fontFamily === 'cursive' ? '3.5rem' : '2.5rem', columnRule: '1px solid hsl(var(--border))' } : { fontSize: 'inherit' }}>
             {shownVerses.map((v, idx) => renderVerse(v, idx === 0))}
           </div>
           </div>
