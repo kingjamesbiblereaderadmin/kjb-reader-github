@@ -621,18 +621,56 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return made
         }
 
-        // Speak the complete plan in one AVSpeechUtterance on every platform.
-        // Book/chapter announcements, subscripts, stanza headings and verses
-        // remain separate progress cues, but no longer stop/restart audio at
-        // their boundaries. Punctuation in makePlan supplies natural phrasing.
         #if os(tvOS)
         diagnosticText("AVFOUNDATION INPUT", plan.0)
         diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=\(Self.standardBritishVoice()?.identifier ?? "system-default"); postDelay=0.15")
-        #endif
+        // Keep each stanza heading in its own short utterance. A continuous
+        // utterance made AVSpeech emit a transient/glitch immediately after
+        // headings such as "Aleph" on Apple TV. Isolating the heading gives
+        // the speech engine a clean phoneme boundary before the verse begins,
+        // while retaining one queued playback sequence and the shared cue map.
+        let nsPlan = plan.0 as NSString
+        var segments: [(range: NSRange, isHeading: Bool)] = []
+        var cursor = 0
+        for (index, cue) in plan.1.enumerated() {
+            guard case .heading = cue.kind else { continue }
+            let end = index + 1 < plan.1.count
+                ? plan.1[index + 1].range.location
+                : nsPlan.length
+            guard cue.range.location >= cursor, end > cue.range.location else { continue }
+            if cue.range.location > cursor {
+                segments.append((NSRange(location: cursor, length: cue.range.location - cursor), false))
+            }
+            segments.append((NSRange(location: cue.range.location, length: end - cue.range.location), true))
+            cursor = end
+        }
+        if cursor < nsPlan.length {
+            segments.append((NSRange(location: cursor, length: nsPlan.length - cursor), false))
+        }
+        if segments.isEmpty {
+            segments = [(NSRange(location: 0, length: nsPlan.length), false)]
+        }
+        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = segments.compactMap { segment in
+            let value = nsPlan.substring(with: segment.range)
+            guard !value.isEmpty else { return nil }
+            let made = makeUtterance(value)
+            if segment.isHeading {
+                made.postUtteranceDelay = 0.30
+            }
+            return (made, segment.range.location)
+        }
+        #else
+        // Other platforms retain their existing single continuous utterance.
         let utterance = makeUtterance(plan.0)
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(utterance, 0)]
+        #endif
+        guard let finalUtterance = pieces.last?.utterance else {
+            note("Nothing to speak: no valid speech segments")
+            completion = nil
+            return
+        }
         cues = plan.1
-        utteranceID = ObjectIdentifier(utterance)
+        utteranceID = ObjectIdentifier(finalUtterance)
         utteranceBases = Dictionary(uniqueKeysWithValues: pieces.map { (ObjectIdentifier($0.utterance), $0.base) })
         #if os(tvOS)
         onWillStart?()
@@ -641,14 +679,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         playing = true
         paused = false
         light(cues[0].kind)
-        note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
+        note("Starting reading: \(cues.count) cues, \(plan.0.count) characters, \(pieces.count) speech segment(s), voice \(finalUtterance.voice?.name ?? "system"), rate \(String(format: "%.2f", finalUtterance.rate))")
 
-        // The synthesizer owns one continuous utterance for the entire reading.
-        // Cue callbacks still identify announcements, headings and individual
-        // verses, without queuing separate speech segments at those boundaries.
+        // Queue the segments in order; callbacks from each utterance are mapped
+        // back into the original full-plan UTF-16 offsets by utteranceBases.
         #if os(tvOS)
-        diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); rate=\(String(format: "%.2f", utterance.rate)); voice=\(utterance.voice?.name ?? "system"); preDelay=\(utterance.preUtteranceDelay); postDelay=\(utterance.postUtteranceDelay)")
-        diagnostic("AUDIO AT SPEAK REQUEST: \(audioSnapshot())")
+        diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); segments=\(pieces.count); rate=\(String(format: "%.2f", finalUtterance.rate)); voice=\(finalUtterance.voice?.name ?? "system"); audio=\(audioSnapshot())")
         #endif
         for piece in pieces { synthesizer.speak(piece.utterance) }
         // A request token guards the startup state if Stop or a new chapter
@@ -656,7 +692,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 500_000_000)
             guard let self, self.generation == request,
-                  self.active, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                  self.active, self.utteranceID == ObjectIdentifier(finalUtterance) else { return }
             #if os(tvOS)
             self.note("Narration request accepted by the Apple TV speech engine")
             #else
