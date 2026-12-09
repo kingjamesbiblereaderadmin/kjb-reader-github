@@ -331,7 +331,7 @@ private struct TVBookList: View {
                     Section {
                         titleRow("old", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         ForEach(store.books.filter { $0.ot }) { b in
-                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset).id(b.abbr)
+                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         }
                     } header: {
                         contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
@@ -343,7 +343,7 @@ private struct TVBookList: View {
                     Section {
                         titleRow("new", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset).id(b.abbr)
+                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         }
                     } header: {
                         contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
