@@ -27,9 +27,8 @@ export function buildSsml(text: string, voice: string, ipa: Record<string, strin
   const key = clean.trim().toLowerCase();
   const stanza = Object.values(STANZA_PRONUNCIATIONS).find(entry => entry.spoken === key);
   // Standalone labels are one phonetic word, never individual letters or
-  // separate syllable clips. A disclosed English-voice adaptation is kept
-  // separate from its original Hebrew source IPA. Verses are untouched.
-  const reading = stanza?.engineIpa || stanza?.ipa;
+  // separate syllable clips, and always the printed English name.
+  const reading = stanza?.spokenIpa || stanza?.ipa;
   const pins = reading ? { ...ipa, [key]: reading.replace(/\u0361/g, '').replace(/ɹ/g, 'r') } : ipa;
   return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${ssmlBody(clean, pins)}</voice></speak>`;
 }

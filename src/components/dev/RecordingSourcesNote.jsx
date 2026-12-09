@@ -9,14 +9,14 @@ import React from 'react';
 const FROM_WIKTIONARY = [
   '180 additional name readings now use English IPA from inspected Wiktionary entries, each with a permanent revision. British/RP and unlabelled English are distinguished.',
   'The existing individually cited corrected words and archaic-word entries remain attributed to Wiktionary. A citation alone does not verify every grammatical sense or the resulting recording.',
-  'All 22 Psalm 119 stanza names have cited IPA: 19 from English entries and CHETH, TETH and SAMECH from matching Modern Israeli Hebrew letter-name nouns. The three Hebrew readings are not presented as sourced English or Biblical-era pronunciations.',
+  '19 of the 22 Psalm 119 stanza names have cited English IPA. CHETH, TETH and SAMECH have none in their English entries, so matching Modern Israeli Hebrew letter-name nouns are cited beside them; those are not presented as sourced English or Biblical-era pronunciations.',
 ];
 
 
 
 const NOT_FROM_A_DICTIONARY = [
   'Where Wiktionary supplies no usable English pronunciation, app-authored IPA, respellings or voice defaults remain unverified. No other external dictionary supplies new speech inputs.',
-  'CHETH, TETH and SAMECH use single-word instructions adapted from the cited Hebrew IPA. The English narrator cannot reproduce the Hebrew guttural exactly; its hard-k substitution and English vowels are app adaptations, not dictionary quotations or listening verification.',
+  'Every stanza name is spoken as the printed English name, so a listener hears the letter rather than a Hebrew word that sounds like a different name: CHETH is said “keth” and TETH “teth”, keeping the -th the KJB prints even though the Hebrew source ends in /t/. The four readings without English IPA use app-authored English phone strings, not dictionary quotations.',
   'Context rules select grammatical senses, including read, lead, bow, sow, tear, wound, learned, blessed and cursed. These rules are app logic, not dictionary quotations.',
   'Moby readings are excluded from new speech inputs. Historical recordings may still contain them until the replacement pass actually finishes.',
 ];

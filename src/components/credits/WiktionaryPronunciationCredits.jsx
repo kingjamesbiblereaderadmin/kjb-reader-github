@@ -7,16 +7,25 @@ export default function WiktionaryPronunciationCredits() {
       <summary className="cursor-pointer font-semibold text-foreground">Psalm 119 pronunciation sources</summary>
       <div className="mt-3 space-y-3 text-muted-foreground leading-relaxed">
         <p>Adapted from Wiktionary contributors, checked 8 and 9 December 2026. Wiktionary is the only dictionary source used for these letter names. Each link opens the exact revision consulted, with contributor history available there.</p>
-        <p>The source IPA below is transcribed from the linked entries. Nineteen readings use English entries. CHETH, TETH and SAMECH use matching Modern Israeli Hebrew letter-name nouns, not individual consonant sounds, unrelated Hebrew words or claimed Biblical-era pronunciations. Unlabelled English IPA is not claimed as verified Received Pronunciation.</p>
-        <p>The English narrator reads each name as one word. Its sound set cannot reproduce every Hebrew sound, so those three readings use clearly identified English-voice adaptations: the Hebrew guttural is approximated by a hard k, with the nearest available English vowels. The original Hebrew IPA remains unchanged below; these adaptations are not exact Hebrew pronunciation or independently verified recordings.</p>
+        <p>The IPA below is transcribed from the linked entries; where an entry carries none, that is stated. CHETH, TETH and SAMECH have no English IPA, so the matching Modern Israeli Hebrew letter-name nouns are cited beside them, not individual consonant sounds, unrelated Hebrew words or claimed Biblical-era pronunciations. Unlabelled English IPA is not claimed as verified Received Pronunciation.</p>
+        <p>Each name is spoken as the printed English letter name, never as a Hebrew word that would sound like a different name: CHETH is said “keth” and TETH “teth”, keeping the -th ending the KJB prints, although the Hebrew source ends in /t/. Where no English IPA is cited, the “spoken” reading shown below is an app-authored English phone string, not a dictionary transcription, and its recordings are not listening-verified.</p>
         <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {wiktionaryStanzaSources.map(([label, entry, revision, ipa, language = 'English', variety]) => (
+          {wiktionaryStanzaSources.map(([label, entry, revision, ipa, language = 'English', variety, spokenIpa, hebrew]) => (
             <li key={label}>
               <a href={`https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(entry)}&oldid=${revision}#${language}`} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
                 <span className="notranslate" translate="no">{label} ({entry})</span>
               </a>
-              {ipa ? <span className="notranslate" translate="no"> /{ipa}/</span> : <span> : no complete IPA</span>}
+              {ipa ? <span className="notranslate" translate="no"> /{ipa}/</span> : <span> : no IPA in this entry</span>}
               {variety && <span> ({variety} {language})</span>}
+              {spokenIpa && spokenIpa !== ipa && <span className="notranslate" translate="no">, spoken /{spokenIpa}/</span>}
+              {hebrew && (
+                <span>
+                  , Hebrew letter name{' '}
+                  <a href={`https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(hebrew.entry)}&oldid=${hebrew.revision}#Hebrew`} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+                    <span className="notranslate" translate="no">{hebrew.entry} /{hebrew.ipa}/</span>
+                  </a>
+                </span>
+              )}
             </li>
           ))}
         </ul>

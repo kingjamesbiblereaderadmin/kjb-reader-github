@@ -45,11 +45,11 @@ export async function auditSpeechInputs(sampleRefs = []) {
     if (actual !== expected) issue('regression', 'sense_or_verb', { input, expected, actual });
   }
   const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
-  const stanzaEngineAdaptations = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => entry.engineIpa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision, language: entry.language, variety: entry.variety, sourceIpa: entry.ipa, engineIpa: entry.engineIpa, exactHebrew: false }));
+  const stanzaEnglishReadings = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => entry.spokenIpa).map(([name, entry]) => ({ name, spoken: entry.spoken, spokenIpa: entry.spokenIpa, citedIpa: entry.ipa, sourceEntry: entry.entry, sourceRevision: entry.revision, hebrew: entry.hebrew || null, appAuthoredEnglish: entry.ipa !== entry.spokenIpa }));
   return { checkedAt: new Date().toISOString(), revision: SPEECH_INPUT_REVISION, books: source.books, chapters: source.chapters, verses: source.verses,
     checkedInputs: source.items.length, checkedWordOccurrences, uniqueSourceWords: uniqueWords.size,
     counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
-    inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps, stanzaEngineAdaptations,
+    inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps, stanzaEnglishReadings,
     pronunciationVerified: false, allSensesVerified: false, recordingStarted: false,
     note: 'Checks cover source completeness, spelling-triggering capitals, markup, possessives, Sinai IPA and the listed sense/verb regressions. They do not certify every word sense or app-authored rare-name reading. No Azure call was made.' };
 }

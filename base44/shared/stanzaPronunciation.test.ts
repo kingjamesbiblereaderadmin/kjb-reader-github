@@ -20,21 +20,27 @@ test('every stanza is one continuous phonetic word, not spelled letters', () => 
   }
 });
 
-test('Hebrew letter-name sources remain distinct from English engine adaptations', () => {
-  const expected = { cheth: ['χet', 95499955], teth: ['tet', 95499962], samech: ['ˈsa.meχ', 95499552] };
-  for (const [name, [sourceIpa, revision]] of Object.entries(expected)) {
+test('spoken letter names match the printed English name, not a Hebrew word', () => {
+  const expected = {
+    cheth: ['keth', 'kɛθ', 'χet'],
+    teth: ['teth', 'tɛθ', 'tet'],
+    samech: ['sah-meck', 'ˈsɑː.mɛk', 'ˈsa.meχ'],
+    daleth: ['dah-leth', 'ˈdɑː.lɛθ', 'ˈdɑː.lɪð'],
+  };
+  for (const [name, [spoken, spokenIpa, sourceIpa]] of Object.entries(expected)) {
     const entry = STANZA_PRONUNCIATIONS[name];
-    assert.equal(entry.ipa, sourceIpa, name);
-    assert.equal(entry.revision, revision, name);
-    assert.equal(entry.language, 'Hebrew', name);
-    assert.equal(entry.variety, 'Modern Israeli', name);
+    assert.equal(entry.spoken, spoken, name);
+    assert.equal(entry.spokenIpa, spokenIpa, name);
+    assert.equal(entry.ipa || entry.hebrew?.ipa, sourceIpa, name);
     assert.equal(entry.recordingRevision, 'h45', name);
-    assert.ok(buildSsml(entry.spoken, voice).includes(`ph="${entry.engineIpa}"`), name);
+    assert.ok(buildSsml(entry.spoken, voice).includes(`ph="${entry.spokenIpa}"`), name);
+    // The printed names end in -th or -k; none may end in the Hebrew /t/.
+    assert.ok(!/t$/.test(entry.spokenIpa), name);
   }
 });
 
-test('stanza-only engine cues do not leak into Bible sentences', () => {
-  for (const word of ['khet', 'tet', 'samekh']) {
+test('stanza-only readings do not leak into Bible sentences', () => {
+  for (const word of ['keth', 'teth', 'sah-meck']) {
     assert.ok(!buildSsml(`${word} here.`, voice).includes('<phoneme'), word);
   }
   assert.equal(speechText('He that hath an ear.').text.startsWith('He that'), true);
