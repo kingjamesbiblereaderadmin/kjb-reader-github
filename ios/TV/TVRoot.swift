@@ -280,7 +280,7 @@ private struct TVBookList: View {
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: rowGap) {
+                VStack(alignment: .leading, spacing: rowGap) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             let isFocused = focus.wrappedValue == .page(item)
@@ -360,9 +360,41 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
+            // Keep the remote's vertical navigation explicit. With a regular
+            // VStack every destination exists before focus is moved, and the
+            // corrected row IDs below match these scroll targets exactly.
+            .onMoveCommand { direction in
+                guard direction == .up || direction == .down else { return }
+                let rows = order
+                let current = focus.wrappedValue
+                let index = current.flatMap { rows.firstIndex(of: $0) }
+                let nextIndex: Int
+                if let index {
+                    nextIndex = index + (direction == .down ? 1 : -1)
+                } else {
+                    nextIndex = direction == .down ? 0 : rows.count - 1
+                }
+                guard rows.indices.contains(nextIndex) else { return }
+                let next = rows[nextIndex]
+                focus.wrappedValue = next
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    proxy.scrollTo(next, anchor: .center)
+                }
+            }
         }
         .frame(maxHeight: .infinity)
         }
+    }
+
+    /// Remote navigation order for the complete contents column.
+    private var order: [TVFocus] {
+        var rows: [TVFocus] = [.page(.gospel), .page(.search), .page(.text),
+                               .page(.about), .page(.resources)]
+        rows.append(.page(.testament("old")))
+        rows += store.books.filter { $0.ot }.map { .book($0.abbr) }
+        rows.append(.page(.testament("new")))
+        rows += store.books.filter { !$0.ot }.map { .book($0.abbr) }
+        return rows
     }
 
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
