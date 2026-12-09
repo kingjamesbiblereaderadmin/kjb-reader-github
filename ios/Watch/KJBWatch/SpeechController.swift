@@ -440,7 +440,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                         // Keep the clean full-stop boundary (an ellipsis caused
                         // an unwanted transition sound), then use a line break for
                         // a slightly longer breath before the first stanza/subscript.
-                        if !".!?;:…".contains(final) { text += ".\n" }
+                        if !".!?;:…".contains(final) { text += "." }
                     }
                 default:
                     if stanzaBoundary {
