@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { repairPronunciationBatch } from '@/functions/repairPronunciationBatch';
-import { voiceToGithub } from '@/functions/voiceToGithub';
+import { base44 } from '@/api/base44Client';
 import RecordingProgressSummary from '@/components/dev/RecordingProgressSummary';
 import RecordingSourcesNote from '@/components/dev/RecordingSourcesNote';
 
@@ -15,7 +14,7 @@ export default function RecordingStatus() {
     let recorded = 0;
     try {
       for (let pass = 0; pass < 40; pass += 1) {
-        const response = await voiceToGithub({});
+        const response = await base44.functions.invoke('voiceToGithub', {});
         const data = response.data || {};
         if (data.error) {
           setRecording({ running: false, recorded, error: data.error });
@@ -35,7 +34,7 @@ export default function RecordingStatus() {
   const query = useQuery({
     queryKey: ['owner-recording-status'],
     queryFn: async () => {
-      const response = await repairPronunciationBatch({ statusOnly: true, plain: true, all: true });
+      const response = await base44.functions.invoke('repairPronunciationBatch', { statusOnly: true, plain: true, all: true });
       return response.data;
     },
     staleTime: 10000,
