@@ -264,6 +264,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
+    /// Marks the silent render complete and releases the first queued reading.
+    /// This deliberately does not submit anything to the audible synthesizer.
+    private func finishWarmUp() {
+        guard enginePriming else { return }
+        enginePriming = false
+        enginePrimed = true
+        note("SILENT SPEECH ENGINE WARM-UP FINISHED")
+        let start = pendingStart
+        pendingStart = nil
+        start?()
+    }
+
     #endif
 
     /// Returns the best available British voice when one is installed.
