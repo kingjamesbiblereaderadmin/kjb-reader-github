@@ -317,12 +317,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #elseif os(tvOS)
-        // TEMPORARY DIAGNOSTIC BUILD: force the slowest supported test rate
-        // so individual word pronunciation can be inspected without changing
-        // the continuous-utterance or cue-boundary implementation.
-        _ = requested
-        return max(AVSpeechUtteranceMinimumSpeechRate,
-                   min(AVSpeechUtteranceMaximumSpeechRate, 0.15))
+        // Use the selected playback speed on Apple TV as well. The forced
+        // minimum-rate diagnostic made speech unnaturally slow and could
+        // introduce choppy, lag-like transitions between words.
+        let speed = min(6, max(1, requested))
+        let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
+        return min(AVSpeechUtteranceMaximumSpeechRate,
+                   max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #else
         let speed = min(6, max(1, requested))
         let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
