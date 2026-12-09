@@ -341,6 +341,50 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
+    #if os(tvOS)
+    /// TEMPORARY DIAGNOSTIC: spell every spoken word one letter at a time.
+    /// The printed text is untouched; each spoken letter maps back to its
+    /// original displayed word so the reader highlight remains on that word.
+    private func spellOutForDiagnostic(_ source: String, display: String) -> (String, [Int]) {
+        let names: [Character: String] = [
+            "a":"ay", "b":"bee", "c":"see", "d":"dee", "e":"ee",
+            "f":"ef", "g":"jee", "h":"aitch", "i":"eye", "j":"jay",
+            "k":"kay", "l":"el", "m":"em", "n":"en", "o":"oh",
+            "p":"pee", "q":"cue", "r":"ar", "s":"ess", "t":"tee",
+            "u":"you", "v":"vee", "w":"double you", "x":"ex",
+            "y":"why", "z":"zee"
+        ]
+        let sourceNS = source as NSString
+        let full = NSRange(location: 0, length: sourceNS.length)
+        guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+") else {
+            return (source, displayWordStarts(display))
+        }
+        let displayStarts = displayWordStarts(display)
+        var output = ""
+        var mappedStarts: [Int] = []
+        var cursor = 0
+        var wordIndex = 0
+        for match in regex.matches(in: source, range: full) {
+            let separator = sourceNS.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+            output += separator
+            let word = sourceNS.substring(with: match.range)
+            let displayStart = displayStarts.isEmpty ? 0 : displayStarts[min(wordIndex, displayStarts.count - 1)]
+            for (letterIndex, letter) in word.lowercased().enumerated() {
+                if !output.isEmpty && output.last?.isWhitespace == false { output += ", " }
+                else if !output.isEmpty && !output.hasSuffix(" ") { output += " " }
+                mappedStarts.append(displayStart)
+                output += names[letter] ?? String(letter)
+            }
+            cursor = NSMaxRange(match.range)
+            wordIndex += 1
+        }
+        if cursor < sourceNS.length {
+            output += sourceNS.substring(from: cursor)
+        }
+        return (output, mappedStarts)
+    }
+    #endif
+
     /// Builds the speech string and cue map together. All offsets are NSString
     /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
     private func makePlan(title: String, verses: [Verse], from verse: Int?,
@@ -357,20 +401,28 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard !trimmed.isEmpty else { return }
 
             #if os(watchOS) || os(tvOS)
-            let spoken = Pronunciation.matched(trimmed).string
+            let corrected = Pronunciation.matched(trimmed).string
             #else
-            let spoken = trimmed
+            let corrected = trimmed
             #endif
-            guard !spoken.isEmpty else { return }
+            guard !corrected.isEmpty else { return }
+            #if os(tvOS)
+            let diagnosticSpeech = spellOutForDiagnostic(corrected, display: shown)
+            let spoken = diagnosticSpeech.0
+            let mappedDisplayWords = diagnosticSpeech.1
+            #else
+            let spoken = corrected
+            let mappedDisplayWords = displayWordStarts(shown)
+            #endif
 
             if !text.isEmpty { text += " " }
             let location = (text as NSString).length
             text += spoken
-                result.append(Cue(
+            result.append(Cue(
                 range: NSRange(location: location, length: (spoken as NSString).length),
                 kind: kind,
                 spokenWords: wordStarts(spoken),
-                displayWords: displayWordStarts(shown),
+                displayWords: mappedDisplayWords,
                 displayLength: shown.count,
                 spokenText: spoken
             ))
