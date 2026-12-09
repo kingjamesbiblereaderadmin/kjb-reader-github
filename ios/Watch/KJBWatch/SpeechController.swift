@@ -370,51 +370,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
-    #if os(tvOS)
-    /// TEMPORARY DIAGNOSTIC: spell every spoken word one letter at a time.
-    /// The printed text is untouched; each spoken letter maps back to its
-    /// original displayed word so the reader highlight remains on that word.
-    private func spellOutForDiagnostic(_ source: String, display: String) -> (String, [Int]) {
-        let names: [Character: String] = [
-            "a":"ay", "b":"bee", "c":"see", "d":"dee", "e":"ee",
-            "f":"ef", "g":"jee", "h":"aitch", "i":"eye", "j":"jay",
-            "k":"kay", "l":"el", "m":"em", "n":"en", "o":"oh",
-            "p":"pee", "q":"cue", "r":"ar", "s":"ess", "t":"tee",
-            "u":"you", "v":"vee", "w":"double you", "x":"ex",
-            "y":"why", "z":"zee"
-        ]
-        let sourceNS = source as NSString
-        let full = NSRange(location: 0, length: sourceNS.length)
-        guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+") else {
-            return (source, displayWordStarts(display))
-        }
-        let displayStarts = displayWordStarts(display)
-        var output = ""
-        var mappedStarts: [Int] = []
-        var cursor = 0
-        var wordIndex = 0
-        for match in regex.matches(in: source, range: full) {
-            let separator = sourceNS.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
-            output += separator
-            let word = sourceNS.substring(with: match.range)
-            let displayStart = displayStarts.isEmpty ? 0 : displayStarts[min(wordIndex, displayStarts.count - 1)]
-            for (letterIndex, letter) in word.lowercased().enumerated() {
-                if !output.isEmpty && output.last?.isWhitespace == false { output += ", " }
-                else if !output.isEmpty && !output.hasSuffix(" ") { output += " " }
-                let spokenLetter = names[letter] ?? String(letter)
-                mappedStarts.append(displayStart)
-                if spokenLetter.contains(" ") { mappedStarts.append(displayStart) }
-                output += spokenLetter
-            }
-            cursor = NSMaxRange(match.range)
-            wordIndex += 1
-        }
-        if cursor < sourceNS.length {
-            output += sourceNS.substring(from: cursor)
-        }
-        return (output, mappedStarts)
-    }
-    #endif
 
     /// Builds the speech string and cue map together. All offsets are NSString
     /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
@@ -443,10 +398,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard !corrected.isEmpty else { return }
             #if os(tvOS)
             diagnosticText("CUE \(kind) NORMALIZED", corrected)
-            let diagnosticSpeech = spellOutForDiagnostic(corrected, display: shown)
-            let spoken = diagnosticSpeech.0
-            let mappedDisplayWords = diagnosticSpeech.1
-            diagnosticText("CUE \(kind) SPOKEN LETTERS", diagnosticSpeech.0)
+            // TEMPORARY TEST: pass normalized words through unchanged.
+            // This bypasses the letter-by-letter diagnostic spelling path.
+            let spoken = corrected
+            let mappedDisplayWords = displayWordStarts(shown)
+            diagnosticText("CUE \(kind) SPOKEN (NORMALIZED PASSTHROUGH)", spoken)
             #else
             let spoken = corrected
             let mappedDisplayWords = displayWordStarts(shown)
