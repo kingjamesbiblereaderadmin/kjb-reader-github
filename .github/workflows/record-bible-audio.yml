@@ -201,6 +201,9 @@ jobs:
             fi
             read -r aligned reused remaining needs_review deferred <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(int(d.get("aligned") or 0), int(d.get("reused") or 0), int(d.get("remaining") or 0), int(d.get("needsReview") or 0), 1 if d.get("deferred") else 0)')"
             echo "measured +$aligned, reused +$reused, $remaining left, $needs_review for review"
+            # Marks a run that actually moved the timing queue, so the chain
+            # keeps going after real work and stops after an empty one.
+            if [ "$aligned" -gt 0 ] || [ "$reused" -gt 0 ]; then touch timing_progress.txt; fi
             echo "| $pass | +$aligned | +$reused | $remaining | $needs_review |" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' "$remaining" > timing.txt
             if [ "$remaining" -le 0 ]; then
@@ -363,8 +366,15 @@ jobs:
           # A run that spent its window waiting for GitHub's budget is not a
           # stalled run: it has to hand over to the next one, or the chain dies
           # exactly when the quota is the thing holding it up.
-          if [ "${recorded:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ] && [ "${names_recorded:-0}" -le 0 ] && [ "$status" != "rate-limited" ]; then
-            echo "Nothing was recorded this run; not chaining."
+          # Chain only a run that moved something: verses filed, word timing
+          # measured, or the packs finished. A run that moved nothing would only
+          # repeat itself, and with the packs still outstanding that turned into
+          # a fresh run every fifteen seconds doing no work at all. A run that
+          # waited out GitHub's budget still hands over, so the quota never ends
+          # the chain, and the half-hourly schedule restarts a stalled one.
+          filed=$(( ${recorded:-0} + ${names_recorded:-0} ))
+          if [ "$filed" -le 0 ] && [ ! -f timing_progress.txt ] && [ ! -f packs_finished.txt ] && [ "$status" != "rate-limited" ]; then
+            echo "Nothing moved this run; not chaining."
             exit 0
           fi
           queued=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
