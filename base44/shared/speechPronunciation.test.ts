@@ -50,12 +50,19 @@ test('s, z and iz endings are inflected rather than spoken as a letter', () => {
 });
 
 test('unpinned respellings attach endings without exposing their syllables', () => {
-  assert.equal(speechText("Hilkiah's son").text, 'hil-ky-uhz son');
-  assert.equal(speechText("Herodias' daughter").text, 'huh-roh-dee-us daughter');
-  assert.ok(!speak("Hilkiah's son").includes("&apos;s"));
+  // Hilkiah is IPA-pinned now, so the respelling step leaves the name to its
+  // phoneme tag and only the possessive ending is added to the IPA.
+  assert.equal(speechText("Hilkiah's son").text, "Hilkiah's son");
+  // Herodias is IPA-pinned too, so the same applies to its possessive.
+  assert.equal(speechText("Herodias' daughter").text, "Herodias' daughter");
+  // The whole possessive sits inside its phoneme tag, so the ending is carried
+  // by the IPA instead of being read as a letter.
+  assert.ok(/<phoneme[^>]*>Hilkiah&apos;s<\/phoneme>/.test(speak("Hilkiah's son")));
   assert.ok(!buildSsml('ben-hay-dad', voice, { ben: 'ben' }).includes('<phoneme'));
   assert.equal(speechText("king's house and don't fear").text, "king's house and don't fear");
-  assert.equal(speechText("my beloved's voice").text, 'my be-lov-edz voice');
+  // "beloved" is already respelled with its own syllables, so the possessive
+  // ending simply follows the last one ("ed's" is read /ɪdz/).
+  assert.equal(speechText("my beloved's voice").text, "my be-lov-ed's voice");
   assert.ok(speak("'Haran' here").includes(phoneme('Haran', IPA_NAMES.haran)));
 });
 

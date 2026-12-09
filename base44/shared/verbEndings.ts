@@ -92,6 +92,9 @@ export const EST_VERBS: Record<string, string> = {
   'despisest': 'despise-est', 'hirest': 'hire-est', 'inquirest': 'inquire-est',
   'opposest': 'oppose-est', 'persecutest': 'persecute-est', 'requirest': 'require-est',
   'risest': 'rise-est', 'smitest': 'smite-est', 'usest': 'use-est', 'writest': 'write-est',
+  // From the same sweep: a stem left without its vowel ("smot-ist", "weav-ist",
+  // "treasur-ist") is not a word the voice can read.
+  'smotest': 'smote-est', 'weavest': 'weave-est', 'treasurest': 'treasure-est',
 };
 
 // Every word in the Bible that really does end in -est in modern English:
@@ -136,9 +139,20 @@ export function splitEstVerbs(text, hasIpa) {
 // cluster together, so the stem keeps its own ending and the -st follows it.
 // The one-syllable forms ("didst", "hadst", "saidst") are left as written:
 // they are a single syllable and splitting them would add one.
+// "-edst" verbs whose stem ends in a silent e, from the same sweep of the text:
+// without them "desiredst" was split "desir-idst", which is read "de-sir".
+export const PAST_ST_SILENT_E: Record<string, string> = {
+  'promisedst': 'promise-edst', 'desiredst': 'desire-edst', 'defiledst': 'defile-edst',
+  'chargedst': 'charge-edst', 'provokedst': 'provoke-edst', 'sacrificedst': 'sacrifice-edst',
+  'executedst': 'execute-edst', 'humbledst': 'humble-edst', 'preparedst': 'prepare-edst',
+  'refusedst': 'refuse-edst', 'receivedst': 'receive-edst',
+};
+
 export function splitPastSt(text, hasIpa) {
   return text.replace(/\b([A-Za-z]{3,}edst)\b/g, (word) => {
     if (hasIpa(word)) return word;
+    const listed = PAST_ST_SILENT_E[word.toLowerCase()];
+    if (listed) return listed;
     const stem = word.slice(0, -4).replace(/([bdgmnprt])\1$/i, '$1');
     // "multipliedst", "testifiedst", "driedst": the stem is really -fy.
     const fixed = /i$/i.test(stem) ? `${stem.slice(0, -1)}y` : stem;

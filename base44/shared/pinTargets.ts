@@ -28,7 +28,7 @@ import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive } from './speechPossessives.ts';
 import { ED_SYLLABLE_WORDS, ED_SYLLABLE_RE, ED_REVISION } from './edSyllableIpa.ts';
 import { SHORT_A_WORDS, SHORT_A_RE } from './shortAIpa.ts';
-import { speechText } from './speechText.ts';
+import { speechText, hasIpa } from './speechText.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
@@ -41,15 +41,32 @@ export const PIN_REVISION = 'p5';
 // voiced again under this key, which the audio index serves above every older
 // take, so the corrected reading replaces the old one without the reader
 // changing.
-export const SILENT_E_REVISION = 'p12';
+export const CORRECTION_REVISION = 'p12';
 const SILENT_E_FIXED = new Set([
   'baketh', 'baptizeth', 'declareth', 'liketh', 'loseth', 'maketh', 'riseth', 'useth', 'waketh', 'wipeth',
   'abodest', 'approvest', 'baptizest', 'barest', 'becamest', 'blasphemest', 'despisest', 'hirest',
   'inquirest', 'opposest', 'persecutest', 'requirest', 'risest', 'smitest', 'usest', 'writest',
+  'pleaseth', 'trembleth', 'stumbleth', 'kindleth', 'handleth', 'coupleth', 'sprinkleth',
+  'meddleth', 'intermeddleth', 'entangleth', 'bridleth', 'lotheth',
+  'smotest', 'weavest', 'treasurest',
+  'promisedst', 'desiredst', 'defiledst', 'chargedst', 'provokedst', 'sacrificedst',
+  'executedst', 'humbledst', 'preparedst', 'refusedst', 'receivedst',
 ]);
 const needsSilentEFix = (text: string) => {
   for (const match of text.matchAll(WORD_RE)) {
     if (SILENT_E_FIXED.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
+// A compound name printed with a hyphen ("Kirjath-jearim", "Beth-el") is pinned
+// under its joined spelling. Its reading only reaches the voice now that the
+// SSML lookup tries the joined form, so every take recorded before this reads
+// the two halves off their letters ("JEER-im" for Jearim).
+const COMPOUND_RE = /[A-Za-z]+(?:-[A-Za-z]+)+/g;
+const needsCompoundPin = (text: string) => {
+  for (const match of text.matchAll(COMPOUND_RE)) {
+    const printed = match[0].toLowerCase();
+    if (!hasIpa(printed) && hasIpa(printed.replace(/-/g, ''))) return true;
   }
   return false;
 };
@@ -178,8 +195,8 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsSilentEFix(normalized)
-        ? SILENT_E_REVISION
+      const revision = needsSilentEFix(normalized) || needsCompoundPin(normalized)
+        ? CORRECTION_REVISION
         : needsSpeechInputRepair(normalized)
         ? SPEECH_INPUT_REVISION
         : needsLatestPin(normalized)

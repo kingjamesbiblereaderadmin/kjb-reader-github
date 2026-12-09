@@ -385,6 +385,16 @@ export const ETH_SILENT_E: Record<string, string> = {
   'baketh': 'bake-eth', 'baptizeth': 'baptize-eth', 'declareth': 'declare-eth',
   'liketh': 'like-eth', 'loseth': 'lose-eth', 'maketh': 'make-eth',
   'riseth': 'rise-eth', 'useth': 'use-eth', 'waketh': 'wake-eth', 'wipeth': 'wipe-eth',
+  // Found by sweeping every "-eth" word in the text for a stem left with no
+  // vowel at all ("trembl-ith", "meddl-ith", "pleas-ith"): the e stays so the
+  // syllable is there, exactly as in "abide-eth".
+  'pleaseth': 'please-eth', 'trembleth': 'tremble-eth', 'stumbleth': 'stumble-eth',
+  'kindleth': 'kindle-eth', 'handleth': 'handle-eth', 'coupleth': 'couple-eth',
+  'sprinkleth': 'sprinkle-eth', 'meddleth': 'meddle-eth', 'intermeddleth': 'intermeddle-eth',
+  'entangleth': 'entangle-eth', 'bridleth': 'bridle-eth',
+  // "lothe" is the Authorised spelling of loathe, so the reading is written out
+  // rather than left to the engine ("loth-ith").
+  'lotheth': 'loathe-eth',
 };
 
 // Wiktionary is the only external dictionary used for new speech inputs.

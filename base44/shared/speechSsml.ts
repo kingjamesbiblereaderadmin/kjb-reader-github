@@ -12,7 +12,11 @@ function ssmlBody(text: string, ipa: Record<string, string>) {
   while ((match = re.exec(text)) !== null) {
     const word = match[0];
     const { root, suffix } = splitPossessive(word);
-    const wholeIpa = ipa[word.toLowerCase()];
+    const lower = word.toLowerCase();
+    // A compound name ("Kirjath-jearim", "Beth-el", "Ezion-gaber") is pinned
+    // under its joined spelling, so looking it up as printed missed the reading
+    // and the voice read each half off its letters ("JEER-im").
+    const wholeIpa = ipa[lower] || (lower.includes('-') ? ipa[lower.replace(/-/g, '')] : undefined);
     const rootIpa = suffix ? ipa[root.toLowerCase()] || POSSESSIVE_ROOT_IPA[root.toLowerCase()] : undefined;
     const said = wholeIpa || (rootIpa ? possessiveIpa(rootIpa, suffix) : undefined);
     out += xmlEscape(text.slice(last, match.index));
