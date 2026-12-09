@@ -184,6 +184,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     override init() {
         super.init()
         synthesizer.delegate = self
+        #if os(tvOS)
+        diagnostic("CONTROLLER INIT; synthesizer=\(ObjectIdentifier(synthesizer)); controller=\(ObjectIdentifier(self))")
+        #endif
     }
 
     private func note(_ message: String) {
@@ -457,7 +460,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                onFinished: @escaping () -> Void) {
         // Invalidate the previous playback synchronously before constructing a
         // new plan. Late callbacks can no longer affect the new chapter.
-        stopPlayback(clearHandover: false)
+        #if os(tvOS)
+        diagnostic("START REQUEST; title=\(title); fromVerse=\(verse.map(String.init) ?? "beginning"); active=\(active); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); previousUtterances=\(utteranceBases.count)")
+        #endif
+        stopPlayback(clearHandover: false, reason: "new start replaced previous playback")
         generation &+= 1
         let request = generation
         completion = onFinished
@@ -646,17 +652,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     func stop() {
         #if os(tvOS)
-        diagnostic("USER REQUEST: STOP; cueIndex=\(litCue); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); audio=\(audioSnapshot())")
+        let caller = Thread.callStackSymbols.dropFirst(1).prefix(6).joined(separator: " <- ")
+        diagnostic("STOP API CALLED; cueIndex=\(litCue); active=\(active); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); caller=\(caller); audio=\(audioSnapshot())")
         #endif
         if let deadline = handoverDeadline, Date() < deadline {
             handoverDeadline = nil
             note("Stop deferred during title-page handover")
             return
         }
-        stopPlayback(clearHandover: true)
+        stopPlayback(clearHandover: true, reason: "explicit stop()")
     }
 
-    private func stopPlayback(clearHandover: Bool) {
+    private func stopPlayback(clearHandover: Bool, reason: String) {
+        #if os(tvOS)
+        diagnostic("STOP PLAYBACK ENTER; reason=\(reason); active=\(active); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); queued=\(utteranceBases.count); utterance=\(utteranceID.map { String(describing: $0) } ?? "none"); generation=\(generation)")
+        #endif
         generation &+= 1
         #if os(tvOS)
         pendingStart = nil
@@ -673,7 +683,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         meter.characterOffset = 0
         if hadQueuedSpeech || synthesizer.isSpeaking || synthesizer.isPaused {
+            #if os(tvOS)
+            diagnostic("CALLING AV stopSpeaking(.immediate); hadQueued=\(hadQueuedSpeech); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused)")
+            #endif
             synthesizer.stopSpeaking(at: .immediate)
+        } else {
+            #if os(tvOS)
+            diagnostic("NO AV STOP SENT; synthesizer already idle")
+            #endif
         }
         playing = false
         paused = false
@@ -822,9 +839,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didStart utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        print("[KJB AUDIO DIAGNOSTICS] delegate didStart callback; utterance=\(id); synthesizer=\(ObjectIdentifier(synthesizer))")
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.owns(utterance) else { return }
+                guard let self else { return }
+                self.diagnostic("DELEGATE DID START; utterance=\(id); owned=\(self.owns(utterance)); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused)")
+                guard self.owns(utterance) else { return }
                 self.note("SYNTH DID START; isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH START: \(self.audioSnapshot())")
@@ -866,15 +887,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didCancel utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        print("[KJB AUDIO DIAGNOSTICS] delegate didCancel callback; utterance=\(id); synthesizer=\(ObjectIdentifier(synthesizer))")
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
+                guard let self else { return }
+                self.diagnostic("DELEGATE DID CANCEL; utterance=\(id); owned=\(self.owns(utterance)); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); active=\(self.active); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused); generation=\(self.generation)")
                 #if os(tvOS)
-                if let self, self.warmUtteranceID == ObjectIdentifier(utterance) {
+                if self.warmUtteranceID == id {
+                    self.diagnostic("WARM-UP UTTERANCE CANCELLED")
                     self.finishWarmUp()
                     return
                 }
                 #endif
-                guard let self, self.owns(utterance) else { return }
+                guard self.owns(utterance) else {
+                    self.diagnostic("CANCEL CALLBACK IS STALE/UNOWNED")
+                    return
+                }
                 self.note("SYNTH DID CANCEL; active=\(self.active); cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH CANCEL: \(self.audioSnapshot())")
@@ -885,9 +914,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didFinish utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        print("[KJB AUDIO DIAGNOSTICS] delegate didFinish callback; utterance=\(id); synthesizer=\(ObjectIdentifier(synthesizer))")
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                self.diagnostic("DELEGATE DID FINISH; utterance=\(id); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); owned=\(self.owns(utterance)); active=\(self.active); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 if self.warmUtteranceID == ObjectIdentifier(utterance) {
                     self.finishWarmUp()
