@@ -42,7 +42,10 @@ const VOWELS: Array<[string, string, string]> = [
   ['ur', 'ɜː', 'ə'],
   ['ar', 'ɑː', 'ə'],
   ['or', 'ɔː', 'ə'],
-  ['ah', 'ɑː', 'ə'],
+  // "ah" is always the open vowel, stressed or not. The tables write "uh" for
+  // a schwa, so a written "ah" is deliberate — and an unstressed one used to
+  // collapse to "ə", which is what turned "SAY-lah" into "SAY-luh".
+  ['ah', 'ɑː', 'ɑː'],
   ['uh', 'ʌ', 'ə'],
   ['i', 'ɪ', 'ɪ'],
   ['e', 'e', 'ɪ'],

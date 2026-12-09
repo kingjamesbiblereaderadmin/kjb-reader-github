@@ -31,6 +31,6 @@ export const SPEECH_READING_FIX_IPA: Record<string, string> = Object.fromEntries
 // The dictionary entries for "lasciviousness" and "Philistine" are read from
 // wiktionaryIpa.ts, but they arrived late too, so their verses need the same
 // fresh take.
-export const READING_REVOICE_WORDS = [...Object.keys(SPEECH_READING_FIXES), 'lasciviousness', 'philistines', 'philistine', 'chesed', 'hough', 'houghed', 'hai'];
+export const READING_REVOICE_WORDS = [...Object.keys(SPEECH_READING_FIXES), 'lasciviousness', 'philistines', 'philistine', 'chesed', 'hough', 'houghed', 'hai', 'salah', 'sala'];
 
 export const READING_FIXED_REVISION = 'p15';

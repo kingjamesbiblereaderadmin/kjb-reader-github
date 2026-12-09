@@ -356,7 +356,9 @@ export const BIBLE_NAME_READINGS: Record<string, string> = {
   michtam: 'MIK-tam',
   naioth: 'NAY-yoth',
   pahathmoab: 'pay-hath-MOH-ab',
-  salah: 'SAY-luh',
+  // Read from its own letters, "SAY-lah", not from the Hebrew lemma it is the
+  // Authorised spelling of: the printed name ends on an open "ah".
+  salah: 'SAY-lah',
   sepharvaim: 'suh-FAR-vay-im',
   shur: 'shoor',
   taanach: 'TAY-uh-nak',

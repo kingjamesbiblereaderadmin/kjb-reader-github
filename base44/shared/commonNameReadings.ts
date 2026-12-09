@@ -413,7 +413,9 @@ export const COMMON_NAME_IPA: Record<string, string> = {
   joanna: 'dʒəʊˈænə',
   neri: 'ˈnɪəraɪ',
   jose: 'ˈdʒəʊzi',
-  sala: 'ˈseɪlə',
+  // The Authorised spelling of the same man in Luke's genealogy: read from its
+  // own letters, ending on the open "ah" rather than a schwa.
+  sala: 'ˈseɪlɑː',
   sem: 'sem',
   nain: 'neɪn',
   susanna: 'suːˈzænə',
