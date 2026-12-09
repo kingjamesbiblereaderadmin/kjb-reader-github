@@ -20,7 +20,9 @@ export async function speechSourceInventory() {
         add(`${code}:${chapter}:h${verse.verse}`, 'stanza', verse.heading);
         add(`${code}:${chapter}:${verse.verse}`, 'verse', verse.text);
       }
-      add(`${code}:${chapter}:col`, 'subscription', COLOPHONS[`${book}:${chapter}`]);
+      // The closing note each epistle prints (the colophon) is spoken audio the
+      // reader plays, so it belongs in the inventory beside the superscription.
+      add(`${code}:${chapter}:col`, 'colophon', COLOPHONS[`${book}:${chapter}`]);
     }
   });
   add('MAL:4:end', 'ending', 'The End of the Prophets');

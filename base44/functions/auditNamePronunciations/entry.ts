@@ -25,7 +25,8 @@ export default async function(req) {
     if (!Number.isInteger(offset) || offset < 0 || !Number.isInteger(limit) || limit < 1 || limit > (mode === 'wiktionary' ? 50 : 500)) return Response.json({ error: 'Invalid audit page' }, { status: 400 });
     const data = await bibleNameInventory();
     if (data.books !== 66 || data.chapters !== 1189 || data.verses !== 31102) return Response.json({ error: 'Source coverage incomplete', books: data.books, chapters: data.chapters, verses: data.verses }, { status: 409 });
-    const rows = body.knownOnly === true ? data.rows.filter(row => row.knownName) : data.rows;
+    const rows = (body.knownOnly === true ? data.rows.filter(row => row.knownName) : data.rows)
+      .filter(row => !body.sourceKind || row.sourceKind === body.sourceKind);
     const sources = {};
     for (const row of rows) sources[row.sourceKind] = (sources[row.sourceKind] || 0) + 1;
     const page = rows.slice(offset, offset + limit);
