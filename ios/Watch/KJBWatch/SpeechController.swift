@@ -372,8 +372,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             for (letterIndex, letter) in word.lowercased().enumerated() {
                 if !output.isEmpty && output.last?.isWhitespace == false { output += ", " }
                 else if !output.isEmpty && !output.hasSuffix(" ") { output += " " }
+                let spokenLetter = names[letter] ?? String(letter)
                 mappedStarts.append(displayStart)
-                output += names[letter] ?? String(letter)
+                if spokenLetter.contains(" ") { mappedStarts.append(displayStart) }
+                output += spokenLetter
             }
             cursor = NSMaxRange(match.range)
             wordIndex += 1
