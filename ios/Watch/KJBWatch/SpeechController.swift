@@ -375,13 +375,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // Do not append punctuation to Psalm stanza headings on Apple TV.
-                // The comma itself was leaving an audible artefact between the
-                // heading (for example, "Aleph") and the first verse. The normal
-                // inter-cue space is enough to keep the words separate.
-                if case .heading = kind {
-                    break
-                } else if !".!?;:…".contains(final) {
+                // Keep the complete heading/subscript audible before the next
+                // cue. An ellipsis creates a measured prosodic pause without
+                // ending or restarting the continuous AVSpeechUtterance.
+                if !".!?;:…".contains(final) {
                     text += " …"
                 }
                 #else
@@ -391,11 +388,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 #if os(tvOS)
                 switch kind {
                 case .announcement, .front, .endLine, .end:
-                    // These are structural labels, not sentence endings.
-                    // An inserted full stop made Apple TV pause after the
-                    // chapter announcement and subscript/colophon text.
-                    // Leave the normal inter-cue space to join the next line.
-                    break
+                    // Give book/chapter announcements and introductory
+                    // superscriptions room to finish before the next cue.
+                    // Ellipsis is a pause within the same utterance, not an
+                    // audio-engine stop/start. Colophon/end cues retain their
+                    // natural continuation unless they are the final text.
+                    if kind == .announcement || kind == .front {
+                        if !".!?;:…".contains(final) { text += " …" }
+                    }
                 default:
                     if stanzaBoundary {
                         // Keep the final verse of a Psalm 119 stanza connected
