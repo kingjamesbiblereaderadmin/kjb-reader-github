@@ -432,7 +432,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard !trimmed.isEmpty else { return }
 
             #if os(tvOS)
-            diagnostic("PLAN CUE SOURCE; kind=\(kind); raw=\(source.debugDescription); display=\(shown.debugDescription); containsPilcrow=\(source.contains("\\u{00B6}"))")
+            diagnostic("PLAN CUE SOURCE; kind=\(kind); raw=\(source.debugDescription); display=\(shown.debugDescription); containsPilcrow=\(source.contains("\u{00B6}"))")
             #endif
 
             #if os(watchOS) || os(tvOS)
@@ -492,7 +492,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                         // Keep the clean full-stop boundary (an ellipsis caused
                         // an unwanted transition sound), then use a line break for
                         // a slightly longer breath before the first stanza/subscript.
-                        if !".!?;:…".contains(final) { text += ".\\n" }
+                        if !".!?;:…".contains(final) { text += ".\n" }
                     }
                 default:
                     if stanzaBoundary {
