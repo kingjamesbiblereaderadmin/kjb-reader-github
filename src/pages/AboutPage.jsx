@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 import { Info, Mail, MessageSquare, ExternalLink, BookOpen, Globe, ChevronDown, ChevronRight, Youtube, PlayCircle, Link2, FileText, ShieldAlert, Heart, Users } from 'lucide-react';
 import ContactLinks from '@/components/ContactLinks';
+import CreditsPage from './CreditsPage';
 import PageHero from '@/components/PageHero';
 import ColorSection from '@/components/ColorSection';
 
@@ -291,6 +292,8 @@ export default function AboutPage() {
         <ContactLinks />
       </ColorSection>
 
+      {/* Credits and legal acknowledgements live on the About page. */}
+      <CreditsPage embedded />
 
     </div>
     </div>
