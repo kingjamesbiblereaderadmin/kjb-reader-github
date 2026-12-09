@@ -80,10 +80,31 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Xcode: every audio event is written directly to the debug console.
         print("[KJB AUDIO DIAGNOSTICS] \(entry)")
         let prior = UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? ""
-        let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(24)
+        let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(320)
         diagnosticLog = lines.joined(separator: "\n")
         UserDefaults.standard.set(diagnosticLog, forKey: "voice.tvDiagnosticLog")
     }
+
+    #if os(tvOS)
+    /// Emit exact queued text and every Unicode scalar, including invisible marks.
+    private func diagnosticText(_ label: String, _ value: String) {
+        diagnostic("\(label) TEXT BEGIN; utf16=\((value as NSString).length); scalars=\(value.unicodeScalars.count)")
+        let scalars = Array(value.unicodeScalars)
+        for start in stride(from: 0, to: scalars.count, by: 32) {
+            let end = min(start + 32, scalars.count)
+            let details = scalars[start..<end].enumerated().map { offset, scalar in
+                let index = start + offset
+                let printable = String(scalar)
+                    .replacingOccurrences(of: "\n", with: "<LF>")
+                    .replacingOccurrences(of: "\r", with: "<CR>")
+                    .replacingOccurrences(of: "\t", with: "<TAB>")
+                return "\(index)=\(printable.debugDescription)[U+\(String(scalar.value, radix: 16, uppercase: true))]"
+            }.joined(separator: " | ")
+            diagnostic("\(label) CHARS \(start)-\(end - 1): \(details)")
+        }
+        diagnostic("\(label) TEXT END")
+    }
+    #endif
 
     let meter = SpeechMeter()
     let scrollMeter = SpeechScrollMeter()
