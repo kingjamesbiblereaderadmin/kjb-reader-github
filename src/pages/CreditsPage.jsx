@@ -162,17 +162,17 @@ export default function CreditsPage({ embedded = false } = {}) {
           <div className="rounded-xl border border-amber-300/60 dark:border-border bg-amber-100/50 dark:bg-card px-4 py-3">
             <p className="font-sans text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-widest mb-1">Bible Text</p>
             <p className="font-sans text-sm font-medium text-foreground notranslate" translate="no">Pure Cambridge Edition</p>
-            <p className="font-sans text-[11px] text-muted-foreground mt-0.5">public domain worldwide; UK Crown Copyright applies</p>
+            <p className="font-sans text-[11px] text-foreground/80 mt-0.5">public domain worldwide; UK Crown Copyright applies</p>
           </div>
           <div className="rounded-xl border border-purple-300/60 dark:border-border bg-purple-100/50 dark:bg-card px-4 py-3">
             <p className="font-sans text-[10px] font-semibold text-purple-700 dark:text-purple-400 uppercase tracking-widest mb-1">Copyright</p>
             <p className="font-sans text-sm font-medium text-foreground">© 2026 <span className="notranslate" translate="no">Shawn Poh Hanlin</span></p>
-            <p className="font-sans text-[11px] text-muted-foreground mt-0.5">public domain, freely shareable</p>
+            <p className="font-sans text-[11px] text-foreground/80 mt-0.5">public domain, freely shareable</p>
           </div>
           <div className="rounded-xl border border-sky-300/60 dark:border-border bg-sky-100/50 dark:bg-card px-4 py-3">
             <p className="font-sans text-[10px] font-semibold text-sky-700 dark:text-sky-400 uppercase tracking-widest mb-1">Platforms</p>
             <p className="font-sans text-sm font-medium text-foreground">{isAppleStoreApp() ? 'Web · iOS · macOS' : 'Web · Android · iOS · macOS'}</p>
-            <p className="font-sans text-[11px] text-muted-foreground mt-0.5">free, ad-free, no paywalls</p>
+            <p className="font-sans text-[11px] text-foreground/80 mt-0.5">free, ad-free, no paywalls</p>
           </div>
         </div>
 
@@ -205,7 +205,7 @@ export default function CreditsPage({ embedded = false } = {}) {
             ))}
           </div>
           <div className="space-y-2 mt-3">
-            <p className="font-sans text-xs text-muted-foreground leading-relaxed flex items-start gap-2">
+            <p className="font-sans text-xs text-foreground/85 leading-relaxed flex items-start gap-2">
               <span className="text-accent mt-0.5">•</span>
               <span>The KJB text is public domain worldwide, with one regional exception:</span>
             </p>
@@ -214,13 +214,13 @@ export default function CreditsPage({ embedded = false } = {}) {
                 <>In the United Kingdom, it is protected by a perpetual Crown Copyright administered by the King&apos;s Printer.</>,
                 <>For commercial use within the UK, a licence from Cambridge University Press or the King&apos;s Printer may be required.</>,
               ].map((line, i) => (
-                <p key={i} className="font-sans text-[11px] text-muted-foreground/90 leading-relaxed flex items-start gap-2">
+                <p key={i} className="font-sans text-[11px] text-foreground/80 leading-relaxed flex items-start gap-2">
                   <span className="text-accent/70 mt-0.5">–</span>
                   <span>{line}</span>
                 </p>
               ))}
             </div>
-            <p className="font-sans text-xs text-muted-foreground leading-relaxed flex items-start gap-2">
+            <p className="font-sans text-xs text-foreground/85 leading-relaxed flex items-start gap-2">
               <span className="text-accent mt-0.5">•</span>
               <span>This app is provided for personal, non-commercial reading and study only, and is never to be sold or licensed for resale.</span>
             </p>
@@ -250,11 +250,11 @@ export default function CreditsPage({ embedded = false } = {}) {
             ].filter(([name]) => !(isAppleStoreApp() && (name.key === 'g' || name.key === 'p'))).map(([name, purpose], i) => (
               <p key={i} className="font-sans text-sm text-foreground/85 leading-relaxed flex items-start gap-2">
                 <span className="text-accent mt-1">•</span>
-                <span>{name} <span className="text-muted-foreground">— {purpose}</span></span>
+                <span>{name} <span className="text-foreground/80">— {purpose}</span></span>
               </p>
             ))}
           </div>
-          <p className="font-sans text-[11px] text-muted-foreground leading-relaxed mt-3">
+          <p className="font-sans text-[11px] text-foreground/80 leading-relaxed mt-3">
             Wiktionary content is available under the{' '}
             <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Creative Commons Attribution-ShareAlike 4.0 License</a>.
           </p>
@@ -283,9 +283,9 @@ export default function CreditsPage({ embedded = false } = {}) {
                 <div className="min-w-0">
                   <p className="font-sans text-sm font-semibold text-foreground leading-tight notranslate" translate="no">{t.owner}</p>
                   {t.marks && (
-                    <p className="font-sans text-xs text-foreground/75 leading-snug mt-0.5 notranslate" translate="no"><span className="text-muted-foreground">–</span> {t.marks}{t.extra ? '.' : ''}{t.extra && <span className="block text-muted-foreground">{t.extra}</span>}</p>
+                    <p className="font-sans text-xs text-foreground/85 leading-snug mt-0.5 notranslate" translate="no"><span className="text-foreground/80">–</span> {t.marks}{t.extra ? '.' : ''}{t.extra && <span className="block text-foreground/80">{t.extra}</span>}</p>
                   )}
-                  <p className="font-sans text-[11px] text-muted-foreground leading-snug mt-0.5"><span className="text-accent">–</span> <span className="font-medium text-foreground/60">Used for:</span> {t.use}</p>
+                  <p className="font-sans text-[11px] text-foreground/80 leading-snug mt-0.5"><span className="text-accent">–</span> <span className="font-medium text-foreground/80">Used for:</span> {t.use}</p>
                 </div>
               </div>
             ))}
