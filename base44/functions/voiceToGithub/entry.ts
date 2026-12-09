@@ -76,8 +76,14 @@ const AUDIO_REPO = 'https://api.github.com/repos/kingjamesbiblereaderadmin/kjb-r
 async function queueNextRun(headers: Record<string, string>) {
   try {
     const runs = await fetch(`${AUDIO_REPO}/actions/workflows/record-bible-audio.yml/runs?per_page=5`, { headers }).then((response) => response.json());
-    const active = (runs?.workflow_runs || []).some((run: any) => ['queued', 'in_progress', 'waiting', 'requested'].includes(run.status));
-    if (active) return;
+    // Only a run that is already WAITING counts as the successor. The run making
+    // this call is itself in progress, so counting "in_progress" as well meant
+    // the chain always saw itself and never queued anything: recording only
+    // carried on when the workflow's own last step managed it, and that step
+    // stands down whenever any other workflow happens to be queued. A queued
+    // successor is what actually keeps the library moving.
+    const waiting = (runs?.workflow_runs || []).some((run: any) => ['queued', 'waiting', 'requested', 'pending'].includes(run.status));
+    if (waiting) return;
     // The next run carries the rest of the work, so a dispatch that is refused
     // or dropped would end the chain until the half-hourly schedule came back.
     // It is asked for again, and the answer is read rather than assumed.
@@ -440,7 +446,10 @@ export default async function (req) {
       const complete = namesDone;
       await releaseLock(db, lockId);
       lockId = null;
-      if (!complete) await queueNextRun(headers);
+      // A run that filed nothing is not chained: something outside this pass is
+      // refusing the work, and queuing another run straight away would only spin
+      // through the same refusals. The half-hourly schedule picks it up again.
+      if (!complete && namesFiled > 0) await queueNextRun(headers);
       return Response.json({
         names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
         remaining: namesLeft,
@@ -467,7 +476,9 @@ export default async function (req) {
     };
     await releaseLock(db, lockId);
     lockId = null;
-    if (!complete) await queueNextRun(headers);
+    // Same rule as the names pass: chain only a run that actually filed
+    // something, so a refusing service cannot be retried in a tight loop.
+    if (!complete && recorded + namesFiled > 0) await queueNextRun(headers);
     return Response.json(result);
   } catch (error) {
     if (lockId && db) await releaseLock(db, lockId).catch(() => {});
