@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { PRONUNCIATION_REVISIONS, PLAIN_REVISION, pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
+import { recordingHoldCheck, heldRecordingResult } from '../../shared/recordingHold.ts';
 
 // Only the specific repairs found by the whole-Bible text audit are regenerated.
 export default async function(req) {
@@ -13,6 +14,8 @@ export default async function(req) {
     const body = await req.json().catch(() => ({}));
     if (body.revision && !PRONUNCIATION_REVISIONS.includes(body.revision)) return Response.json({ error: 'Invalid pronunciation revision' }, { status: 400 });
     db = base44.asServiceRole;
+    const isHeld = recordingHoldCheck(db);
+    if (body.statusOnly !== true && await isHeld()) return Response.json(heldRecordingResult());
     // One re-record at a time. A run now keeps calling itself back-to-back
     // until the queue is empty, while the schedule still fires every five
     // minutes — without this lock the two would voice the same verses and pay
@@ -99,7 +102,7 @@ export default async function(req) {
     let failure = null;
     let anyProgress = false;
     let retried = false;
-    while (cursor < pending.length && Date.now() < deadline - 30000) {
+    while (cursor < pending.length && Date.now() < deadline - 30000 && !(await isHeld())) {
       const start = cursor;
       const batches = [];
       for (let i = 0; i < PARALLEL && cursor < pending.length; i += 1) {

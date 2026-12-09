@@ -16,6 +16,9 @@ import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { pinTargetsForBook, pinPassProgress, PIN_REVISION } from '../../shared/pinTargets.ts';
+import { recordingHoldCheck, heldRecordingResult } from '../../shared/recordingHold.ts';
+import { requiredRecordingTargets } from '../../shared/requiredRecordingTargets.ts';
+import { recordingCoverage } from '../../shared/recordingCoverage.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 // The speech service is the slow part (a few seconds a verse), so the pace is
@@ -214,11 +217,8 @@ export default async function (req) {
     // at once instead of voicing verses with a pronunciation table that is about
     // to be replaced. Nothing is deleted, so clearing the flag resumes exactly
     // where the queue stopped.
-    const pauseRows = await db.entities.TtsStat.filter({ key: 'record_pause' }, { limit: 1 });
-    if (((pauseRows.items || pauseRows)[0]?.book || '') === '1') {
-      const left = await progress(db);
-      return Response.json({ paused: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
-    }
+    const isHeld = recordingHoldCheck(db);
+    if (await isHeld()) return Response.json(heldRecordingResult());
 
     // The hour's GitHub budget is spent: wait for it to refill instead of
     // spending this call on refusals.
@@ -375,7 +375,7 @@ export default async function (req) {
       const names = new Set<string>();
       for (let page = 1; page <= 12; page += 1) {
         const response = await fetch(
-          `https://api.github.com/repos/${AUDIO_REPO}/releases/${release.id}/assets?per_page=100&page=${page}`,
+          `${AUDIO_REPO}/releases/${release.id}/assets?per_page=100&page=${page}`,
           { headers, signal: AbortSignal.timeout(30000) },
         );
         if (!response.ok) break;
@@ -454,7 +454,7 @@ export default async function (req) {
       }
       let at = 0;
       let filed = 0;
-      while (at < pending.length && Date.now() < deadline && recorded < cap && !quotaGone) {
+      while (at < pending.length && Date.now() < deadline && recorded < cap && !quotaGone && !(await isHeld())) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) filed += 1; }));
@@ -487,7 +487,7 @@ export default async function (req) {
       }
       let at = 0;
       let done = 0;
-      while (at < pending.length && Date.now() < deadline && namesFiled < cap && !quotaGone) {
+      while (at < pending.length && Date.now() < deadline && namesFiled < cap && !quotaGone && !(await isHeld())) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
@@ -501,6 +501,23 @@ export default async function (req) {
       await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
     }
     await save();
+
+    // Notes and announcements use the same recorder and lock as verses. The
+    // GitHub runner must not report completion while these replacements wait.
+    const auxiliary = (await requiredRecordingTargets()).targets.filter(item => item.kind !== 'verse');
+    const auxiliaryState = await recordingCoverage(db, auxiliary);
+    let auxiliaryFiled = 0;
+    if (!namesOnly && (plainDone || bookIndex >= BOOK_CODES.length) && nameBook >= BOOK_CODES.length) {
+      for (let at = 0; at < auxiliaryState.pending.length && Date.now() < deadline && !quotaGone && auxiliaryFiled < cap && !(await isHeld()); at += CONCURRENCY) {
+        await Promise.all(auxiliaryState.pending.slice(at, at + CONCURRENCY).map(async item => {
+          if (await fileOne(item)) auxiliaryFiled += 1;
+        }));
+        await save();
+        await touchLock();
+      }
+    }
+    const auxiliaryLeft = auxiliaryState.pending.length - auxiliaryFiled;
+    const heldNow = await isHeld(true);
 
     // The hour's budget ran out mid-run: the reset time is written down now, so
     // the runs that follow stand aside instead of retrying into refusals.
@@ -546,7 +563,7 @@ export default async function (req) {
       // A run that filed nothing is not chained: something outside this pass is
       // refusing the work, and queuing another run straight away would only spin
       // through the same refusals. The half-hourly schedule picks it up again.
-      if (!complete && namesFiled > 0) await queueNextRun(headers);
+      if (!complete && namesFiled > 0 && !(await isHeld(true))) await queueNextRun(headers);
       return Response.json({
         names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
         remaining: namesLeft,
@@ -557,9 +574,12 @@ export default async function (req) {
 
     const left = await progress(db);
     const libraryComplete = (plainDone || bookIndex >= BOOK_CODES.length) && left.complete;
-    const complete = libraryComplete && namesDone;
+    const complete = libraryComplete && namesDone && auxiliaryLeft === 0 && !heldNow;
     const result = {
       recorded,
+      paused: heldNow,
+      heldUntilPublish: heldNow,
+      notesAndAnnouncements: { recorded: auxiliaryFiled, remaining: auxiliaryLeft, complete: auxiliaryLeft === 0 },
       names: {
         recorded: namesFiled,
         book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null,
@@ -567,7 +587,7 @@ export default async function (req) {
         revision: PIN_REVISION,
       },
       book: BOOK_CODES[Math.min(bookIndex, BOOK_CODES.length - 1)] || null,
-      remaining: complete ? 0 : (libraryComplete ? 0 : (left.remaining ?? 1)) + namesLeft,
+      remaining: complete ? 0 : Math.max(heldNow ? 1 : 0, (libraryComplete ? 0 : (left.remaining ?? 1)) + namesLeft + auxiliaryLeft),
       complete,
       failures: failures.slice(0, 20),
     };
@@ -575,7 +595,7 @@ export default async function (req) {
     lockId = null;
     // Same rule as the names pass: chain only a run that actually filed
     // something, so a refusing service cannot be retried in a tight loop.
-    if (!complete && recorded + namesFiled > 0) await queueNextRun(headers);
+    if (!complete && recorded + namesFiled + auxiliaryFiled > 0 && !(await isHeld(true))) await queueNextRun(headers);
     return Response.json(result);
   } catch (error) {
     if (lockId && db) await releaseLock(db, lockId).catch(() => {});

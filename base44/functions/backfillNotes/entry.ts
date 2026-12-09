@@ -14,12 +14,13 @@ import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { hasBulkToken } from '../../shared/bulkToken.ts';
+import { recordingHoldCheck, heldRecordingResult } from '../../shared/recordingHold.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 const CONCURRENCY = 6;
 // GitHub refuses a burst of uploads, so they go up one at a time and spaced.
 const UPLOAD_INTERVAL_MS = 700;
-const LOCK_KEY = 'notes_lock';
+const LOCK_KEY = 'record_lock';
 const LOCK_MS = 260000;
 const CURSOR_KEY = 'notes_queue';
 
@@ -97,6 +98,8 @@ export default async function (req) {
     db = createClientFromRequest(req).asServiceRole;
 
     if (body.statusOnly === true) return Response.json(await progress(db));
+    const isHeld = recordingHoldCheck(db);
+    if (await isHeld()) return Response.json(heldRecordingResult());
 
     lockId = await takeLock(db);
     if (!lockId) return Response.json({ busy: true, recorded: 0 });
@@ -196,7 +199,7 @@ export default async function (req) {
       }
       let at = 0;
       let done = 0;
-      while (at < pending.length && Date.now() < deadline) {
+      while (at < pending.length && Date.now() < deadline && !(await isHeld())) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) done += 1; }));

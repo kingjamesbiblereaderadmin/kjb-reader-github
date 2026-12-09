@@ -17,6 +17,7 @@ import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { buildSsml } from '../../shared/speechSsml.ts';
+import { recordingHoldCheck, heldRecordingResult } from '../../shared/recordingHold.ts';
 
 const ENGINE = 'azure';
 
@@ -205,6 +206,8 @@ export default async function (req) {
   // shared cache, store writes rows into it, and the batch path voices text at
   // the app's expense.
   if (!(await isOwner(req))) return json({ error: 'forbidden' }, 403);
+  const isHeld = recordingHoldCheck(createClientFromRequest(req).asServiceRole);
+  if (await isHeld()) return json(heldRecordingResult({ stored: 0, results: [], failures: [] }));
 
   const voice = String(body.voice || '').trim();
 
@@ -319,13 +322,7 @@ export default async function (req) {
 
   const rows = [];
   const failures = [];
-  let cursor = 0;
-
-  async function worker() {
-    for (;;) {
-      const i = cursor++;
-      if (i >= todo.length) return;
-      const item = todo[i];
+  async function worker(item) {
       // The speech proxy answers "Rate limit exceeded" when a burst is too
       // wide: wait and try that line again rather than losing it, because a lost
       // line is a verse that has to be paid for a second time.
@@ -338,7 +335,7 @@ export default async function (req) {
       }
       if (!made.ok) {
         failures.push({ ref: item.ref, error: made.error, detail: (made as any).detail || '' });
-        continue;
+        return;
       }
       const hash = await sha256Hex(`${ENGINE}|${voice}|ref:${item.key}`);
       let url = '';
@@ -392,14 +389,16 @@ export default async function (req) {
         // No upload means no cache row: report it so the caller retries rather
         // than counting a verse as voiced that would be billed again.
         failures.push({ ref: item.ref, error: 'upload_failed' });
-        continue;
+        return;
       }
       rows.push({ hash, voice, chars: item.text.length, url, ref: item.key });
       results.push({ ref: item.ref, url, cached: false, chars: item.text.length });
-    }
   }
 
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, todo.length) }, worker));
+  // Bound waves so a new publish hold is observed before further synthesis.
+  for (let at = 0; at < todo.length && !(await isHeld(true)); at += CONCURRENCY) {
+    await Promise.all(todo.slice(at, at + CONCURRENCY).map(worker));
+  }
 
   let stored = 0;
   if (rows.length) {

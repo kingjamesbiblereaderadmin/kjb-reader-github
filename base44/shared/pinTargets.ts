@@ -32,6 +32,7 @@ import { speechText } from './speechText.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
+import { recordingCoverage } from './recordingCoverage.ts';
 
 export const PIN_REVISION = 'p5';
 // The reading of the archaic endings ("come-ith", "pleas-ist") and the short
@@ -210,15 +211,6 @@ export async function pinTargetsForBook(db: any, bookCode: string) {
   // The list of verses is cached; which of them already have their take is
   // asked of the database every time, so a verse is never voiced twice.
   const candidates = await pinCandidatesForBook(bookCode);
-  const seen = new Set<string>();
-  for (let at = 0; at < candidates.length; at += 500) {
-    const page = await db.entities.TtsClip.filter(
-      { voice: 'en-GB-RyanNeural', ref: { $in: candidates.slice(at, at + 500).map((row) => row.expected) } },
-      { limit: 500 },
-    );
-    (page.items || page).forEach((row: any) => {
-      if (row.url) seen.add(row.ref);
-    });
-  }
-  return { candidates, pending: candidates.filter((row) => !seen.has(row.expected)) };
+  const coverage = await recordingCoverage(db, candidates);
+  return { candidates, pending: coverage.pending };
 }

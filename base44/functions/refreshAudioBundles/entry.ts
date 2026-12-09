@@ -4,6 +4,8 @@ import { AUDIO_VOICE, archiveBook, githubHeaders, loadAudioRelease, refreshBookA
 import { pinTargetsForBook, namesPassComplete, PIN_REVISION } from '../../shared/pinTargets.ts';
 import { WHOLE_WORD_REVISION } from '../../shared/spokenNameCorrections.ts';
 import { hasBulkToken } from '../../shared/bulkToken.ts';
+import { audioReleasePreflight } from '../../shared/audioReleasePreflight.ts';
+import { recordingHeld, heldRecordingResult } from '../../shared/recordingHold.ts';
 
 // The GitHub Actions recording run carries the recorder's own token, so the
 // pack rebuild is driven by the same workflow that voices the verses: the run
@@ -11,36 +13,8 @@ import { hasBulkToken } from '../../shared/bulkToken.ts';
 // Nothing here waits on the app's own scheduler.
 const isOwner = hasBulkToken;
 
-// The Listen audio ships inside the Android app, so the build is started once
-// the packs are current. Only when the packs are newer than the last build, and
-// never while one is queued or running, so the five-minute refresh cannot send
-// the same release to Google Play twice. NOTE: the build's confirm input is a
-// yes/no choice, and GitHub reads those two words as booleans, so an API
-// dispatch is refused ("yes") or skipped ("true") until the workflow quotes
-// them (options: ['no', 'yes']). The dispatch is kept for the day it is fixed;
-// until then a build is started from the Actions tab with "yes" chosen.
-const AUDIO_REPO_URL = 'https://api.github.com/repos/kingjamesbiblereaderadmin/kjb-reader-github';
-
-async function pushAndroidBuild(headers) {
-  const [releases, runs] = await Promise.all([
-    fetch(`${AUDIO_REPO_URL}/releases?per_page=30`, { headers }).then((response) => response.json()),
-    fetch(`${AUDIO_REPO_URL}/actions/workflows/build-android.yml/runs?per_page=1`, { headers }).then((response) => response.json()),
-  ]);
-  const latest = (runs?.workflow_runs || [])[0];
-  if (latest && ['queued', 'in_progress', 'waiting', 'requested'].includes(latest.status)) return;
-  const release = (releases || []).find((item) => item.tag_name === 'audio-v1');
-  const newestPack = (release?.assets || [])
-    .filter((item) => item.name.endsWith('.zip'))
-    .map((item) => item.updated_at)
-    .sort()
-    .at(-1) || '';
-  if (!newestPack || (latest && newestPack < latest.created_at)) return;
-  await fetch(`${AUDIO_REPO_URL}/actions/workflows/build-android.yml/dispatches`, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ref: 'main', inputs: { confirm: 'yes', play_track: 'production', play_status: 'completed' } }),
-  });
-}
+// Building and uploading apps belongs exclusively to finishAndPush, which
+// checks every recording category and unresolved pronunciation reviews first.
 
 // Refresh existing per-book archives. Never synthesises or discards verses.
 export default async function(req) {
@@ -55,6 +29,10 @@ export default async function(req) {
     const maxBooks = body.maxBooks == null ? 6 : Number(body.maxBooks);
     if (!Number.isInteger(maxBooks) || maxBooks < 1 || maxBooks > 20) return Response.json({ error: 'Choose between one and twenty books' }, { status: 400 });
     const db = base44.asServiceRole;
+    if (await recordingHeld(db)) return Response.json(heldRecordingResult({ updatedBooks: [] }));
+    const preflight = await audioReleasePreflight(db);
+    if (!preflight.ready) return Response.json({ ...preflight, remainingBooks: 66,
+      waitingForRecordings: Math.max(1, preflight.remaining), updatedBooks: [] }, { status: 409 });
     // The archives carry the same takes the app plays, and the app now plays
     // the plain re-recorded library (the `p3` keys), not the older per-revision
     // repair takes. Reading only the repair set left every archive looking
@@ -74,19 +52,9 @@ export default async function(req) {
     // (:p5), and the app plays whichever take is newest. A book whose corrected
     // takes are newer than its archive is therefore out of date even when none
     // of its plain recordings changed since the last refresh.
-    const pinPage = await db.entities.TtsClip.filter(
-      { voice: AUDIO_VOICE, ref: { $regex: `:(?:${PIN_REVISION}|${WHOLE_WORD_REVISION})$` } },
-      { sort: '-created_date', limit: 500 },
-    );
-    const pinNewest = new Map<string, string>();
-    (pinPage.items || pinPage).forEach((row: any) => {
-      const book = String(row.ref).split(':')[0];
-      if (!pinNewest.has(book)) pinNewest.set(book, row.created_date);
-    });
-    const pending = Object.entries(targets.latestByBook).filter(([book, date]) => {
+    const pending = Object.entries(preflight.latestByBook).filter(([book, date]) => {
       const asset = release.assets.find((item) => item.name === `${archiveBook(book)}.zip`);
-      const newest = [date, pinNewest.get(book)].filter(Boolean).sort().at(-1);
-      return !asset || Date.parse(asset.updated_at) < Date.parse(String(newest));
+      return !asset || Date.parse(asset.updated_at) < Date.parse(String(date));
     }).sort(([a], [b]) => {
       const size = (book) => release.assets.find((item) => item.name === `${archiveBook(book)}.zip`)?.size || 0;
       return size(a) - size(b);
@@ -115,7 +83,7 @@ export default async function(req) {
       const updatedBooks = [];
       const deadline = Date.now() + 190000;
       for (const [book, latest] of pending.slice(0, maxBooks)) {
-        if (Date.now() > deadline) break;
+        if (Date.now() > deadline || await recordingHeld(db)) break;
         // One file per verse: where the corrected take exists it is packed
         // instead of the plain one, so the offline packs say what the app says.
         // A verse whose corrected take is still queued keeps its plain take for
@@ -141,8 +109,8 @@ export default async function(req) {
         await db.entities.TtsStat.update(lock.id, { updated: new Date().toISOString() }).catch(() => {});
       }
       const remainingBooks = pending.length - updatedBooks.length;
-      // Every pack is current: start the build that carries the new audio.
-      if (remainingBooks === 0) await pushAndroidBuild(headers).catch((error) => console.error('[refreshAudioBundles] build', error.message));
+      // No build dispatch here. Only the publish-driven final release gate
+      // may send a build, after source review and all clip categories pass.
       return Response.json({ updatedBooks, remainingBooks, complete: remainingBooks === 0 });
     } finally {
       await db.entities.TtsStat.delete(lock.id).catch(() => {});

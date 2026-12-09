@@ -16,9 +16,15 @@ export async function auditSpeechInputs(sampleRefs = []) {
   const issues = [];
   const samples = [];
   let issueCount = 0;
+  let checkedWordOccurrences = 0;
+  const uniqueWords = new Set();
   const issue = (ref, kind, detail) => { issueCount += 1; if (issues.length < 50) issues.push({ ref, kind, detail }); };
   for (const item of source.items) {
     counts[item.kind] = (counts[item.kind] || 0) + 1;
+    for (const [word] of item.text.matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)) {
+      checkedWordOccurrences += 1;
+      uniqueWords.add(word.toLowerCase());
+    }
     const spoken = speechText(item.text).text;
     const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
     if (!spoken) issue(item.ref, 'empty_input', 'Speech input is empty');
@@ -37,7 +43,8 @@ export async function auditSpeechInputs(sampleRefs = []) {
   }
   const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
   return { checkedAt: new Date().toISOString(), revision: SPEECH_INPUT_REVISION, books: source.books, chapters: source.chapters, verses: source.verses,
-    checkedInputs: source.items.length, counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
+    checkedInputs: source.items.length, checkedWordOccurrences, uniqueSourceWords: uniqueWords.size,
+    counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
     inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps,
     pronunciationVerified: false, allSensesVerified: false, recordingStarted: false,
     note: 'Checks cover source completeness, spelling-triggering capitals, markup, possessives, Sinai IPA and the listed sense/verb regressions. They do not certify every word sense or app-authored rare-name reading. No Azure call was made.' };

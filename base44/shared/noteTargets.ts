@@ -18,6 +18,7 @@ import { BOOK_CODES } from './bibleBookCodes.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { needsSpeechInputRepair } from './speechInputRevision.ts';
+import { recordingCoverage } from './recordingCoverage.ts';
 
 // Above every revision already filed for a note (the highest is h31), so a new
 // take always wins in the audio index.
@@ -29,7 +30,7 @@ const END_MARKERS: Record<string, { chapter: number; text: string }> = {
   REV: { chapter: 22, text: 'The End' },
 };
 
-export async function noteTargetsForBook(db: any, bookCodeValue: string) {
+export async function noteCandidatesForBook(bookCodeValue: string) {
   const bible: any = await loadPceBible();
   const index = BOOK_CODES.indexOf(bookCodeValue);
   if (index < 0) throw new Error(`Unknown book code: ${bookCodeValue}`);
@@ -55,22 +56,11 @@ export async function noteTargetsForBook(db: any, bookCodeValue: string) {
   });
 
   const revised = (row) => `${row.ref}:${/:h\d+$/.test(row.ref) || needsSpeechInputRepair(normalizeSpeechText(row.text)) ? 'h42' : needsWholeWordRepair(normalizeSpeechText(row.text)) ? 'h41' : NOTE_REVISION}`;
-  const have = new Set<string>();
-  const wanted = [...candidates.map((row) => row.ref), ...candidates.map(revised)];
-  for (let at = 0; at < wanted.length; at += 500) {
-    const page = await db.entities.TtsClip.filter(
-      { voice: 'en-GB-RyanNeural', ref: { $in: wanted.slice(at, at + 500) } },
-      { limit: 500 },
-    );
-    (page.items || page).forEach((row: any) => { if (row.url) have.add(row.ref); });
-  }
-  // Every note the reader prints gets its corrected take, including the few
-  // that had no clip at all: a subscription with no audio is a silence in the
-  // middle of the reading, not something to leave as it was. (A row with no url
-  // is a placeholder from an earlier pass, so it counts as missing, exactly
-  // like a note with no row.)
-  const pending = candidates
-    .filter((row) => !have.has(revised(row)))
-    .map((row) => ({ ...row, expected: revised(row) }));
-  return { candidates, pending };
+  return candidates.map(row => ({ ...row, expected: revised(row) }));
+}
+
+export async function noteTargetsForBook(db: any, bookCodeValue: string) {
+  const candidates = await noteCandidatesForBook(bookCodeValue);
+  const coverage = await recordingCoverage(db, candidates);
+  return { candidates, pending: coverage.pending };
 }
