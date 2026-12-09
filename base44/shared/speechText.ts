@@ -16,6 +16,7 @@ import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
+import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
@@ -390,6 +391,7 @@ const WIKTIONARY_ARCHAIC_FLAT: Record<string, string> = Object.fromEntries(
 export const IPA_NAMES: Record<string, string> = {
   ...MOBY_IPA_NAMES,
   ...MOBY_IPA,
+  ...COMMON_NAME_IPA,
   ...SPOKEN_NAME_IPA,
   ...WIKTIONARY_IPA_FLAT,
   ...WIKTIONARY_ARCHAIC_FLAT,
@@ -401,7 +403,7 @@ export const IPA_NAMES: Record<string, string> = {
 const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
   ? `${ipa}ɪz`
   : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
-for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT })) {
+for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
