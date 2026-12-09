@@ -79,6 +79,29 @@ const PINNED = (() => {
 
 const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
 
+// The words pinned after the library's last pass: the last of the Old Testament
+// names (bibleNameReadingsRest3.ts), the joined AV spellings
+// (joinedWordReadings.ts), "unlearned", and the wilderness of Sin. A verse
+// printing one of them was voiced from a table that did not have it yet, so it
+// is filed under a newer key (:p8) whatever else it prints. That is what makes
+// the audio index serve the new take in place of the p5 one the verse already
+// has: a plain re-walk would find the old take and skip the verse.
+export const LATEST_REVISION = 'p8';
+const LATEST_PINS = new Set<string>([
+  ...Object.keys(BIBLE_NAME_READINGS_REST3),
+  ...JOINED_WORD_WORDS,
+  'unlearned',
+]);
+
+const needsLatestPin = (text: string) => {
+  // "Sin" capitalised is the place (Exodus 16:1, Ezekiel 30:15), said "Seen".
+  if (/\bSin\b/.test(text)) return true;
+  for (const match of text.matchAll(WORD_RE)) {
+    if (LATEST_PINS.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
+
 // Every name given its own reading in commonNameReadings.ts. The library was
 // voiced before those readings existed, so a verse printing one has to be
 // voiced once more or the reader keeps hearing the letters. Hyphenated names
@@ -130,11 +153,13 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsNewReading(normalized)
-        ? READING_REVISION
-        : ED_SYLLABLE_RE.test(normalized)
-          ? ED_REVISION
-          : needsWholeWordRepair(normalized) || needsCommonName(normalized) ? WHOLE_WORD_REVISION : PIN_REVISION;
+      const revision = needsLatestPin(normalized)
+        ? LATEST_REVISION
+        : needsNewReading(normalized)
+          ? READING_REVISION
+          : ED_SYLLABLE_RE.test(normalized)
+            ? ED_REVISION
+            : needsWholeWordRepair(normalized) || needsCommonName(normalized) ? WHOLE_WORD_REVISION : PIN_REVISION;
       candidates.push({ ref, text, expected: `${ref}:${revision}` });
     });
   });

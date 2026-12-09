@@ -27,6 +27,10 @@ export function normalizeSpeechText(raw) {
   for (const name of ['John', 'Daniel']) {
     s = s.replace(new RegExp(`(^|[^A-Za-z])I\\s+${name}\\b`, 'g'), `$1I, ${name}`);
   }
+  // The wilderness of Sin and the Sin of Ezekiel 30 are the place, said
+  // "Seen"; the ordinary noun is always printed lower case, so only the
+  // capitalised form is the name and only it is respelled.
+  s = s.replace(/\bSin\b/g, 'Seen');
   const whole = s.replace(/\s+/g, ' ').trim();
   // A stanza name stands alone as its own line, so it is matched only when it
   // is the entire line: "HE", "PE" and "JOD" are otherwise ordinary words and
