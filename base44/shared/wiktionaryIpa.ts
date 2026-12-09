@@ -19,12 +19,11 @@ export type WiktionaryIpa = { ipa: string; entry: string; revision: number };
 export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   baal: { ipa: 'ˈbɑːl', entry: 'Baal', revision: 95940679 },
   // Chesed is one word in Hebrew whether it names the man (Genesis 22:22) or the
-  // attribute, so the dictionary's English reading is the man's reading too.
-  // The entry prints /ˈxɛsɛd/ first and /ˈhɛsɛd/ beside it; the first begins with
-  // a consonant English does not have, and the voice is an English one, so the
-  // entry's own English variant is the one recorded here. The app used to say
-  // "KEE-sid", which is not the word at all.
-  chesed: { ipa: 'ˈhɛsɛd', entry: 'chesed', revision: 89640094 },
+  // attribute, so one reading covers both. The entry prints /ˈxɛsɛd/ first, with
+  // the chet, and /ˈhɛsɛd/ beside it as the English form. The first printed
+  // transcription is the rule here, so the chet is kept: "KHESS-ed". The app used
+  // to say "KEE-sid", which is not the word at all.
+  chesed: { ipa: 'ˈxɛsɛd', entry: 'chesed', revision: 89640094 },
   doth: { ipa: 'dʌθ', entry: 'doth', revision: 95709255 },
   ephod: { ipa: 'ˈiːfɒd', entry: 'ephod', revision: 91820452 },
   // "Hough" is the dictionary's own word (to hamstring a horse), so its reading
