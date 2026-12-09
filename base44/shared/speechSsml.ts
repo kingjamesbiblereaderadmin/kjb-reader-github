@@ -26,8 +26,10 @@ export function buildSsml(text: string, voice: string, ipa: Record<string, strin
   const clean = text.replace(/[\u2018\u2019\u02BC]/g, "'");
   const key = clean.trim().toLowerCase();
   const stanza = Object.values(STANZA_PRONUNCIATIONS).find(entry => entry.spoken === key);
-  // A standalone Psalm 119 label uses its cited IPA, not a voice's guess at
-  // our respelling. Never apply this special sense inside a Bible verse.
-  const pins = stanza?.ipa ? { ...ipa, [key]: stanza.ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r') } : ipa;
+  // Standalone labels are one phonetic word, never individual letters or
+  // separate syllable clips. A disclosed English-voice adaptation is kept
+  // separate from its original Hebrew source IPA. Verses are untouched.
+  const reading = stanza?.engineIpa || stanza?.ipa;
+  const pins = reading ? { ...ipa, [key]: reading.replace(/\u0361/g, '').replace(/ɹ/g, 'r') } : ipa;
   return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${ssmlBody(clean, pins)}</voice></speak>`;
 }

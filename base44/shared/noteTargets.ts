@@ -19,6 +19,7 @@ import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { needsSpeechInputRepair } from './speechInputRevision.ts';
 import { recordingCoverage } from './recordingCoverage.ts';
+import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 
 // Above every revision already filed for a note (the highest is h31), so a new
 // take always wins in the audio index.
@@ -58,7 +59,11 @@ export async function noteCandidatesForBook(bookCodeValue: string) {
     });
   });
 
-  const revised = (row) => `${row.ref}:${NOTE_REVISION}`;
+  const revised = (row) => {
+    const key = row.text.trim().replace(/[.,]$/, '').toLowerCase();
+    const stanza = /^PSA:119:h\d+$/.test(row.ref) ? STANZA_PRONUNCIATIONS[key] : null;
+    return `${row.ref}:${stanza?.recordingRevision || NOTE_REVISION}`;
+  };
   return candidates.map(row => ({ ...row, expected: revised(row) }));
 }
 

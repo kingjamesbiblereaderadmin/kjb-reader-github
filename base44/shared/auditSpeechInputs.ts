@@ -35,6 +35,9 @@ export async function auditSpeechInputs(sampleRefs = []) {
     if (/[\uFFFD\u000F\u00B6\[\]]/.test(spoken)) issue(item.ref, 'unremoved_markup', spoken);
     if (/\b[A-Za-z]+\s+'s\b|\b[A-Za-z]+-s\b/.test(spoken)) issue(item.ref, 'detached_possessive', spoken);
     if (/\bSinai\b/.test(item.text) && !ssml.includes('ph="ˈsaɪˌnaɪ">Sinai</phoneme>')) issue(item.ref, 'sinai_pin_missing', spoken);
+    if (item.kind === 'stanza' && ((ssml.match(/<phoneme /g) || []).length !== 1 || /<say-as\b/.test(ssml))) {
+      issue(item.ref, 'stanza_not_one_phonetic_word', spoken);
+    }
     if (sampleRefs.includes(item.ref)) samples.push({ ...item, spoken, ssml });
   }
   for (const [input, expected] of SPEECH_INPUT_EXAMPLES) {
@@ -42,10 +45,11 @@ export async function auditSpeechInputs(sampleRefs = []) {
     if (actual !== expected) issue('regression', 'sense_or_verb', { input, expected, actual });
   }
   const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
+  const stanzaEngineAdaptations = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => entry.engineIpa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision, language: entry.language, variety: entry.variety, sourceIpa: entry.ipa, engineIpa: entry.engineIpa, exactHebrew: false }));
   return { checkedAt: new Date().toISOString(), revision: SPEECH_INPUT_REVISION, books: source.books, chapters: source.chapters, verses: source.verses,
     checkedInputs: source.items.length, checkedWordOccurrences, uniqueSourceWords: uniqueWords.size,
     counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
-    inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps,
+    inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps, stanzaEngineAdaptations,
     pronunciationVerified: false, allSensesVerified: false, recordingStarted: false,
     note: 'Checks cover source completeness, spelling-triggering capitals, markup, possessives, Sinai IPA and the listed sense/verb regressions. They do not certify every word sense or app-authored rare-name reading. No Azure call was made.' };
 }

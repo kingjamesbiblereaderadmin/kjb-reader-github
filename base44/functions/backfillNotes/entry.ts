@@ -184,6 +184,24 @@ export default async function (req) {
       }
     };
 
+    // Try just the three revised Hebrew-name cues without moving the main
+    // recording cursor or re-recording unrelated notes, titles or verses.
+    if (body.stanzaCuesOnly === true) {
+      const wanted = new Set(['PSA:119:h57', 'PSA:119:h65', 'PSA:119:h113']);
+      const { candidates, pending } = await noteTargetsForBook(db, 'PSA');
+      const selected = pending.filter(item => wanted.has(item.ref));
+      for (const item of selected) {
+        if (await isHeld()) break;
+        await fileOne(item);
+      }
+      await save();
+      await releaseLock(db, lockId);
+      lockId = null;
+      return Response.json({ recorded, remaining: selected.length - recorded,
+        complete: selected.length === recorded, failures,
+        targets: candidates.filter(item => wanted.has(item.ref)).map(item => item.expected) });
+    }
+
     let bookIndex = BOOK_CODES.indexOf((await readCursor(db)) || BOOK_CODES[0]);
     if (bookIndex < 0) bookIndex = 0;
     let lastBook = '';
