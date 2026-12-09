@@ -13,7 +13,7 @@
 // listening announces the book by name (the "book-full" recording) rather than
 // reading the cover out, so there is nothing there to correct.
 
-import { loadPceBible, BOOK_ORDER, SUBSCRIPTS, COLOPHONS } from './biblePceData.ts';
+import { loadPceBible, BOOK_ORDER, NAME_TO_FULL, SUBSCRIPTS, COLOPHONS } from './biblePceData.ts';
 import { BOOK_CODES } from './bibleBookCodes.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { needsWholeWordRepair } from './spokenNameCorrections.ts';
@@ -22,7 +22,7 @@ import { recordingCoverage } from './recordingCoverage.ts';
 
 // Above every revision already filed for a note (the highest is h31), so a new
 // take always wins in the audio index.
-export const NOTE_REVISION = 'h40';
+export const NOTE_REVISION = 'h43';
 
 // The closing line of each testament, as printed.
 const END_MARKERS: Record<string, { chapter: number; text: string }> = {
@@ -44,6 +44,9 @@ export async function noteCandidatesForBook(bookCodeValue: string) {
     if (text) candidates.push({ ref, text });
   };
 
+  // Full book announcements share the replacement pass so a newly sourced
+  // name in a title cannot keep playing its old, unversioned recording.
+  push(`${bookCodeValue}:0:book-full`, NAME_TO_FULL[book] || book);
   const end = END_MARKERS[bookCodeValue];
   if (end) push(`${bookCodeValue}:${end.chapter}:end`, end.text);
   Object.entries(bible[book] || {}).forEach(([chapter, verses]) => {
@@ -55,7 +58,7 @@ export async function noteCandidatesForBook(bookCodeValue: string) {
     });
   });
 
-  const revised = (row) => `${row.ref}:${/:h\d+$/.test(row.ref) || needsSpeechInputRepair(normalizeSpeechText(row.text)) ? 'h42' : needsWholeWordRepair(normalizeSpeechText(row.text)) ? 'h41' : NOTE_REVISION}`;
+  const revised = (row) => `${row.ref}:${NOTE_REVISION}`;
   return candidates.map(row => ({ ...row, expected: revised(row) }));
 }
 

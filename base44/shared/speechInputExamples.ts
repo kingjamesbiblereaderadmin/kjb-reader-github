@@ -41,4 +41,10 @@ export const SPEECH_INPUT_EXAMPLES = [
   ['wound it in linen clothes', 'wownd it in linen clothes'],
   ['Jacob blessed Pharaoh', 'Jacob blest Pharaoh'],
   ['thou closest thyself in cedar', 'thou close-ist thyself in cedar'],
+  ['drew a bow at a venture', 'drew a boh at a venture'],
+  ['Take bow and arrows', 'Take boh and arrows'],
+  ['a deceitful bow', 'a deceitful boh'],
+  ['the battle bow', 'the battle boh'],
+  ['tin, and iron, and lead, in the midst', 'tin, and iron, and led, in the midst'],
+  ['the weight of lead upon', 'the weight of led upon'],
 ];

@@ -9,8 +9,7 @@ import { splitVerbEndings, splitEstVerbs, splitPastSt, splitEndingVowel } from '
 import { applyHeteronyms } from './heteronyms.ts';
 import { SHORT_A_IPA } from './shortAIpa.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
-import { MOBY_IPA } from './mobyIpa.ts';
-import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
+import { WIKTIONARY_REVIEWED_NAMES } from './wiktionaryReviewedNames.ts';
 import { ED_SYLLABLE_IPA } from './edSyllableIpa.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
 import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
@@ -376,18 +375,9 @@ export const ETH_SILENT_E: Record<string, string> = {
   'edifieth': 'edify-eth', 'mortifieth': 'mortify-eth',
 };
 
-// The IPA the recorder sends. Wiktionary (wiktionaryIpa.ts) is the primary
-// source and is applied last, so it wins any disagreement; Moby Pronunciator II
-// (mobyIpa.ts, public domain) covers the words Wiktionary has no pronunciation
-// for. A word in either table keeps its printed spelling and travels as a
-// phoneme tag instead of a respelling. A word in neither falls back to the
-// respellings below, which are the app's own.
-//
-// mobyIpaNames.ts sits underneath both: the Old Testament names the app never
-// corrected by hand, so a name like Sennacherib or Belteshazzar is said from a
-// dictionary instead of being guessed from its letters. New Testament names are
-// deliberately not in it - Jonas, Booz, Esaias and the rest are read as they
-// are written, from their letters.
+// Wiktionary is the only external dictionary used for new speech inputs.
+// Legacy Moby readings are deliberately excluded. App-authored fallbacks
+// remain explicitly unverified wherever Wiktionary supplies no English IPA.
 const WIKTIONARY_IPA_FLAT: Record<string, string> = Object.fromEntries(
   Object.entries(WIKTIONARY_IPA).map(([word, entry]) => [word, entry.ipa]),
 );
@@ -397,13 +387,13 @@ const WIKTIONARY_IPA_FLAT: Record<string, string> = Object.fromEntries(
 const WIKTIONARY_ARCHAIC_FLAT: Record<string, string> = Object.fromEntries(
   Object.entries(WIKTIONARY_ARCHAIC).map(([word, entry]) => [word, entry.ipa]),
 );
+const REVIEWED_NAME_IPA = Object.fromEntries(Object.entries(WIKTIONARY_REVIEWED_NAMES).map(([word, entry]) => [word, entry.ipa]));
 export const IPA_NAMES: Record<string, string> = {
-  ...MOBY_IPA_NAMES,
-  ...MOBY_IPA,
   ...COMMON_NAME_IPA,
   ...SPOKEN_NAME_IPA,
   ...WIKTIONARY_IPA_FLAT,
   ...WIKTIONARY_ARCHAIC_FLAT,
+  ...REVIEWED_NAME_IPA,
   // Last, so the "-ed" adjectives keep the syllable the AV gives them: a
   // hyphenated respelling alone was being read as "bless" + "ed".
   ...ED_SYLLABLE_IPA,
@@ -418,7 +408,7 @@ export const IPA_NAMES: Record<string, string> = {
 const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
   ? `${ipa}ɪz`
   : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
-for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT })) {
+for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);

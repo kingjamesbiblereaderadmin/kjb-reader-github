@@ -14,7 +14,7 @@ import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p9';
+const REVISION = 'p10';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -22,18 +22,22 @@ export function nativePronunciationTables() {
   // recorder is.
   const plain: Record<string, string> = {};
   for (const [word, reading] of Object.entries(PRONOUNCE)) {
+    if (IPA_NAMES[word.toLowerCase()]) continue;
     plain[word.toLowerCase()] = String(reading).toLowerCase();
   }
   const eth: Record<string, string> = {};
   for (const [word, reading] of Object.entries(ETH_SILENT_E)) {
+    if (IPA_NAMES[word.toLowerCase()]) continue;
     eth[word.toLowerCase()] = String(reading).toLowerCase();
   }
   const est: Record<string, string> = {};
   for (const [word, reading] of Object.entries(EST_VERBS)) {
+    if (IPA_NAMES[word.toLowerCase()]) continue;
     est[word.toLowerCase()] = String(reading).toLowerCase();
   }
   const respelled: Record<string, string> = {};
   for (const [word, reading] of Object.entries(RESPELL)) {
+    if (IPA_NAMES[word.toLowerCase()]) continue;
     respelled[word.toLowerCase()] = String(reading).toLowerCase();
   }
 

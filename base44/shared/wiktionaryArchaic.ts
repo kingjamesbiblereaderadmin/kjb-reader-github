@@ -55,7 +55,7 @@ afresh əˈfrɛʃ 95853669
 aground əˈgraʊnd 94545573
 alabaster ˈæləˌbæstə 95938608
 alienate ˈeɪliəneɪt 93676058
-allegory ˈælɪgri 95937825
+allegory ˈælɪɡəri 95937825
 amazement əˈmeɪzmənt 93676463
 ambush ˈæmbʊʃ 95937866
 ambushes ˈæmbʊʃɪz 75305210
@@ -93,7 +93,7 @@ blossoms ˈblɒsəms 79549985
 blueness ˈbluːnəs 93681091
 boasted ˈbəʊstɪd 92412132
 boasting ˈbəʊstɪŋ 93681179
-boisterous ˈbɔɪstəəs 95905477
+boisterous ˈbɔɪstərəs 95905477
 bolted ˈbəʊltɪd 79876296
 bountiful ˈbaʊntɪfəl 95938704
 bowshot ˈbəʊʃɒt 93681684
@@ -114,7 +114,7 @@ busybody ˈbɪziˌbɒdi 95941268
 buttocks ˈbʌtəks 96160037
 camped kæmpt 75300513
 camphire ˈkæmfaɪə 95938962
-carelessly ˈkɛləsli 95432211
+carelessly ˈkɛələsli 95432211
 carpus ˈkɑːpəs 90485438
 carriages ˈkærɪdʒɪz 87505815
 casement ˈkeɪsmənt 95938615
@@ -143,7 +143,7 @@ chrysolite ˈkrɪsəˌlaɪt 96145591
 churlish ˈtʃɜːlɪʃ 95825826
 circumspect ˈsɜːkəmspɛkt 93567712
 cistern ˈsɪstən 91568725
-clamorous ˈklæməəs 93684914
+clamorous ˈklæmərəs 93684914
 clamour ˈklæmə 90903796
 clapped klæpt 83222454
 cleaved kliːvd 83215881
@@ -165,7 +165,7 @@ concourse ˈkɒŋkɔːs 95643443
 concupiscence kənˈkjuːpɪsəns 93686021
 condescend ˌkɒndɪˈsɛnd 95938126
 confection kənˈfɛkʃən 95668392
-confederacy kənˈfɛdəəsi 91183568
+confederacy kənˈfɛdərəsi 91183568
 confessing kənˈfɛsɪŋ 93686045
 confidently ˈkɒnfɪdəntli 91443648
 disappoint dɪsəˈpɔɪnt 95938428
@@ -231,7 +231,7 @@ exaction ɪgˈzækʃən 93131446
 excused ɪkˈskjuːzd 92414342
 execration ɛksɪˈkreɪʃən 95938117
 expound ɪkˈspaʊnd 95873229
-extremity ɪkˈstɛmɪti 92714453
+extremity ɪkˈstrɛmɪti 92714453
 eyebrows ˈaɪˌbraʊz 84828559
 eyesight ˈaɪˌsaɪt 90575951
 faintest ˈfeɪntəst 81009372
@@ -330,7 +330,7 @@ infallible ɪnˈfælɪbəl 92989298
 infamy ˈɪnfəmi 91453507
 inflame ɪnˈfleɪm 95941218
 inflicted ɪnˈflɪktɪd 92415640
-injurious ɪnˈdʒɔːrɪəs 92434471
+injurious ɪnˈdʒʊə.rɪ.əs 92434471
 inkhorn ˈɪŋkˌhɔːn 95938717
 inordinate ɪnˈɔːdɪnət 95938680
 inquisition ˌɪŋkwɪˈzɪʃən 93742119
@@ -398,16 +398,16 @@ onward ˈɒnwəd 95643860
 oration ɒˈreɪʃən 95938354
 orator ˈɒrətə 95554225
 ossifrage ˈɒsɪfrɪdʒ 95939212
-ostrich ˈɒstrɪdʒ 92742052
+ostrich ˈɒs.trɪtʃ 92742052
 outrun ˌaʊtˈrʌn 95878818
-outstretched aʊtˈstɛtʃt 93533090
+outstretched aʊtˈstrɛtʃt 93533090
 outwardly ˈaʊtwədli 89636565
 overcame ˌəʊvəˈkeɪm 87638743
 overpass ˈəʊvəpæs 90606495
 overplus ˈəʊvəplʌs 90508609
 overran ˌəʊvəˈræn 87638681
 overshadow ˌəʊvəˈʃædəʊ 96198322
-overspread əʊvəˈspɛd 96021404
+overspread əʊvəˈsprɛd 96021404
 overtaken ˈəʊvəteɪkən 93712718
 overwhelm ˌəʊvəˈhwɛlm 96021409
 pacify ˈpæsɪfaɪ 93588978
@@ -419,10 +419,10 @@ potsherd ˈpɒtʃɜːd 93810168
 powders ˈpaʊdəz 84723485
 preeminence priˈɛmɪˌnəns 90925357
 premeditate priːˈmɛdɪteɪt 89891878
-presbytery ˈpɛzbɪtɛri 92144767
+presbytery ˈprɛz.bɪ.tɛr.i 92144767
 presume prɪˈzjuːm 92122169
 presumptuous prəˈzʌmpʃəs 95938544
-pretence ˈpriːtɛns 88082936
+pretence prɪˈtɛns 88082936
 pricked prɪkt 88083087
 pricking ˈprɪkɪŋ 91820992
 pricks prɪks 75300155
@@ -551,12 +551,12 @@ tartan ˈtɑːtən 96156772
 taunting ˈtɔːntɪŋ 91561088
 taxing ˈtæksɪŋ 92687812
 tedious ˈtiːdɪəs 92725676
-temperate ˈtɛmpəət 92757252
-thereabout ˈðɛəəbaʊt 95938512
+temperate ˈtɛmpərət 92757252
+thereabout ðɛərəˈbaʊt 95938512
 thereat ˌðɛˈæt 96174649
 therefrom ˌðeəˈfrɒm 93727691
 thereinto ðɛəˈrɪntuː 93739288
-thereout ðɛəˈaʊt 92765582
+thereout ðɛərˈaʊt 92765582
 thicket ˈθɪkɪt 95588107
 thirdly ˈθɜːdlɪ 95938970
 thitherward ˈðɪðəwəd 95987245
@@ -574,7 +574,7 @@ traitor ˈtreɪtə 95799419
 trample ˈtræmpəl 95938606
 tranquillity træŋˈkwɪlɪti 93751650
 treachery ˈtrɛtʃəri 94575277
-treasured ˈtɛʒəd 91985752
+treasured ˈtrɛʒəd 91985752
 treatise ˈtriːtɪz 93317054
 tributary ˈtrɪbjʊtəri 95670148
 troublous ˈtrʌbləs 93729348
@@ -657,9 +657,17 @@ swan swɒn 95717401
 timbrel ˈtɪmbrəl 93762269
 `;
 
-export const WIKTIONARY_ARCHAIC: Record<string, { ipa: string; revision: string }> = Object.fromEntries(
+// Exact source repairs after inspecting all 624 cited archaic-word entries.
+// These keys also select replacement recordings, including already cached takes.
+export const WIKTIONARY_ARCHAIC_SOURCE_REPAIRS = [
+  'allegory', 'boisterous', 'carelessly', 'clamorous', 'confederacy', 'extremity',
+  'injurious', 'ostrich', 'outstretched', 'overspread', 'presbytery', 'pretence',
+  'temperate', 'thereabout', 'thereout', 'treasured',
+];
+
+export const WIKTIONARY_ARCHAIC: Record<string, { ipa: string; revision: string; entry: string }> = Object.fromEntries(
   TABLE.trim().split('\n').map((line) => {
     const [word, ipa, revision] = line.trim().split(' ');
-    return [word, { ipa, revision }];
+    return [word, { ipa, revision, entry: word }];
   }),
 );

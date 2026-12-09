@@ -1,9 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 
-// Recording is held between passes so no verse is voiced from a pronunciation
-// table the live build does not carry yet. This lifts that hold, and only this
-// does: it is called when the app is published, so the pass starts from the
-// readings the build just went out with and never before.
+// Resets corrected recording queues on publication or an explicit admin resume.
+// A resume removes the manual pause; it does not certify source completeness
+// or claim that a recording job has already run.
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -16,14 +15,16 @@ export default async function (req) {
       const page = await db.entities.TtsStat.filter({ key: 'record_pause' }, { limit: 1 });
       return Response.json({ heldUntilPublish: (page.items || page)[0]?.book === '1', started: false });
     }
-    const publishedAt = Date.parse(body.published_at || '');
+    // An explicit admin resume is allowed independently of publication.
+    const resumeNow = body.resumeNow === true;
+    const publishedAt = resumeNow ? Date.now() : Date.parse(body.published_at || '');
     if (!Number.isFinite(publishedAt) || publishedAt > Date.now() + 60000) {
-      return Response.json({ error: 'A valid publication event is required; recording remains held.' }, { status: 400 });
+      return Response.json({ error: 'Provide a valid publication event or explicitly set resumeNow.' }, { status: 400 });
     }
 
     const pausePage = await db.entities.TtsStat.filter({ key: 'record_pause' }, { limit: 1 });
     const pause = (pausePage.items || pausePage)[0];
-    if (pause && Date.parse(pause.updated || '') >= publishedAt) {
+    if (!resumeNow && pause && Date.parse(pause.updated || '') >= publishedAt) {
       return Response.json({ started: false, heldUntilPublish: pause.book === '1', reason: 'Publication is older than the current hold or has already been handled.' });
     }
 
@@ -38,7 +39,7 @@ export default async function (req) {
 
     // Nothing is dispatched from here: the GitHub run on its half-hourly
     // schedule is what voices the verses, and it reads this hold itself.
-    return Response.json({ started: true });
+    return Response.json({ started: true, heldUntilPublish: false, recordingDispatched: false });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

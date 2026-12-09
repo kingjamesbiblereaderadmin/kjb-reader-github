@@ -15,10 +15,11 @@ import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 import { speechSourceInventory } from './speechSourceInventory.ts';
 import { splitPossessive } from './speechPossessives.ts';
+import { WIKTIONARY_REVIEWED_NAMES } from './wiktionaryReviewedNames.ts';
 
 let inventory: any = null;
 const keyOf = (word: string) => splitPossessive(word).root.toLowerCase().replace(/-/g, '');
-const explicit = new Set([...Object.keys(SPOKEN_NAME_CORRECTIONS), ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(BIBLE_NAME_READINGS_REST3), ...Object.keys(RARE_WORD_READINGS), ...Object.keys(MOBY_IPA_NAMES)]);
+const explicit = new Set([...Object.keys(SPOKEN_NAME_CORRECTIONS), ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(BIBLE_NAME_READINGS_REST3), ...Object.keys(RARE_WORD_READINGS), ...Object.keys(MOBY_IPA_NAMES), ...Object.keys(WIKTIONARY_REVIEWED_NAMES)]);
 
 export async function bibleNameInventory() {
   if (inventory) return inventory;
@@ -47,13 +48,13 @@ export async function bibleNameInventory() {
     const knownName = explicit.has(row.key) || (row.capital > 0 && !!PRONOUNCE[row.key]);
     // A bare Nun or Ain is a Psalm 119 stanza. In verses it is a name.
     const spoken = speechText(`${row.spelling} here.`).text.replace(/ here\.$/, '');
-    const source = WIKTIONARY_IPA[row.key] || WIKTIONARY_ARCHAIC[row.key];
+    const source = WIKTIONARY_REVIEWED_NAMES[row.key] || WIKTIONARY_IPA[row.key] || WIKTIONARY_ARCHAIC[row.key];
     const ipa = IPA_NAMES[row.key] || null;
     const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
     const dictionaryReachesEngine = !!ipa && ssml.includes(`ph="${ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r')}"`);
-    const sourceKind = source ? 'wiktionary' : SPOKEN_NAME_CORRECTIONS[row.key] ? 'app_authored_whole_word' : ipa ? 'unverified_moby_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
+    const sourceKind = source ? 'wiktionary' : SPOKEN_NAME_CORRECTIONS[row.key] ? 'app_authored_whole_word' : ipa ? 'unverified_app_ipa_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
     return { ...row, knownName, candidateOnly: !knownName, sourceKind, spoken, ipa, dictionaryReachesEngine, pronunciationVerified: false,
-      ...(source ? { sourceEntry: source.entry, sourceRevision: source.revision } : {}) };
+      ...(source ? { sourceEntry: source.entry || row.key, sourceRevision: source.revision } : {}) };
   }).sort((a, b) => a.key.localeCompare(b.key));
   inventory = { books, chapters, verses, notes: sourceInventory.items.filter(item => item.kind !== 'verse').length, rows };
   return inventory;

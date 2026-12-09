@@ -91,6 +91,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return /^(?:coal|coals)$/.test(next) ? 'lyve' : 'liv';
     // ── lead: the metal is led, the verb is leed ──
     case 'lead':
+      if (/\b(?:gold|silver|brass|iron|tin|pen|weight|talent)\b[^.!?;:]{0,90}$/i.test(before)) return 'led';
       if (prev === 'the' || /\biron pen and\s*$/i.test(before)) return 'led';
       if (/^(?:as|like|of|with|than|from|upon)$/.test(prev)) return 'led';
       if (/^(?:and|or)$/.test(prev) && !/^(?:the|a|an|his|her|their|thy|my|your|our|them|me|thee|you|him|it|us|forth|away|up|out|into|unto|to|through|in|about)$/.test(next)) return 'led';
@@ -102,7 +103,11 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `leed${word.slice(4)}`;
     // ── bow: bending is bough, the weapon and the rainbow are boh ──
     case 'bow':
-      if (/^(?:down|yourselves|yourself|thyself|himself|themselves|unto|to|before|at)$/.test(next)) return 'bough';
+      // Weapon nouns may be followed by 'at' (1 Kings 22:34). A bare
+      // 'bow and arrows' is also a weapon (2 Kings 13:15), not bending.
+      if (/^\s+and\s+(?:arrows|spear|shield)\b/i.test(after)) return 'boh';
+      if (/^(?:bent|battle|deceitful)$/.test(prev)) return 'boh';
+      if (/^(?:down|yourselves|yourself|thyself|himself|themselves|unto|to|before)$/.test(next)) return 'bough';
       if (next === 'the' && /^(?:knee|knees)$/.test(next2)) return 'bough';
       if (/^(?:my|his|her|their|thy|our|your|the|a|this|that|with|whose)$/.test(prev)) return 'boh';
       return 'bough';
