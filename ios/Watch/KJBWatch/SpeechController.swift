@@ -415,11 +415,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             switch kind {
             case .heading, .frontLine:
                 #if os(tvOS)
-                // Keep the complete heading/subscript audible before the next
-                // cue. An ellipsis creates a measured prosodic pause without
-                // ending or restarting the continuous AVSpeechUtterance.
+                // Do not use an ellipsis after Psalm stanza headings.
+                // AVSpeech can produce an audible sibilant/breath-like fragment
+                // at this boundary (notably after "Aleph"). A full stop plus
+                // line break gives a clean pause without restarting speech.
                 if !".!?;:…".contains(final) {
-                    text += " …"
+                    text += ".\\n"
+                } else {
+                    text += "\\n"
                 }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
