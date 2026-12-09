@@ -31,7 +31,10 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The recorder works a long window of its own now and waits out GitHub's
+    # hourly budget inside the run, so the job needs room for that plus the word
+    # timing, the packs and the Play upload.
+    timeout-minutes: 240
     steps:
       - name: Voice missing verses to GitHub
         env:
@@ -53,6 +56,12 @@ jobs:
           rate=0
           eta=unknown
           waits=0
+          # The recorder is what carries the library now that the app's own
+          # scheduler cannot be relied on, so the step works a long window of its
+          # own instead of stopping after four passes.
+          budget=5400
+          failures=0
+          status=ok
           {
             echo "### Recording"
             echo ""
@@ -60,7 +69,10 @@ jobs:
             echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
           pass=1
-          while [ "$pass" -le 4 ]; do
+          # Record until the window is spent, not for a fixed number of passes: a
+          # run that stopped after four passes left the library waiting for the
+          # next schedule, which is what looked like the chain stopping.
+          while [ $(( $(date +%s) - started )) -lt "$budget" ]; do
             body=$(curl -sS --max-time 660 -w '\n%{http_code}' -X POST \
               'https://kingjamesbiblereader.base44.app/functions/voiceToGithub' \
               -H "x-kjb-bulk-token: $TOKEN" \
@@ -71,12 +83,18 @@ jobs:
             echo "pass $pass -> HTTP $code"
             echo "$json"
             if [ "$code" != "200" ]; then
-              echo "This pass failed; trying the next one." >&2
+              failures=$((failures + 1))
+              echo "This pass failed (HTTP $code); retrying in a minute." >&2
               echo "| $pass | failed (HTTP $code) | - | - | - | - | - | - |" >> "$GITHUB_STEP_SUMMARY"
-              pass=$((pass + 1))
-              sleep 20
+              if [ "$failures" -ge 5 ]; then
+                echo "Five calls in a row failed; stopping this run." >&2
+                status=failed
+                break
+              fi
+              sleep 60
               continue
             fi
+            failures=0
             read -r status remaining recorded names_recorded book names_book names_done <<< "$(printf '%s' "$json" | python3 -c 'import json,sys; d=json.load(sys.stdin); n=d.get("names") or {}; f=lambda v,g: v if isinstance(v,int) else g; print("rate-limited" if d.get("rateLimited") else "paused" if d.get("paused") else "busy" if d.get("busy") else "ok", f(d.get("remaining"),1), f(d.get("recorded"),0), f(n.get("recorded"),0), d.get("book") or "-", n.get("book") or "-", 1 if n.get("complete") else 0)')"
             # Another run is recording: it holds the lock, so this one waits for
             # it rather than spending its passes on instant refusals. A run that
@@ -100,12 +118,28 @@ jobs:
             echo "| $pass | +$recorded | +$names_recorded | $book | $names_book | $remaining | $rate | $eta |" >> "$GITHUB_STEP_SUMMARY"
             printf '%s %s %s\n' "$remaining" "$recorded" "$names_recorded" > progress.txt
             printf '%s\n' "${names_done:-0}" > names.txt
+            printf '%s\n' "$status" > status.txt
             if [ "$remaining" -le 0 ]; then
               echo "Audio library complete."
               break
             fi
-            if [ "$status" = "rate-limited" ] || [ "$status" = "paused" ]; then
+            if [ "$status" = "paused" ]; then
+              echo "Recording is paused in the app; stopping this run."
               break
+            fi
+            # GitHub's hourly budget is spent: nothing can be uploaded until it
+            # refills, so wait for it here and carry on in the same run. Waiting
+            # costs nothing, and it keeps the chain alive without depending on a
+            # schedule that GitHub drops.
+            if [ "$status" = "rate-limited" ]; then
+              window_left=$(( budget - ( $(date +%s) - started ) ))
+              if [ "$window_left" -lt 660 ]; then
+                echo "GitHub's budget is spent and this run's window is nearly gone; the next run carries on."
+                break
+              fi
+              echo "GitHub's budget is spent; waiting ten minutes, then asking again."
+              sleep 600
+              continue
             fi
             pass=$((pass + 1))
             sleep 5
@@ -308,6 +342,8 @@ jobs:
             exit 0
           fi
           read -r remaining recorded names_recorded < progress.txt
+          status=ok
+          if [ -f status.txt ]; then read -r status < status.txt; fi
           packs=0
           if [ -f packs.txt ]; then read -r packs < packs.txt; fi
           # The corrected-name pass walks the Bible on its own cursor, so the run
@@ -319,7 +355,10 @@ jobs:
             echo "Audio library, offline packs and corrected names complete."
             exit 0
           fi
-          if [ "${recorded:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ] && [ "${names_recorded:-0}" -le 0 ]; then
+          # A run that spent its window waiting for GitHub's budget is not a
+          # stalled run: it has to hand over to the next one, or the chain dies
+          # exactly when the quota is the thing holding it up.
+          if [ "${recorded:-0}" -le 0 ] && [ "${packs:-0}" -le 0 ] && [ "${names_recorded:-0}" -le 0 ] && [ "$status" != "rate-limited" ]; then
             echo "Nothing was recorded this run; not chaining."
             exit 0
           fi
