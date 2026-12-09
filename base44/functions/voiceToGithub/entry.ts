@@ -135,6 +135,20 @@ async function progress(db) {
   }
 }
 
+// The corrected takes still owed, as the last full pass counted them. The plain
+// count alone reaches zero once every verse has its first take, so an answer
+// built from it said "nothing left to voice" while thousands of corrections
+// were outstanding - and the run that should have waited for GitHub's budget
+// stopped instead, leaving the chain quiet until the next schedule.
+async function storedNamesLeft(db) {
+  try {
+    const rows = await db.entities.TtsStat.filter({ key: 'names_remaining' }, { limit: 1 });
+    return Number((rows.items || rows)[0]?.verses) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 async function takeLock(db) {
   const rows = await db.entities.TtsStat.filter({ key: LOCK_KEY }, { limit: 1 });
   const held = (rows.items || rows)[0];
@@ -225,13 +239,13 @@ export default async function (req) {
     const hold = await quotaHold(db);
     if (hold) {
       const left = await progress(db);
-      return Response.json({ rateLimited: true, resetsAt: hold, recorded: 0, remaining: left.remaining ?? 1, complete: false });
+      return Response.json({ rateLimited: true, resetsAt: hold, recorded: 0, remaining: Math.max(left.remaining ?? 1, await storedNamesLeft(db)), complete: false });
     }
 
     lockId = await takeLock(db);
     if (!lockId) {
       const left = await progress(db);
-      return Response.json({ busy: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
+      return Response.json({ busy: true, recorded: 0, remaining: Math.max(left.remaining ?? 1, await storedNamesLeft(db)), complete: false });
     }
 
     const { accessToken } = await db.connectors.getConnection('github');
@@ -253,7 +267,7 @@ export default async function (req) {
           rateLimited: true,
           resetsAt: state.resetsAt,
           recorded: 0,
-          remaining: left.remaining ?? 1,
+          remaining: Math.max(left.remaining ?? 1, await storedNamesLeft(db)),
           complete: false,
         });
       }
