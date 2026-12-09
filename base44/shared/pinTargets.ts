@@ -136,9 +136,14 @@ export function pinnedIn(text: string) {
 // do, so a warm worker keeps it: a run that picks the same book up again goes
 // straight to voicing instead of re-reading it.
 const candidateCache = new Map<string, { ref: string; text: string; expected: string }[]>();
+// Keyed by revision as well as book: a warm worker that read a book before the
+// readings changed would otherwise keep handing out its old candidate list,
+// filing new takes under the old revision key. With the revision in the key, a
+// bump (p10 -> p11) reads the text again and files the corrected reading.
+const candidateKey = (bookCode: string) => `${SPEECH_INPUT_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
-  const cached = candidateCache.get(bookCode);
+  const cached = candidateCache.get(candidateKey(bookCode));
   if (cached) return cached;
   const bible: any = await loadPceBible();
   const index = BOOK_CODES.indexOf(bookCode);
@@ -167,7 +172,7 @@ export async function pinCandidatesForBook(bookCode: string) {
       candidates.push({ ref, text, expected: `${ref}:${revision}` });
     });
   });
-  candidateCache.set(bookCode, candidates);
+  candidateCache.set(candidateKey(bookCode), candidates);
   return candidates;
 }
 
