@@ -5,8 +5,9 @@
 // module, so a verse voiced off-platform sounds exactly like one voiced here.
 
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
-import { splitVerbEndings, splitEstVerbs, splitPastSt } from './verbEndings.ts';
+import { splitVerbEndings, splitEstVerbs, splitPastSt, splitEndingVowel } from './verbEndings.ts';
 import { applyHeteronyms } from './heteronyms.ts';
+import { SHORT_A_IPA } from './shortAIpa.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { MOBY_IPA } from './mobyIpa.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
@@ -399,6 +400,9 @@ export const IPA_NAMES: Record<string, string> = {
   // Last, so the "-ed" adjectives keep the syllable the AV gives them: a
   // hyphenated respelling alone was being read as "bless" + "ed".
   ...ED_SYLLABLE_IPA,
+  // The Authorised reading's short "a" (pass, last, after, ask, cast, half),
+  // in place of the British long one the voice gives them.
+  ...SHORT_A_IPA,
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
@@ -445,6 +449,6 @@ export function splitEth(text: string) {
 // reads the word the way the Authorised Version is read aloud: "pleas-eth".
 export function speechText(raw: string) {
   const british = respell(applyHeteronyms(normalizeSpeechText(raw), hasIpa).text);
-  const plain = splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa);
+  const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa));
   return { text: plain, changed: false, revision: '' };
 }

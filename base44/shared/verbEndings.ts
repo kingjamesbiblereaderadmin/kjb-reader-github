@@ -124,6 +124,17 @@ export function splitPastSt(text, hasIpa) {
   });
 }
 
+// The split ending is written with the vowel of "it", not of "bet". Written
+// "come-eth" the engine reads the fragment as the word "eth" (/ɛθ/), so every
+// archaic verb came out "cum-eth"; "come-ith" gives the Authorised reading
+// (/ɪθ/). The same for "-est" (/ɪst/) and "-edst" (/ɪdst/).
+export function splitEndingVowel(text) {
+  return text.replace(/([A-Za-z])-(eth|est|edst)\b/g, (_all, letter, ending) => {
+    const vowel = ending === 'eth' ? 'ith' : ending === 'est' ? 'ist' : 'idst';
+    return `${letter}-${vowel}`;
+  });
+}
+
 // True for a printed word whose spoken form the two rules above change. The
 // verse it stands in can then be voiced again, so the corrected reading is what
 // a listener hears instead of the take recorded from the letters

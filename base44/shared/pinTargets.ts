@@ -27,8 +27,17 @@ import { needsWholeWordRepair, WHOLE_WORD_REVISION } from './spokenNameCorrectio
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive } from './speechPossessives.ts';
 import { ED_SYLLABLE_WORDS, ED_SYLLABLE_RE, ED_REVISION } from './edSyllableIpa.ts';
+import { SHORT_A_WORDS, SHORT_A_RE } from './shortAIpa.ts';
+import { speechText } from './speechText.ts';
 
 export const PIN_REVISION = 'p5';
+// The reading of the archaic endings ("come-ith", "pleas-ist") and the short
+// "a" (pass, last, after). A verse carrying either needs a take voiced after
+// those changed, and the newest key is what the audio index serves, so it is
+// checked before the older revisions.
+export const READING_REVISION = 'p7';
+const SPLIT_ENDING = /-(?:ith|ist|idst)\b/;
+const needsNewReading = (text: string) => SHORT_A_RE.test(text) || SPLIT_ENDING.test(speechText(text).text);
 
 // Every form of every pinned word: the word itself, its plural, and the "-es"
 // plural of a word that already ends in s. A plural is the same word with an
@@ -58,7 +67,7 @@ const PINNED = (() => {
   const set = new Set<string>();
   // The Bible's proper names (bibleNameReadings.ts) are pinned for the same
   // reason: a verse that prints one was recorded before the reading existed.
-  for (const word of [...ED_SYLLABLE_WORDS, ...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(RARE_WORD_READINGS)]) {
+  for (const word of [...ED_SYLLABLE_WORDS, ...SHORT_A_WORDS, ...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(RARE_WORD_READINGS)]) {
     set.add(word);
     set.add(`${word}s`);
     if (/s$/.test(word)) set.add(`${word}es`);
@@ -116,12 +125,14 @@ export async function pinCandidatesForBook(bookCode: string) {
       if (!pinnedIn(text)) return;
       const ref = `${bookCode}:${chapter}:${verse.verse}`;
       const normalized = normalizeSpeechText(text);
-      // A verse printing one of the "-ed" adjectives gets its own revision: it
-      // was voiced when the ending had no vowel pinned, and re-voicing the
-      // whole corrected-name pass to repair eight words would cost far more.
-      const revision = needsWholeWordRepair(normalized) || needsCommonName(normalized)
-        ? WHOLE_WORD_REVISION
-        : ED_SYLLABLE_RE.test(normalized) ? ED_REVISION : PIN_REVISION;
+      // The newest reading first: a take voiced under it carries every fix, so
+      // a verse that prints an old pinned word as well is filed under the newer
+      // key rather than being left on audio recorded before the fix.
+      const revision = needsNewReading(normalized)
+        ? READING_REVISION
+        : ED_SYLLABLE_RE.test(normalized)
+          ? ED_REVISION
+          : needsWholeWordRepair(normalized) || needsCommonName(normalized) ? WHOLE_WORD_REVISION : PIN_REVISION;
       candidates.push({ ref, text, expected: `${ref}:${revision}` });
     });
   });

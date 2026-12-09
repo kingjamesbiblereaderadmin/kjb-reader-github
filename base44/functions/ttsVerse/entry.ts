@@ -13,7 +13,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { applyHeteronyms, CORRECTED_IPA } from '../../shared/heteronyms.ts';
 import { ED_SYLLABLE_IPA } from '../../shared/edSyllableIpa.ts';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
-import { splitVerbEndings, splitEstVerbs } from '../../shared/verbEndings.ts';
+import { splitVerbEndings, splitEstVerbs, splitEndingVowel } from '../../shared/verbEndings.ts';
+import { SHORT_A_IPA } from '../../shared/shortAIpa.ts';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -391,6 +392,8 @@ const IPA_NAMES: Record<string, string> = {
   // the vowel of "id". A verse voiced on demand uses the same pin as the
   // recorded library, so it never says "bless" + "ed".
   ...ED_SYLLABLE_IPA,
+  // The Authorised reading's short "a" (pass, last, after, ask, cast).
+  ...SHORT_A_IPA,
   // The "-ize" verbs carry their stress on the last syllable, and left to the
   // engine the first syllable takes it ("BAP-tize"). Pinned in IPA like the
   // names above, so the stress cannot drift.
@@ -547,7 +550,7 @@ function speechText(raw: string) {
   // respelled first, so the engine is never left guessing which one it means.
   const fixed = applyHeteronyms(normalizeSpeechText(raw));
   return {
-    text: splitEstVerbs(splitEth(respell(fixed.text)), hasIpa),
+    text: splitEndingVowel(splitEstVerbs(splitEth(respell(fixed.text)), hasIpa)),
     changed: fixed.changed,
     revision: fixed.revision,
   };
