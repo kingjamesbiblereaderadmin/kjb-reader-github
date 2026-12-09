@@ -290,7 +290,9 @@ jobs:
           curl -sS -o /dev/null -w 'play upload -> %{http_code}\n' -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/build-android.yml/dispatches" \
-            -d '{"ref":"main","inputs":{"confirm":"yes","play_track":"production","play_status":"completed"}}'
+            # This build carries the rebuilt packs, so it says what changed since
+            # the last release instead of arriving with blank notes.
+            -d '{"ref":"main","inputs":{"confirm":"yes","play_track":"production","play_status":"completed","release_notes":"Corrected pronunciations for Bible names and archaic words, rebuilt from cited sources: Wiktionary first, Moby Pronunciator II and curated readings for rare words.\nOffline audio packs rebuilt with the corrected takes.","release_notes_locale":"en-US"}}'
 
       # Recording used to stop for good whenever GitHub dropped the half-hourly
       # schedule. The run now queues its own successor, so it only stops when the
