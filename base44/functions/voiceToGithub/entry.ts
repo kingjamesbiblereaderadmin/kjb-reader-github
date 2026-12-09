@@ -78,11 +78,18 @@ async function queueNextRun(headers: Record<string, string>) {
     const runs = await fetch(`${AUDIO_REPO}/actions/workflows/record-bible-audio.yml/runs?per_page=5`, { headers }).then((response) => response.json());
     const active = (runs?.workflow_runs || []).some((run: any) => ['queued', 'in_progress', 'waiting', 'requested'].includes(run.status));
     if (active) return;
-    await fetch(`${AUDIO_REPO}/actions/workflows/record-bible-audio.yml/dispatches`, {
-      method: 'POST',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: 'main' }),
-    });
+    // The next run carries the rest of the work, so a dispatch that is refused
+    // or dropped would end the chain until the half-hourly schedule came back.
+    // It is asked for again, and the answer is read rather than assumed.
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const response = await fetch(`${AUDIO_REPO}/actions/workflows/record-bible-audio.yml/dispatches`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: 'main' }),
+      });
+      if (response.ok) return;
+      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+    }
   } catch {}
 }
 
@@ -404,17 +411,30 @@ export default async function (req) {
     // voice", because the library is not finished while they are outstanding:
     // a run that reported zero here was read as "nothing left", so the schedule
     // stopped after one pass and the re-voice crawled.
-    const nameProgress = await pinPassProgress(db);
-    const namesDone = nameProgress.complete;
-    const namesLeft = nameProgress.remaining;
+    // The verses of this pass are already filed by now, so nothing here may
+    // fail the call: a 500 would drop the progress report and stop the run that
+    // follows, and the corrections would sit still until the next schedule. If
+    // the walk cannot finish, the pass reports work left and the next run
+    // carries on.
+    let namesDone = false;
+    let namesLeft = 1;
+    try {
+      const nameProgress = await pinPassProgress(db);
+      namesDone = nameProgress.complete;
+      namesLeft = nameProgress.remaining;
+    } catch (error) {
+      console.error('[voiceToGithub] names progress', (error as Error)?.message);
+    }
     // Written down so the word-timing step can see it with one read and stand
     // aside while the corrections are still being voiced: measuring takes this
     // pass is about to replace spends the run window the corrections need.
-    const leftRows = await db.entities.TtsStat.filter({ key: 'names_remaining' }, { limit: 1 });
-    const leftRow = (leftRows.items || leftRows)[0];
-    const leftBody = { verses: namesLeft, updated: new Date().toISOString() };
-    if (leftRow) await db.entities.TtsStat.update(leftRow.id, leftBody);
-    else await db.entities.TtsStat.create({ key: 'names_remaining', ...leftBody });
+    try {
+      const leftRows = await db.entities.TtsStat.filter({ key: 'names_remaining' }, { limit: 1 });
+      const leftRow = (leftRows.items || leftRows)[0];
+      const leftBody = { verses: namesLeft, updated: new Date().toISOString() };
+      if (leftRow) await db.entities.TtsStat.update(leftRow.id, leftBody);
+      else await db.entities.TtsStat.create({ key: 'names_remaining', ...leftBody });
+    } catch {}
 
     if (namesOnly) {
       const complete = namesDone;
