@@ -4,9 +4,9 @@ import { wiktionaryStanzaSources } from '@/components/credits/wiktionaryStanzaSo
 export default function WiktionaryPronunciationCredits() {
   return (
     <details className="mt-4 border-t border-border pt-4 text-sm font-sans">
-      <summary className="cursor-pointer font-semibold text-foreground">Psalm 119 pronunciation sources</summary>
+      <summary className="cursor-pointer font-semibold text-foreground">Psalm 119 stanza headings &amp; other pronunciation sources</summary>
       <div className="mt-3 space-y-3 text-muted-foreground leading-relaxed">
-        <p>Adapted from Wiktionary contributors, checked 8 and 9 December 2026. Wiktionary is the only dictionary source used for these letter names. Each link opens the exact revision consulted, with contributor history available there.</p>
+        <p>These references cover the 22 Hebrew-letter names used as stanza headings in Psalm 119, as well as separate proper-name guidance such as “Sinai”. The list is not limited to Psalm 119, and it is not a claim that every word in the Bible has a verified dictionary pronunciation.</p>\n        <p>Adapted from Wiktionary contributors, checked 8 and 9 December 2026. Wiktionary is the only dictionary source used for these letter names. Each link opens the exact revision consulted, with contributor history available there.</p>
         <p>The IPA below is transcribed from the linked entries; where an entry carries none, that is stated. CHETH, TETH and SAMECH have no English IPA, so the matching Modern Israeli Hebrew letter-name nouns are cited beside them, not individual consonant sounds, unrelated Hebrew words or claimed Biblical-era pronunciations. Unlabelled English IPA is not claimed as verified Received Pronunciation.</p>
         <p>Each name is spoken as the printed English letter name, never as a Hebrew word that would sound like a different name: CHETH is said “keth” and TETH “teth”, keeping the -th ending the KJB prints, although the Hebrew source ends in /t/. Where no English IPA is cited, the “spoken” reading shown below is an app-authored English phone string, not a dictionary transcription, and its recordings are not listening-verified.</p>
         <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
