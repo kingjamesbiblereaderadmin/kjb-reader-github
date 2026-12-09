@@ -618,9 +618,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func toggle() {
+        #if os(tvOS)
+        let caller = Thread.callStackSymbols.dropFirst(1).prefix(10).joined(separator: " <- ")
+        #endif
         if synthesizer.isPaused {
             #if os(tvOS)
-            diagnostic("USER REQUEST: RESUME; cueIndex=\(litCue); audio=\(audioSnapshot())")
+            diagnostic("USER REQUEST: RESUME; cueIndex=\(litCue); caller=\(caller); audio=\(audioSnapshot())")
             #endif
             pauseOnStart = false
             synthesizer.continueSpeaking()
@@ -628,18 +631,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             playing = true
         } else if synthesizer.isSpeaking {
             #if os(tvOS)
-            diagnostic("USER REQUEST: PAUSE; cueIndex=\(litCue); audio=\(audioSnapshot())")
+            diagnostic("USER REQUEST: PAUSE; cueIndex=\(litCue); caller=\(caller); audio=\(audioSnapshot())")
             #endif
             pauseOnStart = true
             synthesizer.pauseSpeaking(at: .word)
             paused = true
             playing = false
         } else if active && playing {
+            #if os(tvOS)
+            diagnostic("USER REQUEST: PAUSE DURING WARM-UP; cueIndex=\(litCue); caller=\(caller); audio=\(audioSnapshot())")
+            #endif
             // Pause is reflected immediately even while the voice warms up.
             pauseOnStart = true
             paused = true
             playing = false
         } else if active && paused {
+            #if os(tvOS)
+            diagnostic("USER REQUEST: RESUME DURING WARM-UP; cueIndex=\(litCue); caller=\(caller); audio=\(audioSnapshot())")
+            #endif
             pauseOnStart = false
             paused = false
             playing = true
