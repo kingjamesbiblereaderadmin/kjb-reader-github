@@ -414,6 +414,10 @@ export default React.forwardRef(function FlipBook({
   const pendingTurnRef = useRef(null);
   const turnTo = (target) => {
     if (target == null) return;
+    // Narration can cross a chapter boundary while the next chapter is already
+    // printed on the open page or facing page. A target anywhere in this visible
+    // spread is already readable; never animate a page turn for it.
+    if (target >= page && target < page + step) return;
     const offset = pageOffsetRef.current;
     const to = Math.max(firstPage, offset + Math.floor((Math.min(target, pageCount - 1) - offset) / step) * step);
     // A sheet already swinging owns the page until it lands. Remember where the
