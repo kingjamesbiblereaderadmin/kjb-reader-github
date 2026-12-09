@@ -35,6 +35,24 @@ import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevi
 import { recordingCoverage } from './recordingCoverage.ts';
 
 export const PIN_REVISION = 'p5';
+// The silent-e verbs the "-eth" / "-est" tables were missing. Their takes were
+// voiced with the stem closed ("us-eth", "riz-est"), which shortens the vowel -
+// the same fault that made "ruleth" say "rawleth". A verse printing one is
+// voiced again under this key, which the audio index serves above every older
+// take, so the corrected reading replaces the old one without the reader
+// changing.
+export const SILENT_E_REVISION = 'p12';
+const SILENT_E_FIXED = new Set([
+  'baketh', 'baptizeth', 'declareth', 'liketh', 'loseth', 'maketh', 'riseth', 'useth', 'waketh', 'wipeth',
+  'abodest', 'approvest', 'baptizest', 'barest', 'becamest', 'blasphemest', 'despisest', 'hirest',
+  'inquirest', 'opposest', 'persecutest', 'requirest', 'risest', 'smitest', 'usest', 'writest',
+]);
+const needsSilentEFix = (text: string) => {
+  for (const match of text.matchAll(WORD_RE)) {
+    if (SILENT_E_FIXED.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
 // The reading of the archaic endings ("come-ith", "pleas-ist") and the short
 // "a" (pass, last, after). A verse carrying either needs a take voiced after
 // those changed, and the newest key is what the audio index serves, so it is
@@ -160,7 +178,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsSpeechInputRepair(normalized)
+      const revision = needsSilentEFix(normalized)
+        ? SILENT_E_REVISION
+        : needsSpeechInputRepair(normalized)
         ? SPEECH_INPUT_REVISION
         : needsLatestPin(normalized)
         ? LATEST_REVISION
