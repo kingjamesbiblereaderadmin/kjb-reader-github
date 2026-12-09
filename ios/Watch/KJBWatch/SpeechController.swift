@@ -478,8 +478,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
+                #if os(tvOS)
+                // TEMPORARY ISOLATION TEST: omit stanza headings from TV speech
+                // while retaining the verses. If the "szh" artifact disappears,
+                // it is associated with synthesizing the heading (e.g. "Aleph");
+                // if it remains, investigate the transition/verse audio instead.
+                _ = heading
+                #else
                 let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
+                #endif
             }
             // Speech omits the printed pilcrow, but the line highlighter
             // measures the displayed verse. Keep a parallel display string so
