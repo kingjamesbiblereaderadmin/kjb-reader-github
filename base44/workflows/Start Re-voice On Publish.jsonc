@@ -1,0 +1,39 @@
+{
+  "name": "Start Re-voice On Publish",
+  "description": "Lifts the recording hold and sends the corrected-name pass back to Genesis when the app is published. Recording stays held until then, so no verse is voiced from readings the live build does not carry yet.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_publish",
+      "events": [
+        "published"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "start_revoice_on_publish",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "start_pass": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "startRevoicePass",
+            "args": {
+              "published_at": "${ .trigger.occurred_at }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Start the corrected pass when you publish",
+            "description": "Recording is held until you press Publish"
+          }
+        }
+      }
+    ]
+  }
+}
