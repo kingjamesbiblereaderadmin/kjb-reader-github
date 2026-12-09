@@ -544,6 +544,7 @@ export const BIBLE_NAME_READINGS_REST2: Record<string, string> = {
   uthai: 'YOO-thy',
   uzai: 'YOO-zy',
   uzal: 'YOO-zal',
+  uz: 'UZ',
   uzzensherah: 'uz-en-SHEE-ruh',
   uzzia: 'uh-ZY-uh',
   uzzielites: 'uh-ZY-el-ites',
