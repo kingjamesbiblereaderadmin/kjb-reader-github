@@ -162,7 +162,7 @@ export default function CreditsPage({ embedded = false } = {}) {
           <div className="rounded-xl border border-amber-300/60 dark:border-border bg-amber-100/50 dark:bg-card px-4 py-3">
             <p className="font-sans text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-widest mb-1">Bible Text</p>
             <p className="font-sans text-sm font-medium text-foreground notranslate" translate="no">Pure Cambridge Edition</p>
-            <p className="font-sans text-[11px] text-muted-foreground mt-0.5">public domain worldwide</p>
+            <p className="font-sans text-[11px] text-muted-foreground mt-0.5">public domain worldwide; UK Crown Copyright applies</p>
           </div>
           <div className="rounded-xl border border-purple-300/60 dark:border-border bg-purple-100/50 dark:bg-card px-4 py-3">
             <p className="font-sans text-[10px] font-semibold text-purple-700 dark:text-purple-400 uppercase tracking-widest mb-1">Copyright</p>
