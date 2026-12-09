@@ -28,6 +28,6 @@ export default async function(req) {
       pronunciationVerified: false, note: 'Capitalized candidates are not all proper names. Dictionary coverage and pipeline checks do not verify recorded audio. Listening review remains required.',
       recordingStarted: false, items, nextOffset: offset + page.length, hasMore: offset + page.length < rows.length });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: error.message }, { status: error.status === 429 ? 429 : 500, headers: error.status === 429 ? { 'Retry-After': '60' } : {} });
   }
 }

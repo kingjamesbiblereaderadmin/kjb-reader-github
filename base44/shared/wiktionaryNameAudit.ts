@@ -34,7 +34,11 @@ export async function auditWiktionaryNames(names: { key: string; spelling: strin
   const url = new URL('https://en.wiktionary.org/w/api.php');
   url.search = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', titles: titles.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' }).toString();
   const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
-  if (!response.ok) throw new Error(`Wiktionary lookup failed (${response.status})`);
+  if (!response.ok) {
+    const error: any = new Error(`Wiktionary lookup failed (${response.status})`);
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
+  }
   const data = await response.json();
   if (data.error) throw new Error(`Wiktionary lookup failed: ${data.error.code}`);
   const aliases = new Map<string, string>();

@@ -1,18 +1,20 @@
 // Pure SSML construction, shared by synthesis and the no-spend name audit.
 const xmlEscape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-const escapeRe = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 function ssmlBody(text: string, ipa: Record<string, string>) {
-  const words = Object.keys(ipa || {}).sort((a, b) => b.length - a.length);
-  if (!words.length) return xmlEscape(text);
-  const re = new RegExp(`\\b(${words.map(escapeRe).join('|')})\\b`, 'gi');
+  // Match complete tokens, not pieces of a generated hyphenated respelling.
+  // Otherwise a name's syllable such as "ben" can inherit another name's IPA.
+  const re = /[A-Za-z]+(?:[-'][A-Za-z]+)*/g;
   let out = '';
   let last = 0;
   let match;
   while ((match = re.exec(text)) !== null) {
+    const word = match[0];
+    const possessive = word.match(/^(.+)('s)$/i);
+    const root = ipa[word.toLowerCase()] ? word : possessive?.[1] || word;
+    const said = ipa[root.toLowerCase()];
     out += xmlEscape(text.slice(last, match.index));
-    out += `<phoneme alphabet="ipa" ph="${xmlEscape(ipa[match[0].toLowerCase()])}">${xmlEscape(match[0])}</phoneme>`;
-    last = match.index + match[0].length;
+    out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(root)}</phoneme>${xmlEscape(word.slice(root.length))}` : xmlEscape(word);
+    last = match.index + word.length;
   }
   return out + xmlEscape(text.slice(last));
 }
