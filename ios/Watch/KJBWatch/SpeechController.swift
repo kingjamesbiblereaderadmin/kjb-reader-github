@@ -256,47 +256,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 else { return }
             Task { @MainActor [weak self] in
                 guard let self, self.enginePriming else { return }
-                // write() renders into a buffer and never opens the audio
-                // output. The stray sound only happens on the very first
-                // utterance spoken by the real synthesizer, so warm that one
-                // too: speak a silent utterance through it and wait for it.
-                self.warmOutputPath()
+                // Keep warm-up entirely off the audible synthesizer.
+                // Even a volume-0 utterance can activate the output path and
+                // produce a startup transient on some tvOS audio routes.
+                self.finishWarmUp()
             }
         }
     }
 
-    private var warmUtteranceID: ObjectIdentifier?
-
-    /// Speaks one volume-0 utterance through the real synthesizer so its output
-    /// path is already running before the first audible chapter begins.
-    private func warmOutputPath() {
-        guard warmUtteranceID == nil else { return }
-        let silent = AVSpeechUtterance(string: "Amen.")
-        silent.voice = Self.standardBritishVoice()
-        silent.rate = speechRate(8)
-        silent.volume = 0
-        silent.preUtteranceDelay = 0
-        silent.postUtteranceDelay = 0
-        warmUtteranceID = ObjectIdentifier(silent)
-        note("SILENT OUTPUT WARM-UP STARTED")
-        synthesizer.speak(silent)
-        // Never let Play wait on the warm-up for long.
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            self?.finishWarmUp()
-        }
-    }
-
-    private func finishWarmUp() {
-        guard enginePriming else { return }
-        enginePriming = false
-        enginePrimed = true
-        warmUtteranceID = nil
-        note("SILENT SPEECH ENGINE WARM-UP COMPLETE")
-        let pending = pendingStart
-        pendingStart = nil
-        pending?()
-    }
     #endif
 
     /// Returns the best available British voice when one is installed.
@@ -951,11 +918,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self else { return }
                 self.diagnostic("DELEGATE DID CANCEL; utterance=\(id); owned=\(self.owns(utterance)); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); active=\(self.active); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused); generation=\(self.generation)")
                 #if os(tvOS)
-                if self.warmUtteranceID == id {
-                    self.diagnostic("WARM-UP UTTERANCE CANCELLED")
-                    self.finishWarmUp()
-                    return
-                }
                 #endif
                 guard self.owns(utterance) else {
                     self.diagnostic("CANCEL CALLBACK IS STALE/UNOWNED")
@@ -978,10 +940,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self else { return }
                 self.diagnostic("DELEGATE DID FINISH; utterance=\(id); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); owned=\(self.owns(utterance)); active=\(self.active); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
-                if self.warmUtteranceID == ObjectIdentifier(utterance) {
-                    self.finishWarmUp()
-                    return
-                }
                 #endif
                 guard self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
