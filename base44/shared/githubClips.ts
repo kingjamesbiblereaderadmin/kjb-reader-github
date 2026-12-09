@@ -90,9 +90,14 @@ export async function uploadClip(headers: Record<string, string>, release: any, 
     });
   const response = await post();
   if (response.ok) return response.json();
-  const detail = (await response.text()).slice(0, 200);
-  if (response.status !== 422 || !/already_exists/i.test(detail)) {
-    throw new Error(`Clip upload failed (${response.status}): ${detail.slice(0, 160)}`);
+  // The whole body is read before the reason is looked for. GitHub's refusal
+  // puts a request id and a documentation link ahead of the code, so cutting the
+  // text short hid "already_exists" and a clip that was already on the release
+  // was thrown away as a hard failure — the verse then stayed pending for ever
+  // and the book it belongs to never moved on, which is what stalled the run.
+  const body = await response.text();
+  if (response.status !== 422 || !/already_exists/i.test(body)) {
+    throw new Error(`Clip upload failed (${response.status}): ${body.slice(0, 160)}`);
   }
   // A name already on the release used to mean the new take was dropped and the
   // old audio kept playing: every correction made after a verse was first
@@ -110,6 +115,9 @@ export async function uploadClip(headers: Record<string, string>, release: any, 
   }
   const retry = await post();
   if (retry.ok) return retry.json();
-  const retryDetail = (await retry.text()).slice(0, 160);
-  throw new Error(`Clip upload failed (${retry.status}): ${retryDetail}`);
+  const retryBody = await retry.text();
+  // The name reappeared while this upload was replacing it: the file is on the
+  // release either way, so the verse is filed instead of left pending.
+  if (retry.status === 422 && /already_exists/i.test(retryBody)) return null;
+  throw new Error(`Clip upload failed (${retry.status}): ${retryBody.slice(0, 160)}`);
 }
