@@ -30,6 +30,15 @@ export async function auditSpeechInputs(sampleRefs = []) {
     const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
     if (!spoken) issue(item.ref, 'empty_input', 'Speech input is empty');
     for (const [token] of spoken.matchAll(brokenStem)) issue(item.ref, 'truncated_verb_stem', token);
+    // A respelling is only safe while each of its syllables is a syllable. A
+    // segment that is a word of its own is read as that word: "AN-tee-ok" came
+    // out "AN-tee-okay", and a one-letter segment is read as a letter name.
+    // Those words need a whole-word IPA instead, so this fails the audit.
+    for (const [token] of spoken.matchAll(/[A-Za-z]+(?:-[A-Za-z]+)+/g)) {
+      for (const segment of token.toLowerCase().split('-')) {
+        if (segment === 'ok' || segment === 'okay' || segment.length === 1) issue(item.ref, 'misreadable_respelling_segment', `${token} (${segment})`);
+      }
+    }
     for (const [token] of spoken.matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)) {
       if (/^[A-Z]{2,}$/.test(token) || /[A-Z]/.test(token.slice(1))) issue(item.ref, 'acronym_shaped_token', token);
     }

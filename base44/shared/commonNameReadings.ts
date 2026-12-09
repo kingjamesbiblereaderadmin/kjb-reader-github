@@ -44,14 +44,17 @@ export const COMMON_NAME_IPA: Record<string, string> = {
   // Arioch (Genesis 14:1, Daniel 2): no English IPA exists on Wiktionary, and
   // the hyphenated respelling "AIR-ee-ok" was read off its segments ("A" … "O K")
   // by the engine. A whole-word IPA is the only form it cannot split.
-  arioch: 'ˈeəriɒk',
-  // The four names whose respelling ended in the bare segment "ok", which the
-  // voice reads as the word "okay" ("AN-tee-okay"). A whole-word IPA cannot be
-  // read that way.
+  // "AR-ee-ock", short a as in "cat", not the "air" glide the respelling
+  // "AIR-ee-ok" carried: the Hebrew first vowel is short.
+  arioch: 'ˈæriɒk',
+  // The names whose respelling contained the bare segment "ok", which the voice
+  // reads as the word "okay" ("AN-tee-okay", "okay-ran"). A whole-word IPA
+  // cannot be read that way.
   antioch: 'ˈæntiɒk',
   jabbok: 'ˈdʒæbɒk',
   hukkok: 'ˈhʌkɒk',
   maoch: 'ˈmeɪɒk',
+  ocran: 'ˈɒkrən',
   lud: 'lʌd',
   gether: 'ˈɡiːθə',
   hazarmaveth: 'hæˈzɑːməveθ',
