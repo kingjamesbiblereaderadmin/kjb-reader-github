@@ -370,6 +370,16 @@ export default function AppLayout() {
     // show empty/stale offline for someone who'd been using the rest of the
     // app online the whole time).
     prefetchAllBackgroundCaches();
+
+    // Warm the Bible text while the app is still opening. Reading the parsed
+    // Bible out of the device's own copy is what the first chapter otherwise
+    // sits and waits for, so starting it here (while the reader is not yet on
+    // screen) is the difference between tapping Read and reading straight away
+    // and tapping Read into a blank pause. The reader's own load shares this
+    // same promise, so the work is never done twice.
+    const warmBible = () => { getBibleData().catch(() => {}); };
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmBible, { timeout: 2500 });
+    else setTimeout(warmBible, 600);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

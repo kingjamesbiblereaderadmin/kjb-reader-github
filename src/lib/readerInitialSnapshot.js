@@ -2,6 +2,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync } from '@/lib/bibleApi';
 import { resolveBook } from '@/lib/readerHelpers';
 import { loadPosition, STORAGE_KEY } from '@/lib/readerPosition';
+import { readLastChapter } from '@/lib/lastChapterCache';
 
 // Computes the reader's INITIAL state synchronously so the very first paint
 // already shows the target chapter (with its verse/filter state) instead of
@@ -79,7 +80,11 @@ export function computeReaderInitialSnapshot() {
     }
     const b = BIBLE_BOOKS.find(bk => bk.abbr === target.abbr);
     if (!b) return { ...empty, pos: target, highlightVerse: verseNum, selection, highlightSet, filterMode };
-    const snap = fetchChapterSync(b.apiName, target.chapter);
+    // In memory when this session already read the Bible; otherwise the copy of
+    // this exact chapter kept from last time, so a cold page load paints the
+    // text on its first frame instead of a spinner. Either way the real load
+    // replaces it a moment later.
+    const snap = fetchChapterSync(b.apiName, target.chapter) || readLastChapter(target.abbr, target.chapter);
     if (!snap) return { ...empty, pos: target, highlightVerse: verseNum, selection, highlightSet, filterMode };
     return {
       pos: target, verses: snap.verses, colophon: snap.colophon || null,

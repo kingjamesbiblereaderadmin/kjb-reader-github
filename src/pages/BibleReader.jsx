@@ -7,6 +7,7 @@ import { BIBLE_BOOKS, getNextBook, getPrevBook } from '@/lib/bibleData';
 import { fetchChapter, fetchChapterSync, fetchVerseCount, renderVerseText, renderColophonText, renderSubscriptText, resolveSubscript, resolveEndMarker } from '@/lib/bibleApi';
 import SubscriptContent from '@/components/bible/SubscriptContent';
 import { getBibleData } from '@/lib/bibleCache';
+import { saveLastChapter } from '@/lib/lastChapterCache';
 import { SUBSCRIPTS, COLOPHONS } from '@/lib/bibleSubscripts';
 import ReaderToolbar from '@/components/bible/ReaderToolbar';
 import VerseText from '@/components/bible/VerseText';
@@ -188,6 +189,21 @@ export default function BibleReader() {
   const [highlightSection, setHighlightSection] = useState(null);
   const [highlightedVerses, setHighlightedVerses] = useState(initialSnapshot.selection || initialSnapshot.highlightSet || new Set());
   const [verseCount, setVerseCount] = useState(initialSnapshot.verses.length);
+
+  // Which chapter's verses are already painted on screen, so a chapter that is
+  // being re-read never blanks itself to a spinner while it waits.
+  const paintedChapterRef = useRef(initialSnapshot.verses.length && initialSnapshot.pos
+    ? `${initialSnapshot.pos.abbr}:${initialSnapshot.pos.chapter}`
+    : null);
+
+  // Keep a small copy of the chapter on screen, so the next cold page load can
+  // paint it on its first frame instead of a spinner (see lastChapterCache).
+  useEffect(() => {
+    if (!loading && verses.length) {
+      paintedChapterRef.current = `${pos.abbr}:${pos.chapter}`;
+      saveLastChapter(pos.abbr, pos.chapter, verses, colophon);
+    }
+  }, [loading, pos.abbr, pos.chapter, verses, colophon]);
 
   const [showBookPicker, setShowBookPicker] = useState(false);
   const [showChapterPicker, setShowChapterPicker] = useState(false);
@@ -725,9 +741,14 @@ export default function BibleReader() {
       return;
     }
     // Cold session (first chapter load this app session): async fetch with
-    // the spinner, exactly as before.
-    setLoading(true); setVerses([]); setColophon(null);
-    (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0 });
+    // the spinner, exactly as before. The one exception is the chapter already
+    // on screen — the copy painted from last time stays put while the real
+    // text loads, so it never flickers back to a spinner.
+    const keepPainted = paintedChapterRef.current === `${bookAbbr}:${chapter}`;
+    if (!keepPainted) {
+      setLoading(true); setVerses([]); setColophon(null);
+      (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0 });
+    }
     try {
       const data = await fetchChapter(b.apiName, chapter);
       setVerses(data.verses); setColophon(data.colophon || null); setVerseCount(data.verses.length);
