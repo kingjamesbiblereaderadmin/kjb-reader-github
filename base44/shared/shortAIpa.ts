@@ -36,6 +36,27 @@ export const SHORT_A_IPA: Record<string, string> = {
   task: 'tæsk', tasks: 'tæsks',
   staff: 'stæf',
   craft: 'kræft', crafts: 'kræfts', craftsman: 'ˈkræftsmən', craftsmen: 'ˈkræftsmən',
+  // The rest of the same class, found by sweeping every distinct word in the
+  // text rather than by remembering examples: British English lengthens the
+  // "a" here too, and the Authorised reading keeps it short. The archaic forms
+  // are pinned as whole words as well, because a split "-eth" verb loses its
+  // stem's pin.
+  answer: 'ˈænsə', answers: 'ˈænsəz', answered: 'ˈænsəd', answering: 'ˈænsərɪŋ',
+  answerest: 'ˈænsərɪst', answereth: 'ˈænsərɪθ',
+  advance: 'ədˈvæns', advanced: 'ədˈvænst', advancing: 'ədˈvænsɪŋ', advanceth: 'ədˈvænsɪθ',
+  advantage: 'ədˈvæntɪdʒ', advantageth: 'ədˈvæntɪdʒɪθ',
+  branch: 'bræntʃ', branches: 'ˈbræntʃɪz',
+  chant: 'tʃænt',
+  slander: 'ˈslændə', slanders: 'ˈslændəz', slandered: 'ˈslændəd',
+  slanderers: 'ˈslændərəz', slanderest: 'ˈslændərɪst', slandereth: 'ˈslændərɪθ',
+  slanderous: 'ˈslændərəs',
+  enchantment: 'ɪnˈtʃæntmənt', enchantments: 'ɪnˈtʃæntmənts',
+  blast: 'blæst', blasts: 'blæsts', blasting: 'ˈblæstɪŋ',
+  chaff: 'tʃæf',
+  shaft: 'ʃæft', shafts: 'ʃæfts',
+  draught: 'dræft', draughts: 'dræfts',
+  calf: 'kæf', calves: 'kævz',
+  pransing: 'ˈprænsɪŋ', pransings: 'ˈprænsɪŋz',
 };
 
 export const SHORT_A_WORDS = Object.keys(SHORT_A_IPA);

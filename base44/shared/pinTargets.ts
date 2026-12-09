@@ -69,7 +69,7 @@ const PINNED = (() => {
   const set = new Set<string>();
   // The Bible's proper names (bibleNameReadings.ts) are pinned for the same
   // reason: a verse that prints one was recorded before the reading existed.
-  for (const word of [...ED_SYLLABLE_WORDS, ...SHORT_A_WORDS, ...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(RARE_WORD_READINGS)]) {
+  for (const word of [...ED_SYLLABLE_WORDS, ...SHORT_A_WORDS, ...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...JOINED_WORD_WORDS, ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST3), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(RARE_WORD_READINGS)]) {
     set.add(word);
     set.add(`${word}s`);
     if (/s$/.test(word)) set.add(`${word}es`);

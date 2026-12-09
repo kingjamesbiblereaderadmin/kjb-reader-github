@@ -17,6 +17,9 @@
 
 export const ED_SYLLABLE_WORDS = [
   'blessed', 'blessedness', 'cursed', 'learned', 'aged', 'crooked', 'beloved', 'hallowed',
+  // Found by the sweep, not by memory: "unlearned" never matched the "learned"
+  // rule, so it was reaching the engine as printed and coming out "un-learnd".
+  'unlearned',
 ];
 
 // Keyed by the respelled form speechText.ts produces, not the printed spelling.
@@ -29,6 +32,8 @@ export const ED_SYLLABLE_IPA: Record<string, string> = {
   'crook-ed': 'ˈkrʊkɪd',
   'be-lov-ed': 'bɪˈlʌvɪd',
   'hal-low-ed': 'ˈhæləʊɪd',
+  // No respelling carries this one, so it is keyed by its printed form.
+  unlearned: 'ʌnˈlɜːnɪd',
 };
 
 // A verse that prints one of these words was voiced before the vowel was
