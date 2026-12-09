@@ -352,7 +352,7 @@ export const ETH_SILENT_E: Record<string, string> = {
   'hasteth': 'haste-eth', 'hateth': 'hate-eth', 'hideth': 'hide-eth', 'hopeth': 'hope-eth',
   'humbleth': 'humble-eth', 'imagineth': 'imagine-eth', 'imputeth': 'impute-eth', 'inclineth': 'incline-eth',
   'increaseth': 'increase-eth', 'judgeth': 'judge-eth', 'ladeth': 'lade-eth', 'leaveth': 'leave-eth',
-  'liveth': 'live-eth', 'lodgeth': 'lodge-eth', 'loatheth': 'loathe-eth', 'looseth': 'loose-eth',
+  'liveth': 'liv-eth', 'lodgeth': 'lodge-eth', 'loatheth': 'loathe-eth', 'looseth': 'loose-eth',
   'nameth': 'name-eth', 'observeth': 'observe-eth', 'opposeth': 'oppose-eth', 'overcometh': 'overcome-eth',
   'overtaketh': 'overtake-eth', 'perceiveth': 'perceive-eth', 'persuadeth': 'persuade-eth', 'pierceth': 'pierce-eth',
   'pineth': 'pine-eth', 'praiseth': 'praise-eth', 'prepareth': 'prepare-eth', 'preserveth': 'preserve-eth',

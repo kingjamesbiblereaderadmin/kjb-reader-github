@@ -19,6 +19,7 @@ export default function WiktionaryPronunciationCredits() {
             </li>
           ))}
         </ul>
+        <p>Sinai is also sent as a whole-word IPA instruction, /ˈsaɪˌnaɪ/, from Wiktionary’s <a href="https://en.wiktionary.org/w/index.php?title=Sinai&oldid=93795786#English" target="_blank" rel="noopener noreferrer" className="text-primary underline">Sinai entry, revision 93795786</a>, checked 9 December 2026. This replaces the app’s earlier guessed respelling.</p>
         <p>The printed KJB spellings remain unchanged. Their correspondence to Wiktionary letter names follows its <a href="https://en.wiktionary.org/w/index.php?title=Appendix%3AHebrew_alphabet&oldid=87851183" target="_blank" rel="noopener noreferrer" className="text-primary underline">Hebrew alphabet appendix</a>; variant spelling and IPA-to-speech adaptation are changes made by KJB Reader.</p>
         <p>The reproduced IPA and adaptations are credited to Wiktionary contributors and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer" className="text-primary underline">Creative Commons Attribution-ShareAlike 4.0</a>. This attribution does not imply endorsement.</p>
       </div>

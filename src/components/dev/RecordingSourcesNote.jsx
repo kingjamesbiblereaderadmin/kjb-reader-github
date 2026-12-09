@@ -10,7 +10,7 @@ import React from 'react';
 // asked for cited sources throughout and needs to know exactly how far they go.
 
 const FROM_WIKTIONARY = [
-  '17 corrected words, sent as the dictionary transcription itself: Baal, doth, ephod, hallowed, jubile, maketh, omer, Pharaoh, Phoebe, saith, selah, shew, shewn, shibboleth, sojourn, sojourner, teraphim. Each one records the page and revision it came from.',
+  '18 corrected words, sent as the dictionary transcription itself: Baal, doth, ephod, hallowed, jubile, maketh, omer, Pharaoh, Phoebe, saith, selah, shew, shewn, shibboleth, Sinai, sojourn, sojourner, teraphim. Each one records the page and revision it came from.',
   'The 22 Hebrew stanza names in Psalm 119, ALEPH through TAU, with entry and revision cited on the Credits page.',
 ];
 

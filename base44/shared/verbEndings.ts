@@ -1,3 +1,5 @@
+import { repairVerbStem } from './verbStemRepairs.ts';
+
 // The -eth helper must not rewrite place names, people or ordinal numbers.
 const NON_VERBS = /^(?:aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zereth|zoheleth|zoheth|bosheth|ishbosheth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
 // The same words as a plain list, so the native apps' pronunciation table can
@@ -13,7 +15,7 @@ export const NON_VERB_WORDS = NON_VERBS.source
 const DOUBLED_BASE = /^(?:add|err)$/i;
 
 export function splitVerbEndings(text, silentE, hasIpa) {
-  return text.replace(/\b(\w{3,})eth\b/g, (word, stem) => {
+  return text.replace(/\b([A-Za-z]{2,})eth\b/gi, (word, stem) => {
     if (NON_VERBS.test(word) || hasIpa(word)) return word;
     const listed = silentE[word.toLowerCase()];
     if (listed) return listed;
@@ -21,7 +23,7 @@ export function splitVerbEndings(text, silentE, hasIpa) {
     // has to read a made-up spelling. Written "sit-eth" it reads the base form
     // the Authorised Version says.
     const base = DOUBLED_BASE.test(stem) ? stem : stem.replace(/([bdgmnprt])\1$/i, '$1');
-    return `${base}-eth`;
+    return `${repairVerbStem(base)}-eth`;
   });
 }
 
@@ -33,7 +35,7 @@ export function splitVerbEndings(text, silentE, hasIpa) {
 // consonant comes off ("sittest" → "sit-est") and a long e is spelled out
 // ("seest" → "see-est").
 export const EST_VERBS: Record<string, string> = {
-  'seest': 'see-est', 'doest': 'do-est', 'goest': 'go-est', 'knowest': 'know-est',
+  'seest': 'see-est', 'liest': 'lie-est', 'owest': 'owe-est', 'closest': 'close-est', 'doest': 'do-est', 'goest': 'go-est', 'knowest': 'know-est',
   'sittest': 'sit-est', 'bearest': 'bear-est', 'standest': 'stand-est', 'dwellest': 'dwell-est',
   'comest': 'com-est', 'givest': 'giv-est', 'takest': 'tak-est', 'makest': 'mak-est',
   'speakest': 'speak-est', 'hearest': 'hear-est', 'thinkest': 'think-est', 'believest': 'believ-est',
@@ -103,20 +105,21 @@ const MODERN_EST = new Set(`barest basest best chest chiefest choicest closest d
 function splitOneEst(word: string) {
   if (MODERN_EST.has(word.toLowerCase())) return word;
   const stem = word.slice(0, -3);
-  if (stem.length < 3) return word;
+  if (stem.length < 3 && repairVerbStem(stem) === stem) return word;
   // A doubled final consonant comes off only where doubling was just spelling
   // ("abhorrest" → "abhor", "committest" → "commit"). A doubled l, s or f is
   // kept: "callest" is "call-est", never "cal-est", which would be read with a
   // short a.
   const short = stem.replace(/([bdgmnprt])\1$/i, '$1');
   const fixed = /i$/i.test(short) ? `${short.slice(0, -1)}y` : short;
-  return `${fixed}-est`;
+  return `${repairVerbStem(fixed)}-est`;
 }
 
 export function splitEstVerbs(text, hasIpa) {
   return text.replace(/\b([A-Za-z]{2,}est)\b/g, (word) => {
     if (hasIpa(word)) return word;
-    return EST_VERBS[word.toLowerCase()] || splitOneEst(word);
+    const listed = EST_VERBS[word.toLowerCase()];
+    return listed ? listed.replace(/^(.+)-est$/, (_all, stem) => `${repairVerbStem(stem)}-est`) : splitOneEst(word);
   });
 }
 
@@ -131,7 +134,7 @@ export function splitPastSt(text, hasIpa) {
     const stem = word.slice(0, -4).replace(/([bdgmnprt])\1$/i, '$1');
     // "multipliedst", "testifiedst", "driedst": the stem is really -fy.
     const fixed = /i$/i.test(stem) ? `${stem.slice(0, -1)}y` : stem;
-    return `${fixed}-edst`;
+    return `${repairVerbStem(fixed)}-edst`;
   });
 }
 

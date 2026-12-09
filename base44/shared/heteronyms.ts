@@ -10,6 +10,8 @@
 // run) must build a clip from exactly the same words, or the cache would hand
 // back one pronunciation for a verse and make another for the same verse.
 
+import { readSense, learnedSense, blessedSense, cursedSense } from './speechSenseRepairs.ts';
+
 const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved)\b/gi;
 
 // Words that settle which sense a spelling carries. Every branch below returns
@@ -74,15 +76,12 @@ const secondAfter = (after: string) => {
 // The respelling is returned in the same case as the printed word, so a word
 // that opens a sentence stays a capital and is never spelled out letter by
 // letter by the engine.
-function say(word: string, prev: string, next: string, next2: string): string {
+function say(word: string, prev: string, next: string, next2: string, before = '', after = ''): string {
   switch (word) {
     // ── read: present "reed", past "red" ──
     // "he that readeth" is the present; "have ye not read" is the past.
     case 'read':
-      if (MODAL.test(prev)) return 'reed';
-      if (PAST_MARK.test(prev)) return 'red';
-      if (OBJECT_AFTER.test(next)) return 'red';
-      return 'reed';
+      return readSense(before, after);
     case 'readeth':
     case 'readest':
     case 'reading':
@@ -92,6 +91,7 @@ function say(word: string, prev: string, next: string, next2: string): string {
       return /^(?:coal|coals)$/.test(next) ? 'lyve' : 'liv';
     // ── lead: the metal is led, the verb is leed ──
     case 'lead':
+      if (prev === 'the' || /\biron pen and\s*$/i.test(before)) return 'led';
       if (/^(?:as|like|of|with|than|from|upon)$/.test(prev)) return 'led';
       if (/^(?:and|or)$/.test(prev) && !/^(?:the|a|an|his|her|their|thy|my|your|our|them|me|thee|you|him|it|us|forth|away|up|out|into|unto|to|through|in|about)$/.test(next)) return 'led';
       return 'leed';
@@ -103,7 +103,7 @@ function say(word: string, prev: string, next: string, next2: string): string {
     // ── bow: bending is bough, the weapon and the rainbow are boh ──
     case 'bow':
       if (/^(?:down|yourselves|yourself|thyself|himself|themselves|unto|to|before|at)$/.test(next)) return 'bough';
-      if (next === 'the' && /^(?:knee|knees)$/.test(next2)) return 'bau';
+      if (next === 'the' && /^(?:knee|knees)$/.test(next2)) return 'bough';
       if (/^(?:my|his|her|their|thy|our|your|the|a|this|that|with|whose)$/.test(prev)) return 'boh';
       return 'bough';
     case 'bows': return 'bohz';
@@ -122,25 +122,19 @@ function say(word: string, prev: string, next: string, next2: string): string {
     case 'tears': return 'teers';
     case 'tear': return 'tair';
     // ── wound: an injury is woond, "wound about" is the past of wind ──
-    case 'wound': return /^(?:about|round|roundabout)$/.test(next) ? 'wownd' : 'woond';
+    case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : 'woond';
     case 'wounds': return 'woondz';
     // ── -ed words the AV gives a syllable of their own ──
     case 'blessed':
-      // "hath blessed" is the plain past; "Blessed be the LORD" takes the second.
-      return /^(?:have|hast|has|hath|had|having)$/.test(prev) ? 'blest' : 'bless-ed';
+      return blessedSense(before, after);
     case 'blessedness': return 'bless-ed-ness';
     case 'learned':
-      // "a learned man", "learned in all wisdom" are the adjective;
-      // "I have learned" is the past.
-      if (/^(?:have|hast|has|hath|had|having|never|ye|we|they|he|she|i|thou)$/.test(prev)) return 'learnd';
-      if (/^(?:a|an|the|was|were|is|are|being|most|very|more)$/.test(prev)) return 'learn-ed';
-      if (/^(?:in|of|man|men)$/.test(next)) return 'learn-ed';
-      return 'learnd';
+      return learnedSense(before, after);
     // Keep the spelling intact so CORRECTED_IPA supplies NAY-kid.
     case 'naked': return word;
     // "cursed be Canaan" and "cursed is the ground" carry their own syllable;
     // "he cursed the LORD's anointed" is the plain past and does not.
-    case 'cursed': return /^(he|she|they|we|ye|i|thou|it|had|have|hath|hast)$/.test(prev) && /^(the|his|her|their|thy|my|your|our|him|them|me|thee|this|that|a)$/.test(next) ? word : 'curs-ed';
+    case 'cursed': return cursedSense(before, after);
     case 'aged': return 'ay-jed';
     case 'crooked': return 'crook-ed';
     case 'beloved': return 'be-lov-ed';
@@ -221,9 +215,9 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
     return replacement;
   });
   const out = fixed.replace(WORD, (word: string, offset: number, whole: string) => {
-    const before = whole.slice(Math.max(0, offset - 48), offset);
-    const after = whole.slice(offset + word.length, offset + word.length + 48);
-    const replacement = say(word.toLowerCase(), wordBefore(before), wordAfter(after), secondAfter(after));
+    const before = whole.slice(Math.max(0, offset - 160), offset);
+    const after = whole.slice(offset + word.length, offset + word.length + 80);
+    const replacement = say(word.toLowerCase(), wordBefore(before), wordAfter(after), secondAfter(after), before, after);
     if (replacement === word.toLowerCase()) return word;
     changed = true;
     return /^[A-Z]/.test(word) ? replacement.charAt(0).toUpperCase() + replacement.slice(1) : replacement;

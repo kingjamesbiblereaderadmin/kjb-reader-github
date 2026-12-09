@@ -1,0 +1,44 @@
+import { speechSourceInventory } from './speechSourceInventory.ts';
+import { speechText, IPA_NAMES } from './speechText.ts';
+import { buildSsml } from './speechSsml.ts';
+import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
+import { SPEECH_INPUT_EXAMPLES } from './speechInputExamples.ts';
+import { SPEECH_INPUT_REVISION } from './speechInputRevision.ts';
+import { VERB_STEM_REPAIRS } from './verbStemRepairs.ts';
+
+const brokenStem = new RegExp(`\\b(?:${Object.keys(VERB_STEM_REPAIRS).join('|')})-(?:ith|ist)\\b`, 'gi');
+
+// Mechanical full-source preflight. Passing does not certify every semantic
+// choice or every rare-name pronunciation, and never starts speech generation.
+export async function auditSpeechInputs(sampleRefs = []) {
+  const source = await speechSourceInventory();
+  const counts = {};
+  const issues = [];
+  const samples = [];
+  let issueCount = 0;
+  const issue = (ref, kind, detail) => { issueCount += 1; if (issues.length < 50) issues.push({ ref, kind, detail }); };
+  for (const item of source.items) {
+    counts[item.kind] = (counts[item.kind] || 0) + 1;
+    const spoken = speechText(item.text).text;
+    const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
+    if (!spoken) issue(item.ref, 'empty_input', 'Speech input is empty');
+    for (const [token] of spoken.matchAll(brokenStem)) issue(item.ref, 'truncated_verb_stem', token);
+    for (const [token] of spoken.matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)) {
+      if (/^[A-Z]{2,}$/.test(token) || /[A-Z]/.test(token.slice(1))) issue(item.ref, 'acronym_shaped_token', token);
+    }
+    if (/[\uFFFD\u000F\u00B6\[\]]/.test(spoken)) issue(item.ref, 'unremoved_markup', spoken);
+    if (/\b[A-Za-z]+\s+'s\b|\b[A-Za-z]+-s\b/.test(spoken)) issue(item.ref, 'detached_possessive', spoken);
+    if (/\bSinai\b/.test(item.text) && !ssml.includes('ph="ˈsaɪˌnaɪ">Sinai</phoneme>')) issue(item.ref, 'sinai_pin_missing', spoken);
+    if (sampleRefs.includes(item.ref)) samples.push({ ...item, spoken, ssml });
+  }
+  for (const [input, expected] of SPEECH_INPUT_EXAMPLES) {
+    const actual = speechText(input).text;
+    if (actual !== expected) issue('regression', 'sense_or_verb', { input, expected, actual });
+  }
+  const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
+  return { checkedAt: new Date().toISOString(), revision: SPEECH_INPUT_REVISION, books: source.books, chapters: source.chapters, verses: source.verses,
+    checkedInputs: source.items.length, counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
+    inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps,
+    pronunciationVerified: false, allSensesVerified: false, recordingStarted: false,
+    note: 'Checks cover source completeness, spelling-triggering capitals, markup, possessives, Sinai IPA and the listed sense/verb regressions. They do not certify every word sense or app-authored rare-name reading. No Azure call was made.' };
+}

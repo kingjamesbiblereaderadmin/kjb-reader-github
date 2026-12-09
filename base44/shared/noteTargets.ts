@@ -17,6 +17,7 @@ import { loadPceBible, BOOK_ORDER, SUBSCRIPTS, COLOPHONS } from './biblePceData.
 import { BOOK_CODES } from './bibleBookCodes.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { needsWholeWordRepair } from './spokenNameCorrections.ts';
+import { needsSpeechInputRepair } from './speechInputRevision.ts';
 
 // Above every revision already filed for a note (the highest is h31), so a new
 // take always wins in the audio index.
@@ -53,7 +54,7 @@ export async function noteTargetsForBook(db: any, bookCodeValue: string) {
     });
   });
 
-  const revised = (row) => `${row.ref}:${needsWholeWordRepair(normalizeSpeechText(row.text)) ? 'h41' : NOTE_REVISION}`;
+  const revised = (row) => `${row.ref}:${/:h\d+$/.test(row.ref) || needsSpeechInputRepair(normalizeSpeechText(row.text)) ? 'h42' : needsWholeWordRepair(normalizeSpeechText(row.text)) ? 'h41' : NOTE_REVISION}`;
   const have = new Set<string>();
   const wanted = [...candidates.map((row) => row.ref), ...candidates.map(revised)];
   for (let at = 0; at < wanted.length; at += 500) {

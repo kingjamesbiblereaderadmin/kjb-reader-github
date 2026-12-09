@@ -18,6 +18,8 @@ export function normalizeSpeechText(raw) {
   s = s.replace(/([:;])-?[)\]]/g, '$1');
   s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '');
   s = s.replace(/\s+([,.;:!?])/g, '$1');
+  // In the four full Gospel titles this is a word, never the letters S and T.
+  s = s.replace(/\bSt\.\s+(?=Matthew\b|Mark\b|Luke\b|John\b)/g, 'Saint ');
   // "I John, who also am your brother" is the apostle speaking, but the engine
   // reads "I" before a book's name as that book's roman numeral: Revelation 1:9
   // came out "First John". A comma after the pronoun is the one mark that says

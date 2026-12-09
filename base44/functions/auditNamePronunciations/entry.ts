@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { bibleNameInventory } from '../../shared/bibleNameAudit.ts';
 import { auditWiktionaryNames } from '../../shared/wiktionaryNameAudit.ts';
+import { auditSpeechInputs } from '../../shared/auditSpeechInputs.ts';
 
 // No synthesis, entity writes, deletion, job dispatch or Core integrations.
 export default async function(req) {
@@ -11,7 +12,12 @@ export default async function(req) {
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     const body = await req.json().catch(() => ({}));
     const mode = body.mode || 'inventory';
-    if (!['inventory', 'wiktionary'].includes(mode)) return Response.json({ error: 'Invalid audit mode' }, { status: 400 });
+    if (!['inventory', 'wiktionary', 'speech'].includes(mode)) return Response.json({ error: 'Invalid audit mode' }, { status: 400 });
+    if (mode === 'speech') {
+      const refs = body.sampleRefs || [];
+      if (!Array.isArray(refs) || refs.length > 20 || refs.some(ref => typeof ref !== 'string' || ref.length > 40)) return Response.json({ error: 'Invalid sample references' }, { status: 400 });
+      return Response.json(await auditSpeechInputs(refs));
+    }
     const offset = Number(body.offset ?? 0);
     const limit = Number(body.limit ?? 50);
     if (!Number.isInteger(offset) || offset < 0 || !Number.isInteger(limit) || limit < 1 || limit > (mode === 'wiktionary' ? 50 : 500)) return Response.json({ error: 'Invalid audit page' }, { status: 400 });

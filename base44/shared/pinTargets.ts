@@ -31,6 +31,7 @@ import { SHORT_A_WORDS, SHORT_A_RE } from './shortAIpa.ts';
 import { speechText } from './speechText.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
+import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
 
 export const PIN_REVISION = 'p5';
 // The reading of the archaic endings ("come-ith", "pleas-ist") and the short
@@ -118,7 +119,7 @@ const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 
 export function pinnedIn(text: string) {
   text = normalizeSpeechText(text);
-  if (needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -153,7 +154,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsLatestPin(normalized)
+      const revision = needsSpeechInputRepair(normalized)
+        ? SPEECH_INPUT_REVISION
+        : needsLatestPin(normalized)
         ? LATEST_REVISION
         : needsNewReading(normalized)
           ? READING_REVISION

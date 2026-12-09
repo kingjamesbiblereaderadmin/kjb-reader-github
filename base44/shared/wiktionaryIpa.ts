@@ -31,6 +31,7 @@ export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   shew: { ipa: 'ʃəʊ', entry: 'shew', revision: 95937411 },
   shewn: { ipa: 'ʃəʊn', entry: 'shewn', revision: 89389007 },
   shibboleth: { ipa: 'ˈʃɪbəlɛθ', entry: 'shibboleth', revision: 95963871 },
+  sinai: { ipa: 'ˈsaɪˌnaɪ', entry: 'Sinai', revision: 93795786 },
   sojourn: { ipa: 'ˈsɒdʒən', entry: 'sojourn', revision: 95937923 },
   sojourner: { ipa: 'ˈsɒdʒənə', entry: 'sojourner', revision: 92156908 },
   teraphim: { ipa: 'ˈtɛrəfɪm', entry: 'teraphim', revision: 95939065 },
