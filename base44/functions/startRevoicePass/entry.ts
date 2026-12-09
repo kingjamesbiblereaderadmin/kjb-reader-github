@@ -4,9 +4,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 // table the live build does not carry yet. This lifts that hold, and only this
 // does: it is called when the app is published, so the pass starts from the
 // readings the build just went out with and never before.
-const REPO = 'kingjamesbiblereaderadmin/kjb-reader-github';
-const REF = 'main';
-
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -25,27 +22,9 @@ export default async function (req) {
     const cursor = (cursorPage.items || cursorPage)[0];
     if (cursor) await db.entities.TtsStat.update(cursor.id, { book: '', updated: new Date().toISOString() });
 
-    // Start a run now rather than waiting for the half-hourly schedule. A
-    // refused dispatch is not fatal: the schedule picks the work up anyway.
-    let dispatched = false;
-    try {
-      const { accessToken } = await db.connectors.getConnection('github');
-      const response = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/record-bible-audio.yml/dispatches`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-          'Content-Type': 'application/json',
-          'User-Agent': 'kjb-reader',
-        },
-        body: JSON.stringify({ ref: REF }),
-        signal: AbortSignal.timeout(12000),
-      });
-      dispatched = response.ok;
-    } catch {}
-
-    return Response.json({ started: true, dispatched });
+    // Nothing is dispatched from here: the GitHub run on its half-hourly
+    // schedule is what voices the verses, and it reads this hold itself.
+    return Response.json({ started: true });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
