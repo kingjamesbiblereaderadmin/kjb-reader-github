@@ -394,7 +394,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     // audio-engine stop/start. Colophon/end cues retain their
                     // natural continuation unless they are the final text.
                     if kind == .announcement || kind == .front {
-                        if !".!?;:…".contains(final) { text += " …" }
+                        // Use a plain full stop at the announcement-to-verse boundary.
+                        // The ellipsis was producing an unwanted vocal transition sound.
+                        if !".!?;:…".contains(final) { text += "." }
                     }
                 default:
                     if stanzaBoundary {
