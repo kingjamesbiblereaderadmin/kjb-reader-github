@@ -837,8 +837,8 @@ private struct TVReader: View {
                         .zIndex(2)
                         .focusSection()
                     chapter
-                        .id(place)
-                        .transition(pageTransition)
+                        // Keep the reader/player chrome mounted while only the
+                        // Bible content changes between books and chapters.
                         .zIndex(1)
                         .focusSection()
                 }
@@ -1039,6 +1039,17 @@ private struct TVReader: View {
                 focusedVerse = nil
                 focusedBlock = nil
                 withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo("top", anchor: .top)
+                }
+            }
+            // A book/chapter change resets only the reading viewport. The
+            // player and navigation column remain mounted and keep their focus.
+            .onChange(of: place) { _ in
+                focusedVerse = nil
+                focusedBlock = nil
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
                     proxy.scrollTo("top", anchor: .top)
                 }
             }
