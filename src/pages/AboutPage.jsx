@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 import { Info, Mail, MessageSquare, ExternalLink, BookOpen, Globe, ChevronDown, ChevronRight, Youtube, PlayCircle, Link2, FileText, ShieldAlert, Heart, Users } from 'lucide-react';
 import ContactLinks from '@/components/ContactLinks';
-import CreditsPage from './CreditsPage';
 import PageHero from '@/components/PageHero';
 import ColorSection from '@/components/ColorSection';
 
@@ -287,13 +286,25 @@ export default function AboutPage() {
         </AccordionSection>
       </div>
 
+      {/* Credits shortcut */}
+      <Link
+        to="/credits"
+        className="flex items-center gap-3 p-4 mb-5 rounded-2xl bg-gradient-to-br from-card via-card to-accent/15 border border-accent/25 backdrop-blur-xl shadow-sm hover:shadow-lg hover:border-accent/40 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 group"
+      >
+        <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-xl text-white shadow-md bg-gradient-to-br from-sky-500 to-cyan-600">
+          <FileText className="w-5 h-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-sans font-medium text-sm text-foreground group-hover:text-accent transition-colors">Credits & Acknowledgements</p>
+          <p className="font-sans text-xs text-muted-foreground">View sources, contributors and legal acknowledgements</p>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto flex-shrink-0" />
+      </Link>
+
       {/* Links */}
       <ColorSection collapsible edge="from-emerald-500 to-teal-400" iconBg="from-emerald-500 to-teal-500" eyebrow="Reach us" icon={<Globe className="w-5 h-5" />} title="Links & Contact">
         <ContactLinks />
       </ColorSection>
-
-      {/* Credits and legal acknowledgements live on the About page. */}
-      <CreditsPage embedded />
 
     </div>
     </div>
