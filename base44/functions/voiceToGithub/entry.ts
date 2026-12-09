@@ -217,6 +217,11 @@ export default async function (req) {
     // create the same release, so the promise is shared rather than its result.
     const releases = new Map<string, Promise<any>>();
     const failures: { ref: string; error: string }[] = [];
+    // Set once GitHub says the hour's requests are spent. Nothing can be
+    // uploaded after that, so the run stops instead of turning every remaining
+    // verse into a refusal (each one sleeping forty seconds on retries) and
+    // reporting a wave of failures that will simply be done again next hour.
+    let quotaGone = false;
     const rows: any[] = [];
     let recorded = 0;
     // A request is cut at five minutes, so the window has to end well before
@@ -290,6 +295,11 @@ export default async function (req) {
           return await pacedUpload(() => uploadClip(headers, release, name, bytes));
         } catch (error) {
           const message = String((error as Error)?.message || '');
+          // The hour's quota is gone, not a burst: waiting will not help.
+          if (/rate limit exceeded/i.test(message)) {
+            quotaGone = true;
+            throw error;
+          }
           const refused = /secondary rate limit|\(403\)|\(429\)/.test(message);
           if (!refused || attempt >= 3) throw error;
           // A short pause is enough for a burst refusal to clear; the long
@@ -302,6 +312,33 @@ export default async function (req) {
     // Voices one verse and files it on its book's release. Shared by the plain
     // queue and the name re-voice pass, so a take is filed the same way
     // whichever pass made it.
+    // The file names already on a release, read once per release and then kept
+    // in memory. A verse whose clip is already there is neither voiced nor
+    // uploaded again: a run that crashed after uploading finds its earlier work
+    // and simply files the row. Before this, every such verse was voiced a
+    // second time (Azure credits) and cost about ten GitHub requests — a
+    // refusal, a walk of the release's assets, a delete and a re-post — which is
+    // what emptied the hourly request quota in a few minutes and left the
+    // recorder with nothing to spend on new verses.
+    const releaseNames = new Map<number, Set<string>>();
+    const namesOn = async (release: any) => {
+      const cached = releaseNames.get(release.id);
+      if (cached) return cached;
+      const names = new Set<string>();
+      for (let page = 1; page <= 12; page += 1) {
+        const response = await fetch(
+          `https://api.github.com/repos/${AUDIO_REPO}/releases/${release.id}/assets?per_page=100&page=${page}`,
+          { headers, signal: AbortSignal.timeout(30000) },
+        );
+        if (!response.ok) break;
+        const assets = await response.json();
+        (assets || []).forEach((asset: any) => names.add(asset.name));
+        if (!assets || assets.length < 100) break;
+      }
+      releaseNames.set(release.id, names);
+      return names;
+    };
+
     const fileOne = async (item: { expected: string; text: string }) => {
       const ref = item.expected;
       const book = ref.split(':')[0];
@@ -312,9 +349,13 @@ export default async function (req) {
           opening.catch(() => releases.delete(book));
         }
         const release = await releases.get(book);
-        const bytes = await voiceWithRetry(speechText(item.text).text);
         const name = clipName(ref);
-        await uploadWithRetry(release, name, bytes);
+        const names = await namesOn(release);
+        if (!names.has(name)) {
+          const bytes = await voiceWithRetry(speechText(item.text).text);
+          await uploadWithRetry(release, name, bytes);
+          names.add(name);
+        }
         rows.push({
           hash: await sha256Hex(`azure|${VOICE}|ref:${ref}`),
           voice: VOICE,
@@ -355,7 +396,7 @@ export default async function (req) {
     // comes straight back if a plain verse ever goes missing again.
     const plainDone = (await progress(db)).complete;
 
-    while (!namesOnly && !plainDone && bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap) {
+    while (!namesOnly && !plainDone && bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap && !quotaGone) {
       const bookCode = BOOK_CODES[bookIndex];
       const { pending } = await pendingForBook(db, bookCode, true);
       if (!pending.length) {
@@ -365,7 +406,7 @@ export default async function (req) {
       }
       let at = 0;
       let filed = 0;
-      while (at < pending.length && Date.now() < deadline && recorded < cap) {
+      while (at < pending.length && Date.now() < deadline && recorded < cap && !quotaGone) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) filed += 1; }));
@@ -388,7 +429,7 @@ export default async function (req) {
     let nameBook = BOOK_CODES.indexOf((await readCursor(db, NAMES_KEY)) || BOOK_CODES[0]);
     if (nameBook < 0) nameBook = 0;
     let namesFiled = 0;
-    while (nameBook < BOOK_CODES.length && Date.now() < deadline && namesFiled < cap) {
+    while (nameBook < BOOK_CODES.length && Date.now() < deadline && namesFiled < cap && !quotaGone) {
       const bookCode = BOOK_CODES[nameBook];
       const { pending } = await pinTargetsForBook(db, bookCode);
       if (!pending.length) {
@@ -398,7 +439,7 @@ export default async function (req) {
       }
       let at = 0;
       let done = 0;
-      while (at < pending.length && Date.now() < deadline && namesFiled < cap) {
+      while (at < pending.length && Date.now() < deadline && namesFiled < cap && !quotaGone) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
