@@ -417,15 +417,21 @@ export default React.forwardRef(function FlipBook({
     // Narration can cross a chapter boundary while the next chapter is already
     // printed on the open page or facing page. A target anywhere in this visible
     // spread is already readable; never animate a page turn for it.
-    if (target >= page && target < page + step) return;
+    // Read the page that is actually committed to the screen, not the
+    // page captured by the render that created this callback. During an audio
+    // chapter handover React can update the chapter and its spoken cue before
+    // the page-state render settles; using the stale page here caused a
+    // needless animated turn even though the destination was already visible.
+    const visiblePage = pageNowRef.current;
+    if (target >= visiblePage && target < visiblePage + step) return;
     const offset = pageOffsetRef.current;
     const to = Math.max(firstPage, offset + Math.floor((Math.min(target, pageCount - 1) - offset) / step) * step);
     // A sheet already swinging owns the page until it lands. Remember where the
     // voice needs to be and go there afterwards, so a request made mid-flip is
     // neither lost nor allowed to restart the sheet halfway through.
     if (turn) { if (to !== turn.to) pendingTurnRef.current = to; return; }
-    if (to === page) return;
-    const near = Math.abs(to - page) === step;
+    if (to === visiblePage) return;
+    const near = Math.abs(to - visiblePage) === step;
     if (near && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setTurn({ dir: to > page ? 1 : -1, to });
     else { setTurn(null); setPage(to); }
   };
