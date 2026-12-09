@@ -105,18 +105,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private let synthesizer = AVSpeechSynthesizer()
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
-    /// Every utterance of the current reading, mapped to where its text begins
-    /// in the full plan. The Apple TV speaks the opening (book/chapter, subscript,
-    /// stanza heading) as short utterances with a pause after each; callbacks
-    /// are shifted by this offset so the cue map stays valid.
+    /// The current reading is one continuous utterance, mapped to its starting
+    /// offset in the full plan. Keeping a single utterance avoids audio gaps and
+    /// transition artefacts between announcements, headings and verses.
     private var utteranceBases: [ObjectIdentifier: Int] = [:]
     private func owns(_ utterance: AVSpeechUtterance) -> Bool {
         utteranceBases[ObjectIdentifier(utterance)] != nil
     }
-    #if os(tvOS)
-    /// Pause after each opening phrase before the next one begins.
-    private static let openingPause: TimeInterval = 0.5
-    #endif
     private var generation: UInt64 = 0
     private var completion: (() -> Void)?
     private var litCue = -1
@@ -542,33 +537,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return made
         }
 
-        var pieces: [(utterance: AVSpeechUtterance, base: Int)] = []
-        #if os(tvOS)
-        // Speak each opening cue (book/chapter, subscript, stanza heading) as its
-        // own short utterance with a pause after it, then the verses as one
-        // continuous utterance. Mid-chapter stanza headings stay inline.
-        let nsPlan = plan.0 as NSString
-        let firstVerse = plan.1.firstIndex { cue in
-            if case .verse = cue.kind { return true } else { return false }
-        }
-        if let firstVerse, firstVerse > 0 {
-            for index in 0..<firstVerse {
-                let start = plan.1[index].range.location
-                let end = plan.1[index + 1].range.location
-                let piece = nsPlan.substring(with: NSRange(location: start, length: end - start))
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !piece.isEmpty else { continue }
-                let opening = makeUtterance(piece)
-                opening.postUtteranceDelay = Self.openingPause
-                pieces.append((opening, start))
-            }
-            let verseStart = plan.1[firstVerse].range.location
-            pieces.append((makeUtterance(nsPlan.substring(from: verseStart)), verseStart))
-        }
-        #endif
-        if pieces.isEmpty { pieces = [(makeUtterance(plan.0), 0)] }
-        let utterance = pieces[pieces.count - 1].utterance
-
+        // Speak the complete plan in one AVSpeechUtterance on every platform.
+        // Book/chapter announcements, subscripts, stanza headings and verses
+        // remain separate progress cues, but no longer stop/restart audio at
+        // their boundaries. Punctuation in makePlan supplies natural phrasing.
+        let utterance = makeUtterance(plan.0)
+        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(utterance, 0)]
         cues = plan.1
         utteranceID = ObjectIdentifier(utterance)
         utteranceBases = Dictionary(uniqueKeysWithValues: pieces.map { (ObjectIdentifier($0.utterance), $0.base) })
@@ -581,10 +555,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         light(cues[0].kind)
         note("Starting continuous reading: \(cues.count) cues, \(plan.0.count) characters, voice \(utterance.voice?.name ?? "system"), rate \(String(format: "%.2f", utterance.rate))")
 
-        // The tvOS speech engine is fully rendered and ready before reaching
-        // this point, so the first real utterance needs no artificial delay.
-        // The synthesizer owns one continuous chapter utterance. Do not queue
-        // per-verse utterances or launch a timed second copy during startup.
+        // The synthesizer owns one continuous utterance for the entire reading.
+        // Cue callbacks still identify announcements, headings and individual
+        // verses, without queuing separate speech segments at those boundaries.
         #if os(tvOS)
         diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); rate=\(String(format: "%.2f", utterance.rate)); voice=\(utterance.voice?.name ?? "system"); preDelay=\(utterance.preUtteranceDelay); postDelay=\(utterance.postUtteranceDelay)")
         diagnostic("AUDIO AT SPEAK REQUEST: \(audioSnapshot())")
