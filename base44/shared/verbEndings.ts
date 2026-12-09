@@ -7,10 +7,21 @@ export const NON_VERB_WORDS = NON_VERBS.source
   .replace(/\)\$$/, '')
   .split('|');
 
+// The few verbs whose base form really is spelled with a doubled consonant.
+// Everywhere else the doubling only keeps the vowel short ("sitteth",
+// "putteth", "committeth"), so it comes off before the new syllable is added.
+const DOUBLED_BASE = /^(?:add|err)$/i;
+
 export function splitVerbEndings(text, silentE, hasIpa) {
   return text.replace(/\b(\w{3,})eth\b/g, (word, stem) => {
     if (NON_VERBS.test(word) || hasIpa(word)) return word;
-    return silentE[word.toLowerCase()] || `${stem}-eth`;
+    const listed = silentE[word.toLowerCase()];
+    if (listed) return listed;
+    // A stem left doubled ("sitt-eth", "putt-eth") is not the word: the voice
+    // has to read a made-up spelling. Written "sit-eth" it reads the base form
+    // the Authorised Version says.
+    const base = DOUBLED_BASE.test(stem) ? stem : stem.replace(/([bdgmnprt])\1$/i, '$1');
+    return `${base}-eth`;
   });
 }
 
@@ -142,6 +153,10 @@ export function splitEndingVowel(text) {
 export function isSplitVerbForm(word: string) {
   const w = word.toLowerCase();
   if (/^[a-z]{3,}edst$/.test(w)) return true;
+  // "sitteth", "putteth", "committeth": their spoken form lost the doubled
+  // consonant, so the verses printing them need a take from the new reading.
+  // ("addeth" and "erreth" keep their doubling and are unchanged.)
+  if (/^[a-z]{4,}eth$/.test(w) && /([bdgmnprt])\1eth$/.test(w) && !/^(?:addeth|erreth)$/.test(w)) return true;
   if (!/^[a-z]{6,}est$/.test(w)) return false;
   return !MODERN_EST.has(w) && !EST_VERBS[w];
 }
