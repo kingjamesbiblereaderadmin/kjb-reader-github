@@ -1472,7 +1472,7 @@ private struct TVReader: View {
         // Owner 2026-12-04: the voice reads the book's own PCE title, and says
         // only the chapter when the reading carries on inside the same book.
         let name = store.book(place.abbr)?.fullName ?? place.abbr
-        let announcement = announceBook ? "\(name), chapter \(place.chapter)"
+        let announcement = announceBook ? "\(name). Chapter \(place.chapter)"
                                         : "Chapter \(place.chapter)"
         // Owner 2026-12-04: a title page is read from its own page, not again
         // at the head of Genesis 1 or Matthew 1. Only the superscript is read
