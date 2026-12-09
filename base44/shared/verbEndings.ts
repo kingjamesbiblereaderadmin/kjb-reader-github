@@ -1,7 +1,7 @@
 import { repairVerbStem } from './verbStemRepairs.ts';
 
 // The -eth helper must not rewrite place names, people or ordinal numbers.
-const NON_VERBS = /^(?:aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zereth|zoheleth|zoheth|bosheth|ishbosheth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
+const NON_VERBS = /^(?:aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|moresheth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zareth|zereth|zoheleth|zoheth|bosheth|ishbosheth|teeth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
 // The same words as a plain list, so the native apps' pronunciation table can
 // carry them without parsing the pattern above.
 export const NON_VERB_WORDS = NON_VERBS.source
@@ -13,6 +13,14 @@ export const NON_VERB_WORDS = NON_VERBS.source
 // Everywhere else the doubling only keeps the vowel short ("sitteth",
 // "putteth", "committeth"), so it comes off before the new syllable is added.
 const DOUBLED_BASE = /^(?:add|err)$/i;
+
+// A stem left with a syllabic l ("rattl-", "trickl-", "trembl-") is not
+// something the voice can say: the l has no vowel of its own, so the e the
+// printed word left out is put back. A single consonant before the l is a
+// normal coda ("whirl-eth"), and a doubled l is spelling only ("call-eth"), so
+// neither is touched. This is the same fault "trembl-ith" was, found by rule
+// instead of listing the words one by one.
+const withVowel = (stem: string) => stem.replace(/([^aeiouy]{2})l$/i, '$1le');
 
 export function splitVerbEndings(text, silentE, hasIpa) {
   return text.replace(/\b([A-Za-z]{2,})eth\b/gi, (word, stem) => {
@@ -28,7 +36,7 @@ export function splitVerbEndings(text, silentE, hasIpa) {
     // repair the -est rule below already makes. Left as "studi-eth" the engine
     // has no word to read ("studi"), so it guessed the vowel.
     const fixed = /[^aeiou]i$/i.test(repaired) ? `${repaired.slice(0, -1)}y` : repaired;
-    return `${fixed}-eth`;
+    return `${withVowel(fixed)}-eth`;
   });
 }
 
@@ -100,6 +108,7 @@ export const EST_VERBS: Record<string, string> = {
   // From the same sweep: a stem left without its vowel ("smot-ist", "weav-ist",
   // "treasur-ist") is not a word the voice can read.
   'smotest': 'smote-est', 'weavest': 'weave-est', 'treasurest': 'treasure-est',
+  'valuest': 'value-est',
 };
 
 // Every word in the Bible that really does end in -est in modern English:
@@ -128,7 +137,7 @@ function splitOneEst(word: string) {
   // short a.
   const short = stem.replace(/([bdgmnprt])\1$/i, '$1');
   const fixed = /i$/i.test(short) ? `${short.slice(0, -1)}y` : short;
-  return `${repairVerbStem(fixed)}-est`;
+  return `${withVowel(repairVerbStem(fixed))}-est`;
 }
 
 export function splitEstVerbs(text, hasIpa) {
@@ -151,6 +160,7 @@ export const PAST_ST_SILENT_E: Record<string, string> = {
   'chargedst': 'charge-edst', 'provokedst': 'provoke-edst', 'sacrificedst': 'sacrifice-edst',
   'executedst': 'execute-edst', 'humbledst': 'humble-edst', 'preparedst': 'prepare-edst',
   'refusedst': 'refuse-edst', 'receivedst': 'receive-edst',
+  'movedst': 'move-edst', 'subduedst': 'subdue-edst',
 };
 
 export function splitPastSt(text, hasIpa) {
@@ -161,7 +171,7 @@ export function splitPastSt(text, hasIpa) {
     const stem = word.slice(0, -4).replace(/([bdgmnprt])\1$/i, '$1');
     // "multipliedst", "testifiedst", "driedst": the stem is really -fy.
     const fixed = /i$/i.test(stem) ? `${stem.slice(0, -1)}y` : stem;
-    return `${repairVerbStem(fixed)}-edst`;
+    return `${withVowel(repairVerbStem(fixed))}-edst`;
   });
 }
 

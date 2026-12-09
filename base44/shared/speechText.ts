@@ -385,6 +385,9 @@ export const ETH_SILENT_E: Record<string, string> = {
   'baketh': 'bake-eth', 'baptizeth': 'baptize-eth', 'declareth': 'declare-eth',
   'liketh': 'like-eth', 'loseth': 'lose-eth', 'maketh': 'make-eth',
   'riseth': 'rise-eth', 'useth': 'use-eth', 'waketh': 'wake-eth', 'wipeth': 'wipe-eth',
+  // The printed stem is only "fle", which the voice reads as a word of its own,
+  // so the long e is written in.
+  'fleeth': 'flee-eth',
   // Found by sweeping every "-eth" word in the text for a stem left with no
   // vowel at all ("trembl-ith", "meddl-ith", "pleas-ith"): the e stays so the
   // syllable is there, exactly as in "abide-eth".

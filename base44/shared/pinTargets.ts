@@ -73,6 +73,24 @@ const needsYStemFix = (text: string) => {
   }
   return false;
 };
+// The words whose reading changed after the sweep of every verb ending in the
+// text: the nouns and place names the -eth rule used to split ("teeth" read
+// "te-ith", "Moresheth-gath" read "moresh-ith-gath"), the stems left with no
+// vowel of their own ("rattl-ith", "trickl-ith"), and the silent-e stems the
+// -est and -edst tables were missing ("movedst", "valuest", "fleeth"). A verse
+// printing one is voiced again under this key.
+export const STEM_FIXED_REVISION = 'p14';
+const STEM_FIXED = new Set(['teeth', 'moresheth', 'zareth', 'fleeth', 'valuest', 'movedst', 'subduedst']);
+const needsStemFix = (text: string) => {
+  for (const match of text.matchAll(WORD_RE)) {
+    const word = splitPossessive(match[0]).root.toLowerCase();
+    if (STEM_FIXED.has(word)) return true;
+    // A verb stem with a syllabic l ("rattleth") is the same fault the list
+    // above names, found by rule so a word never listed is caught too.
+    if (/^[a-z]{4,}eth$/.test(word) && /[^aeiouy]{2}l$/.test(word.slice(0, -3))) return true;
+  }
+  return false;
+};
 // A compound name printed with a hyphen ("Kirjath-jearim", "Beth-el") is pinned
 // under its joined spelling. Its reading only reaches the voice now that the
 // SSML lookup tries the joined form, so every take recorded before this reads
@@ -174,7 +192,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -214,7 +232,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsYStemFix(normalized)
+      const revision = needsStemFix(normalized)
+        ? STEM_FIXED_REVISION
+        : needsYStemFix(normalized)
         ? Y_STEM_REVISION
         : needsSilentEFix(normalized) || needsCompoundPin(normalized)
         ? CORRECTION_REVISION
