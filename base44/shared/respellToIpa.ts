@@ -70,11 +70,15 @@ function syllableToIpa(syllable: string, markStress: boolean) {
   let s = syllable.toLowerCase().replace(/[^a-z]/g, '');
   if (!s) return '';
   let longVowelAt = -1;
-  if (/[aeiou][bcdfgklmnprstvz]es?$/.test(s)) {
-    const match = s.match(/([aeiou])([bcdfgklmnprstvz])s?$/);
-    if (match) longVowelAt = match.index ?? -1;
-  }
-  if (s.length > 2 && s.endsWith('e') && /[aeiou]/.test(s.slice(0, -1))) s = s.slice(0, -1);
+  // A vowel, one consonant, then a silent e ("rite", "grape", "grapes"): the
+  // vowel keeps its long sound. The test and the capture here have to agree —
+  // they did not, so "grape" fell through to the short vowel and came out
+  // "ɡræp" instead of "ɡreɪp".
+  const long = s.match(/([aeiou])([bcdfgklmnprstvz])es?$/);
+  if (long) longVowelAt = long.index ?? -1;
+  // Only a consonant before the final e makes it silent. Stripping it after a
+  // vowel turned "eye" into "ey" and read it "ee" instead of "eye".
+  if (s.length > 2 && s.endsWith('e') && /[bcdfgklmnprstvz]$/.test(s.slice(0, -1)) && /[aeiou]/.test(s.slice(0, -1))) s = s.slice(0, -1);
 
   let out = '';
   let i = 0;
@@ -103,7 +107,26 @@ function syllableToIpa(syllable: string, markStress: boolean) {
     out += SINGLE[rest[0]] ?? '';
     i += 1;
   }
-  return markStress ? `ˈ${out}` : out;
+  // An h written after a vowel ("fih", "tih") is the tables' spelling of /ɪ/,
+  // not a sound of its own. Sent as phonemes it left a breathy gap —
+  // "fɪhˈlɪstinz" for Philistines, heard as "fih-LEES-tinz". Done per syllable,
+  // so the h that BEGINS the next syllable ("el-ih-hoh") is kept.
+  const cleaned = out.replace(new RegExp(`([${VOWEL_SYMBOLS}])h`, 'g'), '$1');
+  return markStress ? `ˈ${cleaned}` : cleaned;
+}
+
+// The vowel symbols this converter can produce.
+const VOWEL_SYMBOLS = 'aeiouɪɛæʌɒɔəɜːuː';
+
+// Two faults the respelling's own spelling invites, corrected once for every
+// derived reading so no mangled phoneme can reach the voice:
+//  - an h written after a vowel ("fih", "tih", "nih") is how the tables spell
+//    /ɪ/, not a sound of its own. Sent as phonemes it left a breathy gap —
+//    "fɪhˈlɪstinz" for Philistines, heard as "fih-LEES-tinz".
+//  - a schwa followed by another schwa is a lost linking r ("jer-uh" became
+//    "dʒəə"). English says the r before a vowel: "dʒərə", "ˈfeərəsiz".
+function tidy(ipa: string) {
+  return ipa.replace(/əə/g, 'ərə');
 }
 
 // "mel-KIZ-uh-dek" -> "melˈkɪzədek"
@@ -111,7 +134,9 @@ export function respellToIpa(respelling: string) {
   const syllables = respelling.split('-').map(part => part.trim()).filter(Boolean);
   if (!syllables.length) return '';
   const stressed = syllables.findIndex(syllable => /[A-Z]/.test(syllable));
-  return syllables
-    .map((syllable, index) => syllableToIpa(syllable, index === (stressed === -1 ? 0 : stressed)))
-    .join('');
+  return tidy(
+    syllables
+      .map((syllable, index) => syllableToIpa(syllable, index === (stressed === -1 ? 0 : stressed)))
+      .join(''),
+  );
 }

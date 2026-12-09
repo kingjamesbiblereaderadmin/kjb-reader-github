@@ -22,6 +22,7 @@ export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   ephod: { ipa: 'ˈiːfɒd', entry: 'ephod', revision: 91820452 },
   hallowed: { ipa: 'ˈhæləʊd', entry: 'hallowed', revision: 96178203 },
   jubile: { ipa: 'ˈdʒuːbɪliː', entry: 'jubile', revision: 95938883 },
+  lasciviousness: { ipa: 'ləˈsɪvɪ.əsnəs', entry: 'lasciviousness', revision: 95938751 },
   maketh: { ipa: 'ˈmeɪkɪθ', entry: 'maketh', revision: 95938547 },
   omer: { ipa: 'ˈəʊmə', entry: 'omer', revision: 93711535 },
   pharaoh: { ipa: 'ˈfɛːrəʊ', entry: 'Pharaoh', revision: 95937885 },

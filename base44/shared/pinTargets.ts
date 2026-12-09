@@ -33,6 +33,7 @@ import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
 import { recordingCoverage } from './recordingCoverage.ts';
+import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION } from './speechReadingFixes.ts';
 
 export const PIN_REVISION = 'p5';
 // The silent-e verbs the "-eth" / "-est" tables were missing. Their takes were
@@ -70,6 +71,17 @@ const Y_STEM_FIXED = new Set([
 const needsYStemFix = (text: string) => {
   for (const match of text.matchAll(WORD_RE)) {
     if (Y_STEM_FIXED.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
+// The words a listener reported sounding wrong (speechReadingFixes.ts): the
+// reading was converted from a respelling into mangled phonemes, so the take
+// recorded from it says the word wrong. A verse printing one is voiced again
+// under the newest key.
+const READING_REVOICE = new Set(READING_REVOICE_WORDS);
+const needsReadingFix = (text: string) => {
+  for (const match of text.matchAll(WORD_RE)) {
+    if (READING_REVOICE.has(splitPossessive(match[0]).root.toLowerCase())) return true;
   }
   return false;
 };
@@ -192,7 +204,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -212,7 +224,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -232,7 +244,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsStemFix(normalized)
+      const revision = needsReadingFix(normalized)
+        ? READING_FIXED_REVISION
+        : needsStemFix(normalized)
         ? STEM_FIXED_REVISION
         : needsYStemFix(normalized)
         ? Y_STEM_REVISION

@@ -23,6 +23,7 @@ import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
 import { respellToIpa } from './respellToIpa.ts';
+import { SPEECH_READING_FIX_IPA } from './speechReadingFixes.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -431,6 +432,9 @@ export const IPA_NAMES: Record<string, string> = {
   // The Authorised reading's short "a" (pass, last, after, ask, cast, half),
   // in place of the British long one the voice gives them.
   ...SHORT_A_IPA,
+  // Last of all, the words a listener reported sounding wrong, written as
+  // phonemes so no conversion can mangle them again (speechReadingFixes.ts).
+  ...SPEECH_READING_FIX_IPA,
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
