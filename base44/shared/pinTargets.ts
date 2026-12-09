@@ -29,6 +29,8 @@ import { splitPossessive } from './speechPossessives.ts';
 import { ED_SYLLABLE_WORDS, ED_SYLLABLE_RE, ED_REVISION } from './edSyllableIpa.ts';
 import { SHORT_A_WORDS, SHORT_A_RE } from './shortAIpa.ts';
 import { speechText } from './speechText.ts';
+import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
+import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 
 export const PIN_REVISION = 'p5';
 // The reading of the archaic endings ("come-ith", "pleas-ist") and the short

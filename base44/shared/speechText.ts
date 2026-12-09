@@ -17,6 +17,8 @@ import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
 import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
+import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
+import { JOINED_WORD_READINGS } from './joinedWordReadings.ts';
 import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
@@ -317,6 +319,11 @@ Object.assign(PRONOUNCE, BIBLE_NAME_READINGS_REST2);
 // The odd spellings no dictionary covers (rareWordReadings.ts): houghed,
 // pourtrayed, tekel, sabachthani and the rest.
 Object.assign(PRONOUNCE, RARE_WORD_READINGS);
+// The last of the Bible's names (bibleNameReadingsRest3.ts) and the words the
+// AV prints run together (joinedWordReadings.ts): the two groups a word-by-word
+// sweep of the whole text found with no reading at all.
+Object.assign(PRONOUNCE, BIBLE_NAME_READINGS_REST3);
+Object.assign(PRONOUNCE, JOINED_WORD_READINGS);
 // Whole tokens only. A second pass must not treat a generated syllable as a
 // different Bible name, or leave an apostrophe-S stranded after the respelling.
 const PRONOUNCE_RE = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
