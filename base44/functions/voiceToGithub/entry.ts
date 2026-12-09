@@ -275,7 +275,10 @@ export default async function (req) {
     // for another four minutes, and the run after that found it busy too. That
     // is what kept the recorder looking permanently occupied. Finishing inside
     // the cut lets each call release the lock and the next one start at once.
-    const deadline = Date.now() + 210000;
+    // Four minutes rather than three and a half: the closing work (saving the
+    // last rows, counting what is left) still finishes well inside the cut, and
+    // the extra half minute is a seventh more verses in every call.
+    const deadline = Date.now() + 250000;
     // A bounded run (used to check the path end to end) voices only this many.
     const cap = Number(body.limit) > 0 ? Number(body.limit) : Infinity;
 
