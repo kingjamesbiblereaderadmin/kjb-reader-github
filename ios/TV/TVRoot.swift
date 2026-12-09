@@ -280,7 +280,7 @@ private struct TVBookList: View {
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: rowGap) {
+                VStack(alignment: .leading, spacing: rowGap) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             let isFocused = focus.wrappedValue == .page(item)
