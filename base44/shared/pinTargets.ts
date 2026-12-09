@@ -24,6 +24,7 @@ import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 import { isSplitVerbForm } from './verbEndings.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { needsWholeWordRepair, WHOLE_WORD_REVISION } from './spokenNameCorrections.ts';
+import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive } from './speechPossessives.ts';
 
 export const PIN_REVISION = 'p5';
@@ -66,6 +67,14 @@ const PINNED = (() => {
 
 const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
 
+// Every name given its own reading in commonNameReadings.ts. The library was
+// voiced before those readings existed, so a verse printing one has to be
+// voiced once more or the reader keeps hearing the letters. Hyphenated names
+// ("Beth-el") are keyed joined, so the text is also tested with its hyphens
+// removed.
+const COMMON_NAME_RE = new RegExp(`\\b(?:${Object.keys(COMMON_NAME_IPA).join('|')})\\b`, 'i');
+const needsCommonName = (text: string) => COMMON_NAME_RE.test(text) || COMMON_NAME_RE.test(text.replace(/-/g, ''));
+
 // The Authorised Version hyphenates compound names ("Beth-lehem", "Beth-el",
 // "En-gedi", "Obed-edom"). The spoken text joins each one into a single word,
 // but the library was recorded before it did, so a verse printing one is voiced
@@ -74,7 +83,7 @@ const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 
 export function pinnedIn(text: string) {
   text = normalizeSpeechText(text);
-  if (needsWholeWordRepair(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -105,7 +114,8 @@ export async function pinCandidatesForBook(bookCode: string) {
       const text = processVerse(verse, { book, chapter: Number(chapter) }).text;
       if (!pinnedIn(text)) return;
       const ref = `${bookCode}:${chapter}:${verse.verse}`;
-      const revision = needsWholeWordRepair(normalizeSpeechText(text)) ? WHOLE_WORD_REVISION : PIN_REVISION;
+      const normalized = normalizeSpeechText(text);
+      const revision = needsWholeWordRepair(normalized) || needsCommonName(normalized) ? WHOLE_WORD_REVISION : PIN_REVISION;
       candidates.push({ ref, text, expected: `${ref}:${revision}` });
     });
   });
