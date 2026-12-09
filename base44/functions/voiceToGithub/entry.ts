@@ -160,6 +160,44 @@ async function writeCursor(db, bookCode, key = QUEUE_KEY) {
   else await db.entities.TtsStat.create({ key, ...payload });
 }
 
+// GitHub's hourly request budget. When it is spent nothing can be uploaded for
+// the rest of the hour, so the reset time is written down once and every later
+// call stands aside until then instead of asking GitHub again and being refused
+// the same way: the app's schedule and the workflow both call this every few
+// minutes.
+const QUOTA_KEY = 'gh_quota';
+
+async function quotaState(headers: Record<string, string>) {
+  const response = await fetch('https://api.github.com/rate_limit', { headers });
+  const quota = await response.json().catch(() => null);
+  const core = quota?.resources?.core;
+  return {
+    remaining: typeof core?.remaining === 'number' ? core.remaining : null,
+    resetsAt: core?.reset ? new Date(core.reset * 1000).toISOString() : null,
+  };
+}
+
+async function noteQuota(db: any, resetsAt: string | null) {
+  if (!resetsAt) return;
+  try {
+    const rows = await db.entities.TtsStat.filter({ key: QUOTA_KEY }, { limit: 1 });
+    const row = (rows.items || rows)[0];
+    if (row) await db.entities.TtsStat.update(row.id, { updated: resetsAt });
+    else await db.entities.TtsStat.create({ key: QUOTA_KEY, updated: resetsAt });
+  } catch {}
+}
+
+// The reset time, when the hour's budget is still spent.
+async function quotaHold(db: any) {
+  try {
+    const rows = await db.entities.TtsStat.filter({ key: QUOTA_KEY }, { limit: 1 });
+    const at = (rows.items || rows)[0]?.updated;
+    return at && Date.parse(at) > Date.now() ? at : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function (req) {
   let lockId: string | null = null;
   let db: any = null;
@@ -182,6 +220,14 @@ export default async function (req) {
       return Response.json({ paused: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
     }
 
+    // The hour's GitHub budget is spent: wait for it to refill instead of
+    // spending this call on refusals.
+    const hold = await quotaHold(db);
+    if (hold) {
+      const left = await progress(db);
+      return Response.json({ rateLimited: true, resetsAt: hold, recorded: 0, remaining: left.remaining ?? 1, complete: false });
+    }
+
     lockId = await takeLock(db);
     if (!lockId) {
       const left = await progress(db);
@@ -197,16 +243,15 @@ export default async function (req) {
     // once the quota has refilled. Nothing is voiced before an upload, so no
     // speech is ever paid for and then thrown away.
     try {
-      const quotaResponse = await fetch('https://api.github.com/rate_limit', { headers });
-      const quota = await quotaResponse.json().catch(() => null);
-      const core = quota?.resources?.core;
-      if (core && typeof core.remaining === 'number' && core.remaining < 200) {
+      const state = await quotaState(headers);
+      if (state.remaining !== null && state.remaining < 200) {
+        await noteQuota(db, state.resetsAt);
         await releaseLock(db, lockId);
         lockId = null;
         const left = await progress(db);
         return Response.json({
           rateLimited: true,
-          resetsAt: new Date(core.reset * 1000).toISOString(),
+          resetsAt: state.resetsAt,
           recorded: 0,
           remaining: left.remaining ?? 1,
           complete: false,
@@ -453,6 +498,14 @@ export default async function (req) {
       await writeCursor(db, BOOK_CODES[nameBook] || '', NAMES_KEY);
     }
     await save();
+
+    // The hour's budget ran out mid-run: the reset time is written down now, so
+    // the runs that follow stand aside instead of retrying into refusals.
+    if (quotaGone) {
+      try {
+        await noteQuota(db, (await quotaState(headers)).resetsAt);
+      } catch {}
+    }
 
     // The corrected takes still owed. Reported as part of "verses left to
     // voice", because the library is not finished while they are outstanding:
