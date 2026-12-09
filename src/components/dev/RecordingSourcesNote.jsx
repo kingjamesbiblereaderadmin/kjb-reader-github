@@ -42,7 +42,7 @@ export default function RecordingSourcesNote() {
       <div className="space-y-1">
         <h2 id="kjb-sources-heading" className="text-base font-semibold">Pronunciation sources in the recorded library</h2>
         <p className="text-sm text-muted-foreground">
-          Two open sources are used, in this order: Wiktionary, then Moby Pronunciator II. Where neither has a word, the app’s own respelling is used and labelled as such. No copyrighted dictionary and no Strong’s data is used anywhere.
+          Pronunciation is not fully verified. Wiktionary is the primary cited source, but many names still use unverified dictionary fallbacks or app-written respellings. Scanning the whole Bible and finishing recordings are not substitutes for reviewing the actual audio.
         </p>
       </div>
 
@@ -51,7 +51,7 @@ export default function RecordingSourcesNote() {
       <Section title="Not from a dictionary" lines={NOT_FROM_A_DICTIONARY} />
 
       <p className="text-sm text-muted-foreground">
-        Clips already recorded keep the audio they were made with. Dictionary values apply to every clip made from now on, and any earlier verse can be re-voiced on its own when it is fixed.
+        The whole-name audit checks all 66 books, all 31,102 verses, book announcements and the printed opening and closing notes without generating audio. Existing recordings remain unchanged until corrections are reviewed and a new recording pass is explicitly started.
       </p>
     </section>
   );

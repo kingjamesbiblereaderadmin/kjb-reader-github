@@ -130,7 +130,15 @@ export async function totalPinCandidates(db: any) {
 export async function namesPassComplete(db: any) {
   const page = await db.entities.TtsStat.filter({ key: 'pins_queue' }, { limit: 1 });
   const row = (page.items || page)[0];
-  return !!row && (row.book || '') === '';
+  if (!row || (row.book || '') !== '') return false;
+  // An empty cursor means the walk ended, not that every expected clip exists.
+  // Re-check exact keys so a newly targeted or missing name cannot be reported
+  // complete just because an older pass reached Revelation.
+  for (const bookCode of BOOK_CODES) {
+    const { pending } = await pinTargetsForBook(db, bookCode);
+    if (pending.length) return false;
+  }
+  return true;
 }
 
 export async function pinTargetsForBook(db: any, bookCode: string) {
