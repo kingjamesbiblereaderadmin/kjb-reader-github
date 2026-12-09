@@ -124,10 +124,6 @@ jobs:
             printf '%s %s %s\n' "$remaining" "$recorded" "$names_recorded" > progress.txt
             printf '%s\n' "${names_done:-0}" > names.txt
             printf '%s\n' "$status" > status.txt
-            if [ "$remaining" -le 0 ]; then
-              echo "Audio library complete."
-              break
-            fi
             if [ "$status" = "paused" ]; then
               echo "Recording is paused in the app; stopping this run."
               break
@@ -135,7 +131,13 @@ jobs:
             # GitHub's hourly budget is spent: nothing can be uploaded until it
             # refills, so wait for it here and carry on in the same run. Waiting
             # costs nothing, and it keeps the chain alive without depending on a
-            # schedule that GitHub drops.
+            # schedule that GitHub drops. This is checked BEFORE the "nothing
+            # left" test on purpose: a rate-limited answer carries the plain
+            # library's count, which reaches zero as soon as every verse has its
+            # first take and says nothing about the corrected takes still owed.
+            # Read as "finished", it ended the run that should have waited for
+            # the budget, and the chain went quiet with thousands of corrected
+            # takes outstanding.
             if [ "$status" = "rate-limited" ]; then
               window_left=$(( budget - ( $(date +%s) - started ) ))
               if [ "$window_left" -lt 660 ]; then
@@ -145,6 +147,10 @@ jobs:
               echo "GitHub's budget is spent; waiting ten minutes, then asking again."
               sleep 600
               continue
+            fi
+            if [ "$remaining" -le 0 ]; then
+              echo "Audio library complete."
+              break
             fi
             pass=$((pass + 1))
             sleep 5
