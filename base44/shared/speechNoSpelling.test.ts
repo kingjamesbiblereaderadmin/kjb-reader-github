@@ -59,6 +59,18 @@ test('every name in the text carries its own reading', async () => {
   // A word that is also written in lower case somewhere is ordinary English,
   // not a name: "lord", "god" and "man" need no reading of their own.
   const names = [...capitalised.keys()].filter((root) => !lowercased.has(root));
-  const missing = names.filter((root) => !IPA_NAMES[root] && !PRONOUNCE[root]);
+  // The only capitalised words that are still not names: they open a sentence
+  // or a heading in the Authorised Version and are never written in lower case
+  // anywhere in it, so the lower-case test above cannot see them for what they
+  // are. A voice reads them as the ordinary words they are.
+  const NOT_NAMES = new Set([
+    'enviest', 'associate', 'produce', 'listen', 'enflaming', 'remembering',
+    'yes', 'launch', 'revilest', 'backbiters', 'distributing', 'owe',
+    'providing', 'finally', 'submitting', 'blotting', 'accounting', 'choosing',
+    'esteeming',
+  ]);
+  const missing = names
+    .filter((root) => !NOT_NAMES.has(root))
+    .filter((root) => !IPA_NAMES[root] && !PRONOUNCE[root]);
   assert.deepEqual(missing.slice(0, 20), [], 'these names have no reading and would be read off their letters');
 });
