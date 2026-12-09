@@ -62,6 +62,38 @@ function indexUrl() {
   return `/api/apps/${appParams.appId}/functions/audioIndex?app_id=${appParams.appId}`;
 }
 
+function clipUrl(ref) {
+  const host = (typeof window !== 'undefined' && window.location.hostname) || '';
+  const isCustom = host.indexOf('base44.app') === -1 && host.indexOf('localhost') === -1;
+  const query = `?ref=${encodeURIComponent(ref)}`;
+  if (isCustom || !appParams?.appId) return `/functions/audioClip${query}`;
+  return `/api/apps/${appParams.appId}/functions/audioClip${query}&app_id=${appParams.appId}`;
+}
+
+// A clip recorded after this device downloaded the index is not in that list
+// yet, and waiting for the list to be rebuilt meant a freshly voiced book title
+// or verse stayed silent for up to an hour. Asking for that one reference
+// answers in a few bytes, so a new recording plays as soon as it exists.
+const directUrls = new Map();
+
+export async function directAudioUrlFor(ref) {
+  if (!ref) return null;
+  const known = directUrls.get(ref);
+  if (known) return known;
+  try {
+    const res = await fetch(clipUrl(ref), { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const url = typeof data?.url === 'string' && data.url.startsWith('http') ? data.url : null;
+    // Only a hit is remembered: a clip voiced later in this session must still
+    // be found when the reading reaches it.
+    if (url) directUrls.set(ref, url);
+    return url;
+  } catch {
+    return null;
+  }
+}
+
 let dbPromise = null;
 
 function openDb() {

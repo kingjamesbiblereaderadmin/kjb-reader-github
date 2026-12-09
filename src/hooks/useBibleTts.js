@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_TTS_VOICE, normalizeVoice, readStored, writeStored, TTS_STORAGE } from '@/lib/tts/voices';
 import { publishProgress, publishWordMark } from '@/lib/tts/speaking';
 import { localAudioUrlFor } from '@/lib/tts/localAudio';
-import { cachedUrl, serverAudioUrlFor } from '@/lib/tts/offlineAudio';
+import { cachedUrl, serverAudioUrlFor, directAudioUrlFor } from '@/lib/tts/offlineAudio';
 import createClipBuffer from '@/lib/tts/createClipBuffer';
 import watchClipEnd from '@/lib/tts/watchClipEnd';
 import createVersePause from '@/lib/tts/createVersePause';
@@ -163,6 +163,11 @@ async function audioUrlFor(clip, voice) {
 
   const serverUrl = await serverAudioUrlFor(clip.ref);
   if (serverUrl) return serverUrl;
+
+  // Recorded since this device downloaded the index: ask for this one clip
+  // directly instead of waiting for the whole list to be rebuilt.
+  const direct = await directAudioUrlFor(clip.ref);
+  if (direct) return direct;
 
   throw Object.assign(
     new Error('This recording is not available in the stored audio library.'),
