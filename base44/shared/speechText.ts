@@ -378,6 +378,13 @@ export const ETH_SILENT_E: Record<string, string> = {
   'sanctifieth': 'sanctify-eth', 'satisfieth': 'satisfy-eth', 'multiplieth': 'multiply-eth',
   'purifieth': 'purify-eth', 'testifieth': 'testify-eth', 'magnifieth': 'magnify-eth',
   'edifieth': 'edify-eth', 'mortifieth': 'mortify-eth',
+  // The same silent-e stems the table was missing, found by sweeping every
+  // "-eth" word in the text: without them the generic split closed the
+  // syllable ("mak-eth", "us-eth", "los-eth", "riz-eth"), and a closed stem
+  // shortens the vowel - "ruleth" came out "rawleth" for exactly this reason.
+  'baketh': 'bake-eth', 'baptizeth': 'baptize-eth', 'declareth': 'declare-eth',
+  'liketh': 'like-eth', 'loseth': 'lose-eth', 'maketh': 'make-eth',
+  'riseth': 'rise-eth', 'useth': 'use-eth', 'waketh': 'wake-eth', 'wipeth': 'wipe-eth',
 };
 
 // Wiktionary is the only external dictionary used for new speech inputs.

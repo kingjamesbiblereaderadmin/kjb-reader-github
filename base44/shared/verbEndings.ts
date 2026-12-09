@@ -84,6 +84,14 @@ export const EST_VERBS: Record<string, string> = {
   'persuadest': 'persuade-est', 'sufferest': 'suffer-est', 'exceedest': 'exceed-est',
   'rebellest': 'rebel-est', 'chargest': 'charge-est', 'meetest': 'meet-est', 'meanest': 'mean-est',
   'huntest': 'hunt-est', 'belongest': 'belong-est', 'fellest': 'fell-est',
+  // The silent-e stems this table was missing, from the same sweep of the text:
+  // without them "writest" was split "writ-est" (short i) and "risest"
+  // "riz-est", the same closing of the vowel that made "ruleth" say "rawleth".
+  'abodest': 'abide-est', 'approvest': 'approve-est', 'baptizest': 'baptize-est',
+  'barest': 'bare-est', 'becamest': 'became-est', 'blasphemest': 'blaspheme-est',
+  'despisest': 'despise-est', 'hirest': 'hire-est', 'inquirest': 'inquire-est',
+  'opposest': 'oppose-est', 'persecutest': 'persecute-est', 'requirest': 'require-est',
+  'risest': 'rise-est', 'smitest': 'smite-est', 'usest': 'use-est', 'writest': 'write-est',
 };
 
 // Every word in the Bible that really does end in -est in modern English:

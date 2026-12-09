@@ -11,7 +11,8 @@
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingPronunciationTargets, PLAIN_REVISION } from '../../shared/pronunciationTargets.ts';
-import { speechText } from '../../shared/speechText.ts';
+import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
+import { buildSsml } from '../../shared/speechSsml.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 
@@ -33,10 +34,18 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const { pending, scannedBooks, scannedChapters, scannedVerses } =
       await pendingPronunciationTargets(createClientFromRequest(req).asServiceRole, '', true, true);
-    const items = pending.map(({ expected, text }) => ({
-      ref: expected,
-      text: speechText(text).text,
-    }));
+    const items = pending.map(({ expected, text }) => {
+      const spoken = speechText(text).text;
+      return {
+        ref: expected,
+        text: spoken,
+        // The markup the voice is actually given, pins and all. A recorder that
+        // only receives the plain text says "pahss" for "pass" (which is heard
+        // as "pause") and reads every pinned name off its letters, because the
+        // IPA lives in phoneme tags, never in the text.
+        ssml: buildSsml(spoken, VOICE, IPA_NAMES),
+      };
+    });
     return Response.json({
       voice: VOICE,
       revision: PLAIN_REVISION,

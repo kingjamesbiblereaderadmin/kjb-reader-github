@@ -44,8 +44,14 @@ const xmlEscape = (value) => value
 
 const fileName = (ref) => `${crypto.createHash('sha256').update(`${VOICE}|${ref}`).digest('hex').slice(0, 32)}.mp3`;
 
-async function voice(text) {
-  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(VOICE)}'>${xmlEscape(text)}</voice></speak>`;
+// The app hands over finished SSML (pendingRecordings `ssml`), because the
+// pronunciation pins live in <phoneme> tags: a line voiced from its plain text
+// loses every one of them, and the British voice then says "pahss" for "pass"
+// (heard as "pause") and reads each pinned name off its letters. plainSsml is
+// only for a queue file saved before those were sent.
+const plainSsml = (text) => `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(VOICE)}'>${xmlEscape(text)}</voice></speak>`;
+
+async function voice(ssml) {
   for (let attempt = 0; ; attempt += 1) {
     const res = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
@@ -122,7 +128,7 @@ async function job(limit) {
         if (!item) return;
         try {
           const name = fileName(item.ref);
-          const bytes = await voice(item.text);
+          const bytes = await voice(item.ssml || plainSsml(item.text));
           await fs.writeFile(path.join(AUDIO_DIR, name), bytes);
           rows.push({ ref: item.ref, url: `${PUBLIC_URL}/audio/${name}`, chars: item.text.length });
           progress.voiced += 1;
