@@ -23,7 +23,12 @@ export function splitVerbEndings(text, silentE, hasIpa) {
     // has to read a made-up spelling. Written "sit-eth" it reads the base form
     // the Authorised Version says.
     const base = DOUBLED_BASE.test(stem) ? stem : stem.replace(/([bdgmnprt])\1$/i, '$1');
-    return `${repairVerbStem(base)}-eth`;
+    const repaired = repairVerbStem(base);
+    // A stem printed with i is really -y ("studieth" → "study-eth"), the same
+    // repair the -est rule below already makes. Left as "studi-eth" the engine
+    // has no word to read ("studi"), so it guessed the vowel.
+    const fixed = /[^aeiou]i$/i.test(repaired) ? `${repaired.slice(0, -1)}y` : repaired;
+    return `${fixed}-eth`;
   });
 }
 

@@ -58,6 +58,21 @@ const needsSilentEFix = (text: string) => {
   }
   return false;
 };
+// The "-ieth" verbs whose stem is printed with i ("studieth", "prophesieth").
+// They used to be split "studi-ith", and "studi" is not a word the voice can
+// read, so the stem keeps its y now ("study-ith"). A verse printing one is
+// voiced again under this key.
+export const Y_STEM_REVISION = 'p13';
+const Y_STEM_FIXED = new Set([
+  'envieth', 'glorieth', 'marrieth', 'occupieth', 'pitieth',
+  'prophesieth', 'studieth', 'supplieth', 'wearieth',
+]);
+const needsYStemFix = (text: string) => {
+  for (const match of text.matchAll(WORD_RE)) {
+    if (Y_STEM_FIXED.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
 // A compound name printed with a hyphen ("Kirjath-jearim", "Beth-el") is pinned
 // under its joined spelling. Its reading only reaches the voice now that the
 // SSML lookup tries the joined form, so every take recorded before this reads
@@ -159,7 +174,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -199,7 +214,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsSilentEFix(normalized) || needsCompoundPin(normalized)
+      const revision = needsYStemFix(normalized)
+        ? Y_STEM_REVISION
+        : needsSilentEFix(normalized) || needsCompoundPin(normalized)
         ? CORRECTION_REVISION
         : needsSpeechInputRepair(normalized)
         ? SPEECH_INPUT_REVISION
