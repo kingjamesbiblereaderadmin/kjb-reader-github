@@ -137,8 +137,10 @@ function Section({ edge, icon, iconBg, eyebrow, title, children }) {
 export default function CreditsPage({ embedded = false } = {}) {
   const navigate = useNavigate();
   const goBack = () => {
-    if (window.history.length > 1) navigate(-1);
-    else navigate('/');
+    // Credits is opened from the About page; use a deterministic destination
+    // rather than browser history, which may point outside the app on a direct
+    // visit or after a refresh.
+    navigate('/about', { replace: true });
   };
   return (
     <div className={embedded ? "w-full mt-10" : "min-h-screen bg-gradient-to-br from-background via-accent/5 to-background"}>
