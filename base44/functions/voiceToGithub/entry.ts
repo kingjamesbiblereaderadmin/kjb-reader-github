@@ -15,7 +15,7 @@ import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
-import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
+import { pinTargetsForBook, namesPassComplete, totalPinCandidates, PIN_REVISION } from '../../shared/pinTargets.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 // The speech service is the slow part (a few seconds a verse), so the pace is
@@ -363,29 +363,40 @@ export default async function (req) {
     }
     await save();
 
+    // The corrected takes still owed. Reported as part of "verses left to
+    // voice", because the library is not finished while they are outstanding:
+    // a run that reported zero here was read as "nothing left", so the schedule
+    // stopped after one pass and the re-voice crawled.
+    const namesDone = await namesPassComplete(db);
+    const namesLeft = namesDone
+      ? 0
+      : Math.max(0, (await totalPinCandidates(db)) - (await db.entities.TtsClip.count({ voice: VOICE, ref: { $regex: `:${PIN_REVISION}$` } })));
+
     if (namesOnly) {
-      const complete = nameBook >= BOOK_CODES.length;
+      const complete = namesDone;
       await releaseLock(db, lockId);
       lockId = null;
       return Response.json({
         names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
+        remaining: namesLeft,
         complete,
         failures: failures.slice(0, 20),
       });
     }
 
     const left = await progress(db);
-    const complete = (plainDone || bookIndex >= BOOK_CODES.length) && left.complete;
+    const libraryComplete = (plainDone || bookIndex >= BOOK_CODES.length) && left.complete;
+    const complete = libraryComplete && namesDone;
     const result = {
       recorded,
       names: {
         recorded: namesFiled,
         book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null,
-        complete: nameBook >= BOOK_CODES.length,
+        complete: namesDone,
         revision: PIN_REVISION,
       },
       book: BOOK_CODES[Math.min(bookIndex, BOOK_CODES.length - 1)] || null,
-      remaining: complete ? 0 : (left.remaining ?? 1),
+      remaining: complete ? 0 : (libraryComplete ? 0 : (left.remaining ?? 1)) + namesLeft,
       complete,
       failures: failures.slice(0, 20),
     };

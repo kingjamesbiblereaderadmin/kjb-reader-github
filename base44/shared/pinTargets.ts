@@ -108,6 +108,31 @@ export async function pinCandidatesForBook(bookCode: string) {
   return candidates;
 }
 
+// How many verses the corrected-name pass will voice in all. Counted once from
+// the text (no database calls) and kept, so "verses left to voice" can include
+// the re-voice without walking the whole Bible on every call.
+export async function totalPinCandidates(db: any) {
+  const page = await db.entities.TtsStat.filter({ key: 'pins_total' }, { limit: 1 });
+  const row = (page.items || page)[0];
+  if (row && Number(row.verses) > 0) return Number(row.verses);
+  let total = 0;
+  for (const code of BOOK_CODES) total += (await pinCandidatesForBook(code)).length;
+  const body = { key: 'pins_total', verses: total, updated: new Date().toISOString() };
+  if (row) await db.entities.TtsStat.update(row.id, body);
+  else await db.entities.TtsStat.create(body);
+  return total;
+}
+
+// The corrected-name pass walks the Bible book by book and clears its cursor
+// when the last book is done. Nothing is packed, built or sent to Google Play
+// until that has happened: a pack built mid-pass carries the old takes and the
+// release would ship without the corrected pronunciations.
+export async function namesPassComplete(db: any) {
+  const page = await db.entities.TtsStat.filter({ key: 'pins_queue' }, { limit: 1 });
+  const row = (page.items || page)[0];
+  return !!row && (row.book || '') === '';
+}
+
 export async function pinTargetsForBook(db: any, bookCode: string) {
   // The list of verses is cached; which of them already have their take is
   // asked of the database every time, so a verse is never voiced twice.

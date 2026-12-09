@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { recordingTimingQuery } from '../../shared/timingScope.ts';
 import { loadAudioRelease } from '../../shared/audioArchive.ts';
+import { namesPassComplete } from '../../shared/pinTargets.ts';
 
 // The last step of the audio work: once every recording carries word timing and
 // every pronunciation repair has been re-recorded, the native app builds are
@@ -36,10 +37,14 @@ export default async function (req) {
     const announcementStatus = repairResponse[1].data || repairResponse[1];
     const repairsLeft = Number(repairStatus.remaining) + Number(announcementStatus.remaining) + Number(announcementStatus.aliasesRemaining);
     if (!Number.isFinite(repairsLeft)) throw new Error('Could not confirm pronunciation completion');
-    const ready = untimed === 0 && repairsLeft === 0;
+    // Nothing is built or sent to Google Play while the corrected-name
+    // re-voice is still running: the packs have to be rebuilt from those takes
+    // first, or the release ships without the corrected pronunciations.
+    const namesDone = await namesPassComplete(db);
+    const ready = untimed === 0 && repairsLeft === 0 && namesDone;
     const marker = (markerPage.items || markerPage)[0] || null;
 
-    if (!ready) return Response.json({ ready: false, untimed, repairsLeft, pushed: marker?.updated || null });
+    if (!ready) return Response.json({ ready: false, untimed, repairsLeft, namesComplete: namesDone, pushed: marker?.updated || null });
     if (marker && body.force !== true) return Response.json({ ready: true, alreadyPushed: marker.updated, builds: [] });
 
     const { accessToken } = await db.connectors.getConnection('github');
@@ -64,7 +69,7 @@ export default async function (req) {
       return !updated || Date.parse(updated) < Date.parse(String(date));
     }).map(([book]) => book);
     const bundleReady = (release?.assets || []).filter((asset) => asset.name.endsWith('.zip')).length === 66 && staleBooks.length === 0;
-    const state = { ready: sourceReady && bundleReady, untimed, repairsLeft, sourceReady, bundleReady, staleBooks, pushed: marker?.updated || null };
+    const state = { ready: sourceReady && bundleReady && namesDone, untimed, repairsLeft, namesComplete: namesDone, sourceReady, bundleReady, staleBooks, pushed: marker?.updated || null };
     if (body.statusOnly === true || !state.ready) return Response.json(state);
     const dispatch = async (file, inputs) => {
       const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${file}/dispatches`, {

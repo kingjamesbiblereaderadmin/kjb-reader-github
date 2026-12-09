@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
 import { AUDIO_VOICE, archiveBook, githubHeaders, loadAudioRelease, refreshBookArchive } from '../../shared/audioArchive.ts';
-import { pinTargetsForBook, PIN_REVISION } from '../../shared/pinTargets.ts';
+import { pinTargetsForBook, namesPassComplete, PIN_REVISION } from '../../shared/pinTargets.ts';
 import { hasBulkToken } from '../../shared/bulkToken.ts';
 
 // The GitHub Actions recording run carries the recorder's own token, so the
@@ -60,6 +60,12 @@ export default async function(req) {
     // current while none of the new audio ever reached them.
     const targets = await pendingPronunciationTargets(db, '', true, true);
     if (targets.pending.length) return Response.json({ waitingForRecordings: targets.pending.length, updatedBooks: [] });
+    // The corrected-name re-voice is still filing new takes for verses that are
+    // already packed, so the packs wait for it: a pack built now would carry the
+    // old takes and the build would go out without the corrected names.
+    if (!(await namesPassComplete(db))) {
+      return Response.json({ waitingForRecordings: 1, waitingForNames: true, updatedBooks: [] });
+    }
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
     const release = await loadAudioRelease(headers);
