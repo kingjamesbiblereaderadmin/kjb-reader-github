@@ -390,7 +390,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             diagnostic("PLAN CUE SOURCE; kind=\(kind); raw=\(source.debugDescription); display=\(shown.debugDescription); containsPilcrow=\(source.contains("\u{00B6}"))")
             #endif
 
-            #if os(watchOS) || os(tvOS)
+            #if os(tvOS)
+            // Temporary isolation test: send the original text to AVSpeech.
+            // Pronunciation.matched adds respellings and syllable hyphens,
+            // which can make the voice articulate fragments at startup.
+            let corrected = trimmed
+            #elseif os(watchOS)
             let corrected = Pronunciation.matched(trimmed).string
             #else
             let corrected = trimmed
