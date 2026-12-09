@@ -218,7 +218,9 @@ export const PRONOUNCE: Record<string, string> = {
   gilgal: 'GIL-gal',
   ebal: 'EE-bal',
   aenon: 'EE-non',
-  philistines: 'fih-LISS-teenz',
+  // Philistine is not respelled here: the dictionary gives its reading
+  // (wiktionaryIpa.ts) and the plural is formed from it, so the app must not
+  // hold a second, hand-written reading for the same word.
   amalekites: 'uh-MAL-uh-kites',
   ishmaelites: 'ISH-may-el-ites',
   midianites: 'MID-ee-an-ites',

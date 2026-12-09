@@ -18,14 +18,34 @@ export type WiktionaryIpa = { ipa: string; entry: string; revision: number };
 
 export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   baal: { ipa: 'ˈbɑːl', entry: 'Baal', revision: 95940679 },
+  // Chesed is one word in Hebrew whether it names the man (Genesis 22:22) or the
+  // attribute, so the dictionary's English reading is the man's reading too.
+  // The entry prints /ˈxɛsɛd/ first and /ˈhɛsɛd/ beside it; the first begins with
+  // a consonant English does not have, and the voice is an English one, so the
+  // entry's own English variant is the one recorded here. The app used to say
+  // "KEE-sid", which is not the word at all.
+  chesed: { ipa: 'ˈhɛsɛd', entry: 'chesed', revision: 89640094 },
   doth: { ipa: 'dʌθ', entry: 'doth', revision: 95709255 },
   ephod: { ipa: 'ˈiːfɒd', entry: 'ephod', revision: 91820452 },
+  // "Hough" is the dictionary's own word (to hamstring a horse), so its reading
+  // is the verse's reading. The app had none, and the engine was reading the
+  // letters of Joshua 11:6 as "how". The past form is the entry with its -ed
+  // ending, as the dictionary forms it.
+  hough: { ipa: 'hɒk', entry: 'hough', revision: 95844570 },
+  houghed: { ipa: 'hɒkt', entry: 'hough', revision: 95844570 },
+  // The place the Authorised Version prints as "Hai" (Genesis 12:8) is the same
+  // letters the dictionary transcribes /haɪ/, and the app was saying "HAY-eye".
+  hai: { ipa: 'haɪ', entry: 'hai', revision: 96027199 },
   hallowed: { ipa: 'ˈhæləʊd', entry: 'hallowed', revision: 96178203 },
   jubile: { ipa: 'ˈdʒuːbɪliː', entry: 'jubile', revision: 95938883 },
   lasciviousness: { ipa: 'ləˈsɪvɪ.əsnəs', entry: 'lasciviousness', revision: 95938751 },
   maketh: { ipa: 'ˈmeɪkɪθ', entry: 'maketh', revision: 95938547 },
   omer: { ipa: 'ˈəʊmə', entry: 'omer', revision: 93711535 },
   pharaoh: { ipa: 'ˈfɛːrəʊ', entry: 'Pharaoh', revision: 95937885 },
+  // The RP transcription, /ˈfɪlɪstaɪn/, is the one this voice is built for; the
+  // plural follows it with the ordinary /z/ (speechText.ts), so "Philistines" is
+  // "ˈfɪlɪstaɪnz" and never the letters.
+  philistine: { ipa: 'ˈfɪlɪstaɪn', entry: 'Philistine', revision: 95937703 },
   phoebe: { ipa: 'ˈfiːbi', entry: 'Phoebe', revision: 92166781 },
   saith: { ipa: 'sɛθ', entry: 'saith', revision: 95976826 },
   selah: { ipa: 'ˈsiːlə', entry: 'selah', revision: 95939203 },

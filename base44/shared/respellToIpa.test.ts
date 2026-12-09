@@ -43,11 +43,23 @@ test('no reading sent to the voice carries a doubled schwa', () => {
   }
 });
 
-// The three words Wiktionary cannot supply, written as phonemes by hand, and
-// the dictionary's own reading of lasciviousness.
+// The words Wiktionary cannot supply, written as phonemes by hand, beside the
+// ones it does supply, which are read from the dictionary and never respelled.
 test('the reported words read as intended', () => {
   assert.equal(IPA_NAMES.grapegatherers, 'ˈɡreɪpˌɡæðərəz');
   assert.equal(IPA_NAMES.zarephath, 'ˈzærəfæθ');
-  assert.equal(IPA_NAMES.philistines, 'fɪˈlɪstɪnz');
   assert.equal(IPA_NAMES.lasciviousness, 'ləˈsɪvɪ.əsnəs');
+  // Philistine is a dictionary word: RP /ˈfɪlɪstaɪn/, plural /ˈfɪlɪstaɪnz/.
+  assert.equal(IPA_NAMES.philistine, 'ˈfɪlɪstaɪn');
+  assert.equal(IPA_NAMES.philistines, 'ˈfɪlɪstaɪnz');
+  // Chesed is the Hebrew word in both its senses, so it takes the dictionary's
+  // English reading and not the app's old "KEE-sid".
+  assert.equal(IPA_NAMES.chesed, 'ˈhɛsɛd');
+});
+
+// A compound the Authorised Version prints as one word must reach the voice as
+// one word: a single phoneme string, never two halves with a break between.
+test('a joined compound is one word, not two', () => {
+  const ipa = IPA_NAMES.grapegatherers;
+  assert.ok(!ipa.includes('-') && !ipa.includes(' '), ipa);
 });

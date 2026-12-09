@@ -11,13 +11,16 @@
 // READING_FIXED_REVISION (pinTargets.ts), which the audio index serves above
 // the takes recorded with the old reading.
 // Only words the dictionary cannot supply. Wiktionary has a pronunciation for
-// "lasciviousness" (RP /ləˈsɪvɪ.əsnəs/) and it is read from there
-// (wiktionaryIpa.ts); it has none for these three, so their readings are the
-// app's own, written as phonemes.
+// "lasciviousness" (RP /ləˈsɪvɪ.əsnəs/) and for "Philistine" (RP /ˈfɪlɪstaɪn/),
+// and both are read from there (wiktionaryIpa.ts); it has none for these two, so
+// their readings are the app's own, written as phonemes.
+//
+// "grapegatherers" is one word in the Authorised Version, so it is read as one
+// word: a single stress mark per half, no second word boundary, and no hyphen
+// for the engine to break on ("grape" + "gatherers" came out as two words).
 export const SPEECH_READING_FIXES: Record<string, { ipa: string; soundsLike: string }> = {
   grapegatherers: { ipa: 'ˈɡreɪpˌɡæðərəz', soundsLike: 'GRAYP-gath-uh-rerz' },
   zarephath: { ipa: 'ˈzærəfæθ', soundsLike: 'ZAIR-uh-fath' },
-  philistines: { ipa: 'fɪˈlɪstɪnz', soundsLike: 'fih-LISS-tinz' },
 };
 
 export const SPEECH_READING_FIX_IPA: Record<string, string> = Object.fromEntries(
@@ -25,8 +28,9 @@ export const SPEECH_READING_FIX_IPA: Record<string, string> = Object.fromEntries
 );
 
 // Every word whose reading was added or corrected after the library was voiced.
-// The dictionary entry for "lasciviousness" is read from wiktionaryIpa.ts, but
-// it arrived late too, so its verses need the same fresh take.
-export const READING_REVOICE_WORDS = [...Object.keys(SPEECH_READING_FIXES), 'lasciviousness'];
+// The dictionary entries for "lasciviousness" and "Philistine" are read from
+// wiktionaryIpa.ts, but they arrived late too, so their verses need the same
+// fresh take.
+export const READING_REVOICE_WORDS = [...Object.keys(SPEECH_READING_FIXES), 'lasciviousness', 'philistines', 'philistine', 'chesed', 'hough', 'houghed', 'hai'];
 
 export const READING_FIXED_REVISION = 'p15';
