@@ -155,7 +155,11 @@ const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 
 export function pinnedIn(text: string) {
   text = normalizeSpeechText(text);
-  if (needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  // A verse printing one of the corrected silent-e verbs is a candidate in its
+  // own right. It used to count only through the words it prints besides, so a
+  // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
+  // Psalm 104:32) was never queued and kept its old take.
+  if (needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -175,7 +179,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${SPEECH_INPUT_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
