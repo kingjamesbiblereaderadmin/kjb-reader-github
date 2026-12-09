@@ -15,6 +15,8 @@
 
 import { loadPceBible, BOOK_ORDER, SUBSCRIPTS, COLOPHONS } from './biblePceData.ts';
 import { BOOK_CODES } from './bibleBookCodes.ts';
+import { normalizeSpeechText } from './normalizeSpeechText.ts';
+import { needsWholeWordRepair } from './spokenNameCorrections.ts';
 
 // Above every revision already filed for a note (the highest is h31), so a new
 // take always wins in the audio index.
@@ -51,9 +53,9 @@ export async function noteTargetsForBook(db: any, bookCodeValue: string) {
     });
   });
 
-  const revised = (ref: string) => `${ref}:${NOTE_REVISION}`;
+  const revised = (row) => `${row.ref}:${needsWholeWordRepair(normalizeSpeechText(row.text)) ? 'h41' : NOTE_REVISION}`;
   const have = new Set<string>();
-  const wanted = [...candidates.map((row) => row.ref), ...candidates.map((row) => revised(row.ref))];
+  const wanted = [...candidates.map((row) => row.ref), ...candidates.map(revised)];
   for (let at = 0; at < wanted.length; at += 500) {
     const page = await db.entities.TtsClip.filter(
       { voice: 'en-GB-RyanNeural', ref: { $in: wanted.slice(at, at + 500) } },
@@ -67,7 +69,7 @@ export async function noteTargetsForBook(db: any, bookCodeValue: string) {
   // is a placeholder from an earlier pass, so it counts as missing, exactly
   // like a note with no row.)
   const pending = candidates
-    .filter((row) => !have.has(revised(row.ref)))
-    .map((row) => ({ ...row, expected: revised(row.ref) }));
+    .filter((row) => !have.has(revised(row)))
+    .map((row) => ({ ...row, expected: revised(row) }));
   return { candidates, pending };
 }

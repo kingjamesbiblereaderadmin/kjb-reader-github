@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingPronunciationTargets } from '../../shared/pronunciationTargets.ts';
 import { AUDIO_VOICE, archiveBook, githubHeaders, loadAudioRelease, refreshBookArchive } from '../../shared/audioArchive.ts';
 import { pinTargetsForBook, namesPassComplete, PIN_REVISION } from '../../shared/pinTargets.ts';
+import { WHOLE_WORD_REVISION } from '../../shared/spokenNameCorrections.ts';
 import { hasBulkToken } from '../../shared/bulkToken.ts';
 
 // The GitHub Actions recording run carries the recorder's own token, so the
@@ -74,7 +75,7 @@ export default async function(req) {
     // takes are newer than its archive is therefore out of date even when none
     // of its plain recordings changed since the last refresh.
     const pinPage = await db.entities.TtsClip.filter(
-      { voice: AUDIO_VOICE, ref: { $regex: `:${PIN_REVISION}$` } },
+      { voice: AUDIO_VOICE, ref: { $regex: `:(?:${PIN_REVISION}|${WHOLE_WORD_REVISION})$` } },
       { sort: '-created_date', limit: 500 },
     );
     const pinNewest = new Map<string, string>();

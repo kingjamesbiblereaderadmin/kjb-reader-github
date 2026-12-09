@@ -15,6 +15,8 @@ import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
 import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
+import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
+import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -312,10 +314,9 @@ Object.assign(PRONOUNCE, BIBLE_NAME_READINGS_REST2);
 // The odd spellings no dictionary covers (rareWordReadings.ts): houghed,
 // pourtrayed, tekel, sabachthani and the rest.
 Object.assign(PRONOUNCE, RARE_WORD_READINGS);
-const PRONOUNCE_RE = new RegExp(
-  `\\b(${Object.keys(PRONOUNCE).sort((a, b) => b.length - a.length).join('|')})\\b`,
-  'gi',
-);
+// Whole tokens only. A second pass must not treat a generated syllable as a
+// different Bible name, or leave an apostrophe-S stranded after the respelling.
+const PRONOUNCE_RE = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
 
 // "-eth" verbs whose stem ends in a silent e. The generic split below cuts the
 // word at the stem ("tak-eth"), and a hyphen closes that syllable, so the engine
@@ -389,6 +390,7 @@ const WIKTIONARY_ARCHAIC_FLAT: Record<string, string> = Object.fromEntries(
 export const IPA_NAMES: Record<string, string> = {
   ...MOBY_IPA_NAMES,
   ...MOBY_IPA,
+  ...SPOKEN_NAME_IPA,
   ...WIKTIONARY_IPA_FLAT,
   ...WIKTIONARY_ARCHAIC_FLAT,
 };
@@ -399,7 +401,7 @@ export const IPA_NAMES: Record<string, string> = {
 const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
   ? `${ipa}ɪz`
   : /(?:p|t|k|f|θ)$/.test(ipa) ? `${ipa}s` : `${ipa}z`;
-for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT })) {
+for (const [word, ipa] of Object.entries({ ...MOBY_IPA_NAMES, ...MOBY_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
@@ -413,7 +415,15 @@ export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA
 export function respell(text: string) {
   return text.replace(
     PRONOUNCE_RE,
-    (word) => (hasIpa(word) ? word : (PRONOUNCE[word.toLowerCase()] || word).toLowerCase()),
+    (word) => {
+      const { root, suffix } = splitPossessive(word);
+      if (hasIpa(word) || hasIpa(root)) return word;
+      const reading = PRONOUNCE[root.toLowerCase()];
+      if (reading) return possessiveRespelling(reading.toLowerCase(), suffix);
+      // Earlier context rules can already have respelled a possessive, such as
+      // beloved's -> be-lov-ed's. Its ending must stay attached too.
+      return suffix && root.includes('-') ? possessiveRespelling(root.toLowerCase(), suffix) : word;
+    },
   );
 }
 

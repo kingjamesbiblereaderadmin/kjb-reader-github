@@ -15,7 +15,7 @@ import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
-import { pinTargetsForBook, namesPassComplete, totalPinCandidates, PIN_REVISION } from '../../shared/pinTargets.ts';
+import { pinTargetsForBook, pinPassProgress, PIN_REVISION } from '../../shared/pinTargets.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 // The speech service is the slow part (a few seconds a verse), so the pace is
@@ -387,10 +387,9 @@ export default async function (req) {
     // voice", because the library is not finished while they are outstanding:
     // a run that reported zero here was read as "nothing left", so the schedule
     // stopped after one pass and the re-voice crawled.
-    const namesDone = await namesPassComplete(db);
-    const namesLeft = namesDone
-      ? 0
-      : Math.max(0, (await totalPinCandidates(db)) - (await db.entities.TtsClip.count({ voice: VOICE, ref: { $regex: `:${PIN_REVISION}$` } })));
+    const nameProgress = await pinPassProgress(db);
+    const namesDone = nameProgress.complete;
+    const namesLeft = nameProgress.remaining;
 
     if (namesOnly) {
       const complete = namesDone;

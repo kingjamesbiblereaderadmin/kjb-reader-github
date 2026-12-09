@@ -16,7 +16,7 @@ import { secrets } from 'base44:runtime';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
-import { buildSsml } from '../../shared/azureSpeech.ts';
+import { buildSsml } from '../../shared/speechSsml.ts';
 
 const ENGINE = 'azure';
 

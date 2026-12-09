@@ -11,10 +11,11 @@ import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
 import { PRONOUNCE, IPA_NAMES, speechText } from './speechText.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { buildSsml } from './speechSsml.ts';
+import { SPOKEN_NAME_CORRECTIONS } from './spokenNameCorrections.ts';
 
 let inventory: any = null;
 const keyOf = (word: string) => word.toLowerCase().replace(/'s$/, '').replace(/-/g, '');
-const explicit = new Set([...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(MOBY_IPA_NAMES)]);
+const explicit = new Set([...Object.keys(SPOKEN_NAME_CORRECTIONS), ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(MOBY_IPA_NAMES)]);
 
 export async function bibleNameInventory() {
   if (inventory) return inventory;
@@ -53,7 +54,7 @@ export async function bibleNameInventory() {
     const ipa = IPA_NAMES[row.key] || null;
     const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
     const dictionaryReachesEngine = !!ipa && ssml.includes(`>${row.spelling.replace(/-/g, '')}</phoneme>`);
-    const sourceKind = source ? 'wiktionary' : ipa ? 'unverified_moby_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
+    const sourceKind = source ? 'wiktionary' : SPOKEN_NAME_CORRECTIONS[row.key] ? 'app_authored_whole_word' : ipa ? 'unverified_moby_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
     return { ...row, knownName, candidateOnly: !knownName, sourceKind, spoken, ipa, dictionaryReachesEngine, pronunciationVerified: false,
       ...(source ? { sourceEntry: source.entry, sourceRevision: source.revision } : {}) };
   }).sort((a, b) => a.key.localeCompare(b.key));

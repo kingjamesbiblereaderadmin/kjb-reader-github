@@ -22,6 +22,9 @@ import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 import { isSplitVerbForm } from './verbEndings.ts';
+import { normalizeSpeechText } from './normalizeSpeechText.ts';
+import { needsWholeWordRepair, WHOLE_WORD_REVISION } from './spokenNameCorrections.ts';
+import { splitPossessive } from './speechPossessives.ts';
 
 export const PIN_REVISION = 'p5';
 
@@ -70,9 +73,10 @@ const WORD_RE = /[A-Za-z][A-Za-z'-]*/g;
 const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 
 export function pinnedIn(text: string) {
-  if (HYPHEN_NAME.test(text)) return true;
+  text = normalizeSpeechText(text);
+  if (needsWholeWordRepair(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
-    const word = match[0].toLowerCase();
+    const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
     // ending the voice used to run together, needs a take voiced from the
     // corrected reading.
@@ -101,7 +105,8 @@ export async function pinCandidatesForBook(bookCode: string) {
       const text = processVerse(verse, { book, chapter: Number(chapter) }).text;
       if (!pinnedIn(text)) return;
       const ref = `${bookCode}:${chapter}:${verse.verse}`;
-      candidates.push({ ref, text, expected: `${ref}:${PIN_REVISION}` });
+      const revision = needsWholeWordRepair(normalizeSpeechText(text)) ? WHOLE_WORD_REVISION : PIN_REVISION;
+      candidates.push({ ref, text, expected: `${ref}:${revision}` });
     });
   });
   candidateCache.set(bookCode, candidates);
@@ -127,18 +132,21 @@ export async function totalPinCandidates(db: any) {
 // when the last book is done. Nothing is packed, built or sent to Google Play
 // until that has happened: a pack built mid-pass carries the old takes and the
 // release would ship without the corrected pronunciations.
-export async function namesPassComplete(db: any) {
+export async function pinPassProgress(db: any) {
   const page = await db.entities.TtsStat.filter({ key: 'pins_queue' }, { limit: 1 });
   const row = (page.items || page)[0];
-  if (!row || (row.book || '') !== '') return false;
-  // An empty cursor means the walk ended, not that every expected clip exists.
-  // Re-check exact keys so a newly targeted or missing name cannot be reported
-  // complete just because an older pass reached Revelation.
-  for (const bookCode of BOOK_CODES) {
-    const { pending } = await pinTargetsForBook(db, bookCode);
-    if (pending.length) return false;
+  let remaining = 0;
+  // Count exact missing references. Old p5 takes must not count as repaired p6
+  // takes, and duplicate rows must not make the remaining count hit zero early.
+  for (let at = 0; at < BOOK_CODES.length; at += 6) {
+    const books = await Promise.all(BOOK_CODES.slice(at, at + 6).map(code => pinTargetsForBook(db, code)));
+    remaining += books.reduce((total, book) => total + book.pending.length, 0);
   }
-  return true;
+  return { remaining, complete: !!row && (row.book || '') === '' && remaining === 0 };
+}
+
+export async function namesPassComplete(db: any) {
+  return (await pinPassProgress(db)).complete;
 }
 
 export async function pinTargetsForBook(db: any, bookCode: string) {
