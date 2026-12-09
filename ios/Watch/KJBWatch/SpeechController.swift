@@ -436,10 +436,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     // Ellipsis is a pause within the same utterance, not an
                     // audio-engine stop/start. Colophon/end cues retain their
                     // natural continuation unless they are the final text.
-                    if kind == .announcement || kind == .front {
-                        // Keep the clean full-stop boundary (an ellipsis caused
-                        // an unwanted transition sound), then use a line break for
-                        // a slightly longer breath before the first stanza/subscript.
+                    if kind == .announcement {
+                        // TEMPORARY ISOLATION TEST: do not append terminal
+                        // punctuation to the book/chapter announcement.
+                        // The announcement itself brings the artefact back;
+                        // test whether AVSpeech is producing it at the final
+                        // punctuation boundary rather than from the words.
+                    } else if kind == .front {
                         if !".!?;:…".contains(final) { text += "." }
                     }
                 default:
