@@ -440,12 +440,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                         // to the following stanza heading.
                         if final == "." {
                             text.removeLast()
-                            text += ","
+                            text += ",\n"
                         } else if !".!?;:,".contains(final) {
-                            text += ","
+                            text += ",\n"
+                        } else {
+                            text += "\n"
                         }
                     } else if !".!?;:…".contains(final) {
-                        text += "."
+                        // A line break after each verse gives tvOS speech a
+                        // deliberate breath before the next verse, without
+                        // splitting the continuous utterance or restarting audio.
+                        text += ".\n"
+                    } else {
+                        text += "\n"
                     }
                 }
                 #else
