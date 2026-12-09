@@ -1,5 +1,12 @@
 // The -eth helper must not rewrite place names, people or ordinal numbers.
 const NON_VERBS = /^(?:aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zereth|zoheleth|zoheth|bosheth|ishbosheth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
+// The same words as a plain list, so the native apps' pronunciation table can
+// carry them without parsing the pattern above.
+export const NON_VERB_WORDS = NON_VERBS.source
+  .replace(/^\^\(\?:/, '')
+  .replace(/\)\$$/, '')
+  .split('|');
+
 export function splitVerbEndings(text, silentE, hasIpa) {
   return text.replace(/\b(\w{3,})eth\b/g, (word, stem) => {
     if (NON_VERBS.test(word) || hasIpa(word)) return word;
@@ -14,7 +21,7 @@ export function splitVerbEndings(text, silentE, hasIpa) {
 // would wreck them. Each value is the stem as it is spoken: a doubled final
 // consonant comes off ("sittest" → "sit-est") and a long e is spelled out
 // ("seest" → "see-est").
-const EST_VERBS: Record<string, string> = {
+export const EST_VERBS: Record<string, string> = {
   'seest': 'see-est', 'doest': 'do-est', 'goest': 'go-est', 'knowest': 'know-est',
   'sittest': 'sit-est', 'bearest': 'bear-est', 'standest': 'stand-est', 'dwellest': 'dwell-est',
   'comest': 'com-est', 'givest': 'giv-est', 'takest': 'tak-est', 'makest': 'mak-est',

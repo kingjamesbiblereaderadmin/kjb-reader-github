@@ -23,7 +23,7 @@ const OBJECT_AFTER = /^(?:it|in|all|before|therein|them|out|the|unto|from|their|
 // the priority names from the app's own pronunciation audit, plus the archaic
 // forms it still gets wrong. Lower-case, because an all-caps syllable can make
 // a neural voice spell the word out letter by letter.
-const RESPELL: Record<string, string> = {
+export const RESPELL: Record<string, string> = {
   ahasuerus: 'uh-haz-yoo-air-us',
   artaxerxes: 'ar-tuh-zurk-seez',
   chedorlaomer: 'ked-or-lay-oh-mer',
