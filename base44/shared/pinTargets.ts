@@ -81,7 +81,15 @@ export function pinnedIn(text: string) {
   return false;
 }
 
-export async function pinTargetsForBook(db: any, bookCode: string) {
+// Which verses of a book print a pinned word. Reading the book's whole text
+// costs more than voicing a wave, and the answer only changes when the readings
+// do, so a warm worker keeps it: a run that picks the same book up again goes
+// straight to voicing instead of re-reading it.
+const candidateCache = new Map<string, { ref: string; text: string; expected: string }[]>();
+
+export async function pinCandidatesForBook(bookCode: string) {
+  const cached = candidateCache.get(bookCode);
+  if (cached) return cached;
   const bible: any = await loadPceBible();
   const index = BOOK_CODES.indexOf(bookCode);
   if (index < 0) throw new Error(`Unknown book code: ${bookCode}`);
@@ -96,6 +104,14 @@ export async function pinTargetsForBook(db: any, bookCode: string) {
       candidates.push({ ref, text, expected: `${ref}:${PIN_REVISION}` });
     });
   });
+  candidateCache.set(bookCode, candidates);
+  return candidates;
+}
+
+export async function pinTargetsForBook(db: any, bookCode: string) {
+  // The list of verses is cached; which of them already have their take is
+  // asked of the database every time, so a verse is never voiced twice.
+  const candidates = await pinCandidatesForBook(bookCode);
   const seen = new Set<string>();
   for (let at = 0; at < candidates.length; at += 500) {
     const page = await db.entities.TtsClip.filter(

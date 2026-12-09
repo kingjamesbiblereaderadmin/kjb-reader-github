@@ -27,10 +27,13 @@ const CONCURRENCY = 20;
 // minute for one account and refuses anything that looks like a burst. They go
 // up one at a time, spaced well under that ceiling, so a verse that has already
 // been voiced is never thrown away on a refusal.
-// GitHub refuses more than about eighty file uploads a minute for one account.
-// Recording is paced by this, not by the speech service (which voices far
-// faster than this allows), so the spacing sits just under that ceiling.
-const UPLOAD_INTERVAL_MS = 700;
+// Recording is paced by GitHub's upload ceiling, not by the speech service
+// (which voices far faster than this allows).
+// Spaced a little under the ceiling rather than a little over it: at 700ms the
+// run sat at 85 uploads a minute, GitHub refused one nearly every wave, and the
+// retry slept through the rest of the window. That is what made a run file a
+// single wave and then look idle for two minutes.
+const UPLOAD_INTERVAL_MS = 820;
 const SAVE_EVERY = 20;
 // Where the queue has got to. Kept in the database so a call picks up exactly
 // where the last one stopped instead of searching for the gap every time.
@@ -45,11 +48,6 @@ const NAMES_KEY = 'pins_queue';
 // the next one picks the work up immediately.
 const LOCK_KEY = 'record_lock';
 const LOCK_MS = 260000;
-// Set by any caller that found the recorder busy. The call holding the recorder
-// reads it between waves and hands the recorder over once the other call has
-// waited half a minute, so a queued run gets its turn instead of waiting out a
-// whole ten-minute window.
-const WAIT_KEY = 'record_waiting';
 const VERSE_TOTAL = 31102;
 
 // The speech service answers 429 when more requests arrive at once than it
@@ -116,16 +114,6 @@ async function releaseLock(db, id) {
   await db.entities.TtsStat.update(id, { updated: new Date(0).toISOString() });
 }
 
-// The waiting stamp: the time the queued caller first found the recorder busy,
-// or an empty stamp once nobody is waiting.
-async function setWaiting(db, waiting: boolean) {
-  const rows = await db.entities.TtsStat.filter({ key: WAIT_KEY }, { limit: 1 });
-  const row = (rows.items || rows)[0];
-  const body = { key: WAIT_KEY, updated: (waiting ? new Date() : new Date(0)).toISOString() };
-  if (row) await db.entities.TtsStat.update(row.id, body);
-  else await db.entities.TtsStat.create(body);
-}
-
 async function readCursor(db, key = QUEUE_KEY) {
   const rows = await db.entities.TtsStat.filter({ key });
   return (rows.items || rows)[0]?.book || '';
@@ -163,11 +151,9 @@ export default async function (req) {
 
     lockId = await takeLock(db);
     if (!lockId) {
-      await setWaiting(db, true).catch(() => {});
       const left = await progress(db);
       return Response.json({ busy: true, recorded: 0, remaining: left.remaining ?? 1, complete: false });
     }
-    await setWaiting(db, false).catch(() => {});
 
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
@@ -200,9 +186,6 @@ export default async function (req) {
     const failures: { ref: string; error: string }[] = [];
     const rows: any[] = [];
     let recorded = 0;
-    // Set when another caller is waiting for the recorder: the loops stop at
-    // the end of the wave in hand and the lock goes back.
-    let yieldNow = false;
     // A request is cut at five minutes, so the window has to end well before
     // that. Ten minutes was asked for here before, and every call was killed
     // mid-wave: the lock was never handed back, the next caller read it as busy
@@ -259,7 +242,9 @@ export default async function (req) {
           const message = String((error as Error)?.message || '');
           const refused = /secondary rate limit|\(403\)|\(429\)/.test(message);
           if (!refused || attempt >= 3) throw error;
-          await new Promise((resolve) => setTimeout(resolve, attempt * 45000));
+          // A short pause is enough for a burst refusal to clear; the long
+          // sleeps used to cost a whole wave's worth of the window.
+          await new Promise((resolve) => setTimeout(resolve, attempt * 20000));
         }
       }
     };
@@ -294,20 +279,16 @@ export default async function (req) {
       }
     };
 
-    // A run now works for ten minutes at a stretch, longer than the lock's
-    // four-minute staleness window, so the stamp is refreshed between waves.
-    // Without this another caller would read the run as dead and start a second
-    // one, voicing and paying for the same verses twice.
+    // The stamp is refreshed between waves, so a run that is working never reads
+    // as dead and no second caller starts voicing the same verses. Handing the
+    // recorder over mid-run used to
+    // cost more than it gave: every arriving call cut the run short after its
+    // first wave and the next one paid the setup again for one more wave, so the
+    // corrections advanced a wave at a time instead of a run at a time. A caller
+    // that finds the recorder busy simply steps aside, and the next run picks the
+    // work up from the same place.
     const touchLock = async () => {
       if (lockId) await db.entities.TtsStat.update(lockId, { updated: new Date().toISOString() }).catch(() => {});
-      try {
-        const waitingRows = await db.entities.TtsStat.filter({ key: WAIT_KEY }, { limit: 1 });
-        const waiting = (waitingRows.items || waitingRows)[0];
-        if (waiting && Date.now() - Date.parse(waiting.updated || '') > 30000) {
-          yieldNow = true;
-          await setWaiting(db, false);
-        }
-      } catch {}
     };
 
     // A verse in the plain queue has no audio at all, while a name re-voice only
@@ -319,8 +300,12 @@ export default async function (req) {
     const namesOnly = body.namesOnly === true;
     let bookIndex = BOOK_CODES.indexOf((await readCursor(db)) || BOOK_CODES[0]);
     if (bookIndex < 0) bookIndex = 0;
+    // The plain library is complete, so walking the books to look for a gap only
+    // spends the window the corrections need. One count decides it, and the walk
+    // comes straight back if a plain verse ever goes missing again.
+    const plainDone = (await progress(db)).complete;
 
-    while (!namesOnly && !yieldNow && bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap) {
+    while (!namesOnly && !plainDone && bookIndex < BOOK_CODES.length && Date.now() < deadline && recorded < cap) {
       const bookCode = BOOK_CODES[bookIndex];
       const { pending } = await pendingForBook(db, bookCode, true);
       if (!pending.length) {
@@ -330,7 +315,7 @@ export default async function (req) {
       }
       let at = 0;
       let filed = 0;
-      while (at < pending.length && Date.now() < deadline && recorded < cap && !yieldNow) {
+      while (at < pending.length && Date.now() < deadline && recorded < cap) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) filed += 1; }));
@@ -353,7 +338,7 @@ export default async function (req) {
     let nameBook = BOOK_CODES.indexOf((await readCursor(db, NAMES_KEY)) || BOOK_CODES[0]);
     if (nameBook < 0) nameBook = 0;
     let namesFiled = 0;
-    while (!yieldNow && nameBook < BOOK_CODES.length && Date.now() < deadline && namesFiled < cap) {
+    while (nameBook < BOOK_CODES.length && Date.now() < deadline && namesFiled < cap) {
       const bookCode = BOOK_CODES[nameBook];
       const { pending } = await pinTargetsForBook(db, bookCode);
       if (!pending.length) {
@@ -363,7 +348,7 @@ export default async function (req) {
       }
       let at = 0;
       let done = 0;
-      while (at < pending.length && Date.now() < deadline && namesFiled < cap && !yieldNow) {
+      while (at < pending.length && Date.now() < deadline && namesFiled < cap) {
         const wave = pending.slice(at, at + CONCURRENCY);
         at += wave.length;
         await Promise.all(wave.map(async (item) => { if (await fileOne(item)) { namesFiled += 1; done += 1; } }));
@@ -390,7 +375,7 @@ export default async function (req) {
     }
 
     const left = await progress(db);
-    const complete = bookIndex >= BOOK_CODES.length && left.complete;
+    const complete = (plainDone || bookIndex >= BOOK_CODES.length) && left.complete;
     const result = {
       recorded,
       names: {
