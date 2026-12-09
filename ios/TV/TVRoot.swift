@@ -1320,20 +1320,9 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
-                    HStack(spacing: 12) {
-                        Button { changeSpeed(-1) } label: {
-                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
-                        }
-                        .focused($focusedControl, equals: "listen-slower")
-                        .disabled(speed <= 1)
-                        Text("Speed \(min(8, speed))/8")
-                            .kjbFont(17)
-                        Button { changeSpeed(1) } label: {
-                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
-                        }
-                        .focused($focusedControl, equals: "listen-faster")
-                        .disabled(speed >= 8)
-                    }
+                    Text("Diagnostic speech rate: 0.15 (slowest)")
+                        .kjbFont(17)
+                        .accessibilityLabel("Temporary slow speech diagnostic rate")
                 }
 
                 playerPanel("Text") {
@@ -1495,12 +1484,15 @@ private struct TVReader: View {
     private func changeSpeed(_ step: Int) {
         let next = min(8, max(1, speed + step))
         guard next != speed else { return }
+        // Changing the stored speed after Stop must never restart narration.
+        // Only rebuild the utterance when it was genuinely playing; when
+        // paused or stopped, the new speed applies on the next manual Play.
+        let wasPlaying = speech.playing
+        let from = speech.current
         speed = next
-        if speech.active {
-            let from = speech.current
-            speech.stop()
-            listen(from: from)
-        }
+        guard wasPlaying, speech.active else { return }
+        speech.stop()
+        listen(from: from)
     }
 
     private func changeFont(_ step: Int) {
