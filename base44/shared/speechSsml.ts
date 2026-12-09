@@ -10,10 +10,15 @@ function ssmlBody(text: string, ipa: Record<string, string>) {
   while ((match = re.exec(text)) !== null) {
     const word = match[0];
     const possessive = word.match(/^(.+)('s)$/i);
-    const root = ipa[word.toLowerCase()] ? word : possessive?.[1] || word;
-    const said = ipa[root.toLowerCase()];
+    const wholeIpa = ipa[word.toLowerCase()];
+    const rootIpa = possessive ? ipa[possessive[1].toLowerCase()] : undefined;
+    // Keep the possessive inside the same phoneme as the name. A separate
+    // </phoneme>'s can be read as the letter S instead of an English ending.
+    const ending = rootIpa && /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(rootIpa) ? 'ɪz'
+      : rootIpa && /(?:p|t|k|f|θ)$/.test(rootIpa) ? 's' : 'z';
+    const said = wholeIpa || (rootIpa ? `${rootIpa}${ending}` : undefined);
     out += xmlEscape(text.slice(last, match.index));
-    out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(root)}</phoneme>${xmlEscape(word.slice(root.length))}` : xmlEscape(word);
+    out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(word)}</phoneme>` : xmlEscape(word);
     last = match.index + word.length;
   }
   return out + xmlEscape(text.slice(last));
