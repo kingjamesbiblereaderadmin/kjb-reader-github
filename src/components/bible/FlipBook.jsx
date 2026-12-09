@@ -720,11 +720,13 @@ export default React.forwardRef(function FlipBook({
     // ends before it — printed inside this chapter's flow when the two were
     // laid out together, otherwise as the next chapter's own opening page. It
     // was left blank whenever the flow had nothing on that page.
-    // `>=` rather than `===`: a page count that came out one short left the
-    // facing page past the last one rendered as bare paper. Any page beyond this
-    // chapter's own pages carries the next chapter on, and only the very end of
-    // Revelation (nothing follows) is ever left empty.
-    if (index >= pageCount && following && spread
+    // A spread never shows bare paper on either side. Any page past this
+    // chapter's own text (the left one included, which a short chapter could
+    // leave empty) carries the next chapter on. Only the very end of Revelation,
+    // where nothing follows, is ever left blank.
+    const ownPages = (chapterLayout[0]?.endPage ?? 0) + 1;
+    const pastOwnText = index >= front.length && index - front.length >= ownPages;
+    if (following && spread && (index >= pageCount || pastOwnText)
       && (!fillLastPage || !followingEntry || followingEntry.page > index - front.length)) return (
       <BookContinuation passage={following} {...{ side, padLeft, padRight, padTop, ruleGap, footerHeight, textW, textH, contentsH, zoomLevel, fontFamilyValue, isCursive, flowProps, textStyle, paragraphs }} />
     );
