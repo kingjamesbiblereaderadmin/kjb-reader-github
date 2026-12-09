@@ -267,9 +267,6 @@ private struct TVBookList: View {
     let pick: (BookInfo) -> Void
 
     var body: some View {
-        // Handle vertical remote movement explicitly; this avoids tvOS losing
-        // navigation between lazy rows after returning from a pushed page.
-        ScrollViewReader { proxy in
         GeometryReader { geometry in
             // Keep individual rows compact with modest breathing room. The larger
             // separation belongs between the Menu, Old Testament and New Testament sections.
@@ -317,7 +314,6 @@ private struct TVBookList: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                             .focused(focus, equals: .page(item))
-                            .id(TVFocus.page(item))
                             .buttonStyle(TVMenuRowStyle())
                             .focusEffectDisabled()
                         }
@@ -360,30 +356,8 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            // Handle the Siri Remote on the actual scrolling view. Attaching
-            // this to the surrounding GeometryReader can leave the ScrollView
-            // consuming focus movement without delivering the command here.
-            .onMoveCommand { direction in
-                guard direction == .up || direction == .down else { return }
-                let rows = order
-                let current = focus.wrappedValue
-                let index = current.flatMap { rows.firstIndex(of: $0) }
-                let nextIndex: Int
-                if let index {
-                    nextIndex = index + (direction == .down ? 1 : -1)
-                } else {
-                    nextIndex = direction == .down ? 0 : rows.count - 1
-                }
-                guard rows.indices.contains(nextIndex) else { return }
-                let next = rows[nextIndex]
-                focus.wrappedValue = next
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    proxy.scrollTo(next, anchor: .center)
-                }
-            }
         }
         .frame(maxHeight: .infinity)
-        }
     }
 
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
@@ -436,7 +410,6 @@ private struct TVBookList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .focused(focus, equals: .page(.testament(key)))
-        .id(TVFocus.page(.testament(key)))
         .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
@@ -486,7 +459,6 @@ private struct TVBookList: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .focused(focus, equals: .book(b.abbr))
-        .id(TVFocus.book(b.abbr))
         .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
@@ -969,7 +941,7 @@ private struct TVReader: View {
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 8)
-                        // Diagnostic build: narration reads without visual highlighting.
+                        .modifier(SpeakingGlow(on: speech.spoken == .front))
                 }
             }
             .padding(.bottom, 4)
@@ -1002,7 +974,7 @@ private struct TVReader: View {
                             )
                             .focusable(true)
                             .focused($focusedBlock, equals: "end")
-                            // Diagnostic build: no spoken-part highlighting.
+                            .modifier(SpeakingGlow(on: speech.spoken == .end))
                             // Owner 2026-12-05: the page can find the closing
                             // words by this name and follow them down.
                             .id("end")
@@ -1384,13 +1356,13 @@ private struct TVReader: View {
         .padding(.top, 8)
         .padding(.bottom, 8)
         .id("top")
-        // Diagnostic build: no announcement highlighting.
+        .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
     private func verseRow(_ verse: Verse) -> some View {
         // Owner 2026-12-05: while the stanza's name is being said, the stanza is
         // the light on the page and the verse below it waits its turn.
-        let speaking = false // Diagnostic build: render plain, unhighlighted Bible text.
+        let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         // Owner 2026-12-05: the watch draws no rule above a stanza's first verse,
         // and neither does this now: the rule under the docked head sits right
         // above the stanza the reading has reached, so a second line there read
@@ -1413,10 +1385,18 @@ private struct TVReader: View {
                     .padding(.bottom, 7)
                     .background(
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.clear)
+                            .fill(speech.spoken == .heading(verse.n)
+                                  ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
             }
-            // Plain text only: speech still runs, but does not animate or mark words.
+            if speaking {
+                let words = AttributedString.numberedVerseText(verse, size: textSize,
+                                                               numberSize: textSize * 0.66, face: face)
+                let skip = max(0, String(words.characters).count - verse.t.plainVerse.count)
+                TVSpokenVerse(text: verseText(verse), skip: skip, meter: speech.meter)
+            } else {
+                verseText(verse)
+            }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1451,7 +1431,19 @@ private struct TVReader: View {
     private func verseText(_ verse: Verse) -> Text {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                        numberSize: textSize * 0.66, face: face)
-        // Diagnostic build: do not mark search terms or the selected search verse.
+        // Owner 2026-12-04: from search, only the chosen verse is washed, so the
+        // reader shows the verse that was clicked rather than every match.
+        if let chosen = highlightVerse {
+            guard verse.n == chosen else { return Text(words) }
+            // Owner 2026-12-04: in the reader only the search term is marked,
+            // the same way the results mark it, instead of the whole verse.
+            if let term = markTerm, !term.isEmpty { return Text(words.marking(term)) }
+            // Owner 2026-12-05: the keyword is the mark. With no term to mark,
+            // the verse stays plain rather than being washed whole.
+            return Text(words)
+        }
+        // Owner 2026-12-04: nothing is washed outside a search, so a term left
+        // over from an earlier search never lights the chapter up again.
         return Text(words)
     }
 

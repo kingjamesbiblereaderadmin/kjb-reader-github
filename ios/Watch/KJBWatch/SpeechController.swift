@@ -217,14 +217,46 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 else { return }
             Task { @MainActor [weak self] in
                 guard let self, self.enginePriming else { return }
-                self.enginePriming = false
-                self.enginePrimed = true
-                self.note("SILENT SPEECH ENGINE WARM-UP COMPLETE")
-                let pending = self.pendingStart
-                self.pendingStart = nil
-                pending?()
+                // write() renders into a buffer and never opens the audio
+                // output. The stray sound only happens on the very first
+                // utterance spoken by the real synthesizer, so warm that one
+                // too: speak a silent utterance through it and wait for it.
+                self.warmOutputPath()
             }
         }
+    }
+
+    private var warmUtteranceID: ObjectIdentifier?
+
+    /// Speaks one volume-0 utterance through the real synthesizer so its output
+    /// path is already running before the first audible chapter begins.
+    private func warmOutputPath() {
+        guard warmUtteranceID == nil else { return }
+        let silent = AVSpeechUtterance(string: "Amen.")
+        silent.voice = Self.standardBritishVoice()
+        silent.rate = speechRate(8)
+        silent.volume = 0
+        silent.preUtteranceDelay = 0
+        silent.postUtteranceDelay = 0
+        warmUtteranceID = ObjectIdentifier(silent)
+        note("SILENT OUTPUT WARM-UP STARTED")
+        synthesizer.speak(silent)
+        // Never let Play wait on the warm-up for long.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            self?.finishWarmUp()
+        }
+    }
+
+    private func finishWarmUp() {
+        guard enginePriming else { return }
+        enginePriming = false
+        enginePrimed = true
+        warmUtteranceID = nil
+        note("SILENT SPEECH ENGINE WARM-UP COMPLETE")
+        let pending = pendingStart
+        pendingStart = nil
+        pending?()
     }
     #endif
 
@@ -789,6 +821,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        didCancel utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
+                #if os(tvOS)
+                if let self, self.warmUtteranceID == ObjectIdentifier(utterance) {
+                    self.finishWarmUp()
+                    return
+                }
+                #endif
                 guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
                 self.note("SYNTH DID CANCEL; active=\(self.active); cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking)")
                 #if os(tvOS)
@@ -803,6 +841,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                #if os(tvOS)
+                if self.warmUtteranceID == ObjectIdentifier(utterance) {
+                    self.finishWarmUp()
+                    return
+                }
+                #endif
                 guard self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
 
