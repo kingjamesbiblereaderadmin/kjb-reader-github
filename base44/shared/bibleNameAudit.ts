@@ -47,7 +47,8 @@ export async function bibleNameInventory() {
   for (const [ref, text] of Object.entries(COLOPHONS)) add(text, `${ref}: subscription`);
   const rows = [...words.values()].filter(row => explicit.has(row.key) || row.capital > 0).map(row => {
     const knownName = explicit.has(row.key) || (row.capital > 0 && !!PRONOUNCE[row.key]);
-    const spoken = speechText(row.spelling).text;
+    // A bare Nun or Ain is a Psalm 119 stanza. In verses it is a name.
+    const spoken = speechText(`${row.spelling} here.`).text.replace(/ here\.$/, '');
     const source = WIKTIONARY_IPA[row.key] || WIKTIONARY_ARCHAIC[row.key];
     const ipa = IPA_NAMES[row.key] || null;
     const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);

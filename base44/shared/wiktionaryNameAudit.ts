@@ -6,7 +6,7 @@ const engineIpa = (ipa: string) => ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r'
 function inspectPage(page: any) {
   const revision = page.revisions?.[0];
   const english = englishSection(revision?.slots?.main?.content || '');
-  const base = { entry: page.title, revision: revision?.revid || null, url: revision ? `https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(page.title)}&oldid=${revision.revid}#English` : null };
+  const base = { entry: page.title, properNoun: /={3,6}\s*Proper noun\s*={3,6}/.test(english), revision: revision?.revid || null, url: revision ? `https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(page.title)}&oldid=${revision.revid}#English` : null };
   if (page.missing !== undefined) return { ...base, status: 'missing_entry' };
   if (!english) return { ...base, status: 'no_english_entry' };
   const sections = [...english.matchAll(/(={3,6})\s*Pronunciation\s*\1\s*\n([\s\S]*?)(?=\n={3,6}[^=]|$)/g)];
