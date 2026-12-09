@@ -858,7 +858,10 @@ html.kjb-native-ios select {
   height: 100vh;
   left: calc(-1 * env(safe-area-inset-left, 0px));
   right: calc(-1 * env(safe-area-inset-right, 0px));
-  background: transparent;
+  /* Opaque: the band itself is painted in the page colour, so verses passing
+     behind it must be hidden here too — a transparent strip let the text slide
+     visibly through the gap between the toolbar and the heading. */
+  background: hsl(var(--background));
   pointer-events: none;
 }
 

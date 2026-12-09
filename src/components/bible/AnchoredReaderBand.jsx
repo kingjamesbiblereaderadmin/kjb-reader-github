@@ -9,7 +9,7 @@ export default function AnchoredReaderBand({ top, children, columnMode = false }
     <div
       id="kjb-anchored-heading"
       data-kjb-anchored-band
-      className={`print:static sticky z-[95] -mx-5 sm:-mx-8 lg:-mx-12 px-5 sm:px-8 lg:px-12 bg-transparent ${columnMode ? "pt-5 pb-4 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-3 after:bg-transparent" : "pt-2 pb-4"}} [&>div:last-child]:mb-0`}
+      className={`print:static sticky z-[95] -mx-5 sm:-mx-8 lg:-mx-12 px-5 sm:px-8 lg:px-12 bg-background ${columnMode ? "pt-5 pb-4 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-3 after:bg-transparent" : "pt-2 pb-4"}} [&>div:last-child]:mb-0`}
       style={{ top }}
     >
       {children}
