@@ -236,19 +236,36 @@ export default async function (req) {
       recorded += fresh.length;
     };
 
-    // Uploads stay one at a time and spaced, but each starts as soon as its own
-    // clip is voiced — the next verses are being spoken meanwhile.
+    // Uploads are spaced on the way out, but a few are in flight at once. Each
+    // POST to GitHub takes about four seconds, and running them strictly one
+    // after another made a wave of twenty take nearly two minutes — the run
+    // filed about eleven verses a minute while the ceiling is nearer seventy.
+    // Four in flight fills that ceiling and the spacing still keeps the starts
+    // apart, so GitHub does not see the burst it refuses.
+    const UPLOAD_IN_FLIGHT = 4;
+    let uploadsInFlight = 0;
+    const uploadWaiters: (() => void)[] = [];
+    const takeSlot = () => new Promise<void>((resolve) => {
+      const grant = () => { uploadsInFlight += 1; resolve(); };
+      if (uploadsInFlight < UPLOAD_IN_FLIGHT) grant();
+      else uploadWaiters.push(grant);
+    });
+    const freeSlot = () => {
+      uploadsInFlight -= 1;
+      const next = uploadWaiters.shift();
+      if (next) next();
+    };
     let nextUploadAt = 0;
-    let uploads: Promise<void> = Promise.resolve();
-    const pacedUpload = (work: () => Promise<void>) => {
-      const run = uploads.then(async () => {
+    const pacedUpload = async (work: () => Promise<void>) => {
+      await takeSlot();
+      try {
         const wait = nextUploadAt - Date.now();
         if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
         nextUploadAt = Date.now() + UPLOAD_INTERVAL_MS;
         await work();
-      });
-      uploads = run.then(() => {}, () => {});
-      return run;
+      } finally {
+        freeSlot();
+      }
     };
 
     // GitHub refuses bursts outright. A verse that has already been voiced is
@@ -390,6 +407,14 @@ export default async function (req) {
     const nameProgress = await pinPassProgress(db);
     const namesDone = nameProgress.complete;
     const namesLeft = nameProgress.remaining;
+    // Written down so the word-timing step can see it with one read and stand
+    // aside while the corrections are still being voiced: measuring takes this
+    // pass is about to replace spends the run window the corrections need.
+    const leftRows = await db.entities.TtsStat.filter({ key: 'names_remaining' }, { limit: 1 });
+    const leftRow = (leftRows.items || leftRows)[0];
+    const leftBody = { verses: namesLeft, updated: new Date().toISOString() };
+    if (leftRow) await db.entities.TtsStat.update(leftRow.id, leftBody);
+    else await db.entities.TtsStat.create({ key: 'names_remaining', ...leftBody });
 
     if (namesOnly) {
       const complete = namesDone;

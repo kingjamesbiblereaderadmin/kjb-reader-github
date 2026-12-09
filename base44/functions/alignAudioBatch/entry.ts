@@ -39,6 +39,26 @@ export default async function(req) {
     // while this queue stood still. A single clip passed by id is unaffected:
     // that is the alignment of one recording just made.
     if (body.backfill === true) {
+      // The corrected takes are still being voiced. Measuring word timing on the
+      // takes that pass is about to replace spends the run window the corrections
+      // need, so this queue stands aside until the walk reports it is done.
+      const nameRows = await db.entities.TtsStat.filter({ key: 'names_remaining' }, { limit: 1 });
+      const namesLeft = Number((nameRows.items || nameRows)[0]?.verses) || 0;
+      if (namesLeft > 0) {
+        const unmeasured = await db.entities.TtsClip.count({
+          ...recordingTimingQuery(''),
+          $or: [{ timing_version: { $exists: false } }, { timing_version: null }, { timing_version: -1 }],
+        });
+        return Response.json({
+          aligned: 0,
+          reused: 0,
+          remaining: unmeasured,
+          needsReview: 0,
+          complete: false,
+          deferred: false,
+          waitingForCorrections: namesLeft,
+        });
+      }
       const voiced = await db.entities.TtsClip.count({ voice: 'en-GB-RyanNeural', ref: { $regex: ':p3$' } });
       if (voiced < 31102) {
         const pending = await db.entities.TtsClip.count({
