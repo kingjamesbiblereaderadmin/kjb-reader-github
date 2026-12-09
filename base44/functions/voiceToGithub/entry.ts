@@ -66,6 +66,26 @@ async function voiceWithRetry(text: string) {
   throw new Error('Speech service did not answer');
 }
 
+const AUDIO_REPO = 'https://api.github.com/repos/kingjamesbiblereaderadmin/kjb-reader-github';
+
+// The recording run on GitHub stops chaining itself as soon as one pass voices
+// nothing (the recorder was held by another caller, or GitHub was refusing
+// uploads), and the library then sat frozen for an hour until a run was started
+// by hand. The recorder now queues its own successor for as long as verses are
+// left, so those pauses cost a few minutes instead of the rest of the day.
+async function queueNextRun(headers: Record<string, string>) {
+  try {
+    const runs = await fetch(`${AUDIO_REPO}/actions/workflows/record-bible-audio.yml/runs?per_page=5`, { headers }).then((response) => response.json());
+    const active = (runs?.workflow_runs || []).some((run: any) => ['queued', 'in_progress', 'waiting', 'requested'].includes(run.status));
+    if (active) return;
+    await fetch(`${AUDIO_REPO}/actions/workflows/record-bible-audio.yml/dispatches`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main' }),
+    });
+  } catch {}
+}
+
 async function sha256Hex(text: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -376,6 +396,7 @@ export default async function (req) {
       const complete = namesDone;
       await releaseLock(db, lockId);
       lockId = null;
+      if (!complete) await queueNextRun(headers);
       return Response.json({
         names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
         remaining: namesLeft,
@@ -402,6 +423,7 @@ export default async function (req) {
     };
     await releaseLock(db, lockId);
     lockId = null;
+    if (!complete) await queueNextRun(headers);
     return Response.json(result);
   } catch (error) {
     if (lockId && db) await releaseLock(db, lockId).catch(() => {});
