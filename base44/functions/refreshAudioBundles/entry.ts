@@ -94,6 +94,13 @@ export default async function(req) {
         if (result.waitingForTiming) return Response.json({ updatedBooks, remainingBooks: pending.length - updatedBooks.length, waitingForTiming: book });
         updatedBooks.push(result);
         await save(total - pending.length + updatedBooks.length);
+        // A live pass can outlast the 240s staleness window: one big book's
+        // download and upload alone can take a minute on top of the pass
+        // deadline. Another refresher then takes the lock and works the same
+        // books, deletes an archive this pass is still downloading, and the
+        // download answers 404. Touching the stamp between books keeps the lock
+        // honest while still letting a run that really died be taken over.
+        await db.entities.TtsStat.update(lock.id, { updated: new Date().toISOString() }).catch(() => {});
       }
       return Response.json({ updatedBooks, remainingBooks: pending.length - updatedBooks.length, complete: updatedBooks.length === pending.length });
     } finally {
