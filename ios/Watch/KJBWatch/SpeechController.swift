@@ -105,6 +105,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private let synthesizer = AVSpeechSynthesizer()
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
+    /// Every utterance of the current reading, mapped to where its text begins
+    /// in the full plan. The Apple TV speaks the opening (book/chapter, subscript,
+    /// stanza heading) as short utterances with a pause after each; callbacks
+    /// are shifted by this offset so the cue map stays valid.
+    private var utteranceBases: [ObjectIdentifier: Int] = [:]
+    private func owns(_ utterance: AVSpeechUtterance) -> Bool {
+        utteranceBases[ObjectIdentifier(utterance)] != nil
+    }
+    #if os(tvOS)
+    /// Pause after each opening phrase before the next one begins.
+    private static let openingPause: TimeInterval = 0.5
+    #endif
     private var generation: UInt64 = 0
     private var completion: (() -> Void)?
     private var litCue = -1
@@ -507,22 +519,53 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return
         }
 
-        let utterance = AVSpeechUtterance(string: plan.0)
-        utterance.rate = speechRate(speed)
-        #if os(visionOS)
-        utterance.voice = nil
-        #elseif os(watchOS)
-        utterance.voice = Self.watchVoice()
-        #else
-        utterance.voice = Self.standardBritishVoice()
+        func makeUtterance(_ string: String) -> AVSpeechUtterance {
+            let made = AVSpeechUtterance(string: string)
+            made.rate = speechRate(speed)
+            #if os(visionOS)
+            made.voice = nil
+            #elseif os(watchOS)
+            made.voice = Self.watchVoice()
+            #else
+            made.voice = Self.standardBritishVoice()
+            #endif
+            #if os(watchOS)
+            made.preUtteranceDelay = 0.25
+            #endif
+            made.postUtteranceDelay = 0.15
+            return made
+        }
+
+        var pieces: [(utterance: AVSpeechUtterance, base: Int)] = []
+        #if os(tvOS)
+        // Speak each opening cue (book/chapter, subscript, stanza heading) as its
+        // own short utterance with a pause after it, then the verses as one
+        // continuous utterance. Mid-chapter stanza headings stay inline.
+        let nsPlan = plan.0 as NSString
+        let firstVerse = plan.1.firstIndex { cue in
+            if case .verse = cue.kind { return true } else { return false }
+        }
+        if let firstVerse, firstVerse > 0 {
+            for index in 0..<firstVerse {
+                let start = plan.1[index].range.location
+                let end = plan.1[index + 1].range.location
+                let piece = nsPlan.substring(with: NSRange(location: start, length: end - start))
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !piece.isEmpty else { continue }
+                let opening = makeUtterance(piece)
+                opening.postUtteranceDelay = Self.openingPause
+                pieces.append((opening, start))
+            }
+            let verseStart = plan.1[firstVerse].range.location
+            pieces.append((makeUtterance(nsPlan.substring(from: verseStart)), verseStart))
+        }
         #endif
-        #if os(watchOS)
-        utterance.preUtteranceDelay = 0.25
-        #endif
-        utterance.postUtteranceDelay = 0.15
+        if pieces.isEmpty { pieces = [(makeUtterance(plan.0), 0)] }
+        let utterance = pieces[pieces.count - 1].utterance
 
         cues = plan.1
         utteranceID = ObjectIdentifier(utterance)
+        utteranceBases = Dictionary(uniqueKeysWithValues: pieces.map { (ObjectIdentifier($0.utterance), $0.base) })
         #if os(tvOS)
         onWillStart?()
         #endif
@@ -540,7 +583,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); rate=\(String(format: "%.2f", utterance.rate)); voice=\(utterance.voice?.name ?? "system"); preDelay=\(utterance.preUtteranceDelay); postDelay=\(utterance.postUtteranceDelay)")
         diagnostic("AUDIO AT SPEAK REQUEST: \(audioSnapshot())")
         #endif
-        synthesizer.speak(utterance)
+        for piece in pieces { synthesizer.speak(piece.utterance) }
         // A request token guards the startup state if Stop or a new chapter
         // arrives before AVSpeechSynthesizer sends its first delegate callback.
         Task { @MainActor [weak self] in
@@ -622,12 +665,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         completion = nil
         pauseOnStart = false
         utteranceID = nil
+        let hadQueuedSpeech = !utteranceBases.isEmpty
+        utteranceBases.removeAll()
         cues.removeAll(keepingCapacity: false)
         litCue = -1
         lastCallbackLocation = -1
         meter.value = 0
         meter.characterOffset = 0
-        if synthesizer.isSpeaking || synthesizer.isPaused {
+        if hadQueuedSpeech || synthesizer.isSpeaking || synthesizer.isPaused {
             synthesizer.stopSpeaking(at: .immediate)
         }
         playing = false
@@ -651,7 +696,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
-    private func apply(_ range: NSRange) {
+    private func apply(_ rawRange: NSRange, base: Int = 0) {
+        let range = NSRange(location: rawRange.location + base, length: rawRange.length)
         guard range.location >= lastCallbackLocation else {
             return
         }
@@ -749,9 +795,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // backlog, making the highlight trail the spoken audio.
         if Thread.isMainThread {
             MainActor.assumeIsolated {
-                guard self.utteranceID == ObjectIdentifier(utterance),
-                      self.active else { return }
-                self.apply(characterRange)
+                guard self.owns(utterance), self.active else { return }
+                self.apply(characterRange,
+                           base: self.utteranceBases[ObjectIdentifier(utterance)] ?? 0)
             }
             return
         }
@@ -766,9 +812,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             guard let self else { return }
             MainActor.assumeIsolated {
                 guard let pending = self.callbackMailbox.take(),
-                      self.utteranceID == pending.utterance,
+                      self.utteranceBases[pending.utterance] != nil,
                       self.active else { return }
-                self.apply(pending.range)
+                self.apply(pending.range,
+                           base: self.utteranceBases[pending.utterance] ?? 0)
             }
         }
     }
@@ -777,7 +824,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        didStart utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                guard let self, self.owns(utterance) else { return }
                 self.note("SYNTH DID START; isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH START: \(self.audioSnapshot())")
@@ -795,7 +842,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        didPause utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                guard let self, self.owns(utterance) else { return }
                 self.note("SYNTH DID PAUSE; cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH PAUSE: \(self.audioSnapshot())")
@@ -808,7 +855,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                                        didContinue utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                guard let self, self.owns(utterance) else { return }
                 self.note("SYNTH DID CONTINUE; cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH CONTINUE: \(self.audioSnapshot())")
@@ -827,7 +874,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     return
                 }
                 #endif
-                guard let self, self.utteranceID == ObjectIdentifier(utterance) else { return }
+                guard let self, self.owns(utterance) else { return }
                 self.note("SYNTH DID CANCEL; active=\(self.active); cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH CANCEL: \(self.audioSnapshot())")
@@ -857,6 +904,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.diagnostic("AUDIO AT SYNTH FINISH: \(self.audioSnapshot())")
                 #endif
                 self.utteranceID = nil
+                self.utteranceBases.removeAll()
                 self.cues.removeAll(keepingCapacity: false)
                 self.current = nil
                 self.spoken = nil
