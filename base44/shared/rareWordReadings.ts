@@ -51,6 +51,10 @@ export const RARE_WORD_READINGS: Record<string, string> = {
   pourtrayed: 'por-TRAYD',
   ospray: 'OSS-pray',
   gier: 'JY-er',
+  // Daniel 9:27, "the overspreading of abominations". Wiktionary has the plain
+  // "overspread" (/ˌəʊvəˈspred/) but not the -ing form the verse prints, so the
+  // voice read it from its letters; this carries that same stress onto it.
+  overspreading: 'oh-vuh-SPRED-ing',
   tekel: 'TEE-kel',
   sabachthani: 'suh-BAK-thah-ny',
   eleloheisrael: 'el-el-oh-hay-IZ-ray-el',
