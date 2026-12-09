@@ -8961,6 +8961,1954 @@
       "revision": 80766490,
       "url": "https://en.wiktionary.org/w/index.php?title=lentiles&oldid=80766490#English",
       "status": "no_english_entry"
+    },
+    {
+      "key": "lucifer",
+      "spelling": "Lucifer",
+      "entry": "Lucifer",
+      "properNoun": true,
+      "revision": 95421701,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lucifer&oldid=95421701#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈluːsɪfə",
+      "ipa": "ˈluːsɪfə",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈluːsɪfə/|a=RP}}"
+    },
+    {
+      "key": "lucius",
+      "spelling": "Lucius",
+      "entry": "Lucius",
+      "properNoun": true,
+      "revision": 95938944,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lucius&oldid=95938944#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈluːsɪəs",
+      "ipa": "ˈluːsɪəs",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈluːsɪəs/|/ˈluːʃəs/|a=UK}}"
+    },
+    {
+      "key": "lud",
+      "spelling": "Lud",
+      "entry": "Lud",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "ludim",
+      "spelling": "Ludim",
+      "entry": "Ludim",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "luhith",
+      "spelling": "Luhith",
+      "entry": "Luhith",
+      "properNoun": true,
+      "revision": 95939009,
+      "url": "https://en.wiktionary.org/w/index.php?title=Luhith&oldid=95939009#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "luke",
+      "spelling": "Luke",
+      "entry": "Luke",
+      "properNoun": true,
+      "revision": 96128601,
+      "url": "https://en.wiktionary.org/w/index.php?title=Luke&oldid=96128601#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "luːk",
+      "ipa": "luːk",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/luːk/|a=RP}}"
+    },
+    {
+      "key": "lust",
+      "spelling": "Lust",
+      "entry": "Lust",
+      "properNoun": false,
+      "revision": 95824666,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lust&oldid=95824666#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "luz",
+      "spelling": "Luz",
+      "entry": "Luz",
+      "properNoun": true,
+      "revision": 93487356,
+      "url": "https://en.wiktionary.org/w/index.php?title=Luz&oldid=93487356#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "lycaonia",
+      "spelling": "Lycaonia",
+      "entry": "Lycaonia",
+      "properNoun": true,
+      "revision": 93039267,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lycaonia&oldid=93039267#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "lycia",
+      "spelling": "Lycia",
+      "entry": "Lycia",
+      "properNoun": true,
+      "revision": 93568222,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lycia&oldid=93568222#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈlɪʃi.ə",
+      "ipa": "ˈlɪʃi.ə",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈlɪʃi.ə/|/ˈlɪʃə/|/ˈlɪsi.ə/}}"
+    },
+    {
+      "key": "lydda",
+      "spelling": "Lydda",
+      "entry": "Lydda",
+      "properNoun": true,
+      "revision": 90492800,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lydda&oldid=90492800#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "lydia",
+      "spelling": "Lydia",
+      "entry": "Lydia",
+      "properNoun": true,
+      "revision": 95953247,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lydia&oldid=95953247#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈlɪ.di.ə",
+      "ipa": "ˈlɪ.di.ə",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈlɪ.di.ə/}}"
+    },
+    {
+      "key": "lydians",
+      "spelling": "Lydians",
+      "entry": "Lydians",
+      "properNoun": false,
+      "revision": 55563227,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lydians&oldid=55563227#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "lying",
+      "spelling": "Lying",
+      "entry": "Lying",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "lysanias",
+      "spelling": "Lysanias",
+      "entry": "Lysanias",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "lysias",
+      "spelling": "Lysias",
+      "entry": "Lysias",
+      "properNoun": false,
+      "revision": 90697405,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lysias&oldid=90697405#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "lystra",
+      "spelling": "Lystra",
+      "entry": "Lystra",
+      "properNoun": false,
+      "revision": 90492937,
+      "url": "https://en.wiktionary.org/w/index.php?title=Lystra&oldid=90492937#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "maacah",
+      "spelling": "Maacah",
+      "entry": "Maacah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maachah",
+      "spelling": "Maachah",
+      "entry": "Maachah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maachathi",
+      "spelling": "Maachathi",
+      "entry": "Maachathi",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maachathite",
+      "spelling": "Maachathite",
+      "entry": "Maachathite",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maachathites",
+      "spelling": "Maachathites",
+      "entry": "Maachathites",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maadai",
+      "spelling": "Maadai",
+      "entry": "Maadai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maadiah",
+      "spelling": "Maadiah",
+      "entry": "Maadiah",
+      "properNoun": true,
+      "revision": 90142550,
+      "url": "https://en.wiktionary.org/w/index.php?title=Maadiah&oldid=90142550#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "maai",
+      "spelling": "Maai",
+      "entry": "Maai",
+      "properNoun": false,
+      "revision": 92239739,
+      "url": "https://en.wiktionary.org/w/index.php?title=Maai&oldid=92239739#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "maalehacrabbim",
+      "spelling": "Maaleh-acrabbim",
+      "entry": "Maaleh-acrabbim",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maarath",
+      "spelling": "Maarath",
+      "entry": "Maarath",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maaseiah",
+      "spelling": "Maaseiah",
+      "entry": "Maaseiah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maasiai",
+      "spelling": "Maasiai",
+      "entry": "Maasiai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maath",
+      "spelling": "Maath",
+      "entry": "Maath",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maaz",
+      "spelling": "Maaz",
+      "entry": "Maaz",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maaziah",
+      "spelling": "Maaziah",
+      "entry": "Maaziah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "macedonia",
+      "spelling": "Macedonia",
+      "entry": "Macedonia",
+      "properNoun": true,
+      "revision": 96181637,
+      "url": "https://en.wiktionary.org/w/index.php?title=Macedonia&oldid=96181637#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˌmæs.əˈdəʊ.nɪ.ə",
+      "ipa": "ˌmæs.əˈdəʊ.nɪ.ə",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˌmæs.əˈdəʊ.nɪ.ə/|a=UK}}"
+    },
+    {
+      "key": "macedonian",
+      "spelling": "Macedonian",
+      "entry": "Macedonian",
+      "properNoun": false,
+      "revision": 95836597,
+      "url": "https://en.wiktionary.org/w/index.php?title=Macedonian&oldid=95836597#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "mæsəˈdəʊniən",
+      "ipa": "mæsəˈdəʊniən",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/mæsəˈdəʊniən/|a=UK}}"
+    },
+    {
+      "key": "machbanai",
+      "spelling": "Machbanai",
+      "entry": "Machbanai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "machbenah",
+      "spelling": "Machbenah",
+      "entry": "Machbenah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "machi",
+      "spelling": "Machi",
+      "entry": "Machi",
+      "properNoun": true,
+      "revision": 91162320,
+      "url": "https://en.wiktionary.org/w/index.php?title=Machi&oldid=91162320#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "machir",
+      "spelling": "Machir",
+      "entry": "Machir",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "machirites",
+      "spelling": "Machirites",
+      "entry": "Machirites",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "machnadebai",
+      "spelling": "Machnadebai",
+      "entry": "Machnadebai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "machpelah",
+      "spelling": "Machpelah",
+      "entry": "Machpelah",
+      "properNoun": true,
+      "revision": 95720470,
+      "url": "https://en.wiktionary.org/w/index.php?title=Machpelah&oldid=95720470#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "madai",
+      "spelling": "Madai",
+      "entry": "Madai",
+      "properNoun": false,
+      "revision": 90060278,
+      "url": "https://en.wiktionary.org/w/index.php?title=Madai&oldid=90060278#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "made",
+      "spelling": "Made",
+      "entry": "Made",
+      "properNoun": false,
+      "revision": 88451347,
+      "url": "https://en.wiktionary.org/w/index.php?title=Made&oldid=88451347#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "madian",
+      "spelling": "Madian",
+      "entry": "Madian",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "madmannah",
+      "spelling": "Madmannah",
+      "entry": "Madmannah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "madmen",
+      "spelling": "Madmen",
+      "entry": "Madmen",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "madmenah",
+      "spelling": "Madmenah",
+      "entry": "Madmenah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "madon",
+      "spelling": "Madon",
+      "entry": "Madon",
+      "properNoun": false,
+      "revision": 92040289,
+      "url": "https://en.wiktionary.org/w/index.php?title=Madon&oldid=92040289#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "magbish",
+      "spelling": "Magbish",
+      "entry": "Magbish",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "magdala",
+      "spelling": "Magdala",
+      "entry": "Magdala",
+      "properNoun": true,
+      "revision": 91949239,
+      "url": "https://en.wiktionary.org/w/index.php?title=Magdala&oldid=91949239#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "manassites",
+      "spelling": "Manassites",
+      "entry": "Manassites",
+      "properNoun": false,
+      "revision": 76649730,
+      "url": "https://en.wiktionary.org/w/index.php?title=Manassites&oldid=76649730#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "manna",
+      "spelling": "Manna",
+      "entry": "Manna",
+      "properNoun": true,
+      "revision": 91126874,
+      "url": "https://en.wiktionary.org/w/index.php?title=Manna&oldid=91126874#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "manoah",
+      "spelling": "Manoah",
+      "entry": "Manoah",
+      "properNoun": true,
+      "revision": 93542503,
+      "url": "https://en.wiktionary.org/w/index.php?title=Manoah&oldid=93542503#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "many",
+      "spelling": "Many",
+      "entry": "Many",
+      "properNoun": true,
+      "revision": 87895163,
+      "url": "https://en.wiktionary.org/w/index.php?title=Many&oldid=87895163#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "maoch",
+      "spelling": "Maoch",
+      "entry": "Maoch",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maon",
+      "spelling": "Maon",
+      "entry": "Maon",
+      "properNoun": true,
+      "revision": 83466251,
+      "url": "https://en.wiktionary.org/w/index.php?title=Maon&oldid=83466251#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "maonites",
+      "spelling": "Maonites",
+      "entry": "Maonites",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mara",
+      "spelling": "Mara",
+      "entry": "Mara",
+      "properNoun": true,
+      "revision": 95939168,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mara&oldid=95939168#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "marah",
+      "spelling": "Marah",
+      "entry": "Marah",
+      "properNoun": true,
+      "revision": 90583763,
+      "url": "https://en.wiktionary.org/w/index.php?title=Marah&oldid=90583763#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈmɑːɹə",
+      "ipa": "ˈmɑːrə",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈmɑːɹə/}}"
+    },
+    {
+      "key": "maralah",
+      "spelling": "Maralah",
+      "entry": "Maralah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "maranatha",
+      "spelling": "Maran-atha",
+      "entry": "Maran-atha",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "marcus",
+      "spelling": "Marcus",
+      "entry": "Marcus",
+      "properNoun": true,
+      "revision": 95937794,
+      "url": "https://en.wiktionary.org/w/index.php?title=Marcus&oldid=95937794#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈmɑːkəs",
+      "ipa": "ˈmɑːkəs",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈmɑːkəs/|a=RP}}"
+    },
+    {
+      "key": "mareshah",
+      "spelling": "Mareshah",
+      "entry": "Mareshah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mark",
+      "spelling": "Mark",
+      "entry": "Mark",
+      "properNoun": true,
+      "revision": 95938510,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mark&oldid=95938510#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "maroth",
+      "spelling": "Maroth",
+      "entry": "Maroth",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "marriage",
+      "spelling": "Marriage",
+      "entry": "Marriage",
+      "properNoun": true,
+      "revision": 80582591,
+      "url": "https://en.wiktionary.org/w/index.php?title=Marriage&oldid=80582591#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mars",
+      "spelling": "Mars",
+      "entry": "Mars",
+      "properNoun": true,
+      "revision": 95920386,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mars&oldid=95920386#English",
+      "status": "multiple_pronunciation_sections",
+      "options": [
+        {
+          "sourceIpa": "ˈmɑːz",
+          "ipa": "ˈmɑːz",
+          "accent": "British/RP",
+          "evidence": "* {{IPA|en|/ˈmɑːz/|a=RP}}"
+        },
+        {
+          "sourceIpa": "maɹs",
+          "ipa": "mars",
+          "accent": "Unlabelled English",
+          "evidence": "* {{IPA|en|/maɹs/|/mɑ˞s/}}"
+        }
+      ]
+    },
+    {
+      "key": "marsena",
+      "spelling": "Marsena",
+      "entry": "Marsena",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "martha",
+      "spelling": "Martha",
+      "entry": "Martha",
+      "properNoun": true,
+      "revision": 95983868,
+      "url": "https://en.wiktionary.org/w/index.php?title=Martha&oldid=95983868#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈmɑːθə",
+      "ipa": "ˈmɑːθə",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈmɑːθə/|a=UK}}"
+    },
+    {
+      "key": "marvel",
+      "spelling": "Marvel",
+      "entry": "Marvel",
+      "properNoun": true,
+      "revision": 94541498,
+      "url": "https://en.wiktionary.org/w/index.php?title=Marvel&oldid=94541498#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "marvellous",
+      "spelling": "Marvellous",
+      "entry": "Marvellous",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mary",
+      "spelling": "Mary",
+      "entry": "Mary",
+      "properNoun": true,
+      "revision": 95938045,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mary&oldid=95938045#English",
+      "status": "multiple_pronunciation_sections",
+      "options": [
+        {
+          "sourceIpa": "ˈmɛəɹi",
+          "ipa": "ˈmɛəri",
+          "accent": "British/RP",
+          "evidence": "* {{enPR|mârʹē|a=RP,GA,CA}}, {{IPA|en|/ˈmɛəɹi/}}"
+        }
+      ]
+    },
+    {
+      "key": "maschil",
+      "spelling": "Maschil",
+      "entry": "Maschil",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mash",
+      "spelling": "Mash",
+      "entry": "Mash",
+      "properNoun": true,
+      "revision": 93594514,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mash&oldid=93594514#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mashal",
+      "spelling": "Mashal",
+      "entry": "Mashal",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "masrekah",
+      "spelling": "Masrekah",
+      "entry": "Masrekah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "massa",
+      "spelling": "Massa",
+      "entry": "Massa",
+      "properNoun": true,
+      "revision": 90041703,
+      "url": "https://en.wiktionary.org/w/index.php?title=Massa&oldid=90041703#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "massah",
+      "spelling": "Massah",
+      "entry": "Massah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "master",
+      "spelling": "Master",
+      "entry": "Master",
+      "properNoun": true,
+      "revision": 93672409,
+      "url": "https://en.wiktionary.org/w/index.php?title=Master&oldid=93672409#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "masters",
+      "spelling": "Masters",
+      "entry": "Masters",
+      "properNoun": true,
+      "revision": 91355148,
+      "url": "https://en.wiktionary.org/w/index.php?title=Masters&oldid=91355148#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mathusala",
+      "spelling": "Mathusala",
+      "entry": "Mathusala",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "matred",
+      "spelling": "Matred",
+      "entry": "Matred",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "matri",
+      "spelling": "Matri",
+      "entry": "Matri",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mattan",
+      "spelling": "Mattan",
+      "entry": "Mattan",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mattanah",
+      "spelling": "Mattanah",
+      "entry": "Mattanah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mattaniah",
+      "spelling": "Mattaniah",
+      "entry": "Mattaniah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mattatha",
+      "spelling": "Mattatha",
+      "entry": "Mattatha",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mattathah",
+      "spelling": "Mattathah",
+      "entry": "Mattathah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mattathias",
+      "spelling": "Mattathias",
+      "entry": "Mattathias",
+      "properNoun": true,
+      "revision": 91187476,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mattathias&oldid=91187476#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mattenai",
+      "spelling": "Mattenai",
+      "entry": "Mattenai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "matthan",
+      "spelling": "Matthan",
+      "entry": "Matthan",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "matthat",
+      "spelling": "Matthat",
+      "entry": "Matthat",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "matthew",
+      "spelling": "Matthew",
+      "entry": "Matthew",
+      "properNoun": true,
+      "revision": 95938252,
+      "url": "https://en.wiktionary.org/w/index.php?title=Matthew&oldid=95938252#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈmæθjuː",
+      "ipa": "ˈmæθjuː",
+      "accent": "Unlabelled English",
+      "evidence": "* {{enPR|măthʹ-yo͞o}}, {{IPA|en|/ˈmæθjuː/|/-(j)ɪu̯/}}"
+    },
+    {
+      "key": "matthias",
+      "spelling": "Matthias",
+      "entry": "Matthias",
+      "properNoun": true,
+      "revision": 95938884,
+      "url": "https://en.wiktionary.org/w/index.php?title=Matthias&oldid=95938884#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "məˈθaɪəs",
+      "ipa": "məˈθaɪəs",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/məˈθaɪəs/}}"
+    },
+    {
+      "key": "mattithiah",
+      "spelling": "Mattithiah",
+      "entry": "Mattithiah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "may",
+      "spelling": "May",
+      "entry": "May",
+      "properNoun": true,
+      "revision": 95991184,
+      "url": "https://en.wiktionary.org/w/index.php?title=May&oldid=95991184#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "meɪ",
+      "ipa": "meɪ",
+      "accent": "Unlabelled English",
+      "evidence": "* {{enPR|mā}}, {{IPA|en|/meɪ/}}"
+    },
+    {
+      "key": "mazzaroth",
+      "spelling": "Mazzaroth",
+      "entry": "Mazzaroth",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "me",
+      "spelling": "Me",
+      "entry": "Me",
+      "properNoun": true,
+      "revision": 95920279,
+      "url": "https://en.wiktionary.org/w/index.php?title=Me&oldid=95920279#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "miː",
+      "ipa": "miː",
+      "accent": "British/RP",
+      "evidence": "** {{enPR|mē|a=UK,CA}}, {{IPA|en|/miː/}}"
+    },
+    {
+      "key": "meah",
+      "spelling": "Meah",
+      "entry": "Meah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mearah",
+      "spelling": "Mearah",
+      "entry": "Mearah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mizzah",
+      "spelling": "Mizzah",
+      "entry": "Mizzah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mnason",
+      "spelling": "Mnason",
+      "entry": "Mnason",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moab",
+      "spelling": "Moab",
+      "entry": "Moab",
+      "properNoun": true,
+      "revision": 93542507,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moab&oldid=93542507#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈməʊ.æb",
+      "ipa": "ˈməʊ.æb",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈməʊ.æb/|a=RP}}"
+    },
+    {
+      "key": "moabite",
+      "spelling": "Moabite",
+      "entry": "Moabite",
+      "properNoun": true,
+      "revision": 93359160,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moabite&oldid=93359160#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈməʊ.əˌbaɪt",
+      "ipa": "ˈməʊ.əˌbaɪt",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈməʊ.əˌbaɪt/|a=RP}}"
+    },
+    {
+      "key": "moabites",
+      "spelling": "Moabites",
+      "entry": "Moabites",
+      "properNoun": false,
+      "revision": 55498689,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moabites&oldid=55498689#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "moabitess",
+      "spelling": "Moabitess",
+      "entry": "Moabitess",
+      "properNoun": false,
+      "revision": 90540961,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moabitess&oldid=90540961#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "moabitish",
+      "spelling": "Moabitish",
+      "entry": "Moabitish",
+      "properNoun": false,
+      "revision": 81208523,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moabitish&oldid=81208523#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "moadiah",
+      "spelling": "Moadiah",
+      "entry": "Moadiah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moladah",
+      "spelling": "Moladah",
+      "entry": "Moladah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "molech",
+      "spelling": "Molech",
+      "entry": "Molech",
+      "properNoun": true,
+      "revision": 95939262,
+      "url": "https://en.wiktionary.org/w/index.php?title=Molech&oldid=95939262#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "molid",
+      "spelling": "Molid",
+      "entry": "Molid",
+      "properNoun": false,
+      "revision": 79906640,
+      "url": "https://en.wiktionary.org/w/index.php?title=Molid&oldid=79906640#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "moloch",
+      "spelling": "Moloch",
+      "entry": "Moloch",
+      "properNoun": true,
+      "revision": 92965059,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moloch&oldid=92965059#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈməʊlɒk",
+      "ipa": "ˈməʊlɒk",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈməʊlɒk/|a=UK}}"
+    },
+    {
+      "key": "moon",
+      "spelling": "Moon",
+      "entry": "Moon",
+      "properNoun": true,
+      "revision": 95853211,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moon&oldid=95853211#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "muːn",
+      "ipa": "muːn",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/muːn/|a=RP}}"
+    },
+    {
+      "key": "morasthite",
+      "spelling": "Morasthite",
+      "entry": "Morasthite",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mordecai",
+      "spelling": "Mordecai",
+      "entry": "Mordecai",
+      "properNoun": true,
+      "revision": 91310732,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mordecai&oldid=91310732#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "more",
+      "spelling": "More",
+      "entry": "More",
+      "properNoun": true,
+      "revision": 92143904,
+      "url": "https://en.wiktionary.org/w/index.php?title=More&oldid=92143904#English",
+      "status": "multiple_pronunciation_sections",
+      "options": [
+        {
+          "sourceIpa": "mɔːˈreɪ",
+          "ipa": "mɔːˈreɪ",
+          "accent": "Unlabelled English",
+          "evidence": "* {{IPA|en|/mɔːˈreɪ/}}"
+        },
+        {
+          "sourceIpa": "ˈmɔː",
+          "ipa": "ˈmɔː",
+          "accent": "British/RP",
+          "evidence": "* {{enPR|mô|a=RP}}, {{IPA|en|/ˈmɔː/}}"
+        }
+      ]
+    },
+    {
+      "key": "moreh",
+      "spelling": "Moreh",
+      "entry": "Moreh",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moreover",
+      "spelling": "Moreover",
+      "entry": "Moreover",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moreshethgath",
+      "spelling": "Moresheth-gath",
+      "entry": "Moresheth-gath",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moriah",
+      "spelling": "Moriah",
+      "entry": "Moriah",
+      "properNoun": true,
+      "revision": 92929939,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moriah&oldid=92929939#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "morter",
+      "spelling": "morter",
+      "entry": "morter",
+      "properNoun": false,
+      "revision": 92531373,
+      "url": "https://en.wiktionary.org/w/index.php?title=morter&oldid=92531373#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "mortify",
+      "spelling": "Mortify",
+      "entry": "Mortify",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mosera",
+      "spelling": "Mosera",
+      "entry": "Mosera",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moseroth",
+      "spelling": "Moseroth",
+      "entry": "Moseroth",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "moses",
+      "spelling": "Moses",
+      "entry": "Moses",
+      "properNoun": true,
+      "revision": 95999515,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moses&oldid=95999515#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈməʊzɪz",
+      "ipa": "ˈməʊzɪz",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈməʊzɪz/|/-zɪs/|a=RP}}"
+    },
+    {
+      "key": "most",
+      "spelling": "Most",
+      "entry": "Most",
+      "properNoun": false,
+      "revision": 88053528,
+      "url": "https://en.wiktionary.org/w/index.php?title=Most&oldid=88053528#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "mother",
+      "spelling": "Mother",
+      "entry": "Mother",
+      "properNoun": true,
+      "revision": 95749083,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mother&oldid=95749083#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mountains",
+      "spelling": "Mountains",
+      "entry": "Mountains",
+      "properNoun": false,
+      "revision": 56372474,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mountains&oldid=56372474#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "moza",
+      "spelling": "Moza",
+      "entry": "Moza",
+      "properNoun": false,
+      "revision": 95517134,
+      "url": "https://en.wiktionary.org/w/index.php?title=Moza&oldid=95517134#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "mozah",
+      "spelling": "Mozah",
+      "entry": "Mozah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "much",
+      "spelling": "Much",
+      "entry": "Much",
+      "properNoun": true,
+      "revision": 93952510,
+      "url": "https://en.wiktionary.org/w/index.php?title=Much&oldid=93952510#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "multitudes",
+      "spelling": "Multitudes",
+      "entry": "Multitudes",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "muppim",
+      "spelling": "Muppim",
+      "entry": "Muppim",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "murmur",
+      "spelling": "Murmur",
+      "entry": "Murmur",
+      "properNoun": false,
+      "revision": 84476917,
+      "url": "https://en.wiktionary.org/w/index.php?title=Murmur&oldid=84476917#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "murmurings",
+      "spelling": "murmurings",
+      "entry": "murmurings",
+      "properNoun": false,
+      "revision": 55434970,
+      "url": "https://en.wiktionary.org/w/index.php?title=murmurings&oldid=55434970#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mushi",
+      "spelling": "Mushi",
+      "entry": "Mushi",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "mushites",
+      "spelling": "Mushites",
+      "entry": "Mushites",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "musician",
+      "spelling": "Musician",
+      "entry": "Musician",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "must",
+      "spelling": "Must",
+      "entry": "Must",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "muthlabben",
+      "spelling": "Muth-labben",
+      "entry": "Muth-labben",
+      "properNoun": false,
+      "revision": 82275186,
+      "url": "https://en.wiktionary.org/w/index.php?title=Muth-labben&oldid=82275186#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "my",
+      "spelling": "My",
+      "entry": "My",
+      "properNoun": false,
+      "revision": 92364605,
+      "url": "https://en.wiktionary.org/w/index.php?title=My&oldid=92364605#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "myra",
+      "spelling": "Myra",
+      "entry": "Myra",
+      "properNoun": true,
+      "revision": 93672718,
+      "url": "https://en.wiktionary.org/w/index.php?title=Myra&oldid=93672718#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "mysia",
+      "spelling": "Mysia",
+      "entry": "Mysia",
+      "properNoun": true,
+      "revision": 93039332,
+      "url": "https://en.wiktionary.org/w/index.php?title=Mysia&oldid=93039332#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈmɪsɪə",
+      "ipa": "ˈmɪsɪə",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/ˈmɪsɪə/|a=UK}}"
+    },
+    {
+      "key": "mystery",
+      "spelling": "Mystery",
+      "entry": "Mystery",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naam",
+      "spelling": "Naam",
+      "entry": "Naam",
+      "properNoun": false,
+      "revision": 91502838,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naam&oldid=91502838#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "naamah",
+      "spelling": "Naamah",
+      "entry": "Naamah",
+      "properNoun": true,
+      "revision": 80847903,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naamah&oldid=80847903#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "naaman",
+      "spelling": "Naaman",
+      "entry": "Naaman",
+      "properNoun": false,
+      "revision": 93834644,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naaman&oldid=93834644#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "naamathite",
+      "spelling": "Naamathite",
+      "entry": "Naamathite",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naamites",
+      "spelling": "Naamites",
+      "entry": "Naamites",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naarah",
+      "spelling": "Naarah",
+      "entry": "Naarah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naarai",
+      "spelling": "Naarai",
+      "entry": "Naarai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naaran",
+      "spelling": "Naaran",
+      "entry": "Naaran",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naarath",
+      "spelling": "Naarath",
+      "entry": "Naarath",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naashon",
+      "spelling": "Naashon",
+      "entry": "Naashon",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naasson",
+      "spelling": "Naasson",
+      "entry": "Naasson",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nabal",
+      "spelling": "Nabal",
+      "entry": "Nabal",
+      "properNoun": true,
+      "revision": 88791183,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nabal&oldid=88791183#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈneɪbəl",
+      "ipa": "ˈneɪbəl",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈneɪbəl/}}"
+    },
+    {
+      "key": "naboth",
+      "spelling": "Naboth",
+      "entry": "Naboth",
+      "properNoun": true,
+      "revision": 87135138,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naboth&oldid=87135138#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nachon",
+      "spelling": "Nachon",
+      "entry": "Nachon",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nachor",
+      "spelling": "Nachor",
+      "entry": "Nachor",
+      "properNoun": true,
+      "revision": 91718519,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nachor&oldid=91718519#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nadab",
+      "spelling": "Nadab",
+      "entry": "Nadab",
+      "properNoun": true,
+      "revision": 78022495,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nadab&oldid=78022495#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nagge",
+      "spelling": "Nagge",
+      "entry": "Nagge",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahalal",
+      "spelling": "Nahalal",
+      "entry": "Nahalal",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahaliel",
+      "spelling": "Nahaliel",
+      "entry": "Nahaliel",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahallal",
+      "spelling": "Nahallal",
+      "entry": "Nahallal",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahalol",
+      "spelling": "Nahalol",
+      "entry": "Nahalol",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naham",
+      "spelling": "Naham",
+      "entry": "Naham",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahamani",
+      "spelling": "Nahamani",
+      "entry": "Nahamani",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naharai",
+      "spelling": "Naharai",
+      "entry": "Naharai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahash",
+      "spelling": "Nahash",
+      "entry": "Nahash",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahath",
+      "spelling": "Nahath",
+      "entry": "Nahath",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahbi",
+      "spelling": "Nahbi",
+      "entry": "Nahbi",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nahor",
+      "spelling": "Nahor",
+      "entry": "Nahor",
+      "properNoun": true,
+      "revision": 95862833,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nahor&oldid=95862833#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nahshon",
+      "spelling": "Nahshon",
+      "entry": "Nahshon",
+      "properNoun": true,
+      "revision": 89123048,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nahshon&oldid=89123048#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nahum",
+      "spelling": "Nahum",
+      "entry": "Nahum",
+      "properNoun": true,
+      "revision": 95962782,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nahum&oldid=95962782#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈneɪəm",
+      "ipa": "ˈneɪəm",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈneɪəm/|/ˈneɪhʌm/}}"
+    },
+    {
+      "key": "nain",
+      "spelling": "Nain",
+      "entry": "Nain",
+      "properNoun": true,
+      "revision": 89294206,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nain&oldid=89294206#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "neɪn",
+      "ipa": "neɪn",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/neɪn/}}"
+    },
+    {
+      "key": "naioth",
+      "spelling": "Naioth",
+      "entry": "Naioth",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naked",
+      "spelling": "Naked",
+      "entry": "Naked",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "namely",
+      "spelling": "Namely",
+      "entry": "Namely",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naomi",
+      "spelling": "Naomi",
+      "entry": "Naomi",
+      "properNoun": true,
+      "revision": 95938936,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naomi&oldid=95938936#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "naɪˈəʊmi",
+      "ipa": "naɪˈəʊmi",
+      "accent": "British/RP",
+      "evidence": "* {{IPA|en|/naɪˈəʊmi/|/ˈneɪəmi/|a=UK}}"
+    },
+    {
+      "key": "naphish",
+      "spelling": "Naphish",
+      "entry": "Naphish",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "naphtali",
+      "spelling": "Naphtali",
+      "entry": "Naphtali",
+      "properNoun": true,
+      "revision": 96181198,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naphtali&oldid=96181198#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈnæf.təˌlaɪ",
+      "ipa": "ˈnæf.təˌlaɪ",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈnæf.təˌlaɪ/}}"
+    },
+    {
+      "key": "naphtuhim",
+      "spelling": "Naphtuhim",
+      "entry": "Naphtuhim",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "narcissus",
+      "spelling": "Narcissus",
+      "entry": "Narcissus",
+      "properNoun": true,
+      "revision": 93672671,
+      "url": "https://en.wiktionary.org/w/index.php?title=Narcissus&oldid=93672671#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nathan",
+      "spelling": "Nathan",
+      "entry": "Nathan",
+      "properNoun": true,
+      "revision": 95938826,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nathan&oldid=95938826#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈneɪθən",
+      "ipa": "ˈneɪθən",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈneɪθən/}}"
+    },
+    {
+      "key": "nathanael",
+      "spelling": "Nathanael",
+      "entry": "Nathanael",
+      "properNoun": true,
+      "revision": 95939100,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nathanael&oldid=95939100#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nathanmelech",
+      "spelling": "Nathan-melech",
+      "entry": "Nathan-melech",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nation",
+      "spelling": "Nation",
+      "entry": "Nation",
+      "properNoun": true,
+      "revision": 95820095,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nation&oldid=95820095#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "naum",
+      "spelling": "Naum",
+      "entry": "Naum",
+      "properNoun": false,
+      "revision": 87811451,
+      "url": "https://en.wiktionary.org/w/index.php?title=Naum&oldid=87811451#English",
+      "status": "no_english_entry"
+    },
+    {
+      "key": "nay",
+      "spelling": "Nay",
+      "entry": "Nay",
+      "properNoun": true,
+      "revision": 87349432,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nay&oldid=87349432#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nazarene",
+      "spelling": "Nazarene",
+      "entry": "Nazarene",
+      "properNoun": true,
+      "revision": 92429550,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nazarene&oldid=92429550#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈnæzəɹiːn",
+      "ipa": "ˈnæzəriːn",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈnæzəɹiːn/}}"
+    },
+    {
+      "key": "nazarenes",
+      "spelling": "Nazarenes",
+      "entry": "Nazarenes",
+      "properNoun": false,
+      "revision": 55955441,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nazarenes&oldid=55955441#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nazareth",
+      "spelling": "Nazareth",
+      "entry": "Nazareth",
+      "properNoun": true,
+      "revision": 92144096,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nazareth&oldid=92144096#English",
+      "status": "sourced_ipa",
+      "sourceIpa": "ˈnæzəɹəθ",
+      "ipa": "ˈnæzərəθ",
+      "accent": "Unlabelled English",
+      "evidence": "* {{IPA|en|/ˈnæzəɹəθ/}}"
+    },
+    {
+      "key": "nazarite",
+      "spelling": "Nazarite",
+      "entry": "Nazarite",
+      "properNoun": false,
+      "revision": 95648092,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nazarite&oldid=95648092#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nazarites",
+      "spelling": "Nazarites",
+      "entry": "Nazarites",
+      "properNoun": false,
+      "revision": 59317519,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nazarites&oldid=59317519#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "neah",
+      "spelling": "Neah",
+      "entry": "Neah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "neapolis",
+      "spelling": "Neapolis",
+      "entry": "Neapolis",
+      "properNoun": true,
+      "revision": 96113924,
+      "url": "https://en.wiktionary.org/w/index.php?title=Neapolis&oldid=96113924#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "neariah",
+      "spelling": "Neariah",
+      "entry": "Neariah",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nebai",
+      "spelling": "Nebai",
+      "entry": "Nebai",
+      "properNoun": false,
+      "revision": null,
+      "url": null,
+      "status": "missing_entry"
+    },
+    {
+      "key": "nebaioth",
+      "spelling": "Nebaioth",
+      "entry": "Nebaioth",
+      "properNoun": true,
+      "revision": 81289371,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nebaioth&oldid=81289371#English",
+      "status": "no_usable_english_ipa"
+    },
+    {
+      "key": "nebajoth",
+      "spelling": "Nebajoth",
+      "entry": "Nebajoth",
+      "properNoun": true,
+      "revision": 85347593,
+      "url": "https://en.wiktionary.org/w/index.php?title=Nebajoth&oldid=85347593#English",
+      "status": "no_usable_english_ipa"
     }
   ],
   "failed": [
@@ -8973,6 +10921,41 @@
     },
     {
       "offset": 2350,
+      "status": 500,
+      "error": {
+        "error": "Wiktionary lookup failed (429)"
+      }
+    },
+    {
+      "offset": 2550,
+      "status": 500,
+      "error": {
+        "error": "Wiktionary lookup failed (429)"
+      }
+    },
+    {
+      "offset": 2650,
+      "status": 500,
+      "error": {
+        "error": "Wiktionary lookup failed (429)"
+      }
+    },
+    {
+      "offset": 2750,
+      "status": 500,
+      "error": {
+        "error": "Wiktionary lookup failed (429)"
+      }
+    },
+    {
+      "offset": 2800,
+      "status": 500,
+      "error": {
+        "error": "Wiktionary lookup failed (429)"
+      }
+    },
+    {
+      "offset": 2850,
       "status": 500,
       "error": {
         "error": "Wiktionary lookup failed (429)"
