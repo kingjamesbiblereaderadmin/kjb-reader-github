@@ -34,6 +34,9 @@ export const PRONOUNCE: Record<string, string> = {
   saith: 'seth',
   doth: 'duth',
   moveth: 'moo-vith',
+  // The -eth split left "rule-ith", which the voice read with a short u —
+  // "rawleth" instead of "roo-leth" (Proverbs 22:7). The long u is written in.
+  ruleth: 'roo-lith',
   elizabeth: 'ee-liz-uh-beth',
   // Enos is "EE-nos", like Enoch: the voice read the letters and said "EN-nas"
   // (the alignment pass wrote "Ennas"/"Ennis"), so the long first syllable is
