@@ -62,16 +62,54 @@ export async function loadClipRelease(headers: Record<string, string>, book: str
 // after a partial batch finds its earlier work and carries on. Every other
 // refusal is raised, because a clip that was not uploaded must not be filed as
 // if it were.
+// The asset already filed under this name, if any. GitHub has no lookup by
+// name, so the release's assets are walked a page at a time.
+async function findAsset(headers: Record<string, string>, release: any, name: string) {
+  for (let page = 1; page <= 12; page += 1) {
+    const response = await fetch(
+      `https://api.github.com/repos/${AUDIO_REPO}/releases/${release.id}/assets?per_page=100&page=${page}`,
+      { headers, signal: AbortSignal.timeout(30000) },
+    );
+    if (!response.ok) return null;
+    const assets = await response.json();
+    const hit = (assets || []).find((asset: any) => asset.name === name);
+    if (hit) return hit;
+    if (!assets || assets.length < 100) return null;
+  }
+  return null;
+}
+
 export async function uploadClip(headers: Record<string, string>, release: any, name: string, bytes: Uint8Array) {
   const uploadUrl = release.upload_url.replace(/\{.*$/, '') + `?name=${encodeURIComponent(name)}`;
-  const response = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': 'audio/mpeg' },
-    body: bytes,
-    signal: AbortSignal.timeout(60000),
-  });
+  const post = () =>
+    fetch(uploadUrl, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'audio/mpeg' },
+      body: bytes,
+      signal: AbortSignal.timeout(60000),
+    });
+  const response = await post();
   if (response.ok) return response.json();
   const detail = (await response.text()).slice(0, 200);
-  if (response.status === 422 && /already_exists/i.test(detail)) return null;
-  throw new Error(`Clip upload failed (${response.status}): ${detail.slice(0, 160)}`);
+  if (response.status !== 422 || !/already_exists/i.test(detail)) {
+    throw new Error(`Clip upload failed (${response.status}): ${detail.slice(0, 160)}`);
+  }
+  // A name already on the release used to mean the new take was dropped and the
+  // old audio kept playing: every correction made after a verse was first
+  // recorded was silently thrown away. A take that was just voiced replaces the
+  // file, so a corrected verse really does change.
+  const existing = await findAsset(headers, release, name);
+  if (!existing) return null;
+  const removed = await fetch(`https://api.github.com/repos/${AUDIO_REPO}/releases/assets/${existing.id}`, {
+    method: 'DELETE',
+    headers,
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!removed.ok && removed.status !== 204) {
+    throw new Error(`Could not replace ${name} (${removed.status})`);
+  }
+  const retry = await post();
+  if (retry.ok) return retry.json();
+  const retryDetail = (await retry.text()).slice(0, 160);
+  throw new Error(`Clip upload failed (${retry.status}): ${retryDetail}`);
 }
