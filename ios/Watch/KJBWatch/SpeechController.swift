@@ -471,10 +471,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         if verse == nil || verse == 1 {
             #if os(tvOS)
-            // TEMPORARY ISOLATION TEST: omit the book/chapter announcement
-            // and front matter on Apple TV. Stanza headings are already
-            // suppressed. This makes the first audible content verse text,
-            // isolating any transient at the announcement-to-verse boundary.
+            // TEMPORARY ISOLATION TEST: restore only the book/chapter
+            // announcement. Keep front matter and stanza headings omitted
+            // so any return of the transient implicates the announcement.
+            append(title, kind: .announcement)
             #else
             append(title, kind: .announcement)
             for (index, line) in before.enumerated() where !line.isEmpty {
