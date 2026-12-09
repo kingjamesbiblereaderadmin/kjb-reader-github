@@ -26,6 +26,7 @@ import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { needsWholeWordRepair, WHOLE_WORD_REVISION } from './spokenNameCorrections.ts';
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive } from './speechPossessives.ts';
+import { ED_SYLLABLE_WORDS, ED_SYLLABLE_RE, ED_REVISION } from './edSyllableIpa.ts';
 
 export const PIN_REVISION = 'p5';
 
@@ -57,7 +58,7 @@ const PINNED = (() => {
   const set = new Set<string>();
   // The Bible's proper names (bibleNameReadings.ts) are pinned for the same
   // reason: a verse that prints one was recorded before the reading existed.
-  for (const word of [...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(RARE_WORD_READINGS)]) {
+  for (const word of [...ED_SYLLABLE_WORDS, ...Object.keys(WIKTIONARY_ARCHAIC), ...Object.keys(MOBY_IPA_NAMES), ...ARCHAIC_RESPELLED, ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(RARE_WORD_READINGS)]) {
     set.add(word);
     set.add(`${word}s`);
     if (/s$/.test(word)) set.add(`${word}es`);
@@ -115,7 +116,12 @@ export async function pinCandidatesForBook(bookCode: string) {
       if (!pinnedIn(text)) return;
       const ref = `${bookCode}:${chapter}:${verse.verse}`;
       const normalized = normalizeSpeechText(text);
-      const revision = needsWholeWordRepair(normalized) || needsCommonName(normalized) ? WHOLE_WORD_REVISION : PIN_REVISION;
+      // A verse printing one of the "-ed" adjectives gets its own revision: it
+      // was voiced when the ending had no vowel pinned, and re-voicing the
+      // whole corrected-name pass to repair eight words would cost far more.
+      const revision = needsWholeWordRepair(normalized) || needsCommonName(normalized)
+        ? WHOLE_WORD_REVISION
+        : ED_SYLLABLE_RE.test(normalized) ? ED_REVISION : PIN_REVISION;
       candidates.push({ ref, text, expected: `${ref}:${revision}` });
     });
   });

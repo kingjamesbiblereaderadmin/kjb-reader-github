@@ -11,6 +11,7 @@
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { applyHeteronyms, CORRECTED_IPA } from '../../shared/heteronyms.ts';
+import { ED_SYLLABLE_IPA } from '../../shared/edSyllableIpa.ts';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
 import { splitVerbEndings, splitEstVerbs } from '../../shared/verbEndings.ts';
 
@@ -386,6 +387,10 @@ const ETH_SILENT_E: Record<string, string> = {
 // below carries the whole word, so splitting it would leave the tag behind.
 const IPA_NAMES: Record<string, string> = {
   ...CORRECTED_IPA,
+  // The "-ed" adjectives ("Blessed be the LORD") keep their own syllable, with
+  // the vowel of "id". A verse voiced on demand uses the same pin as the
+  // recorded library, so it never says "bless" + "ed".
+  ...ED_SYLLABLE_IPA,
   // The "-ize" verbs carry their stress on the last syllable, and left to the
   // engine the first syllable takes it ("BAP-tize"). Pinned in IPA like the
   // names above, so the stress cannot drift.

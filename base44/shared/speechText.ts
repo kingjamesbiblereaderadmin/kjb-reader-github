@@ -10,6 +10,7 @@ import { applyHeteronyms } from './heteronyms.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { MOBY_IPA } from './mobyIpa.ts';
 import { MOBY_IPA_NAMES } from './mobyIpaNames.ts';
+import { ED_SYLLABLE_IPA } from './edSyllableIpa.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
 import { BIBLE_NAME_READINGS } from './bibleNameReadings.ts';
 import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
@@ -395,6 +396,9 @@ export const IPA_NAMES: Record<string, string> = {
   ...SPOKEN_NAME_IPA,
   ...WIKTIONARY_IPA_FLAT,
   ...WIKTIONARY_ARCHAIC_FLAT,
+  // Last, so the "-ed" adjectives keep the syllable the AV gives them: a
+  // hyphenated respelling alone was being read as "bless" + "ed".
+  ...ED_SYLLABLE_IPA,
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
