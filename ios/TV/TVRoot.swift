@@ -280,7 +280,7 @@ private struct TVBookList: View {
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
             ScrollView {
-                VStack(alignment: .leading, spacing: rowGap) {
+                LazyVStack(alignment: .leading, spacing: rowGap) {
                     Section {
                         ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
                             let isFocused = focus.wrappedValue == .page(item)
@@ -360,24 +360,6 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            .onMoveCommand { direction in
-                guard direction == .up || direction == .down else { return }
-                let rows = order
-                let current = focus.wrappedValue
-                let index = current.flatMap { rows.firstIndex(of: $0) }
-                let nextIndex: Int
-                if let index {
-                    nextIndex = index + (direction == .down ? 1 : -1)
-                } else {
-                    nextIndex = direction == .down ? 0 : rows.count - 1
-                }
-                guard rows.indices.contains(nextIndex) else { return }
-                let next = rows[nextIndex]
-                focus.wrappedValue = next
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    proxy.scrollTo(next, anchor: .center)
-                }
-            }
         }
         .frame(maxHeight: .infinity)
         }
@@ -395,17 +377,6 @@ private struct TVBookList: View {
             .padding(.top, 14)
             .padding(.bottom, 16)
             .background(Color.black)
-    }
-
-    /// The TV remote follows the same visual order as the visible contents.
-    private var order: [TVFocus] {
-        var rows: [TVFocus] = [.page(.gospel), .page(.search), .page(.text),
-                               .page(.about), .page(.resources)]
-        rows.append(.page(.testament("old")))
-        rows += store.books.filter { $0.ot }.map { .book($0.abbr) }
-        rows.append(.page(.testament("new")))
-        rows += store.books.filter { !$0.ot }.map { .book($0.abbr) }
-        return rows
     }
 
     private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
