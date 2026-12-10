@@ -430,9 +430,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 // at this boundary (notably after "Aleph"). A full stop plus
                 // line break gives a clean pause without restarting speech.
                 if !".!?;:…".contains(final) {
-                    text += ".\\n"
+                    text += ".\n"
                 } else {
-                    text += "\\n"
+                    text += "\n"
                 }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
