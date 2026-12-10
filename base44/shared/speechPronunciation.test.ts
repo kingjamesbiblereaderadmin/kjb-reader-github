@@ -6,6 +6,7 @@ import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { SPOKEN_NAME_CORRECTIONS, needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { possessiveIpa } from './speechPossessives.ts';
 import { pinnedIn, pinCandidatesForBook } from './pinTargets.ts';
+import { inspectWiktionaryPage } from './wiktionaryNameAudit.ts';
 
 const voice = 'en-GB-RyanNeural';
 const escape = value => value.replace(/'/g, '&apos;');
@@ -79,4 +80,15 @@ if (process.env.KJB_CHECK_BIBLE === '1') test('only affected Genesis verses rece
   const rows = await pinCandidatesForBook('GEN');
   assert.equal(rows.find(row => row.ref === 'GEN:11:29')?.expected, 'GEN:11:29:p6');
   assert.equal(rows.find(row => row.ref === 'GEN:12:5')?.expected, 'GEN:12:5:p6');
+});
+
+test('Wiktionary audit accepts parenthesized optional IPA and records it unchanged', () => {
+  const page = {
+    title: 'Artaxerxes',
+    revisions: [{ revid: 123, slots: { main: { content: '==English==\\n===Proper noun===\\n===Pronunciation===\\n* {{IPA|en|/ˌɑːtə(ɡ)ˈzɜːksiːz/}}' } } }],
+  };
+  const result = inspectWiktionaryPage(page);
+  assert.equal(result.status, 'sourced_ipa');
+  assert.equal(result.sourceIpa, 'ˌɑːtə(ɡ)ˈzɜːksiːz');
+  assert.equal(result.ipa, 'ˌɑːtə(ɡ)ˈzɜːksiːz');
 });
