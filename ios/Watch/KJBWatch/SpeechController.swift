@@ -633,6 +633,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.utteranceID = ObjectIdentifier(finalUtterance)
             self.utteranceBases = Dictionary(uniqueKeysWithValues: pieces.map { (ObjectIdentifier($0.utterance), $0.base) })
             #if os(tvOS)
+            // Diagnostic isolation: silence tvOS focus-transition sounds before
+            // the synthesizer is asked to produce its first audio frame.
+            TVFocusSound.silenced = true
+            TVFocusSound.coverVisibleViews()
             self.onWillStart?()
             #endif
             self.active = true
@@ -799,6 +803,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         paused = false
         active = false
         #if os(tvOS)
+        TVFocusSound.silenced = false
         onDidStop?()
         #endif
         current = nil
