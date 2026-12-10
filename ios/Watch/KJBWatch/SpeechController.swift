@@ -230,18 +230,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// with the session's own route and format switch, which is what the owner
     /// heard as a pause or a strange sound after the book name.
     func prepareAudio() {
-        #if os(watchOS) || os(iOS) || os(tvOS)
+        #if os(watchOS) || os(iOS)
         let session = AVAudioSession.sharedInstance()
-        #if os(tvOS)
-        try? session.setCategory(.playback, mode: .default, options: [])
-        #else
         try? session.setCategory(.playback, mode: .spokenAudio, options: [])
-        #endif
         try? session.setActive(true)
         #endif
         #if os(tvOS)
+        // Do not activate or reconfigure the tvOS audio session during
+        // preparation. start() owns the single category/activation immediately
+        // before speech, avoiding an early route/session transition.
         installAudioDiagnostics()
-        diagnostic("AUDIO PREPARED: \(audioSnapshot()); warm-up=bypassed for isolation test")
+        diagnostic("AUDIO PREPARED: \(audioSnapshot()); tvOS activation deferred until start")
         #endif
     }
 
