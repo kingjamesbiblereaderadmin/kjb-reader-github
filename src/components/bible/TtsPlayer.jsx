@@ -247,7 +247,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   useEffect(() => () => window.clearTimeout(continueWatchRef.current), []);
 
   const handleChapterEnd = useCallback(() => {
-    autoContinuingRef.current = !!(autoContinueRef.current && onNextChapter);
+    // A cover page has nothing after it, so the reading always rolls into the
+    // book it opens, whatever the Continue switch says: it is a title, not a
+    // chapter to stop on. The book's name is spoken there, on that first
+    // chapter, instead of over the cover.
+    const cover = !!titleText;
+    autoContinuingRef.current = !!onNextChapter && (autoContinueRef.current || cover);
     if (!autoContinuingRef.current) return;
     endedVersesRef.current = verses;
     endedChapterRef.current = chapterKey;
@@ -261,7 +266,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       setHandoff(false);
     } else armContinueWatch();
     return advanced;
-  }, [onNextChapter, verses, chapterKey, armContinueWatch]);
+  }, [onNextChapter, verses, chapterKey, titleText, armContinueWatch]);
 
   // "Genesis, chapter 3" — what any fresh start of listening says. Built here so
   // every way playback can begin (a press, a saved place picked up again, a
@@ -332,7 +337,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       // superscription or stanza name if the chapter prints one.
       const bookChanged = announcedRef.current !== fullName;
       // Full titles and chapter numbers have separate, offline-ready recordings.
-      announcedRef.current = fullName;
+      // A cover page reads its own printed title instead of the book's name, so
+      // starting one does not count as having named the book: the chapter it
+      // opens says the name after the flip.
+      announcedRef.current = titleText ? null : fullName;
       skipScrollRef.current = true;
       followRef.current = true;
       tts.start(1, titleText ? null : bookAnnouncement(bookKey, spokenBook(fullName), chapter, bookChanged), true);
@@ -571,10 +579,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // only need "Chapter 4". Marking it here is what keeps continuous playback
     // from naming the book again at a chapter boundary, which used to happen
     // whenever the player briefly went idle between chapters.
-    // A cover page names its book as it opens, so a session that starts there
-    // has already said where the reader is: the chapter it rolls into needs
-    // only its own number.
-    announcedRef.current = bookName || label;
+    // A cover page that prints its own title does not name the book: the name
+    // is the announcement of the chapter the cover opens, so it must be left
+    // unsaid here for that chapter to say it once the book has flipped. (A
+    // cover with no printed title of its own reads the name itself, so that one
+    // does count as said.)
+    announcedRef.current = titlePageText ? null : (bookName || label);
     tts.start(verse, intro);
   };
 

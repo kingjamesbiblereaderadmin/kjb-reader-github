@@ -268,16 +268,21 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const clips = useMemo(() => {
     const list = [];
     const key = chapterKey || '';
-    // A cover page is not read out line by line. Listening says where the reader
-    // is — the book's full name, the recording already filed for it — and the
-    // chapter that follows adds its own number ("Chapter one") with the
-    // superscription or stanza name if it prints one.
+    // A cover page is read in the words printed on it. Where the reader is (the
+    // book's full name, then its chapter number) is said by the chapter the
+    // cover opens, once the book has flipped to that chapter's first text page.
     const cover = cleanVerseForSpeech(titleText);
     if (cover) {
-      // A testament's printed title page is read out first, in the words on the
-      // page itself, and the book's name follows it.
+      // A testament's printed title page is read out in the words printed on the
+      // page itself — and nothing else. The book's name is NOT read over the
+      // cover: it belongs to the chapter the cover opens, so it is heard once
+      // the book has flipped to its first text page. A cover that prints no
+      // words of its own has nothing else to read, so it names its book here.
       const page = cleanVerseForSpeech(titlePageText);
-      if (page) list.push({ verse: 0, kind: 'title', text: page, ref: `${key}:title` });
+      if (page) {
+        list.push({ verse: 0, kind: 'title', text: page, ref: `${key}:title` });
+        return list;
+      }
       list.push({ verse: 0, kind: 'title', text: cover, ref: `${key}:book-full` });
       return list;
     }
