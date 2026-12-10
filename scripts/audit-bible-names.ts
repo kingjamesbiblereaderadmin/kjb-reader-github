@@ -5,6 +5,15 @@ const PAGE_SIZE = 50;
 const PAUSE_MS = 5000; // conservative spacing for Wikimedia API requests
 
 const inventory = await bibleNameInventory();
+if (
+  !Number.isInteger(inventory.books) ||
+  !Number.isInteger(inventory.chapters) ||
+  !Number.isInteger(inventory.verses) ||
+  !Number.isInteger(inventory.notes) ||
+  !Array.isArray(inventory.rows)
+) {
+  throw new Error('Invalid Bible name inventory shape: expected books, chapters, verses, notes and rows');
+}
 if (inventory.books !== 66 || inventory.chapters !== 1189 || inventory.verses !== 31102) {
   throw new Error(`Incomplete source inventory: ${inventory.books} books, ${inventory.chapters} chapters, ${inventory.verses} verses`);
 }
@@ -27,7 +36,7 @@ const noIpa = results.filter((row) => ['no_english_entry', 'no_usable_english_ip
 
 const report = {
   generatedAt: new Date().toISOString(),
-  sourceCoverage: { books: inventory.books, chapters: inventory.chapters, verses: inventory.verses, speechUnits: inventory.items.length },
+  sourceCoverage: { books: inventory.books, chapters: inventory.chapters, verses: inventory.verses, speechUnits: inventory.verses + inventory.notes },
   scope: 'Known names from the repository PCE Bible speech inventory only. Capitalized candidates are not automatically treated as proper names.',
   totalKnownNames: names.length,
   counts,
@@ -53,7 +62,7 @@ const lines = [
   `- Books: ${inventory.books}`,
   `- Chapters: ${inventory.chapters}`,
   `- Verses: ${inventory.verses}`,
-  `- Speech units (including titles, headings, superscriptions and colophons): ${inventory.items.length}`,
+  `- Speech units (including titles, headings, superscriptions and colophons): ${inventory.verses + inventory.notes}`,
   '',
   '## Results',
   `- Known-name spellings checked: ${names.length}`,
