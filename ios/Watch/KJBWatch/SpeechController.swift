@@ -490,11 +490,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
                 #if os(tvOS)
-                // Restore spoken stanza headings, but use a pronunciation-friendly
-                // form for Aleph. The printed heading remains unchanged; this only
-                // affects the text submitted to AVSpeech on Apple TV.
+                // Keep the original stanza-heading spelling for AVSpeech. Do not inject
+                // a phonetic "Ah-lef" respelling, which can create the extra
+                // audible "ah" syllable the user reported.
                 let voiceHeading = heading.capitalized
-                    .replacingOccurrences(of: "Aleph", with: "Ah-lef", options: [.caseInsensitive])
+                    .replacingOccurrences(of: "Aleph", with: "Aleph", options: [.caseInsensitive])
                     .replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
                 #else
