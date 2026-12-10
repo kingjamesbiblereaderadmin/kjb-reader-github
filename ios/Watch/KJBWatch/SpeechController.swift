@@ -697,8 +697,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         generation &+= 1
         callbackMailbox.reset()
         #if os(tvOS)
-        pendingStart = nil
-        diagnostic("FRESH STOP STATE CLEARED; pendingStart=nil; callbackMailbox=empty; generation=\(generation)")
+        diagnostic("FRESH STOP STATE CLEARED; callbackMailbox=empty; generation=\(generation)")
         #endif
         if clearHandover { handoverDeadline = nil }
         completion = nil
