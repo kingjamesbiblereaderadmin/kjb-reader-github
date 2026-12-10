@@ -30,6 +30,12 @@ or place, nor human approval of the resulting TTS audio. Accent labels are
 retained as recorded by the source; unlabelled English is not advertised as
 British/RP.
 
+## Appendix and unresolved-name review
+
+`wiktionaryNameAudit.ts` also indexes Wiktionary's `Appendix:Biblical names` page. An appendix mention is recorded only as an index reference; it is never treated as English IPA. The audit may follow an appendix link only when the Bible spelling and linked title differ by punctuation/spacing alone, and then accepts pronunciation only from that linked entry's own English IPA section. Explicit English alternative-form templates are handled separately. A missing exact-title lookup is not automatically proof that Wiktionary has no entry.
+
+The reproducible full-name runner is `scripts/audit-wiktionary-names.mjs`. It checks all registered names, writes a per-name status report, and generates a speech table containing only previously unrepresented names with usable English IPA. The GitHub Actions workflow is `.github/workflows/wiktionary-registered-name-audit.yml`. Its result must be reviewed before claiming the audit is complete.
+
 ## App-authored fallbacks
 
 The following are not dictionary sources and must never be labelled as
