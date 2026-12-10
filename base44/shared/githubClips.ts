@@ -16,7 +16,7 @@
 import { AUDIO_REPO, archiveBook, githubRequest } from './audioArchive.ts';
 
 // GitHub's own limit: a release holds at most a thousand assets.
-const ASSET_LIMIT = 1000;
+export const ASSET_LIMIT = 1000;
 // A book has never needed more than four parts; the ceiling only stops the
 // lookup walking forever if something unexpected fills every one of them.
 const MAX_PARTS = 12;

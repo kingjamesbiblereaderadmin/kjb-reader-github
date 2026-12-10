@@ -13,7 +13,7 @@ import { pendingForBook } from '../../shared/pronunciationTargets.ts';
 import { BOOK_CODES } from '../../shared/bibleBookCodes.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { synthesizeSpeech } from '../../shared/azureSpeech.ts';
-import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
+import { ASSET_LIMIT, clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
 import { pinTargetsForBook, pinPassProgress, PIN_REVISION } from '../../shared/pinTargets.ts';
 import { recordingHoldCheck, heldRecordingResult } from '../../shared/recordingHold.ts';
@@ -472,9 +472,20 @@ export default async function (req) {
           releases.set(book, opening);
           opening.catch(() => releases.delete(book));
         }
-        const release = await releases.get(book);
+        let release = await releases.get(book);
         const name = clipName(ref);
-        const names = await namesOn(release);
+        let names = await namesOn(release);
+        // A release that has reached GitHub's thousand-asset ceiling refuses
+        // every further upload. The run that filled it kept posting to the same
+        // full release for the rest of its window, and every refusal was a take
+        // that had already been voiced, so the work was paid for and thrown
+        // away. The book's next part is opened here instead.
+        if (names.size >= ASSET_LIMIT) {
+          const next = await loadClipRelease(headers, book);
+          releases.set(book, Promise.resolve(next));
+          release = next;
+          names = await namesOn(release);
+        }
         // A name on the release's list is not proof the file can be fetched:
         // when a replace was cut off after its delete, the name stayed in the
         // listing while no asset carried it, so the verse was filed against a
@@ -490,7 +501,21 @@ export default async function (req) {
           // A take that was not confirmed on the release must not be filed: the
           // row would point at a file that is not there and the verse would
           // 404 for ever instead of being voiced again next run.
-          const uploaded = await uploadWithRetry(release, name, bytes);
+          let uploaded;
+          try {
+            uploaded = await uploadWithRetry(release, name, bytes);
+          } catch (error) {
+            // Four uploads are in flight at once, so a wave can pass the ceiling
+            // between the check above and its own POST. The take is already
+            // voiced, so it moves to the book's next part instead of being lost.
+            const message = String((error as Error)?.message || '');
+            if (names.size < ASSET_LIMIT || !/\(422\)/.test(message)) throw error;
+            const next = await loadClipRelease(headers, book);
+            releases.set(book, Promise.resolve(next));
+            release = next;
+            names = await namesOn(release);
+            uploaded = names.has(name) ? true : await uploadWithRetry(release, name, bytes);
+          }
           if (!uploaded) throw new Error('Clip upload not confirmed');
           names.add(name);
         }
