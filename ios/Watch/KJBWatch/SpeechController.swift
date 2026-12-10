@@ -486,32 +486,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
 
         if verse == nil || verse == 1 {
-            #if os(tvOS)
-            // TEMPORARY ISOLATION TEST: omit the initial book/chapter
-            // announcement as well as stanza headings. This starts TV speech
-            // directly with verse 1 and isolates the announcement from the
-            // first verse/audio-engine startup.
-            diagnostic("ISOLATION TEST: TV book/chapter announcement omitted; title=\(title.debugDescription)")
-            #else
+            // Restore the normal spoken book/chapter title and introductory
+            // front matter on Apple TV as well as the other platforms.
             append(title, kind: .announcement)
             for (index, line) in before.enumerated() where !line.isEmpty {
                 append(line, kind: numberedFront ? .frontLine(index) : .front)
             }
-            #endif
         }
 
         for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
-                #if os(tvOS)
-                // DIAGNOSTIC ISOLATION: omit only the spoken stanza heading on
-                // Apple TV while leaving verse text and all other platforms intact.
-                // If the transient disappears, the heading's synthesized audio
-                // or its punctuation boundary is implicated.
-                diagnostic("ISOLATION TEST: TV stanza heading omitted; verse=\(item.n); heading=\(heading.debugDescription)")
-                #else
                 let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
-                #endif
             }
             // Speech omits the printed pilcrow, but the line highlighter
             // measures the displayed verse. Keep a parallel display string so
