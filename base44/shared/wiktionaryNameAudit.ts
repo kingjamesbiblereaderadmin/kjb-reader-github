@@ -3,7 +3,7 @@
 const englishSection = (text: string) => text.match(/(?:^|\n)==\s*English\s*==\s*\n([\s\S]*?)(?=\n==[^=]|$)/)?.[1] || '';
 const engineIpa = (ipa: string) => ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r');
 
-function inspectPage(page: any) {
+export function inspectWiktionaryPage(page: any) {
   const revision = page.revisions?.[0];
   const english = englishSection(revision?.slots?.main?.content || '');
   const base = { entry: page.title, properNoun: /={3,6}\s*Proper noun\s*={3,6}/.test(english), revision: revision?.revid || null, url: revision ? `https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(page.title)}&oldid=${revision.revid}#English` : null };
@@ -18,7 +18,7 @@ function inspectPage(page: any) {
         const british = /\b(?:RP|UK|British|Received Pronunciation|Southern England)\b/i.test(accent);
         if (accent && !british) continue;
         const sourceIpa = tag[1].split('|').find(part => /^\/[^/]+\/$/.test(part))?.slice(1, -1);
-        if (!sourceIpa || /[{}<>?\[\]()0-9]/.test(sourceIpa)) continue;
+        if (!sourceIpa || /[{}<>?\[\]0-9]/.test(sourceIpa)) continue;
         options.push({ sourceIpa, ipa: engineIpa(sourceIpa), accent: british ? 'British/RP' : 'Unlabelled English', evidence: line.trim() });
       }
     }
@@ -44,11 +44,17 @@ export async function auditWiktionaryNames(names: { key: string; spelling: strin
   const aliases = new Map<string, string>();
   for (const item of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) aliases.set(item.from, item.to);
   const pages = new Map((data.query?.pages || []).map((page: any) => [page.title, page]));
+  // These spellings are explicitly listed as alternative forms on their English
+  // Wiktionary entries. They are spelling aliases, not inferred synonyms.
+  const documentedEnglishAliases: Record<string, string> = {
+    'beer-sheba': 'Beersheba',
+    'melchisedec': 'Melchizedek',
+  };
   return names.map(name => {
-    let title = name.spelling;
+    let title = documentedEnglishAliases[name.spelling.toLowerCase()] || name.spelling;
     const visited = new Set<string>();
     while (aliases.has(title) && !visited.has(title)) { visited.add(title); title = aliases.get(title)!; }
     const page = pages.get(title);
-    return { key: name.key, spelling: name.spelling, ...(page ? inspectPage(page) : { entry: title, status: 'lookup_unresolved', revision: null, url: null }) };
+    return { key: name.key, spelling: name.spelling, ...(page ? inspectWiktionaryPage(page) : { entry: title, status: 'lookup_unresolved', revision: null, url: null }) };
   });
 }
