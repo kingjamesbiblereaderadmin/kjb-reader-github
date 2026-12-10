@@ -1323,9 +1323,20 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
-                    Text("Diagnostic speech rate: 0.15 (slowest)")
-                        .kjbFont(17)
-                        .accessibilityLabel("Temporary slow speech diagnostic rate")
+                    HStack(spacing: 12) {
+                        Button { changeSpeed(-1) } label: {
+                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focusedControl, equals: "listen-slower")
+                        .disabled(speed <= 1)
+                        Text("Speed \(min(8, speed))/8")
+                            .kjbFont(17)
+                        Button { changeSpeed(1) } label: {
+                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                        }
+                        .focused($focusedControl, equals: "listen-faster")
+                        .disabled(speed >= 8)
+                    }
                 }
 
                 playerPanel("Text") {
