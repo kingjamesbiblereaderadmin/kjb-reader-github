@@ -12,7 +12,12 @@
   .kjb-tts-transport { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); width: min(100%, 12rem); align-self: center; }
   .kjb-tts-transport > button { width: 100%; padding-inline: 0; }
   .kjb-tts-transport .kjb-tts-label { display: none; }
-  .kjb-tts-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); width: 100%; }
+  /* A fixed column count, not auto-fit: the row gains and loses buttons as
+     playback starts and stops (hide, stop, "start from here"), and auto-fit
+     re-flowed the columns every time, so every switch — Continue included —
+     jumped to a different place just as the reader reached for it. With fixed
+     columns a new button only adds a row; nothing already on screen moves. */
+  .kjb-tts-options { display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)); width: 100%; }
   .kjb-tts-options > button { width: 100%; padding-inline: 4px; }
   .kjb-tts-options .kjb-tts-label { display: none; }
   .kjb-tts-options > [data-testid='tts-download-progress'] { grid-column: span 2; justify-content: center; }

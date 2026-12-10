@@ -646,6 +646,8 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     autoContinueRef.current = on;
     setAutoContinue(on);
     writeStored(TTS_STORAGE.autoContinue, on);
+    // A switch that has been flipped should feel flipped.
+    try { window.base44NativeBridge?.haptics?.selection(); } catch { /* web */ }
   };
 
   const withFollow = (fn) => () => { followRef.current = true; fn(); };
@@ -741,10 +743,13 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             className={`${CONTROL} gap-1.5 px-2.5 font-sans text-xs font-medium whitespace-nowrap ${autoContinue ? 'bg-accent/20 border-accent/40' : ''}`}
           >
             <Repeat className="w-3.5 h-3.5" />
-            {/* The slim bar is short of room, so the switch is its icon alone
-                there; the full row spells it out. */}
-            {vertical ? <span className="text-[10px] font-semibold">{autoContinue ? 'On' : 'Off'}</span>
-              : !inline && <span className="kjb-tts-label">{autoContinue ? 'Continueth' : 'One chapter'}</span>}
+            {/* The word "Continue" is dropped where there is no room for it, but
+                the On/Off state is never hidden: on a phone the switch used to
+                be a bare repeat icon whose only change was a faint tint, so a
+                tap looked like it had done nothing and the state could not be
+                read at all. */}
+            {!vertical && !inline && <span className="kjb-tts-label">Continue</span>}
+            <span className="text-[10px] font-semibold uppercase tracking-wide">{autoContinue ? 'On' : 'Off'}</span>
           </button>
           <OutputDeviceMenu value={tts.sinkId} onChange={tts.setSink} buttonClass={CONTROL} />
           {/* Where the voice comes from, and where to send a fault. */}
