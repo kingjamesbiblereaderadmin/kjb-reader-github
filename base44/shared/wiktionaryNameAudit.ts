@@ -40,8 +40,7 @@ const DOCUMENTED_ENGLISH_ALIASES: Record<string, string> = {
 export function englishAlternativeTarget(page: any): string | null {
   const content = page.revisions?.[0]?.slots?.main?.content || '';
   const english = englishSection(content);
-  const alternativeForms = english.match(/(?:^|\\n)={3,6}\\s*Alternative forms\\s*={3,6}\\s*\\n([\\s\\S]*?)(?=\\n={3,6}[^=]|$)/)?.[1] || '';
-  const match = alternativeForms.match(/\\{\\{(?:alternative form of|alternative spelling of|alt form|alt sp)\\|en\\|([^|}]+)(?:\\|[^}]*)?\\}\\}/i);
+  const match = english.match(/\\{\\{(?:alternative form of|alternative spelling of|alt form|alt sp)\\|en\\|([^|}]+)(?:\\|[^}]*)?\\}\\}/i);
   return match?.[1]?.replace(/_/g, ' ').trim() || null;
 }
 
