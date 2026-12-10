@@ -199,6 +199,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     return playbackRef.current;
   }, []);
   const tokenRef = useRef(0);
+  // Only a natural chapter ending may carry the existing media resource into
+  // the next chapter. Manual navigation and Stop still invalidate the run.
+  const chapterHandoffRef = useRef(null);
   const playAtRef = useRef(null);
   const playClipRef = useRef(null);
   // How many times each clip has had to be asked for again, so the wait between
@@ -364,6 +367,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   // retried until it plays, so the reading never skips and never dies.
   const hardStop = useCallback(() => {
     tokenRef.current += 1;
+    chapterHandoffRef.current = null;
     clearStall();
     if (retryTimerRef.current) {
       clearTimeout(retryTimerRef.current);
@@ -392,17 +396,19 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     setStatus('idle');
   }, []);
 
-  // Opening another chapter or another book while the reading is still going
-  // left the voice of the chapter just left talking from a page that is no
-  // longer on screen, and the new chapter's "Book, chapter" announcement never
-  // got its turn. The reading stops where it is instead; rolling on to the next
-  // chapter at the end of a chapter is the player's own doing, and by then the
-  // reading has already gone idle, so it is untouched.
+  // A manual chapter change stops playback, including a paused session. An
+  // automatic handoff keeps the same open stream and its autoplay permission.
   const chapterAtRef = useRef(chapterKey);
   useEffect(() => {
     if (chapterAtRef.current === chapterKey) return;
     chapterAtRef.current = chapterKey;
-    if (statusRef.current === 'playing' || statusRef.current === 'loading') hardStop();
+    resumePoint = null;
+    const handoff = chapterHandoffRef.current;
+    if (handoff?.token === tokenRef.current && !handoff.to) {
+      handoff.to = chapterKey;
+      return;
+    }
+    hardStop();
   }, [chapterKey, hardStop]);
 
   // A clip that will not load is asked for again — waiting a little longer each
@@ -760,12 +766,15 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // End of the chapter. The player decides whether that means "stop" or
       // "carry on into the next chapter" — this hook does not navigate.
       resumePoint = null;
-      audioRef.current?.pause();
       setStatus('idle');
       setIndex(-1);
       indexRef.current = -1;
       setHighlightClip(null);
-      onEndRef.current?.();
+      chapterHandoffRef.current = { from: chapterKey, to: null, token };
+      if (onEndRef.current?.() !== true) {
+        chapterHandoffRef.current = null;
+        audioRef.current?.pause();
+      }
       return;
     }
 
@@ -847,10 +856,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
 
   playAtRef.current = playAt;
 
-  const start = useCallback((fromVerse, intro = null) => {
+  const start = useCallback((fromVerse, intro = null, continuing = false) => {
     const list = clipsRef.current;
     if (!list.length) return;
-    ensurePlayback().unlock();
+    const handoff = chapterHandoffRef.current;
+    const carrySession = continuing && handoff?.token === tokenRef.current && handoff.to === chapterKey;
+    chapterHandoffRef.current = null;
+    if (!carrySession) ensurePlayback().unlock();
     // Any earlier opening note has been dealt with: a new press starts clean.
     afterSubIndexRef.current = null;
     let i = 0;
@@ -889,9 +901,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     }
     // Don't keep showing the old verse while the chapter announcement plays.
     if (intro) setIndex(-1);
-    tokenRef.current += 1;
+    if (!carrySession) tokenRef.current += 1;
     playAt(i, tokenRef.current);
-  }, [playAt, ensurePlayback]);
+  }, [playAt, ensurePlayback, chapterKey]);
 
   // Continue from the saved place in this chapter. False if there isn't one.
   // Picking listening up again is a fresh start, not a pause being lifted, so
@@ -1065,21 +1077,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     };
   }, []);
 
-  // Leaving the chapter (or the reader) stops the audio — a clip from Genesis 2
-  // must never keep playing over Genesis 3. The saved place goes with it: a
-  // chapter opened again later starts fresh from the verse on screen instead of
-  // picking up wherever it was left, so listening somewhere else in the Bible
-  // never changes what pressing Listen does when the reader comes back.
-  useEffect(() => {
+  // Only unmounting disposes the media resource. Doing this in a chapter-key
+  // effect also disposed it during auto-continue, so the next chapter needed a
+  // new gesture on mobile even though the listener had never pressed Pause.
+  useEffect(() => () => {
     resumePoint = null;
     hardStop();
-    return hardStop;
-  }, [chapterKey, hardStop]);
-
-  useEffect(() => () => {
-    tokenRef.current += 1;
-    audioRef.current?.pause();
-  }, []);
+  }, [hardStop]);
 
   const current = highlightClip?.ref?.startsWith(`${chapterKey}:`) ? highlightClip : null;
   // A verse number drives the reader's highlight; the superscription and the

@@ -28,7 +28,7 @@ export default function createStreamClip(audio, slot, source) {
     dispose() { relays.forEach((relay, type) => audio.removeEventListener(type, relay)); },
   };
   if (typeof audio.setSinkId === 'function') view.setSinkId = (id) => audio.setSinkId(id);
-  ['playing', 'pause', 'timeupdate', 'ended', 'error', 'loadedmetadata', 'seeked', 'ratechange', 'durationchange'].forEach((type) => {
+  ['playing', 'pause', 'timeupdate', 'waiting', 'ended', 'error', 'loadedmetadata', 'seeked', 'ratechange', 'durationchange'].forEach((type) => {
     const relay = () => emit(type);
     relays.set(type, relay);
     audio.addEventListener(type, relay);

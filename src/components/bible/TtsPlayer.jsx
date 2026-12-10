@@ -235,7 +235,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       }
       // The next chapter is open but silent: read it from its first verse.
       continueRef.current = false;
-      startRef.current?.(1);
+      startRef.current?.(1, null, true);
     }, 4000);
   }, []);
   useEffect(() => () => window.clearTimeout(continueWatchRef.current), []);
@@ -248,12 +248,13 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     skipScrollRef.current = true;
     continueRef.current = true;
     setHandoff(true);
-    if (!onNextChapter()) {
+    const advanced = !!onNextChapter();
+    if (!advanced) {
       continueRef.current = false;
       autoContinuingRef.current = false;
       setHandoff(false);
-    }
-    armContinueWatch();
+    } else armContinueWatch();
+    return advanced;
   }, [onNextChapter, verses, chapterKey, armContinueWatch]);
 
   // "Genesis, chapter 3" — what any fresh start of listening says. Built here so
@@ -269,12 +270,8 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // the player itself is created after the callback it feeds.
   startRef.current = tts.start;
 
-  // Opening another book or chapter while the reading is going stops the voice
-  // and leaves it stopped. useBibleTts hard-stops on a chapterKey change, and
-  // nothing restarts it here: a listener who turns to Genesis 3 wants Genesis 3
-  // on the page, not the voice carrying on without them. Continue still carries
-  // the reading into the next chapter at the natural end of one — that handoff
-  // is handleChapterEnd / armContinueWatch above, not a chapter change.
+  // Manual book/chapter changes stop the voice. Natural auto-continue carries
+  // the same media session through handleChapterEnd and the chapter handoff.
   // Owner's call (2026-11-27): the whole verse is washed, not word by word.
   // The word mark was over-tall on a drop cap, stepped only part of a long
   // verse, and left marks on the page just turned away. The wash below is the
@@ -332,7 +329,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       announcedRef.current = fullName;
       skipScrollRef.current = true;
       followRef.current = true;
-      tts.start(1, titleText ? null : bookAnnouncement(bookKey, spokenBook(fullName), chapter, bookChanged));
+      tts.start(1, titleText ? null : bookAnnouncement(bookKey, spokenBook(fullName), chapter, bookChanged), true);
     }
     prevPosRef.current = { book: fullName, chapter };
     // tts.start is stable; depending on the whole hook object would re-run on

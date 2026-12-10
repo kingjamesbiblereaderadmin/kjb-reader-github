@@ -10,17 +10,21 @@ export default function watchClipEnd(audio, tail, finish, report = () => {}) {
     if (!disposed) frame = requestAnimationFrame(tick);
   };
   const cancel = () => { clearTimeout(timer); cancelAnimationFrame(frame); };
-  const arm = () => {
+  const arm = (event) => {
     cancel();
     if (disposed || audio.paused || !Number.isFinite(audio.duration)) return;
     frame = requestAnimationFrame(tick);
     const left = audio.duration - tail - audio.currentTime;
-    if (left <= 0.015) { finish(); return; }
+    const tolerance = event?.type === 'waiting' ? 0.05 : 0.015;
+    if (left <= tolerance) { finish(); return; }
     timer = setTimeout(arm, Math.max(15, left * 1000 / audio.playbackRate));
   };
-  const events = ['playing', 'seeked', 'ratechange', 'durationchange'];
+  // Media events keep handoffs moving when a hidden page's timers or animation
+  // frames are throttled. An open stream waits at its buffer edge, not `ended`.
+  const events = ['playing', 'seeked', 'ratechange', 'durationchange', 'timeupdate', 'waiting'];
   events.forEach((event) => audio.addEventListener(event, arm));
   audio.addEventListener('pause', cancel);
+  arm();
   return () => {
     disposed = true;
     cancel();
