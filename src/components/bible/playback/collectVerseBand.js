@@ -26,8 +26,9 @@ function lineRects(rects, columns, clip, lineHeight, padX, padY, straightLeft) {
     // one of its own.
     const row = Math.max(0, Math.round((rect.top - base) / lineHeight));
     const key = `${index}:${row}`;
-    const line = lines.get(key) || { index, row, base, left: rect.left };
+    const line = lines.get(key) || { index, row, base, left: rect.left, right: rect.right };
     line.left = Math.min(line.left, rect.left);
+    line.right = Math.max(line.right, rect.right);
     lines.set(key, line);
   }
   const open = [...lines.values()];
@@ -46,12 +47,14 @@ function lineRects(rects, columns, clip, lineHeight, padX, padY, straightLeft) {
     const column = columns[line.index];
     const start = straightLeft ? (edge[line.index] ?? line.left) : line.left;
     const left = Math.max(clip.left, column.left, start - padX);
-    // Every line runs on to the column's right margin, not to the last word it
-    // happens to carry: a justified column ends its lines on one straight edge,
-    // and a band that stopped at each line's final word left a ragged side that
-    // read as a different shape from line to line. The extra paper it covers is
-    // the margin's own air, so the band's edges line up down the paragraph.
-    const right = Math.min(clip.right, column.right);
+    // A verse printed in a row of its own runs on to the column's right margin,
+    // so every line of its band ends on one straight edge. A verse set inline in
+    // a paragraph shares its lines with the verses either side of it, so its
+    // band stops just past its own last word and never washes over the words of
+    // its neighbours on that line.
+    const right = straightLeft
+      ? Math.min(clip.right, column.right)
+      : Math.min(clip.right, column.right, line.right + padX);
     const top = Math.max(clip.top, Math.round(line.base + line.row * lineHeight - padY));
     const bottom = Math.min(clip.bottom, Math.round(line.base + (line.row + 1) * lineHeight + padY));
     return right > left && bottom > top ? [{ left, top, width: right - left, height: bottom - top }] : [];
