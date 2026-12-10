@@ -17,7 +17,15 @@
 export type WiktionaryIpa = { ipa: string; entry: string; revision: number };
 
 export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
+  abednego: { ipa: 'əˈbednɪˌɡəʊ', entry: 'Abednego', revision: 95939163 },
   baal: { ipa: 'ˈbɑːl', entry: 'Baal', revision: 95940679 },
+  // The Authorised Version prints the plural ("the Chaldeans"), and the entry
+  // gives one reading for both forms: /kælˈdi.ən/, first printed, with the
+  // stress on "dee". The app's respelling was being converted to a schwa on the
+  // first syllable ("kul-DEE-unz"), which is what a listener heard as the word
+  // being spelled out.
+  chaldean: { ipa: 'kælˈdi.ən', entry: 'Chaldean', revision: 93813782 },
+  chaldeans: { ipa: 'kælˈdi.ənz', entry: 'Chaldean', revision: 93813782 },
   // Chesed is one word in Hebrew whether it names the man (Genesis 22:22) or the
   // attribute, so one reading covers both. The entry prints /ˈxɛsɛd/ first, with
   // the chet, and /ˈhɛsɛd/ beside it as the English form. The first printed
@@ -54,6 +62,9 @@ export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   sinai: { ipa: 'ˈsaɪˌnaɪ', entry: 'Sinai', revision: 93795786 },
   sojourn: { ipa: 'ˈsɒdʒən', entry: 'sojourn', revision: 95937923 },
   sojourner: { ipa: 'ˈsɒdʒənə', entry: 'sojourner', revision: 92156908 },
+  // The Authorised spelling of Syriac (Daniel 2:4): "SIR-ee-ak". The respelling
+  // was converted to "sɜːiək", which lost the short i and the final æ.
+  syriack: { ipa: 'ˈsɪriˌæk', entry: 'Syriac', revision: 92965488 },
   teraphim: { ipa: 'ˈtɛrəfɪm', entry: 'teraphim', revision: 95939065 },
 };
 

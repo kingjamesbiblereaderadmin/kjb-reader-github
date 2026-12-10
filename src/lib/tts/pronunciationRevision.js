@@ -1,5 +1,10 @@
 // Mirrors the server's narrowly scoped recording revisions. Printed text never changes.
 export default function pronunciationRevision(text) {
+  // "Chaldeans", "Syriack" and "Abed-nego" were voiced from readings the voice
+  // spelled out ("cal-DANZ", "Sir-EAK", "Abednegar") before their Wiktionary
+  // entries reached the tables, so those verses ask for the re-voiced take
+  // instead of the one the device remembers.
+  if (/\b(?:chaldean|chaldeans|syriack|abed-nego|abednego)\b/i.test(text)) return 'h38';
   // The closing notes of the epistles name men the engine reads off the
   // letters ("Tychicus" as "Tiki Coos", "Onesimus" as "Onessi Muse"), and the
   // same names stand in the verses. Naming the revision here makes the reader

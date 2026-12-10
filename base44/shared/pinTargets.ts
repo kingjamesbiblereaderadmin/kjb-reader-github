@@ -33,7 +33,7 @@ import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
 import { recordingCoverage } from './recordingCoverage.ts';
-import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION } from './speechReadingFixes.ts';
+import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION, NAME_READING_WORDS, NAME_READING_REVISION } from './speechReadingFixes.ts';
 import { needsSenseRecording, SENSE_RECORDING_REVISION } from './senseRecordingRevision.ts';
 
 export const PIN_REVISION = 'p5';
@@ -83,6 +83,18 @@ const READING_REVOICE = new Set(READING_REVOICE_WORDS);
 const needsReadingFix = (text: string) => {
   for (const match of text.matchAll(WORD_RE)) {
     if (READING_REVOICE.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
+// The names whose takes were heard being spelled out (speechReadingFixes.ts).
+// "Abed-nego" is printed with a hyphen and spoken as one word, so the text is
+// tested with its hyphens removed as well as printed.
+const NAME_READING = new Set(NAME_READING_WORDS);
+const needsNameReading = (text: string) => {
+  for (const form of [text, text.replace(/-/g, '')]) {
+    for (const match of form.matchAll(WORD_RE)) {
+      if (NAME_READING.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+    }
   }
   return false;
 };
@@ -205,7 +217,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -245,7 +257,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsSenseRecording(normalized)
+      const revision = needsNameReading(normalized)
+        ? NAME_READING_REVISION
+        : needsSenseRecording(normalized)
         ? SENSE_RECORDING_REVISION
         : needsReadingFix(normalized)
         ? READING_FIXED_REVISION

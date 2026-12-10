@@ -41,3 +41,12 @@ export const SPEECH_READING_FIX_IPA: Record<string, string> = Object.fromEntries
 export const READING_REVOICE_WORDS = [...Object.keys(SPEECH_READING_FIXES), 'lasciviousness', 'philistines', 'philistine', 'chesed', 'hough', 'houghed', 'hai', 'salah', 'sala'];
 
 export const READING_FIXED_REVISION = 'p15';
+
+// Three names a listener heard being spelled out: "Chaldeans" and "Syriack"
+// (Daniel 2:4) came out "cal-DANZ" and "Sir-EAK", and "Abed-nego" came out
+// "Abednegar". Their readings now come from Wiktionary (wiktionaryIpa.ts), but
+// the takes the app serves were voiced before those entries existed, so a verse
+// printing one is voiced again under this key. It is the newest key, so the new
+// take is served above every take already filed for those verses.
+export const NAME_READING_WORDS = ['chaldean', 'chaldeans', 'syriack', 'abednego'];
+export const NAME_READING_REVISION = 'p17';
