@@ -15,7 +15,6 @@
   box-sizing: border-box;
   border-radius: 0;
   border: 0;
-  border-left: var(--kjb-speaking-rule-w, 3px) solid hsl(var(--accent));
   background: color-mix(in srgb, hsl(var(--accent)) 10%, var(--fb-paper, hsl(var(--background))));
 }
 .dark .kjb-verse-playback-rect {
