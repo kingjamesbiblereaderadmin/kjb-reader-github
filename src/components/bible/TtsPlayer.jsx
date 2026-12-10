@@ -772,19 +772,24 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             </PopoverContent>
           </Popover>
           {!previewMode && <OfflineBookControl offline={offlineBook} online={netOnline} compact={inline || vertical} />}
-          {/* Hides the player while the reading carries on. Sideways in the slim
-              bar and book view, so it is not mistaken for the show-header
-              chevron. */}
-          {!idle && (
-            <button onClick={() => onOpenChange?.(false)} aria-label="Hide player" title="Hide player, keep playing" data-testid="tts-hide-btn" className={CONTROL}>
-              {vertical || inline ? <ChevronRight className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-            </button>
-          )}
-          {(!idle || embedded || inline) && (
-            <button onClick={() => { autoOpenedRef.current = false; autoContinuingRef.current = false; continueRef.current = false; tts.stop(); onOpenChange?.(false); }} aria-label={idle ? 'Close player' : 'Stop listening'} className={CONTROL}>
-              <X className="w-4 h-4" />
-            </button>
-          )}
+          {/* Hiding and stopping the player are one pair of actions: they stay
+              together as a unit, so on a narrow bar the close button never ends
+              up stranded on a line of its own in the middle of the panel. */}
+          <div className="kjb-tts-end">
+            {/* Hides the player while the reading carries on. Sideways in the slim
+                bar and book view, so it is not mistaken for the show-header
+                chevron. */}
+            {!idle && (
+              <button onClick={() => onOpenChange?.(false)} aria-label="Hide player" title="Hide player, keep playing" data-testid="tts-hide-btn" className={CONTROL}>
+                {vertical || inline ? <ChevronRight className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+              </button>
+            )}
+            {(!idle || embedded || inline) && (
+              <button onClick={() => { autoOpenedRef.current = false; autoContinuingRef.current = false; continueRef.current = false; tts.stop(); onOpenChange?.(false); }} aria-label={idle ? 'Close player' : 'Stop listening'} className={CONTROL}>
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
         </div>
 
