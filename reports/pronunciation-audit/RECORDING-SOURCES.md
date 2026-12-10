@@ -1,46 +1,62 @@
-# What the recorded library uses for pronunciation
+# KJB Reader pronunciation source policy
 
-Checked 2026-12-08 against the code that actually voices the recordings.
+Checked 2026-12-10 against the current shared speech pipeline in
+`base44/shared/speechText.ts`.
 
-The recorded clips are produced by `base44/functions/voiceToGithub/entry.ts`,
-which calls `speechText()` in `base44/shared/speechText.ts`. That one function
-decides every pronunciation in the library, so the list below is the whole
-story, not a sample.
+## Approved dictionary source
 
-## From Wiktionary (CC BY-SA 4.0)
+**Wiktionary is the only dictionary source currently approved for sourced
+English IPA.** Entries retain their page title and revision so the reading can
+be traced to the exact source. The active Wiktionary tables are:
 
-| What | Where | Used in recordings |
-| --- | --- | --- |
-| 22 Hebrew stanza names, ALEPH to TAU, each with entry and revision | `base44/shared/stanzaPronunciations.ts` | Yes, via `normalizeSpeechText.ts`, in the Psalm 119 stanzas |
+- `wiktionaryIpa.ts` — English IPA for words and names.
+- `wiktionaryReviewedNames.ts` — reviewed English name entries.
+- `wiktionaryGreekNames.ts` — New Testament Greek-form names, using their own
+  English Wiktionary entries rather than borrowing a different name's reading.
+- `wiktionaryArchaic.ts` — archaic and uncommon Bible vocabulary.
+- `stanzaPronunciations.ts` — the Psalm 119 Hebrew stanza names.
 
-That is the only Wiktionary-sourced pronunciation in the recorded audio. The
-revisions are listed for readers on the Credits page
-(`src/components/credits/wiktionaryStanzaSources.js`).
+The app applies only the documented speech-engine normalizations to sourced
+IPA: remove the tie bar (U+0361) and write `ɹ` as `r`. It does not derive a
+Bible-name pronunciation from another language's IPA or from a similarly
+spelled name.
 
-## Not from Wiktionary (KJB Reader's own respellings)
+The registered-name audit covers 2,993 name forms. Its 2026-12-09 Wiktionary
+snapshot found 211 entries with usable English IPA; 198 of those were marked
+as English proper nouns. The active tables now cover 196 of those 198 proper-
+noun candidates. Baruch and Michal remain held for manual review because their
+listed transcriptions contain sounds or notation that need a separate
+speech-engine compatibility check. The source audit is a dictionary lookup,
+not proof that the entry refers to the exact biblical person or place, nor
+human approval of the resulting audio.
 
-| What | Count | Where |
-| --- | --- | --- |
-| Word respellings (Enos, Methuselah, Hezekiah, Sennacherib …) | 201 | `PRONOUNCE` in `base44/shared/speechText.ts` |
-| Context rules for words the AV spells alike (read, lead, bow, sow, tear, wound, learned, blessed, cursed) | 22 entries plus the part-of-speech branches | `RESPELL` and `say()` in `base44/shared/heteronyms.ts` |
-| Written syllable breaks for -eth verbs | 154 | `ETH_SILENT_E` in `base44/shared/speechText.ts` |
-| General -eth and -est splitting | rule | `base44/shared/verbEndings.ts` |
-| Dictionary IPA pins | 0 | `IPA_NAMES` in `base44/shared/speechText.ts` is empty |
+## App-authored fallbacks
 
-Because `IPA_NAMES` is empty, no recorded verse carries a phoneme tag. A word
-is either respelled by the tables above or read off its printed letters, which
-is how names outside the list come out wrong.
+The following are not dictionary sources and must never be labelled as
+Wiktionary-sourced or pronunciation-verified:
 
-## Not used for the recordings
+- `PRONOUNCE` and the `bibleNameReadings*.ts` tables: syllable respellings
+  retained for names for which the active Wiktionary tables do not supply a
+  usable reading.
+- `commonNameReadings.ts` and `spokenNameCorrections.ts`: app-authored
+  phoneme fallbacks.
+- `heteronyms.ts`, `verbEndings.ts`, and related sense rules: language and
+  grammar handling, not dictionary evidence.
 
-`base44/functions/ttsVerse/entry.ts` holds 68 IPA pins written against the
-British (RP) entry on Wiktionary. That function voices verses the library has
-no clip for, and generation in it is currently switched off, so those pins do
-not reach the recorded library.
+Wiktionary IPA tables are merged after the app-authored fallback tables, so a
+sourced Wiktionary pronunciation takes priority for the same token. The printed
+PCE spelling is not changed.
 
-## Effect on re-recording
+## Excluded sources
 
-A verse is only voiced again when its text matches a revision in
-`pronunciationRevision.js` / `applyHeteronyms()`. Changing a respelling without
-naming a revision leaves the old clip in place, which is why some fixes looked
-applied but were never heard.
+John Walker is not used. Moby Pronunciator, CMU, and other unapproved
+pronunciation databases are not used as sources in the active shared
+`speechText.ts` pipeline. Legacy files may remain in the repository for
+historical reference, but they are not imported by that pipeline and must not
+be used to add or validate pronunciations.
+
+## What this audit does not certify
+
+A Wiktionary IPA entry does not establish that a TTS voice will pronounce it
+well. Audio still requires listening review. No recording is generated,
+deleted, or replaced by this source audit alone.
