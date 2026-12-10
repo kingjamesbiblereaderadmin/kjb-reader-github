@@ -20,16 +20,16 @@ test('every spoken section has a full book, chapter and clip identity', () => {
 });
 
 test('one live rule cannot retain the previous chapter or previous verse', () => {
-  const before = styles('[data-fbv="13"]', 'REV:5');
-  const after = styles('[data-fbv="5"]', 'REV:6');
-  assert.ok(before.includes('[data-fb-clip="REV:5:13"]'));
-  assert.ok(after.includes('[data-fb-clip="REV:6:5"]'));
+  const before = styles('[data-fb-heading="13"]', 'REV:5');
+  const after = styles('[data-fb-heading="5"]', 'REV:6');
+  assert.ok(before.includes('[data-fb-clip="REV:5:h13"]'));
+  assert.ok(after.includes('[data-fb-clip="REV:6:h5"]'));
   assert.ok(!after.includes('REV:5:13'));
   assert.ok(!after.includes('REV:5:5'));
   assert.ok(!after.includes('kjb-fb-speaking'));
   assert.ok(after.includes('[data-fb-previous] *'));
   assert.ok(after.includes('[data-fb-next] *'));
-  assert.ok(after.includes(':not([data-fb-clip="REV:6:5"] [data-fb-clip="REV:6:5"])'));
+  assert.ok(after.includes(':not([data-fb-clip="REV:6:h5"] [data-fb-clip="REV:6:h5"])'));
   assert.ok(after.includes('box-decoration-break: slice'));
   assert.equal(styles('', 'REV:6'), '');
 });
@@ -40,7 +40,7 @@ test('the chapter announcement washes whole blocks, never inline heading spans',
   assert.ok(intro.includes('.kjb-fb-chapter'));
   assert.ok(!intro.includes('.kjb-fb-heading-text'));
   const verse = styles('[data-fbv="1"]', 'REV:7');
-  assert.ok(verse.includes('[data-fb-clip="REV:7:1"]'));
+  assert.equal(verse, '', 'verse rectangles replace every legacy inline wash');
   assert.ok(!verse.includes('.kjb-fb-title'));
 });
 

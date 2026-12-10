@@ -119,7 +119,7 @@
    text does not read as one solid block. Padding (not margin) so the spacing
    is part of each verse's measured height and survives a page break. Paragraph
    mode keeps its own paragraph gap. */
-.kjb-fb-verse:not(.kjb-fb-para) { padding-block: 0.55em; }
+.kjb-fb-verse:not(.kjb-fb-para) { padding-block: 0.9em; }
 .kjb-fb-verse sup { position: static; margin-right: 0.3em; font-size: 0.65em; font-weight: 700; line-height: 0; vertical-align: super; color: var(--fb-red); }
 /* Font-specific geometry aligns the visible top with line one and the visible
    bottom with line two, independently of playback and saved highlights. */

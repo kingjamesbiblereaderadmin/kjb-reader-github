@@ -1,0 +1,34 @@
+/* A dedicated sibling paint plane. It never enters scripture, the pagination
+   source or a carried page, and therefore cannot change the measured layout. */
+.kjb-reader-content { position: relative; isolation: isolate; }
+.kjb-fb-window { isolation: isolate; }
+.kjb-verse-playback-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kjb-verse-playback-rect {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 0;
+  border: 0;
+  border-left: var(--kjb-speaking-rule-w, 3px) solid hsl(var(--accent));
+  background: color-mix(in srgb, hsl(var(--accent)) 10%, var(--fb-paper, hsl(var(--background))));
+}
+.dark .kjb-verse-playback-rect {
+  background: color-mix(in srgb, hsl(var(--accent)) 28%, var(--fb-paper, hsl(var(--background))));
+}
+/* Retire every old paint surface for this verse, including the :has() wash on
+   its wrapper. Only the sibling rectangle above owns the wash and left rule. */
+html [data-kjb-reading-chapter] [data-kjb-rect-owner],
+html [data-kjb-reading-chapter] [data-kjb-rect-speaking],
+html [data-kjb-reading-chapter] [data-kjb-rect-speaking] :is(.kjb-verse-text, .kjb-dropcap-group, .kjb-dropcap-letter, .kjb-dropcap-copy, .kjb-dropcap-hover, .kjb-fb-dropcap-group, .kjb-fb-dropcap, mark) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transition: none !important;
+}
+@media print { .kjb-verse-playback-layer { display: none; } }

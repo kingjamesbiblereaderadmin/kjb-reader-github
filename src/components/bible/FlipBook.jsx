@@ -17,6 +17,7 @@ import bookPageAnchor from '@/components/bible/pagination/bookPageAnchor';
 import { getVerseHighlight } from '@/lib/verseHighlights';
 import applyBookSpeaking from '@/lib/tts/applyBookSpeaking';
 import bookSpeakingStyles from '@/lib/tts/bookSpeakingStyles';
+import useBookVerseBands from '@/hooks/useBookVerseBands';
 import { bookRequestKey, isResumedJump, isSameBookChapter, loadBookPosition, resolveBookPage, saveBookPosition } from '@/lib/bookPosition';
 import './flipbook.css';
 
@@ -466,6 +467,7 @@ export default React.forwardRef(function FlipBook({
         // instead of the verse printed beneath it.
         : speaking.kind === 'heading' ? `[data-fb-heading="${speaking.verse}"]`
           : speaking.verse != null ? `[data-fbv="${speaking.verse}"]` : '';
+  useBookVerseBands(rootRef, spokenAt, `${abbr}:${chapter}`);
   useEffect(() => {
     if (!spokenAt || !speaking?.playing || loading) return undefined;
     const progress = speaking.kind === 'verse' ? getProgress(`${abbr}:${chapter}:${speaking.verse}`) : 0;
