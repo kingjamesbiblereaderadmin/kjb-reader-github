@@ -76,22 +76,32 @@ function clipUrl(ref) {
 // answers in a few bytes, so a new recording plays as soon as it exists.
 const directUrls = new Map();
 
+// Jude's clips are filed under JUD while the reader asks for JDE, the same
+// mapping the library index applies. Without it this one book stayed silent
+// until the whole index arrived.
+function storedRef(ref) {
+  return String(ref).startsWith('JDE:') ? `JUD:${String(ref).slice(4)}` : ref;
+}
+
 export async function directAudioUrlFor(ref) {
   if (!ref) return null;
   const known = directUrls.get(ref);
   if (known) return known;
-  try {
-    const res = await fetch(clipUrl(ref), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const url = typeof data?.url === 'string' && data.url.startsWith('http') ? data.url : null;
-    // Only a hit is remembered: a clip voiced later in this session must still
-    // be found when the reading reaches it.
-    if (url) directUrls.set(ref, url);
-    return url;
-  } catch {
-    return null;
+  const candidates = [...new Set([ref, storedRef(ref)])];
+  for (const candidate of candidates) {
+    try {
+      const res = await fetch(clipUrl(candidate), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const url = typeof data?.url === 'string' && data.url.startsWith('http') ? data.url : null;
+      // Only a hit is remembered: a clip voiced later in this session must still
+      // be found when the reading reaches it.
+      if (url) { directUrls.set(ref, url); return url; }
+    } catch {
+      // Try the book's recorded code next, then give up on this clip.
+    }
   }
+  return null;
 }
 
 let dbPromise = null;

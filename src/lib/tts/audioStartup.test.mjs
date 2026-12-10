@@ -31,6 +31,34 @@ test('a current index uses the background version check and preserves note looku
   assert.equal(refreshed, true);
 });
 
+const storedRefSource = offline.match(/function storedRef\(ref\) \{[\s\S]*?\n\}/)[0];
+const directSource = offline.match(/export async function directAudioUrlFor\(ref\) \{[\s\S]*?\n\}/)[0].replace('export ', '');
+function direct(answers) {
+  const asked = [];
+  const resolve = new Function('clipUrl', 'directUrls', `${storedRefSource}\n${directSource}; return directAudioUrlFor;`)(
+    (ref) => { asked.push(ref); return `clip:${ref}`; },
+    new Map(),
+  );
+  globalThis.fetch = async (url) => {
+    const ref = String(url).replace('clip:', '');
+    const url2 = answers[ref];
+    return url2 ? { ok: true, json: async () => ({ url: url2 }) } : { ok: false, json: async () => ({}) };
+  };
+  return { resolve, asked };
+}
+
+test('Jude plays from the code its clips are stored under', async () => {
+  const { resolve, asked } = direct({ 'JUD:1:1': 'https://audio.example/jude.mp3' });
+  assert.equal(await resolve('JDE:1:1'), 'https://audio.example/jude.mp3');
+  assert.deepEqual(asked, ['JDE:1:1', 'JUD:1:1']);
+});
+
+test('a book that records under its own code costs only one request', async () => {
+  const { resolve, asked } = direct({ 'GEN:1:1': 'https://audio.example/gen.mp3' });
+  assert.equal(await resolve('GEN:1:1'), 'https://audio.example/gen.mp3');
+  assert.deepEqual(asked, ['GEN:1:1']);
+});
+
 const nativeSource = (await readFile(new URL('./localAudio.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\n/gm, '').replaceAll('export ', '');
 function nativeLookup(fetch) {

@@ -39,15 +39,24 @@ export default async function (req) {
     // The clip table is admin-only to read and this endpoint is public, so it is
     // read with the service role and only the public URL is returned.
     const db = base44.asServiceRole || base44;
-    const escaped = ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    // A re-voice is filed under the same reference with a revision suffix
-    // ("JHN:3:16:p11"), so those rows are matched too and the newest reading
-    // wins, exactly as the full index picks it.
-    const page = await db.entities.TtsClip.filter(
-      { ref: { $regex: `^${escaped}(:[ph]\\d+)?$` } },
-      { sort: '-created_date', limit: 20 },
-    );
-    const rows = (Array.isArray(page) ? page : page?.items || []).filter((row: any) => row?.url);
+    // Jude's clips are recorded under JUD while the app asks for them as JDE
+    // (its own book code), the same mapping the full index applies. Without it
+    // this one book had no single-clip answer at all.
+    const alternate = ref.startsWith('JDE:') ? `JUD:${ref.slice(4)}`
+      : ref.startsWith('JUD:') ? `JDE:${ref.slice(4)}` : '';
+    const rowsFor = async (value: string) => {
+      const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // A re-voice is filed under the same reference with a revision suffix
+      // ("JHN:3:16:p11"), so those rows are matched too and the newest reading
+      // wins, exactly as the full index picks it.
+      const page = await db.entities.TtsClip.filter(
+        { ref: { $regex: `^${escaped}(:[ph]\\d+)?$` } },
+        { sort: '-created_date', limit: 20 },
+      );
+      return (Array.isArray(page) ? page : page?.items || []).filter((row: any) => row?.url);
+    };
+    let rows = await rowsFor(ref);
+    if (!rows.length && alternate) rows = await rowsFor(alternate);
 
     let best: any = null;
     let bestScore = -1;
