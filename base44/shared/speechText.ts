@@ -10,6 +10,7 @@ import { applyHeteronyms } from './heteronyms.ts';
 import { SHORT_A_IPA } from './shortAIpa.ts';
 import { WIKTIONARY_IPA } from './wiktionaryIpa.ts';
 import { WIKTIONARY_REVIEWED_NAMES } from './wiktionaryReviewedNames.ts';
+import { WIKTIONARY_DISCOVERED_NAMES } from './wiktionaryDiscoveredNames.ts';
 import { WIKTIONARY_GREEK_NAMES } from './wiktionaryGreekNames.ts';
 import { ED_SYLLABLE_IPA } from './edSyllableIpa.ts';
 import { WIKTIONARY_ARCHAIC } from './wiktionaryArchaic.ts';
@@ -418,6 +419,7 @@ const WIKTIONARY_ARCHAIC_FLAT: Record<string, string> = Object.fromEntries(
   Object.entries(WIKTIONARY_ARCHAIC).map(([word, entry]) => [word, entry.ipa]),
 );
 const REVIEWED_NAME_IPA = Object.fromEntries(Object.entries(WIKTIONARY_REVIEWED_NAMES).map(([word, entry]) => [word, entry.ipa]));
+const DISCOVERED_NAME_IPA = Object.fromEntries(Object.entries(WIKTIONARY_DISCOVERED_NAMES).map(([word, entry]) => [word, entry.ipa]));
 // The Greek names of the New Testament (wiktionaryGreekNames.ts), from the same
 // dictionary as the Hebrew ones. They are placed with the other Wiktionary
 // tables and before the reviewed names, so a name the review has already
@@ -430,6 +432,7 @@ export const IPA_NAMES: Record<string, string> = {
   ...WIKTIONARY_ARCHAIC_FLAT,
   ...WIKTIONARY_GREEK_FLAT,
   ...REVIEWED_NAME_IPA,
+  ...DISCOVERED_NAME_IPA,
   // Last, so the "-ed" adjectives keep the syllable the AV gives them: a
   // hyphenated respelling alone was being read as "bless" + "ed".
   ...ED_SYLLABLE_IPA,
