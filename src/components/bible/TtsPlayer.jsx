@@ -159,7 +159,7 @@ function scrollToTop() {
   (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0, behavior: 'instant' });
 }
 
-export default function TtsPlayer({ embedded = false, inline = false, vertical = false, open = true, onOpenChange, onActiveChange, verses, chapterKey, bookKey = '', chapter = null, startVerse = null, label = '', bookName = '', subscript = '', colophon = '', titleText = '', endMarker = '', onNextChapter = null, onRestart }) {
+export default function TtsPlayer({ embedded = false, inline = false, vertical = false, open = true, onOpenChange, onActiveChange, verses, chapterKey, bookKey = '', chapter = null, startVerse = null, label = '', bookName = '', subscript = '', colophon = '', titleText = '', titlePageText = '', endMarker = '', onNextChapter = null, onRestart }) {
   const [autoContinue, setAutoContinue] = useState(() => readStored(TTS_STORAGE.autoContinue, 'true') !== 'false');
   const autoContinueRef = useRef(autoContinue);
   autoContinueRef.current = autoContinue;
@@ -263,7 +263,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // While the player is open and silent, its opening clips are fetched in the
   // background so the first press speaks at once instead of after a few seconds
   // of silence.
-  const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, endMarker, onChapterEnd: handleChapterEnd, announcement: chapterIntro, warm: open });
+  const tts = useBibleTts({ verses, chapterKey, subscript, colophon, titleText, titlePageText, endMarker, onChapterEnd: handleChapterEnd, announcement: chapterIntro, warm: open });
   useReaderSpeakingHighlight({ ...tts, chapterKey, targetsFor: speakingTargets });
   // The chapter-end watch above reaches the player through this ref, because
   // the player itself is created after the callback it feeds.

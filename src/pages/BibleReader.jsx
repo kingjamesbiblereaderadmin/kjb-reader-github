@@ -12,6 +12,7 @@ import { SUBSCRIPTS, COLOPHONS } from '@/lib/bibleSubscripts';
 import ReaderToolbar from '@/components/bible/ReaderToolbar';
 import VerseText from '@/components/bible/VerseText';
 import TitlePage from '@/components/bible/TitlePage';
+import { TITLE_PAGE_TEXT } from '@/lib/titlePageText';
 import BibleContents from '@/components/bible/ContentsPage';
 import StanzaHeading from '@/components/bible/StanzaHeading';
 import RunningHead from '@/components/bible/RunningHead';
@@ -1924,6 +1925,9 @@ export default function BibleReader() {
   // itself is a page to look at, and the chapter it opens then says only its
   // number, with the superscription or stanza name if the chapter prints one.
   const titlePageSpoken = isViewingTitlePage ? (book?.name || '') : '';
+  // The testament title page itself is read out first, in the words printed on
+  // it, before the book's name.
+  const titlePageWords = isViewingTitlePage ? (TITLE_PAGE_TEXT[pos.abbr] || '') : '';
   // The player is rendered in both header states (the toolbar becomes the slim
   // bar when the header is hidden), so hiding the header no longer unmounts it.
   const ttsAttached = ttsPlayerVisible;
@@ -1947,6 +1951,7 @@ export default function BibleReader() {
       subscript={spokenSubscript}
       colophon={spokenColophon}
       titleText={titlePageSpoken}
+      titlePageText={titlePageWords}
       endMarker={resolveEndMarker(book?.apiName, pos.chapter) || ''}
       onNextChapter={passageFilter ? null : () => {
         // Capture the current printed spread BEFORE navigation changes the

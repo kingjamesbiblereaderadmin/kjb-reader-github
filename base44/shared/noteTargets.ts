@@ -12,6 +12,12 @@
 // A book's cover page is not one of them: it is a page to look at, and
 // listening announces the book by name (the "book-full" recording) rather than
 // reading the cover out, so there is nothing there to correct.
+//
+// The two testament title pages are the exception: they are the printed title
+// page of the Authorised Version, which the reader sees before Genesis and
+// before Matthew, and they are read out word for word ("GEN:0:title",
+// "MAT:0:title") ahead of the book's name. The words are the ones on the page
+// in src/components/bible/TitlePage.jsx and src/lib/titlePageText.js.
 
 import { loadPceBible, BOOK_ORDER, NAME_TO_FULL, SUBSCRIPTS, COLOPHONS } from './biblePceData.ts';
 import { BOOK_CODES } from './bibleBookCodes.ts';
@@ -20,6 +26,7 @@ import { needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { needsSpeechInputRepair } from './speechInputRevision.ts';
 import { recordingCoverage } from './recordingCoverage.ts';
 import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
+import { TITLE_PAGE_TEXT } from './titlePageTargets.ts';
 
 // Above every revision already filed for a note (the highest is h31), so a new
 // take always wins in the audio index.
@@ -45,6 +52,8 @@ export async function noteCandidatesForBook(bookCodeValue: string) {
     if (text) candidates.push({ ref, text });
   };
 
+  // The testament title page, read out before the book's name.
+  push(`${bookCodeValue}:0:title`, TITLE_PAGE_TEXT[bookCodeValue] || '');
   // Full book announcements share the replacement pass so a newly sourced
   // name in a title cannot keep playing its old, unversioned recording.
   push(`${bookCodeValue}:0:book-full`, NAME_TO_FULL[book] || book);

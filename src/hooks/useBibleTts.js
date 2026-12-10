@@ -175,7 +175,7 @@ async function audioUrlFor(clip, voice) {
   );
 }
 
-export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', endMarker = '', onChapterEnd, announcement = null, warm = false }) {
+export default function useBibleTts({ verses, chapterKey, subscript, colophon, titleText = '', titlePageText = '', endMarker = '', onChapterEnd, announcement = null, warm = false }) {
   const [voice, setVoiceState] = useState(() => normalizeVoice(readStored(TTS_STORAGE.voice, DEFAULT_TTS_VOICE)));
   const [rate, setRateState] = useState(() => Number(readStored(TTS_STORAGE.rate, 1)) || 1);
   const [status, setStatus] = useState('idle'); // idle | loading | playing | paused | error
@@ -265,6 +265,10 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     // superscription or stanza name if it prints one.
     const cover = cleanVerseForSpeech(titleText);
     if (cover) {
+      // A testament's printed title page is read out first, in the words on the
+      // page itself, and the book's name follows it.
+      const page = cleanVerseForSpeech(titlePageText);
+      if (page) list.push({ verse: 0, kind: 'title', text: page, ref: `${key}:title` });
       list.push({ verse: 0, kind: 'title', text: cover, ref: `${key}:book-full` });
       return list;
     }
@@ -302,7 +306,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       if (list[i].kind === 'heading' && list[i - 1].kind === 'verse') list[i - 1].h25 = true;
     }
     return list;
-  }, [verses, chapterKey, subscript, colophon, titleText, endMarker]);
+  }, [verses, chapterKey, subscript, colophon, titleText, titlePageText, endMarker]);
   const lastClipRef = useRef(null);
   const clipsRef = useRef(clips);
   clipsRef.current = clips;

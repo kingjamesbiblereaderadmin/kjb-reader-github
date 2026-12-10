@@ -1,5 +1,6 @@
 import { loadPceBible, BOOK_ORDER, NAME_TO_FULL, SUBSCRIPTS, COLOPHONS } from './biblePceData.ts';
 import { BOOK_CODES } from './bibleBookCodes.ts';
+import { TITLE_PAGE_TEXT } from './titlePageTargets.ts';
 
 // Exact source units sent through the shared speech pipeline. No recordings,
 // entity reads, Azure requests, job dispatches or printed-text changes.
@@ -10,6 +11,8 @@ export async function speechSourceInventory() {
   const add = (ref, kind, text) => { if (text) items.push({ ref, kind, text }); };
   BOOK_ORDER.forEach((book, i) => {
     const code = BOOK_CODES[i];
+    // The testament title page is read out before the book's name.
+    add(`${code}:0:title`, 'titlePage', TITLE_PAGE_TEXT[code]);
     add(`${code}:0:book-full`, 'bookTitle', NAME_TO_FULL[book] || book);
     for (const [chapter, verses] of Object.entries(bible[book] || {})) {
       if (!Array.isArray(verses)) continue;
