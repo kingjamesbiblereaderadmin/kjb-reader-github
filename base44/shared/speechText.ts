@@ -457,7 +457,7 @@ const withPlural = (ipa: string) => /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa)
 // as that word: "AN-tee-ok" came out "AN-tee-okay". Each such reading is turned
 // into IPA once, here, so every name reaches the voice as phonemes and none is
 // left to be read as a word.
-const DERIVED_IPA: Record<string, string> = {};
+export const DERIVED_IPA: Record<string, string> = {};
 for (const [word, reading] of Object.entries(PRONOUNCE)) {
   if (!reading.includes('-')) continue;
   if (Object.prototype.hasOwnProperty.call(IPA_NAMES, word)) continue;

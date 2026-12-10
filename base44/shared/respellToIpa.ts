@@ -65,6 +65,11 @@ const SINGLE: Record<string, string> = {
 };
 const isVowelLetter = (c: string) => 'aeiou'.includes(c);
 
+// The syllables whose written e is English's short /ɪ/: the AV verb and plural
+// endings ("sojourn-eth", "bless-ed", "Hitt-ites"). A syllable that merely
+// CONTAINS those letters ("beth", "reth") is not one of them.
+export const SHORT_I_E = new Set(['eth', 'est', 'ed', 'es']);
+
 // A vowel, then one consonant, then a silent e ("rite", "nites"): the vowel
 // keeps its long sound and the e is not spoken.
 const LONG: Record<string, string> = { a: 'eɪ', e: 'iː', i: 'aɪ', o: 'əʊ', u: 'juː' };
@@ -88,6 +93,18 @@ function syllableToIpa(syllable: string, markStress: boolean) {
   while (i < s.length) {
     const rest = s.slice(i);
     if (i === longVowelAt) { out += LONG[rest[0]]; i += 1; continue; }
+    // A written e in an unstressed syllable is /e/, not the /ɪ/ English reduces
+    // it to: these tables already write "ih" wherever /ɪ/ is meant. Only the AV
+    // endings above, and an e that closes its own open syllable ("je", "me"),
+    // keep /ɪ/. Without this "Elizabeth" was "ɪlɪzəbɪθ", "Melchizedek"
+    // "mɪlˈkɪzədɪk", "Hezekiah" "hɪzəˈkaɪə" and "Mizpeh" "ˈmɪzpɪ".
+    if (!markStress && rest[0] === 'e' && !/^(?:ee|ea|ey|er)/.test(rest)) {
+      const shortI = SHORT_I_E.has(s) || s.endsWith('es');
+      const open = !/[bcdfghjklmnpqrstvwxyz]/.test(rest.slice(1));
+      out += shortI || open ? 'ɪ' : 'e';
+      i += 1;
+      continue;
+    }
     const vowel = VOWELS.find(([spelling]) => rest.startsWith(spelling));
     if (vowel && isVowelLetter(rest[0])) {
       out += markStress ? vowel[1] : vowel[2];
@@ -106,7 +123,12 @@ function syllableToIpa(syllable: string, markStress: boolean) {
     const pair = CONSONANTS.find(([spelling]) => rest.startsWith(spelling));
     if (pair) { out += pair[1]; i += pair[0].length; continue; }
     if (rest[0] === 'c') { out += /^[eiy]/.test(rest.slice(1)) ? 's' : 'k'; i += 1; continue; }
-    if (rest[0] === 'g' && /^[eiy]/.test(rest.slice(1))) { out += 'dʒ'; i += 1; continue; }
+    // A written g is /ɡ/ wherever it stands. The tables write "j" (or "dj")
+    // when /dʒ/ is meant — "rhegium" is "REE-jee-um", "jehovah" is "je-HO-vuh"
+    // — so softening a g merely because an e, i or y follows turned every
+    // Hebrew and Greek name with one into the English word pattern: "Gibeon"
+    // was "dʒɪbiən", "Gilgal" "dʒɪlɡəl", "Gethsemane" "dʒeθˈseməni" and even
+    // "hunger" "hʌndʒə".
     out += SINGLE[rest[0]] ?? '';
     i += 1;
   }

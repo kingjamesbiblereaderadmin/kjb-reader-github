@@ -28,7 +28,8 @@ import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive } from './speechPossessives.ts';
 import { ED_SYLLABLE_WORDS, ED_SYLLABLE_RE, ED_REVISION } from './edSyllableIpa.ts';
 import { SHORT_A_WORDS, SHORT_A_RE } from './shortAIpa.ts';
-import { speechText, hasIpa } from './speechText.ts';
+import { speechText, hasIpa, PRONOUNCE } from './speechText.ts';
+import { SHORT_I_E } from './respellToIpa.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
 import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
@@ -86,6 +87,40 @@ const needsReadingFix = (text: string) => {
   }
   return false;
 };
+// Every reading the converter used to mangle, so the verses printing one can be
+// voiced again. Two faults, both fixed in respellToIpa.ts: an unstressed written
+// e was reduced to /ɪ/ ("Elizabeth" came out "ɪlɪzəbɪθ", "Melchizedek"
+// "mɪlˈkɪzədɪk", "Mizpeh" "ˈmɪzpɪ"), and a g was softened before e, i or y
+// ("Gibeon" "dʒɪbiən", "Gethsemane" "dʒeθˈseməni", even "hunger" "hʌndʒə").
+// The takes already filed were voiced from those readings, so each verse
+// printing such a word is filed under this key instead.
+export const CORRECTED_READING_REVISION = 'p18';
+const CORRECTED_READING_WORDS = (() => {
+  const set = new Set<string>();
+  for (const [word, reading] of Object.entries(PRONOUNCE)) {
+    if (!reading.includes('-')) continue;
+    const hit = reading.split('-').some((syllable) => {
+      if (/[A-Z]/.test(syllable)) return false;
+      const lower = syllable.trim().toLowerCase();
+      if (/g[ei]|gy/.test(lower)) return true;
+      if (/(?:ee|ea|ey|er|ye|ie)/.test(lower)) return false;
+      if (SHORT_I_E.has(lower) || lower.endsWith('es')) return false;
+      return /e[bcdfghjklmnpqrstvwxyz]/.test(lower);
+    });
+    if (!hit) continue;
+    set.add(word);
+    set.add(`${word}s`);
+    if (/s$/.test(word)) set.add(`${word}es`);
+  }
+  return set;
+})();
+const needsCorrectedReading = (text: string) => {
+  for (const match of text.matchAll(WORD_RE)) {
+    if (CORRECTED_READING_WORDS.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
+
 // The names whose takes were heard being spelled out (speechReadingFixes.ts).
 // "Abed-nego" is printed with a hyphen and spoken as one word, so the text is
 // tested with its hyphens removed as well as printed.
@@ -217,7 +252,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -237,7 +272,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -257,7 +292,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsNameReading(normalized)
+      const revision = needsCorrectedReading(normalized)
+        ? CORRECTED_READING_REVISION
+        : needsNameReading(normalized)
         ? NAME_READING_REVISION
         : needsSenseRecording(normalized)
         ? SENSE_RECORDING_REVISION

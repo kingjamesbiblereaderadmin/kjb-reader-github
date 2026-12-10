@@ -1,5 +1,12 @@
 // Mirrors the server's narrowly scoped recording revisions. Printed text never changes.
+import { CORRECTED_READING_RE } from './correctedReadingWords';
+
 export default function pronunciationRevision(text) {
+  // Every reading the converter used to mangle: an unstressed e reduced to /ɪ/
+  // ("Elizabeth", "Melchizedek", "Mizpeh") and a g softened before e, i or y
+  // ("Gibeon", "Gethsemane"). Those verses were voiced from the mangled
+  // readings, so they ask for the re-voiced take.
+  if (CORRECTED_READING_RE.test(text)) return 'h39';
   // "Chaldeans", "Syriack" and "Abed-nego" were voiced from readings the voice
   // spelled out ("cal-DANZ", "Sir-EAK", "Abednegar") before their Wiktionary
   // entries reached the tables, so those verses ask for the re-voiced take

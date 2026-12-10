@@ -1,5 +1,6 @@
 import { speechSourceInventory } from './speechSourceInventory.ts';
-import { speechText, IPA_NAMES } from './speechText.ts';
+import { speechText, IPA_NAMES, PRONOUNCE, DERIVED_IPA } from './speechText.ts';
+import { respellToIpa } from './respellToIpa.ts';
 import { buildSsml } from './speechSsml.ts';
 import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { SPEECH_INPUT_EXAMPLES } from './speechInputExamples.ts';
@@ -58,11 +59,35 @@ export async function auditSpeechInputs(sampleRefs = []) {
   // documented English reading. CHETH, TETH and SAMECH carry a cited Hebrew
   // letter-name entry beside an app-authored English reading, so they are
   // sourced, not missing.
+  // Every reading the app derives from its own respelling (2,900-odd names and
+  // hard words) is checked against what that respelling actually writes, so the
+  // class of fault behind "Chaldeans", "Elizabeth" and "Gibeon" cannot pass
+  // again unnoticed: the converter must not reduce a vowel the table wrote in
+  // full, must not drop the stress, and must not soften a g the table did not
+  // write as "j".
+  const derivedReadingIssues = [];
+  for (const [word, ipa] of Object.entries(DERIVED_IPA)) {
+    const reading = PRONOUNCE[word];
+    if (!reading) continue;
+    const syllables = reading.split('-').map(part => part.trim()).filter(Boolean);
+    if (syllables.length > 1 && !ipa.includes('ˈ')) derivedReadingIssues.push({ word, reading, ipa, fault: 'no_stress' });
+    if (ipa.includes('dʒ') && !/j/.test(reading.toLowerCase())) derivedReadingIssues.push({ word, reading, ipa, fault: 'soft_g_without_j' });
+    for (const syllable of syllables) {
+      const lower = syllable.toLowerCase();
+      if (/[A-Z]/.test(syllable) || /uh/.test(lower) || /(er|ir|ur|ar|or)/.test(lower)) continue;
+      const part = respellToIpa(lower).replace(/ˈ/g, '');
+      if (part.replace(/[eɪʊ]ə|əʊ/g, '').includes('ə')) derivedReadingIssues.push({ word, reading, ipa, fault: 'reduced_written_vowel', syllable: lower });
+    }
+  }
+  for (const row of derivedReadingIssues.slice(0, 40)) issue(row.word, `derived_reading_${row.fault}`, `${row.reading} -> ${row.ipa}`);
+
   const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa && !entry.spokenIpa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
   const stanzaEnglishReadings = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => entry.spokenIpa).map(([name, entry]) => ({ name, spoken: entry.spoken, spokenIpa: entry.spokenIpa, citedIpa: entry.ipa, sourceEntry: entry.entry, sourceRevision: entry.revision, hebrew: entry.hebrew || null, appAuthoredEnglish: entry.ipa !== entry.spokenIpa }));
   return { checkedAt: new Date().toISOString(), revision: SPEECH_INPUT_REVISION, books: source.books, chapters: source.chapters, verses: source.verses,
     checkedInputs: source.items.length, checkedWordOccurrences, uniqueSourceWords: uniqueWords.size,
     counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
+    derivedReadings: Object.keys(DERIVED_IPA).length, derivedReadingIssueCount: derivedReadingIssues.length,
+    derivedReadingIssues: derivedReadingIssues.slice(0, 20),
     inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps, stanzaEnglishReadings,
     pronunciationVerified: false, allSensesVerified: senseIssueCount === 0, senseIssueCount, recordingStarted: false,
     note: 'Checks cover source completeness, spelling-triggering capitals, markup, possessives, Sinai IPA and every listed sense/verb regression (read/lead/bow/sow/tear/wound/learned, prophesy/incense/shew, livest/liveth, -eth stems). allSensesVerified means those regressions all pass; it is not a human listening review. No Azure call was made.' };
