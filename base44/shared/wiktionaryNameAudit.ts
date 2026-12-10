@@ -112,21 +112,50 @@ export async function auditWiktionaryNames(names: { key: string; spelling: strin
   });
 
   const alternativeTargets = new Map<string, string>();
+  const appendixTargets = new Map<string, string>();
   for (const item of firstPass) {
-    if (item.result.status === 'sourced_ipa' || !item.page) continue;
-    const target = englishAlternativeTarget(item.page);
-    if (target) alternativeTargets.set(item.name.key, target);
+    if (item.result.status === 'sourced_ipa') continue;
+    if (item.page) {
+      const target = englishAlternativeTarget(item.page);
+      if (target) alternativeTargets.set(item.name.key, target);
+    }
+    // The appendix is an index, not pronunciation evidence. It can point us to
+    // a differently punctuated entry title only when the normalized spelling
+    // is identical; the target page must still independently supply English IPA.
+    const appendixTarget = appendix.names.get(appendixKey(item.name.spelling));
+    if (appendixTarget && appendixKey(appendixTarget) === appendixKey(item.name.spelling)) {
+      appendixTargets.set(item.name.key, appendixTarget);
+    }
   }
 
-  const targetPages = await fetchWiktionaryBatches([...alternativeTargets.values()]);
+  const targetTitles = [...new Set([...alternativeTargets.values(), ...appendixTargets.values()])];
+  const targetPages = await fetchWiktionaryBatches(targetTitles);
   return firstPass.map(item => {
+    const appendixMention = appendix.names.get(appendixKey(item.name.spelling)) || null;
+    const appendixFields = { appendixMention, appendixRevision: appendix.revision };
     const target = alternativeTargets.get(item.name.key);
-    if (!target) return { key: item.name.key, spelling: item.name.spelling, ...item.result, appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
-    const resolvedTarget = resolveAlias(target, targetPages.aliases);
-    const targetPage = targetPages.pages.get(resolvedTarget);
-    if (!targetPage) return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: 'lookup_unresolved', appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
-    const targetResult = inspectWiktionaryPage(targetPage);
-    if (targetResult.status !== 'sourced_ipa') return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: targetResult.status, appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
-    return { key: item.name.key, spelling: item.name.spelling, ...targetResult, alternativeFormOf: targetPage.title, appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
+    if (target) {
+      const resolvedTarget = resolveAlias(target, targetPages.aliases);
+      const targetPage = targetPages.pages.get(resolvedTarget);
+      if (!targetPage) return { key: item.name.key, spelling: item.name.spelling, ...item.result, ...appendixFields, alternativeTarget: target, alternativeStatus: 'lookup_unresolved' };
+      const targetResult = inspectWiktionaryPage(targetPage);
+      if (targetResult.status === 'sourced_ipa') {
+        return { key: item.name.key, spelling: item.name.spelling, ...targetResult, ...appendixFields, alternativeFormOf: targetPage.title };
+      }
+      return { key: item.name.key, spelling: item.name.spelling, ...item.result, ...appendixFields, alternativeTarget: target, alternativeStatus: targetResult.status };
+    }
+
+    const appendixTarget = appendixTargets.get(item.name.key);
+    if (appendixTarget) {
+      const resolvedTarget = resolveAlias(appendixTarget, targetPages.aliases);
+      const targetPage = targetPages.pages.get(resolvedTarget);
+      if (targetPage) {
+        const targetResult = inspectWiktionaryPage(targetPage);
+        if (targetResult.status === 'sourced_ipa') {
+          return { key: item.name.key, spelling: item.name.spelling, ...targetResult, ...appendixFields, punctuationVariantOf: targetPage.title };
+        }
+      }
+    }
+    return { key: item.name.key, spelling: item.name.spelling, ...item.result, ...appendixFields };
   });
 }
