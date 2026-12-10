@@ -83,12 +83,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? "No diagnostic events yet"
 
     private func diagnostic(_ message: String) {
+        #if os(tvOS)
+        // Keep the shareable TV log focused on the stanza-to-verse boundary.
+        let useful = message.hasPrefix("CUE ENTER:") ||
+            message.hasPrefix("DELEGATE DID START") ||
+            message.hasPrefix("DELEGATE DID FINISH") ||
+            message.hasPrefix("DELEGATE DID CANCEL") ||
+            message.hasPrefix("AUDIO INTERRUPTION") ||
+            message.hasPrefix("AUDIO ROUTE CHANGE")
+        guard useful else { return }
+        #endif
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
         let entry = "\(stamp)  \(message)"
-        // Xcode: every audio event is written directly to the debug console.
         print("[KJB AUDIO DIAGNOSTICS] \(entry)")
         let prior = UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? ""
-        let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(320)
+        let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(40)
         diagnosticLog = lines.joined(separator: "\n")
         UserDefaults.standard.set(diagnosticLog, forKey: "voice.tvDiagnosticLog")
     }
@@ -876,7 +885,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let cueText = cue.spokenText
                 .replacingOccurrences(of: "\n", with: " ")
                 .replacingOccurrences(of: "\r", with: " ")
-            diagnostic("CUE ENTER: \(label); text=\"\(cueText)\"; callbackOffset=\(range.location); cueRange=\(cue.range.location)..<\(NSMaxRange(cue.range)); cueIndex=\(low); callbackGap=\(callbackGap); uptime=\(String(format: "%.3f", callbackUptime)); audio=\(audioSnapshot())")
+            diagnostic("CUE ENTER: \(label); text=\"\(cueText)\"; gap=\(callbackGap)")
             #endif
         }
         #if os(visionOS)
@@ -951,7 +960,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.diagnostic("DELEGATE DID START; utterance=\(id); owned=\(self.owns(utterance)); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused)")
+                self.diagnostic("DELEGATE DID START")
                 guard self.owns(utterance) else { return }
                 self.note("SYNTH DID START; isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
@@ -999,7 +1008,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.diagnostic("DELEGATE DID CANCEL; utterance=\(id); owned=\(self.owns(utterance)); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); active=\(self.active); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused); generation=\(self.generation)")
+                self.diagnostic("DELEGATE DID CANCEL")
                 #if os(tvOS)
                 #endif
                 guard self.owns(utterance) else {
@@ -1021,7 +1030,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.diagnostic("DELEGATE DID FINISH; utterance=\(id); activeID=\(self.utteranceID.map { String(describing: $0) } ?? "none"); owned=\(self.owns(utterance)); active=\(self.active); speaking=\(self.synthesizer.isSpeaking); paused=\(self.synthesizer.isPaused)")
+                self.diagnostic("DELEGATE DID FINISH")
                 #if os(tvOS)
                 #endif
                 guard self.utteranceID == ObjectIdentifier(utterance),
