@@ -1,0 +1,35 @@
+name: Wiktionary registered-name audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'base44/shared/wiktionaryNameAudit.ts'
+      - 'reports/pronunciation-audit/whole-name-source-audit.json'
+      - 'scripts/audit-wiktionary-names.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit every registered Bible name against Wiktionary
+        run: node --experimental-strip-types scripts/audit-wiktionary-names.mjs
+      - name: Commit refreshed IPA table and full audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add base44/shared/wiktionaryDiscoveredNames.ts reports/pronunciation-audit/registered-name-wiktionary-audit.json
+          if git diff --cached --quiet; then
+            echo "No generated changes."
+          else
+            git commit -m "Add newly verified Wiktionary name pronunciations [skip ci]"
+            git push
+          fi
