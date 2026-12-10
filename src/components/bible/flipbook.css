@@ -223,9 +223,13 @@
    verse selectors. It wraps onto additional lines rather than clipping. */
 .kjb-book-location > div:first-child { min-width: 0; max-width: none; flex: 1 1 0%; }
 .kjb-book-location > div:not(:first-child) { flex: 0 0 auto; }
-.kjb-book-location button { height: auto; min-height: 44px; padding-inline: 10px; }
-.kjb-book-location > div:first-child button { min-width: 0; }
-.kjb-book-location > div:first-child button span { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.kjb-book-location button { height: auto; min-height: 44px; padding-inline: 6px; }
+.kjb-book-location > div:first-child button { min-width: 0; width: 100%; justify-content: center; }
+.kjb-book-location > div:first-child button span { display: block; flex: 1 1 0%; min-width: 0; white-space: normal; overflow-wrap: break-word; word-break: normal; line-height: 1.2; }
+.kjb-book-location > div:nth-child(2) button,
+.kjb-book-location > div:nth-child(3) button { gap: 3px; white-space: nowrap; }
+.kjb-book-location > div:nth-child(2) button > span,
+.kjb-book-location > div:nth-child(3) button > span { min-width: 0; }
 .kjb-book-location > div + div { border-left: 1px solid var(--fb-rule); }
 .kjb-book-view-control { position: absolute; top: 6px; right: 12px; }
 .kjb-book-view-control .kjb-book-toggle-row { margin: 0; }
