@@ -1,5 +1,6 @@
 import { bibleNameInventory } from '../base44/shared/bibleNameAudit.ts';
 import { auditWiktionaryNames } from '../base44/shared/wiktionaryNameAudit.ts';
+import { analyzeBibleNamePatterns } from '../base44/shared/bibleNamePatterns.ts';
 
 const PAGE_SIZE = 50;
 const PAUSE_MS = 5000; // conservative spacing for Wikimedia API requests
@@ -127,6 +128,8 @@ for (let index = 0; index < results.length; index++) {
   };
 }
 
+const patternAnalysis = analyzeBibleNamePatterns(results as any[]);
+
 const counts = Object.fromEntries([...new Set(results.map((row) => row.status))].sort().map((status) => [status, results.filter((row) => row.status === status).length]));
 const british = results.filter((row) => row.status === 'sourced_ipa' && row.accent === 'British/RP');
 const unlabelled = results.filter((row) => row.status === 'sourced_ipa' && row.accent !== 'British/RP');
@@ -143,6 +146,7 @@ const report = {
   appendixVariantCandidates: retryNames.length,
   appendixResolvedNames: appendixResolved.length,
   counts,
+  patternAnalysis: { unresolvedNamesAnalysed: patternAnalysis.unresolvedNamesAnalysed, namesWithRelatedSourceLeads: patternAnalysis.namesWithRelatedSourceLeads, totalCandidateLinks: patternAnalysis.totalCandidateLinks, patternFamilies: patternAnalysis.patternFamilies },
   britishRpIpa: british.length,
   unlabelledEnglishIpa: unlabelled.length,
   missingOrUnresolved: missing.length,
@@ -155,6 +159,7 @@ const report = {
 
 await Deno.mkdir('audit-output', { recursive: true });
 await Deno.writeTextFile('audit-output/bible-name-wiktionary-audit.json', JSON.stringify(report, null, 2) + '\n');
+await Deno.writeTextFile('audit-output/bible-name-pattern-analysis.json', JSON.stringify(patternAnalysis, null, 2) + '\n');
 
 const lines = [
   '# Whole-Bible Wiktionary name audit',
@@ -166,6 +171,12 @@ const lines = [
   `- Chapters: ${inventory.chapters}`,
   `- Verses: ${inventory.verses}`,
   `- Speech units (including titles, headings, superscriptions and colophons): ${inventory.verses + inventory.notes}`,
+  '',
+  '## Pattern analysis (review leads only)',
+  `- Unresolved names analysed: ${patternAnalysis.unresolvedNamesAnalysed}`,
+  `- Names with related source leads: ${patternAnalysis.namesWithRelatedSourceLeads}`,
+  `- Candidate links (not pronunciation matches): ${patternAnalysis.totalCandidateLinks}`,
+  '- Patterns do not provide IPA and do not change pronunciation readiness.',
   '',
   '## Results',
   `- Known-name spellings checked: ${names.length}`,
