@@ -95,7 +95,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             message.hasPrefix("TV AUDIO ACTIVATION") ||
             message.hasPrefix("TV AUDIO ACTIVE") ||
             message.hasPrefix("TV AUDIO ACTIVATION FAILED") ||
-            message.hasPrefix("TV SPEECH QUEUED")
+            message.hasPrefix("TV SPEECH QUEUED") ||
+            message.hasPrefix("TV AUDIO PREWARM") ||
+            message.hasPrefix("TV AUDIO PREPARE") ||
+            message.hasPrefix("AVFOUNDATION SUBMIT") ||
+            message.hasPrefix("START REQUEST") ||
+            message.hasPrefix("FRESH START RESET") ||
+            message.hasPrefix("STOP PLAYBACK ENTER") ||
+            message.hasPrefix("NO AV STOP SENT")
         guard useful else { return }
         #endif
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
@@ -480,10 +487,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         if verse == nil || verse == 1 {
             #if os(tvOS)
-            // TEMPORARY ISOLATION TEST: restore only the book/chapter
-            // announcement. Keep front matter and stanza headings omitted
-            // so any return of the transient implicates the announcement.
-            append(title, kind: .announcement)
+            // TEMPORARY ISOLATION TEST: omit the initial book/chapter
+            // announcement as well as stanza headings. This starts TV speech
+            // directly with verse 1 and isolates the announcement from the
+            // first verse/audio-engine startup.
+            diagnostic("ISOLATION TEST: TV book/chapter announcement omitted; title=\(title.debugDescription)")
             #else
             append(title, kind: .announcement)
             for (index, line) in before.enumerated() where !line.isEmpty {
