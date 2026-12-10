@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - '.github/workflows/bible-name-audit.yml'
+      - 'scripts/audit-bible-names.ts'
+      - 'base44/shared/wiktionaryNameAudit.ts'
   pull_request:
     paths:
       - 'scripts/audit-bible-names.ts'
