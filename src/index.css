@@ -864,6 +864,21 @@ html.kjb-native-ios select {
   pointer-events: none;
 }
 
+/* The reader's horizontal rules: the line under the toolbar and the line under
+   the chapter heading / superscription / stanza names. Defined once so both
+   stay equally visible. In light mode the border colour is a hairline on paper;
+   in dark mode that same hairline all but vanishes against the near-black page,
+   so the line is lifted with the muted foreground colour instead. */
+[data-kjb-toolbar-divider],
+.kjb-heading-rule {
+  height: 1px;
+  background-color: hsl(var(--border));
+}
+.dark [data-kjb-toolbar-divider],
+.dark .kjb-heading-rule {
+  background-color: hsl(var(--muted-foreground) / 0.6);
+}
+
 /* ── Thicker panel edge lines in dark mode ──
    The section panels (border-sky-200 … dark:border-border) draw a slightly
    thicker edge in dark mode so each panel's outline reads clearly against

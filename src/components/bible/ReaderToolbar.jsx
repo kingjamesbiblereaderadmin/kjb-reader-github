@@ -656,7 +656,7 @@ export default function ReaderToolbar({
         <div
           aria-hidden="true"
           data-kjb-toolbar-divider
-          className="pointer-events-none absolute bottom-0 h-px bg-border left-[calc(-1*env(safe-area-inset-left,0px))] right-[calc(-1*env(safe-area-inset-right,0px))]"
+          className="pointer-events-none absolute bottom-0 h-px left-[calc(-1*env(safe-area-inset-left,0px))] right-[calc(-1*env(safe-area-inset-right,0px))]"
         />
       )}
 

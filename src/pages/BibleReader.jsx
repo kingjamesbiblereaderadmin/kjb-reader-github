@@ -2129,6 +2129,13 @@ export default function BibleReader() {
           <StanzaHeading stanzas={stanzaList} fontFamily={fontFamily} zoomLevel={zoomLevel} columnMode={columnMode} />
         </div>
       )}
+      {/* The rule that closes the chapter's heading — its name and number, the
+          Psalm superscription and the stanza names — and separates it from the
+          verse text below, as a printed Bible does. It rides in the anchored
+          band with the heading, so the two never come apart while scrolling. */}
+      {!isViewingTitlePage && (!(filterMode && selectedVerses.size > 0) || chapterSubscript) && (
+        <div aria-hidden="true" className="kjb-heading-rule mt-3" />
+      )}
       </AnchoredReaderBand>
       )}
 
