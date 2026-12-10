@@ -81,7 +81,7 @@ export async function directAudioUrlFor(ref) {
   const known = directUrls.get(ref);
   if (known) return known;
   try {
-    const res = await fetch(clipUrl(ref), { cache: 'no-store' });
+    const res = await fetch(clipUrl(ref), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!res.ok) return null;
     const data = await res.json();
     const url = typeof data?.url === 'string' && data.url.startsWith('http') ? data.url : null;
@@ -290,9 +290,17 @@ async function libraryVersion() {
   }
 }
 
+// One shared download. Opening Listen warms several clips at once; those must
+// not each rebuild and download the entire Bible's index before audio can start.
+let indexRequest = null;
+function fetchIndex() {
+  if (!indexRequest) indexRequest = downloadIndex().finally(() => { indexRequest = null; });
+  return indexRequest;
+}
+
 // Downloads the list and replaces the copy on the device.
-async function fetchIndex() {
-  const res = await fetch(indexUrl(), { cache: 'no-cache' });
+async function downloadIndex() {
+  const res = await fetch(indexUrl(), { cache: 'no-cache', signal: AbortSignal.timeout(90000) });
   if (!res.ok) throw new Error(`index ${res.status}`);
   const data = await res.json();
   if (!data?.books) throw new Error('index is empty');
@@ -359,7 +367,12 @@ export async function loadIndex({ force = false } = {}) {
 export async function serverAudioUrlFor(ref) {
   if (!ref) return null;
   try {
-    const index = await loadIndex();
+    // Playback may use an index already on the device, but must never wait for
+    // the full-library rebuild. On a first launch the single-clip lookup below
+    // can answer while the shared index downloads in the background.
+    const index = await readMeta(INDEX_KEY);
+    if (!index?.books || index.label !== INDEX_REVISION) loadIndex().catch(() => {});
+    else refreshInBackground(index);
     const parts = String(ref).split(':');
     if (parts.length < 3) return null;
     const book = parts[0] === 'JUD' ? 'JDE' : parts[0];

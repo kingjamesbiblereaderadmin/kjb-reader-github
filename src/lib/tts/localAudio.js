@@ -17,9 +17,9 @@ import { Capacitor } from '@capacitor/core';
 // clip (or the app has not downloaded the pack yet), callers fall back to the
 // normal ttsVerse lookup exactly as before.
 
-// Per-book availability on Android, so a missing pack costs one probe per book
-// rather than one per verse.
-const androidBookReady = new Map();
+// Confirm each file, not the whole book: a pack can contain the verses but
+// lack a newer title recording. Never mistake the site's HTML fallback for MP3.
+const androidClipReady = new Set();
 
 function nativePlatform() {
   try {
@@ -87,16 +87,13 @@ async function iosUrlFor(ref) {
 async function androidUrlFor(ref) {
   const path = clipPath(ref);
   if (!path) return null;
-  const book = path.split('/')[0];
-  if (androidBookReady.get(book) === false) return null;
-  if (androidBookReady.get(book) !== true) {
+  if (!androidClipReady.has(path)) {
     try {
-      const res = await fetch(`/audio/${path}`, { method: 'HEAD' });
-      const ok = res.ok;
-      androidBookReady.set(book, ok);
-      if (!ok) return null;
+      const res = await fetch(`/audio/${path}`, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+      const type = res.headers.get('Content-Type') || '';
+      if (!res.ok || !/^(?:audio\/|application\/octet-stream(?:;|$))/i.test(type)) return null;
+      androidClipReady.add(path);
     } catch {
-      androidBookReady.set(book, false);
       return null;
     }
   }
