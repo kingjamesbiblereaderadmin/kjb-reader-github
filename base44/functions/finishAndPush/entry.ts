@@ -67,11 +67,17 @@ export default async function (req) {
     };
     if (await recordingHeld(db)) return Response.json(heldRecordingResult({ ready: false, builds: [] }));
     const builds = [
-      await dispatch('build-android.yml'),
+      // Same opt-in: the Android workflow skips every job unless confirm is 'yes',
+      // and a dispatch without inputs leaves it at its 'no' default — the run then
+      // reports "completed" in seconds having built nothing.
+      await dispatch('build-android.yml', { confirm: 'yes' }),
       // The workflow's manual-safety default is confirm=no. This function only
       // dispatches after every audio/pronunciation gate is complete, so it must
       // explicitly opt in or GitHub accepts the dispatch but skips every build job.
-      await dispatch('build-apple.yml', { confirm: 'yes', platform: 'all', upload: 'auto' }),
+      // The input's choices are declared as the unquoted YAML words [no, yes],
+      // which GitHub registers as the booleans false/true — the literal 'yes' is
+      // rejected with 422, so the opt-in value is 'true'.
+      await dispatch('build-apple.yml', { confirm: 'true', platform: 'all', upload: 'auto' }),
     ];
 
     // Only a fully accepted pair counts as pushed, so a partial failure is
