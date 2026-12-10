@@ -48,8 +48,9 @@ export function revealElement(element) {
   if (rect.top >= area.top - 2 && rect.bottom <= area.bottom + 2) return;
   // Whenever the page has to move, the verse's wash is left the same air under
   // the chrome as a verse brought to the top: pulled up flush it read as though
-  // it were part of the toolbar.
-  moveTo(area, { top: area.top + TOP_BREATH, bottom: rect.bottom });
+  // it were part of the toolbar. moveTo takes where the element is NOW, so the
+  // breath is subtracted from its own top to land it that far below the chrome.
+  moveTo(area, { top: rect.top - TOP_BREATH, bottom: rect.bottom });
 }
 
 // True when the verse opens in the second of the two printed columns.
@@ -73,7 +74,7 @@ export function alignToTop(element) {
   if (!rect?.height || area.bottom <= area.top) return;
   const target = area.top + TOP_BREATH;
   if (Math.abs(rect.top - target) <= 2) return;
-  moveTo(area, { top: target, bottom: rect.bottom });
+  moveTo(area, { top: rect.top - TOP_BREATH, bottom: rect.bottom });
 }
 
 // True when the verse the voice has just reached is the last one the reader can
@@ -109,5 +110,5 @@ export function followVisibleWords(element, progress, completedWords = null) {
   // Same air above the words it brings up as everywhere else, so a verse that
   // starts here never lands flush on the divider.
   const target = area.top + TOP_BREATH;
-  if (rect && Math.abs(rect.top - target) > 2) moveTo(area, { top: target, bottom: rect.bottom });
+  if (rect && Math.abs(rect.top - target) > 2) moveTo(area, { top: rect.top - TOP_BREATH, bottom: rect.bottom });
 }

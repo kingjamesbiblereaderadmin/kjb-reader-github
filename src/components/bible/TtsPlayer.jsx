@@ -369,7 +369,11 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // the long-verse follower and pull the viewport away from the spoken words.
     const reveal = (el) => {
       if (!followRef.current) return;
-      if (verseFollowsVerse && (isMobile() || inRightColumn(el) || sitsLow(el))) alignToTop(el);
+      // On a phone the verse being read always comes to the top, whether it
+      // follows the previous verse or arrives from anywhere else, so it is
+      // never left sitting at the foot of the screen. A wider screen keeps its
+      // place until the verse reaches the bottom.
+      if (isMobile() || (verseFollowsVerse && (inRightColumn(el) || sitsLow(el)))) alignToTop(el);
       else revealElement(el);
     };
 
