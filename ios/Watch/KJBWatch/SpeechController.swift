@@ -329,14 +329,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #elseif os(tvOS)
-        // Use the selected playback speed on Apple TV as well. The forced
-        // minimum-rate diagnostic made speech unnaturally slow and could
-        // introduce choppy, lag-like transitions between words.
-        // Apple TV's previous 0.65 rate at the default saved setting was
-        // too fast for comfortable Bible listening. Keep the TV scale gentler;
-        // this branch is tvOS-only and does not alter Watch or visionOS.
-        let speed = min(6, max(1, requested))
-        let table: [Float] = [0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
+        // Four simple Apple TV speed choices: Slow, Normal, Fast and Faster.
+        // This tvOS-only table leaves Watch, iOS and visionOS unchanged.
+        let speed = min(4, max(1, requested))
+        let table: [Float] = [0.25, 0.35, 0.42, 0.50]
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #else
