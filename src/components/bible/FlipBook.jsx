@@ -57,6 +57,8 @@ export default React.forwardRef(function FlipBook({
   // below, once the page size is known — it runs over several pages.
 
   const [stageEl, setStageEl] = useState(null);
+  // The paragraph currently carrying the drop-cap verse's band (see below).
+  const bandRef = useRef(null);
   const measureRef = useRef(null);
   const landOnEndRef = useRef(false);
   const pendingPageRef = useRef(null);
@@ -636,6 +638,42 @@ export default React.forwardRef(function FlipBook({
       const top = el.getBoundingClientRect().top;
       el.classList.toggle('kjb-fb-flush', top <= pageEl.getBoundingClientRect().top + padTop + 6);
     });
+
+    // The drop-cap verse's band is ONE rectangle painted on its paragraph,
+    // behind the text. The floated cap is only two lines tall, so its own box
+    // could carry neither a straight band nor the left rule down the rest of the
+    // verse, and an inline run can only paint a tick on each line. Measured
+    // here, after every layout change, so it follows a page turn, a zoom or a
+    // font change without reflowing anything. A paragraph split over a column
+    // or page break keeps the per-element paint: one rectangle cannot describe
+    // two fragments.
+    if (bandRef.current) {
+      bandRef.current.classList.remove('kjb-fb-band');
+      ['--kjb-fb-band-top', '--kjb-fb-band-h', '--kjb-fb-band-xr'].forEach((name) => bandRef.current.style.removeProperty(name));
+      bandRef.current = null;
+    }
+    if (speaking?.playing && speaking.kind === 'verse' && speaking.verse != null) {
+      const clip = [...root.querySelectorAll(`[data-fb-clip="${abbr}:${chapter}:${speaking.verse}"]`)]
+        .find((el) => !el.closest('[data-fb-next], [data-fb-previous]'));
+      const para = clip?.querySelector('.kjb-fb-dropcap-group')?.closest('.kjb-fb-para');
+      const rects = clip ? [...clip.getClientRects()] : [];
+      if (para && rects.length && para.getClientRects().length === 1) {
+        const style = window.getComputedStyle(clip);
+        const padTop = parseFloat(style.paddingTop || '0') || 0;
+        // The band reaches the same gutter past the last word that every other
+        // verse's band has on its right. Its left edge is the paragraph's own
+        // edge, which is where every verse's band starts.
+        const padRight = parseFloat(style.paddingRight || '0') || 0;
+        const box = para.getBoundingClientRect();
+        const inkTop = Math.min(...rects.map((r) => r.top));
+        const inkBottom = Math.max(...rects.map((r) => r.bottom));
+        para.style.setProperty('--kjb-fb-band-top', `${(inkTop - padTop - box.top).toFixed(1)}px`);
+        para.style.setProperty('--kjb-fb-band-h', `${(inkBottom + padTop - inkTop + padTop).toFixed(1)}px`);
+        para.style.setProperty('--kjb-fb-band-xr', `${padRight.toFixed(1)}px`);
+        para.classList.add('kjb-fb-band');
+        bandRef.current = para;
+      }
+    }
     return applyBookSpeaking(root);
   });
 
