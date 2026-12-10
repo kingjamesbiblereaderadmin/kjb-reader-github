@@ -2,7 +2,6 @@
 /* Atkinson Hyperlegible — high-legibility font for low-vision readers */
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import './components/bible/dropcaps.css';
-@import './components/bible/readDropcapHighlight.css';
 
 /* OpenDyslexic — accessible font designed for readers with dyslexia.
    font-display: block — the font is preloaded in <head> and only 16KB, so it
@@ -1065,8 +1064,9 @@ html.kjb-native-ios select {
 .kjb-speaking .kjb-dropcap-letter {
   background: transparent !important;
 }
-/* Inline drop-cap playback has a separate paint owner in
-   readDropcapHighlight.css. No page-coloured mask or gradient is needed. */
+/* Every verse — the drop-cap verse included — is one solid band painted on the
+   verse body, so the number, the capital and the words share a single wash
+   instead of a stack of per-line strips. */
 
 /* One highlight only while a verse is being read. The row's wash is the "this
    is playing" state, but the text inside it carried its own tint as well — the

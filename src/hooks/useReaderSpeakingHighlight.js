@@ -1,16 +1,19 @@
 import { useLayoutEffect } from 'react';
-import paintDropcapSpeaking from '@/lib/tts/paintDropcapSpeaking';
 
 // One lifecycle owns the Read highlight, including rebuilt chapter elements.
+// Every verse — the drop-cap verse included — gets the same single block wash
+// (.kjb-speaking on the verse body). The drop-cap verse used to be painted
+// line by line by a measured SVG layer, which made it look like a stack of
+// strips while every other verse was one solid band; the body already paints
+// behind the floated capital, so that layer is gone.
 export default function useReaderSpeakingHighlight({ chapterKey, isActive, introActive, currentKind, currentVerse, targetsFor }) {
   useLayoutEffect(() => {
     const root = document.querySelector('[data-kjb-reading-chapter]');
     if (!root) return undefined;
-    let marked = [], paints = [], frame = 0;
+    let marked = [], frame = 0;
     const clear = () => {
-      paints.forEach((dispose) => dispose());
       marked.forEach((el) => el.classList.remove('kjb-speaking'));
-      paints = []; marked = [];
+      marked = [];
     };
     root.querySelectorAll('.kjb-speaking').forEach((el) => el.classList.remove('kjb-speaking'));
     const update = () => {
@@ -23,7 +26,6 @@ export default function useReaderSpeakingHighlight({ chapterKey, isActive, intro
       clear();
       marked = targets;
       marked.forEach((el) => el.classList.add('kjb-speaking'));
-      paints = marked.map((el) => paintDropcapSpeaking(el));
     };
     update();
     const observer = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(update); });

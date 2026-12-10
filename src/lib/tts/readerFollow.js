@@ -37,13 +37,19 @@ function moveTo(area, rect) {
   target.scrollTo({ top: Math.max(0, current + rect.top - area.top), behavior: 'instant' });
 }
 
+// Air kept above a verse's wash whenever the page puts it at the top.
+const TOP_BREATH = 16;
+
 export function revealElement(element) {
   if (!element || element.closest('#kjb-anchored-heading') || document.querySelector('[data-testid="kjb-flipbook"]')) return;
   const area = readingArea();
   const rect = firstRect(element);
   if (!rect?.height || area.bottom <= area.top) return;
   if (rect.top >= area.top - 2 && rect.bottom <= area.bottom + 2) return;
-  moveTo(area, rect);
+  // Pulled back down from under the chrome: keep the same air above the wash
+  // that a verse brought to the top gets, so it never sits on the divider.
+  const top = rect.top < area.top ? area.top + TOP_BREATH : rect.top;
+  moveTo(area, { top, bottom: rect.bottom });
 }
 
 // True when the verse opens in the second of the two printed columns.
@@ -57,14 +63,17 @@ export function inRightColumn(element) {
 
 // A verse has finished and the next one begins: put its first line at the top
 // of the reading area, so every verse starts from the same place instead of
-// carrying on from wherever the previous one happened to end.
+// carrying on from wherever the previous one happened to end. A little air is
+// kept above it: the wash is a solid block, and pressed against the toolbar's
+// divider it read as part of the chrome.
 export function alignToTop(element) {
   if (!element || element.closest('#kjb-anchored-heading') || document.querySelector('[data-testid="kjb-flipbook"]')) return;
   const area = readingArea();
   const rect = firstRect(element);
   if (!rect?.height || area.bottom <= area.top) return;
-  if (Math.abs(rect.top - area.top) <= 2) return;
-  moveTo(area, rect);
+  const target = area.top + TOP_BREATH;
+  if (Math.abs(rect.top - target) <= 2) return;
+  moveTo(area, { top: target, bottom: rect.bottom });
 }
 
 // True when the verse the voice has just reached is the last one the reader can
