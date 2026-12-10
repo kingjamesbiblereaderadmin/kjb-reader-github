@@ -1107,10 +1107,21 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    continuous band. Vertical padding on an inline box paints without moving the
    text, so the paragraph never reflows. The per-line rule is dropped — an
    inline run has no single left edge to draw it on, and a tick per line is
-   exactly the striped look this removes. */
+   exactly the striped look this removes.
+   The tint is mixed with the page colour, so fragments that overlap paint the
+   same colour instead of stacking into darker patches, and no line keeps a
+   rounded corner of its own: the verse reads as one flush shape rather than a
+   row of rounded rectangles merged together. */
 [data-kjb-verse-body].kjb-speaking.inline:not(:has(.kjb-dropcap-group)) {
-  padding-block: 0.5em;
+  padding-block: 0.45em;
   box-shadow: none;
+  border-radius: 0;
+  background-color: hsl(var(--accent) / 0.10);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
+}
+.dark [data-kjb-verse-body].kjb-speaking.inline:not(:has(.kjb-dropcap-group)) {
+  background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
 }
 
 /* One highlight only while a verse is being read. The row's wash is the "this
@@ -1120,7 +1131,10 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    shades at once. They are held back only while it plays, and come straight
    back when playback moves on. */
 .kjb-speaking mark {
-  background-color: hsl(var(--accent) / 0.32) !important;
+  /* No tint of its own: a search or saved-highlight chip inside the playing
+     verse would read as a darker rectangle inside the band, which is the very
+     "several rectangles" look the band replaces. */
+  background-color: transparent !important;
   color: inherit;
 }
 .kjb-speaking .kjb-verse-text,
