@@ -10,6 +10,7 @@ on:
       - '.github/workflows/bible-name-audit.yml'
       - 'scripts/audit-bible-names.ts'
       - 'base44/shared/wiktionaryNameAudit.ts'
+      - 'base44/shared/bibleNamePatterns.ts'
   pull_request:
     paths:
       - 'scripts/audit-bible-names.ts'
