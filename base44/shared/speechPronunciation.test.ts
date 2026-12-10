@@ -110,8 +110,8 @@ test('new Wiktionary name entries reach the speech IPA map with their source rev
 
 
 test('Wiktionary audit follows only explicit English alternative-spelling templates', () => {
-  const page = { revisions: [{ slots: { main: { content: '== English ==\\n=== Alternative forms ===\\n* {{alternative spelling of|en|Melchizedek}}' } } }] };
+  const page = { revisions: [{ slots: { main: { content: '== English ==\n=== Alternative forms ===\n* {{alternative spelling of|en|Melchizedek}}' } } }] };
   assert.equal(englishAlternativeTarget(page), 'Melchizedek');
-  const unrelated = { revisions: [{ slots: { main: { content: '== English ==\\n=== Noun ===\\nA similar-looking name.' } } }] };
+  const unrelated = { revisions: [{ slots: { main: { content: '== English ==\n=== Noun ===\nA similar-looking name.' } } }] };
   assert.equal(englishAlternativeTarget(unrelated), null);
 });
