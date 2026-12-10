@@ -56,7 +56,9 @@ export async function bibleNameInventory() {
     // An app override must not masquerade as a verified dictionary reading.
     const dictionaryReachesEngine = !!source?.ipa && ssml.includes(`ph="${source.ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r')}"`);
     const sourceKind = source ? 'wiktionary' : SPOKEN_NAME_CORRECTIONS[row.key] ? 'app_authored_whole_word' : ipa ? 'unverified_app_ipa_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
-    return { ...row, knownName, candidateOnly: !knownName, sourceKind, spoken, ipa, dictionaryReachesEngine, pronunciationVerified: false,
+    const sourceAccent = source?.accent || null;
+    const sourceAccentVerified = sourceAccent === 'British/RP';
+    return { ...row, knownName, candidateOnly: !knownName, sourceKind, sourceAccent, sourceAccentVerified, spoken, ipa, dictionaryReachesEngine, pronunciationVerified: false,
       ...(source ? { sourceEntry: source.entry || row.key, sourceRevision: source.revision } : {}) };
   }).sort((a, b) => a.key.localeCompare(b.key));
   return { books, chapters, verses, notes: sourceInventory.items.filter(item => item.kind !== 'verse').length, rows };
