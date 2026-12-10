@@ -90,7 +90,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             message.hasPrefix("DELEGATE DID FINISH") ||
             message.hasPrefix("DELEGATE DID CANCEL") ||
             message.hasPrefix("AUDIO INTERRUPTION") ||
-            message.hasPrefix("AUDIO ROUTE CHANGE")
+            message.hasPrefix("AUDIO ROUTE CHANGE") ||
+            message.hasPrefix("TV AUDIO ACTIVATION") ||
+            message.hasPrefix("TV AUDIO ACTIVE") ||
+            message.hasPrefix("TV SPEECH QUEUED")
         guard useful else { return }
         #endif
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
@@ -526,19 +529,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         scrollMeter.value = 0
 
 
-        #if os(watchOS) || os(iOS) || os(tvOS)
+        #if os(watchOS) || os(iOS)
         do {
             let session = AVAudioSession.sharedInstance()
-            // tvOS had no session of its own, so the system created one the
-            // first time the voice produced sound — that route/format switch
-            // landed mid-utterance, which is the "weird sound" the owner hears
-            // after the book name or stanza on a first play. Activating the
-            // session up front removes the late switch.
-            #if os(tvOS)
-            try session.setCategory(.playback, mode: .default, options: [])
-            #else
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
-            #endif
             try session.setActive(true)
         } catch {
             note("Audio session could not start: \(error.localizedDescription)")
@@ -593,24 +587,54 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             completion = nil
             return
         }
-        cues = plan.1
-        utteranceID = ObjectIdentifier(finalUtterance)
-        utteranceBases = Dictionary(uniqueKeysWithValues: pieces.map { (ObjectIdentifier($0.utterance), $0.base) })
-        #if os(tvOS)
-        onWillStart?()
-        #endif
-        active = true
-        playing = true
-        paused = false
-        light(cues[0].kind)
-        note("Starting reading: \(cues.count) cues, \(plan.0.count) characters, \(pieces.count) speech segment(s), voice \(finalUtterance.voice?.name ?? "system"), rate \(String(format: "%.2f", finalUtterance.rate))")
+        let queueSpeech: @MainActor () -> Void = { [weak self] in
+            guard let self, self.generation == request else { return }
+            self.cues = plan.1
+            self.utteranceID = ObjectIdentifier(finalUtterance)
+            self.utteranceBases = Dictionary(uniqueKeysWithValues: pieces.map { (ObjectIdentifier($0.utterance), $0.base) })
+            #if os(tvOS)
+            self.onWillStart?()
+            #endif
+            self.active = true
+            self.playing = true
+            self.paused = false
+            self.light(plan.1[0].kind)
+            self.note("Starting reading: \(plan.1.count) cues, \(plan.0.count) characters, \(pieces.count) speech segment(s), voice \(finalUtterance.voice?.name ?? "system"), rate \(String(format: "%.2f", finalUtterance.rate))")
+            #if os(tvOS)
+            self.diagnostic("TV SPEECH QUEUED: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); segments=\(pieces.count); rate=\(String(format: "%.2f", finalUtterance.rate)); audio=\(self.audioSnapshot())")
+            #endif
+            for piece in pieces { self.synthesizer.speak(piece.utterance) }
+        }
 
-        // Queue the segments in order; callbacks from each utterance are mapped
-        // back into the original full-plan UTF-16 offsets by utteranceBases.
         #if os(tvOS)
-        diagnostic("SPEAK REQUEST: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); segments=\(pieces.count); rate=\(String(format: "%.2f", finalUtterance.rate)); voice=\(finalUtterance.voice?.name ?? "system"); audio=\(audioSnapshot())")
+        // Wait for asynchronous session activation before submitting speech.
+        // This keeps the main actor responsive and avoids racing AVSpeech
+        // against the audio-route transition.
+        Task { @MainActor [weak self] in
+            guard let self, self.generation == request else { return }
+            let session = AVAudioSession.sharedInstance()
+            do {
+                try session.setCategory(.playback, mode: .default, options: [])
+                self.diagnostic("TV AUDIO ACTIVATION BEGIN: \(self.audioSnapshot())")
+                let activated = try await session.activate(options: [])
+                guard self.generation == request else { return }
+                guard activated else {
+                    self.note("Audio session activation was not granted by the system")
+                    self.completion = nil
+                    return
+                }
+                self.diagnostic("TV AUDIO ACTIVE: \(self.audioSnapshot())")
+                queueSpeech()
+            } catch {
+                guard self.generation == request else { return }
+                self.note("Audio session could not start: \(error.localizedDescription)")
+                self.diagnostic("TV AUDIO ACTIVATION FAILED: \(error.localizedDescription)")
+                self.completion = nil
+            }
+        }
+        #else
+        queueSpeech()
         #endif
-        for piece in pieces { synthesizer.speak(piece.utterance) }
         // A request token guards the startup state if Stop or a new chapter
         // arrives before AVSpeechSynthesizer sends its first delegate callback.
         Task { @MainActor [weak self] in
