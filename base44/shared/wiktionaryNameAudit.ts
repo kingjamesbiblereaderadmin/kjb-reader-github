@@ -33,14 +33,35 @@ export async function auditWiktionaryNames(names: { key: string; spelling: strin
   const titles = [...new Set(names.map(name => name.spelling))];
   const url = new URL('https://en.wiktionary.org/w/api.php');
   url.search = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', titles: titles.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' }).toString();
-  const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
-  if (!response.ok) {
-    const error: any = new Error(`Wiktionary lookup failed (${response.status})`);
-    error.status = response.status === 429 ? 429 : 502;
-    throw error;
+  // Wikimedia may temporarily throttle automated clients. Retry rather than
+  // treating a rate-limit response as a missing dictionary entry.
+  let data: any;
+  for (let attempt = 0; attempt < 7; attempt++) {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.1 (read-only Bible pronunciation source audit)' },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (response.ok) {
+      data = await response.json();
+      if (!data.error) break;
+      if (data.error.code !== 'maxlag' && data.error.code !== 'ratelimited') {
+        throw new Error(`Wiktionary lookup failed: ${data.error.code}`);
+      }
+    } else if (![429, 502, 503, 504].includes(response.status)) {
+      throw new Error(`Wiktionary lookup failed (${response.status})`);
+    }
+
+    if (attempt === 6) {
+      throw new Error('Wiktionary remained rate-limited after 7 attempts; no results from this batch were recorded.');
+    }
+    const retryAfter = response.headers.get('retry-after');
+    const retrySeconds = retryAfter
+      ? (Number(retryAfter) || Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000))
+      : 30 * 2 ** attempt;
+    const delayMs = Math.min(Math.max(retrySeconds * 1000, 5000), 300000);
+    console.warn(`Wiktionary throttled the audit (HTTP ${response.status || data?.error?.code}); retrying in ${Math.ceil(delayMs / 1000)}s (attempt ${attempt + 1}/7).`);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
-  const data = await response.json();
-  if (data.error) throw new Error(`Wiktionary lookup failed: ${data.error.code}`);
   const aliases = new Map<string, string>();
   for (const item of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) aliases.set(item.from, item.to);
   const pages = new Map((data.query?.pages || []).map((page: any) => [page.title, page]));
