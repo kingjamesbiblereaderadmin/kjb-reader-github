@@ -11,8 +11,9 @@
 // back one pronunciation for a verse and make another for the same verse.
 
 import { readSense, learnedSense, blessedSense, cursedSense } from './speechSenseRepairs.ts';
+import { SENSE_WORD_IPA } from './senseReadings.ts';
 
-const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved)\b/gi;
+const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved|present|record|rebel|uses|use|increase|perfect|close|torment)\b/gi;
 
 // Words that settle which sense a spelling carries. Every branch below returns
 // an explicit respelling — never the bare word — because leaving it bare let the
@@ -129,6 +130,55 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // ── wound: an injury is woond, "wound about" is the past of wind ──
     case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : 'woond';
     case 'wounds': return 'woondz';
+    // ── present: the gift and the adjective are PREZ-ent, the verb pre-ZENT ──
+    // "present thyself there to me" (Exodus 34:2), "he shall present the man"
+    // (Leviticus 14:11), "present yourselves before the LORD" (1 Samuel 10:19)
+    // against "a present for Esau" (Genesis 32:13) and "were all present"
+    // (1 Samuel 13:15). The verb takes a reflexive or a person as its object,
+    // or follows a modal; a gift follows an article or a possessive.
+    case 'present':
+      if (/^(?:thyself|yourselves|yourself|himself|herself|themselves|them|him|her|thee|me|you|us)$/.test(next)) return 'pre-sent';
+      if (/^(?:shall|shalt|will|wilt|would|may|might|must|can|could|should|to|then|and|do|doth|did|didst)$/.test(prev)
+        && !/^(?:with|here|there|at|in|among)$/.test(next)) return 'pre-sent';
+      return word;
+    // ── record: only the infinitive is the verb ("to record", re-CORD).
+    // "bare record", "the record that God gave" are the noun (REK-ord). ──
+    case 'record':
+      return prev === 'to' ? 're-cord' : word;
+    // ── rebel: every one in the AV is the verb ("that ye might rebel",
+    // re-BEL). The noun is printed "rebels" and keeps its own reading. ──
+    case 'rebel':
+      return 're-bel';
+    // ── use: the noun takes the hiss ("the use of the bow", "the natural use",
+    // "by reason of use"), the verb the buzz ("use hospitality"). ──
+    case 'use':
+      if (/^(?:the|a|an|any|no|other|unclean|natural|master's|necessary|every|of|its|their|his|her|thy|my|our|your)$/.test(prev)) return 'yoos';
+      return word;
+    case 'uses': return 'yoos-es';
+    // ── increase: the noun keeps the stress on the first syllable — the crop
+    // ("the increase of thy kine") and the interest taken on a loan ("usury and
+    // increase") — while the verb puts it on the last ("thou shalt increase the
+    // price", "if riches increase"). ──
+    case 'increase':
+      if (/\busury\b/i.test(before)) return word;
+      if (/^(?:the|a|an|her|his|its|their|thy|my|our|your|thine|mine|of|much|any|no|all|such|this|that|every|great|for|with)$/.test(prev)) return word;
+      if (/^(?:of|in|unto|for|from|with|thereof)$/.test(next)) return word;
+      return 'in-crease';
+    // ── perfect: "the LORD will perfect that which concerneth me" and "might
+    // perfect that which is lacking" are the verb (per-FECT); every other one
+    // is the adjective (PER-fect). ──
+    case 'perfect':
+      if (/^(?:will|shall|would|may|might|to|and|doth|did)$/.test(prev)
+        && /^(?:that|it|them|him|thee|me|us|his|her|thy|my)$/.test(next)) return 'per-fect';
+      return word;
+    // ── close: "close up the breaches" is the verb (cloze); "kept close",
+    // "close places", "come close unto" are the adjective and adverb. ──
+    case 'close':
+      return next === 'up' && /^(?:and|to|will|shall|then)$/.test(prev) ? 'cloze' : word;
+    // ── torment: "art thou come hither to torment us" is the verb; "the
+    // torment of a scorpion" is the noun. ──
+    case 'torment':
+      return /^(?:us|me|them|him|her|thee|you)$/.test(next) ? 'tor-ment' : word;
     // ── -ed words the AV gives a syllable of their own ──
     case 'blessed':
       return blessedSense(before, after);
@@ -209,7 +259,12 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
     /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/g,
     (name) => name.replace(/-([A-Za-z'])/g, (_, letter) => letter.toLowerCase()),
   );
-  const source = joined.replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
+  // What is deserved ("render to them their desert", "according to their
+  // deserts"), not the wilderness. The plural was missed before, so Ezekiel
+  // 7:27 said "their DEZ-erts".
+  const source = joined
+    .replace(/\b(their\s+)deserts\b/gi, '$1dih-zurts')
+    .replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
     // An explicit dictionary pin must survive this earlier legacy respeller.
@@ -256,6 +311,19 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // once, not once per word.
   const contextUpdated = /\b(?:read|readeth|readest|reading|lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|wound|wounds|learned|prophesy|prophesied|prophesieth|prophesying|prophesyings|prophesyest|prophecy|incense|shew|shewed|shewedst|shewest|sheweth|shewing|shewn|shewbread|shewbreads|victuals|blessedness)\b/i.test(text)
     || /\blive\s+coals?\b/i.test(text);
+  // The words whose part of speech the verse settles, beyond the list above
+  // (present, record, rebel, use, increase, perfect, close, torment), plus the
+  // single-sense words pinned as printed (content, increased, clave, drave).
+  // Only a verse whose reading actually changed is filed under the newer key:
+  // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
+  // already plays correctly and is not voiced again.
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurts)\b/i.test(out)
+    || (() => {
+      for (const match of text.matchAll(/[A-Za-z']+/g)) {
+        if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;
+      }
+      return false;
+    })();
   const britishUpdated = /\b(?:judaea|judæa)\b/i.test(text);
-  return { text: out, changed, revision: enosUpdated ? 'h36' : pronounIUpdated ? 'h35' : liveUpdated ? 'h34' : britishUpdated ? 'h32' : contextUpdated ? 'h31' : lucreUpdated ? 'h30' : propheciesUpdated ? 'h29' : elijahUpdated ? 'h28' : hyphenatedName ? 'h27' : repinnedUpdated ? 'h26' : siteNamesUpdated ? 'h24' : namesUpdated ? 'h23' : heretickUpdated ? 'h20' : sowUpdated ? 'h19' : baptizeUpdated ? 'h18' : sosthenesUpdated ? 'h17' : cainanUpdated ? 'h16' : nakedUpdated ? 'h14' : satUpdated ? 'h13' : adarUpdated ? 'h12' : cursedUpdated ? 'h10' : blessedUpdated ? 'h8' : auditUpdated ? 'h7' : tearsUpdated ? 'h6' : evilUpdated ? 'h5' : newlyUpdated ? 'h4' : updated ? 'h3' : changed ? 'h2' : '' };
+  return { text: out, changed, revision: senseUpdated ? 'h37' : enosUpdated ? 'h36' : pronounIUpdated ? 'h35' : liveUpdated ? 'h34' : britishUpdated ? 'h32' : contextUpdated ? 'h31' : lucreUpdated ? 'h30' : propheciesUpdated ? 'h29' : elijahUpdated ? 'h28' : hyphenatedName ? 'h27' : repinnedUpdated ? 'h26' : siteNamesUpdated ? 'h24' : namesUpdated ? 'h23' : heretickUpdated ? 'h20' : sowUpdated ? 'h19' : baptizeUpdated ? 'h18' : sosthenesUpdated ? 'h17' : cainanUpdated ? 'h16' : nakedUpdated ? 'h14' : satUpdated ? 'h13' : adarUpdated ? 'h12' : cursedUpdated ? 'h10' : blessedUpdated ? 'h8' : auditUpdated ? 'h7' : tearsUpdated ? 'h6' : evilUpdated ? 'h5' : newlyUpdated ? 'h4' : updated ? 'h3' : changed ? 'h2' : '' };
 }

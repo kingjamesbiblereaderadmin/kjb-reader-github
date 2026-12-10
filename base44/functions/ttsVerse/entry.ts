@@ -15,6 +15,8 @@ import { ED_SYLLABLE_IPA } from '../../shared/edSyllableIpa.ts';
 import { normalizeSpeechText } from '../../shared/normalizeSpeechText.ts';
 import { splitVerbEndings, splitEstVerbs, splitEndingVowel } from '../../shared/verbEndings.ts';
 import { SHORT_A_IPA } from '../../shared/shortAIpa.ts';
+import { SENSE_IPA, SENSE_WORD_IPA } from '../../shared/senseReadings.ts';
+import { SPEECH_READING_FIX_IPA } from '../../shared/speechReadingFixes.ts';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -392,6 +394,14 @@ const IPA_NAMES: Record<string, string> = {
   // the vowel of "id". A verse voiced on demand uses the same pin as the
   // recorded library, so it never says "bless" + "ed".
   ...ED_SYLLABLE_IPA,
+  // The senses a verse settles (present, record, rebel, use, increase,
+  // perfect, close, torment, desert), the single-sense words pinned as printed,
+  // and the words a listener reported sounding wrong. A verse voiced on demand
+  // is pinned exactly as the recorded library is, so the player never says the
+  // other sense of a word the recording already got right.
+  ...SENSE_WORD_IPA,
+  ...SENSE_IPA,
+  ...SPEECH_READING_FIX_IPA,
   // The Authorised reading's short "a" (pass, last, after, ask, cast).
   ...SHORT_A_IPA,
   // The "-ize" verbs carry their stress on the last syllable, and left to the
