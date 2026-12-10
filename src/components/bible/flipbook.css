@@ -219,12 +219,13 @@
    page, so the same width fills that one page. */
 .kjb-book-location { position: absolute; top: 6px; left: 12px; right: auto; width: calc(var(--fb-page-width, 100%) - 12px); display: flex; align-items: center; gap: 2px; }
 .kjb-book-location > div { min-width: 0; }
-/* The book's name on the location bar is printed in full, so it takes the
-   space the row has rather than being cut at a fixed width; when the row is
-   too narrow the label wraps onto a second line instead of clipping. */
-.kjb-book-location > div:first-child { max-width: none; flex: 1 1 auto; }
+/* The compact book label uses the remaining width; chapter and verse
+   selectors retain their natural widths and never get squeezed into ellipses. */
+.kjb-book-location > div:first-child { min-width: 0; max-width: none; flex: 1 1 0%; }
+.kjb-book-location > div:not(:first-child) { flex: 0 0 auto; }
 .kjb-book-location button { height: auto; min-height: 44px; padding-inline: 10px; }
 .kjb-book-location button span { min-width: 0; }
+.kjb-book-location > div:first-child button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjb-book-location > div + div { border-left: 1px solid var(--fb-rule); }
 .kjb-book-view-control { position: absolute; top: 6px; right: 12px; }
 .kjb-book-view-control .kjb-book-toggle-row { margin: 0; }
