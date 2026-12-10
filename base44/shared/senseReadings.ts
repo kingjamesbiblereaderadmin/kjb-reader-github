@@ -51,6 +51,10 @@ export const SENSE_IPA: Record<string, string> = {
   // object: the verb, "and object, if they had ought against me" (ob-JECT).
   // The noun keeps the printed word and its first-syllable stress.
   'ob-ject': 'əbˈdʒɛkt',
+  // refuse: the noun, "the refuse of the wheat" (Amos 8:6) and "the
+  // offscouring and refuse" (Lamentations 3:45) — REF-yoos. The verb, "if they
+  // refuse to take the cup", keeps the printed word and its buzz.
+  'ref-use': 'ˈrɛfjuːs',
 };
 
 // Words whose AV sense never changes, so no context rule is needed: the printed

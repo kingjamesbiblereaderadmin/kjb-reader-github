@@ -121,6 +121,14 @@ const needsCorrectedReading = (text: string) => {
   return false;
 };
 
+// "Refuse" as a noun — "the refuse of the wheat" (Amos 8:6), "the offscouring
+// and refuse" (Lamentations 3:45) — had no rule settling its sense, so the voice
+// said the verb ("re-FYOOZ") over a heap of chaff. The noun's reading is pinned
+// now (senseReadings.ts), so a verse that prints it is voiced again under this
+// key. Every verb use ("refuse to let him go") keeps the take it already has.
+export const REFUSE_FIXED_REVISION = 'p19';
+const needsRefuseFix = (text: string) => /\brefuse\s+(?:of|in)\b/i.test(text);
+
 // The names whose takes were heard being spelled out (speechReadingFixes.ts).
 // "Abed-nego" is printed with a hyphen and spoken as one word, so the text is
 // tested with its hyphens removed as well as printed.
@@ -252,7 +260,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsRefuseFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -272,7 +280,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -292,7 +300,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsCorrectedReading(normalized)
+      const revision = needsRefuseFix(normalized)
+        ? REFUSE_FIXED_REVISION
+        : needsCorrectedReading(normalized)
         ? CORRECTED_READING_REVISION
         : needsNameReading(normalized)
         ? NAME_READING_REVISION
