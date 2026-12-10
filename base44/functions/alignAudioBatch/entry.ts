@@ -14,6 +14,20 @@ function hasBulkToken(req) {
     .some((token) => token === given);
 }
 
+// A clip whose file is gone from the release answers 404 for ever, so it can
+// never be measured: the verse has no audio at all. Asking a second time
+// separates a genuinely missing file from a momentary hiccup, and only a
+// confirmed 404 lets the row go.
+async function goneForGood(url: string) {
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const again = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(12000) });
+    return again.status === 404;
+  } catch {
+    return false;
+  }
+}
+
 // Admin-only backfill over the EXISTING recordings. Never accepts caller audio.
 export default async function(req) {
   try {
@@ -103,7 +117,7 @@ export default async function(req) {
       return Response.json({ aligned: 0, remaining, needsReview, complete: remaining === 0 && needsReview === 0 });
     }
     const failures = [];
-    let aligned = 0, reused = 0, more = false, deferred = false;
+    let aligned = 0, reused = 0, more = false, deferred = false, removedDead = 0;
     for (let pass = 0; pass < passes && Date.now() < deadline; pass += 1) {
       const page = await db.entities.TtsClip.filter(pendingQuery, { sort: 'created_date', limit: 36 });
       const rows = page.items || page;
@@ -114,7 +128,7 @@ export default async function(req) {
       // Sixteen at a time keeps the worker's outbound connections comfortable
       // while clearing the timing queue several times faster. Persist every wave.
       for (let at = 0; at < rows.length && Date.now() < deadline; at += 16) {
-        const records = [], updates = [];
+        const records = [], updates = [], removals = [];
         let busy = 0;
         const group = await Promise.all(rows.slice(at, at + 16).map(async (row) => {
           const saved = byUrl.get(`${row.voice}|${row.url}`);
@@ -136,16 +150,28 @@ export default async function(req) {
                 busy += 1;
                 return {};
               }
-              return { update: { id: row.id, timing_version: -1, timing_error: String(error.message).slice(0, 300) }, failure: { ref: row.ref, error: String(error.message) } };
+              const message = String(error.message);
+              // The file is not on the release: the row points at nothing, so
+              // the verse stays silent for ever and every pass of every run
+              // re-tries it. Removing the row puts the verse back in the
+              // recording queue, where it is voiced again and filed properly.
+              if (/Recording download: 404/.test(message) && await goneForGood(row.url)) {
+                return { remove: row.id, failure: { ref: row.ref, error: 'Recording missing, queued to be voiced again' } };
+              }
+              return { update: { id: row.id, timing_version: -1, timing_error: message.slice(0, 300) }, failure: { ref: row.ref, error: message } };
             }
           }
         }));
         if (busy >= 3) deferred = true;
-        group.forEach((item) => { if (item.record) records.push(item.record); if (item.update) updates.push(item.update); if (item.failure) failures.push(item.failure); });
+        group.forEach((item) => { if (item.record) records.push(item.record); if (item.update) updates.push(item.update); if (item.remove) removals.push(item.remove); if (item.failure) failures.push(item.failure); });
         // Persist each small group immediately. A later timeout cannot make
         // already-paid timing work disappear and get charged again next run.
         if (records.length) await db.entities.AudioTiming.bulkCreate(records);
         if (updates.length) await db.entities.TtsClip.bulkUpdate(updates);
+        if (removals.length) {
+          await db.entities.TtsClip.deleteMany({ id: { $in: removals } });
+          removedDead += removals.length;
+        }
         aligned += records.length;
         records.forEach((r) => byUrl.set(`${r.voice}|${r.audio_url}`, r));
         if (deferred) break;
@@ -157,7 +183,7 @@ export default async function(req) {
       db.entities.TtsClip.count(pendingQuery),
       db.entities.TtsClip.count({ ...query, timing_version: -1 }),
     ]);
-    return Response.json({ aligned, reused, failures, remaining, needsReview, more: remaining > 0, deferred, complete: remaining === 0 && needsReview === 0 });
+    return Response.json({ aligned, reused, removedDead, failures, remaining, needsReview, more: remaining > 0, deferred, complete: remaining === 0 && needsReview === 0 });
   } catch (error) {
     console.error('[alignAudioBatch]', error.message);
     return Response.json({ error: error.message }, { status: 500 });
