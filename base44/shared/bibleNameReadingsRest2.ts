@@ -1,15 +1,7 @@
 // The Bible's proper names from N to Z, in the same reading convention as
-// bibleNameReadings.ts (see the header there): a hyphen marks the syllable
-// break the voice follows and capitals mark the stress.
-//
-// These are names no dictionary transcribes. Moby Pronunciator II was checked
-// in full and covers three of the whole set, the CMU dictionary 65 (nearly all
-// of them different words that happen to be spelled alike), and Wiktionary has
-// an English entry for 214 but an IPA transcription for none. So every reading
-// here is the app's own, written in alphabetical blocks.
-//
-// They yield to the dictionaries: speechText.ts only uses a reading here for a
-// word no IPA table covers.
+// bibleNameReadings.ts: syllable breaks are hyphenated and stress is capitalised.
+// These are app-authored fallbacks, not dictionary evidence. Reviewed Wiktionary
+// IPA takes priority in the shared speech pipeline whenever it is available.
 export const BIBLE_NAME_READINGS_REST2: Record<string, string> = {
   // ── The N names ─────────────────────────────────────────────────────────
   naamites: 'NAY-uh-mites',

@@ -6,6 +6,8 @@ import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { SPOKEN_NAME_CORRECTIONS, needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { possessiveIpa } from './speechPossessives.ts';
 import { pinnedIn, pinCandidatesForBook } from './pinTargets.ts';
+import { inspectWiktionaryPage, englishAlternativeTarget } from './wiktionaryNameAudit.ts';
+import { WIKTIONARY_REVIEWED_NAMES } from './wiktionaryReviewedNames.ts';
 
 const voice = 'en-GB-RyanNeural';
 const escape = value => value.replace(/'/g, '&apos;');
@@ -79,4 +81,50 @@ if (process.env.KJB_CHECK_BIBLE === '1') test('only affected Genesis verses rece
   const rows = await pinCandidatesForBook('GEN');
   assert.equal(rows.find(row => row.ref === 'GEN:11:29')?.expected, 'GEN:11:29:p6');
   assert.equal(rows.find(row => row.ref === 'GEN:12:5')?.expected, 'GEN:12:5:p6');
+});
+
+test('Wiktionary audit accepts parenthesized optional IPA and records it unchanged', () => {
+  const page = {
+    title: 'Artaxerxes',
+    revisions: [{ revid: 123, slots: { main: { content: '== English ==\n=== Proper noun ===\n=== Pronunciation ===\n* {{IPA|en|/ˌɑːtə(ɡ)ˈzɜːksiːz/}}' } } }],
+  };
+  const result = inspectWiktionaryPage(page);
+  assert.equal(result.status, 'sourced_ipa');
+  assert.equal(result.sourceIpa, 'ˌɑːtə(ɡ)ˈzɜːksiːz');
+  assert.equal(result.ipa, 'ˌɑːtə(ɡ)ˈzɜːksiːz');
+});
+
+
+test('new Wiktionary name entries reach the speech IPA map with their source revisions', () => {
+  const expected = {
+    ara: 95629678, aran: 90571233, archi: 90075248, ben: 93486948,
+    baruch: 95939206, dara: 95511464, eloi: 92096639, hashem: 87237090, michal: 95937968, kore: 90667899,
+    omar: 93446989, ramah: 95707355, uel: 84478836, zia: 93122115,
+    ziz: 89530536,
+  };
+  for (const [name, revision] of Object.entries(expected)) {
+    assert.equal(WIKTIONARY_REVIEWED_NAMES[name]?.revision, revision, name);
+    assert.equal(IPA_NAMES[name], WIKTIONARY_REVIEWED_NAMES[name].ipa, name);
+  }
+});
+
+
+test('Wiktionary audit follows only explicit English alternative-spelling templates', () => {
+  const page = { revisions: [{ slots: { main: { content: '== English ==\n=== Alternative forms ===\n* {{alternative spelling of|en|Melchizedek}}' } } }] };
+  assert.equal(englishAlternativeTarget(page), 'Melchizedek');
+  const unrelated = { revisions: [{ slots: { main: { content: '== English ==\n=== Noun ===\nA similar-looking name.' } } }] };
+  assert.equal(englishAlternativeTarget(unrelated), null);
+});
+
+
+test('Wiktionary alternative-form parser recognises literal templates', () => {
+  const page = { revisions: [{ slots: { main: { content: '== English ==\n=== Alternative forms ===\n* {{alternative spelling of|en|Melchizedek}}' } } }] };
+  assert.equal(englishAlternativeTarget(page), 'Melchizedek');
+});
+
+
+test('Wiktionary appendix index does not itself grant IPA or equate unrelated spellings', () => {
+  const key = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  assert.equal(key('Abed-nego'), key('Abednego'));
+  assert.notEqual(key('Nebushasban'), key('Nebushasi hahban'));
 });

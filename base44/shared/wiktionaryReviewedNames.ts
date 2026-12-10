@@ -15,9 +15,12 @@ ananias|Ananias|95939128|ænəˈnaɪəs|English
 andronicus|Andronicus|92235568|ˌæn.drəˈnaɪ.kəs|British/RP
 antipas|Antipas|91172043|ˈæntɪpæs|British/RP
 aquila|Aquila|95938439|ˈækwɪlə|British/RP
+ara|Ara|95629678|ˈeɪ.rə|English
 arabia|Arabia|95849920|əˈreɪ.bi.ə|British/RP
 aram|Aram|91942732|ˈæ.rəm|British/RP
+aran|Aran|90571233|ˈærən|English
 ararat|Ararat|93038775|ˈærəˌræt|English
+archi|Archi|90075248|ɑːrˈtʃiː|English
 arcturus|Arcturus|91646051|ɑrkˈtjʊərəs|English
 ariel|Ariel|95938739|ˈɛərɪəl|British/RP
 armenia|Armenia|96189529|ɑːˈmiːni.ə|British/RP
@@ -30,7 +33,9 @@ balaam|Balaam|95939248|ˈbeɪləm|English
 barabbas|Barabbas|95939326|bəˈræbəs|English
 barak|Barak|95938416|ˈbɛərək|British/RP
 bartholomew|Bartholomew|95938822|bɑːˈθɒləmjuː|British/RP
+baruch|Baruch|95939206|ˈbä rəx|British/RP
 belial|Belial|92411927|ˈbiːli.əl|English
+ben|Ben|93486948|bɛn|English
 berea|Berea|93046820|bəˈriːə|English
 bethany|Bethany|95938698|ˈbɛθəni|English
 bethphage|Bethphage|91502782|ˈbɛθ.fəˌdʒi|English
@@ -54,6 +59,7 @@ cush|Cush|92480760|kʌʃ|English
 cyrene|Cyrene|95612195|saɪˈriːni|English
 dagon|Dagon|95938019|ˈdeɪ.ɡɒn|English
 dalmatia|Dalmatia|92413325|dælˈmeɪʃə|English
+dara|Dara|95511464|ˈdɑːrə|British/RP
 demetrius|Demetrius|95938685|dəˈmiː.tri.əs|British/RP
 dinah|Dinah|95938712|ˈdaɪnə|English
 dionysius|Dionysius|95938579|daɪəˈnɪzɪəs|British/RP
@@ -65,6 +71,7 @@ elam|Elam|90518445|ˈiːləm|English
 eleazar|Eleazar|95939162|ɛliˈeɪzə|British/RP
 elijah|Elijah|95938925|ɪˈlaɪdʒə|English
 elisheba|Elisheba|93645856|əˈlɪ.ʃɪ.bə|English
+eloi|Eloi|92096639|ˈiːlɔɪ|English
 emmaus|Emmaus|89293259|ɪˈmeɪ.əs|English
 enoch|Enoch|95939037|ˈiːnək|English
 ephesus|Ephesus|92635655|ˈɛfɪsəs|English
@@ -83,6 +90,7 @@ habakkuk|Habakkuk|93671463|həˈbæk.ək|British/RP
 hadassah|Hadassah|95939285|həˈdæsə|English
 haman|Haman|95399582|ˈheɪ.mən|English
 hannah|Hannah|95937983|ˈhænə|English
+hashem|Hashem|87237090|hɑˈʃɛm|English
 heber|Heber|95930007|ˈhiːbə|British/RP
 hebrew|Hebrew|95825090|ˈhiːbruː|English
 hebrews|Hebrews|93773287|ˈhiːbruːz|English
@@ -110,6 +118,7 @@ joab|Joab|91053051|dʒəʊ.æb|English
 jochebed|Jochebed|93542488|ˈjɒkɪbɛd|English
 judea|Judea|95938865|dʒuˈdiːə|English
 judith|Judith|95964252|ˈdʒuːdɪθ|English
+kore|Kore|90667899|ˈkɔːriː|English
 laban|Laban|95939011|ˈlɑːbən|British/RP
 laodicea|Laodicea|95930134|ˌleɪ.ədɪˈsiːə|English
 lebanon|Lebanon|96181628|ˈlɛbənən|British/RP
@@ -124,6 +133,7 @@ manasses|Manasses|93543026|məˈnæsɪz|English
 marcus|Marcus|95937794|ˈmɑːkəs|British/RP
 matthias|Matthias|95938884|məˈθaɪəs|English
 media|Media|93872099|ˈmiːdɪə|English
+michal|Michal|95937968|miˈxɑl|English
 median|Median|93672460|ˈmiːdɪən|English
 megiddo|Megiddo|81972457|məˈɡɪdəʊ|English
 melchizedek|Melchizedek|93817880|mɛlˈkɪzədɛk|British/RP
@@ -144,6 +154,7 @@ nicodemus|Nicodemus|95939157|nɪkəˈdiːməs|English
 nimrod|Nimrod|93672796|ˈnɪmrɒd|English
 nineveh|Nineveh|95908504|ˈnɪnɪvə|English
 nisan|Nisan|95467363|niːˈsɑːn|English
+omar|Omar|93446989|ˈəʊmɑː|British/RP
 orion|Orion|95900724|əˈraɪ.ən|British/RP
 othniel|Othniel|89596787|ˈɒθ.niəl|British/RP
 peleg|Peleg|93542521|ˈpɛ.lɛɡ|British/RP
@@ -154,6 +165,7 @@ pilate|Pilate|93542526|ˈpaɪlət|English
 pleiades|Pleiades|95445175|ˈplaɪ.əˌdiːz|British/RP
 potiphar|Potiphar|95939136|ˈpɒt.ɪ.fɑː|British/RP
 purim|Purim|95639394|ˈpʊərɪm|English
+ramah|Ramah|95707355|ˈrɑː.mɑ|English
 salem|Salem|96187283|ˈseɪləm|English
 samos|Samos|95643197|ˈseɪ.mɒs|English
 sapphira|Sapphira|95939317|səˈfaɪ.rə|English
@@ -174,6 +186,7 @@ theophilus|Theophilus|95941244|θiːˈɒfɪləs|English
 tiberias|Tiberias|90909419|taɪˈbɪəri.æs|English
 tophet|Tophet|95939142|ˈtəʊfɪt|British/RP
 tryphena|Tryphena|95939179|ˌtraɪˈfiːnə|English
+uel|Uel|84478836|ˈjuːəl|English
 vashti|Vashti|95939123|ˈvæʃti|English
 zebadiah|Zebadiah|95938671|ˌzɛbəˈdaɪə|English
 zebulun|Zebulun|95939013|ˈzɛ.bjʊˌlən|British/RP
@@ -182,7 +195,9 @@ zelophehad|Zelophehad|95959676|zɪˈlɒfɪhæd|English
 zephaniah|Zephaniah|89284135|zɛfəˈnaɪə|English
 zerahiah|Zerahiah|90142942|ˌzɛrəˈhaɪə|English
 zeruiah|Zeruiah|87685318|zəˈruːjə|English
+zia|Zia|93122115|ˈziː.ə|British/RP
 zipporah|Zipporah|95939149|ˈzɪpərə|English
+ziz|Ziz|89530536|ˈzɪz|English
 zoar|Zoar|95939365|ˈzəʊ.ɑː|British/RP
 `;
 export const WIKTIONARY_REVIEWED_NAMES = Object.fromEntries(TABLE.trim().split('\n').map(line => {

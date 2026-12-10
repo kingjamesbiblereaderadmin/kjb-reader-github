@@ -93,18 +93,11 @@ export const WIKTIONARY_NO_ENGLISH_PRONUNCIATION: Record<string, WiktionaryAbsen
   },
 };
 
-// Words with no English pronunciation of their own, kept so the gap is visible
-// rather than assumed. Everything else the app corrects is in this position:
-// no dictionary entry exists, so the respelling in speechText.ts is the app's
-// own and is labelled as such on the Recording Status page.
+// Names with no usable English IPA in the reviewed Wiktionary tables. This is
+// deliberately a short, reconciled list: a name must not be listed here if a
+// reviewed English IPA entry exists in wiktionaryReviewedNames.ts.
 export const NO_WIKTIONARY_PRONUNCIATION = [
   'enos',
   'methuselah',
-  'hezekiah',
-  'sennacherib',
-  'nebuchadnezzar',
-  'melchizedek',
   'zerubbabel',
-  'mephibosheth',
-  'jehoshaphat',
 ];
