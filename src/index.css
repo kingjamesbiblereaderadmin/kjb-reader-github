@@ -945,9 +945,14 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    left rule plus a wash of the accent colour, so it reads as "this is playing"
    without competing with the user's own highlighter colours. */
 .kjb-speaking {
+  /* The tint is mixed with the page colour rather than laid over it: the band
+     then reads as one flush shade whatever is behind it, with no part of it
+     showing as a second, darker rectangle. Square corners, like a printed
+     highlighter, so no line or edge looks like a rounded box of its own. */
   background-color: hsl(var(--accent) / 0.10);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
   box-shadow: inset 3px 0 0 hsl(var(--accent));
-  border-radius: 0.2rem;
+  border-radius: 0;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   transition: background-color 220ms ease, box-shadow 220ms ease;
@@ -1047,6 +1052,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    match, so the reading highlight stays the brightest thing on the page. */
 .dark .kjb-speaking {
   background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
   box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
 }
 .dark .kjb-speaking-note,
@@ -1083,11 +1089,13 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
   display: flow-root;
   background-color: hsl(var(--accent) / 0.10);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
   box-shadow: inset 3px 0 0 hsl(var(--accent));
-  border-radius: 0.2rem;
+  border-radius: 0;
 }
 .dark :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
   background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
   box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
 }
 /* The body's own per-line wash and rule are dropped inside that one box, so
@@ -1188,16 +1196,18 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    inside it, so the two never stack into a darker patch. */
 .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking:not(.inline)) {
   background-color: hsl(var(--accent) / 0.14);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
   /* The same left rule every other mode draws, painted as a background layer so
      it is clipped to the verse's own box exactly like the wash is — a box
      shadow would run on into the verse's bottom rhythm. */
   background-image: linear-gradient(to right, hsl(var(--accent)) 0 3px, transparent 3px);
   background-repeat: no-repeat;
   background-clip: padding-box;
-  border-radius: 0.15rem;
+  border-radius: 0;
 }
 .dark .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking:not(.inline)) {
   background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
   background-image: linear-gradient(to right, hsl(var(--accent)) 0 4px, transparent 4px);
 }
 .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking:not(.inline)) > [data-kjb-verse-body].kjb-speaking {

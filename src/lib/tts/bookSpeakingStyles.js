@@ -37,8 +37,8 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   const flush = (percent) => `color-mix(in srgb, hsl(var(--accent)) ${percent}%, var(--fb-paper))`;
   const darkPaint = paint.map((selector) => `.dark ${selector}`).join(', ');
   return `
-    ${paint.join(', ')} { background-color: hsl(var(--accent) / ${shade}) !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0.15rem; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
-    ${darkPaint} { background-color: hsl(var(--accent) / ${darkShade}) !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
+    ${paint.join(', ')} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
+    ${darkPaint} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
     ${run} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: 0.45em; box-shadow: none !important; border-radius: 0 !important; -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important; }
     .dark ${run} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
     ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; box-shadow: inset 3px 0 0 hsl(var(--accent)), 0.14em 0 0 ${flush(pct)}; border-radius: 0; }
