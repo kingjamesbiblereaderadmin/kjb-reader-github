@@ -52,6 +52,48 @@ const NAMES_KEY = 'pins_queue';
 const LOCK_KEY = 'record_lock';
 const LOCK_MS = 260000;
 const VERSE_TOTAL = 31102;
+// Where the file sweep has got to, and how much of the library it walks each
+// run. A clip whose file is gone answers 404 for ever: the verse stays silent
+// and nothing else ever notices. Every run therefore checks a slice of the
+// library against the file itself and deletes what is not there, so the verse
+// goes back into the queue and is voiced again. The walk keeps its place and
+// starts over at the end, so the whole library is re-checked continuously.
+const SWEEP_KEY = 'file_sweep';
+const SWEEP_SIZE = 300;
+
+async function sweepDeadClips(db: any) {
+  const rows = await db.entities.TtsStat.filter({ key: SWEEP_KEY }, { limit: 1 });
+  const row = (rows.items || rows)[0];
+  const from = row?.book || '';
+  const page = await db.entities.TtsClip.filter({ ref: { $gt: from } }, { sort: 'ref', limit: SWEEP_SIZE });
+  const clips = page.items || page;
+  if (!clips.length) {
+    // The library has been walked to the end: the next run starts again.
+    if (row && from) await db.entities.TtsStat.update(row.id, { book: '', updated: new Date().toISOString() });
+    return { checked: 0, removed: 0 };
+  }
+  const look = async (url: string) => {
+    try {
+      const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(10000) });
+      return res.status;
+    } catch {
+      return 0;
+    }
+  };
+  const gone: string[] = [];
+  for (let at = 0; at < clips.length; at += 30) {
+    await Promise.all(clips.slice(at, at + 30).map(async (clip: any) => {
+      if ((await look(clip.url)) !== 404) return;
+      // Asked twice: a file that is really missing, not a momentary refusal.
+      if ((await look(clip.url)) === 404) gone.push(clip.id);
+    }));
+  }
+  if (gone.length) await db.entities.TtsClip.deleteMany({ id: { $in: gone } });
+  const body = { book: clips[clips.length - 1].ref, updated: new Date().toISOString() };
+  if (row) await db.entities.TtsStat.update(row.id, body);
+  else await db.entities.TtsStat.create({ key: SWEEP_KEY, ...body });
+  return { checked: clips.length, removed: gone.length };
+}
 
 // The speech service answers 429 when more requests arrive at once than it
 // accepts. Waiting a moment and asking again voices the verse in this run
@@ -248,6 +290,17 @@ export default async function (req) {
       return Response.json({ busy: true, recorded: 0, remaining: Math.max(left.remaining ?? 1, await storedNamesLeft(db)), complete: false });
     }
 
+    // The file check runs before anything else, and before the hourly budget is
+    // read: it downloads from the release rather than calling the API, so it
+    // costs no quota and can clear a dead clip even on a run that then stands
+    // aside. Nothing here voices anything, so it never spends speech credits.
+    let fileSweep = { checked: 0, removed: 0 };
+    try {
+      fileSweep = await sweepDeadClips(db);
+    } catch (error) {
+      console.error('[voiceToGithub] sweep', (error as Error)?.message);
+    }
+
     const { accessToken } = await db.connectors.getConnection('github');
     const headers = githubHeaders(accessToken);
 
@@ -269,6 +322,7 @@ export default async function (req) {
           recorded: 0,
           remaining: Math.max(left.remaining ?? 1, await storedNamesLeft(db)),
           complete: false,
+          fileSweep,
         });
       }
     } catch {}
@@ -599,6 +653,7 @@ export default async function (req) {
         names: { recorded: namesFiled, book: BOOK_CODES[Math.min(nameBook, BOOK_CODES.length - 1)] || null, complete, revision: PIN_REVISION },
         remaining: namesLeft,
         complete,
+        fileSweep,
         failures: failures.slice(0, 20),
       });
     }
@@ -620,6 +675,7 @@ export default async function (req) {
       book: BOOK_CODES[Math.min(bookIndex, BOOK_CODES.length - 1)] || null,
       remaining: complete ? 0 : Math.max(heldNow ? 1 : 0, (libraryComplete ? 0 : (left.remaining ?? 1)) + namesLeft + auxiliaryLeft),
       complete,
+      fileSweep,
       failures: failures.slice(0, 20),
     };
     await releaseLock(db, lockId);
