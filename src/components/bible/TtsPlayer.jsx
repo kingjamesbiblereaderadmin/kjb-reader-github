@@ -48,6 +48,11 @@ const SECTION_SELECTORS = {
   end: '#kjb-end-anchor, .kjb-fb-endmark',
 };
 
+// What the voice reads before the chapter's verses: a cover page's lines, the
+// superscription, a Hebrew stanza name. The player stays open through these and
+// closes once the verses themselves begin.
+const ANNOUNCING_KINDS = ['title', 'sub', 'heading'];
+
 // The player is a second row of the reader toolbar: a full-width divider on
 // top, then the same 12px (3) spacing the toolbar uses above its buttons and
 // between its rows. No w-full here: it would stop the negative margins from
@@ -514,12 +519,47 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // break. It is shown on the first start of a listening session only; the
   // flag is cleared when listening is stopped.
   const autoOpenedRef = useRef(false);
+  // The reader touched or tabbed into the panel: it is theirs now, so it is not
+  // closed under them.
+  const tookOverRef = useRef(false);
+  const autoOpenedAtRef = useRef(0);
   const autoHideRef = useRef(0);
+  // What the voice has reached, readable from a timer that outlives the render
+  // which started it.
+  const speakingRef = useRef({ kind: null, verse: null });
+  speakingRef.current = { kind: tts.currentKind, verse: tts.currentVerse };
+
+  // Hiding the panel takes it out of the page's flow, which pulls the chapter
+  // back up under the toolbar — so the verse being read is put back at the top
+  // of the reading area as the panel goes, instead of being left somewhere else
+  // on the page than the one being spoken.
+  const hidePlayer = () => {
+    onOpenChange?.(false);
+    const { kind, verse } = speakingRef.current;
+    const target = speakingTargets(kind, verse).find((el) => el.getBoundingClientRect().height > 0);
+    if (!target) return;
+    // Two frames: one for the panel to leave the layout, one for the page to
+    // have settled at its new height before measuring.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      if (!target.isConnected) return;
+      followRef.current = true;
+      if (isMobile() || sitsLow(target)) alignToTop(target);
+      else revealElement(target);
+    }));
+  };
+  const cancelAutoHide = () => {
+    clearTimeout(autoHideRef.current);
+    autoHideRef.current = 0;
+    tookOverRef.current = true;
+  };
   const showPlayerForStart = () => {
     autoOpenedRef.current = true;
+    tookOverRef.current = false;
+    autoOpenedAtRef.current = Date.now();
     onOpenChange?.(true);
     clearTimeout(autoHideRef.current);
-    autoHideRef.current = setTimeout(() => onOpenChange?.(false), 6000);
+    // Nothing may leave the panel up for good if the reading stalls.
+    autoHideRef.current = setTimeout(hidePlayer, 20000);
   };
   useEffect(() => {
     // A chapter handoff is still the same session, so the headphones' live mark
@@ -528,6 +568,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     onActiveChange?.(active);
     if (!active) {
       autoOpenedRef.current = false;
+      tookOverRef.current = false;
       clearTimeout(autoHideRef.current);
       return;
     }
@@ -542,6 +583,27 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // Only react to the session starting or stopping.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tts.isActive, handoff]);
+
+  // The panel steps aside as soon as the opening announcements are over — the
+  // book and chapter, the stanza name, the superscription — rather than on a
+  // fixed timer, so it never sits over the verses it has just announced. If the
+  // chapter opens straight into verse 1 (a saved place picked back up), it gets
+  // a moment on screen first so it does not flash open and shut.
+  useEffect(() => {
+    if (!autoOpenedRef.current) return;
+    if (!open) { autoOpenedRef.current = false; return; }
+    if (tookOverRef.current) return;
+    if (!tts.isActive || tts.status !== 'playing') return;
+    if (tts.introActive || ANNOUNCING_KINDS.includes(tts.currentKind)) return;
+    const wait = Math.max(0, 3000 - (Date.now() - autoOpenedAtRef.current));
+    clearTimeout(autoHideRef.current);
+    autoHideRef.current = setTimeout(() => {
+      autoHideRef.current = 0;
+      hidePlayer();
+    }, wait);
+    // hidePlayer is rebuilt each render; only the reading's progress matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, tts.isActive, tts.status, tts.currentKind, tts.introActive, tts.currentVerse]);
 
   // If the handoff dies before any audio starts (the next chapter could not be
   // voiced at all), the bar goes back to its idle shape instead of holding
@@ -663,8 +725,8 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     <section
       className={`${shell} kjb-tts-player`}
       aria-label="Audio player"
-      onPointerDownCapture={() => clearTimeout(autoHideRef.current)}
-      onFocusCapture={() => clearTimeout(autoHideRef.current)}
+      onPointerDownCapture={cancelAutoHide}
+      onFocusCapture={cancelAutoHide}
     >
         <div className="kjb-tts-controls">
         <div className="kjb-tts-transport">
