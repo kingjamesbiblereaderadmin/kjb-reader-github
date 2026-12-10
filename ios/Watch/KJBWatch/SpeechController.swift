@@ -631,47 +631,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         #if os(tvOS)
         diagnosticText("AVFOUNDATION INPUT", plan.0)
-        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=\(Self.standardBritishVoice()?.identifier ?? "system-default"); postDelay=0.15")
-        // Keep each stanza heading in its own short utterance. A continuous
-        // utterance made AVSpeech emit a transient/glitch immediately after
-        // headings such as "Aleph" on Apple TV. Isolating the heading gives
-        // the speech engine a clean phoneme boundary before the verse begins,
-        // while retaining one queued playback sequence and the shared cue map.
-        let nsPlan = plan.0 as NSString
-        var segments: [(range: NSRange, isHeading: Bool)] = []
-        var cursor = 0
-        for (index, cue) in plan.1.enumerated() {
-            guard case .heading = cue.kind else { continue }
-            let end = index + 1 < plan.1.count
-                ? plan.1[index + 1].range.location
-                : nsPlan.length
-            guard cue.range.location >= cursor, end > cue.range.location else { continue }
-            if cue.range.location > cursor {
-                segments.append((NSRange(location: cursor, length: cue.range.location - cursor), false))
-            }
-            segments.append((NSRange(location: cue.range.location, length: end - cue.range.location), true))
-            cursor = end
-        }
-        if cursor < nsPlan.length {
-            segments.append((NSRange(location: cursor, length: nsPlan.length - cursor), false))
-        }
-        if segments.isEmpty {
-            segments = [(NSRange(location: 0, length: nsPlan.length), false)]
-        }
-        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = segments.compactMap { segment in
-            let value = nsPlan.substring(with: segment.range)
-            guard !value.isEmpty else { return nil }
-            let made = makeUtterance(value)
-            if segment.isHeading {
-                made.postUtteranceDelay = 0.30
-            }
-            return (made, segment.range.location)
-        }
-        #else
-        // Other platforms retain their existing single continuous utterance.
+        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=\(Self.standardBritishVoice()?.identifier ?? "system-default"); postDelay=0.15; mode=single-continuous-utterance")
+        #endif
+        // Keep the complete reading in one AVSpeechUtterance on every platform.
+        // Splitting stanza headings creates stop/start boundaries in AVSpeech;
+        // the TV log showed audio-queue underflows exactly at those joins.
+        // The shared UTF-16 cue map still tracks announcements, headings and verses.
         let utterance = makeUtterance(plan.0)
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(utterance, 0)]
-        #endif
         guard let finalUtterance = pieces.last?.utterance else {
             note("Nothing to speak: no valid speech segments")
             completion = nil
