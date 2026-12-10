@@ -2,7 +2,7 @@ import { bibleNameInventory } from '../base44/shared/bibleNameAudit.ts';
 import { auditWiktionaryNames } from '../base44/shared/wiktionaryNameAudit.ts';
 
 const PAGE_SIZE = 50;
-const PAUSE_MS = 1100;
+const PAUSE_MS = 5000; // conservative spacing for Wikimedia API requests
 
 const inventory = await bibleNameInventory();
 if (inventory.books !== 66 || inventory.chapters !== 1189 || inventory.verses !== 31102) {
