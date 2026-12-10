@@ -1064,17 +1064,28 @@ html.kjb-native-ios select {
 .kjb-speaking .kjb-dropcap-letter {
   background: transparent !important;
 }
-/* Paragraph mode: the verse is one inline run of text, so its wash paints the
-   lines but not the floated capital — a float escapes an inline box's
-   background, which left the big letter unwashed inside a highlighted
-   paragraph. The capital carries the same wash itself, so the paragraph reads
-   as one band from the letter to its last line. (Line mode needs nothing here:
-   its verse body is a block, which already paints behind the float.) */
-[data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group {
-  background-color: hsl(var(--accent) / 0.10) !important;
+/* Paragraph mode: the drop-cap verse is one inline run of text, so its wash
+   painted the lines only — the floated capital sat outside it, and the left
+   rule broke into a separate bar on every line instead of one line down the
+   paragraph. While it plays, the verse is given a block box of its own: the
+   wash and the rule then cover the whole paragraph — capital, number and words
+   — as a single box with no seams. (Line mode needs nothing here: its verse
+   body is already a block, which paints behind the float.) */
+:not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
+  display: flow-root;
+  background-color: hsl(var(--accent) / 0.10);
+  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  border-radius: 0.2rem;
 }
-.dark [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group {
-  background-color: hsl(var(--accent) / 0.28) !important;
+.dark :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
+  background-color: hsl(var(--accent) / 0.28);
+  box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
+}
+/* The body's own per-line wash and rule are dropped inside that one box, so
+   nothing is painted twice. */
+:not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) > [data-kjb-verse-body].kjb-speaking {
+  background-color: transparent;
+  box-shadow: none;
 }
 /* Every verse — the drop-cap verse included — is one solid band painted on the
    verse body, so the number, the capital and the words share a single wash

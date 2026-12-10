@@ -525,6 +525,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // closed under them.
   const tookOverRef = useRef(false);
   const autoOpenedAtRef = useRef(0);
+  // The panel is still the app's to close: set when it opened itself, cleared
+  // the moment it closes or the reader takes it over, so it is never closed
+  // under them and never reopens at a chapter or book change mid-session.
+  const autoCloseRef = useRef(false);
   const autoHideRef = useRef(0);
   // What the voice has reached, readable from a timer that outlives the render
   // which started it.
@@ -536,6 +540,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // of the reading area as the panel goes, instead of being left somewhere else
   // on the page than the one being spoken.
   const hidePlayer = () => {
+    autoCloseRef.current = false;
     onOpenChange?.(false);
     const { kind, verse } = speakingRef.current;
     const target = speakingTargets(kind, verse).find((el) => el.getBoundingClientRect().height > 0);
@@ -553,10 +558,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     clearTimeout(autoHideRef.current);
     autoHideRef.current = 0;
     tookOverRef.current = true;
+    autoCloseRef.current = false;
   };
   const showPlayerForStart = () => {
     autoOpenedRef.current = true;
     tookOverRef.current = false;
+    autoCloseRef.current = true;
     autoOpenedAtRef.current = Date.now();
     onOpenChange?.(true);
     clearTimeout(autoHideRef.current);
@@ -571,6 +578,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     if (!active) {
       autoOpenedRef.current = false;
       tookOverRef.current = false;
+      autoCloseRef.current = false;
       clearTimeout(autoHideRef.current);
       return;
     }
@@ -592,9 +600,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // chapter opens straight into verse 1 (a saved place picked back up), it gets
   // a moment on screen first so it does not flash open and shut.
   useEffect(() => {
-    if (!autoOpenedRef.current) return;
-    if (!open) { autoOpenedRef.current = false; return; }
-    if (tookOverRef.current) return;
+    if (!autoCloseRef.current || tookOverRef.current) return;
+    // Closed already (by us, or by the reader): the session carries on without
+    // the panel, and a chapter or book change does not bring it back.
+    if (!open) return;
     if (!tts.isActive || tts.status !== 'playing') return;
     if (tts.introActive || ANNOUNCING_KINDS.includes(tts.currentKind)) return;
     const wait = Math.max(0, 3000 - (Date.now() - autoOpenedAtRef.current));
