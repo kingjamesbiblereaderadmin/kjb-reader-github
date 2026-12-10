@@ -155,6 +155,18 @@ export default React.forwardRef(function FlipBook({
   // the right for the tools) left the book's name and chapter count visibly
   // left of the page's middle.
   const frontW = textW + Math.max(0, padRight - padLeft);
+  // The tool rail sits in the right-hand margin, and on a single page (a phone)
+  // or the right-hand page of a spread it lies over this page's own paper. A
+  // cover page's type is centred on the paper and can run as wide as the paper,
+  // so a long line — the New Testament's "NEW TESTAMENT" — reached under the
+  // tools and read as text leaking out of the page. On the page the rail covers,
+  // the fitted area is narrowed (still centred on the paper) so no line can pass
+  // the text column's right edge; the left-hand page keeps the full width.
+  const frontWidth = (side) => (side === 'left' ? frontW : Math.min(frontW, Math.max(140, pageW - padRight * 2)));
+  // Narrowing it on its own would push the type left of the paper's middle, so
+  // the box is moved back by half of what it gave up: it stays centred on the
+  // paper and its right edge lands on the text column's edge, clear of the rail.
+  const frontInset = (side) => Math.max(0, (frontW - frontWidth(side)) / 2);
   // Air between the hairline rule and the first line of scripture, and between
   // the last line and the page bar at the foot, so the text never crowds the
   // controls above it or the footer below it.
@@ -620,7 +632,7 @@ export default React.forwardRef(function FlipBook({
     root.querySelectorAll('.kjb-fb-gap').forEach((el) => {
       const pageEl = el.closest('.kjb-fb-page');
       if (!pageEl) return;
-      const padTop = parseFloat(getComputedStyle(pageEl).paddingTop || '0') || 0;
+      const padTop = parseFloat(window.getComputedStyle(pageEl).paddingTop || '0') || 0;
       const top = el.getBoundingClientRect().top;
       el.classList.toggle('kjb-fb-flush', top <= pageEl.getBoundingClientRect().top + padTop + 6);
     });
@@ -745,9 +757,11 @@ export default React.forwardRef(function FlipBook({
     return (
       <div className={`kjb-fb-page kjb-fb-${side}`} style={{ padding: `${padTop}px ${padRight}px ${footerHeight}px ${padLeft}px` }}>
         {index >= 0 && index < displayCount && (textIndex < 0 ? (
-          <FittedPage width={frontW} height={contentsH} zoom={zoomLevel / 100} fontFamilyValue={fontFamilyValue} isCursive={isCursive}>
-            <TitlePage type={front[index]} book={book} />
-          </FittedPage>
+          <div style={{ marginLeft: frontInset(side) }}>
+            <FittedPage width={frontWidth(side)} height={contentsH} zoom={zoomLevel / 100} fontFamilyValue={fontFamilyValue} isCursive={isCursive}>
+              <TitlePage type={front[index]} book={book} />
+            </FittedPage>
+          </div>
         ) : (
           <>
             {/* The rule under the passage row: it closes the controls off from
