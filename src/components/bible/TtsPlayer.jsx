@@ -88,6 +88,14 @@ function speakingTargets(kind, verse) {
     return [...document.querySelectorAll(sectionSelector)]
       .filter((el) => !el.closest('[data-fb-next], [data-fb-previous]'));
   }
+  // A title page — a book's cover, a testament's — is read as its own clip with
+  // verse 0, so it is marked here, before the verse guard below turns it away.
+  // Book view paints its own cover from its stylesheet, so only the reader's
+  // printed page is washed.
+  if (kind === 'title') {
+    return [...document.querySelectorAll('.kjb-titlepage')]
+      .filter((el) => !el.closest('.kjb-flipbook') && el.getClientRects().length);
+  }
   // Verse 0 is the page's own opening (a title page), not a verse: it has no
   // element to follow, and treating it as one is what let the view be pulled
   // off a title page while it was being read.
