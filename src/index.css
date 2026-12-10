@@ -1113,8 +1113,8 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   /* The same room above and below that every other paragraph verse gets from
      its line fragments, so a drop-cap verse's band is exactly as tall as the
      rest of the chapter's instead of sitting tight on its own text. */
-  padding-block: 0.45em;
-  margin-block: -0.45em;
+  padding-block: 0.35em;
+  margin-block: -0.35em;
 }
 .dark :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
   background-color: hsl(var(--accent) / 0.28);
@@ -1144,7 +1144,10 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    rounded corner of its own: the verse reads as one flush shape rather than a
    row of rounded rectangles merged together. */
 [data-kjb-verse-body].kjb-speaking.inline:not(:has(.kjb-dropcap-group)) {
-  padding-block: 0.45em;
+  /* Enough to join the line fragments into one band, no more: the extra depth
+     is what reached into the lines above and below, where the neighbouring
+     verses are printed. */
+  padding-block: 0.35em;
   box-shadow: none;
   border-radius: 0;
   background-color: hsl(var(--accent) / 0.10);
@@ -1248,10 +1251,12 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   margin-top: 0;
 }
 /* One-column line-by-line: even space inside every row, playing or not, so the
-   highlight has room around the text and nothing shifts when it moves. */
+   highlight has room around the text and nothing shifts when it moves. The gap
+   is wide enough that the band (which reaches a little past the text on every
+   side) still stops well short of the verse above and below it. */
 :not(.kjb-two-col) > span[id^='v'].scroll-mt-24 > span.flex {
-  padding-top: 0.35em;
-  padding-bottom: 0.35em;
+  padding-top: 0.8em;
+  padding-bottom: 0.8em;
 }
 /* The band itself carries the same room on every side, so a verse here is
    marked exactly like one in two columns or in a paragraph. The room is padding
