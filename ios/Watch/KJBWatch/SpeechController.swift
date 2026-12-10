@@ -549,7 +549,25 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #if os(tvOS)
         diagnostic("START REQUEST; title=\(title); fromVerse=\(verse.map(String.init) ?? "beginning"); active=\(active); speaking=\(synthesizer.isSpeaking); paused=\(synthesizer.isPaused); previousUtterances=\(utteranceBases.count)")
         #endif
-        stopPlayback(clearHandover: false, reason: "new start replaced previous playback")
+        // A fresh Play must not run the full Stop lifecycle. In particular,
+        // stopPlayback invokes onDidStop and tears down the TV narration host
+        // even when AVSpeechSynthesizer is already idle. Only cancel when an
+        // earlier utterance or active playback actually exists.
+        let replacingPlayback = active || synthesizer.isSpeaking || synthesizer.isPaused ||
+            !utteranceBases.isEmpty
+        if replacingPlayback {
+            stopPlayback(clearHandover: false, reason: "new start replaced previous playback")
+        } else {
+            completion = nil
+            utteranceID = nil
+            utteranceBases.removeAll(keepingCapacity: true)
+            cues.removeAll(keepingCapacity: true)
+            litCue = -1
+            lastCallbackLocation = -1
+            playing = false
+            paused = false
+            active = false
+        }
         callbackMailbox.reset()
         #if os(tvOS)
         diagnostic("FRESH START RESET COMPLETE; callbacks=cleared; pauseOnStart=\(pauseOnStart)")
