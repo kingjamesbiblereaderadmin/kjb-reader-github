@@ -68,7 +68,7 @@ async function fetchAppendixTitles() {
 }
 
 const normalizeTitle = (value: string) => value.normalize('NFKD')
-  .replace(/\\p{Diacritic}/gu, '')
+  .replace(/\p{Diacritic}/gu, '')
   .toLocaleLowerCase('en')
   .replace(/[^a-z0-9]/g, '');
 
