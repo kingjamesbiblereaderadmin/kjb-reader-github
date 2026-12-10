@@ -34,26 +34,73 @@ const DOCUMENTED_ENGLISH_ALIASES: Record<string, string> = {
   'melchisedec': 'Melchizedek',
 };
 
-export async function auditWiktionaryNames(names: { key: string; spelling: string }[]) {
-  const titles = [...new Set(names.map(name => DOCUMENTED_ENGLISH_ALIASES[name.spelling.toLowerCase()] || name.spelling))];
-  const url = new URL('https://en.wiktionary.org/w/api.php');
-  url.search = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', titles: titles.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' }).toString();
-  const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
-  if (!response.ok) {
-    const error: any = new Error(`Wiktionary lookup failed (${response.status})`);
-    error.status = response.status === 429 ? 429 : 502;
-    throw error;
-  }
-  const data = await response.json();
-  if (data.error) throw new Error(`Wiktionary lookup failed: ${data.error.code}`);
+// Only follow a spelling relationship explicitly declared by the English
+// Wiktionary page. An appendix mention or a merely similar spelling is not
+// sufficient evidence to borrow another entry's pronunciation.
+export function englishAlternativeTarget(page: any): string | null {
+  const content = page.revisions?.[0]?.slots?.main?.content || '';
+  const english = englishSection(content);
+  const alternativeForms = english.match(/(?:^|\\n)={3,6}\\s*Alternative forms\\s*={3,6}\\s*\\n([\\s\\S]*?)(?=\\n={3,6}[^=]|$)/)?.[1] || '';
+  const match = alternativeForms.match(/\\{\\{(?:alternative form of|alternative spelling of|alt form|alt sp)\\|en\\|([^|}]+)(?:\\|[^}]*)?\\}\\}/i);
+  return match?.[1]?.replace(/_/g, ' ').trim() || null;
+}
+
+async function fetchWiktionaryBatches(titles: string[]) {
+  const pages = new Map<string, any>();
   const aliases = new Map<string, string>();
-  for (const item of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) aliases.set(item.from, item.to);
-  const pages = new Map((data.query?.pages || []).map((page: any) => [page.title, page]));
-  return names.map(name => {
-    let title = DOCUMENTED_ENGLISH_ALIASES[name.spelling.toLowerCase()] || name.spelling;
-    const visited = new Set<string>();
-    while (aliases.has(title) && !visited.has(title)) { visited.add(title); title = aliases.get(title)!; }
-    const page = pages.get(title);
-    return { key: name.key, spelling: name.spelling, ...(page ? inspectWiktionaryPage(page) : { entry: title, status: 'lookup_unresolved', revision: null, url: null }) };
+  const unique = [...new Set(titles.filter(Boolean))];
+  for (let offset = 0; offset < unique.length; offset += 50) {
+    const batch = unique.slice(offset, offset + 50);
+    const url = new URL('https://en.wiktionary.org/w/api.php');
+    url.search = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', titles: batch.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' }).toString();
+    const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
+    if (!response.ok) {
+      const error: any = new Error(`Wiktionary lookup failed (${response.status})`);
+      error.status = response.status === 429 ? 429 : 502;
+      throw error;
+    }
+    const data = await response.json();
+    if (data.error) throw new Error(`Wiktionary lookup failed: ${data.error.code}`);
+    for (const item of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) aliases.set(item.from, item.to);
+    for (const page of data.query?.pages || []) pages.set(page.title, page);
+  }
+  return { pages, aliases };
+}
+
+const resolveAlias = (title: string, aliases: Map<string, string>) => {
+  const visited = new Set<string>();
+  while (aliases.has(title) && !visited.has(title)) {
+    visited.add(title);
+    title = aliases.get(title)!;
+  }
+  return title;
+};
+
+export async function auditWiktionaryNames(names: { key: string; spelling: string }[]) {
+  const requestedTitles = names.map(name => DOCUMENTED_ENGLISH_ALIASES[name.spelling.toLowerCase()] || name.spelling);
+  const initial = await fetchWiktionaryBatches(requestedTitles);
+  const firstPass = names.map((name, index) => {
+    const title = resolveAlias(requestedTitles[index], initial.aliases);
+    const page = initial.pages.get(title);
+    return { name, title, page, result: page ? inspectWiktionaryPage(page) : { entry: title, status: 'lookup_unresolved', revision: null, url: null } };
+  });
+
+  const alternativeTargets = new Map<string, string>();
+  for (const item of firstPass) {
+    if (item.result.status === 'sourced_ipa' || !item.page) continue;
+    const target = englishAlternativeTarget(item.page);
+    if (target) alternativeTargets.set(item.name.key, target);
+  }
+
+  const targetPages = await fetchWiktionaryBatches([...alternativeTargets.values()]);
+  return firstPass.map(item => {
+    const target = alternativeTargets.get(item.name.key);
+    if (!target) return { key: item.name.key, spelling: item.name.spelling, ...item.result };
+    const resolvedTarget = resolveAlias(target, targetPages.aliases);
+    const targetPage = targetPages.pages.get(resolvedTarget);
+    if (!targetPage) return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: 'lookup_unresolved' };
+    const targetResult = inspectWiktionaryPage(targetPage);
+    if (targetResult.status !== 'sourced_ipa') return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: targetResult.status };
+    return { key: item.name.key, spelling: item.name.spelling, ...targetResult, alternativeFormOf: targetPage.title };
   });
 }
