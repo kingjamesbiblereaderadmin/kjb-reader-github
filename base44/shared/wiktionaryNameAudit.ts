@@ -52,12 +52,19 @@ async function fetchWiktionaryBatches(titles: string[]) {
     const batch = unique.slice(offset, offset + 50);
     const url = new URL('https://en.wiktionary.org/w/api.php');
     url.search = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', titles: batch.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' }).toString();
-    const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
-    if (!response.ok) {
-      const error: any = new Error(`Wiktionary lookup failed (${response.status})`);
-      error.status = response.status === 429 ? 429 : 502;
-      throw error;
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
+      if (response.ok) break;
+      if (![429, 502, 503, 504].includes(response.status) || attempt === 4) {
+        const error: any = new Error(`Wiktionary lookup failed (${response.status})`);
+        error.status = response.status === 429 ? 429 : 502;
+        throw error;
+      }
+      const retryAfter = Number(response.headers.get('Retry-After')) || 0;
+      await new Promise(resolve => setTimeout(resolve, Math.max(retryAfter * 1000, 1000 * (attempt + 1))));
     }
+    if (!response?.ok) throw new Error('Wiktionary lookup failed after retries');
     const data = await response.json();
     if (data.error) throw new Error(`Wiktionary lookup failed: ${data.error.code}`);
     for (const item of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) aliases.set(item.from, item.to);
