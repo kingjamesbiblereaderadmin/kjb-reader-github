@@ -3,7 +3,7 @@ import { Play, Pause, SkipBack, SkipForward, X, ChevronUp, ChevronRight, RotateC
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import OutputDeviceMenu from '@/components/bible/OutputDeviceMenu';
 import { publishSpeaking, getProgress, getCompletedWords, subscribeProgress } from '@/lib/tts/speaking';
-import { readingArea, revealElement, alignToTop, sitsLow, inRightColumn, followVisibleWords } from '@/lib/tts/readerFollow';
+import { readingArea, revealElement, alignToTop, sitsLow, followVisibleWords } from '@/lib/tts/readerFollow';
 import { isMobile } from '@/lib/readerPosition';
 import { publishMediaMetadata, clearMediaMetadata } from '@/lib/tts/mediaSession';
 import useBibleTts from '@/hooks/useBibleTts';
@@ -186,9 +186,6 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const followRef = useRef(true);
   // Suppress one scroll: the clip that starts playback must never move the page.
   const skipScrollRef = useRef(false);
-  // What the voice was on last render, so a verse that follows a verse is told
-  // apart from a verse the reader has just jumped to.
-  const lastSpokenRef = useRef({ kind: null, verse: null });
 
   // Tapping a verse in the reader arms "start from here" for that verse. This
   // listens on the document instead of threading a callback through the reader
@@ -356,24 +353,16 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // scrolled off AND the reader has not taken over scrolling themselves.
   useEffect(() => {
     if (!tts.isActive) return;
-    const previous = lastSpokenRef.current;
-    lastSpokenRef.current = { kind: tts.currentKind, verse: tts.currentVerse };
-    // On a phone, a verse that follows another verse opens at the top of the
-    // reading area, so the reading resumes from a fixed point instead of
-    // carrying on from wherever the previous verse happened to end. A wider
-    // screen keeps its place, except when that verse is the last one on the
-    // screen: it then comes to the top, so the reading never runs off the foot
-    // of the page and the verses after it are always in view.
-    const verseFollowsVerse = previous.kind === 'verse' && tts.currentKind === 'verse' && previous.verse !== tts.currentVerse;
     // Only one instant positioning pass. A delayed second jump used to fight
     // the long-verse follower and pull the viewport away from the spoken words.
     const reveal = (el) => {
       if (!followRef.current) return;
       // On a phone the verse being read always comes to the top, whether it
       // follows the previous verse or arrives from anywhere else, so it is
-      // never left sitting at the foot of the screen. A wider screen keeps its
-      // place until the verse reaches the bottom.
-      if (isMobile() || (verseFollowsVerse && (inRightColumn(el) || sitsLow(el)))) alignToTop(el);
+      // never left sitting at the foot of the screen. A wider screen carries on
+      // in place, and only lifts the verse to the top once it has reached the
+      // foot of the page, so the reading flows instead of jumping every verse.
+      if (isMobile() || sitsLow(el)) alignToTop(el);
       else revealElement(el);
     };
 
