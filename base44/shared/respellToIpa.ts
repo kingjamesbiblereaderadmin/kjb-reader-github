@@ -123,13 +123,17 @@ function syllableToIpa(syllable: string, markStress: boolean) {
       continue;
     }
     if (rest[0] === 'y') {
-      // A y before a vowel opens the syllable ("yuh", "yoo"); anywhere else it
-      // is the vowel itself, and in these tables that vowel is always /aɪ/ —
+      // A y before a vowel is the consonant /j/, wherever it stands in the
+      // syllable: "yoo" (YOO-rim) and "pyoo" (PYOO-denz) are the same sound.
+      // Only at the start of a syllable did it open that way before, so every
+      // "PYOO", "BYOO", "MYOO" and "HYOO" — Puteoli, Pudens, musick, Huram —
+      // came out /paɪuː/ with a vowel the table never wrote. Anywhere else the
+      // y is the vowel itself, and in these tables that vowel is always /aɪ/:
       // the Hebrew names ending "-ai" and "-i" are written with it (Bigvai
       // "BIG-vy", Mahli "MAH-lye", Talmai "TAL-my"). Reading an unstressed one
       // as /i/ gave "BIG-vee" and "MAH-lee". A name that really ends in /i/ is
       // written "ee" (Bethany "BETH-uh-nee").
-      if (i === 0 && isVowelLetter(rest[1] ?? '')) out += 'j';
+      if (rest[1] && isVowelLetter(rest[1])) out += 'j';
       else out += 'aɪ';
       i += 1;
       continue;

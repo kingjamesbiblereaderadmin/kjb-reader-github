@@ -79,7 +79,27 @@ export async function auditSpeechInputs(sampleRefs = []) {
       if (part.replace(/[eɪʊ]ə|əʊ/g, '').includes('ə')) derivedReadingIssues.push({ word, reading, ipa, fault: 'reduced_written_vowel', syllable: lower });
     }
   }
-  for (const row of derivedReadingIssues.slice(0, 40)) issue(row.word, `derived_reading_${row.fault}`, `${row.reading} -> ${row.ipa}`);
+  // Every written syllable must reach the voice as exactly one vowel nucleus.
+  // A second nucleus inside one syllable is a vowel the table never wrote — the
+  // fault behind "Mahli" ("MAH-lye" -> "MAH-lye-ee") and "Levites"
+  // ("LEE-vites" -> "LEE-vy-tiss") — and none at all means a written vowel was
+  // swallowed. This is the general form of the check, so a new reading cannot
+  // carry either fault without the audit failing.
+  const nuclei = (ipa: string) => (ipa.replace(/ˈ/g, '').match(/aɪ|eɪ|ɔɪ|aʊ|əʊ|iː|uː|ɑː|ɔː|ɜː|ɪə|eə|ʊə|juː|ju|[ɪɛæʌɒɔəaeiou]/g) || []).length;
+  for (const [word, ipa] of Object.entries(DERIVED_IPA)) {
+    const reading = PRONOUNCE[word];
+    if (!reading) continue;
+    for (const syllable of reading.split('-').map(part => part.trim()).filter(Boolean)) {
+      const part = respellToIpa(syllable);
+      if (!part) continue;
+      // More vowel nuclei than the part actually writes: a vowel the converter
+      // invented. A compound written with its own hyphen ("broken-footed",
+      // "fellow-heirs") writes several vowels in one part and is left alone.
+      const written = (syllable.match(/[aeiouy]+/g) || []).length;
+      if (nuclei(part) > written) derivedReadingIssues.push({ word, reading, ipa, fault: 'syllable_nucleus', syllable });
+    }
+  }
+  for (const row of derivedReadingIssues.slice(0, 40)) issue(row.word, `derived_reading_${row.fault}`, `${row.reading} -> ${row.ipa}${row.syllable ? ` (${row.syllable})` : ''}`);
 
   const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa && !entry.spokenIpa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
   const stanzaEnglishReadings = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => entry.spokenIpa).map(([name, entry]) => ({ name, spoken: entry.spoken, spokenIpa: entry.spokenIpa, citedIpa: entry.ipa, sourceEntry: entry.entry, sourceRevision: entry.revision, hebrew: entry.hebrew || null, appAuthoredEnglish: entry.ipa !== entry.spokenIpa }));
