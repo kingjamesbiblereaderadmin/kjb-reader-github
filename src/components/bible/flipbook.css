@@ -225,7 +225,7 @@
 .kjb-book-location > div:not(:first-child) { flex: 0 0 auto; }
 .kjb-book-location button { height: auto; min-height: 44px; padding-inline: 6px; }
 .kjb-book-location > div:first-child button { min-width: 0; width: 100%; justify-content: center; }
-.kjb-book-location > div:first-child button span { display: block; flex: 1 1 0%; min-width: 0; white-space: normal; overflow-wrap: break-word; word-break: normal; line-height: 1.2; }
+.kjb-book-location > div:first-child button span { display: block; flex: 1 1 0%; width: 100%; max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: normal; text-align: center; line-height: 1.2; }
 .kjb-book-location > div:nth-child(2) button,
 .kjb-book-location > div:nth-child(3) button { gap: 3px; white-space: nowrap; }
 .kjb-book-location > div:nth-child(2) button > span,
