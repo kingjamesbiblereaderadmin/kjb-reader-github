@@ -335,13 +335,13 @@ jobs:
             echo "An Android build is already queued or running."
             exit 0
           fi
+          # This build carries the rebuilt packs, so it says what changed since
+          # the last release instead of arriving with blank notes. The payload
+          # stays on the curl command: a comment line between the continued
+          # arguments ended the command, so -d ran on its own and the step
+          # failed with "command not found".
           curl -sS -o /dev/null -w 'play upload -> %{http_code}\n' -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
-            # This build carries the rebuilt packs, so it says what changed since
-            # the last release instead of arriving with blank notes. The payload
-            # stays on the curl command: a comment line between the continued
-            # arguments ended the command, so -d ran on its own and the step
-            # failed with "command not found".
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/build-android.yml/dispatches" \
             -d '{"ref":"main","inputs":{"confirm":"yes","play_track":"production","play_status":"completed","release_notes":"Corrected pronunciations for Bible names and archaic words, rebuilt from cited sources: Wiktionary first, Moby Pronunciator II and curated readings for rare words.\nOffline audio packs rebuilt with the corrected takes.","release_notes_locale":"en-US"}}'
 
