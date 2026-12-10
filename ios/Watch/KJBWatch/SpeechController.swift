@@ -608,23 +608,36 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
 
         #if os(tvOS)
-        // start() is MainActor-isolated. Configure and activate the tvOS
-        // session synchronously on that actor before submitting speech.
-        // Moving AVAudioSession.sharedInstance() and its state changes into a
-        // detached task creates an unnecessary cross-thread session handoff
-        // immediately before AVSpeechSynthesizer starts its audio pipeline.
+        // Configure the playback category, then let AVAudioSession activate
+        // asynchronously. The synchronous setActive(true) call blocks the
+        // main thread on tvOS and produces Apple's UI-unresponsiveness warning.
         diagnostic("TV AUDIO ACTIVATION BEGIN: \(audioSnapshot())")
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default, options: [])
-            try session.setActive(true)
-            guard generation == request else { return }
-            diagnostic("TV AUDIO ACTIVE: \(audioSnapshot())")
-            queueSpeech()
+            session.activate(options: []) { [weak self] activated, error in
+                Task { @MainActor [weak self] in
+                    guard let self, self.generation == request else { return }
+                    if let error {
+                        self.note("Audio session could not start: \(error.localizedDescription)")
+                        self.diagnostic("TV AUDIO ACTIVATION FAILED: \(error.localizedDescription)")
+                        self.completion = nil
+                        return
+                    }
+                    guard activated else {
+                        self.note("Audio session activation was not granted")
+                        self.diagnostic("TV AUDIO ACTIVATION FAILED: activation returned false")
+                        self.completion = nil
+                        return
+                    }
+                    self.diagnostic("TV AUDIO ACTIVE: \(self.audioSnapshot())")
+                    queueSpeech()
+                }
+            }
         } catch {
             guard generation == request else { return }
-            note("Audio session could not start: \(error.localizedDescription)")
-            diagnostic("TV AUDIO ACTIVATION FAILED: \(error.localizedDescription)")
+            note("Audio session could not be configured: \(error.localizedDescription)")
+            diagnostic("TV AUDIO CONFIGURATION FAILED: \(error.localizedDescription)")
             completion = nil
             return
         }
