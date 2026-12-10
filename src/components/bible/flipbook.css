@@ -267,7 +267,11 @@
    styling belongs to the book; no descendant layout overrides. */
 .kjb-book-player .kjb-tts-controls { gap: 10px; }
 .kjb-book-player .kjb-tts-transport { width: 100%; }
-.kjb-book-player .kjb-tts-controls button { height: 44px; padding-inline: 0; }
+.kjb-book-player .kjb-tts-controls button { height: 44px; }
+.kjb-book-player .kjb-tts-controls button:not([data-testid='tts-continue-btn']) { padding-inline: 0; }
+/* The icon-only reset must not erase the Continue switch's text spacing.
+   This book-panel rule outranks the player's container-query padding. */
+.kjb-book-player .kjb-tts-controls button[data-testid='tts-continue-btn'] { width: auto; min-width: 72px; padding-inline: 12px; }
 .kjb-book-player button[data-testid='tts-continue-btn'][aria-pressed='true'] {
   background: var(--fb-ink);
   color: var(--fb-paper);
