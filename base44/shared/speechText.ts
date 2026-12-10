@@ -18,7 +18,7 @@ import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
-import { JOINED_WORD_READINGS } from './joinedWordReadings.ts';
+import { JOINED_WORD_READINGS, JOINED_ENGLISH_READINGS } from './joinedWordReadings.ts';
 import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
@@ -461,6 +461,9 @@ export const DERIVED_IPA: Record<string, string> = {};
 for (const [word, reading] of Object.entries(PRONOUNCE)) {
   if (!reading.includes('-')) continue;
   if (Object.prototype.hasOwnProperty.call(IPA_NAMES, word)) continue;
+  // "fellow-disciples" and "master-builder" are English compound parts,
+  // not phonetic syllables. Converting them invented vowels and lost stress.
+  if (Object.prototype.hasOwnProperty.call(JOINED_ENGLISH_READINGS, word)) continue;
   DERIVED_IPA[word] = respellToIpa(reading);
 }
 Object.assign(IPA_NAMES, DERIVED_IPA);

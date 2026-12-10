@@ -33,7 +33,7 @@ export default async function(req) {
     const items = mode === 'wiktionary' ? await auditWiktionaryNames(page) : page;
     return Response.json({ checkedAt: new Date().toISOString(), mode, books: data.books, chapters: data.chapters, verses: data.verses, notes: data.notes,
       total: rows.length, knownNames: rows.filter(row => row.knownName).length, additionalCandidates: rows.filter(row => row.candidateOnly).length, sources,
-      bypassedDictionaryNames: rows.filter(row => row.knownName && row.ipa && !row.dictionaryReachesEngine).map(row => ({ name: row.spelling, spoken: row.spoken })),
+      bypassedDictionaryNames: rows.filter(row => row.knownName && row.sourceKind === 'wiktionary' && row.ipa && !row.dictionaryReachesEngine).map(row => ({ name: row.spelling, spoken: row.spoken })),
       pronunciationVerified: false, note: 'Capitalized candidates are not all proper names. Dictionary coverage and pipeline checks do not verify recorded audio. Listening review remains required.',
       recordingStarted: false, items, nextOffset: offset + page.length, hasMore: offset + page.length < rows.length });
   } catch (error) {

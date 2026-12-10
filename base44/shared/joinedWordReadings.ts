@@ -13,7 +13,9 @@
 // it follows a t, and writing it out would break it into "foot" + "id".
 //
 // Keyed by the printed word, valued with the respelling the engine hears.
-export const JOINED_WORD_READINGS: Record<string, string> = {
+// These values contain ordinary English words, not phonetic syllables.
+// Never run them through the Bible-name respelling-to-IPA converter.
+export const JOINED_ENGLISH_READINGS: Record<string, string> = {
   barnfloor: 'barn-floor',
   brokenfooted: 'broken-footed',
   brokenhanded: 'broken-handed',
@@ -61,7 +63,10 @@ export const JOINED_WORD_READINGS: Record<string, string> = {
   wellfavoured: 'well-favoured',
   wellpleasing: 'well-pleasing',
   womenservants: 'women-servants',
+};
 
+export const JOINED_WORD_READINGS: Record<string, string> = {
+  ...JOINED_ENGLISH_READINGS,
   // Spellings, not compounds. The letters differ from the word meant, so the
   // voice reads the letters unless it is told the word.
   garlick: 'garlic',

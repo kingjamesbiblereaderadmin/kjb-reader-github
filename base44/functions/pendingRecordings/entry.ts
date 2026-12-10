@@ -13,6 +13,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { pendingPronunciationTargets, PLAIN_REVISION } from '../../shared/pronunciationTargets.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { buildSsml } from '../../shared/speechSsml.ts';
+import { recordingHeld, heldRecordingResult } from '../../shared/recordingHold.ts';
 
 const VOICE = 'en-GB-RyanNeural';
 
@@ -32,8 +33,11 @@ export default async function (req) {
   try {
     if (!(await isOwner(req))) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const body = await req.json().catch(() => ({}));
+    const db = createClientFromRequest(req).asServiceRole;
+    // External recorders must see the same hold before receiving billable work.
+    if (await recordingHeld(db)) return Response.json(heldRecordingResult({ voice: VOICE, revision: PLAIN_REVISION, total: 0, items: [] }));
     const { pending, scannedBooks, scannedChapters, scannedVerses } =
-      await pendingPronunciationTargets(createClientFromRequest(req).asServiceRole, '', true, true);
+      await pendingPronunciationTargets(db, '', true, true);
     const items = pending.map(({ expected, text }) => {
       const spoken = speechText(text).text;
       return {

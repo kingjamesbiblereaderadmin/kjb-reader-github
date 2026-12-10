@@ -14,7 +14,7 @@ import { IPA_NAMES } from './speechText.ts';
 test('a silent final e keeps its vowel long', () => {
   assert.equal(respellToIpa('grape'), 'ˈɡreɪp');
   assert.equal(respellToIpa('rite'), 'ˈraɪt');
-  assert.equal(respellToIpa('grapes'), 'ˈɡreɪpes');
+  assert.equal(respellToIpa('grapes'), 'ˈɡreɪps');
 });
 
 test('a short vowel stays short', () => {

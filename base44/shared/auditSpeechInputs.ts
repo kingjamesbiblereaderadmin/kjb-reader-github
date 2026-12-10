@@ -6,6 +6,7 @@ import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { SPEECH_INPUT_EXAMPLES } from './speechInputExamples.ts';
 import { SPEECH_INPUT_REVISION } from './speechInputRevision.ts';
 import { VERB_STEM_REPAIRS } from './verbStemRepairs.ts';
+import { inventedVowel, speechAuditRegressionIssues } from './speechAuditChecks.ts';
 
 const brokenStem = new RegExp(`\\b(?:${Object.keys(VERB_STEM_REPAIRS).join('|')})-(?:ith|ist)\\b`, 'gi');
 
@@ -85,7 +86,8 @@ export async function auditSpeechInputs(sampleRefs = []) {
   // ("LEE-vites" -> "LEE-vy-tiss") — and none at all means a written vowel was
   // swallowed. This is the general form of the check, so a new reading cannot
   // carry either fault without the audit failing.
-  const nuclei = (ipa: string) => (ipa.replace(/ˈ/g, '').match(/aɪ|eɪ|ɔɪ|aʊ|əʊ|iː|uː|ɑː|ɔː|ɜː|ɪə|eə|ʊə|juː|ju|[ɪɛæʌɒɔəaeiou]/g) || []).length;
+  const checkerIssues = speechAuditRegressionIssues();
+  for (const detail of checkerIssues) issue('audit', 'checker_regression', detail);
   for (const [word, ipa] of Object.entries(DERIVED_IPA)) {
     const reading = PRONOUNCE[word];
     if (!reading) continue;
@@ -95,17 +97,16 @@ export async function auditSpeechInputs(sampleRefs = []) {
       // More vowel nuclei than the part actually writes: a vowel the converter
       // invented. A compound written with its own hyphen ("broken-footed",
       // "fellow-heirs") writes several vowels in one part and is left alone.
-      const written = (syllable.match(/[aeiouy]+/g) || []).length;
-      if (nuclei(part) > written) derivedReadingIssues.push({ word, reading, ipa, fault: 'syllable_nucleus', syllable });
+      if (inventedVowel(syllable, part)) derivedReadingIssues.push({ word, reading, ipa, fault: 'syllable_nucleus', syllable });
     }
   }
-  for (const row of derivedReadingIssues.slice(0, 40)) issue(row.word, `derived_reading_${row.fault}`, `${row.reading} -> ${row.ipa}${row.syllable ? ` (${row.syllable})` : ''}`);
+  for (const row of derivedReadingIssues) issue(row.word, `derived_reading_${row.fault}`, `${row.reading} -> ${row.ipa}${row.syllable ? ` (${row.syllable})` : ''}`);
 
   const stanzaSourceGaps = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => !entry.ipa && !entry.spokenIpa).map(([name, entry]) => ({ name, sourceEntry: entry.entry, sourceRevision: entry.revision }));
   const stanzaEnglishReadings = Object.entries(STANZA_PRONUNCIATIONS).filter(([, entry]) => entry.spokenIpa).map(([name, entry]) => ({ name, spoken: entry.spoken, spokenIpa: entry.spokenIpa, citedIpa: entry.ipa, sourceEntry: entry.entry, sourceRevision: entry.revision, hebrew: entry.hebrew || null, appAuthoredEnglish: entry.ipa !== entry.spokenIpa }));
   return { checkedAt: new Date().toISOString(), revision: SPEECH_INPUT_REVISION, books: source.books, chapters: source.chapters, verses: source.verses,
     checkedInputs: source.items.length, checkedWordOccurrences, uniqueSourceWords: uniqueWords.size,
-    counts, regressionCases: SPEECH_INPUT_EXAMPLES.length,
+    counts, regressionCases: SPEECH_INPUT_EXAMPLES.length, checkerRegressionIssues: checkerIssues,
     derivedReadings: Object.keys(DERIVED_IPA).length, derivedReadingIssueCount: derivedReadingIssues.length,
     derivedReadingIssues: derivedReadingIssues.slice(0, 20),
     inputChecksPassed: issueCount === 0, issueCount, issues, samples, stanzaSourceGaps, stanzaEnglishReadings,

@@ -1,5 +1,6 @@
 // A durable, fail-closed hold shared by every recording and release path.
-// Publication or an explicit admin resume clears record_pause. Cached playback never reads it.
+// Only a source-ready publication or admin resume clears record_pause.
+// Cached playback never reads it.
 export async function recordingHeld(db) {
   const page = await db.entities.TtsStat.filter({ key: 'record_pause' }, { limit: 1 });
   return (page.items || page)[0]?.book === '1';

@@ -31,13 +31,23 @@ import { SHORT_A_WORDS, SHORT_A_RE } from './shortAIpa.ts';
 import { speechText, hasIpa, PRONOUNCE, DERIVED_IPA } from './speechText.ts';
 import { SHORT_I_E } from './respellToIpa.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
-import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
+import { JOINED_WORD_WORDS, JOINED_ENGLISH_READINGS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
 import { recordingCoverage } from './recordingCoverage.ts';
 import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION, NAME_READING_WORDS, NAME_READING_REVISION } from './speechReadingFixes.ts';
 import { needsSenseRecording, SENSE_RECORDING_REVISION } from './senseRecordingRevision.ts';
 
 export const PIN_REVISION = 'p5';
+// Only compounds that were actually derived, not ones already sourced in IPA.
+// One targeted take replaces all earlier compound-converter mistakes.
+export const ENGLISH_COMPOUND_REVISION = 'p21';
+const ENGLISH_COMPOUND_WORDS = new Set(Object.keys(JOINED_ENGLISH_READINGS).filter(word => !hasIpa(word)));
+const needsEnglishCompoundFix = (text: string) => {
+  for (const match of text.matchAll(/[A-Za-z][A-Za-z'-]*/g)) {
+    if (ENGLISH_COMPOUND_WORDS.has(splitPossessive(match[0]).root.toLowerCase())) return true;
+  }
+  return false;
+};
 // The silent-e verbs the "-eth" / "-est" tables were missing. Their takes were
 // voiced with the stem closed ("us-eth", "riz-est"), which shortens the vowel -
 // the same fault that made "ruleth" say "rawleth". A verse printing one is
@@ -318,7 +328,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${ITES_FIXED_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${ENGLISH_COMPOUND_REVISION}:${ITES_FIXED_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -338,7 +348,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsItesFix(normalized)
+      const revision = needsEnglishCompoundFix(normalized)
+        ? ENGLISH_COMPOUND_REVISION
+        : needsItesFix(normalized)
         ? ITES_FIXED_REVISION
         : needsRefuseFix(normalized)
         ? REFUSE_FIXED_REVISION

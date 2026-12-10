@@ -18,12 +18,12 @@ import { splitPossessive } from './speechPossessives.ts';
 import { WIKTIONARY_REVIEWED_NAMES } from './wiktionaryReviewedNames.ts';
 import { WIKTIONARY_GREEK_NAMES } from './wiktionaryGreekNames.ts';
 
-let inventory: any = null;
 const keyOf = (word: string) => splitPossessive(word).root.toLowerCase().replace(/-/g, '');
 const explicit = new Set([...Object.keys(SPOKEN_NAME_CORRECTIONS), ...Object.keys(BIBLE_NAME_READINGS), ...Object.keys(BIBLE_NAME_READINGS_REST), ...Object.keys(BIBLE_NAME_READINGS_REST2), ...Object.keys(BIBLE_NAME_READINGS_REST3), ...Object.keys(RARE_WORD_READINGS), ...Object.keys(MOBY_IPA_NAMES), ...Object.keys(WIKTIONARY_REVIEWED_NAMES), ...Object.keys(WIKTIONARY_GREEK_NAMES)]);
 
 export async function bibleNameInventory() {
-  if (inventory) return inventory;
+  // Re-evaluate the active pipeline for each audit. A previous inventory must
+  // never certify readings cached before a pronunciation-table correction.
   const sourceInventory = await speechSourceInventory();
   const { books, verses, chapters } = sourceInventory;
   const words = new Map<string, any>();
@@ -49,14 +49,15 @@ export async function bibleNameInventory() {
     const knownName = explicit.has(row.key) || (row.capital > 0 && !!PRONOUNCE[row.key]);
     // A bare Nun or Ain is a Psalm 119 stanza. In verses it is a name.
     const spoken = speechText(`${row.spelling} here.`).text.replace(/ here\.$/, '');
-    const source = WIKTIONARY_REVIEWED_NAMES[row.key] || WIKTIONARY_IPA[row.key] || WIKTIONARY_ARCHAIC[row.key] || WIKTIONARY_GREEK_NAMES[row.key];
+    const source = WIKTIONARY_REVIEWED_NAMES[row.key] || WIKTIONARY_GREEK_NAMES[row.key] || WIKTIONARY_ARCHAIC[row.key] || WIKTIONARY_IPA[row.key];
     const ipa = IPA_NAMES[row.key] || null;
     const ssml = buildSsml(spoken, 'en-GB-RyanNeural', IPA_NAMES);
-    const dictionaryReachesEngine = !!ipa && ssml.includes(`ph="${ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r')}"`);
+    // Compare against the cited dictionary, not merely whichever pin won.
+    // An app override must not masquerade as a verified dictionary reading.
+    const dictionaryReachesEngine = !!source?.ipa && ssml.includes(`ph="${source.ipa.replace(/\u0361/g, '').replace(/ɹ/g, 'r')}"`);
     const sourceKind = source ? 'wiktionary' : SPOKEN_NAME_CORRECTIONS[row.key] ? 'app_authored_whole_word' : ipa ? 'unverified_app_ipa_or_derived' : PRONOUNCE[row.key] ? 'unverified_respelling' : 'unverified_voice_default';
     return { ...row, knownName, candidateOnly: !knownName, sourceKind, spoken, ipa, dictionaryReachesEngine, pronunciationVerified: false,
       ...(source ? { sourceEntry: source.entry || row.key, sourceRevision: source.revision } : {}) };
   }).sort((a, b) => a.key.localeCompare(b.key));
-  inventory = { books, chapters, verses, notes: sourceInventory.items.filter(item => item.kind !== 'verse').length, rows };
-  return inventory;
+  return { books, chapters, verses, notes: sourceInventory.items.filter(item => item.kind !== 'verse').length, rows };
 }

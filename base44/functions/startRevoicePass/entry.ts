@@ -1,8 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
+import { pronunciationReadiness } from '../../shared/pronunciationReadiness.ts';
 
-// Resets corrected recording queues on publication or an explicit admin resume.
-// A resume removes the manual pause; it does not certify source completeness
-// or claim that a recording job has already run.
+// Publication or an explicit admin resume requests a corrected recording pass.
+// Neither may lift the manual pause until the no-spend pronunciation checks
+// pass and every known reading has a cited source reaching the engine.
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -14,6 +15,13 @@ export default async function (req) {
     if (body.statusOnly === true) {
       const page = await db.entities.TtsStat.filter({ key: 'record_pause' }, { limit: 1 });
       return Response.json({ heldUntilPublish: (page.items || page)[0]?.book === '1', started: false });
+    }
+    // Read-only inspection exercises the same decision without lifting a hold.
+    if (body.preflightOnly === true) {
+      const check = await pronunciationReadiness();
+      return Response.json({ ready: check.ready, blockers: check.blockers,
+        inputIssueCount: check.inputs.issueCount, unresolvedPronunciations: check.sourceGaps.length,
+        started: false, recordingDispatched: false });
     }
     // An explicit admin resume is allowed independently of publication.
     const resumeNow = body.resumeNow === true;
@@ -27,6 +35,17 @@ export default async function (req) {
     if (!resumeNow && pause && Date.parse(pause.updated || '') >= publishedAt) {
       return Response.json({ started: false, heldUntilPublish: pause.book === '1', reason: 'Publication is older than the current hold or has already been handled.' });
     }
+
+    // Publication is not pronunciation approval. Do not reset a queue or lift
+    // the spending hold while the shared no-spend preflight has open issues.
+    const readiness = await pronunciationReadiness();
+    if (!readiness.ready) return Response.json({
+      started: false, heldUntilPublish: pause?.book === '1', recordingDispatched: false,
+      blocked: true, blockers: readiness.blockers,
+      inputIssueCount: readiness.inputs.issueCount,
+      unresolvedPronunciations: readiness.sourceGaps.length,
+      unresolvedSamples: readiness.sourceGaps.slice(0, 20).map(({ spelling, sourceKind, references }) => ({ spelling, sourceKind, references })),
+    });
 
     // Back to Genesis: the newest pinned words then reach every verse that
     // prints them, and a verse already voiced under the newest key is skipped.
