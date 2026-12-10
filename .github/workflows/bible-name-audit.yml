@@ -1,4 +1,5 @@
 name: Whole-Bible Wiktionary name audit
+# Re-trigger audit after network allowlist correction.
 
 on:
   workflow_dispatch:
