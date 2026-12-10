@@ -342,7 +342,10 @@ export default async function (req) {
         const wait = nextUploadAt - Date.now();
         if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
         nextUploadAt = Date.now() + UPLOAD_INTERVAL_MS;
-        await work();
+        // The upload's result is handed back: the caller decides whether the
+        // take really landed before the verse is filed. Dropping it here made
+        // every successful upload read as "not confirmed".
+        return await work();
       } finally {
         freeSlot();
       }
@@ -413,9 +416,23 @@ export default async function (req) {
         const release = await releases.get(book);
         const name = clipName(ref);
         const names = await namesOn(release);
+        // A name on the release's list is not proof the file can be fetched:
+        // when a replace was cut off after its delete, the name stayed in the
+        // listing while no asset carried it, so the verse was filed against a
+        // link that answers 404 for ever (three verses were lost this way).
+        // The file itself is asked for, and a name with nothing behind it is
+        // voiced and uploaded again.
+        if (names.has(name)) {
+          const probe = await fetch(clipUrl(release.tag_name, name), { method: 'HEAD', signal: AbortSignal.timeout(20000) });
+          if (!probe.ok) names.delete(name);
+        }
         if (!names.has(name)) {
           const bytes = await voiceWithRetry(speechText(item.text).text);
-          await uploadWithRetry(release, name, bytes);
+          // A take that was not confirmed on the release must not be filed: the
+          // row would point at a file that is not there and the verse would
+          // 404 for ever instead of being voiced again next run.
+          const uploaded = await uploadWithRetry(release, name, bytes);
+          if (!uploaded) throw new Error('Clip upload not confirmed');
           names.add(name);
         }
         rows.push({

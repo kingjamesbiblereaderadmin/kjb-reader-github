@@ -104,7 +104,16 @@ export async function uploadClip(headers: Record<string, string>, release: any, 
   // recorded was silently thrown away. A take that was just voiced replaces the
   // file, so a corrected verse really does change.
   const existing = await findAsset(headers, release, name);
-  if (!existing) return null;
+  if (!existing) {
+    // The name is claimed but no asset carries it: the earlier replace was cut
+    // off after its delete, so the file is not on the release at all. Filing a
+    // verse against it left a dead link that 404s for ever (three verses were
+    // lost this way), so the upload is tried once more and, if the name is
+    // still refused, raised so the caller keeps the verse pending.
+    const again = await post();
+    if (again.ok) return again.json();
+    throw new Error(`Clip upload refused (${again.status}): ${(await again.text()).slice(0, 160)}`);
+  }
   const removed = await fetch(`https://api.github.com/repos/${AUDIO_REPO}/releases/assets/${existing.id}`, {
     method: 'DELETE',
     headers,
@@ -117,7 +126,12 @@ export async function uploadClip(headers: Record<string, string>, release: any, 
   if (retry.ok) return retry.json();
   const retryBody = await retry.text();
   // The name reappeared while this upload was replacing it: the file is on the
-  // release either way, so the verse is filed instead of left pending.
-  if (retry.status === 422 && /already_exists/i.test(retryBody)) return null;
+  // release either way, so the verse is filed instead of left pending. The
+  // claim is checked rather than assumed, because a name with no file behind
+  // it is exactly the dead link this was meant to avoid.
+  if (retry.status === 422 && /already_exists/i.test(retryBody)) {
+    const back = await findAsset(headers, release, name);
+    if (back) return back;
+  }
   throw new Error(`Clip upload failed (${retry.status}): ${retryBody.slice(0, 160)}`);
 }
