@@ -964,9 +964,12 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    were being read. The words themselves are washed here, each line separately,
    so it is unmistakable that the note is what the voice is reading. */
 .kjb-speaking-note {
+  /* The same flat shape as a verse band: no rounded chip of its own, and the
+     same room on every side, so a short note and a long one are marked alike. */
   background-color: hsl(var(--accent) / 0.22);
-  border-radius: 0.25rem;
-  padding: 0.08em 0.14em;
+  border-radius: 0;
+  padding: 0.1em 0.3em;
+  margin: -0.1em -0.3em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -1002,49 +1005,63 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   background-color: transparent;
   box-shadow: none;
   padding: 0;
+  margin: 0;
 }
 .dark #kjb-subscript-anchor.kjb-speaking,
 .dark #kjb-colophon-anchor.kjb-speaking {
   background-color: hsl(var(--accent) / 0.28);
   box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
 }
-#kjb-end-anchor.kjb-speaking .kjb-end-marker,
-.kjb-stanza-heading.kjb-speaking {
-  background-color: hsl(var(--accent) / 0.22);
-  box-shadow: 0 0 0 7px hsl(var(--accent) / 0.14);
-  border-radius: 0.3rem;
+/* The book name, the chapter line, the running heads, the Hebrew stanza names
+   and the closing marker are all short, tight runs of type. They take exactly
+   the same band as a verse: one flat tint, square corners, the rule on the
+   left, and the same room on every side. That room is padding matched by an
+   equal negative margin, so the box grows evenly in all four directions while
+   the words stay exactly where they are: nothing shifts as the announcement
+   plays, and a short chapter number and a long book title are banded
+   identically instead of one being tight and the other sitting in a halo. */
+.kjb-book-title.kjb-speaking,
+.kjb-chapter-heading.kjb-speaking,
+.kjb-running-book.kjb-speaking,
+.kjb-running-chapter.kjb-speaking,
+.kjb-stanza-heading.kjb-speaking,
+.kjb-stanza-heading[data-kjb-speaking='true'],
+#kjb-end-anchor .kjb-end-marker {
+  background-color: hsl(var(--accent) / 0.14);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
+  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  border-radius: 0;
+  padding: 0.2em 0.4em;
+  margin: -0.2em -0.4em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+/* The book name and the chapter line sit in a stack whose spacing comes from
+   their own margins. The band's room is added as padding and taken straight
+   back out of those margins, so the words, and everything below them, stay
+   exactly where they were before playback started. */
+.kjb-book-title.kjb-speaking {
+  margin-bottom: calc(0.5rem - 0.2em);
+}
+.kjb-chapter-heading.kjb-speaking {
+  margin-top: calc(0.5rem - 0.2em);
+}
+.kjb-stanza-heading.kjb-speaking,
+.kjb-stanza-heading[data-kjb-speaking='true'] {
+  margin-top: calc(0.25rem - 0.2em);
 }
 
 /* The stanza name set with the chapter number is washed while the voice reads
-   it, whether or not its printed copy in the text is still on screen. */
-.kjb-stanza-heading[data-kjb-speaking='true'] {
-  background-color: hsl(var(--accent) / 0.22);
-  box-shadow: 0 0 0 7px hsl(var(--accent) / 0.14);
-  border-radius: 0.3rem;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.dark .kjb-stanza-heading[data-kjb-speaking='true'] {
-  background-color: hsl(var(--accent) / 0.42);
-  box-shadow: 0 0 0 7px hsl(var(--accent) / 0.26);
-}
+   it, whether or not its printed copy in the text is still on screen. It takes
+   the shared band below, so it matches every other heading exactly. */
 
 /* Playback marks [data-kjb-verse-body] directly. Stanza labels and the
    spacing around them are outside that surface and cannot share its wash. */
 
 /* The book name and the chapter line are short, tight runs of type, and the
-   wash sat straight on the glyphs like a highlighter pressed too hard. A halo
-   in the same wash gives the highlight room around the words without adding
-   padding, so the heading never shifts while the announcement is playing. */
-.kjb-book-title.kjb-speaking,
-.kjb-chapter-heading.kjb-speaking,
-.kjb-running-book.kjb-speaking,
-.kjb-running-chapter.kjb-speaking {
-  box-shadow: 0 0 0 7px hsl(var(--accent) / 0.14);
-  border-radius: 0.4rem;
-}
+   wash sat straight on the glyphs like a highlighter pressed too hard. They
+   take the shared band above: the same tint, the same rule, the same room on
+   every side, so the heading never shifts while the announcement is playing. */
 
 /* Dark mode: the same accent wash at 10% all but vanishes against a near-black
    page, so the verse being read looked unhighlighted. The wash is doubled, the
@@ -1055,18 +1072,19 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
   box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
 }
-.dark .kjb-speaking-note,
-.dark #kjb-end-anchor.kjb-speaking .kjb-end-marker,
-.dark .kjb-stanza-heading.kjb-speaking {
-  background-color: hsl(var(--accent) / 0.42);
-  box-shadow: 0 0 0 7px hsl(var(--accent) / 0.26);
+.dark .kjb-speaking-note {
+  background-color: hsl(var(--accent) / 0.32);
 }
 .dark .kjb-book-title.kjb-speaking,
 .dark .kjb-chapter-heading.kjb-speaking,
 .dark .kjb-running-book.kjb-speaking,
-.dark .kjb-running-chapter.kjb-speaking {
-  background-color: hsl(var(--accent) / 0.22);
-  box-shadow: 0 0 0 7px hsl(var(--accent) / 0.26);
+.dark .kjb-running-chapter.kjb-speaking,
+.dark .kjb-stanza-heading.kjb-speaking,
+.dark .kjb-stanza-heading[data-kjb-speaking='true'],
+.dark #kjb-end-anchor .kjb-end-marker {
+  background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
+  box-shadow: inset 4px 0 0 hsl(var(--accent));
 }
 
 /* Drop-cap verses keep the same left rule as every other verse. The player
@@ -1092,6 +1110,11 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
   box-shadow: inset 3px 0 0 hsl(var(--accent));
   border-radius: 0;
+  /* The same room above and below that every other paragraph verse gets from
+     its line fragments, so a drop-cap verse's band is exactly as tall as the
+     rest of the chapter's instead of sitting tight on its own text. */
+  padding-block: 0.45em;
+  margin-block: -0.45em;
 }
 .dark :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
   background-color: hsl(var(--accent) / 0.28);
@@ -1168,17 +1191,28 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    not be trusted to paint a verse's second column fragment, not a plain
    background colour.) */
 .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking {
-  --kjb-speak: hsl(var(--accent) / 0.14);
   /* One mark only, painted on the verse's own surface: the number (including
      the drop cap of verse 1) and the words all sit on the same band, with no
-     gutter or seam between them. */
-  background-color: var(--kjb-speak);
+     gutter or seam between them. The verse row's own bottom rhythm and a
+     pilcrow verse's paragraph gap are deliberately NOT part of it — painting
+     the row made the band taller than the verse it marks, and taller than the
+     same verse in the other layouts. The room comes from padding matched by an
+     equal negative margin instead, so the band is even on all four sides and
+     nothing on the page moves. */
+  background-color: hsl(var(--accent) / 0.14);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
   background-image: none;
-  box-shadow: none;
-  border-radius: 0.15rem;
+  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  border-radius: 0;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
 }
 .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking {
-  --kjb-speak: hsl(var(--accent) / 0.28);
+  background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
+  box-shadow: inset 4px 0 0 hsl(var(--accent));
 }
 /* Nothing inside carries a second tint, so the band never doubles up. */
 .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking > sup,
@@ -1187,32 +1221,9 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-letter {
   background-color: transparent !important;
 }
-/* In two columns the band covers the WHOLE verse — its stanza name, its number
-   and its words — because the body alone left the stanza name above it, and any
-   part of the verse outside that box, unwatched while it was being read. It is
-   painted on the verse row, the one box that holds all of it, and clipped to
-   that row's content box so the verse's own bottom rhythm (and a pilcrow
-   verse's paragraph gap above it) stays clear. The body's wash is dropped
-   inside it, so the two never stack into a darker patch. */
-.kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking:not(.inline)) {
-  background-color: hsl(var(--accent) / 0.14);
-  background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
-  /* The same left rule every other mode draws, painted as a background layer so
-     it is clipped to the verse's own box exactly like the wash is — a box
-     shadow would run on into the verse's bottom rhythm. */
-  background-image: linear-gradient(to right, hsl(var(--accent)) 0 3px, transparent 3px);
-  background-repeat: no-repeat;
-  background-clip: padding-box;
-  border-radius: 0;
-}
-.dark .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking:not(.inline)) {
-  background-color: hsl(var(--accent) / 0.28);
-  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
-  background-image: linear-gradient(to right, hsl(var(--accent)) 0 4px, transparent 4px);
-}
-.kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking:not(.inline)) > [data-kjb-verse-body].kjb-speaking {
-  background-color: transparent;
-}
+/* The band stays on the verse's own surface in two columns as well. The stanza
+   name above it is washed by the shared heading band, so nothing the verse
+   prints is left unmarked. */
 /* Only what is being read carries the wash. The superscription sits directly
    above verse 1 and is read as its own clip, so while verse 1 plays it must
    stay clear instead of sharing the verse's highlight. */
@@ -1241,6 +1252,15 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 :not(.kjb-two-col) > span[id^='v'].scroll-mt-24 > span.flex {
   padding-top: 0.35em;
   padding-bottom: 0.35em;
+}
+/* The band itself carries the same room on every side, so a verse here is
+   marked exactly like one in two columns or in a paragraph. The room is padding
+   matched by an equal negative margin: the band grows, the verse does not move,
+   and the row's own 0.35em padding is deep enough that it never reaches the
+   neighbouring verse's text. */
+:not(.kjb-two-col) > span[id^='v'] > [data-kjb-verse-body].kjb-speaking:not(.inline) {
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 
 @media (prefers-reduced-motion: reduce) {
