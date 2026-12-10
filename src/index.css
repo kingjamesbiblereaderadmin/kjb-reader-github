@@ -1072,6 +1072,66 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
   box-shadow: 0 0 0 1px hsl(var(--accent) / 0.28);
 }
+
+/* Paragraph mode: the verse is an inline run inside a shared paragraph, so its
+   band is painted line by line. Every line takes the same room, so consecutive
+   strips meet into one continuous wash; the tint is mixed with the page colour,
+   so overlapping strips paint the same shade instead of stacking into a darker
+   patch; no corner is rounded; and no rule is drawn, because a bar at the start
+   of every line is exactly the striped look this removes. Every verse is banded
+   this way, so none looks different from its neighbours. */
+.kjb-speaking.inline {
+  background-color: hsl(var(--accent) / 0.10);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
+  background-image: none;
+  box-shadow: none;
+  border-radius: 0;
+  /* Deep enough to close the leading gap whatever line spacing the paragraph
+     uses, so consecutive lines meet instead of showing a seam between them. */
+  padding-block: 0.5em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.dark .kjb-speaking.inline {
+  background-color: hsl(var(--accent) / 0.28);
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
+  box-shadow: none;
+}
+/* A pilcrow (¶) verse is printed as its own block row even in paragraph mode, so
+   it takes the same flat wash — and its room comes from shadows rather than
+   padding, because padding on a block would push the text below it down the
+   moment the reading arrived. */
+.kjb-speaking:has(> [data-kjb-verse-body].inline) {
+  --kjb-band-flat: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
+  background-color: var(--kjb-band-flat);
+  background-image: none;
+  border-radius: 0;
+  box-shadow: 0 -0.5em 0 var(--kjb-band-flat), 0 0.5em 0 var(--kjb-band-flat);
+}
+.dark .kjb-speaking:has(> [data-kjb-verse-body].inline) {
+  --kjb-band-flat: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
+}
+/* Two columns: the row carries the printed rhythm between verses as BOTTOM
+   padding, so a wash on the row itself hung below the verse — tight against its
+   first line, a gap's depth past its last. Clipped to the row's content box
+   (which is the verse's own padded surface) the band is the same shape as in
+   every other mode. The rule is a background stripe, so it is clipped with it. */
+.kjb-two-col > span.kjb-speaking {
+  background-clip: content-box;
+  -webkit-background-clip: content-box;
+  box-shadow: none;
+}
+/* The drop cap is a float, so it sits outside the run's own box: it takes the
+   same flat wash, which keeps the band one shape over the capital too. */
+.kjb-speaking.inline .kjb-dropcap-group {
+  background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background))) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 0;
+}
+.dark .kjb-speaking.inline .kjb-dropcap-group {
+  background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background))) !important;
+}
 .dark .kjb-speaking-note {
   background-color: hsl(var(--accent) / 0.32);
 }

@@ -451,27 +451,6 @@ html[data-kjb-book-immersive] .kjb-book-bottom {
 .kjb-flipbook .kjb-speaking .kjb-dropcap-group,
 .kjb-flipbook .kjb-speaking .kjb-dropcap-letter { background-color: transparent !important; }
 
-/* The drop-cap verse's band, painted once on its paragraph behind the words.
-   The cap is a float only two lines tall, so its own box could carry neither a
-   straight band nor the left rule down the rest of the verse, and an inline run
-   can only paint a tick on every line. One measured rectangle gives the wash the
-   same edge on all four sides and runs the rule the verse's full height, with
-   nothing reflowed: it is paint only. The rect is measured in FlipBook and
-   handed over as --kjb-fb-band-top / --kjb-fb-band-h. */
-.kjb-fb-para.kjb-fb-band {
-  --kjb-band-wash: color-mix(in srgb, hsl(var(--accent)) 10%, var(--fb-paper));
-  background-image: var(--kjb-speaking-rule), linear-gradient(var(--kjb-band-wash), var(--kjb-band-wash));
-  background-repeat: no-repeat;
-  /* The left edge is the paragraph's own edge, where every verse's band starts
-     (each run's inline padding sits inside that edge). On the right the band
-     reaches the same gutter past the last word that the other bands have. */
-  background-size: var(--kjb-speaking-rule-w) var(--kjb-fb-band-h, 0px), calc(100% + var(--kjb-fb-band-xr, 0px)) var(--kjb-fb-band-h, 0px);
-  background-position: 0 var(--kjb-fb-band-top, 0px), 0 var(--kjb-fb-band-top, 0px);
-}
-.dark .kjb-fb-para.kjb-fb-band { --kjb-band-wash: color-mix(in srgb, hsl(var(--accent)) 28%, var(--fb-paper)); }
-/* The cap's own rule sits on the same edge, in the same colour, so it simply
-   carries on into the band's: one bar, never two. */
-
 /* Title pages: no line may pass the paper's edge, whatever text size or
    reading font is chosen. The fitted page scales to fit, and these keep a
    single long word from forcing the box wider than the page. */

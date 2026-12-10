@@ -27,9 +27,12 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   // is wider than the text column and runs on under the right-hand tool rail, so
   // a wash on it both spilled into the tools and lit the facing title page up
   // while the text beside it was being read.
+  // Paragraph mode prints several verses inside one paragraph, so a paragraph
+  // is never painted as a block: every verse there is banded line by line, with
+  // no rule, exactly like its neighbours.
   const targets = spokenAt === 'intro'
     ? [`${owner} .kjb-fb-title`, `${owner} .kjb-fb-chapter`]
-    : [`${owner}:not(span)`];
+    : [`${owner}:not(span):not(.kjb-fb-para)`];
   const paint = targets.map((selector) => `${selector}:not([data-kjb-measured-speaking], [data-kjb-measured-speaking] *)`);
   const note = /:(sub|col)$/.test(ref);
   const heading = /:(h\d+|end)$/.test(ref);
@@ -43,9 +46,9 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   return `
     ${paint.join(', ')} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; background-image: var(--kjb-speaking-rule) !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
     ${darkPaint} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
-    ${run} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: 0.3em; box-shadow: none !important; border-radius: 0 !important; -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important; }
+    ${run} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: var(--kjb-speaking-pad-y); box-shadow: none !important; border-radius: 0 !important; -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important; }
     .dark ${run} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
-    ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; background-image: var(--kjb-speaking-rule) !important; padding-block: 0.3em; margin-block: -0.3em; border-radius: 0; }
+    ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; background-image: none !important; box-shadow: none !important; padding-block: 0.3em; margin-block: -0.3em; border-radius: 0; }
     .dark ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
     ${run} .kjb-verse-text, ${run} .kjb-fb-dropcap, ${run} mark { background: transparent !important; color: inherit; }
     ${owner} ${clip},
