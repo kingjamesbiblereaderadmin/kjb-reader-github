@@ -23,7 +23,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run read-only Bible name audit
-        run: deno run --allow-read=. --allow-write=./audit-output --allow-net=en.wiktionary.org scripts/audit-bible-names.ts
+        run: deno run --allow-read=. --allow-write=./audit-output --allow-net=base44.app,en.wiktionary.org scripts/audit-bible-names.ts
       - name: Upload audit report
         uses: actions/upload-artifact@v4
         with:
