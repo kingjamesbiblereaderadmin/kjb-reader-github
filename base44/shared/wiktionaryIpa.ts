@@ -27,11 +27,13 @@ export const WIKTIONARY_IPA: Record<string, WiktionaryIpa> = {
   chaldean: { ipa: 'kælˈdi.ən', entry: 'Chaldean', revision: 93813782 },
   chaldeans: { ipa: 'kælˈdi.ənz', entry: 'Chaldean', revision: 93813782 },
   // Chesed is one word in Hebrew whether it names the man (Genesis 22:22) or the
-  // attribute, so one reading covers both. The entry prints /ˈxɛsɛd/ first, with
-  // the chet, and /ˈhɛsɛd/ beside it as the English form. The first printed
-  // transcription is the rule here, so the chet is kept: "KHESS-ed". The app used
-  // to say "KEE-sid", which is not the word at all.
-  chesed: { ipa: 'ˈxɛsɛd', entry: 'chesed', revision: 89640094 },
+  // attribute, so one reading covers both. The entry prints /ˈxɛsɛd/ with the
+  // chet and /ˈhɛsɛd/ beside it as the English form. The chet is not a phoneme
+  // of English and this is an English voice, so the English transcription is the
+  // one used: "HESS-ed". It was the only /x/ in the whole library, which is a
+  // sound the voice has no English model for. The app used to say "KEE-sid",
+  // which is not the word at all.
+  chesed: { ipa: 'ˈhɛsɛd', entry: 'chesed', revision: 89640094 },
   doth: { ipa: 'dʌθ', entry: 'doth', revision: 95709255 },
   ephod: { ipa: 'ˈiːfɒd', entry: 'ephod', revision: 91820452 },
   // "Hough" is the dictionary's own word (to hamstring a horse), so its reading
