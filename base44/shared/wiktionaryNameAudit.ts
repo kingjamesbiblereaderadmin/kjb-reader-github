@@ -29,8 +29,13 @@ export function inspectWiktionaryPage(page: any) {
   return { ...base, status: 'sourced_ipa', ...selected };
 }
 
+const DOCUMENTED_ENGLISH_ALIASES: Record<string, string> = {
+  'beer-sheba': 'Beersheba',
+  'melchisedec': 'Melchizedek',
+};
+
 export async function auditWiktionaryNames(names: { key: string; spelling: string }[]) {
-  const titles = [...new Set(names.map(name => name.spelling))];
+  const titles = [...new Set(names.map(name => DOCUMENTED_ENGLISH_ALIASES[name.spelling.toLowerCase()] || name.spelling))];
   const url = new URL('https://en.wiktionary.org/w/api.php');
   url.search = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', titles: titles.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' }).toString();
   const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
@@ -44,14 +49,8 @@ export async function auditWiktionaryNames(names: { key: string; spelling: strin
   const aliases = new Map<string, string>();
   for (const item of [...(data.query?.normalized || []), ...(data.query?.redirects || [])]) aliases.set(item.from, item.to);
   const pages = new Map((data.query?.pages || []).map((page: any) => [page.title, page]));
-  // These spellings are explicitly listed as alternative forms on their English
-  // Wiktionary entries. They are spelling aliases, not inferred synonyms.
-  const documentedEnglishAliases: Record<string, string> = {
-    'beer-sheba': 'Beersheba',
-    'melchisedec': 'Melchizedek',
-  };
   return names.map(name => {
-    let title = documentedEnglishAliases[name.spelling.toLowerCase()] || name.spelling;
+    let title = DOCUMENTED_ENGLISH_ALIASES[name.spelling.toLowerCase()] || name.spelling;
     const visited = new Set<string>();
     while (aliases.has(title) && !visited.has(title)) { visited.add(title); title = aliases.get(title)!; }
     const page = pages.get(title);
