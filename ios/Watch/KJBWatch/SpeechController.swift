@@ -581,7 +581,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         #if os(tvOS)
         diagnosticText("AVFOUNDATION INPUT", plan.0)
-        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=\(Self.standardBritishVoice()?.identifier ?? "system-default"); postDelay=0.15; mode=single-continuous-utterance")
+        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=system-default; postDelay=0.15; mode=single-continuous-utterance")
         #endif
         // Keep the complete reading in one AVSpeechUtterance on every platform.
         // Splitting stanza headings creates stop/start boundaries in AVSpeech;
