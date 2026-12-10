@@ -98,7 +98,7 @@ test('Wiktionary audit accepts parenthesized optional IPA and records it unchang
 test('new Wiktionary name entries reach the speech IPA map with their source revisions', () => {
   const expected = {
     ara: 95629678, aran: 90571233, archi: 90075248, ben: 93486948,
-    dara: 95511464, eloi: 92096639, hashem: 87237090, kore: 90667899,
+    baruch: 95939206, dara: 95511464, eloi: 92096639, hashem: 87237090, michal: 95937968, kore: 90667899,
     omar: 93446989, ramah: 95707355, uel: 84478836, zia: 93122115,
     ziz: 89530536,
   };
