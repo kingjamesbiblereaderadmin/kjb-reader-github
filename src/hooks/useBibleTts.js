@@ -339,19 +339,14 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const versePauseRef = useRef(null);
   if (!versePauseRef.current) versePauseRef.current = createVersePause();
 
-  const adoptBuffered = useCallback((prepared) => {
+  const adoptBuffered = useCallback(async (prepared, valid, continuing) => {
     endCleanupRef.current?.();
     endCleanupRef.current = null;
-    const el = ensurePlayback().audio;
-    el.onended = el.onerror = el.ontimeupdate = el.onplaying = el.onloadedmetadata = null;
-    el.pause();
-    el.removeAttribute('src');
+    const el = await ensurePlayback().adopt(prepared, valid, continuing);
+    if (!el || !valid()) return null;
     activeBufferRef.current?.release();
     activeBufferRef.current = prepared;
     audioRef.current = el;
-    el.volume = 1;
-    el.src = prepared.source;
-    el.load();
     applySink(el);
     return el;
   }, [applySink, ensurePlayback]);
@@ -385,9 +380,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     if (el) {
       el.pause();
       el.onended = el.onerror = el.ontimeupdate = el.onplaying = el.onloadedmetadata = null;
-      el.removeAttribute('src');
-      el.load();
     }
+    playbackRef.current?.reset();
+    audioRef.current = null;
     publishProgress(0);
     publishWordMark(null, -1);
     setIndex(-1);
@@ -445,9 +440,10 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     setStatus('loading');
     setError('');
     fetchingRef.current = true;
-    // A skip or restart must silence the outgoing clip immediately, not after
-    // the requested replacement finishes downloading.
-    audioRef.current?.pause();
+    // Manual jumps silence the old verse immediately. A natural handoff must
+    // NOT pause the continuous stream and release the phone's media session.
+    const outgoing = audioRef.current;
+    if (!outgoing?.continuous || outgoing.kjbRunToken !== token) outgoing?.pause();
 
     let prepared;
     try {
@@ -473,8 +469,11 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       return false;
     }
 
+    const el = await adoptBuffered(prepared, () => token === tokenRef.current,
+      outgoing?.continuous && outgoing.kjbRunToken === token);
+    if (!el || token !== tokenRef.current) { prepared.release(); return false; }
     fetchingRef.current = false;
-    const el = adoptBuffered(prepared);
+    el.kjbRunToken = token;
     // The element is reused, so clip identity also guards every late callback.
     const isCurrent = () => token === tokenRef.current && activeBufferRef.current === prepared;
     clearStall();
@@ -514,7 +513,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       endCleanupRef.current?.();
       endCleanupRef.current = null;
       el.onended = el.ontimeupdate = el.onerror = el.onplaying = el.onloadedmetadata = null;
-      el.pause();
+      if (!el.continuous) el.pause();
       publishProgress(1, clip.ref, prepared.wordClock?.length ?? null);
       console.debug('[KJB TTS] clip finished', {
         ref: clip.ref, kind: clip.kind,
@@ -612,7 +611,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     }
     // A saved resume point is further in than any leading silence, so it wins.
     const startOffset = startAt > 0 ? startAt : (trim ? trim.lead : 0);
-    if (startOffset > 0) {
+    if (startOffset > 0 && (!el.continuous || el.currentTime < startOffset || startAt > 0)) {
       if (el.readyState >= 1) el.currentTime = startOffset;
       else el.onloadedmetadata = () => { if (isCurrent()) el.currentTime = startOffset; };
     }
@@ -705,6 +704,14 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const prefetch = useCallback((clip) => {
     if (clip) bufferRef.current.prepare(clip, voiceRef.current).catch(() => {});
   }, []);
+  // Append just the next recording while the current one is audible. Keeping
+  // this ordered avoids playing fast downloads ahead of earlier verses.
+  const prefetchStream = useCallback((clip, token) => {
+    if (!clip || !audioRef.current?.continuous) return;
+    bufferRef.current.prepare(clip, voiceRef.current).then((prepared) => {
+      if (prepared && token === tokenRef.current) playbackRef.current?.prefetch(prepared);
+    }).catch(() => {});
+  }, []);
 
   // Move the reading to another speaker, now and for every clip after it: the
   // element playing, plus the ones already buffering the next verses.
@@ -753,6 +760,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // End of the chapter. The player decides whether that means "stop" or
       // "carry on into the next chapter" — this hook does not navigate.
       resumePoint = null;
+      audioRef.current?.pause();
       setStatus('idle');
       setIndex(-1);
       indexRef.current = -1;
@@ -777,6 +785,8 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       const announced = await playClip(intro, token, fallThrough, fallThrough, () => {
         setHighlightClip(null);
         setIntroChapterKey(chapterKey);
+        const nextIntro = Array.isArray(introRef.current) ? introRef.current[0] : introRef.current;
+        prefetchStream(nextIntro || list[i], token);
       });
       // A chapter announcement that cannot be fetched must never strand
       // playback on a silent "Listening": fall through to the verse itself.
@@ -807,9 +817,10 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       // between clips and the handover that follows it.
       if (token === tokenRef.current && list[i + 1]) setHighlightClip(list[i + 1]);
       const nextClip = () => { if (token === tokenRef.current) playAtRef.current?.(i + 1, token); };
-      // Leave a clearer breath after every verse. The recording already
-      // retains its own natural trailing silence; this is an additional pause
-      // before the next verse or heading is allowed to begin.
+      // The continuous stream retains the recordings' own breathing space.
+      // Pausing it and waiting on a timer here lets a phone suspend playback
+      // at EVERY verse boundary. Advance immediately without ending the session.
+      if (audioRef.current?.continuous) { nextClip(); return; }
       if (list[i].kind === 'sub') {
         console.debug('[KJB TTS] transition pause', { after: list[i].ref, milliseconds: 350 });
         versePauseRef.current.wait(nextClip, 350);
@@ -826,10 +837,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     const playing = playClip(list[i], token, advance, advance, () => {
       setHighlightClip(list[i]);
       lastClipRef.current = { chapterKey, kind: list[i].kind, words: words(list[i]) };
+      const following = list[0]?.kind === 'sub' && i === 0 && afterSubIndexRef.current != null
+        ? afterSubIndexRef.current : i + 1;
+      prefetchStream(list[following], token);
     });
     for (let ahead = 1; ahead <= LOOK_AHEAD; ahead += 1) prefetch(list[i + ahead]);
     await playing;
-  }, [playClip, chapterKey, prefetch]);
+  }, [playClip, chapterKey, prefetch, prefetchStream]);
 
   playAtRef.current = playAt;
 

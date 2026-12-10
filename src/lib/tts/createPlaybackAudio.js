@@ -1,12 +1,36 @@
-// Phones grant playback to a media element, not to every future Audio().
-// Unlock once in the listener's tap and reuse this element for the whole run.
+import createMpegStream from '@/lib/tts/createMpegStream';
+
+// Keep a real media session open across verse boundaries, not merely the same
+// element. Browsers without MPEG streaming retain the ordinary MP3 player.
 export default function createPlaybackAudio() {
   const audio = new Audio();
   audio.preload = 'auto';
   audio.setAttribute('playsinline', '');
+  const stream = createMpegStream(audio);
+  const reset = () => {
+    stream?.reset();
+    audio.onended = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onloadedmetadata = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  };
   return {
     audio,
+    reset,
+    prefetch(prepared) { stream?.prefetch(prepared); },
+    async adopt(prepared, valid, continuing = false) {
+      const continuous = await stream?.adopt(prepared, valid, continuing);
+      if (!valid()) return null;
+      if (continuous) return continuous;
+      stream?.reset();
+      audio.onended = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onloadedmetadata = null;
+      audio.pause();
+      audio.volume = 1;
+      audio.src = prepared.source;
+      return audio;
+    },
     unlock() {
+      if (stream?.open()) { audio.play().catch(() => {}); return; }
       if (audio.getAttribute('src')) return;
       // Ten milliseconds of silent PCM, played synchronously before any lookup.
       const bytes = new Uint8Array(124);

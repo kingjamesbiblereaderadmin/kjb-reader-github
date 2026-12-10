@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import createPlaybackAudio from './createPlaybackAudio.js';
 import createVersePause from './createVersePause.js';
+
+const playbackSource = (await readFile(new URL('./createPlaybackAudio.js', import.meta.url), 'utf8'))
+  .replace(/^import .*;\n/gm, '').replace('export default function', 'function');
+const createPlaybackAudio = new Function('createMpegStream', `${playbackSource}; return createPlaybackAudio;`)(() => null);
 
 const bufferSource = (await readFile(new URL('./createClipBuffer.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\n/gm, '').replace('export default function', 'function');

@@ -47,6 +47,9 @@ export default function createClipBuffer(resolveUrl) {
       }
       if (entry.cancelled) return null;
       entry.source = source;
+      // Keep the downloaded bytes for the continuous stream. Appending the next
+      // MP3 while this one plays avoids ending the phone's playback session.
+      entry.bytes = bytes;
       // Timing and silence analysis improve following and trimming, but neither
       // is required to hear a downloaded file. A slow timing lookup must never
       // hold local/offline audio behind a network request.
