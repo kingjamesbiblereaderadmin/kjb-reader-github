@@ -141,7 +141,7 @@ const noIpa = results.filter((row) => ['no_english_entry', 'no_usable_english_ip
 const normalizeName = (value: string) => value.normalize('NFKD')
   .replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en')
   .replace(/[^a-z]/g, '');
-const confirmedSourceEntries = results.filter((row: any) =>
+const sourceIpaEntries = results.filter((row: any) =>
   row.status === 'sourced_ipa' && typeof row.sourceIpa === 'string' && row.sourceIpa.length > 0
 );
 function patternMatches(target: string, candidate: string) {
@@ -180,7 +180,7 @@ function patternMatches(target: string, candidate: string) {
   return { score, reasons };
 }
 const patternReviewItems = missing.map((row: any) => {
-  const candidates = confirmedSourceEntries.map((source: any) => {
+  const candidates = sourceIpaEntries.map((source: any) => {
     const match = patternMatches(row.spelling, source.spelling);
     return { source, ...match };
   }).filter(item => item.score >= 4)
@@ -223,7 +223,7 @@ const report = {
     unresolvedNamesReviewed: patternReviewItems.length,
     namesWithSourceComparisons: patternCandidateCount,
     namesWithoutUsefulPatternMatch: patternReviewItems.length - patternCandidateCount,
-    sourcePool: confirmedSourceEntries.length,
+    sourcePool: sourceIpaEntries.length,
     pronunciationGenerated: false,
     candidatesAreNotVerification: true,
     suffixGroups: patternSuffixGroups,
@@ -261,7 +261,7 @@ const lines = [
   `- Missing/unresolved names analysed: ${patternReviewItems.length}`,
   `- Names with at least one comparable Wiktionary English IPA entry: ${patternCandidateCount}`,
   `- Names without a useful spelling-pattern match: ${patternReviewItems.length - patternCandidateCount}`,
-  `- Comparison pool: ${confirmedSourceEntries.length} entries with English IPA`,
+  `- Comparison pool: ${sourceIpaEntries.length} entries with English IPA`,
   '- Pattern matches use spelling only (shared suffix, prefix or repeated name element). They do not infer IPA and cannot approve audio.',
   '',
   '### Most frequent unresolved spelling endings',
