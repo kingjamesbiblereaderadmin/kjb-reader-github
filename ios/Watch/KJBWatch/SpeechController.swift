@@ -462,12 +462,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         for (index, item) in verses.enumerated() where item.n >= (verse ?? 1) {
             if let heading = item.h {
                 #if os(tvOS)
-                // Keep the original stanza-heading spelling for AVSpeech. Do not inject
-                // a phonetic "Ah-lef" respelling, which can create the extra
-                // audible "ah" syllable the user reported.
-                let voiceHeading = heading.capitalized
-                    .replacingOccurrences(of: "Vau", with: "Vaw")
-                append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
+                // DIAGNOSTIC ISOLATION: omit only the spoken stanza heading on
+                // Apple TV while leaving verse text and all other platforms intact.
+                // If the transient disappears, the heading's synthesized audio
+                // or its punctuation boundary is implicated.
+                diagnostic("ISOLATION TEST: TV stanza heading omitted; verse=\(item.n); heading=\(heading.debugDescription)")
                 #else
                 let voiceHeading = heading.capitalized.replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
