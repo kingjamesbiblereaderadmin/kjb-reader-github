@@ -84,9 +84,20 @@ function syllableToIpa(syllable: string, markStress: boolean) {
   // "ɡræp" instead of "ɡreɪp".
   const long = s.match(/([aeiou])([bcdfgklmnprstvz])es?$/);
   if (long) longVowelAt = long.index ?? -1;
+  // The plural "es" of a name ("Levites", "Jebusites", "Kohathites"): the long
+  // vowel is already written, and the e is only the plural's silent e, so the
+  // syllable is one ("-vites" is /vaɪts/), not two ("-vi-tes"). Without this
+  // every "-ites" name carried a spurious extra syllable and came out
+  // "LEE-vy-tiss". Only after a consonant that is not a sibilant: where the
+  // plural really is a syllable of its own ("Moses", "sizes") the e stays.
+  if (long && s.endsWith('es') && /[bcdfgklmnprtv]es$/.test(s)) s = `${s.slice(0, -2)}s`;
   // Only a consonant before the final e makes it silent. Stripping it after a
-  // vowel turned "eye" into "ey" and read it "ee" instead of "eye".
-  if (s.length > 2 && s.endsWith('e') && /[bcdfgklmnprstvz]$/.test(s.slice(0, -1)) && /[aeiou]/.test(s.slice(0, -1))) s = s.slice(0, -1);
+  // vowel turned "eye" into "ey" and read it "ee" instead of "eye". A y counts
+  // as that consonant ("MAH-lye", "HOF-nye", "TAB-nye"): the e was left
+  // standing, so the syllable came out "laɪɪ" — an extra syllable after the
+  // vowel — instead of "laɪ". "eye" itself is the one written vowel-y spelling
+  // and keeps its e.
+  if (s !== 'eye' && s.length > 2 && s.endsWith('e') && /[bcdfgklmnprstvy]$/.test(s.slice(0, -1)) && /[aeiouy]/.test(s.slice(0, -1))) s = s.slice(0, -1);
 
   let out = '';
   let i = 0;
@@ -113,10 +124,13 @@ function syllableToIpa(syllable: string, markStress: boolean) {
     }
     if (rest[0] === 'y') {
       // A y before a vowel opens the syllable ("yuh", "yoo"); anywhere else it
-      // is the vowel itself, long when stressed ("NY", "JY") and short when not
-      // ("ly", "ny").
+      // is the vowel itself, and in these tables that vowel is always /aɪ/ —
+      // the Hebrew names ending "-ai" and "-i" are written with it (Bigvai
+      // "BIG-vy", Mahli "MAH-lye", Talmai "TAL-my"). Reading an unstressed one
+      // as /i/ gave "BIG-vee" and "MAH-lee". A name that really ends in /i/ is
+      // written "ee" (Bethany "BETH-uh-nee").
       if (i === 0 && isVowelLetter(rest[1] ?? '')) out += 'j';
-      else out += markStress ? 'aɪ' : 'i';
+      else out += 'aɪ';
       i += 1;
       continue;
     }
