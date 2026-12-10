@@ -743,7 +743,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
             aria-label={`Continue to the next chapter: ${autoContinue ? 'on' : 'off'}`}
             title={autoContinue ? 'Continue: on. Carries on into the next chapter' : 'Continue: off. Stops at the end of this chapter'}
             data-testid="tts-continue-btn"
-            className={`${CONTROL} gap-1.5 px-2.5 font-sans text-xs font-medium whitespace-nowrap ${autoContinue ? 'bg-accent/20 border-accent/40' : ''}`}
+            className={`${CONTROL} gap-1.5 pl-2.5 pr-3 font-sans text-xs font-medium whitespace-nowrap ${autoContinue ? 'bg-accent/20 border-accent/40' : ''}`}
           >
             <Repeat className="w-3.5 h-3.5" />
             {/* The word "Continue" is dropped where there is no room for it, but

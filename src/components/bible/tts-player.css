@@ -19,6 +19,10 @@
      including a short last row, instead of filling left-aligned grid cells. */
   .kjb-tts-options { display: flex; width: 100%; justify-content: center; align-self: center; }
   .kjb-tts-options > button { flex: 0 0 44px; width: 44px; padding-inline: 4px; }
+  /* The Continue switch keeps its state word ("On"/"Off") beside the icon, so
+     it sizes to its own content instead of the fixed 44px box: squeezed into
+     that width the word sat against the button's right edge. */
+  .kjb-tts-options > [data-testid='tts-continue-btn'] { flex: 0 0 auto; width: auto; padding-inline: 8px; }
   .kjb-tts-end > button { flex: 0 0 44px; width: 44px; padding-inline: 4px; }
   .kjb-tts-options .kjb-tts-label { display: none; }
   .kjb-tts-options > [data-testid='tts-download-progress'] { justify-content: center; }
