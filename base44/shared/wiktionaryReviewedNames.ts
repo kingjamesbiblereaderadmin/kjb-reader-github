@@ -33,6 +33,7 @@ balaam|Balaam|95939248|ˈbeɪləm|English
 barabbas|Barabbas|95939326|bəˈræbəs|English
 barak|Barak|95938416|ˈbɛərək|British/RP
 bartholomew|Bartholomew|95938822|bɑːˈθɒləmjuː|British/RP
+baruch|Baruch|95939206|ˈbä rəx|British/RP
 belial|Belial|92411927|ˈbiːli.əl|English
 ben|Ben|93486948|bɛn|English
 berea|Berea|93046820|bəˈriːə|English
@@ -132,6 +133,7 @@ manasses|Manasses|93543026|məˈnæsɪz|English
 marcus|Marcus|95937794|ˈmɑːkəs|British/RP
 matthias|Matthias|95938884|məˈθaɪəs|English
 media|Media|93872099|ˈmiːdɪə|English
+michal|Michal|95937968|miˈxɑl|English
 median|Median|93672460|ˈmiːdɪən|English
 megiddo|Megiddo|81972457|məˈɡɪdəʊ|English
 melchizedek|Melchizedek|93817880|mɛlˈkɪzədɛk|British/RP
