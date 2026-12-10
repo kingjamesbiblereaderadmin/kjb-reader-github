@@ -1,37 +1,55 @@
-import verseBandRects from '@/components/bible/playback/verseBandRects';
+const columnOf = (rect, columns) => columns.findIndex((column) => rect.right > column.left + 0.5 && rect.left < column.right - 0.5);
+const lineBoxTop = (rect, lineHeight) => rect.top - (lineHeight - rect.height) / 2;
 
-// A verse set inline inside a paragraph shares its printed lines with the
-// verses either side of it, so one full-width rectangle per column washed the
-// neighbours too. Each line gets its own rectangle instead, running only from
-// the verse's first word on that line to its last, and as tall as the line box
-// so the verse's own lines still meet in one continuous band.
-function lineRects(rects, columns, clip, lineHeight, padX) {
-  const placed = rects
-    .map((rect) => ({ rect, index: columns.findIndex((column) => rect.right > column.left + 0.5 && rect.left < column.right - 0.5) }))
-    .filter(({ index }) => index >= 0);
-  // Each column has its own line grid, measured from the words and not from a
-  // raised verse number, so a number cannot shift a line's band.
+// The band follows the shape the verse's words actually print in: one rectangle
+// per line, from the verse's left edge to the last word on that line, so a short
+// final line gives the band the same L shape the text has. The rectangles sit on
+// the paragraph's line grid, so the band holds the same air above the words as
+// below them instead of sitting on the glyph tops, and every side is padded a
+// little further so no letter touches an edge.
+function lineRects(rects, columns, clip, lineHeight, padX, padY, straightLeft) {
+  const words = rects.filter((rect) => !rect.cap && !rect.number);
+  const caps = rects.filter((rect) => rect.cap);
   const bases = columns.map((_, index) => {
-    const tops = placed.filter((item) => item.index === index && !item.rect.sup).map((item) => item.rect.top);
+    const tops = words.filter((rect) => columnOf(rect, columns) === index).map((rect) => lineBoxTop(rect, lineHeight));
     return tops.length ? Math.min(...tops) : null;
   });
   const lines = new Map();
-  for (const { rect, index } of placed) {
-    const base = bases[index] ?? rect.top;
-    const row = Math.round((rect.top - base) / lineHeight);
+  for (const rect of rects) {
+    // A drop cap is taller than a line and starts above it, so it never sets a
+    // line of its own; its width is taken from the verse's left edge instead.
+    if (rect.cap) continue;
+    const index = columnOf(rect, columns);
+    if (index < 0) continue;
+    const base = bases[index] ?? lineBoxTop(rect, lineHeight);
+    // The verse number rides above its line; it belongs to that line, never to
+    // one of its own.
+    const row = Math.max(0, Math.round((rect.top - base) / lineHeight));
     const key = `${index}:${row}`;
     const line = lines.get(key) || { index, row, base, left: rect.left, right: rect.right };
     line.left = Math.min(line.left, rect.left);
     line.right = Math.max(line.right, rect.right);
     lines.set(key, line);
   }
-  return [...lines.values()].flatMap((line) => {
+  const open = [...lines.values()];
+  // A verse printed in a row of its own begins at its number (or its drop cap),
+  // so all of its lines share that left edge and the rule down the side stays
+  // unbroken. A verse set inline in a paragraph begins where it begins and its
+  // following lines return to the column's edge, so each keeps its own.
+  const edge = columns.map((_, index) => {
+    const lefts = [
+      ...open.filter((line) => line.index === index).map((line) => line.left),
+      ...caps.filter((rect) => columnOf(rect, columns) === index).map((rect) => rect.left),
+    ];
+    return lefts.length ? Math.min(...lefts) : null;
+  });
+  return open.flatMap((line) => {
     const column = columns[line.index];
-    const left = Math.max(clip.left, column.left, line.left - padX);
+    const start = straightLeft ? (edge[line.index] ?? line.left) : line.left;
+    const left = Math.max(clip.left, column.left, start - padX);
     const right = Math.min(clip.right, column.right, line.right + padX);
-    // Rounded and one pixel tall so consecutive lines meet with no hairline.
-    const top = Math.max(clip.top, Math.round(line.base + line.row * lineHeight));
-    const bottom = Math.min(clip.bottom, Math.round(line.base + (line.row + 1) * lineHeight) + 1);
+    const top = Math.max(clip.top, Math.round(line.base + line.row * lineHeight - padY));
+    const bottom = Math.min(clip.bottom, Math.round(line.base + (line.row + 1) * lineHeight + padY));
     return right > left && bottom > top ? [{ left, top, width: right - left, height: bottom - top }] : [];
   });
 }
@@ -55,33 +73,32 @@ export default function collectVerseBand(target) {
     left: left + index * (columnWidth + gap), right: left + index * (columnWidth + gap) + columnWidth,
   }));
   const rects = [];
+  const push = (rect, flags) => {
+    if (rect.width > 0 && rect.height > 0) {
+      rects.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, ...flags });
+    }
+  };
   const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   for (let node; (node = walker.nextNode());) {
     if (!node.textContent.trim() || node.parentElement.closest('.kjb-dropcap-group, .kjb-fb-dropcap-group')) continue;
     range.selectNodeContents(node);
-    const sup = !!node.parentElement.closest('sup');
-    for (const rect of range.getClientRects()) {
-      if (rect.width > 0 && rect.height > 0) {
-        rects.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, sup });
-      }
-    }
+    const number = !!node.parentElement.closest('sup');
+    for (const rect of range.getClientRects()) push(rect, { number, cap: false });
   }
   target.querySelectorAll('.kjb-dropcap-group, .kjb-fb-dropcap-group').forEach((cap) => {
-    const rect = cap.getBoundingClientRect();
-    rects.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, sup: false });
+    push(cap.getBoundingClientRect(), { number: false, cap: true });
   });
   const hostBox = host.getBoundingClientRect();
   const own = getComputedStyle(target);
   const fontSize = parseFloat(own.fontSize) || 16;
-  // Paragraph mode only: a verse whose lines are shared with its neighbours.
-  // The drop-cap verse keeps one rectangle, because its floated capital sits
-  // outside the run and the band must cover it with the words.
+  // A verse set inline in a paragraph shares its printed lines with the verses
+  // either side of it, so its own left edge is used line by line rather than a
+  // straight one taken from its number.
   const inline = !target.querySelector('.kjb-dropcap-group, .kjb-fb-dropcap-group')
     && (target.classList.contains('inline') || !!target.closest('.kjb-fb-para'));
-  const bounds = inline
-    ? lineRects(rects, columns, hostBox, parseFloat(own.lineHeight) || fontSize * 2, fontSize * 0.25)
-    : verseBandRects(rects, columns, hostBox, fontSize * 0.45);
+  const bounds = lineRects(rects, columns, hostBox, parseFloat(own.lineHeight) || fontSize * 2,
+    fontSize * 0.25, fontSize * 0.15, !inline);
   return { host, row, bounds: bounds.map((rect) => ({
     left: rect.left - hostBox.left + host.scrollLeft, top: rect.top - hostBox.top + host.scrollTop,
     width: rect.width, height: rect.height,
