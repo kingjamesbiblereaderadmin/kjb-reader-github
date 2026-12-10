@@ -55,6 +55,14 @@
        narrower column with empty margins around it. */
     --kjb-frame-max: 1920px;
 
+    /* The playing band's left rule. It is painted as a background stripe, not a
+       box-shadow: a box-shadow is not repeated on a box that fragments (a verse
+       that runs on into the second column, or across a book page), so the rule
+       stopped partway down the band. A background is painted on every fragment,
+       so the rule always runs the band's full height. */
+    --kjb-speaking-rule-w: 3px;
+    --kjb-speaking-rule: linear-gradient(to right, hsl(var(--accent)) 0, hsl(var(--accent)) var(--kjb-speaking-rule-w), transparent var(--kjb-speaking-rule-w));
+
     /* Vibrant blue→indigo→purple theme (matches Verse of the Day style) */
     --background: 240 30% 99%;
     --foreground: 248 55% 8%;
@@ -115,6 +123,8 @@
     --sidebar-accent-foreground: 245 25% 88%;
     --sidebar-border: 250 20% 22%;
     --sidebar-ring: 255 80% 68%;
+    /* The dark band's rule is a shade heavier, as it always was. */
+    --kjb-speaking-rule-w: 4px;
   }
 }
 
@@ -951,11 +961,11 @@ html[data-kjb-listening] [data-kjb-app-footer] {
      highlighter, so no line or edge looks like a rounded box of its own. */
   background-color: hsl(var(--accent) / 0.10);
   background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
-  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  background-image: var(--kjb-speaking-rule);
   border-radius: 0;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  transition: background-color 220ms ease, box-shadow 220ms ease;
+  transition: background-color 220ms ease;
 }
 
 /* The superscription, the subscription and the closing note are one small
@@ -980,6 +990,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    on the text instead, which is what makes them read as "this is playing". */
 #kjb-end-anchor.kjb-speaking {
   background-color: transparent;
+  background-image: none;
   box-shadow: none;
 }
 /* The subscription and the colophon are washed word by word (.kjb-speaking-note
@@ -994,7 +1005,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 #kjb-subscript-anchor.kjb-speaking,
 #kjb-colophon-anchor.kjb-speaking {
   background-color: hsl(var(--accent) / 0.10);
-  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  background-image: var(--kjb-speaking-rule);
 }
 /* The words inside those two lines carried their own wash as well, so the
    superscription and the postscript showed two shades stacked while they were
@@ -1010,7 +1021,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 .dark #kjb-subscript-anchor.kjb-speaking,
 .dark #kjb-colophon-anchor.kjb-speaking {
   background-color: hsl(var(--accent) / 0.28);
-  box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.28);
 }
 /* The book name, the chapter line, the running heads, the Hebrew stanza names
    and the closing marker are all short, tight runs of type. They take exactly
@@ -1029,7 +1040,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 #kjb-end-anchor .kjb-end-marker {
   background-color: hsl(var(--accent) / 0.14);
   background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
-  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  background-image: var(--kjb-speaking-rule);
   border-radius: 0;
   /* Room above and below only. Horizontal padding with a matching negative
      margin would widen these boxes past their column, and the app frame clips
@@ -1074,7 +1085,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 .dark .kjb-speaking {
   background-color: hsl(var(--accent) / 0.28);
   background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
-  box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.28);
 }
 .dark .kjb-speaking-note {
   background-color: hsl(var(--accent) / 0.32);
@@ -1088,7 +1099,6 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 .dark #kjb-end-anchor .kjb-end-marker {
   background-color: hsl(var(--accent) / 0.28);
   background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
-  box-shadow: inset 4px 0 0 hsl(var(--accent));
 }
 
 /* Drop-cap verses keep the same left rule as every other verse. The player
@@ -1112,7 +1122,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   display: flow-root;
   background-color: hsl(var(--accent) / 0.10);
   background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
-  box-shadow: inset 3px 0 0 hsl(var(--accent));
+  background-image: var(--kjb-speaking-rule);
   border-radius: 0;
   /* The same room above and below that every other paragraph verse gets from
      its line fragments, so a drop-cap verse's band is exactly as tall as the
@@ -1123,12 +1133,13 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 .dark :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
   background-color: hsl(var(--accent) / 0.28);
   background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
-  box-shadow: inset 4px 0 0 hsl(var(--accent)), 0 0 0 1px hsl(var(--accent) / 0.28);
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.28);
 }
 /* The body's own per-line wash and rule are dropped inside that one box, so
    nothing is painted twice. */
 :not(.kjb-two-col) > span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) > [data-kjb-verse-body].kjb-speaking {
   background-color: transparent;
+  background-image: none;
   box-shadow: none;
 }
 /* Every verse — the drop-cap verse included — is one solid band painted on the
@@ -1152,6 +1163,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
      is what reached into the lines above and below, where the neighbouring
      verses are printed. */
   padding-block: 0.35em;
+  background-image: none;
   box-shadow: none;
   border-radius: 0;
   background-color: hsl(var(--accent) / 0.10);
@@ -1208,7 +1220,10 @@ html[data-kjb-listening] [data-kjb-app-footer] {
      nothing on the page moves. */
   background-color: hsl(var(--accent) / 0.14);
   background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
-  background-image: none;
+  background-image: var(--kjb-speaking-rule);
+  /* Kept as well as the stripe: whichever of the two a fragmented column
+     fragment honours, the rule is drawn — and where both paint they are the
+     same colour, so nothing looks doubled. */
   box-shadow: inset 3px 0 0 hsl(var(--accent));
   border-radius: 0;
   padding-block: 0.3em;
@@ -1236,6 +1251,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
    stay clear instead of sharing the verse's highlight. */
 #kjb-subscript-anchor:has(+ span.kjb-speaking) {
   background-color: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
 }
 #kjb-subscript-anchor:has(+ span.kjb-speaking) .kjb-speaking-note {
@@ -1286,7 +1302,7 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   .dark .kjb-two-col > span > [data-kjb-verse-body].kjb-speaking .kjb-dropcap-group,
   span.inline.kjb-speaking .kjb-dropcap-group,
   .dark span.inline.kjb-speaking .kjb-dropcap-group { background-color: transparent !important; background-image: none !important; }
-  .kjb-speaking { background-color: transparent; box-shadow: none; }
+  .kjb-speaking { background-color: transparent; background-image: none; box-shadow: none; }
 }
 /* Two-column gap fix (Amos 1): in narrow columns every pixel of line width
    counts. box-decoration-clone repeated the verse's side padding on EVERY
