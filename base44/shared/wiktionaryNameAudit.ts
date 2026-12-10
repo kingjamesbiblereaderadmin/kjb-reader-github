@@ -92,9 +92,9 @@ async function fetchBiblicalAppendixNames() {
     titles: 'Appendix:Biblical names', format: 'json', formatversion: '2', maxlag: '5',
   }).toString();
   const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
-  if (!response.ok) throw new Error(\`Wiktionary biblical appendix lookup failed (\${response.status})\`);
+  if (!response.ok) throw new Error(`Wiktionary biblical appendix lookup failed (${response.status})`);
   const data = await response.json();
-  if (data.error) throw new Error(\`Wiktionary biblical appendix lookup failed: \${data.error.code}\`);
+  if (data.error) throw new Error(`Wiktionary biblical appendix lookup failed: ${data.error.code}`);
   const page = data.query?.pages?.[0];
   const content = page?.revisions?.[0]?.slots?.main?.content || '';
   const names = new Map<string, string>();
