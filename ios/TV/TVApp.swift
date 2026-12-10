@@ -24,6 +24,10 @@ struct KJBTVApp: App {
                     // Keep the production audio-session preparation, but leave
                     // focus-sound suppression completely disabled for this test.
                     speech.prepareAudio()
+                    // Install focus-sound interception before the first Play
+                    // so the diagnostic covers the initial focus transition.
+                    TVFocusSound.installIfNeeded()
+                    TVFocusSound.silenced = false
                 }
                 // Owner 2026-12-08: the system's focus click is held back while
                 // the voice is reading, so narration is not dotted with it. It
