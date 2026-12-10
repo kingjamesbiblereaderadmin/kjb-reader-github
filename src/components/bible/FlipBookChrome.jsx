@@ -20,6 +20,16 @@ export default function FlipBookChrome({ controls, viewControl, where, onPreviou
     observer.observe(footer, { box: 'border-box' });
     return () => observer.disconnect();
   }, [onFooterHeight]);
+  const locationRef = refs.location;
+  useLayoutEffect(() => {
+    const location = locationRef.current;
+    if (!location) return undefined;
+    const measure = () => onLocationHeight(Math.ceil(location.getBoundingClientRect().height));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(location, { box: 'border-box' });
+    return () => observer.disconnect();
+  }, [locationRef, onLocationHeight]);
   return (
     <div className="kjb-fb-chrome" data-kjb-book-controls>
       <div ref={refs.location} className="kjb-reader-toolbar kjb-book-location" role="group" aria-label="Choose passage" />
