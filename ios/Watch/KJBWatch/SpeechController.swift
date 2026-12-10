@@ -91,8 +91,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             message.hasPrefix("DELEGATE DID CANCEL") ||
             message.hasPrefix("AUDIO INTERRUPTION") ||
             message.hasPrefix("AUDIO ROUTE CHANGE") ||
+            message.hasPrefix("AUDIO MEDIA SERVICES RESET") ||
             message.hasPrefix("TV AUDIO ACTIVATION") ||
             message.hasPrefix("TV AUDIO ACTIVE") ||
+            message.hasPrefix("TV AUDIO ACTIVATION FAILED") ||
             message.hasPrefix("TV SPEECH QUEUED")
         guard useful else { return }
         #endif
@@ -606,34 +608,25 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
 
         #if os(tvOS)
-        // Wait for asynchronous session activation before submitting speech.
-        // This keeps the main actor responsive and avoids racing AVSpeech
-        // against the audio-route transition.
-        Task { @MainActor [weak self] in
-            guard let self, self.generation == request else { return }
-            self.diagnostic("TV AUDIO ACTIVATION BEGIN: \\(self.audioSnapshot())")
-            // tvOS does not expose AVAudioSession.activate(options:).
-            // Run its supported synchronous activation off the main actor,
-            // then return to the main actor before submitting speech.
-            let activationError = await Task.detached(priority: .userInitiated) { () -> String? in
-                let session = AVAudioSession.sharedInstance()
-                do {
-                    try session.setCategory(.playback, mode: .default, options: [])
-                    try session.setActive(true)
-                    return nil
-                } catch {
-                    return error.localizedDescription
-                }
-            }.value
-            guard self.generation == request else { return }
-            if let activationError {
-                self.note("Audio session could not start: \\(activationError)")
-                self.diagnostic("TV AUDIO ACTIVATION FAILED: \\(activationError)")
-                self.completion = nil
-                return
-            }
-            self.diagnostic("TV AUDIO ACTIVE: \\(self.audioSnapshot())")
+        // start() is MainActor-isolated. Configure and activate the tvOS
+        // session synchronously on that actor before submitting speech.
+        // Moving AVAudioSession.sharedInstance() and its state changes into a
+        // detached task creates an unnecessary cross-thread session handoff
+        // immediately before AVSpeechSynthesizer starts its audio pipeline.
+        diagnostic("TV AUDIO ACTIVATION BEGIN: \(audioSnapshot())")
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default, options: [])
+            try session.setActive(true)
+            guard generation == request else { return }
+            diagnostic("TV AUDIO ACTIVE: \(audioSnapshot())")
             queueSpeech()
+        } catch {
+            guard generation == request else { return }
+            note("Audio session could not start: \(error.localizedDescription)")
+            diagnostic("TV AUDIO ACTIVATION FAILED: \(error.localizedDescription)")
+            completion = nil
+            return
         }
         #else
         queueSpeech()
