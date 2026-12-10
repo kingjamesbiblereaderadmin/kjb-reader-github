@@ -20,7 +20,10 @@
   }
   html [data-kjb-reading-chapter] .kjb-reader-content [data-kjb-verse-body].inline {
     padding: var(--kjb-speaking-pad-y) var(--kjb-speaking-pad-x) !important;
-    line-height: 2.4;
+    /* Paragraph mode has no verse-level gap to open, so the room above and
+       below each verse comes from its line spacing: a wide leading keeps the
+       playing band clear of the verse printed on the lines either side. */
+    line-height: 2.8;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
@@ -64,7 +67,9 @@
   }
   .kjb-fb-flow .kjb-fb-para {
     padding-block: 0.75em;
-    line-height: 2.4;
+    /* Same wide leading as the reader's paragraph mode, so the band in the
+       printed pages is clear of the neighbouring lines too. */
+    line-height: 2.8;
   }
   .kjb-fb-flow .kjb-fb-endmark { padding-bottom: var(--kjb-speaking-pad-y); }
   .kjb-fb-para > :is([data-fbv], [data-fbv-tail]) {
