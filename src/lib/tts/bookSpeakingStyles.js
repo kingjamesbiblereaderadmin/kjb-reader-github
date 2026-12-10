@@ -39,10 +39,11 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   return `
     ${paint.join(', ')} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
     ${darkPaint} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
-    ${run} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: 0.45em; box-shadow: none !important; border-radius: 0 !important; -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important; }
+    ${run} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: 0.35em; box-shadow: none !important; border-radius: 0 !important; -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important; }
     .dark ${run} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
-    ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0; }
+    ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: 0.35em; margin-block: -0.35em; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0; }
     .dark ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
+    ${owner}.kjb-fb-para { padding-block: 0.35em !important; margin-block: -0.35em !important; }
     ${run} .kjb-verse-text, ${run} .kjb-fb-dropcap, ${run} mark { background: transparent !important; color: inherit; }
     ${owner} ${clip},
     ${owner} .kjb-verse-text, ${owner} .kjb-fb-dropcap-group,
