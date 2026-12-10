@@ -13,7 +13,7 @@
 import { readSense, learnedSense, blessedSense, cursedSense } from './speechSenseRepairs.ts';
 import { SENSE_WORD_IPA } from './senseReadings.ts';
 
-const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved|present|record|rebel|uses|use|increase|perfect|close|torment)\b/gi;
+const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved|present|record|rebel|uses|use|increase|perfect|close|torment|excuse|separate|object)\b/gi;
 
 // Words that settle which sense a spelling carries. Every branch below returns
 // an explicit respelling — never the bare word — because leaving it bare let the
@@ -179,6 +179,21 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // torment of a scorpion" is the noun. ──
     case 'torment':
       return /^(?:us|me|them|him|her|thee|you)$/.test(next) ? 'tor-ment' : word;
+    // ── excuse: "began to make excuse" is the noun (the hiss); "we excuse
+    // ourselves unto you" is the verb and keeps the printed word. ──
+    case 'excuse':
+      return /^(?:make|made)$/.test(prev) ? 'ex-kyoos' : word;
+    // ── separate: "the separate place", "the separate cities" and "be ye
+    // separate" are the adjective (SEP-uh-rut); "separate thyself", "shall
+    // separate us" are the verb and keep the printed word. ──
+    case 'separate':
+      if (/^(?:place|places|cities|city)$/.test(next)) return 'sep-rat';
+      if (/\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$/i.test(before)) return 'sep-rat';
+      return word;
+    // ── object: "and object, if they had ought against me" is the verb
+    // (ob-JECT); the noun keeps the printed word. ──
+    case 'object':
+      return /^(?:and|to|shall|will|may|might|can|could|would)$/.test(prev) ? 'ob-ject' : word;
     // ── -ed words the AV gives a syllable of their own ──
     case 'blessed':
       return blessedSense(before, after);
@@ -317,7 +332,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurts)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurts|ex-kyoos|sep-rat|ob-ject)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;

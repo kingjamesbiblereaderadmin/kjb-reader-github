@@ -42,6 +42,15 @@ export const SENSE_IPA: Record<string, string> = {
   // keeps the printed word (DEZ-ert).
   'dih-zurt': 'dɪˈzɜːt',
   'dih-zurts': 'dɪˈzɜːts',
+  // excuse: the noun, "began to make excuse" (the hiss). The verb, "we excuse
+  // ourselves unto you", keeps the printed word and its buzz.
+  'ex-kyoos': 'ɪkˈskjuːs',
+  // separate: the adjective, "the separate place", "be ye separate"
+  // (SEP-uh-rut). The verb, "separate thyself", keeps the printed word.
+  'sep-rat': 'ˈsɛpərət',
+  // object: the verb, "and object, if they had ought against me" (ob-JECT).
+  // The noun keeps the printed word and its first-syllable stress.
+  'ob-ject': 'əbˈdʒɛkt',
 };
 
 // Words whose AV sense never changes, so no context rule is needed: the printed
@@ -63,4 +72,9 @@ export const SENSE_WORD_IPA: Record<string, string> = {
   // clung) and "drave" (drove).
   clave: 'kleɪv',
   drave: 'dreɪv',
+  // Every "conduct" in the AV is the verb, "to conduct him forth in peace"
+  // (con-DUCT); the noun does not appear.
+  conduct: 'kənˈdʌkt',
+  // Both "decrease" are the verb, "he must increase, but I must decrease".
+  decrease: 'dɪˈkriːs',
 };
