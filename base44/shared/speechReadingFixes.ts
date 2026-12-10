@@ -21,6 +21,13 @@
 export const SPEECH_READING_FIXES: Record<string, { ipa: string; soundsLike: string }> = {
   grapegatherers: { ipa: 'ˈɡreɪpˌɡæðərəz', soundsLike: 'GRAYP-gath-uh-rerz' },
   zarephath: { ipa: 'ˈzærəfæθ', soundsLike: 'ZAIR-uh-fath' },
+  // "tares" (the weeds of the parable) is "tairz", rhyming with airs — the
+  // voice read it as "tears", the weeping sense. Not a dictionary entry the
+  // engine picks between, so the reading is written in.
+  tares: { ipa: 'teəz', soundsLike: 'TAIRZ (rhymes with airs)' },
+  // "hereunto" is "heer-un-TOO", not the letters run together the voice made
+  // of it. The stress falls on the last syllable, as in "unto".
+  hereunto: { ipa: 'ˌhɪərʌnˈtuː', soundsLike: 'heer-un-TOO' },
 };
 
 export const SPEECH_READING_FIX_IPA: Record<string, string> = Object.fromEntries(

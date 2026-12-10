@@ -1,12 +1,12 @@
 const columnOf = (rect, columns) => columns.findIndex((column) => rect.right > column.left + 0.5 && rect.left < column.right - 0.5);
 const lineBoxTop = (rect, lineHeight) => rect.top - (lineHeight - rect.height) / 2;
 
-// The band follows the shape the verse's words actually print in: one rectangle
-// per line, from the verse's left edge to the last word on that line, so a short
-// final line gives the band the same L shape the text has. The rectangles sit on
-// the paragraph's line grid, so the band holds the same air above the words as
-// below them instead of sitting on the glyph tops, and every side is padded a
-// little further so no letter touches an edge.
+// The band is built one rectangle per printed line: it starts where the verse's
+// own text starts on that line and runs to the column's right margin, so every
+// line of the band ends on the same straight edge. The rectangles sit on the
+// paragraph's line grid, so the band holds the same air above the words as below
+// them instead of sitting on the glyph tops, and the left edge is padded a little
+// further so no letter touches it.
 function lineRects(rects, columns, clip, lineHeight, padX, padY, straightLeft) {
   const words = rects.filter((rect) => !rect.cap && !rect.number);
   const caps = rects.filter((rect) => rect.cap);
@@ -26,9 +26,8 @@ function lineRects(rects, columns, clip, lineHeight, padX, padY, straightLeft) {
     // one of its own.
     const row = Math.max(0, Math.round((rect.top - base) / lineHeight));
     const key = `${index}:${row}`;
-    const line = lines.get(key) || { index, row, base, left: rect.left, right: rect.right };
+    const line = lines.get(key) || { index, row, base, left: rect.left };
     line.left = Math.min(line.left, rect.left);
-    line.right = Math.max(line.right, rect.right);
     lines.set(key, line);
   }
   const open = [...lines.values()];
@@ -47,7 +46,12 @@ function lineRects(rects, columns, clip, lineHeight, padX, padY, straightLeft) {
     const column = columns[line.index];
     const start = straightLeft ? (edge[line.index] ?? line.left) : line.left;
     const left = Math.max(clip.left, column.left, start - padX);
-    const right = Math.min(clip.right, column.right, line.right + padX);
+    // Every line runs on to the column's right margin, not to the last word it
+    // happens to carry: a justified column ends its lines on one straight edge,
+    // and a band that stopped at each line's final word left a ragged side that
+    // read as a different shape from line to line. The extra paper it covers is
+    // the margin's own air, so the band's edges line up down the paragraph.
+    const right = Math.min(clip.right, column.right);
     const top = Math.max(clip.top, Math.round(line.base + line.row * lineHeight - padY));
     const bottom = Math.min(clip.bottom, Math.round(line.base + (line.row + 1) * lineHeight + padY));
     return right > left && bottom > top ? [{ left, top, width: right - left, height: bottom - top }] : [];
