@@ -565,6 +565,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             made.voice = nil
             #elseif os(watchOS)
             made.voice = Self.watchVoice()
+            #elseif os(tvOS)
+            // Diagnostic isolation: let the tvOS simulator select its own
+            // default voice instead of querying its failing voice catalogue.
+            made.voice = nil
             #else
             made.voice = Self.standardBritishVoice()
             #endif
