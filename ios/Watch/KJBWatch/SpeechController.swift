@@ -612,25 +612,29 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // against the audio-route transition.
         Task { @MainActor [weak self] in
             guard let self, self.generation == request else { return }
-            let session = AVAudioSession.sharedInstance()
-            do {
-                try session.setCategory(.playback, mode: .default, options: [])
-                self.diagnostic("TV AUDIO ACTIVATION BEGIN: \(self.audioSnapshot())")
-                let activated = try await session.activate(options: [])
-                guard self.generation == request else { return }
-                guard activated else {
-                    self.note("Audio session activation was not granted by the system")
-                    self.completion = nil
-                    return
+            self.diagnostic("TV AUDIO ACTIVATION BEGIN: \\(self.audioSnapshot())")
+            // tvOS does not expose AVAudioSession.activate(options:).
+            // Run its supported synchronous activation off the main actor,
+            // then return to the main actor before submitting speech.
+            let activationError = await Task.detached(priority: .userInitiated) { () -> String? in
+                let session = AVAudioSession.sharedInstance()
+                do {
+                    try session.setCategory(.playback, mode: .default, options: [])
+                    try session.setActive(true)
+                    return nil
+                } catch {
+                    return error.localizedDescription
                 }
-                self.diagnostic("TV AUDIO ACTIVE: \(self.audioSnapshot())")
-                queueSpeech()
-            } catch {
-                guard self.generation == request else { return }
-                self.note("Audio session could not start: \(error.localizedDescription)")
-                self.diagnostic("TV AUDIO ACTIVATION FAILED: \(error.localizedDescription)")
+            }.value
+            guard self.generation == request else { return }
+            if let activationError {
+                self.note("Audio session could not start: \\(activationError)")
+                self.diagnostic("TV AUDIO ACTIVATION FAILED: \\(activationError)")
                 self.completion = nil
+                return
             }
+            self.diagnostic("TV AUDIO ACTIVE: \\(self.audioSnapshot())")
+            queueSpeech()
         }
         #else
         queueSpeech()
