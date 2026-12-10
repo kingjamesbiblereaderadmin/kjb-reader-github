@@ -139,7 +139,7 @@ const noIpa = results.filter((row) => ['no_english_entry', 'no_usable_english_ip
 // generator. It links unresolved spellings to existing Wiktionary English
 // entries with source IPA when they share visible spelling structures.
 const normalizeName = (value: string) => value.normalize('NFKD')
-  .replace(/\\p{Diacritic}/gu, '').toLocaleLowerCase('en')
+  .replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en')
   .replace(/[^a-z]/g, '');
 const confirmedSourceEntries = results.filter((row: any) =>
   row.status === 'sourced_ipa' && typeof row.sourceIpa === 'string' && row.sourceIpa.length > 0
@@ -170,8 +170,8 @@ function patternMatches(target: string, candidate: string) {
       break;
     }
   }
-  const aParts = target.toLocaleLowerCase('en').split(/[-\\s]+/).filter(part => part.length >= 4);
-  const bParts = candidate.toLocaleLowerCase('en').split(/[-\\s]+/).filter(part => part.length >= 4);
+  const aParts = target.toLocaleLowerCase('en').split(/[-\s]+/).filter(part => part.length >= 4);
+  const bParts = candidate.toLocaleLowerCase('en').split(/[-\s]+/).filter(part => part.length >= 4);
   const shared = aParts.find(part => bParts.includes(part));
   if (shared && !reasons.some(reason => reason.includes(shared))) {
     reasons.push(`shared name element ${shared}`);
