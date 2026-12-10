@@ -219,13 +219,13 @@
    page, so the same width fills that one page. */
 .kjb-book-location { position: absolute; top: 6px; left: 12px; right: auto; width: calc(var(--fb-page-width, 100%) - 12px); display: flex; align-items: center; gap: 2px; }
 .kjb-book-location > div { min-width: 0; }
-/* The compact book label uses the remaining width; chapter and verse
-   selectors retain their natural widths and never get squeezed into ellipses. */
+/* The full formal book name uses all width left after the chapter and
+   verse selectors. It wraps onto additional lines rather than clipping. */
 .kjb-book-location > div:first-child { min-width: 0; max-width: none; flex: 1 1 0%; }
 .kjb-book-location > div:not(:first-child) { flex: 0 0 auto; }
 .kjb-book-location button { height: auto; min-height: 44px; padding-inline: 10px; }
-.kjb-book-location button span { min-width: 0; }
-.kjb-book-location > div:first-child button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kjb-book-location > div:first-child button { min-width: 0; }
+.kjb-book-location > div:first-child button span { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 .kjb-book-location > div + div { border-left: 1px solid var(--fb-rule); }
 .kjb-book-view-control { position: absolute; top: 6px; right: 12px; }
 .kjb-book-view-control .kjb-book-toggle-row { margin: 0; }
@@ -302,10 +302,9 @@
   /* One page here, so the row keeps the page's full width and only gives the
      last 52px to the view switch. */
   .kjb-book-location { left: 6px; right: 52px; width: auto; gap: 0; }
-  /* The book's name takes whatever the chapter and verse buttons leave, so the
-     full printed title spreads along the row instead of being squeezed into a
-     narrow column that wrapped it down over four lines. */
-  .kjb-book-location > div:first-child { max-width: none; flex: 1 1 auto; }
+  /* Keep the full formal title in the remaining row width. It may wrap,
+     while chapter and verse controls keep their own compact widths. */
+  .kjb-book-location > div:first-child { min-width: 0; max-width: none; flex: 1 1 0%; }
   .kjb-book-location > div:not(:first-child) { flex: 0 0 auto; }
   .kjb-book-location button { padding-inline: 6px; gap: 3px; font-size: 0.7rem; }
   .kjb-book-view-control { right: 4px; }
