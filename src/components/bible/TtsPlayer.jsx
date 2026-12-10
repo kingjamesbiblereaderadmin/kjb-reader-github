@@ -367,7 +367,9 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       // never left sitting at the foot of the screen. A wider screen carries on
       // in place, and only lifts the verse to the top once it has reached the
       // foot of the page, so the reading flows instead of jumping every verse.
-      if (isMobile() || sitsLow(el)) alignToTop(el);
+      // A pilcrow (¶) verse opens a new paragraph, so it always comes to the
+      // top: the reading starts its paragraph from the same place every time.
+      if (el.closest('[data-pilcrow="true"]') || isMobile() || sitsLow(el)) alignToTop(el);
       else revealElement(el);
     };
 
