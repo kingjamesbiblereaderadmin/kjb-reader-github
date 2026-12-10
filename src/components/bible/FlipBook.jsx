@@ -463,7 +463,11 @@ export default React.forwardRef(function FlipBook({
     // from the chapter before it), that page IS where the voice is: turning to
     // the new chapter's opening page for the announcement pulled the book off
     // the words being read. Stay on it.
-    const target = spokenAt === 'intro' ? (carry ? page : 0)
+    // The announcement names the chapter the reading is starting, so the book
+    // turns to the text page that prints that title — never to the cover pages
+    // in front of it. It used to open on the cover (page 0) and speak the
+    // chapter over the title page, leaving the flip until verse 1.
+    const target = spokenAt === 'intro' ? (carry ? page : front.length)
       : spokenAt === 'end' ? pageCount - 1 : pageOf(spokenAt, progress, completed);
     if (target == null) return undefined;
     // A bridged handover leaves the chapter's own first page already printed on
