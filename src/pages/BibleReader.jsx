@@ -2134,14 +2134,14 @@ export default function BibleReader() {
           verse text below, as a printed Bible does. It rides in the anchored
           band with the heading, so the two never come apart while scrolling. */}
       {!isViewingTitlePage && (!(filterMode && selectedVerses.size > 0) || chapterSubscript) && (
-        <div aria-hidden="true" className="kjb-heading-rule mt-3" />
+        <div aria-hidden="true" className="kjb-heading-rule mt-4" />
       )}
       </AnchoredReaderBand>
       )}
 
       <div
         ref={readerContentRef}
-        className={`kjb-reader-content leading-loose text-foreground ${columnMode ? 'mt-3' : '' } ${fontFamily === 'cursive' ? 'cursive-em-style' : ''}`}
+        className={`kjb-reader-content leading-loose text-foreground mt-3 pt-3 ${fontFamily === 'cursive' ? 'cursive-em-style' : ''}`}
         style={{ fontSize: `${zoomLevel / 100 * 1.125}rem`, lineHeight: zoomLevel > 100 ? '1.8' : '1.6', ...(fontFamily !== 'cursive' ? { fontFamily: getFontFamilyValue(fontFamily) } : {}) }}
       >
         {loading && <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-accent" /></div>}
