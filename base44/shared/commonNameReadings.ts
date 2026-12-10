@@ -1,14 +1,9 @@
-// Whole-word readings for every name in the text that had none.
+// Whole-word fallback readings for names in the Bible text that otherwise
+// receive an unreliable default reading from the speech engine.
 //
-// These are the app's own readings, written from the standard English
-// pronunciation of each name. They are NOT dictionary quotations and are not
-// marked verified: Wiktionary (wiktionaryIpa.ts) and Moby Pronunciator II
-// (mobyIpaNames.ts) still win wherever they have an entry, and this table only
-// fills the gap for names that fell through both.
-//
-// British IPA, matching the recording voice. Keys are lower case, and a name
-// the Authorised Version hyphenates ("Beth-el") is keyed as the one word the
-// spoken text joins it into ("bethel").
+// These are app-authored IPA fallbacks, not dictionary quotations or verified
+// pronunciations. Wiktionary IPA takes priority whenever a reviewed English
+// entry is available. No Moby or other unapproved dictionary data is used here.
 export const COMMON_NAME_IPA: Record<string, string> = {
   // Genesis to Deuteronomy
   eden: 'ˈiːdən',
