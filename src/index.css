@@ -1064,6 +1064,18 @@ html.kjb-native-ios select {
 .kjb-speaking .kjb-dropcap-letter {
   background: transparent !important;
 }
+/* Paragraph mode: the verse is one inline run of text, so its wash paints the
+   lines but not the floated capital — a float escapes an inline box's
+   background, which left the big letter unwashed inside a highlighted
+   paragraph. The capital carries the same wash itself, so the paragraph reads
+   as one band from the letter to its last line. (Line mode needs nothing here:
+   its verse body is a block, which already paints behind the float.) */
+[data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group {
+  background-color: hsl(var(--accent) / 0.10) !important;
+}
+.dark [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group {
+  background-color: hsl(var(--accent) / 0.28) !important;
+}
 /* Every verse — the drop-cap verse included — is one solid band painted on the
    verse body, so the number, the capital and the words share a single wash
    instead of a stack of per-line strips. */
