@@ -148,6 +148,18 @@ export default function BibleReader() {
     return () => root.removeAttribute('data-kjb-read-fill');
   }, [flipbookOpen]);
 
+  // While the reading is being spoken, the app's navigation bars step out of
+  // the way: the verses then fill the screen down to the bottom edge instead of
+  // stopping above a bar of buttons. A flag on <html> leaves the saved footer
+  // mode alone, so the bars return exactly as they were when playback stops.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-kjb-listening', ttsActive);
+    // Panels and the reading area re-measure against the space that is left.
+    window.dispatchEvent(new Event('kjb-footer-mode-change'));
+    return () => root.removeAttribute('data-kjb-listening');
+  }, [ttsActive]);
+
   // Master switch for the Listen player (Settings -> Audio).
   // isTtsAvailable() keeps the whole player out of the native app shells until
   // the feature is signed off (see src/lib/tts/voices.js).

@@ -863,6 +863,15 @@ html.kjb-native-ios select {
   pointer-events: none;
 }
 
+/* Listening: the app's navigation bars step out of the way while the reading is
+   being spoken, so nothing sits over the verses at the foot of the screen and
+   the page can follow the voice all the way down. The saved footer mode is
+   untouched — the bars come back as they were the moment playback stops. */
+html[data-kjb-listening] [data-kjb-footer-dock],
+html[data-kjb-listening] [data-kjb-app-footer] {
+  display: none !important;
+}
+
 /* The reader's horizontal rules: the line under the toolbar and the line under
    the chapter heading / superscription / stanza names. Defined once so both
    stay equally visible. In light mode the border colour is a hairline on paper;
