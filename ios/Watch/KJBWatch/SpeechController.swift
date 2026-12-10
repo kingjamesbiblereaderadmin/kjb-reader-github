@@ -494,7 +494,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 // a phonetic "Ah-lef" respelling, which can create the extra
                 // audible "ah" syllable the user reported.
                 let voiceHeading = heading.capitalized
-                    .replacingOccurrences(of: "Aleph", with: "Aleph", options: [.caseInsensitive])
                     .replacingOccurrences(of: "Vau", with: "Vaw")
                 append(voiceHeading, kind: .heading(item.n), display: heading.uppercased())
                 #else
