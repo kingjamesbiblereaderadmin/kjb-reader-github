@@ -3,13 +3,15 @@ import FlipBookNavigation from '@/components/bible/FlipBookNavigation';
 
 const SLOT_NAMES = ['location', 'tools', 'context', 'player'];
 
-export default function FlipBookChrome({ controls, viewControl, where, onPrevious, onNext, canPrevious, canNext, busy, onFooterHeight }) {
+export default function FlipBookChrome({ controls, viewControl, where, onPrevious, onNext, canPrevious, canNext, busy, onFooterHeight, onLocationHeight }) {
   const [slots, setSlots] = useState({});
   const footerRef = useRef(null);
+  const locationElementRef = useRef(null);
   // Stable per slot: an inline ref callback is re-created on every render, which
   // makes React detach and re-attach it each time — and since attaching stores
   // the node in state, that would re-render forever.
   const refs = useMemo(() => Object.fromEntries(SLOT_NAMES.map((name) => [name, (node) => {
+    if (name === 'location') locationElementRef.current = node;
     setSlots((current) => current[name] === node ? current : { ...current, [name]: node });
   }])), []);
   useLayoutEffect(() => {
@@ -20,16 +22,15 @@ export default function FlipBookChrome({ controls, viewControl, where, onPreviou
     observer.observe(footer, { box: 'border-box' });
     return () => observer.disconnect();
   }, [onFooterHeight]);
-  const locationRef = refs.location;
   useLayoutEffect(() => {
-    const location = locationRef.current;
+    const location = locationElementRef.current;
     if (!location) return undefined;
     const measure = () => onLocationHeight(Math.ceil(location.getBoundingClientRect().height));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(location, { box: 'border-box' });
     return () => observer.disconnect();
-  }, [locationRef, onLocationHeight]);
+  }, [slots.location, onLocationHeight]);
   return (
     <div className="kjb-fb-chrome" data-kjb-book-controls>
       <div ref={refs.location} className="kjb-reader-toolbar kjb-book-location" role="group" aria-label="Choose passage" />
