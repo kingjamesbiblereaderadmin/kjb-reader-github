@@ -776,6 +776,9 @@ private struct TVReader: View {
     /// Stanza headings move into the docked strip once their spoken name is complete.
     @State private var transferredStanzas: Set<Int> = []
 
+    /// Temporary audio diagnostic: preserve speech highlighting but prevent narration-driven viewport movement.
+    private let followsSpeechScrollForAudioDiagnostic = false
+
     private var namingNow: Bool {
         speech.playing && speech.onHeading
     }
@@ -1100,7 +1103,7 @@ private struct TVReader: View {
             // begin. Follow the spoken-part transition explicitly so the
             // opening verse, not the previous stanza, lands at the top.
             .onChange(of: speech.spoken) { spoken in
-                guard speech.active, case .verse(let verse) = spoken,
+                guard followsSpeechScrollForAudioDiagnostic, speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
                 // Keep the printed heading in the Bible text. The docked
                 // label follows the viewport and appears only when it scrolls away.
@@ -1111,7 +1114,7 @@ private struct TVReader: View {
                 withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
             }
             .onChange(of: speech.current) { verse in
-                guard speech.active, let verse = verse else { return }
+                guard followsSpeechScrollForAudioDiagnostic, speech.active, let verse = verse else { return }
                 // Verse 1 is already at the top when a chapter opens. Avoid
                 // issuing a redundant animated ScrollViewReader movement at
                 // the exact announcement-to-first-verse speech boundary.
@@ -1143,7 +1146,7 @@ private struct TVReader: View {
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
-                guard speech.active, speech.spoken == .end else { return }
+                guard followsSpeechScrollForAudioDiagnostic, speech.active, speech.spoken == .end else { return }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
