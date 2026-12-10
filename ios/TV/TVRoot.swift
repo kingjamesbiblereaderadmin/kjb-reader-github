@@ -705,7 +705,7 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the title page asked for the chapter to be read, so it
     /// starts speaking once the page has gone.
     @State private var resumeAfterPage = false
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage("tvSpeechSpeed") private var speed = 2
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
     @State private var continueReading = true
@@ -1329,13 +1329,13 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "listen-slower")
                         .disabled(speed <= 1)
-                        Text("Speed \(min(8, speed))/8")
+                        Text(["Slow", "Normal", "Fast", "Faster"][min(4, max(1, speed)) - 1])
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focusedControl, equals: "listen-faster")
-                        .disabled(speed >= 8)
+                        .disabled(speed >= 4)
                     }
                 }
 
@@ -1496,7 +1496,7 @@ private struct TVReader: View {
     }
 
     private func changeSpeed(_ step: Int) {
-        let next = min(8, max(1, speed + step))
+        let next = min(4, max(1, speed + step))
         guard next != speed else { return }
         // Changing the stored speed after Stop must never restart narration.
         // Only rebuild the utterance when it was genuinely playing; when
@@ -1969,7 +1969,7 @@ private struct TVTestamentPageView: View {
     @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: String?
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage("tvSpeechSpeed") private var speed = 2
     @State private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -2096,14 +2096,14 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "listen-slower")
                         .focusEffectDisabled()
                         .disabled(speed <= 1)
-                        Text("Speed \(min(8, speed))/8")
+                        Text(["Slow", "Normal", "Fast", "Faster"][min(4, max(1, speed)) - 1])
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
                         }
                         .focused($focus, equals: "listen-faster")
                         .focusEffectDisabled()
-                        .disabled(speed >= 8)
+                        .disabled(speed >= 4)
                     }
                 }
 
@@ -2252,7 +2252,7 @@ private struct TVTestamentPageView: View {
     }
 
     private func changeSpeed(_ step: Int) {
-        let next = min(8, max(1, speed + step))
+        let next = min(4, max(1, speed + step))
         guard next != speed else { return }
         speed = next
         if speech.active {
