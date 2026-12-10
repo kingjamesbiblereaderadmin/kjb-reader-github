@@ -103,7 +103,7 @@ export default function ReaderToolbar({
             {/* Book mode prints the book's full name on its selector ("The Gospel
                 According to St. Mark"), so the label wraps rather than clipping;
                 the Read view keeps the short form and stays on one line. */}
-            <span className={`notranslate text-center ${bookMode ? 'truncate whitespace-nowrap' : 'truncate'}`}>{isViewingTitlePage ? 'Title Page' : book.shortName}</span>
+            <span className={`notranslate text-center min-w-0 ${bookMode ? 'flex-1 whitespace-normal break-words leading-tight' : 'truncate'}`}>{isViewingTitlePage ? 'Title Page' : book.name}</span>
             <ChevronRight className={`w-3 h-3 opacity-70 transition-transform duration-200 flex-shrink-0 ${showBookPicker ? 'rotate-90' : ''}`} />
           </button>
           </PopoverAnchor>
