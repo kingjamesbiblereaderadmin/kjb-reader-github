@@ -920,7 +920,7 @@ export default React.forwardRef(function FlipBook({
         <div className="kjb-fb-measure" aria-hidden="true" style={{ width: textW, height: textH }}>
           <ChapterFlow ref={measureRef} blocks={blocks} prefix={carry} continuation={continuationBlocks} {...flowProps} page={0} textStyle={textStyle} />
         </div>
-        <div className={`kjb-fb-book${turn ? ' kjb-fb-turning' : ''}`} style={{ width: pageW ? pageW * step : '100%', height: pageH || '100%', '--fb-footer-height': `${footerHeight}px` }}>
+        <div className={`kjb-fb-book${turn ? ' kjb-fb-turning' : ''}`} style={{ width: pageW ? pageW * step : '100%', height: pageH || '100%', '--fb-footer-height': `${footerHeight}px`, '--fb-page-width': pageW ? `${pageW}px` : '100%' }}>
           <FlipBookChrome
             controls={controls} viewControl={viewControl} where={where}
             onPrevious={() => go(-1)} onNext={() => go(1)}

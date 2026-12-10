@@ -213,7 +213,11 @@
 .kjb-fb-chrome button:hover:not(:disabled) { background: hsl(var(--foreground) / 0.08); }
 .kjb-fb-chrome button:focus-visible { outline: 2px solid var(--fb-ink); outline-offset: -2px; }
 .kjb-fb-chrome button:disabled { cursor: default; opacity: 0.3; }
-.kjb-book-location { position: absolute; top: 6px; left: 12px; right: 150px; display: flex; align-items: center; gap: 2px; }
+/* The passage row (the book's name and its chapter) sits above the divider
+   and belongs to ONE page. On a desktop spread it stops at that page's right
+   edge instead of running across both pages; on a phone the book is a single
+   page, so the same width fills that one page. */
+.kjb-book-location { position: absolute; top: 6px; left: 12px; right: auto; width: calc(var(--fb-page-width, 100%) - 12px); display: flex; align-items: center; gap: 2px; }
 .kjb-book-location > div { min-width: 0; }
 /* The book's name on the location bar is printed in full, so it takes the
    space the row has rather than being cut at a fixed width; when the row is
@@ -294,7 +298,9 @@
 .kjb-book-page-step { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; padding: 0 8px; font-size: 0.8rem; white-space: nowrap; }
 .kjb-book-position { min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: 0.72rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
-  .kjb-book-location { left: 6px; right: 52px; gap: 0; }
+  /* One page here, so the row keeps the page's full width and only gives the
+     last 52px to the view switch. */
+  .kjb-book-location { left: 6px; right: 52px; width: auto; gap: 0; }
   /* The book's name takes whatever the chapter and verse buttons leave, so the
      full printed title spreads along the row instead of being squeezed into a
      narrow column that wrapped it down over four lines. */
