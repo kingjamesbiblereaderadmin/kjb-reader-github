@@ -1,24 +1,9 @@
 // The Bible's proper names, read as words.
 //
-// No dictionary transcribes these. Wiktionary has no entry for Hammahlekoth,
-// Boznai or Zaphnathpaaneah; Moby Pronunciator II and the CMU dictionary, both
-// checked in full, have none of them either. Left to the engine a name like
-// these is read off its letters, which is what a listener hears as spelling.
-// So the reading is written here, in the same hyphenated respelling the rest of
-// the app's own corrections use (speechText.ts, PRONOUNCE): the hyphen marks
-// the syllable break the voice follows, and the capitals mark the stress.
-//
-// The convention is the English one used for reading the Authorised Version
-// aloud: the stressed syllable is capitalised, unstressed vowels are written as
-// they are said (uh, ee, eye, oh, y), and a name is split where an English
-// reader would pause (buh-NAY-yuh, hil-KY-uh, juh-HOH-uh-haz).
-//
-// These yield to the dictionaries: speechText.ts only uses a reading here for a
-// word no IPA table covers, so anything Wiktionary or Moby transcribes keeps
-// that transcription and wins.
-//
-// Every name in this table that appears in a verse marks that verse for
-// re-voicing (pinTargets.ts), so the corrected reading reaches the library.
+// These are app-authored fallback respellings, not dictionary quotations.
+// Wiktionary IPA tables take priority wherever they contain a reviewed English
+// pronunciation. Keep each fallback visibly separate from dictionary evidence;
+// names without an approved source remain unverified rather than guessed as IPA.
 export const BIBLE_NAME_READINGS: Record<string, string> = {
   // ── The names heard most often ──────────────────────────────────────────
   levites: 'LEE-vites',
