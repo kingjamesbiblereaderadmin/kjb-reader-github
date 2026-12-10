@@ -40,7 +40,7 @@ const DOCUMENTED_ENGLISH_ALIASES: Record<string, string> = {
 export function englishAlternativeTarget(page: any): string | null {
   const content = page.revisions?.[0]?.slots?.main?.content || '';
   const english = englishSection(content);
-  const match = english.match(/\\{\\{(?:alternative form of|alternative spelling of|alt form|alt sp)\\|en\\|([^|}]+)(?:\\|[^}]*)?\\}\\}/i);
+  const match = english.match(/\{\{(?:alternative form of|alternative spelling of|alt form|alt sp)\|en\|([^|}]+)(?:\|[^}]*)?\}\}/i);
   return match?.[1]?.replace(/_/g, ' ').trim() || null;
 }
 
@@ -75,9 +75,36 @@ const resolveAlias = (title: string, aliases: Map<string, string>) => {
   return title;
 };
 
+const appendixKey = (value: string) => value.toLowerCase().normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
+async function fetchBiblicalAppendixNames() {
+  const url = new URL('https://en.wiktionary.org/w/api.php');
+  url.search = new URLSearchParams({
+    action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main',
+    titles: 'Appendix:Biblical names', format: 'json', formatversion: '2', maxlag: '5',
+  }).toString();
+  const response = await fetch(url, { headers: { 'User-Agent': 'KJBReaderPronunciationAudit/1.0' }, signal: AbortSignal.timeout(25000) });
+  if (!response.ok) throw new Error(\`Wiktionary biblical appendix lookup failed (\${response.status})\`);
+  const data = await response.json();
+  if (data.error) throw new Error(\`Wiktionary biblical appendix lookup failed: \${data.error.code}\`);
+  const page = data.query?.pages?.[0];
+  const content = page?.revisions?.[0]?.slots?.main?.content || '';
+  const names = new Map<string, string>();
+  for (const match of content.matchAll(/\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]/g)) {
+    const target = match[1].replace(/_/g, ' ').trim();
+    const label = (match[2] || target).replace(/<[^>]+>/g, '').trim();
+    for (const candidate of [target, label]) {
+      const key = appendixKey(candidate);
+      if (key && !names.has(key)) names.set(key, target);
+    }
+  }
+  return { names, revision: page?.revisions?.[0]?.revid || null };
+}
+
 export async function auditWiktionaryNames(names: { key: string; spelling: string }[]) {
   const requestedTitles = names.map(name => DOCUMENTED_ENGLISH_ALIASES[name.spelling.toLowerCase()] || name.spelling);
-  const initial = await fetchWiktionaryBatches(requestedTitles);
+  const [initial, appendix] = await Promise.all([fetchWiktionaryBatches(requestedTitles), fetchBiblicalAppendixNames()]);
   const firstPass = names.map((name, index) => {
     const title = resolveAlias(requestedTitles[index], initial.aliases);
     const page = initial.pages.get(title);
@@ -94,12 +121,12 @@ export async function auditWiktionaryNames(names: { key: string; spelling: strin
   const targetPages = await fetchWiktionaryBatches([...alternativeTargets.values()]);
   return firstPass.map(item => {
     const target = alternativeTargets.get(item.name.key);
-    if (!target) return { key: item.name.key, spelling: item.name.spelling, ...item.result };
+    if (!target) return { key: item.name.key, spelling: item.name.spelling, ...item.result, appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
     const resolvedTarget = resolveAlias(target, targetPages.aliases);
     const targetPage = targetPages.pages.get(resolvedTarget);
-    if (!targetPage) return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: 'lookup_unresolved' };
+    if (!targetPage) return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: 'lookup_unresolved', appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
     const targetResult = inspectWiktionaryPage(targetPage);
-    if (targetResult.status !== 'sourced_ipa') return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: targetResult.status };
-    return { key: item.name.key, spelling: item.name.spelling, ...targetResult, alternativeFormOf: targetPage.title };
+    if (targetResult.status !== 'sourced_ipa') return { key: item.name.key, spelling: item.name.spelling, ...item.result, alternativeTarget: target, alternativeStatus: targetResult.status, appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
+    return { key: item.name.key, spelling: item.name.spelling, ...targetResult, alternativeFormOf: targetPage.title, appendixMention: appendix.names.get(appendixKey(item.name.spelling)) || null, appendixRevision: appendix.revision };
   });
 }
