@@ -14,7 +14,7 @@ import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p21';
+const REVISION = 'p22';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -25,6 +25,12 @@ export function nativePronunciationTables() {
     if (IPA_NAMES[word.toLowerCase()]) continue;
     plain[word.toLowerCase()] = String(reading).toLowerCase();
   }
+  // "naked" for the device voices only: Pronunciation.swift leaves the word as
+  // printed, and no table carried a reading for it. A respelling rather than an
+  // IPA pin, because the watch hands the engine plain text and drops IPA. Kept
+  // out of the shared tables so the recorded library's speech input, and so its
+  // recordings, do not change. Reading: Wiktionary, naked /ˈneɪkɪd/.
+  if (!IPA_NAMES.naked && !plain.naked) plain.naked = 'nay-kid';
   const eth: Record<string, string> = {};
   for (const [word, reading] of Object.entries(ETH_SILENT_E)) {
     if (IPA_NAMES[word.toLowerCase()]) continue;
