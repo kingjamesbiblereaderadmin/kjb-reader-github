@@ -133,7 +133,7 @@ hydrateUrlCache();
 // faster than they can be downloaded, so the next verse arrived late even though
 // the opening ones were ready.
 const LOOK_AHEAD = 8;
-const RETRY_DELAYS = [1500, 3500, 7000];
+const RETRY_DELAYS = [1500, 3500, 7000, 15000];
 // How long a clip may sit with a frozen media clock before it is treated as
 // stalled. Long enough to ride out a phone buffering a streamed verse, short
 // enough that the reading never appears to have died.
@@ -402,28 +402,26 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   // time — instead of ending the reading on that verse. A slow download, a
   // dropped request or a stream that stalls is exactly what used to stop
   // playback after a few verses: the failure went straight to an error state and
-  // nothing was ever asked for again. Only after every retry has been spent does
-  // the reading step over the verse and carry on, so a single bad recording can
-  // never leave the listener in silence.
+  // nothing was ever asked for again. The wait grows to a few seconds and then
+  // stays there, and the verse is asked for again for as long as it takes: no
+  // verse is ever stepped over. Owner's rule (2026-12-10): a chapter is read
+  // whole, so the reading may pause on a verse but never loses one. onFail is
+  // kept in the signature because the player hands the same step forward for
+  // both, but it is deliberately never called from here.
   const retryClip = useCallback((clip, token, onDone, onFail, onStarted) => {
     const key = audioCacheKey(clip, voiceRef.current);
     const attempt = (attemptsRef.current.get(key) || 0) + 1;
-    if (attempt > RETRY_DELAYS.length) {
-      attemptsRef.current.delete(key);
-      setError(clip.kind === 'verse'
-        ? `Verse ${clip.verse} could not be loaded. Carrying on with the next verse.`
-        : '');
-      onFail?.();
-      return;
-    }
     attemptsRef.current.set(key, attempt);
+    const delay = RETRY_DELAYS[Math.min(attempt, RETRY_DELAYS.length) - 1];
     setStatus('loading');
-    setError('Waiting for this verse\u2019s recording\u2026');
+    setError(clip.kind === 'verse'
+      ? `Waiting for verse ${clip.verse}\u2019s recording\u2026`
+      : 'Waiting for this recording\u2026');
     if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     retryTimerRef.current = setTimeout(() => {
       retryTimerRef.current = 0;
       if (token === tokenRef.current) playClipRef.current?.(clip, token, onDone, onFail, onStarted);
-    }, RETRY_DELAYS[attempt - 1]);
+    }, delay);
   }, []);
 
   const playClip = useCallback(async (clip, token, onDone, onFail, onStarted) => {
@@ -673,7 +671,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
           return true;
         }
       } else {
-        // The clip itself would not start: retry it, then step over it.
+        // The clip itself would not start: ask for this same verse again.
         recover();
         return true;
       }
