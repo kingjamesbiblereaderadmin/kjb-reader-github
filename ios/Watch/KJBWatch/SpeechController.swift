@@ -167,6 +167,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var voiceProgress = false
     #if os(tvOS)
     private var audioDiagnosticObservers: [NSObjectProtocol] = []
+    /// Serialises audio-session changes and lets the app open the playback route
+    /// before the first spoken utterance, rather than during its first syllable.
+    private let tvAudioSessionQueue = DispatchQueue(label: "KJB.TV.AudioSession", qos: .userInitiated)
+    private var tvAudioSessionPrepared = false
+    private var tvAudioSessionPreparationInFlight = false
 
     /// Records the tvOS audio route and format without changing playback.
     private func audioSnapshot() -> String {
@@ -241,11 +246,37 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         try? session.setActive(true)
         #endif
         #if os(tvOS)
-        // Do not activate or reconfigure the tvOS audio session during
-        // preparation. start() owns the single category/activation immediately
-        // before speech, avoiding an early route/session transition.
         installAudioDiagnostics()
-        diagnostic("AUDIO PREPARED: \(audioSnapshot()); tvOS activation deferred until start")
+        guard !tvAudioSessionPrepared, !tvAudioSessionPreparationInFlight else {
+            diagnostic("AUDIO PREPARE SKIPPED: prepared=\(tvAudioSessionPrepared); inFlight=\(tvAudioSessionPreparationInFlight)")
+            return
+        }
+        tvAudioSessionPreparationInFlight = true
+        diagnostic("TV AUDIO PREWARM BEGIN: \(audioSnapshot())")
+        // Move the SoloAmbient -> Playback route change to app startup, well
+        // before the user presses Play. Keep all tvOS session mutations on one
+        // serial queue so a very early Play request cannot race this prewarm.
+        tvAudioSessionQueue.async { [weak self] in
+            var preparationError: String?
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .default, options: [])
+                try session.setActive(true)
+            } catch {
+                preparationError = error.localizedDescription
+            }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.tvAudioSessionPreparationInFlight = false
+                if let preparationError {
+                    self.tvAudioSessionPrepared = false
+                    self.diagnostic("TV AUDIO PREWARM FAILED: \(preparationError); \(self.audioSnapshot())")
+                } else {
+                    self.tvAudioSessionPrepared = true
+                    self.diagnostic("TV AUDIO PREWARM COMPLETE: \(self.audioSnapshot())")
+                }
+            }
+        }
         #endif
     }
 
@@ -608,30 +639,37 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
 
         #if os(tvOS)
-        // tvOS does not expose AVAudioSession.activate(options:completionHandler:).
-        // Both category changes and activation are synchronous on tvOS, so keep
-        // both off the main thread (including when a later chapter restarts while
-        // the playback session is already active).
-        diagnostic("TV AUDIO ACTIVATION BEGIN: \(audioSnapshot())")
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            var configurationError: String?
-            do {
-                let session = AVAudioSession.sharedInstance()
-                try session.setCategory(.playback, mode: .default, options: [])
-                try session.setActive(true)
-            } catch {
-                configurationError = error.localizedDescription
-            }
-            Task { @MainActor [weak self] in
-                guard let self, self.generation == request else { return }
-                if let configurationError {
-                    self.note("Audio session could not be prepared: \(configurationError)")
-                    self.diagnostic("TV AUDIO CONFIGURATION/ACTIVATION FAILED: \(configurationError)")
-                    self.completion = nil
-                    return
+        if tvAudioSessionPrepared {
+            // The route is already active before speech begins. Do not repeat
+            // category/activation calls at the first utterance boundary.
+            diagnostic("TV AUDIO PREWARM REUSED: \(audioSnapshot())")
+            queueSpeech()
+        } else {
+            // Fallback for a Play press that arrives before app-start prewarm
+            // completes, or if the audio session was reset by the system.
+            diagnostic("TV AUDIO ACTIVATION BEGIN: \(audioSnapshot())")
+            tvAudioSessionQueue.async { [weak self] in
+                var configurationError: String?
+                do {
+                    let session = AVAudioSession.sharedInstance()
+                    try session.setCategory(.playback, mode: .default, options: [])
+                    try session.setActive(true)
+                } catch {
+                    configurationError = error.localizedDescription
                 }
-                self.diagnostic("TV AUDIO ACTIVE: \(self.audioSnapshot())")
-                queueSpeech()
+                Task { @MainActor [weak self] in
+                    guard let self, self.generation == request else { return }
+                    if let configurationError {
+                        self.tvAudioSessionPrepared = false
+                        self.note("Audio session could not be prepared: \(configurationError)")
+                        self.diagnostic("TV AUDIO CONFIGURATION/ACTIVATION FAILED: \(configurationError)")
+                        self.completion = nil
+                        return
+                    }
+                    self.tvAudioSessionPrepared = true
+                    self.diagnostic("TV AUDIO ACTIVE: \(self.audioSnapshot())")
+                    queueSpeech()
+                }
             }
         }
         #else
