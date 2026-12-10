@@ -20,16 +20,15 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   // seam, no darker patch where two of them touch, and no rounded corner of its
   // own on any line.
   const run = `.kjb-flipbook .kjb-fb-verse:not(${clip}) span${clip}${exclusions}`;
-  // A title page's paper is wider than the text column, so it runs on under the
-  // right-hand tool rail. A wash painted across the whole wrapper therefore lit
-  // the rail up as well. The band is drawn as a sized layer that stops short of
-  // the rail, so the wash stays on the paper's own side of the tools.
-  const titlePage = `.kjb-flipbook .kjb-fb-titlewrap${exclusions}`;
   // The chapter announcement washes the printed title and chapter line as whole
   // blocks, never the inline spans inside them. Only a block is painted as one
   // box; an inline span is a run, painted below.
+  // A front-matter cover page (`.kjb-fb-titlewrap`) is never painted: its paper
+  // is wider than the text column and runs on under the right-hand tool rail, so
+  // a wash on it both spilled into the tools and lit the facing title page up
+  // while the text beside it was being read.
   const targets = spokenAt === 'intro'
-    ? [`${owner} .kjb-fb-title`, `${owner} .kjb-fb-chapter`, `.kjb-flipbook .kjb-fb-titlewrap${exclusions}`]
+    ? [`${owner} .kjb-fb-title`, `${owner} .kjb-fb-chapter`]
     : [`${owner}:not(span)`];
   const paint = targets.map((selector) => `${selector}:not([data-kjb-measured-speaking], [data-kjb-measured-speaking] *)`);
   const note = /:(sub|col)$/.test(ref);
@@ -44,8 +43,6 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   return `
     ${paint.join(', ')} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; background-image: var(--kjb-speaking-rule) !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
     ${darkPaint} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
-    ${titlePage} { background-color: transparent !important; background-image: var(--kjb-speaking-rule), linear-gradient(${flush(pct)}, ${flush(pct)}) !important; background-repeat: no-repeat, no-repeat !important; background-size: 100% 100%, calc(100% - 48px) 100% !important; background-position: left top, left top !important; box-shadow: none !important; }
-    .dark ${titlePage} { background-image: var(--kjb-speaking-rule), linear-gradient(${flush(darkPct)}, ${flush(darkPct)}) !important; }
     ${run} { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; padding-block: 0.3em; box-shadow: none !important; border-radius: 0 !important; -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important; }
     .dark ${run} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
     ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; background-image: var(--kjb-speaking-rule) !important; padding-block: 0.3em; margin-block: -0.3em; border-radius: 0; }
