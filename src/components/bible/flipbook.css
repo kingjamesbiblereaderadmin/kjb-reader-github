@@ -218,7 +218,7 @@
 /* The book's name on the location bar is printed in full, so it takes the
    space the row has rather than being cut at a fixed width; when the row is
    too narrow the label wraps onto a second line instead of clipping. */
-.kjb-book-location > div:first-child { max-width: none; flex: 0 1 auto; }
+.kjb-book-location > div:first-child { max-width: none; flex: 1 1 auto; }
 .kjb-book-location button { height: auto; min-height: 44px; padding-inline: 10px; }
 .kjb-book-location button span { min-width: 0; }
 .kjb-book-location > div + div { border-left: 1px solid var(--fb-rule); }
@@ -291,7 +291,11 @@
 .kjb-book-position { min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: 0.72rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
   .kjb-book-location { left: 6px; right: 52px; gap: 0; }
-  .kjb-book-location > div:first-child { max-width: 9rem; }
+  /* The book's name takes whatever the chapter and verse buttons leave, so the
+     full printed title spreads along the row instead of being squeezed into a
+     narrow column that wrapped it down over four lines. */
+  .kjb-book-location > div:first-child { max-width: none; flex: 1 1 auto; }
+  .kjb-book-location > div:not(:first-child) { flex: 0 0 auto; }
   .kjb-book-location button { padding-inline: 6px; gap: 3px; font-size: 0.7rem; }
   .kjb-book-view-control { right: 4px; }
   .kjb-book-view-control .kjb-book-toggle span, .kjb-book-page-step > span { display: none; }
