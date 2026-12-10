@@ -23,8 +23,8 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
   const note = /:(sub|col)$/.test(ref);
   const heading = /:(h\d+|end)$/.test(ref);
   return `
-    ${paint.join(', ')} { background-color: hsl(var(--accent) / ${note ? '0.14' : heading ? '0.22' : '0.10'}) !important; box-shadow: none; border-radius: 0.15rem; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
-    ${paint.map((selector) => `.dark ${selector}`).join(', ')} { background-color: hsl(var(--accent) / ${note ? '0.34' : heading ? '0.42' : '0.28'}) !important; }
+    ${paint.join(', ')} { background-color: hsl(var(--accent) / ${note ? '0.14' : heading ? '0.22' : '0.10'}) !important; box-shadow: inset 3px 0 0 hsl(var(--accent)); border-radius: 0.15rem; -webkit-box-decoration-break: slice !important; box-decoration-break: slice !important; }
+    ${paint.map((selector) => `.dark ${selector}`).join(', ')} { background-color: hsl(var(--accent) / ${note ? '0.34' : heading ? '0.42' : '0.28'}) !important; box-shadow: inset 4px 0 0 hsl(var(--accent)); }
     ${owner} ${clip},
     ${owner} .kjb-verse-text, ${owner} .kjb-fb-dropcap-group,
     ${owner} .kjb-fb-dropcap, ${owner} mark { background: transparent !important; color: inherit; }

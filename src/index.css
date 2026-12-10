@@ -1152,11 +1152,17 @@ html.kjb-native-ios select {
    inside it, so the two never stack into a darker patch. */
 .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking) {
   background-color: hsl(var(--accent) / 0.14);
+  /* The same left rule every other mode draws, painted as a background layer so
+     it is clipped to the verse's own box exactly like the wash is — a box
+     shadow would run on into the verse's bottom rhythm. */
+  background-image: linear-gradient(to right, hsl(var(--accent)) 0 3px, transparent 3px);
+  background-repeat: no-repeat;
   background-clip: padding-box;
   border-radius: 0.15rem;
 }
 .dark .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking) {
   background-color: hsl(var(--accent) / 0.28);
+  background-image: linear-gradient(to right, hsl(var(--accent)) 0 4px, transparent 4px);
 }
 .kjb-two-col > span:has(> [data-kjb-verse-body].kjb-speaking) > [data-kjb-verse-body].kjb-speaking {
   background-color: transparent;
