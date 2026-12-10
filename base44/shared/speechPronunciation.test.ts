@@ -115,3 +115,9 @@ test('Wiktionary audit follows only explicit English alternative-spelling templa
   const unrelated = { revisions: [{ slots: { main: { content: '== English ==\n=== Noun ===\nA similar-looking name.' } } }] };
   assert.equal(englishAlternativeTarget(unrelated), null);
 });
+
+
+test('Wiktionary alternative-form parser recognises literal templates', () => {
+  const page = { revisions: [{ slots: { main: { content: '== English ==\n=== Alternative forms ===\n* {{alternative spelling of|en|Melchizedek}}' } } }] };
+  assert.equal(englishAlternativeTarget(page), 'Melchizedek');
+});
