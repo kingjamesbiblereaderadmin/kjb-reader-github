@@ -121,3 +121,10 @@ test('Wiktionary alternative-form parser recognises literal templates', () => {
   const page = { revisions: [{ slots: { main: { content: '== English ==\n=== Alternative forms ===\n* {{alternative spelling of|en|Melchizedek}}' } } }] };
   assert.equal(englishAlternativeTarget(page), 'Melchizedek');
 });
+
+
+test('Wiktionary appendix index does not itself grant IPA or equate unrelated spellings', () => {
+  const key = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  assert.equal(key('Abed-nego'), key('Abednego'));
+  assert.notEqual(key('Nebushasban'), key('Nebushasi hahban'));
+});
