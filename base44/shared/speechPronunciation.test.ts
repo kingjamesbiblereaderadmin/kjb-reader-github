@@ -85,7 +85,7 @@ if (process.env.KJB_CHECK_BIBLE === '1') test('only affected Genesis verses rece
 test('Wiktionary audit accepts parenthesized optional IPA and records it unchanged', () => {
   const page = {
     title: 'Artaxerxes',
-    revisions: [{ revid: 123, slots: { main: { content: '== English ==\\n=== Proper noun ===\\n=== Pronunciation ===\\n* {{IPA|en|/ˌɑːtə(ɡ)ˈzɜːksiːz/}}' } } }],
+    revisions: [{ revid: 123, slots: { main: { content: '== English ==\n=== Proper noun ===\n=== Pronunciation ===\n* {{IPA|en|/ˌɑːtə(ɡ)ˈzɜːksiːz/}}' } } }],
   };
   const result = inspectWiktionaryPage(page);
   assert.equal(result.status, 'sourced_ipa');
