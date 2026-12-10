@@ -12,6 +12,13 @@ const VOICE = 'en-GB-RyanNeural';
 const REPO = 'kingjamesbiblereaderadmin/kjb-reader-github';
 const REPAIR_TARGETS = 1140;
 const REF = 'main';
+// What Google Play shows under "What's new" for this release. The Play upload
+// leaves the notes unchanged when they are blank, so every release dispatched
+// from here carries its own wording.
+const RELEASE_NOTES = 'Corrected pronunciations for Bible names and archaic words, rebuilt from cited sources: Wiktionary first, Moby Pronunciator II and curated readings for rare words.\nOffline audio packs rebuilt with the corrected takes.';
+// The App Store takes the same wording, one line per bullet, and also leaves
+// the existing notes untouched when it is blank.
+const RELEASE_NOTES_APPLE = 'Corrected pronunciations for Bible names and archaic words, rebuilt from cited sources.\nOffline audio packs rebuilt with the corrected takes.';
 
 export default async function (req) {
   try {
@@ -70,14 +77,20 @@ export default async function (req) {
       // Same opt-in: the Android workflow skips every job unless confirm is 'yes',
       // and a dispatch without inputs leaves it at its 'no' default — the run then
       // reports "completed" in seconds having built nothing.
-      await dispatch('build-android.yml', { confirm: 'yes' }),
+      await dispatch('build-android.yml', {
+        confirm: 'yes', play_track: 'production', play_status: 'completed',
+        release_notes: RELEASE_NOTES, release_notes_locale: 'en-US',
+      }),
       // The workflow's manual-safety default is confirm=no. This function only
       // dispatches after every audio/pronunciation gate is complete, so it must
       // explicitly opt in or GitHub accepts the dispatch but skips every build job.
       // The input's choices are declared as the unquoted YAML words [no, yes],
       // which GitHub registers as the booleans false/true — the literal 'yes' is
       // rejected with 422, so the opt-in value is 'true'.
-      await dispatch('build-apple.yml', { confirm: 'true', platform: 'all', upload: 'auto' }),
+      await dispatch('build-apple.yml', {
+        confirm: 'true', platform: 'all', upload: 'auto',
+        release_notes: RELEASE_NOTES_APPLE, release_notes_locale: 'en-GB',
+      }),
     ];
 
     // Only a fully accepted pair counts as pushed, so a partial failure is
