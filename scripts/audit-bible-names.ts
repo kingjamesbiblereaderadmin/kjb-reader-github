@@ -132,7 +132,78 @@ const british = results.filter((row) => row.status === 'sourced_ipa' && row.acce
 const unlabelled = results.filter((row) => row.status === 'sourced_ipa' && row.accent !== 'British/RP');
 const missing = results.filter((row) => ['missing_entry', 'lookup_unresolved'].includes(row.status));
 const appendixResolved = results.filter((row: any) => row.resolution === 'Wiktionary Appendix:Biblical names link; punctuation/case-normalized title match');
+
 const noIpa = results.filter((row) => ['no_english_entry', 'no_usable_english_ipa', 'multiple_pronunciation_sections'].includes(row.status));
+
+// Pattern assistance is deliberately a review aid, never a pronunciation
+// generator. It links unresolved spellings to existing Wiktionary English
+// entries with source IPA when they share visible spelling structures.
+const normalizeName = (value: string) => value.normalize('NFKD')
+  .replace(/\\p{Diacritic}/gu, '').toLocaleLowerCase('en')
+  .replace(/[^a-z]/g, '');
+const confirmedSourceEntries = results.filter((row: any) =>
+  row.status === 'sourced_ipa' && typeof row.sourceIpa === 'string' && row.sourceIpa.length > 0
+);
+function patternMatches(target: string, candidate: string) {
+  const a = normalizeName(target);
+  const b = normalizeName(candidate);
+  const reasons: string[] = [];
+  let score = 0;
+  for (const length of [6, 5, 4, 3]) {
+    if (a.length >= length && b.length >= length && a.endsWith(b.slice(-length)) && b.endsWith(a.slice(-length))) {
+      // Exact shared suffix only; shorter common endings carry less weight.
+      const weight = length >= 5 ? 5 : length === 4 ? 4 : 2;
+      if (!reasons.some(reason => reason.startsWith('shared suffix'))) {
+        reasons.push(`shared suffix -${a.slice(-length)}`);
+        score += weight;
+      }
+      break;
+    }
+  }
+  for (const length of [4, 3]) {
+    if (a.length >= length && b.length >= length && a.startsWith(b.slice(0, length)) && b.startsWith(a.slice(0, length))) {
+      const weight = length === 4 ? 3 : 2;
+      if (!reasons.some(reason => reason.startsWith('shared prefix'))) {
+        reasons.push(`shared prefix ${a.slice(0, length)}-`);
+        score += weight;
+      }
+      break;
+    }
+  }
+  const aParts = target.toLocaleLowerCase('en').split(/[-\\s]+/).filter(part => part.length >= 4);
+  const bParts = candidate.toLocaleLowerCase('en').split(/[-\\s]+/).filter(part => part.length >= 4);
+  const shared = aParts.find(part => bParts.includes(part));
+  if (shared && !reasons.some(reason => reason.includes(shared))) {
+    reasons.push(`shared name element ${shared}`);
+    score += 4;
+  }
+  return { score, reasons };
+}
+const patternReviewItems = missing.map((row: any) => {
+  const candidates = confirmedSourceEntries.map((source: any) => {
+    const match = patternMatches(row.spelling, source.spelling);
+    return { source, ...match };
+  }).filter(item => item.score >= 4)
+    .sort((a, b) =>
+      Number(b.source.accent === 'British/RP') - Number(a.source.accent === 'British/RP') ||
+      b.score - a.score || a.source.spelling.localeCompare(b.source.spelling)
+    ).slice(0, 5)
+    .map(({ source, score, reasons }) => ({
+      spelling: source.spelling, sourceEntry: source.entry, sourceIpa: source.sourceIpa,
+      accent: source.accent, url: source.url, score, matchReasons: reasons,
+    }));
+  return { spelling: row.spelling, status: row.status, candidates };
+});
+const patternSuffixGroups = Object.entries(missing.reduce((groups: Record<string, number>, row: any) => {
+  const normalized = normalizeName(row.spelling);
+  if (normalized.length < 4) return groups;
+  const suffix = normalized.slice(-3);
+  groups[suffix] = (groups[suffix] || 0) + 1;
+  return groups;
+}, {})).map(([suffix, count]) => ({ suffix: `-${suffix}`, count }))
+  .sort((a, b) => b.count - a.count || a.suffix.localeCompare(b.suffix));
+const patternCandidateCount = patternReviewItems.filter(item => item.candidates.length > 0).length;
+
 
 const report = {
   generatedAt: new Date().toISOString(),
@@ -147,6 +218,17 @@ const report = {
   unlabelledEnglishIpa: unlabelled.length,
   missingOrUnresolved: missing.length,
   entriesNeedingReview: noIpa.length,
+  patternReview: {
+    method: 'orthographic similarity only: shared suffixes, prefixes and repeated name elements',
+    unresolvedNamesReviewed: patternReviewItems.length,
+    namesWithSourceComparisons: patternCandidateCount,
+    namesWithoutUsefulPatternMatch: patternReviewItems.length - patternCandidateCount,
+    sourcePool: confirmedSourceEntries.length,
+    pronunciationGenerated: false,
+    candidatesAreNotVerification: true,
+    suffixGroups: patternSuffixGroups,
+    items: patternReviewItems,
+  },
   recordingStarted: false,
   pronunciationVerified: false,
   note: 'This is a dictionary/source audit, not an audio listening audit. Exact-title misses are not proof that Wiktionary lacks an alternative spelling or appendix entry. No audio was generated, modified, or released.',
@@ -174,6 +256,21 @@ const lines = [
   `- Missing or unresolved after appendix cross-reference: ${missing.length}`,
   `- Resolved via appendix title variants: ${appendixResolved.length}`,
   `- Other entries needing review: ${noIpa.length}`,
+  '',
+  '## Pattern-assisted review (not pronunciation verification)',
+  `- Missing/unresolved names analysed: ${patternReviewItems.length}`,
+  `- Names with at least one comparable Wiktionary English IPA entry: ${patternCandidateCount}`,
+  `- Names without a useful spelling-pattern match: ${patternReviewItems.length - patternCandidateCount}`,
+  `- Comparison pool: ${confirmedSourceEntries.length} entries with English IPA`,
+  '- Pattern matches use spelling only (shared suffix, prefix or repeated name element). They do not infer IPA and cannot approve audio.',
+  '',
+  '### Most frequent unresolved spelling endings',
+  ...patternSuffixGroups.slice(0, 30).map(group => `- ${group.suffix}: ${group.count}`),
+  '',
+  '### Pattern candidates for manual review',
+  ...patternReviewItems.filter(item => item.candidates.length > 0).map(item =>
+    `- **${item.spelling}** (${item.status}): ${item.candidates.map(candidate => `${candidate.spelling} / ${candidate.sourceIpa}/ [${candidate.accent}; ${candidate.matchReasons.join(', ')}]`).join('; ')}`
+  ),
   '',
   '### Status counts',
   ...Object.entries(counts).map(([status, count]) => `- ${status}: ${count}`),
