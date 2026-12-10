@@ -2,6 +2,7 @@
 /* Atkinson Hyperlegible — high-legibility font for low-vision readers */
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import './components/bible/dropcaps.css';
+@import './components/bible/playback-spacing.css';
 
 /* OpenDyslexic — accessible font designed for readers with dyslexia.
    font-display: block — the font is preloaded in <head> and only 16KB, so it
@@ -60,6 +61,8 @@
        that runs on into the second column, or across a book page), so the rule
        stopped partway down the band. A background is painted on every fragment,
        so the rule always runs the band's full height. */
+    --kjb-speaking-pad-x: 10px;
+    --kjb-speaking-pad-y: 0.35em;
     --kjb-speaking-rule-w: 3px;
     --kjb-speaking-rule: linear-gradient(to right, hsl(var(--accent)) 0, hsl(var(--accent)) var(--kjb-speaking-rule-w), transparent var(--kjb-speaking-rule-w));
 
@@ -1042,29 +1045,11 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
   background-image: var(--kjb-speaking-rule);
   border-radius: 0;
-  /* Room above and below only. Horizontal padding with a matching negative
-     margin would widen these boxes past their column, and the app frame clips
-     at its edge, so the band (and the last letter of a long heading) came out
-     cut off at the side. The sides stay exactly where they were. */
-  padding-block: 0.2em;
-  margin-block: -0.2em;
+  /* Inner spacing is reserved before playback in playback-spacing.css. */
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-/* The book name and the chapter line sit in a stack whose spacing comes from
-   their own margins. The band's room is added as padding and taken straight
-   back out of those margins, so the words, and everything below them, stay
-   exactly where they were before playback started. */
-.kjb-book-title.kjb-speaking {
-  margin-bottom: calc(0.5rem - 0.2em);
-}
-.kjb-chapter-heading.kjb-speaking {
-  margin-top: calc(0.5rem - 0.2em);
-}
-.kjb-stanza-heading.kjb-speaking,
-.kjb-stanza-heading[data-kjb-speaking='true'] {
-  margin-top: calc(0.25rem - 0.2em);
-}
+/* Heading margins stay unchanged when playback starts. */
 
 /* The stanza name set with the chapter number is washed while the voice reads
    it, whether or not its printed copy in the text is still on screen. It takes

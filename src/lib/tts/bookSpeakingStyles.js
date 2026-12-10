@@ -47,7 +47,6 @@ export default function bookSpeakingStyles(spokenAt, chapterKey) {
     .dark ${run} { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
     ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${shade}) !important; background-color: ${flush(pct)} !important; background-image: var(--kjb-speaking-rule) !important; padding-block: 0.3em; margin-block: -0.3em; border-radius: 0; }
     .dark ${run} .kjb-fb-dropcap-group { background-color: hsl(var(--accent) / ${darkShade}) !important; background-color: ${flush(darkPct)} !important; }
-    ${owner}.kjb-fb-para { padding-block: 0.25em !important; margin-block: -0.25em !important; }
     ${run} .kjb-verse-text, ${run} .kjb-fb-dropcap, ${run} mark { background: transparent !important; color: inherit; }
     ${owner} ${clip},
     ${owner} .kjb-verse-text, ${owner} .kjb-fb-dropcap-group,

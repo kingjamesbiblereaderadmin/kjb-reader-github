@@ -47,6 +47,7 @@ import { setVerseHighlight, getVerseHighlight, removeVerseHighlight } from '@/li
 import { HIGHLIGHT_COLORS } from '@/lib/highlightColors';
 import { usePinchZoom } from '@/hooks/usePinchZoom';
 import TtsPlayer from '@/components/bible/TtsPlayer';
+import PersistentReaderPlayer from '@/components/bible/PersistentReaderPlayer';
 import useTtsEnabled from '@/hooks/useTtsEnabled';
 import useOnline from '@/hooks/useOnline';
 import { isTtsAvailable } from '@/lib/tts/voices';
@@ -59,6 +60,7 @@ export default function BibleReader() {
   // Whether the toolbar's headphones button has the player section open, and
   // whether audio is currently playing or paused.
   const [listenOpen, setListenOpen] = useState(false);
+  const [playerTarget, setPlayerTarget] = useState(null);
   const [ttsActive, setTtsActive] = useState(false);
   const flipbookRef = useRef(null);
   // Offline: the Listen button says so and stays put rather than vanishing.
@@ -68,6 +70,7 @@ export default function BibleReader() {
     try { return localStorage.getItem('kjb-book-view') === 'true'; } catch { return false; }
   });
   const setBookView = (on) => {
+    if (on) setListenOpen(false);
     setFlipbookOpen(on);
     try { localStorage.setItem('kjb-book-view', String(on)); } catch {}
   };
@@ -1991,7 +1994,7 @@ export default function BibleReader() {
       anyMenuOpen={anyMenuOpen} closeAllMenus={closeAllMenus} ttsAttached={ttsAttached && ttsSectionShown}
       listenAvailable={ttsAttached} listenOpen={listenOpen} listenActive={ttsActive} listenOffline={!online}
       onToggleListen={() => { closeAllMenus(); setListenOpen(v => !v); }}
-      playerSlot={ttsAttached ? ttsPlayerNode : null}
+      playerSlot={<div ref={setPlayerTarget} className="contents" />}
       pos={pos} book={book} isViewingTitlePage={isViewingTitlePage}
       showBookPicker={showBookPicker} setShowBookPicker={setShowBookPicker}
       showChapterPicker={showChapterPicker} setShowChapterPicker={setShowChapterPicker}
@@ -2064,6 +2067,7 @@ export default function BibleReader() {
           it IS the slim bar, so the player it carries is never unmounted and the
           reading keeps going when the header is minimised. */}
       {!flipbookOpen && toolbarNode}
+      <PersistentReaderPlayer target={playerTarget}>{ttsPlayerNode}</PersistentReaderPlayer>
 
 
       {/* Desktop-only backdrop for the inline popovers. On mobile the selectors

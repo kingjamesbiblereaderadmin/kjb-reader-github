@@ -51,7 +51,7 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
     probe.replaceChildren();
     wrappers = new Map();
     stranded.forEach(({ block, passage }, index) => {
-      if (!index) { block.style.marginTop = '0'; block.style.paddingTop = '0'; }
+      if (!index) { block.style.marginTop = '0'; block.style.paddingTop = block.matches('.kjb-fb-opening') ? '0' : ''; }
       wrapperFor(passage).appendChild(block);
     });
   };
@@ -92,7 +92,8 @@ export default function paginateBookColumns(source, width, height, gap, prefix, 
           // line instead of the heading dropping below the verse beside it.
           if (!usedHeight(probe)) {
             block.style.marginTop = '0';
-            block.style.paddingTop = '0';
+            // Clear chapter-leading space, never the verse's inner highlight gap.
+            block.style.paddingTop = block.matches('.kjb-fb-opening') ? '0' : '';
           }
           const occupied = usedHeight(probe) > 0;
           let wrapper = wrapperFor(passage);

@@ -8,6 +8,7 @@ import { isMobile } from '@/lib/readerPosition';
 import { publishMediaMetadata, clearMediaMetadata } from '@/lib/tts/mediaSession';
 import useBibleTts from '@/hooks/useBibleTts';
 import useReaderSpeakingHighlight from '@/hooks/useReaderSpeakingHighlight';
+import usePlaybackPanel from '@/hooks/usePlaybackPanel';
 import { hasBundledAudio } from '@/lib/tts/localAudio';
 import useOfflineBook from '@/hooks/useOfflineBook';
 import OfflineBookControl from '@/components/bible/OfflineBookControl';
@@ -47,11 +48,6 @@ const SECTION_SELECTORS = {
   col: '#kjb-colophon-anchor, [data-fb-sec="col"]',
   end: '#kjb-end-anchor, .kjb-fb-endmark',
 };
-
-// What the voice reads before the chapter's verses: a cover page's lines, the
-// superscription, a Hebrew stanza name. The player stays open through these and
-// closes once the verses themselves begin.
-const ANNOUNCING_KINDS = ['title', 'sub', 'heading'];
 
 // The player is a second row of the reader toolbar: a full-width divider on
 // top, then the same 12px (3) spacing the toolbar uses above its buttons and
@@ -521,108 +517,34 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   }, [tts.isActive, bookName, label, chapter, tts.currentVerse, tts.currentKind, tts.introActive]);
   useEffect(() => () => clearMediaMetadata(), []);
 
-  // Idle or playing, the section only shows while it is open. Hiding it leaves
-  // the reading going; the headphones button carries the live mark meanwhile.
-  // The reader opens the player, not the audio. Carrying on into the next
-  // chapter stops playback for a moment and starts it again, so opening the
-  // panel on every start put the popup back over the book at each chapter
-  // break. It is shown on the first start of a listening session only; the
-  // flag is cleared when listening is stopped.
-  const autoOpenedRef = useRef(false);
-  // The reader touched or tabbed into the panel: it is theirs now, so it is not
-  // closed under them.
-  const tookOverRef = useRef(false);
-  const autoOpenedAtRef = useRef(0);
-  // The panel is still the app's to close: set when it opened itself, cleared
-  // the moment it closes or the reader takes it over, so it is never closed
-  // under them and never reopens at a chapter or book change mid-session.
-  const autoCloseRef = useRef(false);
-  const autoHideRef = useRef(0);
-  // What the voice has reached, readable from a timer that outlives the render
-  // which started it.
+  // Close once as soon as audio starts, including title-page and chapter clips.
+  // Keeping the player mounted means hiding its controls never stops the voice.
   const speakingRef = useRef({ kind: null, verse: null });
   speakingRef.current = { kind: tts.currentKind, verse: tts.currentVerse };
-
-  // Hiding the panel takes it out of the page's flow, which pulls the chapter
-  // back up under the toolbar — so the verse being read is put back at the top
-  // of the reading area as the panel goes, instead of being left somewhere else
-  // on the page than the one being spoken.
-  const hidePlayer = () => {
-    autoCloseRef.current = false;
+  const hidePlayer = useCallback(() => {
     onOpenChange?.(false);
     const { kind, verse } = speakingRef.current;
     const target = speakingTargets(kind, verse).find((el) => el.getBoundingClientRect().height > 0);
     if (!target) return;
-    // Two frames: one for the panel to leave the layout, one for the page to
-    // have settled at its new height before measuring.
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       if (!target.isConnected) return;
       followRef.current = true;
       if (isMobile() || sitsLow(target)) alignToTop(target);
       else revealElement(target);
     }));
-  };
-  const cancelAutoHide = () => {
-    clearTimeout(autoHideRef.current);
-    autoHideRef.current = 0;
-    tookOverRef.current = true;
-    autoCloseRef.current = false;
-  };
-  const showPlayerForStart = () => {
-    autoOpenedRef.current = true;
-    tookOverRef.current = false;
-    autoCloseRef.current = true;
-    autoOpenedAtRef.current = Date.now();
-    onOpenChange?.(true);
-    clearTimeout(autoHideRef.current);
-    // Nothing may leave the panel up for good if the reading stalls.
-    autoHideRef.current = setTimeout(hidePlayer, 20000);
-  };
+  }, [onOpenChange]);
+  const closeOnPlay = usePlaybackPanel({
+    status: tts.status,
+    active: tts.isActive || handoff || autoContinuingRef.current,
+    onHide: hidePlayer,
+  });
   useEffect(() => {
-    // A chapter handoff is still the same session, so the headphones' live mark
-    // never blinks off between two chapters.
-    const active = tts.isActive || handoff || autoContinuingRef.current;
-    onActiveChange?.(active);
-    if (!active) {
-      autoOpenedRef.current = false;
-      tookOverRef.current = false;
-      autoCloseRef.current = false;
-      clearTimeout(autoHideRef.current);
-      return;
-    }
-    // Real playback again (a chapter started, or the same one resumed): the
-    // handoff is over, and the panel is not reopened mid-session.
+    onActiveChange?.(tts.isActive || handoff || autoContinuingRef.current);
     if (tts.isActive) {
       autoContinuingRef.current = false;
       setHandoff(false);
     }
-    if (autoOpenedRef.current) return;
-    showPlayerForStart();
-    // Only react to the session starting or stopping.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tts.isActive, handoff]);
-
-  // The panel steps aside as soon as the opening announcements are over — the
-  // book and chapter, the stanza name, the superscription — rather than on a
-  // fixed timer, so it never sits over the verses it has just announced. If the
-  // chapter opens straight into verse 1 (a saved place picked back up), it gets
-  // a moment on screen first so it does not flash open and shut.
-  useEffect(() => {
-    if (!autoCloseRef.current || tookOverRef.current) return;
-    // Closed already (by us, or by the reader): the session carries on without
-    // the panel, and a chapter or book change does not bring it back.
-    if (!open) return;
-    if (!tts.isActive || tts.status !== 'playing') return;
-    if (tts.introActive || ANNOUNCING_KINDS.includes(tts.currentKind)) return;
-    const wait = Math.max(0, 3000 - (Date.now() - autoOpenedAtRef.current));
-    clearTimeout(autoHideRef.current);
-    autoHideRef.current = setTimeout(() => {
-      autoHideRef.current = 0;
-      hidePlayer();
-    }, wait);
-    // hidePlayer is rebuilt each render; only the reading's progress matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, tts.isActive, tts.status, tts.currentKind, tts.introActive, tts.currentVerse]);
+  }, [tts.isActive, handoff, onActiveChange]);
 
   // If the handoff dies before any audio starts (the next chapter could not be
   // voiced at all), the bar goes back to its idle shape instead of holding
@@ -632,7 +554,6 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     autoContinuingRef.current = false;
     setHandoff(false);
   }, [tts.error]);
-  useEffect(() => () => clearTimeout(autoHideRef.current), []);
   useEffect(() => () => onActiveChange?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Every explicit press re-takes control of scrolling. Starting fresh also
@@ -642,7 +563,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     autoContinuingRef.current = false;
     continueRef.current = false;
     window.clearTimeout(continueWatchRef.current);
-    showPlayerForStart();
+    closeOnPlay();
     followRef.current = true;
     skipScrollRef.current = true;
     const intro = chapterIntro;
@@ -665,7 +586,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // the chapters that roll on from it only need "Chapter 4".
     if (tts.resumeSaved()) {
       autoContinuingRef.current = false;
-      showPlayerForStart();
+      closeOnPlay();
       announcedRef.current = bookName || label;
       return;
     }
@@ -678,6 +599,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const onPlayPause = () => {
     followRef.current = true;
     if (tts.status !== 'playing' && tts.status !== 'loading') {
+      closeOnPlay();
       // Come back to whatever is speaking, wherever the reader scrolled to while
       // paused: the verse itself, or the printed section being read.
       const section = SECTION_SELECTORS[tts.currentKind];
@@ -721,7 +643,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     try { window.base44NativeBridge?.haptics?.selection(); } catch { /* web */ }
   };
 
-  const withFollow = (fn) => () => { followRef.current = true; fn(); };
+  const withFollow = (fn) => () => { followRef.current = true; closeOnPlay(); fn(); };
 
   // Between two chapters the hook goes idle for the second the next chapter
   // takes to arrive. That gap is still the same listening session, so the bar
@@ -737,16 +659,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const shell = vertical ? 'print:hidden' : inline ? SHELL_INLINE : embedded ? SHELL : SHELL_STANDALONE;
 
   return (
-    // The panel opens itself when listening starts and closes itself again if
-    // it is simply left alone. Touching or tabbing into it means the reader is
-    // using it, so that pending close is called off and it stays put until they
-    // hide it themselves.
-    <section
-      className={`${shell} kjb-tts-player`}
-      aria-label="Audio player"
-      onPointerDownCapture={cancelAutoHide}
-      onFocusCapture={cancelAutoHide}
-    >
+    <section className={`${shell} kjb-tts-player`} aria-label="Audio player">
         <div className="kjb-tts-controls">
         <div className="kjb-tts-transport">
           <button onClick={continuing ? undefined : withFollow(tts.prev)} disabled={idle} aria-label="Previous verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>
@@ -865,7 +778,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
               </button>
             )}
             {(!idle || embedded || inline) && (
-              <button onClick={() => { autoOpenedRef.current = false; autoContinuingRef.current = false; continueRef.current = false; tts.stop(); onOpenChange?.(false); }} aria-label={idle ? 'Close player' : 'Stop listening'} className={CONTROL}>
+              <button onClick={() => { autoContinuingRef.current = false; continueRef.current = false; tts.stop(); onOpenChange?.(false); }} aria-label={idle ? 'Close player' : 'Stop listening'} className={CONTROL}>
                 <X className="w-4 h-4" />
               </button>
             )}

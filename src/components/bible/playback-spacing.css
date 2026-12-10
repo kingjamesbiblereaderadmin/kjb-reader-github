@@ -1,0 +1,73 @@
+/* Real, permanent inner gutters. Playback changes paint, never text geometry.
+   Reserving space INSIDE each surface keeps rules off the letters without
+   widening a column into the neighbouring page or the book's tool rail. */
+@media screen {
+  html [data-kjb-reading-chapter] .kjb-reader-content [data-kjb-verse-body]:not(.inline) {
+    padding: 0.8em var(--kjb-speaking-pad-x) !important;
+    margin-block: 0 !important;
+    gap: 0.6em !important;
+  }
+  html [data-kjb-reading-chapter] .kjb-two-col > span > [data-kjb-verse-body]:not(.inline) {
+    padding-block: var(--kjb-speaking-pad-y) !important;
+  }
+  /* Match the flexed drop-cap row's number, margin and gap exactly. */
+  html [data-kjb-reading-chapter] .kjb-two-col > span:not([style*='flow-root']) > [data-kjb-verse-body]:not(.inline) {
+    padding-left: calc(var(--kjb-speaking-pad-x) + 1.74em) !important;
+  }
+  html [data-kjb-reading-chapter] .kjb-two-col > span:not([style*='flow-root']) > [data-kjb-verse-body]:not(.inline) > sup {
+    left: var(--kjb-speaking-pad-x);
+    top: 0.8533em;
+  }
+  html [data-kjb-reading-chapter] .kjb-reader-content [data-kjb-verse-body].inline {
+    padding: var(--kjb-speaking-pad-y) var(--kjb-speaking-pad-x) !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* The first paragraph's float and copy share one permanently padded box. */
+  html .kjb-reader-content span[id^='v']:has(> [data-kjb-verse-body].inline .kjb-dropcap-group) {
+    display: flow-root;
+    padding: var(--kjb-speaking-pad-y) var(--kjb-speaking-pad-x) !important;
+    margin-block: 0 !important;
+  }
+  html .kjb-reader-content span[id^='v'] > [data-kjb-verse-body].inline:has(.kjb-dropcap-group) {
+    padding: 0 !important;
+  }
+  html .kjb-reader-content span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
+    background-color: color-mix(in srgb, hsl(var(--accent)) 10%, hsl(var(--background)));
+    background-image: var(--kjb-speaking-rule);
+    border-radius: 0;
+  }
+  html.dark .kjb-reader-content span[id^='v']:has(> [data-kjb-verse-body].kjb-speaking.inline .kjb-dropcap-group) {
+    background-color: color-mix(in srgb, hsl(var(--accent)) 28%, hsl(var(--background)));
+  }
+  html .kjb-reader-content span[id^='v'] > [data-kjb-verse-body].kjb-speaking.inline:has(.kjb-dropcap-group) {
+    background: transparent !important;
+    box-shadow: none;
+  }
+  html [data-kjb-reading-chapter] :is(.kjb-book-title, .kjb-chapter-heading, .kjb-running-book, .kjb-running-chapter, .kjb-stanza-heading, #kjb-subscript-anchor, #kjb-colophon-anchor, .kjb-end-marker) {
+    padding-block: var(--kjb-speaking-pad-y);
+    padding-inline: var(--kjb-speaking-pad-x);
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  /* These same rules apply to both the pagination probe and printed columns. */
+  .kjb-fb-flow :is(.kjb-fb-verse, .kjb-fb-note, .kjb-fb-title, .kjb-fb-chapter, .kjb-fb-heading, .kjb-fb-endmark) {
+    padding-inline: var(--kjb-speaking-pad-x);
+    box-sizing: border-box;
+  }
+  .kjb-fb-flow :is(.kjb-fb-para, .kjb-fb-note, .kjb-fb-title, .kjb-fb-chapter, .kjb-fb-heading) {
+    padding-block: var(--kjb-speaking-pad-y);
+  }
+  .kjb-fb-flow .kjb-fb-endmark { padding-bottom: var(--kjb-speaking-pad-y); }
+  .kjb-fb-para > :is([data-fbv], [data-fbv-tail]) {
+    padding-inline: 0.3em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .kjb-fb-para .kjb-fb-dropcap-group {
+    padding: 0.3em 0 0.3em 0.3em;
+    margin-block: -0.3em;
+  }
+  /* The persistent player outlet exists even when the controls are closed. */
+  .kjb-book-player:not(:has(.kjb-tts-player)) { display: none; }
+}
