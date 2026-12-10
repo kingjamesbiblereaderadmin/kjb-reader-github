@@ -15,6 +15,7 @@ import { publishProgress, publishWordMark } from '@/lib/tts/speaking';
 import { localAudioUrlFor } from '@/lib/tts/localAudio';
 import { cachedUrl, serverAudioUrlFor, directAudioUrlFor } from '@/lib/tts/offlineAudio';
 import createClipBuffer from '@/lib/tts/createClipBuffer';
+import createPlaybackAudio from '@/lib/tts/createPlaybackAudio';
 import watchClipEnd from '@/lib/tts/watchClipEnd';
 import createVersePause from '@/lib/tts/createVersePause';
 import { completedWordsAt, speakingWordAt } from '@/lib/tts/wordClock';
@@ -192,6 +193,11 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const [error, setError] = useState('');
 
   const audioRef = useRef(null);
+  const playbackRef = useRef(null);
+  const ensurePlayback = useCallback(() => {
+    if (!playbackRef.current) playbackRef.current = createPlaybackAudio();
+    return playbackRef.current;
+  }, []);
   const tokenRef = useRef(0);
   const playAtRef = useRef(null);
   const playClipRef = useRef(null);
@@ -336,12 +342,19 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const adoptBuffered = useCallback((prepared) => {
     endCleanupRef.current?.();
     endCleanupRef.current = null;
+    const el = ensurePlayback().audio;
+    el.onended = el.onerror = el.ontimeupdate = el.onplaying = el.onloadedmetadata = null;
+    el.pause();
+    el.removeAttribute('src');
     activeBufferRef.current?.release();
     activeBufferRef.current = prepared;
-    audioRef.current = prepared.audio;
-    applySink(prepared.audio);
-    return prepared.audio;
-  }, [applySink]);
+    audioRef.current = el;
+    el.volume = 1;
+    el.src = prepared.source;
+    el.load();
+    applySink(el);
+    return el;
+  }, [applySink, ensurePlayback]);
 
   const clearStall = () => {
     if (stallRef.current) {
@@ -371,10 +384,9 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     const el = audioRef.current;
     if (el) {
       el.pause();
-      el.onended = null;
-      el.onerror = null;
-      el.ontimeupdate = null;
+      el.onended = el.onerror = el.ontimeupdate = el.onplaying = el.onloadedmetadata = null;
       el.removeAttribute('src');
+      el.load();
     }
     publishProgress(0);
     publishWordMark(null, -1);
@@ -463,6 +475,8 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
 
     fetchingRef.current = false;
     const el = adoptBuffered(prepared);
+    // The element is reused, so clip identity also guards every late callback.
+    const isCurrent = () => token === tokenRef.current && activeBufferRef.current === prepared;
     clearStall();
     publishProgress(0, clip.ref);
     publishWordMark(clip.ref, -1);
@@ -484,7 +498,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     };
     const stepWordMark = () => {
       wordFrame = 0;
-      if (finished || token !== tokenRef.current || audioRef.current !== el || el.paused) return;
+      if (finished || !isCurrent() || el.paused) return;
       if (prepared.wordClock) publishWordMark(clip.ref, speakingWordAt(prepared.wordClock, el.currentTime));
       wordFrame = requestAnimationFrame(stepWordMark);
     };
@@ -493,13 +507,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       wordFrame = requestAnimationFrame(stepWordMark);
     };
     const finish = () => {
-      if (finished || token !== tokenRef.current) return;
+      if (finished || !isCurrent()) return;
       finished = true;
       stopWordMark();
       clearStall();
       endCleanupRef.current?.();
       endCleanupRef.current = null;
-      el.onended = el.ontimeupdate = el.onerror = el.onplaying = null;
+      el.onended = el.ontimeupdate = el.onerror = el.onplaying = el.onloadedmetadata = null;
       el.pause();
       publishProgress(1, clip.ref, prepared.wordClock?.length ?? null);
       console.debug('[KJB TTS] clip finished', {
@@ -524,6 +538,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       const steps = 5;
       let i = 0;
       const tick = () => {
+        if (finished || !isCurrent()) return;
         i += 1;
         el.volume = Math.max(0, from * (1 - i / steps));
         if (i < steps) { setTimeout(tick, 3); return; }
@@ -539,14 +554,14 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     const clipKey = audioCacheKey(clip, voiceRef.current);
     let failed = false;
     const recover = () => {
-      if (failed || token !== tokenRef.current) return;
+      if (failed || !isCurrent()) return;
       failed = true;
       finished = true;
       stopWordMark();
       clearStall();
       endCleanupRef.current?.();
       endCleanupRef.current = null;
-      el.onended = el.ontimeupdate = el.onerror = el.onplaying = null;
+      el.onended = el.ontimeupdate = el.onerror = el.onplaying = el.onloadedmetadata = null;
       el.pause();
       urlCache.delete(clipKey);
       persistUrlCache();
@@ -565,10 +580,10 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     let quietSince = Date.now();
     let nudges = 0;
     stallRef.current = setInterval(() => {
-      if (finished || failed || token !== tokenRef.current || audioRef.current !== el) return;
+      if (finished || failed || !isCurrent()) return;
       // Nothing is wrong while the app is in the background: the phone suspends
       // media on purpose, and the wake handler resumes it on return.
-      if (document.hidden || holdRef.current || el.paused) {
+      if (document.hidden || holdRef.current) {
         lastClock = el.currentTime;
         quietSince = Date.now();
         return;
@@ -599,13 +614,13 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     const startOffset = startAt > 0 ? startAt : (trim ? trim.lead : 0);
     if (startOffset > 0) {
       if (el.readyState >= 1) el.currentTime = startOffset;
-      else el.addEventListener('loadedmetadata', () => { el.currentTime = startOffset; }, { once: true });
+      else el.onloadedmetadata = () => { if (isCurrent()) el.currentTime = startOffset; };
     }
     // The verse being read is washed whole, not word by word. How far the clip
     // has got is reported too, so the book view can turn the page when the voice
     // passes the foot of the page a long verse starts on.
     el.ontimeupdate = () => {
-      if (finished || token !== tokenRef.current || audioRef.current !== el) return;
+      if (finished || !isCurrent()) return;
       lastSoundRef.current = Date.now();
       // The clip is playing, so it no longer counts as a verse that failed
       // earlier. (The stall heartbeat keeps running while it plays.)
@@ -628,7 +643,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     el.playbackRate = rateRef.current;
     let started = false;
     el.onplaying = () => {
-      if (token !== tokenRef.current || audioRef.current !== el) return;
+      if (finished || !isCurrent()) return;
       lastSoundRef.current = Date.now();
       startWordMark();
       if (!started) {
@@ -654,7 +669,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     try {
       await el.play();
     } catch (err) {
-      if (token !== tokenRef.current) return true;
+      if (!isCurrent() || holdRef.current || finished) return true;
       // Autoplay blocked (iOS needs the first tap to come from a real gesture):
       // that is a pause the listener resumes, not a broken clip.
       if (err?.name === 'NotAllowedError') {
@@ -667,7 +682,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
         try {
           await el.play();
         } catch {
-          recover();
+          if (isCurrent() && !holdRef.current && !finished) recover();
           return true;
         }
       } else {
@@ -676,7 +691,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
         return true;
       }
     }
-    if (!finished && token === tokenRef.current && audioRef.current === el && !holdRef.current) setStatus('playing');
+    if (!finished && isCurrent() && !holdRef.current) setStatus('playing');
     return true;
   }, [adoptBuffered, retryClip]);
 
@@ -821,6 +836,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   const start = useCallback((fromVerse, intro = null) => {
     const list = clipsRef.current;
     if (!list.length) return;
+    ensurePlayback().unlock();
     // Any earlier opening note has been dealt with: a new press starts clean.
     afterSubIndexRef.current = null;
     let i = 0;
@@ -861,7 +877,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     if (intro) setIndex(-1);
     tokenRef.current += 1;
     playAt(i, tokenRef.current);
-  }, [playAt]);
+  }, [playAt, ensurePlayback]);
 
   // Continue from the saved place in this chapter. False if there isn't one.
   // Picking listening up again is a fresh start, not a pause being lifted, so
@@ -873,6 +889,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     const list = clipsRef.current;
     const i = list.findIndex((c) => c.verse === resumePoint.verse && c.kind !== 'sub' && c.kind !== 'col');
     if (i < 0) return false;
+    ensurePlayback().unlock();
     const time = resumePoint.time || 0;
     // What is printed above the verse is read first, exactly as a fresh start
     // at that verse reads it: a Psalm's superscription before verse 1, a Hebrew
@@ -890,7 +907,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     tokenRef.current += 1;
     playAt(j, tokenRef.current);
     return true;
-  }, [chapterKey, playAt]);
+  }, [chapterKey, playAt, ensurePlayback]);
 
   // Where this chapter's listening had got to, if anywhere. A refresh reloads
   // the page with the audio stopped, and the reader is left looking at whatever
@@ -916,6 +933,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
   }, []);
 
   const resume = useCallback(() => {
+    ensurePlayback().unlock();
     holdRef.current = false;
     if (versePauseRef.current.resume()) { setStatus('playing'); return; }
     // Still fetching: the element holds the previous clip, so don't replay it.
@@ -938,7 +956,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     // Nothing was loaded to carry on from, so this is listening starting over:
     // name the book and chapter before the verse, exactly as a press does.
     start(index >= 0 ? clipsRef.current[index]?.verse : null, announcementRef.current);
-  }, [index, status, start, playAt, resumeSaved]);
+  }, [index, status, start, playAt, resumeSaved, ensurePlayback]);
 
   const toggle = useCallback(() => {
     if (status === 'playing' || status === 'loading') pause();

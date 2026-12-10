@@ -1,9 +1,8 @@
 import { primeClipTrim } from '@/lib/tts/clipTrim';
-import waitForClip from '@/lib/tts/waitForClip';
 import { wordTimingFor } from '@/lib/tts/timingCache';
 
-// A preload hint can be ignored, especially on phones. Fetch the complete file
-// while the previous verse plays, and keep its prepared element by clip identity.
+// Buffer files, not media elements. A new Audio() for every prefetched verse
+// exhausts phone media resources and loses the listener's autoplay permission.
 export default function createClipBuffer(resolveUrl) {
   const entries = new Map();
   // Clips the player is waiting on. Eviction must never touch one of these.
@@ -12,17 +11,10 @@ export default function createClipBuffer(resolveUrl) {
   const prepare = (clip, voice) => {
     const key = keyFor(clip, voice);
     if (entries.has(key)) return entries.get(key).promise;
-    const entry = { audio: null, objectUrl: '', cancelled: false };
+    const entry = { source: '', objectUrl: '', cancelled: false, trim: null, wordClock: null };
     entry.release = () => {
       entry.cancelled = true;
       entry.controller?.abort();
-      entry.cancelReady?.();
-      if (entry.audio) {
-        entry.audio.onended = entry.audio.onerror = entry.audio.ontimeupdate = entry.audio.onplaying = null;
-        entry.audio.pause();
-        entry.audio.removeAttribute('src');
-        entry.audio.load();
-      }
       if (entry.objectUrl) URL.revokeObjectURL(entry.objectUrl);
       entry.objectUrl = '';
     };
@@ -54,18 +46,17 @@ export default function createClipBuffer(resolveUrl) {
         bytes = await fetch(source).then((response) => response.arrayBuffer());
       }
       if (entry.cancelled) return null;
-      entry.audio = new Audio();
-      entry.audio.preload = 'auto';
-      entry.audio.src = source;
-      const ready = waitForClip(entry);
-      entry.audio.load();
-      const [trim, , wordClock] = await Promise.all([
-        primeClipTrim(entry.url, bytes?.slice(0)), ready,
-        wordTimingFor(clip, voice, entry.url, bytes).catch(() => null),
-      ]);
-      entry.trim = trim;
-      entry.wordClock = wordClock;
-      return entry.cancelled ? null : entry;
+      entry.source = source;
+      // Timing and silence analysis improve following and trimming, but neither
+      // is required to hear a downloaded file. A slow timing lookup must never
+      // hold local/offline audio behind a network request.
+      primeClipTrim(entry.url, bytes?.slice(0)).then((trim) => {
+        if (!entry.cancelled) entry.trim = trim;
+      });
+      wordTimingFor(clip, voice, entry.url, bytes).then((clock) => {
+        if (!entry.cancelled) entry.wordClock = clock;
+      }).catch(() => {});
+      return entry;
     })().catch((error) => {
       if (entries.get(key) === entry) entries.delete(key);
       entry.release();
