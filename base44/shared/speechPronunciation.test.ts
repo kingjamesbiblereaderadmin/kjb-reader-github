@@ -7,6 +7,7 @@ import { SPOKEN_NAME_CORRECTIONS, needsWholeWordRepair } from './spokenNameCorre
 import { possessiveIpa } from './speechPossessives.ts';
 import { pinnedIn, pinCandidatesForBook } from './pinTargets.ts';
 import { inspectWiktionaryPage } from './wiktionaryNameAudit.ts';
+import { WIKTIONARY_REVIEWED_NAMES } from './wiktionaryReviewedNames.ts';
 
 const voice = 'en-GB-RyanNeural';
 const escape = value => value.replace(/'/g, '&apos;');
@@ -91,4 +92,18 @@ test('Wiktionary audit accepts parenthesized optional IPA and records it unchang
   assert.equal(result.status, 'sourced_ipa');
   assert.equal(result.sourceIpa, 'ˌɑːtə(ɡ)ˈzɜːksiːz');
   assert.equal(result.ipa, 'ˌɑːtə(ɡ)ˈzɜːksiːz');
+});
+
+
+test('new Wiktionary name entries reach the speech IPA map with their source revisions', () => {
+  const expected = {
+    ara: 95629678, aran: 90571233, archi: 90075248, ben: 93486948,
+    dara: 95511464, eloi: 92096639, hashem: 87237090, kore: 90667899,
+    omar: 93446989, ramah: 95707355, uel: 84478836, zia: 93122115,
+    ziz: 89530536,
+  };
+  for (const [name, revision] of Object.entries(expected)) {
+    assert.equal(WIKTIONARY_REVIEWED_NAMES[name]?.revision, revision, name);
+    assert.equal(IPA_NAMES[name], WIKTIONARY_REVIEWED_NAMES[name].ipa, name);
+  }
 });
