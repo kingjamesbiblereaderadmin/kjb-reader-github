@@ -50,6 +50,7 @@ export default React.forwardRef(function FlipBook({
   const bookName = book.name;
   const rootRef = useRef(null);
   const [footerHeight, setFooterHeight] = useState(48);
+  const [locationHeight, setLocationHeight] = useState(44);
   const publishedSpeaking = useSpeaking();
   const speaking = publishedSpeaking?.chapterKey === `${abbr}:${chapter}` ? publishedSpeaking : null;
   const [, setHighlightTick] = useState(0);
@@ -175,7 +176,7 @@ export default React.forwardRef(function FlipBook({
   const footAir = 26;
   // The rule stays where it sits under the passage row; the text starts a
   // breathing space below it instead of butting against it.
-  const padTop = 72 + (ruleGap - 14);
+  const padTop = 6 + locationHeight + ruleGap + 8;
   const contentH = Math.max(120, pageH - padTop - footerHeight);
   const textH = Math.max(80, contentH - footAir);
 
@@ -925,7 +926,7 @@ export default React.forwardRef(function FlipBook({
             controls={controls} viewControl={viewControl} where={where}
             onPrevious={() => go(-1)} onNext={() => go(1)}
             canPrevious={page > firstPage || canPrev} canNext={page + step < pageCount || canNext}
-            busy={loading || !positionReady || !!turn} onFooterHeight={setFooterHeight}
+            busy={loading || !positionReady || !!turn} onFooterHeight={setFooterHeight} onLocationHeight={setLocationHeight}
           />
           {error ? (
             <p className="kjb-fb-loading" role="alert">{error}</p>
