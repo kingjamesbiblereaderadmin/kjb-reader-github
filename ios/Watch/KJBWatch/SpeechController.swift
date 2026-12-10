@@ -609,30 +609,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         #if os(tvOS)
         // tvOS does not expose AVAudioSession.activate(options:completionHandler:).
-        // Run its supported synchronous activation away from the main thread so
-        // AVAudioSession cannot stall the TV interface during startup.
+        // Both category changes and activation are synchronous on tvOS, so keep
+        // both off the main thread (including when a later chapter restarts while
+        // the playback session is already active).
         diagnostic("TV AUDIO ACTIVATION BEGIN: \(audioSnapshot())")
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
-        } catch {
-            guard generation == request else { return }
-            note("Audio session could not be configured: \(error.localizedDescription)")
-            diagnostic("TV AUDIO CONFIGURATION FAILED: \(error.localizedDescription)")
-            completion = nil
-            return
-        }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            var activationError: String?
+            var configurationError: String?
             do {
-                try AVAudioSession.sharedInstance().setActive(true)
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .default, options: [])
+                try session.setActive(true)
             } catch {
-                activationError = error.localizedDescription
+                configurationError = error.localizedDescription
             }
             Task { @MainActor [weak self] in
                 guard let self, self.generation == request else { return }
-                if let activationError {
-                    self.note("Audio session could not start: \(activationError)")
-                    self.diagnostic("TV AUDIO ACTIVATION FAILED: \(activationError)")
+                if let configurationError {
+                    self.note("Audio session could not be prepared: \(configurationError)")
+                    self.diagnostic("TV AUDIO CONFIGURATION/ACTIVATION FAILED: \(configurationError)")
                     self.completion = nil
                     return
                 }
