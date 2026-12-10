@@ -269,50 +269,12 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // the player itself is created after the callback it feeds.
   startRef.current = tts.start;
 
-  // Reading carries on across a move. The voice stops the moment another book
-  // or chapter is opened (a clip from Genesis 2 must never read over Genesis 3),
-  // and then the chapter now open starts by itself, naming its book when the
-  // book changed. Only a session that was actually reading moves on: a player
-  // left paused, or a reader who was not listening at all, stays silent.
-  const readingRef = useRef(false);
-  readingRef.current = tts.status === 'playing' || tts.status === 'loading';
-  const autoStartRef = useRef(null);
-  const lastChapterRef = useRef(chapterKey);
-  // The verses of the commit before this one. A chapter already in memory swaps
-  // them in with the navigation; a cold one clears them and arrives a moment
-  // later. Either way the old chapter's text is never spoken against the new one.
-  const prevVersesRef = useRef(verses);
-  useEffect(() => {
-    if (lastChapterRef.current === chapterKey) return;
-    lastChapterRef.current = chapterKey;
-    // Continue is the reader's word on moving into another chapter by itself:
-    // with it off, opening a chapter leaves the reading where it was.
-    autoStartRef.current = readingRef.current && autoContinueRef.current ? { chapterKey } : null;
-    // The moment of silence between the two chapters is the same session, not
-    // the reading being closed, so the player panel is left exactly as it was.
-    if (autoStartRef.current) autoContinuingRef.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterKey]);
-
-  useEffect(() => {
-    const pending = autoStartRef.current;
-    if (!pending || pending.chapterKey !== chapterKey) return;
-    if (!verses.length || verses === prevVersesRef.current) return;
-    autoStartRef.current = null;
-    continueRef.current = false;
-    skipScrollRef.current = true;
-    followRef.current = true;
-    const name = bookName || label;
-    const bookChanged = announcedRef.current !== name || prevPosRef.current.chapter === 0;
-    if (!titleText) announcedRef.current = name;
-    tts.start(1, titleText ? null : bookAnnouncement(bookKey, spokenBook(name), chapter, bookChanged));
-    // tts.start is stable; depending on the whole hook object would re-run on
-    // every status change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterKey, verses]);
-
-  // Runs after the two effects above, so they still see the verses as they were.
-  useEffect(() => { prevVersesRef.current = verses; });
+  // Opening another book or chapter while the reading is going stops the voice
+  // and leaves it stopped. useBibleTts hard-stops on a chapterKey change, and
+  // nothing restarts it here: a listener who turns to Genesis 3 wants Genesis 3
+  // on the page, not the voice carrying on without them. Continue still carries
+  // the reading into the next chapter at the natural end of one — that handoff
+  // is handleChapterEnd / armContinueWatch above, not a chapter change.
   // Owner's call (2026-11-27): the whole verse is washed, not word by word.
   // The word mark was over-tall on a drop cap, stepped only part of a long
   // verse, and left marks on the page just turned away. The wash below is the
