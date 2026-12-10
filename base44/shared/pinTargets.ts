@@ -34,6 +34,7 @@ import { JOINED_WORD_WORDS } from './joinedWordReadings.ts';
 import { SPEECH_INPUT_REVISION, needsSpeechInputRepair } from './speechInputRevision.ts';
 import { recordingCoverage } from './recordingCoverage.ts';
 import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION } from './speechReadingFixes.ts';
+import { needsSenseRecording, SENSE_RECORDING_REVISION } from './senseRecordingRevision.ts';
 
 export const PIN_REVISION = 'p5';
 // The silent-e verbs the "-eth" / "-est" tables were missing. Their takes were
@@ -204,7 +205,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -224,7 +225,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -244,7 +245,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsReadingFix(normalized)
+      const revision = needsSenseRecording(normalized)
+        ? SENSE_RECORDING_REVISION
+        : needsReadingFix(normalized)
         ? READING_FIXED_REVISION
         : needsStemFix(normalized)
         ? STEM_FIXED_REVISION
@@ -291,13 +294,20 @@ export async function pinPassProgress(db: any) {
   const page = await db.entities.TtsStat.filter({ key: 'pins_queue' }, { limit: 1 });
   const row = (page.items || page)[0];
   let remaining = 0;
+  let senseRemaining = 0;
+  let senseTotal = 0;
   // Count exact missing references. Old p5 takes must not count as repaired p6
   // takes, and duplicate rows must not make the remaining count hit zero early.
   for (let at = 0; at < BOOK_CODES.length; at += 6) {
     const books = await Promise.all(BOOK_CODES.slice(at, at + 6).map(code => pinTargetsForBook(db, code)));
     remaining += books.reduce((total, book) => total + book.pending.length, 0);
+    for (const book of books) {
+      senseTotal += book.candidates.filter(item => item.expected.endsWith(`:${SENSE_RECORDING_REVISION}`)).length;
+      senseRemaining += book.pending.filter(item => item.expected.endsWith(`:${SENSE_RECORDING_REVISION}`)).length;
+    }
   }
-  return { remaining, complete: !!row && (row.book || '') === '' && remaining === 0 };
+  return { remaining, complete: !!row && (row.book || '') === '' && remaining === 0,
+    senseRevision: SENSE_RECORDING_REVISION, senseTotal, senseRemaining };
 }
 
 export async function namesPassComplete(db: any) {

@@ -266,7 +266,12 @@ export default async function (req) {
     const client = createClientFromRequest(req);
     db = client.asServiceRole;
 
-    if (body.statusOnly === true) return Response.json(await progress(db));
+    if (body.statusOnly === true) {
+      const plain = await progress(db);
+      const names = await pinPassProgress(db);
+      return Response.json({ ...plain, remaining: (plain.remaining ?? 1) + names.remaining,
+        complete: plain.complete && names.complete, names });
+    }
 
     // A pause switch, so recording can be stopped from the app the moment a run
     // is no longer wanted: while the row's `book` holds '1' every call returns
