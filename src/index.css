@@ -838,7 +838,6 @@ html.kjb-native-ios select {
   left: calc(-1 * env(safe-area-inset-left, 0px));
   right: calc(-1 * env(safe-area-inset-right, 0px));
   background: hsl(var(--background));
-  border-bottom: 1px solid hsl(var(--border));
   pointer-events: none;
 }
 
@@ -862,12 +861,6 @@ html.kjb-native-ios select {
      behind it must be hidden here too — a transparent strip let the text slide
      visibly through the gap between the toolbar and the heading. */
   background: hsl(var(--background));
-  /* The divider between the reader toolbar and the reading itself. It is drawn
-     here, on the band's own overhang, because that overhang is opaque and sits
-     right against the toolbar's bottom edge: painting the line with the band
-     guarantees it stays visible on top of everything the band covers, instead
-     of depending on the toolbar's own border surviving underneath. */
-  border-bottom: 1px solid hsl(var(--border));
   pointer-events: none;
 }
 

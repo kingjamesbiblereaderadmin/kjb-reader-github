@@ -666,7 +666,16 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const shell = vertical ? 'print:hidden' : inline ? SHELL_INLINE : embedded ? SHELL : SHELL_STANDALONE;
 
   return (
-    <section className={`${shell} kjb-tts-player`} aria-label="Audio player">
+    // The panel opens itself when listening starts and closes itself again if
+    // it is simply left alone. Touching or tabbing into it means the reader is
+    // using it, so that pending close is called off and it stays put until they
+    // hide it themselves.
+    <section
+      className={`${shell} kjb-tts-player`}
+      aria-label="Audio player"
+      onPointerDownCapture={() => clearTimeout(autoHideRef.current)}
+      onFocusCapture={() => clearTimeout(autoHideRef.current)}
+    >
         <div className="kjb-tts-controls">
         <div className="kjb-tts-transport">
           <button onClick={continuing ? undefined : withFollow(tts.prev)} disabled={idle} aria-label="Previous verse" className={`${CONTROL} disabled:opacity-40 disabled:pointer-events-none`}>

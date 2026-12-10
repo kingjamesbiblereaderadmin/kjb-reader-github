@@ -67,8 +67,8 @@ export default function ReaderToolbar({
       data-kjb-minimized-header={slim ? true : undefined}
       style={slim ? { paddingTop: 'calc(env(safe-area-inset-top) + 6px)', paddingLeft: 'calc(env(safe-area-inset-left, 0px) + 1rem)', paddingRight: 'calc(env(safe-area-inset-right, 0px) + 1rem)' } : undefined}
       className={bookMode ? 'contents print:hidden' : slim
-        ? 'print:hidden sticky top-0 z-[110] grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-start gap-2 -mx-5 sm:-mx-8 lg:-mx-12 pb-1.5 border-b border-border bg-background [&>section]:col-start-2 [&>section]:row-start-1'
-        : `print:hidden sticky top-0 z-[100] border-b pt-3 relative -mx-5 sm:-mx-8 lg:-mx-12 px-5 sm:px-8 lg:px-12 bg-background border-border shadow-sm ${ttsAttached ? 'pb-0' : 'pb-3'}  before:content-[''] before:absolute before:bottom-full before:left-[calc(-1*env(safe-area-inset-left,0px))] before:right-[calc(-1*env(safe-area-inset-right,0px))] before:h-12 before:bg-background`}>
+        ? 'print:hidden sticky top-0 z-[110] grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-start gap-2 -mx-5 sm:-mx-8 lg:-mx-12 pb-1.5 bg-background [&>section]:col-start-2 [&>section]:row-start-1'
+        : `print:hidden sticky top-0 z-[100] pt-3 relative -mx-5 sm:-mx-8 lg:-mx-12 px-5 sm:px-8 lg:px-12 bg-background shadow-sm ${ttsAttached ? 'pb-0' : 'pb-3'}  before:content-[''] before:absolute before:bottom-full before:left-[calc(-1*env(safe-area-inset-left,0px))] before:right-[calc(-1*env(safe-area-inset-right,0px))] before:h-12 before:bg-background`}>
       {slim ? (
         <div className="col-start-3 row-start-1 flex items-center gap-1 flex-shrink-0">
           <button
@@ -646,6 +646,19 @@ export default function ReaderToolbar({
         {/* Always mounted, so hiding the player never cuts the audio. */}
         {playerSlot}
       </ReaderControlSlot>
+
+      {/* The line between the toolbar and the reading, drawn as its own
+          element inside the sticky bar rather than as a border: it is there
+          whether the player is open or not, it carries the bar's full width
+          (safe-area insets included), and nothing the page paints underneath
+          can cover it. */}
+      {!bookMode && (
+        <div
+          aria-hidden="true"
+          data-kjb-toolbar-divider
+          className="pointer-events-none absolute bottom-0 h-px bg-border left-[calc(-1*env(safe-area-inset-left,0px))] right-[calc(-1*env(safe-area-inset-right,0px))]"
+        />
+      )}
 
     </div>
   );
