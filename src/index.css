@@ -968,8 +968,8 @@ html[data-kjb-listening] [data-kjb-app-footer] {
      same room on every side, so a short note and a long one are marked alike. */
   background-color: hsl(var(--accent) / 0.22);
   border-radius: 0;
-  padding: 0.1em 0.3em;
-  margin: -0.1em -0.3em;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -1031,8 +1031,12 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   background-color: color-mix(in srgb, hsl(var(--accent)) 14%, hsl(var(--background)));
   box-shadow: inset 3px 0 0 hsl(var(--accent));
   border-radius: 0;
-  padding: 0.2em 0.4em;
-  margin: -0.2em -0.4em;
+  /* Room above and below only. Horizontal padding with a matching negative
+     margin would widen these boxes past their column, and the app frame clips
+     at its edge, so the band (and the last letter of a long heading) came out
+     cut off at the side. The sides stay exactly where they were. */
+  padding-block: 0.2em;
+  margin-block: -0.2em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
