@@ -10,7 +10,6 @@ import useBookContinuations from '@/hooks/useBookContinuations';
 import useBookPageGestures from '@/hooks/useBookPageGestures';
 import bookFlowGeometry from '@/lib/bookFlowGeometry';
 import TitlePage from '@/components/bible/TitlePage';
-import ContentsFlow from '@/components/bible/ContentsFlow';
 import FittedPage from '@/components/bible/FittedPage';
 import { useSpeaking, getProgress, getCompletedWords, getWordMark, subscribeProgress, subscribeWordMark } from '@/lib/tts/speaking';
 import bookFlowWords from '@/components/bible/pagination/bookFlowWords';
@@ -90,7 +89,6 @@ export default React.forwardRef(function FlipBook({
   const anchorRef = useRef(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   const [pageCount, setPageCount] = useState(1);
-  const [contentsPageCount, setContentsPageCount] = useState(1);
   const [page, setPage] = useState(0);
 
   const [turn, setTurn] = useState(null); // { dir: 1 | -1, to }
@@ -168,15 +166,17 @@ export default React.forwardRef(function FlipBook({
   const contentH = Math.max(120, pageH - padTop - footerHeight);
   const textH = Math.max(80, contentH - footAir);
 
-  // Contents flow through real page-sized columns, without a testament break.
+  // The height a testament title page is fitted to.
   const contentsH = Math.max(80, contentH - 24);
-  const hasContents = chapter === 0 && abbr === 'GEN';
   const front = useMemo(() => {
-    // A chapter opens straight into its text: no book-title page between books.
+    // A chapter opens straight into its text: no book-title page between books
+    // and no contents pages. Only the two testament title pages are printed,
+    // ahead of Genesis and ahead of Matthew.
     if (chapter !== 0) return [];
-    if (abbr !== 'GEN') return [abbr === 'MAT' ? 'testament-new' : 'book'];
-    return ['testament-old', ...Array.from({ length: contentsPageCount }, (_, contentsPage) => ({ contentsPage }))];
-  }, [abbr, chapter, contentsPageCount]);
+    if (abbr === 'GEN') return ['testament-old'];
+    if (abbr === 'MAT') return ['testament-new'];
+    return [];
+  }, [abbr, chapter]);
 
   // A page holds one or two text columns, decided by the reader's column
   // button. Wide paper used to force two columns whatever the button said, so
@@ -238,7 +238,7 @@ export default React.forwardRef(function FlipBook({
   // setTurn(null) unmounted the turning sheet in the same frame. That is why
   // Next did nothing and Prev only jumped chapter.
   const flowSignature = useMemo(() => [
-    chapterKey, front.length, contentsPageCount, textW, textH, gap, step, pageW, fontTick,
+    chapterKey, front.length, textW, textH, gap, step, pageW, fontTick,
     zoomLevel, fontFamilyValue || '', perPage, paragraphs, hasBridge, !!carry,
     verses.length, verses.reduce((total, verse) => total + String(verse.text || '').length, 0),
     colophon ? String(colophon).length : 0,
@@ -247,7 +247,7 @@ export default React.forwardRef(function FlipBook({
     // A filtered view prints only its selected verses, so the pages must be
     // counted again when that selection changes.
     filterMode ? `${selectMode ? 'select' : 'filter'}:${selectedVerses?.size || 0}:${[...(selectedVerses || [])].join(',')}` : '',
-  ].join('|'), [chapterKey, front.length, contentsPageCount, textW, textH, gap, step, pageW, fontTick,
+  ].join('|'), [chapterKey, front.length, textW, textH, gap, step, pageW, fontTick,
     zoomLevel, fontFamilyValue, perPage, paragraphs, hasBridge, carry, verses, colophon, subscript, followingChapters,
     filterMode, selectMode, selectedVerses]);
   const shownKeyRef = useRef(null);
@@ -718,7 +718,7 @@ export default React.forwardRef(function FlipBook({
   // Where the next chapter's text begins in this chapter's own laid-out flow.
   const followingEntry = following ? chapterLayout.find((entry) => entry.key === following.key) : null;
 
-  // One printed page: a title page, the contents, or running head and text. Page
+  // One printed page: a title page, or running head and text. Page
   // numbers are shown once, in the book's bottom bar.
   const face = (index, side) => {
     if (index === -1 && hasBridge) return <div data-fb-previous={bridgeRef.current.fromKey || ''} className="h-full">{bridgeRef.current.face}</div>;
@@ -741,15 +741,9 @@ export default React.forwardRef(function FlipBook({
     return (
       <div className={`kjb-fb-page kjb-fb-${side}`} style={{ padding: `${padTop}px ${padRight}px ${footerHeight}px ${padLeft}px` }}>
         {index >= 0 && index < displayCount && (textIndex < 0 ? (
-          typeof front[index] === 'string' ? (
-            <FittedPage width={frontW} height={contentsH} zoom={zoomLevel / 100} fontFamilyValue={fontFamilyValue} isCursive={isCursive}>
-              <TitlePage type={front[index]} book={book} />
-            </FittedPage>
-          ) : (
-            <div className="kjb-fb-contents-window" style={{ width: textW, height: contentsH }}>
-              <ContentsFlow width={textW} height={contentsH} page={front[index].contentsPage} onSelectBook={onSelectBook} textStyle={textStyle} isCursive={isCursive} fullNames />
-            </div>
-          )
+          <FittedPage width={frontW} height={contentsH} zoom={zoomLevel / 100} fontFamilyValue={fontFamilyValue} isCursive={isCursive}>
+            <TitlePage type={front[index]} book={book} />
+          </FittedPage>
         ) : (
           <>
             {/* The rule under the passage row: it closes the controls off from
@@ -846,7 +840,7 @@ export default React.forwardRef(function FlipBook({
   const whereLabel = !nextOnPages ? `${book.shortName} ${chapter}`
     : lastFollowing.book.abbr === abbr ? `${book.shortName} ${chapter}–${lastFollowing.chapter}`
       : `${book.shortName} ${chapter} | ${lastFollowing.book.shortName} ${lastFollowing.chapter}`;
-  const where = !shown.length ? (front.slice(page, page + step).some((entry) => typeof entry !== 'string') ? 'Contents' : 'Title page')
+  const where = !shown.length ? 'Title page'
     : spokenHere ? `${spokenHere.name} ${spokenHere.chapter}` : whereLabel;
 
   // What lies flat underneath, and the sheet that is turning over it.
@@ -901,12 +895,6 @@ export default React.forwardRef(function FlipBook({
     >
       <style data-kjb-book-playback>{bookSpeakingStyles(spokenAt, `${abbr}:${chapter}`)}</style>
       <div ref={setStageEl} className="kjb-fb-stage">
-        {/* A continuous contents flow is measured independently of scripture. */}
-        {hasContents && (
-          <div className="kjb-fb-measure" aria-hidden="true" style={{ width: textW, height: contentsH }}>
-            <ContentsFlow width={textW} height={contentsH} onPageCount={setContentsPageCount} textStyle={textStyle} isCursive={isCursive} fullNames />
-          </div>
-        )}
         {/* Invisible copy used only to count pages. */}
         <div className="kjb-fb-measure" aria-hidden="true" style={{ width: textW, height: textH }}>
           <ChapterFlow ref={measureRef} blocks={blocks} prefix={carry} continuation={continuationBlocks} {...flowProps} page={0} textStyle={textStyle} />

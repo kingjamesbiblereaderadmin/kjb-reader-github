@@ -13,7 +13,6 @@ import ReaderToolbar from '@/components/bible/ReaderToolbar';
 import VerseText from '@/components/bible/VerseText';
 import TitlePage from '@/components/bible/TitlePage';
 import { TITLE_PAGE_TEXT } from '@/lib/titlePageText';
-import BibleContents from '@/components/bible/ContentsPage';
 import StanzaHeading from '@/components/bible/StanzaHeading';
 import RunningHead from '@/components/bible/RunningHead';
 import AnchoredReaderBand from '@/components/bible/AnchoredReaderBand';
@@ -2143,11 +2142,6 @@ export default function BibleReader() {
         {!loading && !error && isViewingTitlePage && (
           <div className="kjb-frontmatter pb-12" style={{ '--kjb-frontmatter-zoom': zoomLevel / 100 }}>
             <TitlePage type={pos.abbr === 'GEN' ? 'testament-old' : pos.abbr === 'MAT' ? 'testament-new' : 'book'} book={book} />
-            {pos.abbr === 'GEN' && (
-              <div className="kjb-frontmatter-contents">
-                <BibleContents onSelectBook={(abbr) => navigate(abbr, 1)} fullNames />
-              </div>
-            )}
           </div>
         )}
         <div className="relative">
