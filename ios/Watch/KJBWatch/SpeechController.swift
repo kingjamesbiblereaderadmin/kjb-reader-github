@@ -161,11 +161,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var handoverDeadline: Date?
     private var voiceProgress = false
     #if os(tvOS)
-    /// The silent render must finish before the first audible utterance begins.
-    private let warmUpSynthesizer = AVSpeechSynthesizer()
-    private var enginePrimed = false
-    private var enginePriming = false
-    private var pendingStart: (() -> Void)?
     private var audioDiagnosticObservers: [NSObjectProtocol] = []
 
     /// Records the tvOS audio route and format without changing playback.
@@ -246,45 +241,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         #if os(tvOS)
         installAudioDiagnostics()
-        diagnostic("AUDIO PREPARED: \(audioSnapshot())")
-        primeEngine()
+        diagnostic("AUDIO PREPARED: \(audioSnapshot()); warm-up=bypassed for isolation test")
         #endif
     }
 
     #if os(tvOS)
-    /// Render a short utterance silently and mark the engine ready only when
-    /// AVFoundation sends its terminal, zero-length PCM buffer.
-    private func primeEngine() {
-        guard !enginePrimed, !enginePriming else { return }
-        enginePriming = true
-        note("SILENT SPEECH ENGINE WARM-UP STARTED")
-        let warm = AVSpeechUtterance(string: "One. Two. Three. Four.")
-        warm.voice = Self.standardBritishVoice()
-        warm.rate = speechRate(5)
-        warmUpSynthesizer.write(warm) { [weak self] buffer in
-            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 else { return }
-            Task { @MainActor [weak self] in
-                guard let self, self.enginePriming else { return }
-                // Keep warm-up entirely off the audible synthesizer.
-                // Even a volume-0 utterance can activate the output path and
-                // produce a startup transient on some tvOS audio routes.
-                self.finishWarmUp()
-            }
-        }
-    }
-
-    /// Marks the silent render complete and releases the first queued reading.
-    /// This deliberately does not submit anything to the audible synthesizer.
-    private func finishWarmUp() {
-        guard enginePriming else { return }
-        enginePriming = false
-        enginePrimed = true
-        note("SILENT SPEECH ENGINE WARM-UP FINISHED")
-        let start = pendingStart
-        pendingStart = nil
-        start?()
-    }
-
     #endif
 
     /// Returns the best available British voice when one is installed.
@@ -549,7 +510,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         stopPlayback(clearHandover: false, reason: "new start replaced previous playback")
         callbackMailbox.reset()
         #if os(tvOS)
-        diagnostic("FRESH START RESET COMPLETE; callbacks=cleared; pendingStart=\(pendingStart == nil ? "nil" : "present"); pauseOnStart=\(pauseOnStart)")
+        diagnostic("FRESH START RESET COMPLETE; callbacks=cleared; pauseOnStart=\(pauseOnStart)")
         #endif
         generation &+= 1
         let request = generation
@@ -565,21 +526,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         scrollMeter.value = 0
 
-        #if os(tvOS)
-        if !enginePrimed {
-            pendingStart = { [weak self] in
-                guard let self, self.generation == request else { return }
-                self.start(title: title, verses: verses, from: verse, speed: speed,
-                           before: before, after: after,
-                           numberedFront: numberedFront,
-                           colophonLineCount: colophonLineCount,
-                           onFinished: onFinished)
-            }
-            note("WAITING FOR SILENT SPEECH ENGINE WARM-UP")
-            primeEngine()
-            return
-        }
-        #endif
 
         #if os(watchOS) || os(iOS) || os(tvOS)
         do {
