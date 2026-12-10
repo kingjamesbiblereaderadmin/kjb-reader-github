@@ -404,9 +404,10 @@ export const ETH_SILENT_E: Record<string, string> = {
   'lotheth': 'loathe-eth',
 };
 
-// Wiktionary is the only external dictionary used for new speech inputs.
-// Legacy Moby readings are deliberately excluded. App-authored fallbacks
-// remain explicitly unverified wherever Wiktionary supplies no English IPA.
+// Wiktionary is the only dictionary currently approved for sourced IPA.
+// App-authored respellings below remain separate, manually maintained speech
+// fallbacks; they are not dictionary evidence and must never be labelled as
+// Wiktionary-sourced. Legacy Moby tables are not imported into this pipeline.
 const WIKTIONARY_IPA_FLAT: Record<string, string> = Object.fromEntries(
   Object.entries(WIKTIONARY_IPA).map(([word, entry]) => [word, entry.ipa]),
 );
