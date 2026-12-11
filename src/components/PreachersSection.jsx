@@ -154,7 +154,8 @@ export const PREACHERS = [
       'https://youtube.com/@biblebeliever1611avgospel',
       'https://www.tiktok.com/@biblebelieverav1611',
       'https://www.instagram.com/evan.gelistjoshuamichael',
-      'https://www.facebook.com/share/19fDBL25qe/']
+      'https://www.facebook.com/share/19fDBL25qe/',
+      'https://biblebelieverav1611gospelministries.univer.se']
   },
   {
     name: 'Zach Pina',
