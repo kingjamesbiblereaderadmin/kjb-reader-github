@@ -66,7 +66,8 @@ function getLinkLabel(url) {
   if (url.includes('facebook.com')) return 'Facebook';
   if (url.includes('instagram.com')) return 'Instagram';
   if (url.includes('linktr.ee')) return 'Linktree';
-  if (url.includes('univer.se')) return 'Joyfully Church';
+  if (url.includes('joyfullychurch.univer.se')) return 'Joyfully Church';
+  if (url.includes('biblebelieverav1611gospelministries.univer.se')) return 'AV1611 Gospel Ministries';
   if (url.includes('mission1611.com')) return 'Mission 1611';
   try { return new URL(url).hostname.replace('www.', ''); } catch { return 'Website'; }
 }
