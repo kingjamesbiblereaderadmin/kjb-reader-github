@@ -1249,9 +1249,39 @@
       "review": "approved",
       "playback_text": "Aner",
       "ipa_status": "pending verification"
+    },
+    "aniam": {
+      "word": "Aniam",
+      "review": "approved",
+      "playback_text": "Aniam",
+      "ipa_status": "pending verification"
+    },
+    "anim": {
+      "word": "Anim",
+      "review": "approved",
+      "playback_text": "Anim",
+      "ipa_status": "pending verification"
+    },
+    "anna": {
+      "word": "Anna",
+      "review": "approved",
+      "playback_text": "Anna",
+      "ipa_status": "pending verification"
+    },
+    "annas": {
+      "word": "Annas",
+      "review": "approved",
+      "playback_text": "Annas",
+      "ipa_status": "pending verification"
+    },
+    "antichrist": {
+      "word": "Antichrist",
+      "review": "approved",
+      "playback_text": "Antichrist",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Aniam",
+  "next_word": "Antichrists",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
