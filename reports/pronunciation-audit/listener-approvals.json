@@ -664,6 +664,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
+    },
+    "ahinadab": {
+      "ipa": "əˈhɪnədəb",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA"
+    },
+    "ahinoam": {
+      "ipa": "əˈhɪnəʊəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA"
+    },
+    "ahio": {
+      "ipa": "ˈeɪhaɪəʊ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12"
     }
   },
   "pending_reconciliation": []
