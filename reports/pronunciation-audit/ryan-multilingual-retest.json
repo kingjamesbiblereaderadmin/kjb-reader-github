@@ -128,9 +128,27 @@
       "playback_text": "Achbor",
       "ipa_status": "pending verification",
       "evidence": "User selected original spelling over respelling."
+    },
+    "achim": {
+      "word": "Achim",
+      "review": "approved",
+      "playback_text": "ay-kim",
+      "ipa_status": "pending verification"
+    },
+    "achish": {
+      "word": "Achish",
+      "review": "approved",
+      "playback_text": "Achish",
+      "ipa_status": "pending verification"
+    },
+    "achshaph": {
+      "word": "Achshaph",
+      "review": "approved",
+      "playback_text": "Achshaph",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Achim",
+  "next_word": "Adadah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
