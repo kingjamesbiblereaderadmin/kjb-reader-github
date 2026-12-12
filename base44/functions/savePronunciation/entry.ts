@@ -5,8 +5,8 @@ export default async function(req: Request) {
   try {
     const user = await createClientFromRequest(req).auth.me().catch(() => null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'}, {status:403});
-    const {word, respelling, ipa} = await req.json();
-    if (typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/.test(word) || typeof respelling !== 'string' || !/^[A-Za-z][A-Za-z '’-]{0,119}$/.test(respelling) || typeof ipa !== 'string' || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) return Response.json({error:'Invalid word, respelling or IPA'}, {status:400});
+    const {word, ipa} = await req.json();
+    if (typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/.test(word) || typeof ipa !== 'string' || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) return Response.json({error:'Invalid word, respelling or IPA'}, {status:400});
     const token = Deno.env.get('GITHUB_TOKEN') || Deno.env.get('GITHUB_PAT');
     if (!token) return Response.json({error:'Server GitHub write token is not configured'}, {status:503});
     const headers = {Authorization:'Bearer '+token, Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'};
@@ -16,7 +16,7 @@ export default async function(req: Request) {
     const file = await read.json();
     const source = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')), c=>c.charCodeAt(0)));
     const entries = JSON.parse(source.slice(source.indexOf(' = ')+3).trim().replace(/;$/,''));
-    entries[word] = {respelling,ipa,review:'approved_browser',ipa_revalidation:'pending_audio'};
+    entries[word] = {ipa,review:'approved_ipa',ipa_revalidation:'pending_audio'};
     const next = source.slice(0,source.indexOf(' = ')+3)+JSON.stringify(entries,null,2)+';\n';
     const content = btoa(Array.from(new TextEncoder().encode(next),b=>String.fromCharCode(b)).join(''));
     const write = await fetch(url,{method:'PUT',headers,body:JSON.stringify({message:'Approve pronunciation: '+word,content,sha:file.sha,branch:'main'})});
