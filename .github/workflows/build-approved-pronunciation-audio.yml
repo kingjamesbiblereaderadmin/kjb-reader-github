@@ -1,0 +1,38 @@
+name: Build approved pronunciation audio pack (UK English)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-approved-pronunciation-audio.swift'
+      - 'reports/pronunciation-audit/listener-approvals.json'
+      - '.github/workflows/build-approved-pronunciation-audio.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - name: Check out approved pronunciation register
+        uses: actions/checkout@v4
+
+      - name: Generate IPA-driven UK English audio on macOS
+        run: swift scripts/build-approved-pronunciation-audio.swift
+
+      - name: Package the audio and review manifest
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent approved-pronunciation-audio KJB-Reader-Approved-Pronunciation-Audio-UK.zip
+          ls -lh KJB-Reader-Approved-Pronunciation-Audio-UK.zip
+          find approved-pronunciation-audio -maxdepth 1 -name '*.caf' | wc -l
+
+      - name: Upload downloadable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: KJB-Reader-Approved-Pronunciation-Audio-UK
+          path: KJB-Reader-Approved-Pronunciation-Audio-UK.zip
+          if-no-files-found: error
+          retention-days: 30
