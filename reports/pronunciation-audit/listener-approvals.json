@@ -517,6 +517,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "aharhel": {
+      "ipa": "əˈhɑːhel",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "ahasai": {
+      "ipa": "əˈheɪsaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "ahasbai": {
+      "ipa": "əˈhæzbaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
     }
   },
   "pending_reconciliation": []
