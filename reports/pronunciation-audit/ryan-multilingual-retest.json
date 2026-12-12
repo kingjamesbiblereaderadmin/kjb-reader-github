@@ -859,9 +859,39 @@
       "review": "approved",
       "playback_text": "Almodad",
       "ipa_status": "pending verification"
+    },
+    "almon": {
+      "word": "Almon",
+      "review": "approved",
+      "playback_text": "Almon",
+      "ipa_status": "pending verification"
+    },
+    "almon-diblathaim": {
+      "word": "Almon-diblathaim",
+      "review": "approved",
+      "playback_text": "al-mon-dib-la-thay-im",
+      "ipa_status": "pending verification"
+    },
+    "almug": {
+      "word": "Almug",
+      "review": "approved",
+      "playback_text": "Almug",
+      "ipa_status": "pending verification"
+    },
+    "aloth": {
+      "word": "Aloth",
+      "review": "approved",
+      "playback_text": "Aloth",
+      "ipa_status": "pending verification"
+    },
+    "alpha": {
+      "word": "Alpha",
+      "review": "approved",
+      "playback_text": "Alpha",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Almon",
+  "next_word": "Alpheus",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
