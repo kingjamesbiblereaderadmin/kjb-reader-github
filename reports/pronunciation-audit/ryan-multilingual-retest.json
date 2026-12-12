@@ -709,9 +709,39 @@
       "review": "approved",
       "playback_text": "Ahuzam",
       "ipa_status": "pending verification"
+    },
+    "ahuzzath": {
+      "word": "Ahuzzath",
+      "review": "approved",
+      "playback_text": "ah-huz-zath",
+      "ipa_status": "pending verification"
+    },
+    "ai": {
+      "word": "Ai",
+      "review": "approved",
+      "playback_text": "A-eye",
+      "ipa_status": "pending verification"
+    },
+    "aiah": {
+      "word": "Aiah",
+      "review": "approved",
+      "playback_text": "eye-uh",
+      "ipa_status": "pending verification"
+    },
+    "aiath": {
+      "word": "Aiath",
+      "review": "approved",
+      "playback_text": "aye-ath",
+      "ipa_status": "pending verification"
+    },
+    "aijalon": {
+      "word": "Aijalon",
+      "review": "approved",
+      "playback_text": "Aijalon",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahuzzath",
+  "next_word": "Ain",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
