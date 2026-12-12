@@ -799,9 +799,39 @@
       "review": "approved",
       "playback_text": "Alexander",
       "ipa_status": "pending verification"
+    },
+    "alexandria": {
+      "word": "Alexandria",
+      "review": "approved",
+      "playback_text": "Alexandria",
+      "ipa_status": "pending verification"
+    },
+    "alexandrians": {
+      "word": "Alexandrians",
+      "review": "approved",
+      "playback_text": "Alexandrians",
+      "ipa_status": "pending verification"
+    },
+    "algum": {
+      "word": "Algum",
+      "review": "approved",
+      "playback_text": "Algum",
+      "ipa_status": "pending verification"
+    },
+    "aliah": {
+      "word": "Aliah",
+      "review": "approved",
+      "playback_text": "Aliah",
+      "ipa_status": "pending verification"
+    },
+    "alian": {
+      "word": "Alian",
+      "review": "approved",
+      "playback_text": "Alian",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Alexandria",
+  "next_word": "Alleluia",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
