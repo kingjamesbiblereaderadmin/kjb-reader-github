@@ -408,12 +408,30 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "abner": {
+      "ipa": "ˈæbnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "abraham": {
+      "ipa": "ˈeɪbrəhæm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "abram": {
+      "ipa": "ˈeɪbrəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
     }
   },
   "pending_reconciliation": [
-    "abner",
-    "abraham",
-    "abram",
     "achaia",
     "achaicus",
     "adam",
