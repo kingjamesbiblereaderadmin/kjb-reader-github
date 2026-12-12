@@ -619,9 +619,39 @@
       "review": "approved",
       "playback_text": "Ahiramites",
       "ipa_status": "pending verification"
+    },
+    "ahisamach": {
+      "word": "Ahisamach",
+      "review": "approved",
+      "playback_text": "ah-high-sa-mack",
+      "ipa_status": "pending verification"
+    },
+    "ahishahar": {
+      "word": "Ahishahar",
+      "review": "approved",
+      "playback_text": "ah-high-sha-har",
+      "ipa_status": "pending verification"
+    },
+    "ahishar": {
+      "word": "Ahishar",
+      "review": "approved",
+      "playback_text": "ah-high-shar",
+      "ipa_status": "pending verification"
+    },
+    "ahithophel": {
+      "word": "Ahithophel",
+      "review": "approved",
+      "playback_text": "ah-high-thoh-fel",
+      "ipa_status": "pending verification"
+    },
+    "ahitub": {
+      "word": "Ahitub",
+      "review": "approved",
+      "playback_text": "ah-high-tub",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahisamach",
+  "next_word": "Ahlab",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
