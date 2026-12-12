@@ -717,6 +717,27 @@
       "recorded_audio": "unverified",
       "playback_override": "a high tub",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahlab": {
+      "ipa": "ˈɑːləb",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahumai": {
+      "ipa": "əˈhuːmaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahuzam": {
+      "ipa": "əˈhuːzəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
