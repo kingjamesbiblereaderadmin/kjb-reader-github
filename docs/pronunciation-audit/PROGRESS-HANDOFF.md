@@ -47,6 +47,12 @@ Last updated: 2026-12-12
 - **Alexander** — user approved the UK English sample using Wiktionary British/RP IPA `ˌalɪɡˈzɑːndə` from `wiktionaryGreekNames.ts`. Approval is canonical; retain Wiktionary provenance.
 - **Batch status:** Alamoth, Alemeth and Alexander are all canonically approved. Do not create IPA from the user-provided respellings.
 
+## Audit log — Alexandria / Alexandrians / Aliah
+- **Alexandria** — next eligible proper-name entry after Alexander. Inventory lists 3 occurrences and default voice; no dedicated GitHub IPA/respelling or reviewed Wiktionary entry found in the inspected pronunciation files.
+- **Alexandrians** — inventory lists 1 occurrence; existing GitHub respelling in `bibleNameReadings.ts`: `al-eg-ZAN-dree-unz`. No GitHub IPA or reviewed Wiktionary entry found in inspected pronunciation files.
+- **Aliah** — inventory lists 1 occurrence; existing GitHub respelling in `bibleNameReadings.ts`: `uh-LY-uh`. No GitHub IPA or reviewed Wiktionary entry found in inspected pronunciation files.
+- These are the next test targets; no approvals yet. Do not invent IPA.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. Include proper names and uncommon/non-common vocabulary. Ordinary common words are excluded, **except** when they occur as part of a hyphenated form, compound, or multiword expression that functions as one spoken unit. Include suffix/inflected forms and plurals when their pronunciation is not safely predictable, as well as unusual compounds and joined forms. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -94,4 +100,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Alexander (Alamoth, Alemeth, Alexander are canonically approved). Continue with the next three eligible unapproved entries from the complete inventory, comparing against all canonical approvals before selection. Continue maintaining this file after each batch.
+The original audit cursor has advanced through Alexander (Alamoth, Alemeth, Alexander are canonically approved). The next three eligible targets are Alexandria, Alexandrians, and Aliah. Continue comparing the approval register against the complete inventory and maintain this file after each batch.
