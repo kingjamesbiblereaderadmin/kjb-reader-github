@@ -77,6 +77,18 @@ Last updated: 2026-12-12
 - **Almon-diblathaim:** existing GitHub respelling `al-mon-dib-luh-THAY-im`; user approved its UK English sample on 2026-12-12. Canonical approval.
 - **Batch status:** Almon, Almon-diblathaim, and Aloth are all canonically approved. No IPA was invented. The app pronunciation source files have not yet been updated for the two user-supplied root readings.
 
+## Audit log — Alpha / Alphaeus / Al-taschith
+- **Alpha** — user approved UK English default-voice sample on 2026-12-12. Canonical approval.
+- **Alphaeus** — user approved UK English sample using existing GitHub respelling `al-FEE-us` from `speechText.ts`. Canonical approval.
+- **Al-taschith** — user approved UK English sample using existing GitHub respelling `al-TAS-kith` from `bibleNameReadings.ts`. Canonical approval.
+- **Batch status:** all three canonically approved; no pronunciation data changed.
+
+## Next batch — Alush / Alvah / Alvan
+- **Alush** — existing GitHub respelling `AY-lush` in `bibleNameReadings.ts`. Wiktionary page has only an Albanian given-name entry, not an English IPA entry; do not use it as English pronunciation evidence.
+- **Alvah** — inventory contains IPA `ˈælvə` marked `unverified_moby_or_derived`; this is not an approved Wiktionary or verified Git IPA source, so do not use as authoritative. No matching entry found in inspected app pronunciation tables; Wiktionary English entry not confirmed.
+- **Alvan** — inventory contains IPA `ˈælvən` marked `unverified_moby_or_derived`; this is not an approved Wiktionary or verified Git IPA source, so do not use as authoritative. No matching entry found in inspected app pronunciation tables; Wiktionary English entry not confirmed.
+- These three are next test targets; no approvals yet.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -124,4 +136,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Aloth (Almon, Almon-diblathaim, Aloth are canonically approved). The next three eligible targets are **Alpha, Alphaeus, Al-taschith**. Skip ordinary common word Also. Alpha is included as a Bible title/term; Al-taschith is a superscription/compound form.
+The original audit cursor has advanced through Al-taschith (Alpha, Alphaeus, Al-taschith are canonically approved). The next three eligible targets are **Alush, Alvah, Alvan**. Compare against the canonical register before selection.
