@@ -559,6 +559,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Listener approval 2026-12-12; original IPA retained"
+    },
+    "ahaziah": {
+      "ipa": "eɪhəˈzaɪə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahban": {
+      "ipa": "ˈɑːbən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "aher": {
+      "ipa": "ˈeɪhə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
