@@ -38,7 +38,6 @@ export const PDF_PRONUNCIATION_OVERRIDES: Record<string, string> = {
   asswage: 'əˈsweɪdʒ',
   asswaged: 'əˈsweɪdʒd',
   assyria: 'əˈsɪəriə',
-  backbone: 'ˈbækbəʊn',
   baken: 'ˈbeɪkən',
   bade: 'beɪd',
   bedstead: 'ˈbɛdstɛd',
