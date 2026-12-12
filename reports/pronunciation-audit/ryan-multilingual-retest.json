@@ -1009,9 +1009,39 @@
       "review": "approved",
       "playback_text": "Ammi",
       "ipa_status": "pending verification"
+    },
+    "ammiel": {
+      "word": "Ammiel",
+      "review": "approved",
+      "playback_text": "Ammiel",
+      "ipa_status": "pending verification"
+    },
+    "ammihud": {
+      "word": "Ammihud",
+      "review": "approved",
+      "playback_text": "Ammihud",
+      "ipa_status": "pending verification"
+    },
+    "amminadab": {
+      "word": "Amminadab",
+      "review": "approved",
+      "playback_text": "a-mee-nuh-dab",
+      "ipa_status": "pending verification"
+    },
+    "ammishaddai": {
+      "word": "Ammishaddai",
+      "review": "approved",
+      "playback_text": "a-mee-sha-dye",
+      "ipa_status": "pending verification"
+    },
+    "ammizabad": {
+      "word": "Ammizabad",
+      "review": "approved",
+      "playback_text": "Ammizabad",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ammiel",
+  "next_word": "Ammon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
