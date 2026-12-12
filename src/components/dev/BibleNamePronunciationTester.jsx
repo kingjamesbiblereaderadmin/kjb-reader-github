@@ -10,6 +10,17 @@ import { IPA_NAMES } from '../../../base44/shared/speechText.ts';
 import { Square, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PAGE_SIZE = 40;
+const PLAYGROUND = 'https://ai.azure.com/nextgen/r/nOXLjodrSlGLtCqOrCsMog,KJBReader,,KJBReader,proj-default/build/models/ai-services/Azure-Speech-Text-to-speech/playground?tid=9d8475a0-d7ed-4af2-ac1a-40256bfd1022';
+const xml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function makeSsml(rows, drafts, rate) {
+  const lines = rows.map(row => {
+    const ipa = (drafts[row.name] ?? row.ipa).trim();
+    const word = xml(row.name);
+    return (ipa ? '<phoneme alphabet="ipa" ph="'+xml(ipa)+'">'+word+'</phoneme>' : word) + '<break time="1000ms"/>';
+  });
+  return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB"><voice name="en-GB-RyanNeural"><prosody rate="'+Math.round((rate-1)*100)+'%">'+lines.join('\n')+'</prosody></voice></speak>';
+}
+
 const NAME_READINGS = {
   ...BIBLE_NAME_READINGS,
   ...BIBLE_NAME_READINGS_REST,
@@ -62,6 +73,20 @@ export default function BibleNamePronunciationTester() {
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const visibleRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
+  const copySsml = async (batch) => {
+    try {
+      await navigator.clipboard.writeText(makeSsml(batch, ipaDrafts, rate));
+      const missing = batch.filter(row => !(ipaDrafts[row.name] ?? row.ipa).trim()).length;
+      setSaveStatus('Copied '+batch.length+' words as SSML. '+missing+' without IPA use default pronunciation.');
+    } catch { setSaveStatus('Clipboard copy failed'); }
+  };
+  const downloadBatches = () => {
+    const batches = [];
+    for (let i=0;i<rows.length;i+=PAGE_SIZE) batches.push(makeSsml(rows.slice(i,i+PAGE_SIZE),ipaDrafts,rate));
+    const blob = new Blob([batches.map((batch,i)=>'Batch '+(i+1)+'\n'+batch).join('\n\n')],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='kjb-pronunciation-ssml-batches.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   const play = (row) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -117,9 +142,14 @@ export default function BibleNamePronunciationTester() {
             : <option value="">No en-GB voice detected</option>}
         </select>
         <p className="text-xs text-muted-foreground">
-          Original playback does not use IPA. Copy IPA to an external IPA-capable tester. No Azure calls or Bible audio generation.
+          Original playback does not use IPA. Copy SSML into Azure Playground in SSML mode to test Ryan Neural. Playground usage may count toward Azure quota. No API calls from this app.
         </p>
         <label className="block text-xs">Playback speed: {rate.toFixed(2)}× <input type="range" min="0.5" max="1.2" step="0.05" value={rate} onChange={e => setRate(Number(e.target.value))} /></label>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={()=>copySsml(visibleRows)} disabled={!visibleRows.length} className="rounded border px-3 py-2 text-sm">Copy page SSML</button>
+          <button onClick={downloadBatches} disabled={!rows.length} className="rounded border px-3 py-2 text-sm">Download all matching SSML batches</button>
+          <a href={PLAYGROUND} target="_blank" rel="noreferrer" className="rounded border px-3 py-2 text-sm">Open Azure Playground</a>
+        </div>
         {saveStatus && <p role="status">{saveStatus}</p>}
         {message && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{message}</p>}
       </div>
@@ -158,7 +188,8 @@ export default function BibleNamePronunciationTester() {
             </div>
             <div className="flex flex-wrap gap-2"><button onClick={() => play(row)} disabled={!voices.length} className="rounded-lg border px-3 py-2 text-xs">Original</button>
             <button onClick={async()=>{try {await navigator.clipboard.writeText(ipaDrafts[row.name] ?? row.ipa); setSaveStatus('IPA copied');} catch {setSaveStatus('Copy failed');}}} className="rounded-lg border px-3 py-2 text-xs">Copy IPA</button>
-            <a href="https://ipa-reader.com/" target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-xs">IPA Reader</a></div>
+            <button onClick={()=>copySsml([row])} className="rounded-lg border px-3 py-2 text-xs">Copy SSML</button>
+            <a href={PLAYGROUND} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-xs">Azure Playground</a></div>
           </div>
         ))}
         {!visibleRows.length && <p className="p-6 text-center text-sm text-muted-foreground">No matching names.</p>}
