@@ -3,6 +3,7 @@ import { BIBLE_NAME_READINGS } from '../../../base44/shared/bibleNameReadings.ts
 import { BIBLE_NAME_READINGS_REST } from '../../../base44/shared/bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from '../../../base44/shared/bibleNameReadingsRest2.ts';
 import { BIBLE_NAME_READINGS_REST3 } from '../../../base44/shared/bibleNameReadingsRest3.ts';
+import approvals from '../../../reports/pronunciation-audit/listener-approvals.json';
 import { IPA_NAMES } from '../../../base44/shared/speechText.ts';
 import { Volume2, Square, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -15,6 +16,7 @@ const NAME_READINGS = {
 };
 
 export default function BibleNamePronunciationTester() {
+  const [rate, setRate] = useState(0.85);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [voices, setVoices] = useState([]);
@@ -33,7 +35,7 @@ export default function BibleNamePronunciationTester() {
       setVoices(british);
       setSelectedVoiceURI((current) => current && british.some((v) => v.voiceURI === current)
         ? current
-        : (british.find((v) => /natural|neural|google|microsoft/i.test(v.name)) || british[0])?.voiceURI || '');
+        : (british.find((v) => /ryan/i.test(v.name)) || british.find((v) => /natural|neural|google|microsoft/i.test(v.name)) || british[0])?.voiceURI || '');
       if (!british.length) setMessage('No en-GB voice is currently exposed by this browser. Install or enable a UK English system voice, then reload this page.');
       else setMessage('');
     };
@@ -45,8 +47,8 @@ export default function BibleNamePronunciationTester() {
     };
   }, []);
 
-  const rows = useMemo(() => Object.entries(NAME_READINGS)
-    .map(([name, respelling]) => ({ name, respelling, ipa: IPA_NAMES[name.toLowerCase()] || '' }))
+  const rows = useMemo(() => Object.entries({ ...Object.fromEntries(Object.keys(IPA_NAMES).map(name => [name, ''])), ...Object.fromEntries(Object.keys(approvals.entries).map(name => [name, ''])), ...NAME_READINGS })
+    .map(([name, respelling]) => ({ name, respelling, ipa: IPA_NAMES[name.toLowerCase()] || '', approved: approvals.entries[name.toLowerCase()]?.ipa || '' }))
     .sort((a, b) => a.name.localeCompare(b.name))
     .filter((row) => !query || row.name.includes(query.trim().toLowerCase())
       || row.respelling.toLowerCase().includes(query.trim().toLowerCase())
@@ -55,14 +57,14 @@ export default function BibleNamePronunciationTester() {
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const visibleRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-  const play = (row) => {
+  const play = (row, mode) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(row.respelling.replace(/-/g, ' '));
+    const utterance = new SpeechSynthesisUtterance(mode === 'original' ? row.name.charAt(0).toUpperCase() + row.name.slice(1) : row.respelling.replace(/-/g, ' '));
     utterance.lang = 'en-GB';
     const voice = voices.find((item) => item.voiceURI === selectedVoiceURI);
     if (voice) utterance.voice = voice;
-    utterance.rate = 0.88;
+    utterance.rate = rate;
     utterance.onstart = () => { setSpeaking(row.name); setMessage(''); };
     utterance.onend = () => setSpeaking('');
     utterance.onerror = (event) => {
@@ -98,8 +100,9 @@ export default function BibleNamePronunciationTester() {
             : <option value="">No en-GB voice detected</option>}
         </select>
         <p className="text-xs text-muted-foreground">
-          IPA is displayed exactly from the GitHub speech tables. The browser Web Speech API cannot accept IPA as phoneme input, so Play speaks the existing GitHub respelling using an en-GB voice.
+          Original plays the printed word; Respelling plays the phonetic spelling. Neither uses IPA. Compare the effective IPA and historical approval below. Azure IPA playback is not available here; no Bible audio is generated.
         </p>
+        <label className="block text-xs">Playback speed: {rate.toFixed(2)}× <input type="range" min="0.5" max="1.2" step="0.05" value={rate} onChange={e => setRate(Number(e.target.value))} /></label>
         {message && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{message}</p>}
       </div>
 
@@ -127,13 +130,16 @@ export default function BibleNamePronunciationTester() {
             <div className="min-w-0">
               <p className="font-semibold text-sm text-foreground">{row.name}</p>
               <p className="text-sm text-foreground/80">{row.respelling}</p>
-              <p className="text-xs text-muted-foreground break-all">{row.ipa || 'No separate IPA entry in GitHub'}</p>
+              <p className="text-xs text-muted-foreground break-all">Effective IPA: {row.ipa || 'None'}</p>
+              <p className="text-xs">Historical approved IPA: {row.approved || 'Not registered'}</p>
+              {row.approved && row.approved !== row.ipa && <p className="text-xs text-amber-600">IPA differs from approval — review required</p>}
             </div>
-            <button onClick={() => play(row)} disabled={!voices.length}
+            <div className="flex flex-wrap gap-2"><button onClick={() => play(row, 'original')} disabled={!voices.length} className="rounded-lg border px-3 py-2 text-xs">Original</button>
+            <button onClick={() => play(row, 'respelling')} disabled={!voices.length || !row.respelling}
               className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-40">
               <Volume2 className="h-3.5 w-3.5" />
-              {speaking === row.name ? 'Playing' : 'Play'}
-            </button>
+              {speaking === row.name ? 'Playing' : 'Respelling'}
+            </button></div>
           </div>
         ))}
         {!visibleRows.length && <p className="p-6 text-center text-sm text-muted-foreground">No matching names.</p>}
