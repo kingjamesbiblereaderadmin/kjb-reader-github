@@ -1609,9 +1609,39 @@
       "review": "approved",
       "playback_text": "Arimathaea",
       "ipa_status": "pending verification"
+    },
+    "arioch": {
+      "word": "Arioch",
+      "review": "approved",
+      "playback_text": "Arioch",
+      "ipa_status": "pending verification"
+    },
+    "arisai": {
+      "word": "Arisai",
+      "review": "approved",
+      "playback_text": "Arisai",
+      "ipa_status": "pending verification"
+    },
+    "aristarchus": {
+      "word": "Aristarchus",
+      "review": "approved",
+      "playback_text": "Aristarchus",
+      "ipa_status": "pending verification"
+    },
+    "aristobulus": {
+      "word": "Aristobulus",
+      "review": "approved",
+      "playback_text": "Aristobulus",
+      "ipa_status": "pending verification"
+    },
+    "armageddon": {
+      "word": "Armageddon",
+      "review": "approved",
+      "playback_text": "Armageddon",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arioch",
+  "next_word": "Armenia",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
