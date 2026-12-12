@@ -9397,7 +9397,15 @@
     "zuzim": "ˈzuːzɪm",
     "zuzims": "ˈzuːzɪmz",
     "zuzimses": "ˈzuːzɪmzɪz",
-    "zuzimss": "ˈzuːzɪmzɪz"
+    "zuzimss": "ˈzuːzɪmzɪz",
+    "adam": "ˈædəm",
+    "adams": "ˈædəmz",
+    "adamant": "ˈædəmənt",
+    "adamants": "ˈædəmənts",
+    "admiration": "ˌædməˈreɪʃən",
+    "admirations": "ˌædməˈreɪʃənz",
+    "admired": "ədˈmaɪəd",
+    "admireds": "ədˈmaɪədz"
   },
   "nonVerbs": [
     "aijeleth",
@@ -9537,5 +9545,5 @@
     "imputeth": "impyootith",
     "marketh": "mahr-keth"
   },
-  "revision": "p27"
+  "revision": "p28"
 }
