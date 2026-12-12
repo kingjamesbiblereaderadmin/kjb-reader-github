@@ -9,7 +9,14 @@
       "playback_text": "Aaron",
       "evidence": "User said Aaron is good, so keep that; rejected AIR respelling.",
       "ipa_status": "pending verification"
+    },
+    "aaronites": {
+      "word": "Aaronites",
+      "review": "approved",
+      "playback_text": "ahrenites",
+      "ipa_status": "pending verification",
+      "evidence": "User approved ahrenites; ah-ronites produced unwanted own sound."
     }
   },
-  "next_word": "Aaronites"
+  "next_word": "Abiasaph"
 }
