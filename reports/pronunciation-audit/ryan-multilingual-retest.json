@@ -1669,9 +1669,39 @@
       "review": "approved",
       "playback_text": "Arodi",
       "ipa_status": "pending verification"
+    },
+    "arodites": {
+      "word": "Arodites",
+      "review": "approved",
+      "playback_text": "Arodites",
+      "ipa_status": "pending verification"
+    },
+    "aroer": {
+      "word": "Aroer",
+      "review": "approved",
+      "playback_text": "ah-roh-er",
+      "ipa_status": "pending verification"
+    },
+    "aroerite": {
+      "word": "Aroerite",
+      "review": "approved",
+      "playback_text": "ah-roh-er-ite",
+      "ipa_status": "pending verification"
+    },
+    "arpad": {
+      "word": "Arpad",
+      "review": "approved",
+      "playback_text": "ar-pad",
+      "ipa_status": "pending verification"
+    },
+    "arphaxad": {
+      "word": "Arphaxad",
+      "review": "approved",
+      "playback_text": "ar-fax-ad",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arodites",
+  "next_word": "Artaxerxes",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
