@@ -1,0 +1,32 @@
+name: Speech pronunciation regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'base44/shared/pdfSpeechCorrections.ts'
+      - 'base44/shared/speechText.ts'
+      - 'base44/shared/speechPronunciation.test.ts'
+      - '.github/workflows/speech-pronunciation-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'base44/shared/pdfSpeechCorrections.ts'
+      - 'base44/shared/speechText.ts'
+      - 'base44/shared/speechPronunciation.test.ts'
+      - '.github/workflows/speech-pronunciation-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pronunciation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run speech pronunciation and audit regression tests
+        run: npx --yes tsx --test base44/shared/speechPronunciation.test.ts base44/shared/speechAuditChecks.test.ts
