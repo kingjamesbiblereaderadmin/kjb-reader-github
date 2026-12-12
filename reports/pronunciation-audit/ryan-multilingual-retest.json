@@ -60,5 +60,17 @@
       "ipa_status": "pending verification"
     }
   },
-  "next_word": "Abitub"
+  "next_word": "Abitub",
+  "review_scope": {
+    "include": [
+      "All Bible proper names, including common names",
+      "Compound words written as one word",
+      "Hyphenated and multiword names and compounds",
+      "Plural, possessive and other attested suffix forms",
+      "Common Bible words, including archaic forms and distinct context-dependent pronunciations"
+    ],
+    "method": "Review actual attested forms across all 66 books; test distinct readings in verse context; do not infer approval of variants from root approval alone.",
+    "coverage_status": "Inventory reconciliation pending",
+    "batch_size": 5
+  }
 }
