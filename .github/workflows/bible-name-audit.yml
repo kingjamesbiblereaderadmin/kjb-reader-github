@@ -16,6 +16,7 @@ on:
     paths:
       - 'scripts/audit-bible-names.ts'
       - 'scripts/audit-speech-architecture.ts'
+      - 'scripts/review-speech-conflicts.ts'
       - 'base44/shared/**'
       - '.github/workflows/bible-name-audit.yml'
 
