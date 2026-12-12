@@ -288,9 +288,39 @@
       "review": "approved",
       "playback_text": "ad-muh",
       "ipa_status": "pending verification"
+    },
+    "admatha": {
+      "word": "Admatha",
+      "review": "approved",
+      "playback_text": "ad-math-uh",
+      "ipa_status": "pending verification"
+    },
+    "adna": {
+      "word": "Adna",
+      "review": "approved",
+      "playback_text": "ad-nuh",
+      "ipa_status": "pending verification"
+    },
+    "adnah": {
+      "word": "Adnah",
+      "review": "approved",
+      "playback_text": "ad-nuh",
+      "ipa_status": "pending verification"
+    },
+    "adoni-bezek": {
+      "word": "Adoni-bezek",
+      "review": "approved",
+      "playback_text": "ad-oh-nye-bee-zec",
+      "ipa_status": "pending verification"
+    },
+    "adonijah": {
+      "word": "Adonijah",
+      "review": "approved",
+      "playback_text": "ad-oh-nye-jah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Admatha",
+  "next_word": "Adonikam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
