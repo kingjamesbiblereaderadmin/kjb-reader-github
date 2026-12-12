@@ -304,8 +304,9 @@
     "adnah": {
       "word": "Adnah",
       "review": "approved",
-      "playback_text": "ad-nuh",
-      "ipa_status": "pending verification"
+      "playback_text": "ad-nah",
+      "ipa_status": "pending verification",
+      "evidence": "User corrected previously approved playback spelling."
     },
     "adoni-bezek": {
       "word": "Adoni-bezek",
