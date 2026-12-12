@@ -505,12 +505,6 @@ for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IP
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
-// Listener-approved ordinary words use the voice's default pronunciation.
-for (const word of ["adam","adams","adamant","adamants","admiration","admirations","admired","admireds"]) {
-  delete IPA_NAMES[word];
-  delete DERIVED_IPA[word];
-  delete PRONOUNCE[word];
-}
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
