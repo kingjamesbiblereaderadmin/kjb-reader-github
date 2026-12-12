@@ -1399,9 +1399,39 @@
       "review": "approved",
       "playback_text": "ap-ee forum",
       "ipa_status": "pending verification"
+    },
+    "aquila": {
+      "word": "Aquila",
+      "review": "approved",
+      "playback_text": "Aquila",
+      "ipa_status": "pending verification"
+    },
+    "ar": {
+      "word": "Ar",
+      "review": "approved",
+      "playback_text": "Ar",
+      "ipa_status": "pending verification"
+    },
+    "ara": {
+      "word": "Ara",
+      "review": "approved",
+      "playback_text": "Ara",
+      "ipa_status": "pending verification"
+    },
+    "arab": {
+      "word": "Arab",
+      "review": "approved",
+      "playback_text": "Arab",
+      "ipa_status": "pending verification"
+    },
+    "arabah": {
+      "word": "Arabah",
+      "review": "approved",
+      "playback_text": "ar-uh-bah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Aquila",
+  "next_word": "Arabia",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
