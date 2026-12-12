@@ -258,9 +258,39 @@
       "review": "approved",
       "playback_text": "Adin",
       "ipa_status": "pending verification"
+    },
+    "adina": {
+      "word": "Adina",
+      "review": "approved",
+      "playback_text": "uh-dye-nuh",
+      "ipa_status": "pending verification"
+    },
+    "adino": {
+      "word": "Adino",
+      "review": "approved",
+      "playback_text": "uh-dye-noh",
+      "ipa_status": "pending verification"
+    },
+    "adithaim": {
+      "word": "Adithaim",
+      "review": "approved",
+      "playback_text": "ad-ih-thay-im",
+      "ipa_status": "pending verification"
+    },
+    "adlai": {
+      "word": "Adlai",
+      "review": "approved",
+      "playback_text": "ad-lay",
+      "ipa_status": "pending verification"
+    },
+    "admah": {
+      "word": "Admah",
+      "review": "approved",
+      "playback_text": "ad-muh",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Adina",
+  "next_word": "Admatha",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
