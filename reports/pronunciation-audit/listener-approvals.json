@@ -3,446 +3,237 @@
   "updated": "2026-12-12",
   "instructions": "Update this register after each listener approval, including unchanged readings. Verify dictionary values against shared and native sources; never mark recorded audio verified without checking regenerated playback. Entries absent from this register are not necessarily unreviewed; historical approvals require reconciliation.",
   "entries": {
-    "abida": {
-      "ipa": "ɑːˈbaɪdə",
-      "review": "approved",
-      "native_dictionaries_match": true,
+    "aaron": {
+      "ipa": "ˈɛərən",
+      "review": "pending_retest",
       "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending",
+      "approval_evidence": "PDF correction; recent listening confirmed initial AIR vowel"
     },
-    "abidan": {
-      "ipa": "ɑːˈbaɪdæn",
-      "review": "approved",
-      "native_dictionaries_match": true,
+    "aaronites": {
+      "ipa": "ˈɛərənaɪts",
+      "review": "pending_retest",
       "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending",
+      "approval_evidence": "PDF correction; user confirmed Edge Ryan initial AIR vowel"
     },
     "abiasaph": {
       "ipa": "əˈbaɪəsæf",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "abida": {
+      "ipa": "ɑːˈbaɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "abidan": {
+      "ipa": "ɑːˈbaɪdæn",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "abimelech": {
       "ipa": "əˈbɪməlɛk",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "abishur": {
-      "ipa": "əˈbɪʃə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "abitub": {
-      "ipa": "əˈbɪtəb",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "achan": {
-      "ipa": "ˈeɪkən",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "abiud": {
-      "ipa": "əˈbaɪjuːd",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "achim": {
-      "ipa": "ˈeɪkɪm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "abinadab": {
       "ipa": "əˈbɪnədæb",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "achbor": {
-      "ipa": "ˈeɪbɔː",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "admatha": {
-      "ipa": "ædˈmæθə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adonijah": {
-      "ipa": "ədəʊnɪˈdʒɑː",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adonikam": {
-      "ipa": "ədəʊnɪˈkæm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adami": {
-      "ipa": "ˈædəmaɪ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adamah": {
-      "ipa": "ˈædəmə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adoram": {
-      "ipa": "əˈdɔːəm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adrammelech": {
-      "ipa": "əˈdræməlɛtʃ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adramyttium": {
-      "ipa": "ədrəˈmɪtiəm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adria": {
-      "ipa": "ˈeɪdriːə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adriel": {
-      "ipa": "ˈeɪdriel",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adullam": {
-      "ipa": "əˈdʌləm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adullamite": {
-      "ipa": "əˈdʌləmaɪt",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adummim": {
-      "ipa": "əˈdʌmɪm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "advanced to next batch"
-    },
-    "aeneas": {
-      "ipa": "ɪˈniː.əs",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "advanced to next batch"
-    },
-    "aenon": {
-      "ipa": "ˈiːnən",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "advanced to next batch"
-    },
-    "agabus": {
-      "ipa": "ˈæɡəbəs",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "agag": {
-      "ipa": "ˈeɪɡæɡ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "agagite": {
-      "ipa": "ˈæɡəɡaɪt",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adonibezek": {
-      "ipa": "ədəʊnɪˈbiːzek",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adoniram": {
-      "ipa": "ˌædəˈnaɪrəm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adonizedek": {
-      "ipa": "ədəʊnɪˈziːdek",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adoraim": {
-      "ipa": "ədəʊˈreɪɪm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "adar": {
-      "ipa": "ˈeɪdɑː",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "conversation approval"
-    },
-    "accho": {
-      "ipa": "ˈækəʊ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
-    },
-    "adadah": {
-      "ipa": "əˈdeɪdə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "recovered explicit prior approval"
-    },
-    "adaiah": {
-      "ipa": "əˈdeɪjə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adalia": {
-      "ipa": "əˈdeɪliə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "achish": {
-      "ipa": "ˈeɪkɪʃ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adah": {
-      "ipa": "ˈeɪdə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "admah": {
-      "ipa": "ˈædmə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adnah": {
-      "ipa": "ˈædnə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "ahiezer": {
-      "ipa": "əhaɪˈiːzə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adbeel": {
-      "ipa": "ˈædbiel",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "addan": {
-      "ipa": "ˈædən",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "addar": {
-      "ipa": "ˈædə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "addi": {
-      "ipa": "ˈædaɪ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "addon": {
-      "ipa": "ˈædən",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "ader": {
-      "ipa": "ˈeɪdə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adiel": {
-      "ipa": "ˈeɪdiəl",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adin": {
-      "ipa": "ˈeɪdɪn",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adina": {
-      "ipa": "əˈdaɪnə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adino": {
-      "ipa": "ˌædɪˈnəʊ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adithaim": {
-      "ipa": "ədɪˈθeɪɪm",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adlai": {
-      "ipa": "ˈædlaɪ",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "adna": {
-      "ipa": "ˈædnə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement"
-    },
-    "achshaph": {
-      "ipa": "ˈækʃəf",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "abishua": {
       "ipa": "əˈbɪʃjuə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "abishur": {
+      "ipa": "əˈbɪʃə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "abitub": {
+      "ipa": "əˈbɪtəb",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "abiud": {
+      "ipa": "əˈbaɪjuːd",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "abner": {
       "ipa": "ˈæbnə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "abraham": {
       "ipa": "ˈeɪbrəhæm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "abram": {
       "ipa": "ˈeɪbrəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "accho": {
+      "ipa": "ˈækəʊ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "achaia": {
       "ipa": "əˈkeɪjə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "achaicus": {
       "ipa": "əˈkeɪɪkəs",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit retest approval 2026-12-12"
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "achan": {
+      "ipa": "ˈeɪkən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "achbor": {
+      "ipa": "ˈeɪbɔː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "achim": {
+      "ipa": "ˈeɪkɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "achish": {
+      "ipa": "ˈeɪkɪʃ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "achshaph": {
+      "ipa": "ˈækʃəf",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adadah": {
+      "ipa": "əˈdeɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "recovered explicit prior approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adah": {
+      "ipa": "ˈeɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adaiah": {
+      "ipa": "əˈdeɪjə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adalia": {
+      "ipa": "əˈdeɪliə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "adam": {
       "ipa": "ˈædəm",
@@ -450,7 +241,18 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User requested restoration of original IPA after default voice test",
-      "override_removal": "reversed_p28"
+      "override_removal": "reversed_p28",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adamah": {
+      "ipa": "ˈædəmə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "adamant": {
       "ipa": "ˈædəmənt",
@@ -458,7 +260,153 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User requested restoration of original IPA after default voice test",
-      "override_removal": "reversed_p28"
+      "override_removal": "reversed_p28",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adami": {
+      "ipa": "ˈædəmaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adar": {
+      "ipa": "ˈeɪdɑː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adbeel": {
+      "ipa": "ˈædbiel",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "addan": {
+      "ipa": "ˈædən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "addar": {
+      "ipa": "ˈædə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "addi": {
+      "ipa": "ˈædaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "addon": {
+      "ipa": "ˈædən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ader": {
+      "ipa": "ˈeɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adiel": {
+      "ipa": "ˈeɪdiəl",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adin": {
+      "ipa": "ˈeɪdɪn",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adina": {
+      "ipa": "əˈdaɪnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adino": {
+      "ipa": "ˌædɪˈnəʊ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adithaim": {
+      "ipa": "ədɪˈθeɪɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adlai": {
+      "ipa": "ˈædlaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "admah": {
+      "ipa": "ˈædmə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "admatha": {
+      "ipa": "ædˈmæθə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "admiration": {
       "ipa": "ˌædməˈreɪʃən",
@@ -466,7 +414,9 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User requested restoration of original IPA after default voice test",
-      "override_removal": "reversed_p28"
+      "override_removal": "reversed_p28",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "admired": {
       "ipa": "ədˈmaɪəd",
@@ -474,217 +424,477 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User requested restoration of original IPA after default voice test",
-      "override_removal": "reversed_p28"
+      "override_removal": "reversed_p28",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adna": {
+      "ipa": "ˈædnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adnah": {
+      "ipa": "ˈædnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adonibezek": {
+      "ipa": "ədəʊnɪˈbiːzek",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adonijah": {
+      "ipa": "ədəʊnɪˈdʒɑː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adonikam": {
+      "ipa": "ədəʊnɪˈkæm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adoniram": {
+      "ipa": "ˌædəˈnaɪrəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adonizedek": {
+      "ipa": "ədəʊnɪˈziːdek",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adoraim": {
+      "ipa": "ədəʊˈreɪɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adoram": {
+      "ipa": "əˈdɔːəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adrammelech": {
+      "ipa": "əˈdræməlɛtʃ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adramyttium": {
+      "ipa": "ədrəˈmɪtiəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adria": {
+      "ipa": "ˈeɪdriːə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adriel": {
+      "ipa": "ˈeɪdriel",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adullam": {
+      "ipa": "əˈdʌləm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adullamite": {
+      "ipa": "əˈdʌləmaɪt",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "adummim": {
+      "ipa": "əˈdʌmɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "advanced to next batch",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aeneas": {
+      "ipa": "ɪˈniː.əs",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "advanced to next batch",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aenon": {
+      "ipa": "ˈiːnən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "advanced to next batch",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "agabus": {
+      "ipa": "ˈæɡəbəs",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "agag": {
+      "ipa": "ˈeɪɡæɡ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "agagite": {
+      "ipa": "ˈæɡəɡaɪt",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "agar": {
       "ipa": "ˈeɪɡɑː",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
+      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "agee": {
       "ipa": "ˈæɡi",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
+      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "agrippa": {
       "ipa": "əˈɡrɪpə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
+      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "agur": {
       "ipa": "ˈeɪɡə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "explicit approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahab": {
       "ipa": "ˈeɪhæb",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "explicit approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "aharah": {
       "ipa": "əˈheərə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "explicit approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "aharhel": {
       "ipa": "əˈhɑːhel",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "explicit approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahasai": {
       "ipa": "əˈheɪsaɪ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "explicit approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahasbai": {
       "ipa": "əˈhæzbaɪ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
-    },
-    "ahava": {
-      "ipa": "ˈeɪheɪvə",
-      "review": "approved",
-      "native_dictionaries_match": true,
-      "recorded_audio": "unverified",
-      "approval_evidence": "Explicit approval of AY-hay-vuh selected playback 2026-12-12"
+      "approval_evidence": "explicit approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahasuerus": {
       "ipa": "əˈhæz.wə.rəs",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ahava": {
+      "ipa": "ˈeɪheɪvə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit approval of AY-hay-vuh selected playback 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahaz": {
       "ipa": "ˈeɪhəz",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahaziah": {
       "ipa": "eɪhəˈzaɪə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahban": {
       "ipa": "ˈɑːbən",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "aher": {
       "ipa": "ˈeɪhə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahi": {
       "ipa": "ˈeɪhaɪ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahiah": {
       "ipa": "əˈhaɪə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahiam": {
       "ipa": "əˈhaɪəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahian": {
       "ipa": "əˈhaɪən",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12"
+      "approval_evidence": "Explicit listener approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ahiezer": {
+      "ipa": "əhaɪˈiːzə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahihud": {
       "ipa": "əˈhaɪhʊd",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12"
+      "approval_evidence": "Explicit listener approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahijah": {
       "ipa": "əˈhaɪdʒə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12"
+      "approval_evidence": "Explicit listener approval 2026-12-12",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahikam": {
       "ipa": "əˈhaɪkəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahilud": {
       "ipa": "əˈhaɪləd",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahimaaz": {
       "ipa": "əˈhɪmeɪəz",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahiman": {
       "ipa": "əˈhaɪmən",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahimelech": {
       "ipa": "əˈhɪməlek",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahimoth": {
       "ipa": "əˈhaɪməθ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahinadab": {
       "ipa": "əˈhɪnədəb",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA"
+      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahinoam": {
       "ipa": "əˈhɪnəʊəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA"
+      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahio": {
       "ipa": "əˈhaɪəʊ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "User explicitly corrected initial vowel to uh 2026-12-12; original IPA restored"
+      "approval_evidence": "User explicitly corrected initial vowel to uh 2026-12-12; original IPA restored",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahisamach": {
       "ipa": "əˈhɪsəmək",
@@ -692,7 +902,9 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "playback_override": "uh high sa mack",
-      "approval_evidence": "Explicit listener approval 2026-12-12; stored IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; stored IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "ahishar": {
       "ipa": "əˈhaɪʃə",
@@ -700,7 +912,9 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "playback_override": "a high shah",
-      "approval_evidence": "Listener approved successful playback test 2026-12-12; original IPA retained"
+      "approval_evidence": "Listener approved successful playback test 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "ahithophel": {
       "ipa": "əˈhɪθəʊfel",
@@ -708,7 +922,9 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "playback_override": "a high thoh fell",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "ahitub": {
       "ipa": "əˈhaɪtəb",
@@ -716,56 +932,72 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "playback_override": "a high tub",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "ahlab": {
       "ipa": "ˈɑːləb",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahumai": {
       "ipa": "əˈhuːmaɪ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ahuzam": {
       "ipa": "əˈhuːzəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "aiah": {
       "ipa": "ˈeɪjə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "aiath": {
       "ipa": "ˈeɪjəθ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "aija": {
       "ipa": "ˈeɪdʒə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "ain": {
       "ipa": "eɪn",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     },
     "akkub": {
       "ipa": "ˈækəb",
@@ -773,14 +1005,18 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
-      "playback_override": "ache kub"
+      "playback_override": "ache kub",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "conflict_requires_review"
     },
     "akrabbim": {
       "ipa": "əˈkræbɪm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
@@ -798,5 +1034,6 @@
       "issue": "User wants initial AY (/eɪ/), but playback attempts produced uh or eye (/aɪ/).",
       "instruction": "Retest later for the clear AY vowel; do not change stored IPA or mark approved until playback is successful."
     }
-  ]
+  ],
+  "retest_policy": "Preserve historical approvals; restart alphabetical review using Edge UK Ryan original and respelling playback, independently validate IPA. No Azure synthesis. Browser playback is not IPA verification."
 }
