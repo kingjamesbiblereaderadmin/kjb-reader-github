@@ -58,6 +58,18 @@ Last updated: 2026-12-12
 - After the current uncommon vocabulary/proper-name/compound pass is complete, perform a separate additional pass covering **all common names**.
 - **Alleluia** — user has now explicitly requested the default UK English voice, with no custom respelling. The earlier suggested `uh-lay-lu-ya` is withdrawn and must not be applied. Test the plain word with default voice; approval is pending.
 
+## Audit log — Alian / Alleluia / Allon
+- **Alian** — user approved UK English sample on 2026-12-12 using existing GitHub respelling `AY-lee-an` in `bibleNameReadings.ts`. Canonical approval.
+- **Alleluia** — user approved the default UK English voice sample on 2026-12-12. No custom respelling; earlier suggested `uh-lay-lu-ya` was withdrawn. Canonical approval.
+- **Allon** — user approved UK English sample on 2026-12-12 using existing GitHub respelling `AL-on` in `bibleNameReadings.ts`. Canonical approval.
+- **Batch status:** all three canonically approved; no IPA or app pronunciation data changed.
+
+## Next batch — Allon-bachuth / Almighty / Almodad
+- **Allon-bachuth** — inventory occurrence 1; existing GitHub respelling `AL-on-buh-KOOTH` in `bibleNameReadings.ts`; no IPA or reviewed Wiktionary entry found in inspected files.
+- **Almighty** — inventory occurrence 57; Wiktionary-reviewed English IPA `ɔːlˈmaɪti` in `wiktionaryReviewedNames.ts` (revision 89279635). It is a capitalized divine title and is included in this special-word pass; common-word sense distinctions remain in scope.
+- **Almodad** — inventory occurrence 2; existing GitHub respelling `al-MOH-dad` in `bibleNameReadings.ts`; no IPA or reviewed Wiktionary entry found in inspected files.
+- No approvals yet for this next batch. Preserve the Wiktionary source IPA and compare it with any app reading before testing.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -105,4 +117,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Aliah (Alexandria, Alexandrians, Aliah are canonically approved). The next three eligible unapproved entries are **Alian, Alleluia, Allon**. Skip ordinary common word All. Compare all candidates against the canonical approval register before each batch.
+The original audit cursor has advanced through Allon (Alian, Alleluia, Allon are canonically approved). The next three eligible targets are **Allon-bachuth, Almighty, Almodad**. Include Almighty here because it is a capitalized divine title; common words with distinct senses remain in scope for the later sense-specific pass. Compare candidates against the canonical approval register before each batch.
