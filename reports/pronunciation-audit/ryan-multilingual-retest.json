@@ -439,9 +439,39 @@
       "review": "approved",
       "playback_text": "ay-gur",
       "ipa_status": "pending verification"
+    },
+    "ahab": {
+      "word": "Ahab",
+      "review": "approved",
+      "playback_text": "ay-hab",
+      "ipa_status": "pending verification"
+    },
+    "aharah": {
+      "word": "Aharah",
+      "review": "approved",
+      "playback_text": "ah-ha-rah",
+      "ipa_status": "pending verification"
+    },
+    "aharhel": {
+      "word": "Aharhel",
+      "review": "approved",
+      "playback_text": "ah-har-hel",
+      "ipa_status": "pending verification"
+    },
+    "ahasai": {
+      "word": "Ahasai",
+      "review": "approved",
+      "playback_text": "ah-has-eye",
+      "ipa_status": "pending verification"
+    },
+    "ahasbai": {
+      "word": "Ahasbai",
+      "review": "approved",
+      "playback_text": "ah-has-bye",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahab",
+  "next_word": "Ahasuerus",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
