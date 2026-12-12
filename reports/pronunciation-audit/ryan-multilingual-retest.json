@@ -1219,9 +1219,39 @@
       "review": "approved",
       "playback_text": "Anathothite",
       "ipa_status": "pending verification"
+    },
+    "anathothites": {
+      "word": "Anathothites",
+      "review": "approved",
+      "playback_text": "Anathothites",
+      "ipa_status": "pending verification"
+    },
+    "andrew": {
+      "word": "Andrew",
+      "review": "approved",
+      "playback_text": "Andrew",
+      "ipa_status": "pending verification"
+    },
+    "andronicus": {
+      "word": "Andronicus",
+      "review": "approved",
+      "playback_text": "Andronicus",
+      "ipa_status": "pending verification"
+    },
+    "anem": {
+      "word": "Anem",
+      "review": "approved",
+      "playback_text": "A-nem",
+      "ipa_status": "pending verification"
+    },
+    "aner": {
+      "word": "Aner",
+      "review": "approved",
+      "playback_text": "Aner",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Anathothites",
+  "next_word": "Aniam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
