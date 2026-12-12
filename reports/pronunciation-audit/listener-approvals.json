@@ -622,6 +622,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12"
+    },
+    "ahikam": {
+      "ipa": "əˈhaɪkəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahilud": {
+      "ipa": "əˈhaɪləd",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahimaaz": {
+      "ipa": "əˈhɪmeɪəz",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
