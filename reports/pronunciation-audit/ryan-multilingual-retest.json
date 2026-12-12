@@ -559,9 +559,39 @@
       "review": "approved",
       "playback_text": "ah-high-lud",
       "ipa_status": "pending verification"
+    },
+    "ahimaaz": {
+      "word": "Ahimaaz",
+      "review": "approved",
+      "playback_text": "ah-high-ma-as",
+      "ipa_status": "pending verification"
+    },
+    "ahiman": {
+      "word": "Ahiman",
+      "review": "approved",
+      "playback_text": "ah-high-man",
+      "ipa_status": "pending verification"
+    },
+    "ahimelech": {
+      "word": "Ahimelech",
+      "review": "approved",
+      "playback_text": "ah-high-muh-leck",
+      "ipa_status": "pending verification"
+    },
+    "ahimoth": {
+      "word": "Ahimoth",
+      "review": "approved",
+      "playback_text": "ah-high-moth",
+      "ipa_status": "pending verification"
+    },
+    "ahinadab": {
+      "word": "Ahinadab",
+      "review": "approved",
+      "playback_text": "ah-high-nuh-dab",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahimaaz",
+  "next_word": "Ahinoam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
