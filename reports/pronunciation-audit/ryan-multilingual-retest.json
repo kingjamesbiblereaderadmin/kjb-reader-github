@@ -889,9 +889,39 @@
       "review": "approved",
       "playback_text": "Alpha",
       "ipa_status": "pending verification"
+    },
+    "alpheus": {
+      "word": "Alpheus",
+      "review": "approved",
+      "playback_text": "Alpheus",
+      "ipa_status": "pending verification"
+    },
+    "alush": {
+      "word": "Alush",
+      "review": "approved",
+      "playback_text": "Alush",
+      "ipa_status": "pending verification"
+    },
+    "alvah": {
+      "word": "Alvah",
+      "review": "approved",
+      "playback_text": "Alvah",
+      "ipa_status": "pending verification"
+    },
+    "alvan": {
+      "word": "Alvan",
+      "review": "approved",
+      "playback_text": "Alvan",
+      "ipa_status": "pending verification"
+    },
+    "amal": {
+      "word": "Amal",
+      "review": "approved",
+      "playback_text": "Amal",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Alpheus",
+  "next_word": "Amalek",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
