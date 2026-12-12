@@ -601,6 +601,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahian": {
+      "ipa": "əˈhaɪən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12"
+    },
+    "ahihud": {
+      "ipa": "əˈhaɪhʊd",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12"
+    },
+    "ahijah": {
+      "ipa": "əˈhaɪdʒə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12"
     }
   },
   "pending_reconciliation": []
