@@ -1309,9 +1309,39 @@
       "review": "approved",
       "playback_text": "Antothijah",
       "ipa_status": "pending verification"
+    },
+    "antothite": {
+      "word": "Antothite",
+      "review": "approved",
+      "playback_text": "Anthothite",
+      "ipa_status": "pending verification"
+    },
+    "anub": {
+      "word": "Anub",
+      "review": "approved",
+      "playback_text": "a-nab",
+      "ipa_status": "pending verification"
+    },
+    "apelles": {
+      "word": "Apelles",
+      "review": "approved",
+      "playback_text": "Apelles",
+      "ipa_status": "pending verification"
+    },
+    "apharsachites": {
+      "word": "Apharsachites",
+      "review": "approved",
+      "playback_text": "Apharsachites",
+      "ipa_status": "pending verification"
+    },
+    "apharsathchites": {
+      "word": "Apharsathchites",
+      "review": "approved",
+      "playback_text": "Apharsathchites",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Antothite",
+  "next_word": "Apharsites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
