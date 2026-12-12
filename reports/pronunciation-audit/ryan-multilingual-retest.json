@@ -679,9 +679,39 @@
       "review": "approved",
       "playback_text": "ah-hoh-lah",
       "ipa_status": "pending verification"
+    },
+    "aholiab": {
+      "word": "Aholiab",
+      "review": "approved",
+      "playback_text": "Aholiab",
+      "ipa_status": "pending verification"
+    },
+    "aholibah": {
+      "word": "Aholibah",
+      "review": "approved",
+      "playback_text": "Aholibah",
+      "ipa_status": "pending verification"
+    },
+    "aholibamah": {
+      "word": "Aholibamah",
+      "review": "approved",
+      "playback_text": "Aholibamah",
+      "ipa_status": "pending verification"
+    },
+    "ahumai": {
+      "word": "Ahumai",
+      "review": "approved",
+      "playback_text": "Ahumai",
+      "ipa_status": "pending verification"
+    },
+    "ahuzam": {
+      "word": "Ahuzam",
+      "review": "approved",
+      "playback_text": "Ahuzam",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Aholiab",
+  "next_word": "Ahuzzath",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
