@@ -93,9 +93,44 @@
       "playback_text": "Abram",
       "ipa_status": "pending verification",
       "evidence": "User selected original spelling over respelling."
+    },
+    "accho": {
+      "word": "Accho",
+      "review": "approved",
+      "playback_text": "Accho",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "achaia": {
+      "word": "Achaia",
+      "review": "approved",
+      "playback_text": "Achaia",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "achaicus": {
+      "word": "Achaicus",
+      "review": "approved",
+      "playback_text": "Achaicus",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "achan": {
+      "word": "Achan",
+      "review": "approved",
+      "playback_text": "Achan",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "achbor": {
+      "word": "Achbor",
+      "review": "approved",
+      "playback_text": "Achbor",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
     }
   },
-  "next_word": "Accho",
+  "next_word": "Achim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
