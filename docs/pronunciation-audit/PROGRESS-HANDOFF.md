@@ -56,7 +56,7 @@ Last updated: 2026-12-12
 ## Audit scope clarification — common words and common names
 - User clarified on 2026-12-12: common words with different senses must also be tested where the distinction matters. Include homographs/polysemous words and context-dependent pronunciation/meaning cases in the audit, rather than excluding every common word.
 - After the current uncommon vocabulary/proper-name/compound pass is complete, perform a separate additional pass covering **all common names**.
-- **Alleluia** — user supplied corrected TTS respelling `uh-lay-lu-ya`. The previous default sample is superseded; corrected UK English sample is awaiting user approval. Do not invent IPA. This is user-provided speech guidance.
+- **Alleluia** — user has now explicitly requested the default UK English voice, with no custom respelling. The earlier suggested `uh-lay-lu-ya` is withdrawn and must not be applied. Test the plain word with default voice; approval is pending.
 
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
