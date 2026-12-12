@@ -193,9 +193,44 @@
       "playback_text": "Adamant",
       "ipa_status": "pending verification",
       "evidence": "User selected original spelling."
+    },
+    "adami": {
+      "word": "Adami",
+      "review": "approved",
+      "playback_text": "ad-uh-my",
+      "ipa_status": "pending verification",
+      "evidence": "User supplied selected playback spelling."
+    },
+    "adar": {
+      "word": "Adar",
+      "review": "approved",
+      "playback_text": "ay-dah",
+      "ipa_status": "pending verification",
+      "evidence": "User supplied selected playback spelling."
+    },
+    "adbeel": {
+      "word": "Adbeel",
+      "review": "approved",
+      "playback_text": "ad-bee-el",
+      "ipa_status": "pending verification",
+      "evidence": "User supplied selected playback spelling."
+    },
+    "addan": {
+      "word": "Addan",
+      "review": "approved",
+      "playback_text": "ad-dan",
+      "ipa_status": "pending verification",
+      "evidence": "User supplied selected playback spelling."
+    },
+    "addar": {
+      "word": "Addar",
+      "review": "approved",
+      "playback_text": "ad-duh",
+      "ipa_status": "pending verification",
+      "evidence": "User supplied selected playback spelling."
     }
   },
-  "next_word": "Adami",
+  "next_word": "Addi",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
