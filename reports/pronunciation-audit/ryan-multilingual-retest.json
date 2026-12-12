@@ -349,9 +349,39 @@
       "review": "approved",
       "playback_text": "ad-oh-ram",
       "ipa_status": "pending verification"
+    },
+    "adrammelech": {
+      "word": "Adrammelech",
+      "review": "approved",
+      "playback_text": "ad-ram-uh-leck",
+      "ipa_status": "pending verification"
+    },
+    "adramyttium": {
+      "word": "Adramyttium",
+      "review": "approved",
+      "playback_text": "ad-ruh-mi-tee-um",
+      "ipa_status": "pending verification"
+    },
+    "adriel": {
+      "word": "Adriel",
+      "review": "approved",
+      "playback_text": "ay-dree-el",
+      "ipa_status": "pending verification"
+    },
+    "adullam": {
+      "word": "Adullam",
+      "review": "approved",
+      "playback_text": "uh-dul-lam",
+      "ipa_status": "pending verification"
+    },
+    "adullamite": {
+      "word": "Adullamite",
+      "review": "approved",
+      "playback_text": "uh-dul-lu-mite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Adrammelech",
+  "next_word": "Adummim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
