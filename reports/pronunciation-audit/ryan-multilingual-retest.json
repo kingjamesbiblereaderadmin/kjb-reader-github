@@ -158,9 +158,44 @@
       "review": "approved",
       "playback_text": "ah-dah",
       "ipa_status": "pending verification"
+    },
+    "adaiah": {
+      "word": "Adaiah",
+      "review": "approved",
+      "playback_text": "Adaiah",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling."
+    },
+    "adalia": {
+      "word": "Adalia",
+      "review": "approved",
+      "playback_text": "Adalia",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling."
+    },
+    "adam": {
+      "word": "Adam",
+      "review": "approved",
+      "playback_text": "Adam",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling."
+    },
+    "adamah": {
+      "word": "Adamah",
+      "review": "approved",
+      "playback_text": "Adamah",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling."
+    },
+    "adamant": {
+      "word": "Adamant",
+      "review": "approved",
+      "playback_text": "Adamant",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling."
     }
   },
-  "next_word": "Adaiah",
+  "next_word": "Adami",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
