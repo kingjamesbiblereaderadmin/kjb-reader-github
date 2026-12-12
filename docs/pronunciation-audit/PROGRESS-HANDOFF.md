@@ -70,6 +70,11 @@ Last updated: 2026-12-12
 - **Almodad** — inventory occurrence 2; existing GitHub respelling `al-MOH-dad` in `bibleNameReadings.ts`; no IPA or reviewed Wiktionary entry found in inspected files.
 - **Batch approval:** User approved all three samples (Allon-bachuth, Almighty, Almodad) on 2026-12-12. All are canonical approvals. For Almighty, retain the Wiktionary English IPA `ɔːlˈmaɪti` (revision 89279635); for Almodad, retain existing respelling `al-MOH-dad`. No IPA was invented and no app pronunciation entries were changed in this batch.
 
+## User corrections — Almon / Almon-diblathaim / Aloth
+- **Almon:** user directs using the root pronunciation from Almon-diblathaim, i.e. `al-mon`. Corrected UK English voice sample is pending approval. Do not use the unverified inventory IPA `ˈælməʊn` as authoritative.
+- **Aloth:** user directs the reading `Al-loth`. Corrected UK English voice sample is pending approval. This is user-provided TTS respelling, not sourced IPA.
+- **Almon-diblathaim:** existing GitHub respelling remains `al-mon-dib-luh-THAY-im`; not changed.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
