@@ -246,7 +246,7 @@
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "recovered explicit prior approval"
+      "approval_evidence": "explicit retest approval 2026-12-12"
     },
     "adadah": {
       "ipa": "əˈdeɪdə",
@@ -394,10 +394,23 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement"
+    },
+    "achshaph": {
+      "ipa": "ˈækʃəf",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "abishua": {
+      "ipa": "əˈbɪʃjuə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
     }
   },
   "pending_reconciliation": [
-    "abishua",
     "abner",
     "abraham",
     "abram",
@@ -406,7 +419,6 @@
     "adam",
     "adamant",
     "admiration",
-    "admired",
-    "achshaph"
+    "admired"
   ]
 }
