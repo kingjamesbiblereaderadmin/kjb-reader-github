@@ -467,6 +467,27 @@
       "override_removal": "committed_p27",
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "agar": {
+      "ipa": "ˈeɪɡɑː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
+    },
+    "agee": {
+      "ipa": "ˈæɡi",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
+    },
+    "agrippa": {
+      "ipa": "əˈɡrɪpə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
     }
   },
   "pending_reconciliation": []
