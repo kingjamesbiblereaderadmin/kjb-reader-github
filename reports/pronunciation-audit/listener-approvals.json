@@ -580,6 +580,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahi": {
+      "ipa": "ˈeɪhaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahiah": {
+      "ipa": "əˈhaɪə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahiam": {
+      "ipa": "əˈhaɪəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
