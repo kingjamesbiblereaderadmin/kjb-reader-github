@@ -1,0 +1,154 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { BIBLE_NAME_READINGS } from '../../../base44/shared/bibleNameReadings.ts';
+import { BIBLE_NAME_READINGS_REST } from '../../../base44/shared/bibleNameReadingsRest.ts';
+import { BIBLE_NAME_READINGS_REST2 } from '../../../base44/shared/bibleNameReadingsRest2.ts';
+import { BIBLE_NAME_READINGS_REST3 } from '../../../base44/shared/bibleNameReadingsRest3.ts';
+import { IPA_NAMES } from '../../../base44/shared/speechText.ts';
+import { Volume2, Square, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const PAGE_SIZE = 40;
+const NAME_READINGS = {
+  ...BIBLE_NAME_READINGS,
+  ...BIBLE_NAME_READINGS_REST,
+  ...BIBLE_NAME_READINGS_REST2,
+  ...BIBLE_NAME_READINGS_REST3,
+};
+
+export default function BibleNamePronunciationTester() {
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const [voices, setVoices] = useState([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState('');
+  const [speaking, setSpeaking] = useState('');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) {
+      setMessage('This browser does not support native speech synthesis.');
+      return undefined;
+    }
+    const loadVoices = () => {
+      const british = window.speechSynthesis.getVoices()
+        .filter((voice) => /^en-GB$/i.test(voice.lang));
+      setVoices(british);
+      setSelectedVoiceURI((current) => current && british.some((v) => v.voiceURI === current)
+        ? current
+        : (british.find((v) => /natural|neural|google|microsoft/i.test(v.name)) || british[0])?.voiceURI || '');
+      if (!british.length) setMessage('No en-GB voice is currently exposed by this browser. Install or enable a UK English system voice, then reload this page.');
+      else setMessage('');
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  const rows = useMemo(() => Object.entries(NAME_READINGS)
+    .map(([name, respelling]) => ({ name, respelling, ipa: IPA_NAMES[name.toLowerCase()] || '' }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .filter((row) => !query || row.name.includes(query.trim().toLowerCase())
+      || row.respelling.toLowerCase().includes(query.trim().toLowerCase())
+      || row.ipa.toLowerCase().includes(query.trim().toLowerCase())), [query]);
+
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const visibleRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  const play = (row) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(row.respelling.replace(/-/g, ' '));
+    utterance.lang = 'en-GB';
+    const voice = voices.find((item) => item.voiceURI === selectedVoiceURI);
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.88;
+    utterance.onstart = () => { setSpeaking(row.name); setMessage(''); };
+    utterance.onend = () => setSpeaking('');
+    utterance.onerror = (event) => {
+      setSpeaking('');
+      setMessage(`Browser speech playback failed: ${event.error || 'unknown error'}`);
+    };
+    setSpeaking(row.name);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stop = () => {
+    window.speechSynthesis?.cancel();
+    setSpeaking('');
+  };
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="font-serif text-xl font-bold text-foreground">Bible Name Pronunciation Tester</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Browse the canonical GitHub name respellings and IPA entries, then listen with your browser's native UK English voice.
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-border bg-secondary/40 p-3 space-y-2">
+        <label className="block text-xs font-medium text-foreground" htmlFor="kjb-uk-voice">UK English voice</label>
+        <select id="kjb-uk-voice" value={selectedVoiceURI}
+          onChange={(event) => setSelectedVoiceURI(event.target.value)}
+          disabled={!voices.length}
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+          {voices.length
+            ? voices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)
+            : <option value="">No en-GB voice detected</option>}
+        </select>
+        <p className="text-xs text-muted-foreground">
+          IPA is displayed exactly from the GitHub speech tables. The browser Web Speech API cannot accept IPA as phoneme input, so Play speaks the existing GitHub respelling using an en-GB voice.
+        </p>
+        {message && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{message}</p>}
+      </div>
+
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(0); }}
+            placeholder="Search a Bible name, respelling or IPA"
+            className="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground" />
+        </div>
+        <button onClick={stop} disabled={!speaking}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40">
+          <Square className="h-3.5 w-3.5" /> Stop
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>{rows.length.toLocaleString()} names · GitHub pronunciation data</span>
+        <span>Page {page + 1} of {pageCount}</span>
+      </div>
+
+      <div className="divide-y divide-border rounded-xl border border-border">
+        {visibleRows.map((row) => (
+          <div key={row.name} className="flex items-center justify-between gap-3 p-3">
+            <div className="min-w-0">
+              <p className="font-semibold text-sm text-foreground">{row.name}</p>
+              <p className="text-sm text-foreground/80">{row.respelling}</p>
+              <p className="text-xs text-muted-foreground break-all">{row.ipa || 'No separate IPA entry in GitHub'}</p>
+            </div>
+            <button onClick={() => play(row)} disabled={!voices.length}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-40">
+              <Volume2 className="h-3.5 w-3.5" />
+              {speaking === row.name ? 'Playing' : 'Play'}
+            </button>
+          </div>
+        ))}
+        {!visibleRows.length && <p className="p-6 text-center text-sm text-muted-foreground">No matching names.</p>}
+      </div>
+
+      <div className="flex items-center justify-between">
+        <button onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={page === 0}
+          className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40">
+          <ChevronLeft className="h-4 w-4" /> Previous
+        </button>
+        <button onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} disabled={page >= pageCount - 1}
+          className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40">
+          Next <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+    </section>
+  );
+}
