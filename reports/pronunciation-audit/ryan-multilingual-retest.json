@@ -1579,9 +1579,39 @@
       "review": "approved",
       "playback_text": "Argob",
       "ipa_status": "pending verification"
+    },
+    "aridai": {
+      "word": "Aridai",
+      "review": "approved",
+      "playback_text": "Aridai",
+      "ipa_status": "pending verification"
+    },
+    "aridatha": {
+      "word": "Aridatha",
+      "review": "approved",
+      "playback_text": "Aridatha",
+      "ipa_status": "pending verification"
+    },
+    "arieh": {
+      "word": "Arieh",
+      "review": "approved",
+      "playback_text": "Arieh",
+      "ipa_status": "pending verification"
+    },
+    "ariel": {
+      "word": "Ariel",
+      "review": "approved",
+      "playback_text": "Ariel",
+      "ipa_status": "pending verification"
+    },
+    "arimathaea": {
+      "word": "Arimathaea",
+      "review": "approved",
+      "playback_text": "Arimathaea",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Aridai",
+  "next_word": "Arioch",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
