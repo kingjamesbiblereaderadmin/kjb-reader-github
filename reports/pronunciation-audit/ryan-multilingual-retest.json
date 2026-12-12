@@ -649,9 +649,39 @@
       "review": "approved",
       "playback_text": "ah-high-tub",
       "ipa_status": "pending verification"
+    },
+    "ahlab": {
+      "word": "Ahlab",
+      "review": "approved",
+      "playback_text": "Ahlab",
+      "ipa_status": "pending verification"
+    },
+    "ahlai": {
+      "word": "Ahlai",
+      "review": "approved",
+      "playback_text": "ah-lay",
+      "ipa_status": "pending verification"
+    },
+    "ahoah": {
+      "word": "Ahoah",
+      "review": "approved",
+      "playback_text": "ah-hoh-uh",
+      "ipa_status": "pending verification"
+    },
+    "ahohite": {
+      "word": "Ahohite",
+      "review": "approved",
+      "playback_text": "ah-hoh-hite",
+      "ipa_status": "pending verification"
+    },
+    "aholah": {
+      "word": "Aholah",
+      "review": "approved",
+      "playback_text": "ah-hoh-lah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahlab",
+  "next_word": "Aholiab",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
