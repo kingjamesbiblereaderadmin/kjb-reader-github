@@ -768,6 +768,13 @@
       "status": "playback unresolved; revisit later",
       "issue": "Repeated playback attempts did not reliably produce the requested AYE-eye sequence; synthesis rendered eye-eye or spelled letter names.",
       "instruction": "Do not change stored IPA or mark pronunciation approved until a later playback test is successful."
+    },
+    {
+      "key": "akan",
+      "ipa": "ˈeɪkæn",
+      "status": "playback unresolved; revisit later",
+      "issue": "User wants initial AY (/eɪ/), but playback attempts produced uh or eye (/aɪ/).",
+      "instruction": "Retest later for the clear AY vowel; do not change stored IPA or mark approved until playback is successful."
     }
   ]
 }
