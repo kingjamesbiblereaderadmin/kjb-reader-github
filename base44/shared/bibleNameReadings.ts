@@ -587,7 +587,7 @@ export const BIBLE_NAME_READINGS: Record<string, string> = {
   // ── The A names ─────────────────────────────────────────────────────────
   // The 1,919 names the dictionaries do not cover are being written in
   // alphabetical blocks. This is the A block.
-  aaronites: 'AAH-ruh-nites',
+  aaronites: 'ah-ruh-nites',
   abana: 'AB-uh-nuh',
   abda: 'AB-duh',
   abdeel: 'AB-dee-el',
