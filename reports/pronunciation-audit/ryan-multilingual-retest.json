@@ -146,9 +146,21 @@
       "review": "approved",
       "playback_text": "Achshaph",
       "ipa_status": "pending verification"
+    },
+    "adadah": {
+      "word": "Adadah",
+      "review": "approved",
+      "playback_text": "ah-dah-dah",
+      "ipa_status": "pending verification"
+    },
+    "adah": {
+      "word": "Adah",
+      "review": "approved",
+      "playback_text": "ah-dah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Adadah",
+  "next_word": "Adaiah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
