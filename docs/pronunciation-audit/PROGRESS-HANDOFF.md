@@ -26,8 +26,15 @@ Last updated: 2026-12-12
 - **Approval status:** all three samples in this batch approved by the user on 2026-12-12. No new IPA was invented and no pronunciation entries were changed in this batch.
 - **Scope correction from user:** audit every non-common word in the Bible text, not only proper names. Include suffix/inflected forms, plurals/derived forms, hyphenated words, compounds, and multiword spoken units. Continue in alphabetical batches of three.
 
+## Audit log — Abishag / Abishai / Abishalom
+- **Abishag** — user approved UK English sample using existing respelling `AB-ih-shag` from `bibleNameReadingsRest3.ts`. No IPA entry found in inspected GitHub IPA tables or reviewed Wiktionary data.
+- **Abishai** — user approved UK English sample using existing respelling `uh-BISH-eye` from `bibleNameReadings.ts`. No IPA entry found in inspected GitHub IPA tables or reviewed Wiktionary data.
+- **Abishalom** — user approved UK English sample using existing respelling `uh-BISH-uh-lom` from `bibleNameReadings.ts`. No IPA entry found in inspected GitHub IPA tables or reviewed Wiktionary data.
+- **Approval:** all three samples approved by user on 2026-12-12. No IPA was invented and no pronunciation data was changed.
+- **Scope clarification:** exclude ordinary common words. Include common-looking words when part of a hyphenated form, compound, or multiword expression functioning as one spoken unit; include proper names and uncommon vocabulary, plus suffix/inflected/plural forms when pronunciation is not safely predictable.
+
 ## Purpose
-Audit pronunciation of **every non-common word and spoken unit** in KJB Reader across the complete 66-book Bible text, not merely proper names. Work in alphabetical batches of three. Include Bible names, unusual vocabulary, inflected and suffix forms, plurals and other derived forms, hyphenated words, compounds, and multiword expressions treated as one spoken unit. Exclude only ordinary common words. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
+Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. Include proper names and uncommon/non-common vocabulary. Ordinary common words are excluded, **except** when they occur as part of a hyphenated form, compound, or multiword expression that functions as one spoken unit. Include suffix/inflected forms and plurals when their pronunciation is not safely predictable, as well as unusual compounds and joined forms. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
 ## Required three-way comparison for every name
 1. **Existing GitHub IPA:** retrieve the IPA already stored in the repository, preserve it, identify its recorded source/provenance where available, and compare it with Wiktionary English IPA.
