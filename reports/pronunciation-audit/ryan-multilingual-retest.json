@@ -22,7 +22,13 @@
       "review": "approved",
       "playback_text": "uh-bye-uh-saf",
       "ipa_status": "pending verification"
+    },
+    "abida": {
+      "word": "Abida",
+      "review": "approved",
+      "playback_text": "ah-bye-duh",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Abida"
+  "next_word": "Abidan"
 }
