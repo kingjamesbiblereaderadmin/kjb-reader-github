@@ -1369,9 +1369,39 @@
       "review": "approved",
       "playback_text": "Apis",
       "ipa_status": "pending verification"
+    },
+    "apollonia": {
+      "word": "Apollonia",
+      "review": "approved",
+      "playback_text": "Apollonia",
+      "ipa_status": "pending verification"
+    },
+    "apollos": {
+      "word": "Apollos",
+      "review": "approved",
+      "playback_text": "Apollos",
+      "ipa_status": "pending verification"
+    },
+    "apollyon": {
+      "word": "Apollyon",
+      "review": "approved",
+      "playback_text": "Apollyon",
+      "ipa_status": "pending verification"
+    },
+    "apphia": {
+      "word": "Apphia",
+      "review": "approved",
+      "playback_text": "Apphia",
+      "ipa_status": "pending verification"
+    },
+    "appii forum": {
+      "word": "Appii forum",
+      "review": "approved",
+      "playback_text": "ap-ee forum",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Apollonia",
+  "next_word": "Aquila",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
