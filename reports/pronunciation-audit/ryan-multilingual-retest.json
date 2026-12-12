@@ -1189,9 +1189,39 @@
       "review": "approved",
       "playback_text": "Anani",
       "ipa_status": "pending verification"
+    },
+    "ananiah": {
+      "word": "Ananiah",
+      "review": "approved",
+      "playback_text": "Ananiah",
+      "ipa_status": "pending verification"
+    },
+    "ananias": {
+      "word": "Ananias",
+      "review": "approved",
+      "playback_text": "Ananias",
+      "ipa_status": "pending verification"
+    },
+    "anath": {
+      "word": "Anath",
+      "review": "approved",
+      "playback_text": "Anath",
+      "ipa_status": "pending verification"
+    },
+    "anathoth": {
+      "word": "Anathoth",
+      "review": "approved",
+      "playback_text": "Anathoth",
+      "ipa_status": "pending verification"
+    },
+    "anathothite": {
+      "word": "Anathothite",
+      "review": "approved",
+      "playback_text": "Anathothite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ananiah",
+  "next_word": "Anathothites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
