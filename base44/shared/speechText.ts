@@ -471,7 +471,8 @@ export const IPA_NAMES: Record<string, string> = {
   abiuds: 'əˈbaɪjuːdz',
   achim: 'ˈeɪkɪm',
   achims: 'ˈeɪkɪmz',
-  abimelech: 'əˈbɪməlɛk',
+  // User-approved Wiktionary English IPA (revision 95938668).
+  abimelech: 'əˈbɪm.əˌlɛk',
   abitubs: 'əˈbɪtəbz',
   abitub: 'əˈbɪtəb',
   abishurs: 'əˈbɪʃəz',
