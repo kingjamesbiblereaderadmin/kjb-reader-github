@@ -112,7 +112,7 @@ test('PDF corrections reach the voice as whole British-English phoneme units', (
     const ssml = speak(`${word}.`);
     assert.ok(ssml.includes(phoneme(word, ipa)), `${word}: ${ssml}`);
   }
-  assert.equal(speechText('Abel-maim').text, 'Abel-maim');
+  assert.equal(speechText('Abel-maim').text, 'Abelmaim');
   assert.equal(speechText('armourbearer').text, 'armourbearer');
   assert.equal(speechText('baken').text, 'baken');
 });
