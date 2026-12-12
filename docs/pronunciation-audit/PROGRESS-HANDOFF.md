@@ -124,4 +124,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Aloth (Almon, Almon-diblathaim, Aloth are canonically approved). The next eligible uncommon/special entry is **Alpah**? Verify exact inventory spelling and exclude ordinary common words; continue with the next three eligible unapproved entries after Aloth. Compare against the approval register and full inventory before selecting.
+The original audit cursor has advanced through Aloth (Almon, Almon-diblathaim, Aloth are canonically approved). The next three eligible targets are **Alpha, Alphaeus, Al-taschith**. Skip ordinary common word Also. Alpha is included as a Bible title/term; Al-taschith is a superscription/compound form.
