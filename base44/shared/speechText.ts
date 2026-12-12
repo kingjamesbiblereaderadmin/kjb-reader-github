@@ -447,8 +447,8 @@ export const IPA_NAMES: Record<string, string> = {
   ahava: 'ˈeɪheɪvə',
   ahavas: 'ˈeɪheɪvəz',
   // Listener-approved name readings, shared by recorder and native bundles.
-  ahio: 'ˈeɪhaɪəʊ',
-  ahios: 'ˈeɪhaɪəʊz',
+  ahio: 'əˈhaɪəʊ',
+  ahios: 'əˈhaɪəʊz',
   ahihud: 'əˈhaɪhʊd',
   ahihuds: 'əˈhaɪhʊdz',
   adrammelech: 'əˈdræməlɛtʃ',
