@@ -1,0 +1,51 @@
+# KJB Reader Bible-Name Pronunciation Audit — Handoff Notes
+
+Last updated: 2026-12-12
+
+## Purpose
+Audit Bible-name pronunciation in KJB Reader across the complete 66-book Bible inventory. Work in alphabetical batches of three. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
+
+## Required three-way comparison for every name
+1. **Existing GitHub IPA:** retrieve the IPA already stored in the repository, preserve it, identify its recorded source/provenance where available, and compare it with Wiktionary English IPA.
+2. **Existing KJB Reader respelling:** retrieve the current phonetic respelling from the app data and test that exact respelling with the UK English voice. Determine whether the TTS engine is misreading it.
+3. **Wiktionary reference:** use Wiktionary data already present in Git and Wiktionary's English entry/audio where available. Record alternate pronunciations without silently choosing or conflating them.
+
+## Approved sources and exclusions
+- Use **only Wiktionary and the IPA/pronunciation data already stored in this GitHub repository**.
+- Do not use Strong's, John Walker, or other dictionaries/pronunciation authorities.
+- Do not invent IPA.
+- Do not replace or discard existing GitHub IPA because a TTS sample sounds different.
+- Keep Wiktionary IPA separate from custom KJB Reader TTS respellings.
+- Do not confuse TTS mispronunciation with incorrect IPA.
+
+## Audio test and approval workflow
+1. Select the next three names in alphabetical order from the repository's Bible-name inventory.
+2. Inspect the relevant GitHub files before testing; never assume an entry is absent without checking.
+3. Show a playable UK English voice sample for each name, using the existing app IPA/respelling under test as appropriate. Show the audio itself, not a long phonetic explanation.
+4. Compare what the user hears with the stored IPA, existing respelling, and Wiktionary evidence.
+5. If the TTS output is wrong, propose a speech-generation adjustment only after checking the source data; retest.
+6. A pronunciation is **not approved** until the user explicitly confirms the actual audio.
+7. After approval, update only the relevant GitHub pronunciation data and record the change in the audit log. Never change existing recordings/dictionary entries before approval.
+8. Keep a record of source IPA, Wiktionary IPA, current respelling, test outcome, user's approval, and any GitHub commit.
+
+## Relevant repository files
+- `base44/shared/bibleNameReadings.ts` — Bible-name respellings/readings.
+- `base44/shared/wiktionaryIpa.ts` — Wiktionary IPA data.
+- `base44/shared/wiktionaryReviewedNames.ts` — reviewed Wiktionary name entries.
+- `base44/shared/wiktionaryGreekNames.ts` — Greek-name data.
+- `base44/shared/spokenNameCorrections.ts` — speech corrections.
+- `base44/shared/speechText.ts` — spoken-text generation and IPA/respelling handling.
+
+## Current handoff state
+- User has explicitly corrected the workflow: **alphabetical order**, in **batches of three**.
+- User's stated next name is typed as **“Abemlieach”**. This spelling did not appear in the repository search. It may be a typo for **Abimelech**, but do not silently correct it; confirm the intended exact Bible-name spelling before generating a sample.
+- The previous assistant's proposed batch (Alammelech, Alexandrians, Aliah) was not confirmed as the active batch; user corrected the next item to “Abemlieach”. Do not continue from Alamoth or assume that earlier proposed list.
+- GitHub inspection previously found:
+  - `bibleNameReadings.ts`: `alammelech: 'uh-LAM-uh-lek'`, `alexandrians: 'al-eg-ZAN-dree-unz'`, `aliah: 'uh-LY-uh'`.
+  - `wiktionaryReviewedNames.ts` contains an English reviewed entry for Abimelech: IPA `əˈbɪm.əˌlɛk`, revision 95938668, locale label `English`.
+  - `speechText.ts` contains `abimelech: 'uh-BIM-uh-lek'` and IPA `abimelech: 'əˈbɪməlɛk'`.
+  - `wiktionaryIpa.ts` did not show an Abimelech entry in the inspected excerpt; the reviewed-names table does contain one. Re-check full current file before making conclusions.
+- No pronunciation approval or audio test for the next name has been completed in this continuation. No pronunciation data has been changed.
+
+## Next action
+Ask the user to confirm whether “Abemlieach” means **Abimelech**. Once confirmed, retrieve the exact three next alphabetical inventory names and all three data sources, then provide UK English playable samples. Continue maintaining this file after each batch so another chat can resume accurately.
