@@ -499,9 +499,39 @@
       "review": "approved",
       "playback_text": "ah-ban",
       "ipa_status": "pending verification"
+    },
+    "aher": {
+      "word": "Aher",
+      "review": "approved",
+      "playback_text": "ay-her",
+      "ipa_status": "pending verification"
+    },
+    "ahi": {
+      "word": "Ahi",
+      "review": "approved",
+      "playback_text": "ah-high",
+      "ipa_status": "pending verification"
+    },
+    "ahiah": {
+      "word": "Ahiah",
+      "review": "approved",
+      "playback_text": "ah-high-uh",
+      "ipa_status": "pending verification"
+    },
+    "ahiam": {
+      "word": "Ahiam",
+      "review": "approved",
+      "playback_text": "ah-high-am",
+      "ipa_status": "pending verification"
+    },
+    "ahian": {
+      "word": "Ahian",
+      "review": "approved",
+      "playback_text": "ah-high-an",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Aher",
+  "next_word": "Ahiezer",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
