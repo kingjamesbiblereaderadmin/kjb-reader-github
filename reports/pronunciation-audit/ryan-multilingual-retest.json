@@ -829,9 +829,39 @@
       "review": "approved",
       "playback_text": "Alian",
       "ipa_status": "pending verification"
+    },
+    "alleluia": {
+      "word": "Alleluia",
+      "review": "approved",
+      "playback_text": "Alleluia",
+      "ipa_status": "pending verification"
+    },
+    "allon": {
+      "word": "Allon",
+      "review": "approved",
+      "playback_text": "Allon",
+      "ipa_status": "pending verification"
+    },
+    "allon-bachuth": {
+      "word": "Allon-bachuth",
+      "review": "approved",
+      "playback_text": "Allon-bachuth",
+      "ipa_status": "pending verification"
+    },
+    "alloth": {
+      "word": "Alloth",
+      "review": "approved",
+      "playback_text": "Alloth",
+      "ipa_status": "pending verification"
+    },
+    "almodad": {
+      "word": "Almodad",
+      "review": "approved",
+      "playback_text": "Almodad",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Alleluia",
+  "next_word": "Almon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
