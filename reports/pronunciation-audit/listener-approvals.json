@@ -680,11 +680,11 @@
       "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA"
     },
     "ahio": {
-      "ipa": "ˈeɪhaɪəʊ",
+      "ipa": "əˈhaɪəʊ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12"
+      "approval_evidence": "User explicitly corrected initial vowel to uh 2026-12-12; original IPA restored"
     }
   },
   "pending_reconciliation": []
