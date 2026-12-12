@@ -8,7 +8,7 @@ import { renderProtectedText } from '@/lib/protectDefenceTerms';
 // cards become drag-and-drop reorderable; the new order is persisted by the
 // parent via onReorder(categoryName, reorderedItems).
 export default function DefenceCategoryList({ cat, isAdmin, adminMode, onReorder, onEdit, onDelete, onAdd }) {
-  const draggable = isAdmin && adminMode && !!onReorder;
+  const draggable = isAdmin && adminMode && !!onReorder && !cat.items.some((item) => String(item.id).startsWith('builtin-'));
   const formatLinksForCopy = (item) => [
     item.url ? `${item.label || 'Part 1'}: ${item.url}` : '',
     item.url2 ? `${item.label2 || 'Part 2'}: ${item.url2}` : '',
@@ -47,7 +47,7 @@ export default function DefenceCategoryList({ cat, isAdmin, adminMode, onReorder
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" title="Open">
             <ExternalLink className="w-4 h-4" />
           </a>
-          {isAdmin && adminMode && (
+          {isAdmin && adminMode && !String(item.id).startsWith('builtin-') && (
             <>
               <button onClick={() => onEdit(item)} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors" title="Edit">
                 <Pencil className="w-4 h-4" />
