@@ -643,6 +643,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "ahiman": {
+      "ipa": "əˈhaɪmən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
+    },
+    "ahimelech": {
+      "ipa": "əˈhɪməlek",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
+    },
+    "ahimoth": {
+      "ipa": "əˈhaɪməθ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
