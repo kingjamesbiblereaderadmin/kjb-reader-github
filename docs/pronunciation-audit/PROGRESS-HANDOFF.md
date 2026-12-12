@@ -120,6 +120,12 @@ Last updated: 2026-12-12
 
 - **Amalekite approval:** user explicitly approved the corrected UK English sample on 2026-12-12. Canonical approval. The current batch still has Amad and Amalekites pending; do not mark the whole batch complete until both are approved or corrected.
 
+## Audit log — Amad / Amalekite / Amalekites
+- **Amad** — user approved UK English sample using existing GitHub respelling `AY-mad` in `bibleNameReadings.ts`. Canonical approval on 2026-12-12.
+- **Amalekite** — user approved UK English sample using user-directed root-based cue `uh-MAL-uh-kite`, patterned on Amalekites. Canonical approval on 2026-12-12.
+- **Amalekites** — user approved UK English sample using existing GitHub respelling `uh-MAL-uh-kites` in `speechText.ts`. Canonical approval on 2026-12-12.
+- **Batch status:** all three are canonically approved. No IPA was invented and no application pronunciation source was changed in this batch.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -167,4 +173,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The next batch is **Amad, Amalekite, Amalekites**. Amal and Amalek are canonically approved; do not repeat them. After this batch, continue with Amam and later entries.
+The original audit cursor has advanced through **Amalekites**. Amad, Amalekite and Amalekites are canonically approved. The next three eligible unapproved entries are **Amam, Amana, Amariah**. Compare the canonical approval register and pronunciation data before testing.
