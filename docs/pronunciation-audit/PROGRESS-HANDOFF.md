@@ -101,6 +101,10 @@ Last updated: 2026-12-12
 - **Amal** — no custom GitHub respelling or verified IPA found; inventory's older IPA `ɒˈmɒl` is marked Moby/derived and is not an allowed source. Default UK English sample.
 - **Amalek** — existing GitHub respelling `AM-uh-lek` in `bibleNameReadingsRest3.ts`; Wiktionary-reviewed English IPA `ˈæm.əˌlɛk` in `wiktionaryReviewedNames.ts` (revision 93542410). Show and test both existing representations; preserve IPA provenance.
 
+## User decision — Amalek / Amal
+- **Amalek:** user selected the second displayed pronunciation, the Wiktionary IPA `ˈæm.əˌlɛk`, over the existing respelling `AM-uh-lek`. This is the canonical selected reading and approved for this batch.
+- **Amal:** user requests the same pronunciation pattern as the selected second Amalek reading. Test Amal with the corresponding user-directed TTS cue; do not treat Amal as having Wiktionary IPA `ˈæm.əˌlɛk` or claim that IPA belongs to Amal. Corrected UK English sample is pending approval.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
