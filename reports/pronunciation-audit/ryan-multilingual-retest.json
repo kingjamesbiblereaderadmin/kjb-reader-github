@@ -1429,9 +1429,39 @@
       "review": "approved",
       "playback_text": "ar-uh-bah",
       "ipa_status": "pending verification"
+    },
+    "arabia": {
+      "word": "Arabia",
+      "review": "approved",
+      "playback_text": "Arabia",
+      "ipa_status": "pending verification"
+    },
+    "arabian": {
+      "word": "Arabian",
+      "review": "approved",
+      "playback_text": "Arabian",
+      "ipa_status": "pending verification"
+    },
+    "arabians": {
+      "word": "Arabians",
+      "review": "approved",
+      "playback_text": "Arabians",
+      "ipa_status": "pending verification"
+    },
+    "arad": {
+      "word": "Arad",
+      "review": "approved",
+      "playback_text": "Arad",
+      "ipa_status": "pending verification"
+    },
+    "arah": {
+      "word": "Arah",
+      "review": "approved",
+      "playback_text": "Arah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arabia",
+  "next_word": "Aram",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
