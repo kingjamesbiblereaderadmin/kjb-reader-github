@@ -107,6 +107,11 @@ Last updated: 2026-12-12
 
 - **Amal approval:** user explicitly approved the corrected Amal UK English sample on 2026-12-12. Amal is now canonical. Amalek's selected Wiktionary IPA reading remains the chosen pronunciation; Amad has not yet been approved.
 
+## Amal batch completion
+- **Amalek:** user selected and approved the second displayed option, Wiktionary English IPA `ˈæm.əˌlɛk`, over the existing `AM-uh-lek` respelling. Canonical selected pronunciation.
+- **Amal:** user requested the same root pattern as the selected Amalek reading, adapted to Amal, and explicitly approved the UK English sample with cue `AM-uh-l` on 2026-12-12. Canonical approval.
+- **Amad:** not yet approved; retain as pending and do not advance the alphabetical cursor past it as a completed word.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -154,4 +159,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Alvan (Alush, Alvah, Alvan are canonically approved). The next three eligible targets are **Amad, Amal, Amalek**. Compare against the canonical register and pronunciation files before selection.
+The original audit cursor has advanced through Amal (Amalek and Amal are canonically approved; Amad remains pending from the preceding batch). The next three eligible targets after Amalek are **Amalekite, Amalekites, Amam**. Compare against the canonical register and pronunciation files before selection.
