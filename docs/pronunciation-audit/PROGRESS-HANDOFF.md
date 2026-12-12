@@ -84,9 +84,10 @@ Last updated: 2026-12-12
 - **Batch status:** all three canonically approved; no pronunciation data changed.
 
 ## Next batch — Alush / Alvah / Alvan
-- **Alush** — existing GitHub respelling `AY-lush` in `bibleNameReadings.ts`. Wiktionary page has only an Albanian given-name entry, not an English IPA entry; do not use it as English pronunciation evidence.
-- **Alvah** — user directs the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-vah`. Corrected UK English sample pending approval. Ignore unverified inventory IPA `ˈælvə`.
-- **Alvan** — user directs the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-van`. Corrected UK English sample pending approval. Ignore unverified inventory IPA `ˈælvən`.
+- **Alush** — existing GitHub respelling `AY-lush` in `bibleNameReadings.ts`; user approved the UK English sample on 2026-12-12. Canonical approval. Wiktionary page has only an Albanian given-name entry, not an English IPA entry; do not use it as English pronunciation evidence.
+- **Batch status:** Alush, Alvah and Alvan are all canonically approved. The Alvah/Alvan respellings are user-directed TTS guidance; do not convert them into IPA or cite the unverified inventory IPA.
+- **Alvah** — user directed the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-vah`; corrected UK English sample approved on 2026-12-12. Canonical approval. Ignore unverified inventory IPA `ˈælvə`.
+- **Alvan** — user directed the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-van`; corrected UK English sample approved on 2026-12-12. Canonical approval. Ignore unverified inventory IPA `ˈælvən`.
 - These three are next test targets; no approvals yet.
 
 ## Purpose
@@ -136,4 +137,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Al-taschith (Alpha, Alphaeus, Al-taschith are canonically approved). The next three eligible targets are **Alush, Alvah, Alvan**. Compare against the canonical register before selection.
+The original audit cursor has advanced through Alvan (Alush, Alvah, Alvan are canonically approved). The next three eligible targets are **Amad, Amal, Amalek**. Compare against the canonical register and pronunciation files before selection.
