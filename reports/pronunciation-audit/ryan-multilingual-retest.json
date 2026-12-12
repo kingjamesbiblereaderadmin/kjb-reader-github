@@ -1279,9 +1279,39 @@
       "review": "approved",
       "playback_text": "Antichrist",
       "ipa_status": "pending verification"
+    },
+    "antichrists": {
+      "word": "Antichrists",
+      "review": "approved",
+      "playback_text": "Antichrists",
+      "ipa_status": "pending verification"
+    },
+    "antioch": {
+      "word": "Antioch",
+      "review": "approved",
+      "playback_text": "Antioch",
+      "ipa_status": "pending verification"
+    },
+    "antipas": {
+      "word": "Antipas",
+      "review": "approved",
+      "playback_text": "Antipas",
+      "ipa_status": "pending verification"
+    },
+    "antipatris": {
+      "word": "Antipatris",
+      "review": "approved",
+      "playback_text": "Antipatris",
+      "ipa_status": "pending verification"
+    },
+    "antothijah": {
+      "word": "Antothijah",
+      "review": "approved",
+      "playback_text": "Antothijah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Antichrists",
+  "next_word": "Antothite",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
