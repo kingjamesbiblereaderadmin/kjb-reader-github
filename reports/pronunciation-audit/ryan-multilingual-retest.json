@@ -919,9 +919,39 @@
       "review": "approved",
       "playback_text": "Amal",
       "ipa_status": "pending verification"
+    },
+    "amalek": {
+      "word": "Amalek",
+      "review": "approved",
+      "playback_text": "Amalek",
+      "ipa_status": "pending verification"
+    },
+    "amalekite": {
+      "word": "Amalekite",
+      "review": "approved",
+      "playback_text": "Amalekite",
+      "ipa_status": "pending verification"
+    },
+    "amalekites": {
+      "word": "Amalekites",
+      "review": "approved",
+      "playback_text": "Amalekites",
+      "ipa_status": "pending verification"
+    },
+    "amam": {
+      "word": "Amam",
+      "review": "approved",
+      "playback_text": "aye-mam",
+      "ipa_status": "pending verification"
+    },
+    "amana": {
+      "word": "Amana",
+      "review": "approved",
+      "playback_text": "Amana",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Amalek",
+  "next_word": "Amariah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
