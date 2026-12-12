@@ -18,8 +18,16 @@ Last updated: 2026-12-12
 - **Recorded audio:** no recording asset was modified.
 
 
+## Audit log — next batch after Abimelech
+
+- **Abinadab** — user approved the UK English sample based on the existing GitHub IPA `əˈbɪnədæb`; existing respelling in `bibleNameReadings.ts`: `uh-BIN-uh-dab`. No English Wiktionary IPA entry was located in the inspected Git files. Approval is for the sample/selected GitHub IPA; no source IPA was invented.
+- **Abinoam** — user approved the UK English sample using the existing respelling `uh-BIN-oh-am` from `bibleNameReadingsRest3.ts`. No IPA entry was located in the inspected Git files or Wiktionary data. Do not invent IPA.
+- **Abiram** — user approved the UK English sample using the existing respelling `uh-BY-ram` from `bibleNameReadings.ts`. No IPA entry was located in the inspected Git files or Wiktionary data. Do not invent IPA.
+- **Approval status:** all three samples in this batch approved by the user on 2026-12-12. No new IPA was invented and no pronunciation entries were changed in this batch.
+- **Scope correction from user:** audit every non-common word in the Bible text, not only proper names. Include suffix/inflected forms, plurals/derived forms, hyphenated words, compounds, and multiword spoken units. Continue in alphabetical batches of three.
+
 ## Purpose
-Audit Bible-name pronunciation in KJB Reader across the complete 66-book Bible inventory. Work in alphabetical batches of three. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
+Audit pronunciation of **every non-common word and spoken unit** in KJB Reader across the complete 66-book Bible text, not merely proper names. Work in alphabetical batches of three. Include Bible names, unusual vocabulary, inflected and suffix forms, plurals and other derived forms, hyphenated words, compounds, and multiword expressions treated as one spoken unit. Exclude only ordinary common words. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
 ## Required three-way comparison for every name
 1. **Existing GitHub IPA:** retrieve the IPA already stored in the repository, preserve it, identify its recorded source/provenance where available, and compare it with Wiktionary English IPA.
@@ -35,7 +43,7 @@ Audit Bible-name pronunciation in KJB Reader across the complete 66-book Bible i
 - Do not confuse TTS mispronunciation with incorrect IPA.
 
 ## Audio test and approval workflow
-1. Select the next three names in alphabetical order from the repository's Bible-name inventory.
+1. Select the next three audit targets in alphabetical order from the complete non-common-word/spoken-unit inventory (not a names-only list).
 2. Inspect the relevant GitHub files before testing; never assume an entry is absent without checking.
 3. Show a playable UK English voice sample for each name, using the existing app IPA/respelling under test as appropriate. Show the audio itself, not a long phonetic explanation.
 4. Compare what the user hears with the stored IPA, existing respelling, and Wiktionary evidence.
