@@ -71,9 +71,11 @@ Last updated: 2026-12-12
 - **Batch approval:** User approved all three samples (Allon-bachuth, Almighty, Almodad) on 2026-12-12. All are canonical approvals. For Almighty, retain the Wiktionary English IPA `ɔːlˈmaɪti` (revision 89279635); for Almodad, retain existing respelling `al-MOH-dad`. No IPA was invented and no app pronunciation entries were changed in this batch.
 
 ## User corrections — Almon / Almon-diblathaim / Aloth
-- **Almon:** user directs using the root pronunciation from Almon-diblathaim, i.e. `al-mon`. Corrected UK English voice sample is pending approval. Do not use the unverified inventory IPA `ˈælməʊn` as authoritative.
-- **Aloth:** user directs the reading `Al-loth`. Corrected UK English voice sample is pending approval. This is user-provided TTS respelling, not sourced IPA.
-- **Almon-diblathaim:** existing GitHub respelling remains `al-mon-dib-luh-THAY-im`; not changed.
+- **Almon:** user directs using the root pronunciation from Almon-diblathaim, i.e. `AL-mon`; corrected UK English voice sample approved on 2026-12-12. Canonical approval. Do not use the unverified inventory IPA `ˈælməʊn` as authoritative.
+- **Aloth:** user directs the reading `AL-loth`; corrected UK English voice sample approved on 2026-12-12. Canonical approval. This is user-provided TTS respelling, not sourced IPA.
+- **Almon-diblathaim:** existing GitHub respelling remains `al-mon-dib-luh-THAY-im`; user approved its UK English sample on 2026-12-12. Canonical approval.
+- **Almon-diblathaim:** existing GitHub respelling `al-mon-dib-luh-THAY-im`; user approved its UK English sample on 2026-12-12. Canonical approval.
+- **Batch status:** Almon, Almon-diblathaim, and Aloth are all canonically approved. No IPA was invented. The app pronunciation source files have not yet been updated for the two user-supplied root readings.
 
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
@@ -122,4 +124,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Almodad (Allon-bachuth, Almighty, Almodad are canonically approved). The next three eligible unapproved entries are **Almon, Almon-diblathaim, Almost**. Compare each against the canonical approval register and pronunciation files before testing.
+The original audit cursor has advanced through Aloth (Almon, Almon-diblathaim, Aloth are canonically approved). The next eligible uncommon/special entry is **Alpah**? Verify exact inventory spelling and exclude ordinary common words; continue with the next three eligible unapproved entries after Aloth. Compare against the approval register and full inventory before selecting.
