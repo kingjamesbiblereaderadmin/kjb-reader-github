@@ -58,6 +58,7 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Do not confuse TTS mispronunciation with incorrect IPA.
 
 ## Audio test and approval workflow
+- **Approval authority:** when the user explicitly approves a voice sample in chat and that approval is recorded as approved in this handoff, that approval is canonical. Do not ask for a second approval, retest, or repeat the item unless the user requests it. The approval register/handoff must be compared against the full inventory to find the next unapproved eligible item. A canonical approval status is distinct from whether the app's pronunciation data has already been harmonized/committed.
 1. Select the next three audit targets in alphabetical order from the complete non-common-word/spoken-unit inventory (not a names-only list).
 2. Inspect the relevant GitHub files before testing; never assume an entry is absent without checking.
 3. Show a playable UK English voice sample for each name, using the existing app IPA/respelling under test as appropriate. Show the audio itself, not a long phonetic explanation.
