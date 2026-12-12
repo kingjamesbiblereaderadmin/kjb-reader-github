@@ -738,7 +738,36 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "aiah": {
+      "ipa": "ˈeɪjə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "aiath": {
+      "ipa": "ˈeɪjəθ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
+    },
+    "aija": {
+      "ipa": "ˈeɪdʒə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained"
     }
   },
-  "pending_reconciliation": []
+  "pending_reconciliation": [
+    {
+      "key": "ai",
+      "ipa": "ˈeɪaɪ",
+      "status": "playback unresolved; revisit later",
+      "issue": "Repeated playback attempts did not reliably produce the requested AYE-eye sequence; synthesis rendered eye-eye or spelled letter names.",
+      "instruction": "Do not change stored IPA or mark pronunciation approved until a later playback test is successful."
+    }
+  ]
 }
