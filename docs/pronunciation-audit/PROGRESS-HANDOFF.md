@@ -53,8 +53,13 @@ Last updated: 2026-12-12
 - **Aliah** — inventory lists 1 occurrence; existing GitHub respelling in `bibleNameReadings.ts`: `uh-LY-uh`. No GitHub IPA or reviewed Wiktionary entry found in inspected pronunciation files.
 - These are the next test targets; no approvals yet. Do not invent IPA.
 
+## Audit scope clarification — common words and common names
+- User clarified on 2026-12-12: common words with different senses must also be tested where the distinction matters. Include homographs/polysemous words and context-dependent pronunciation/meaning cases in the audit, rather than excluding every common word.
+- After the current uncommon vocabulary/proper-name/compound pass is complete, perform a separate additional pass covering **all common names**.
+- **Alleluia** — user supplied corrected TTS respelling `uh-lay-lu-ya`. The previous default sample is superseded; corrected UK English sample is awaiting user approval. Do not invent IPA. This is user-provided speech guidance.
+
 ## Purpose
-Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. Include proper names and uncommon/non-common vocabulary. Ordinary common words are excluded, **except** when they occur as part of a hyphenated form, compound, or multiword expression that functions as one spoken unit. Include suffix/inflected forms and plurals when their pronunciation is not safely predictable, as well as unusual compounds and joined forms. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
+Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
 ## Required three-way comparison for every name
 1. **Existing GitHub IPA:** retrieve the IPA already stored in the repository, preserve it, identify its recorded source/provenance where available, and compare it with Wiktionary English IPA.
