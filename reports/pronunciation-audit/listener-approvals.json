@@ -496,6 +496,27 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12"
+    },
+    "agur": {
+      "ipa": "ˈeɪɡə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "ahab": {
+      "ipa": "ˈeɪhæb",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "aharah": {
+      "ipa": "əˈheərə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
     }
   },
   "pending_reconciliation": []
