@@ -1519,9 +1519,39 @@
       "review": "approved",
       "playback_text": "Archite",
       "ipa_status": "pending verification"
+    },
+    "arcturus": {
+      "word": "Arcturus",
+      "review": "approved",
+      "playback_text": "ark-too-rus",
+      "ipa_status": "pending verification"
+    },
+    "ard": {
+      "word": "Ard",
+      "review": "approved",
+      "playback_text": "Ard",
+      "ipa_status": "pending verification"
+    },
+    "ardites": {
+      "word": "Ardites",
+      "review": "approved",
+      "playback_text": "Ardites",
+      "ipa_status": "pending verification"
+    },
+    "ardon": {
+      "word": "Ardon",
+      "review": "approved",
+      "playback_text": "Ardon",
+      "ipa_status": "pending verification"
+    },
+    "areli": {
+      "word": "Areli",
+      "review": "approved",
+      "playback_text": "ah-ree-lye",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arcturus",
+  "next_word": "Arelites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
