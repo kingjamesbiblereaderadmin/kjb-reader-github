@@ -65,7 +65,7 @@ Last updated: 2026-12-12
 - **Batch status:** all three canonically approved; no IPA or app pronunciation data changed.
 
 ## Next batch — Allon-bachuth / Almighty / Almodad
-- **Allon-bachuth** — inventory occurrence 1; existing GitHub respelling `AL-on-buh-KOOTH` in `bibleNameReadings.ts`; no IPA or reviewed Wiktionary entry found in inspected files.
+- **Allon-bachuth** — inventory occurrence 1; existing GitHub respelling was `AL-on-buh-KOOTH`. User corrected the final element to `ba-chuth`; corrected full TTS reading `AL-on-ba-chuth` is pending audio approval. No IPA or reviewed Wiktionary entry found in inspected files.
 - **Almighty** — inventory occurrence 57; Wiktionary-reviewed English IPA `ɔːlˈmaɪti` in `wiktionaryReviewedNames.ts` (revision 89279635). It is a capitalized divine title and is included in this special-word pass; common-word sense distinctions remain in scope.
 - **Almodad** — inventory occurrence 2; existing GitHub respelling `al-MOH-dad` in `bibleNameReadings.ts`; no IPA or reviewed Wiktionary entry found in inspected files.
 - No approvals yet for this next batch. Preserve the Wiktionary source IPA and compare it with any app reading before testing.
