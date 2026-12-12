@@ -445,28 +445,36 @@
       "approval_evidence": "explicit retest approval 2026-12-12"
     },
     "adam": {
-      "review": "approved_default_voice",
-      "override_removal": "committed_p27",
+      "ipa": "ˈædəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "User requested restoration of original IPA after default voice test",
+      "override_removal": "reversed_p28"
     },
     "adamant": {
-      "review": "approved_default_voice",
-      "override_removal": "committed_p27",
+      "ipa": "ˈædəmənt",
+      "review": "approved",
+      "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "User requested restoration of original IPA after default voice test",
+      "override_removal": "reversed_p28"
     },
     "admiration": {
-      "review": "approved_default_voice",
-      "override_removal": "committed_p27",
+      "ipa": "ˌædməˈreɪʃən",
+      "review": "approved",
+      "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "User requested restoration of original IPA after default voice test",
+      "override_removal": "reversed_p28"
     },
     "admired": {
-      "review": "approved_default_voice",
-      "override_removal": "committed_p27",
+      "ipa": "ədˈmaɪəd",
+      "review": "approved",
+      "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "explicit approval 2026-12-12"
+      "approval_evidence": "User requested restoration of original IPA after default voice test",
+      "override_removal": "reversed_p28"
     },
     "agar": {
       "ipa": "ˈeɪɡɑː",
