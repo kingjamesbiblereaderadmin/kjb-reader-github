@@ -5,12 +5,17 @@ Last updated: 2026-12-12
 ## Audit log — Abimelech
 - **Spelling confirmed by user:** Abimelech (the user's earlier “Abemlieach” was clarified).
 - **Existing KJB Reader respelling tested:** `uh-BIM-uh-lek` (from `base44/shared/speechText.ts`). User explicitly approved this audio sample on 2026-12-12.
-- **Existing KJB Reader IPA in `speechText.ts`:** `əˈbɪməlɛk` (preserved; not yet separately listened to in this round).
+- **Previously stored KJB Reader IPA in `speechText.ts`:** `əˈbɪməlɛk`; replaced after the user's explicit selection of Wiktionary.
 - **Wiktionary-reviewed English IPA in `wiktionaryReviewedNames.ts`:** `əˈbɪm.əˌlɛk`, revision 95938668, locale label `English` (preserved; not labelled British/RP in the file).
 - **Other forms:** `abimelechs` has a separate plural IPA entry in `speechText.ts`; it is not another singular pronunciation of Abimelech.
 - **`bibleNameReadings.ts`:** no exact `abimelech` key found in the inspected file.
 - **`wiktionaryIpa.ts`, `wiktionaryGreekNames.ts`, `spokenNameCorrections.ts`:** no exact `abimelech` entry found in the inspected files.
-- **Change status:** approval logged only. No IPA, respelling, or recorded audio data was changed. The GitHub IPA and Wiktionary IPA still require separate listening comparison if the user wants every stored representation played.
+- **User's selected pronunciation:** Wiktionary English IPA `əˈbɪm.əˌlɛk` (revision 95938668). User directed that when multiple forms exist, the approved one becomes the single selected pronunciation.
+- **GitHub update:** `base44/shared/speechText.ts` singular `abimelech` IPA was changed to `əˈbɪm.əˌlɛk` with a source comment. Commit: `6ff4fb8466811f85afc20b452b76dfb1e4a5634c`.
+- **Respelling:** `uh-BIM-uh-lek` retained as the TTS-friendly respelling because it represents the same selected reading and its audio was approved. It is not a competing IPA entry.
+- **Wiktionary source record:** `wiktionaryReviewedNames.ts` remains unchanged as source/provenance evidence.
+- **Plural:** `abimelechs` remains separate; it is a plural form, not a competing singular pronunciation.
+- **Recorded audio:** no recording asset was modified.
 
 
 ## Purpose
@@ -25,8 +30,8 @@ Audit Bible-name pronunciation in KJB Reader across the complete 66-book Bible i
 - Use **only Wiktionary and the IPA/pronunciation data already stored in this GitHub repository**.
 - Do not use Strong's, John Walker, or other dictionaries/pronunciation authorities.
 - Do not invent IPA.
-- Do not replace or discard existing GitHub IPA because a TTS sample sounds different.
-- Keep Wiktionary IPA separate from custom KJB Reader TTS respellings.
+- Do not replace or discard existing GitHub IPA merely because a TTS sample sounds different. If the user explicitly selects and approves one sourced pronunciation, harmonize competing singular pronunciation entries to that selection while retaining source/provenance records.
+- Keep Wiktionary source/provenance records intact. A user-approved Wiktionary IPA may become the canonical IPA in the app's speech data; retain a compatible TTS respelling as speech guidance, not as a competing pronunciation.
 - Do not confuse TTS mispronunciation with incorrect IPA.
 
 ## Audio test and approval workflow
