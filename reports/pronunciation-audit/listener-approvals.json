@@ -461,6 +461,12 @@
       "override_removal": "pending",
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "admired": {
+      "review": "approved_default_voice",
+      "override_removal": "pending",
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
     }
   },
   "pending_reconciliation": [
