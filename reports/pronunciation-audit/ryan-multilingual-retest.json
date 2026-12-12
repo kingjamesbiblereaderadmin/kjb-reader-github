@@ -1459,9 +1459,39 @@
       "review": "approved",
       "playback_text": "Arah",
       "ipa_status": "pending verification"
+    },
+    "aram": {
+      "word": "Aram",
+      "review": "approved",
+      "playback_text": "Aram",
+      "ipa_status": "pending verification"
+    },
+    "aramites": {
+      "word": "Aramites",
+      "review": "approved",
+      "playback_text": "Aramites",
+      "ipa_status": "pending verification"
+    },
+    "aran": {
+      "word": "Aran",
+      "review": "approved",
+      "playback_text": "Aran",
+      "ipa_status": "pending verification"
+    },
+    "ararat": {
+      "word": "Ararat",
+      "review": "approved",
+      "playback_text": "Ararat",
+      "ipa_status": "pending verification"
+    },
+    "araunah": {
+      "word": "Araunah",
+      "review": "approved",
+      "playback_text": "Araunah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Aram",
+  "next_word": "Arba",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
