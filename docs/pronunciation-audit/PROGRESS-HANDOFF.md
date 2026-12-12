@@ -2,6 +2,17 @@
 
 Last updated: 2026-12-12
 
+## Audit log — Abimelech
+- **Spelling confirmed by user:** Abimelech (the user's earlier “Abemlieach” was clarified).
+- **Existing KJB Reader respelling tested:** `uh-BIM-uh-lek` (from `base44/shared/speechText.ts`). User explicitly approved this audio sample on 2026-12-12.
+- **Existing KJB Reader IPA in `speechText.ts`:** `əˈbɪməlɛk` (preserved; not yet separately listened to in this round).
+- **Wiktionary-reviewed English IPA in `wiktionaryReviewedNames.ts`:** `əˈbɪm.əˌlɛk`, revision 95938668, locale label `English` (preserved; not labelled British/RP in the file).
+- **Other forms:** `abimelechs` has a separate plural IPA entry in `speechText.ts`; it is not another singular pronunciation of Abimelech.
+- **`bibleNameReadings.ts`:** no exact `abimelech` key found in the inspected file.
+- **`wiktionaryIpa.ts`, `wiktionaryGreekNames.ts`, `spokenNameCorrections.ts`:** no exact `abimelech` entry found in the inspected files.
+- **Change status:** approval logged only. No IPA, respelling, or recorded audio data was changed. The GitHub IPA and Wiktionary IPA still require separate listening comparison if the user wants every stored representation played.
+
+
 ## Purpose
 Audit Bible-name pronunciation in KJB Reader across the complete 66-book Bible inventory. Work in alphabetical batches of three. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -45,7 +56,7 @@ Audit Bible-name pronunciation in KJB Reader across the complete 66-book Bible i
   - `wiktionaryReviewedNames.ts` contains an English reviewed entry for Abimelech: IPA `əˈbɪm.əˌlɛk`, revision 95938668, locale label `English`.
   - `speechText.ts` contains `abimelech: 'uh-BIM-uh-lek'` and IPA `abimelech: 'əˈbɪməlɛk'`.
   - `wiktionaryIpa.ts` did not show an Abimelech entry in the inspected excerpt; the reviewed-names table does contain one. Re-check full current file before making conclusions.
-- No pronunciation approval or audio test for the next name has been completed in this continuation. No pronunciation data has been changed.
+- Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-Ask the user to confirm whether “Abemlieach” means **Abimelech**. Once confirmed, retrieve the exact three next alphabetical inventory names and all three data sources, then provide UK English playable samples. Continue maintaining this file after each batch so another chat can resume accurately.
+Continue the alphabetical inventory after Abimelech, selecting the next three exact entries from the GitHub Bible-name inventory. For any name with multiple stored representations, show and test each stored representation plus Wiktionary IPA where present. Continue maintaining this file after each batch so another chat can resume accurately.
