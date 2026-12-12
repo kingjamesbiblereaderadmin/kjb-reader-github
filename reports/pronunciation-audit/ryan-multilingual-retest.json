@@ -769,9 +769,39 @@
       "review": "approved",
       "playback_text": "Akkub",
       "ipa_status": "pending verification"
+    },
+    "akrabbim": {
+      "word": "Akrabbim",
+      "review": "approved",
+      "playback_text": "Akrabbim",
+      "ipa_status": "pending verification"
+    },
+    "alammelech": {
+      "word": "Alammelech",
+      "review": "approved",
+      "playback_text": "Alammelech",
+      "ipa_status": "pending verification"
+    },
+    "alamoth": {
+      "word": "Alamoth",
+      "review": "approved",
+      "playback_text": "Alamoth",
+      "ipa_status": "pending verification"
+    },
+    "alemeth": {
+      "word": "Alemeth",
+      "review": "approved",
+      "playback_text": "Alemeth",
+      "ipa_status": "pending verification"
+    },
+    "alexander": {
+      "word": "Alexander",
+      "review": "approved",
+      "playback_text": "Alexander",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Akrabbim",
+  "next_word": "Alexandria",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
