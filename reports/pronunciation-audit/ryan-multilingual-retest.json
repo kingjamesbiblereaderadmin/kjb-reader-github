@@ -16,7 +16,13 @@
       "playback_text": "ahrenites",
       "ipa_status": "pending verification",
       "evidence": "User approved ahrenites; ah-ronites produced unwanted own sound."
+    },
+    "abiasaph": {
+      "word": "Abiasaph",
+      "review": "approved",
+      "playback_text": "uh-bye-uh-saf",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Abiasaph"
+  "next_word": "Abida"
 }
