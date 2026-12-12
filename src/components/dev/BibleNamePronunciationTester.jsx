@@ -1,6 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { LISTENER_OVERRIDES } from '../../../base44/shared/listenerOverrides.ts';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { BIBLE_NAME_READINGS } from '../../../base44/shared/bibleNameReadings.ts';
 import { BIBLE_NAME_READINGS_REST } from '../../../base44/shared/bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from '../../../base44/shared/bibleNameReadingsRest2.ts';
@@ -18,7 +18,7 @@ function makeSsml(rows, drafts, rate) {
     const word = xml(row.name);
     return (ipa ? '<phoneme alphabet="ipa" ph="'+xml(ipa)+'">'+word+'</phoneme>' : word) + '<break time="1000ms"/>';
   });
-  return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB"><voice name="en-GB-RyanNeural"><prosody rate="'+Math.round((rate-1)*100)+'%">'+lines.join('\n')+'</prosody></voice></speak>';
+  return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB"><voice name="en-US-RyanMultilingualNeural"><lang xml:lang="en-GB"><prosody rate="'+Math.round((rate-1)*100)+'%">'+lines.join('\n')+'</prosody></lang></voice></speak>';
 }
 
 const NAME_READINGS = {
@@ -29,6 +29,12 @@ const NAME_READINGS = {
 };
 
 export default function BibleNamePronunciationTester() {
+  const audioRef = useRef(null);
+  const cache = useRef(new Map());
+  const generation = useRef(0);
+  const busy = useRef(false);
+  const [loading, setLoading] = useState(false);
+  useEffect(()=>()=>{generation.current++; audioRef.current?.pause();},[]);
   const [saved, setSaved] = useState(LISTENER_OVERRIDES);
   const [ipaDrafts, setIpaDrafts] = useState({});
   const [saving, setSaving] = useState(false);
@@ -87,9 +93,37 @@ export default function BibleNamePronunciationTester() {
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a'); a.href=url; a.download='kjb-pronunciation-ssml-batches.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
+  const playAzure = async (batch, original=false) => {
+    if (busy.current) return;
+    const items=batch.map(row=>({word:row.name,ipa:original?'':(ipaDrafts[row.name] ?? row.ipa).trim()}));
+    if (!original && items.some(i=>!i.ipa)) {setMessage('Enter IPA for every word in the batch first.');return;}
+    const id=++generation.current;
+    audioRef.current?.pause(); window.speechSynthesis?.cancel();
+    busy.current=true; setLoading(true); setMessage('');
+    try {
+      const key=JSON.stringify({items,rate});
+      let audio=cache.current.get(key);
+      if(!audio) {
+        const response=await base44.functions.invoke('testPronunciation',{items,rate});
+        const data=response.data ?? response;
+        if(!data.audio) throw new Error(data.error || 'No Azure audio returned');
+        audio=data.audio;
+        if(cache.current.size>=50) cache.current.delete(cache.current.keys().next().value);
+        cache.current.set(key,audio);
+      }
+      if(id!==generation.current)return;
+      const player=new Audio('data:audio/mpeg;base64,'+audio);
+      audioRef.current=player;
+      player.onended=()=>{if(id===generation.current)setSpeaking('');};
+      player.onerror=()=>{if(id===generation.current){setSpeaking('');setMessage('Audio playback failed');}};
+      setSpeaking(batch[0].name);
+      await player.play();
+    } catch(e){if(id===generation.current){setSpeaking('');setMessage(e.message || 'Azure playback failed');}}
+    finally {busy.current=false;setLoading(false);}
+  };
   const play = (row) => {
     if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    generation.current++; audioRef.current?.pause(); window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(row.name.charAt(0).toUpperCase() + row.name.slice(1));
     utterance.lang = 'en-GB';
     const voice = voices.find((item) => item.voiceURI === selectedVoiceURI);
@@ -118,6 +152,7 @@ export default function BibleNamePronunciationTester() {
     finally { setSaving(false); }
   };
   const stop = () => {
+    generation.current++; audioRef.current?.pause();
     window.speechSynthesis?.cancel();
     setSpeaking('');
   };
@@ -127,7 +162,7 @@ export default function BibleNamePronunciationTester() {
       <div>
         <h2 className="font-serif text-xl font-bold text-foreground">Bible Name Pronunciation Tester</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Edit and save canonical IPA. Browser playback is original spelling only.
+          Edit canonical IPA and test with Azure Ryan Multilingual Neural (British English).
         </p>
       </div>
 
@@ -142,10 +177,11 @@ export default function BibleNamePronunciationTester() {
             : <option value="">No en-GB voice detected</option>}
         </select>
         <p className="text-xs text-muted-foreground">
-          Original playback does not use IPA. Copy SSML into Azure Playground in SSML mode to test Ryan Neural. Playground usage may count toward Azure quota. No API calls from this app.
+          Original playback does not use IPA. Copy SSML into Azure Playground in SSML mode to test Ryan Neural. Playground usage may count toward Azure quota. Play IPA and Play Azure Original make manual Azure requests; cached audio is reused during this session. Usage may incur charges.
         </p>
         <label className="block text-xs">Playback speed: {rate.toFixed(2)}× <input type="range" min="0.5" max="1.2" step="0.05" value={rate} onChange={e => setRate(Number(e.target.value))} /></label>
         <div className="flex flex-wrap gap-2">
+          <button onClick={()=>playAzure(visibleRows.slice(0,10))} disabled={loading || !visibleRows.length} className="rounded border px-3 py-2 text-sm">Play first 10 IPA</button>
           <button onClick={()=>copySsml(visibleRows)} disabled={!visibleRows.length} className="rounded border px-3 py-2 text-sm">Copy page SSML</button>
           <button onClick={downloadBatches} disabled={!rows.length} className="rounded border px-3 py-2 text-sm">Download all matching SSML batches</button>
           <a href={PLAYGROUND} target="_blank" rel="noreferrer" className="rounded border px-3 py-2 text-sm">Open Azure Playground</a>
@@ -161,7 +197,7 @@ export default function BibleNamePronunciationTester() {
             placeholder="Search a Bible name or IPA"
             className="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground" />
         </div>
-        <button onClick={stop} disabled={!speaking}
+        <button onClick={stop} disabled={!speaking && !loading}
           className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40">
           <Square className="h-3.5 w-3.5" /> Stop
         </button>
@@ -181,12 +217,14 @@ export default function BibleNamePronunciationTester() {
                 <input aria-label={`IPA for ${row.name}`} value={ipaDrafts[row.name] ?? row.ipa} onChange={e=>setIpaDrafts(prev=>({...prev,[row.name]:e.target.value}))} placeholder="Review or enter IPA" className="rounded border bg-background px-2 py-1 text-sm" />
                 <button disabled={saving || !(ipaDrafts[row.name] ?? row.ipa).trim()} onClick={()=>save(row)} className="rounded bg-primary text-primary-foreground px-2 py-1 text-xs">Approve &amp; Push</button>
               </div>
-              <p className="text-xs text-muted-foreground">IPA is the only saved pronunciation value. Browser audio does not verify IPA.</p>
+              <p className="text-xs text-muted-foreground">IPA is the only saved pronunciation value. Use Play IPA to verify it with Azure.</p>
               <p className="text-xs text-muted-foreground break-all">Effective IPA: {row.ipa || 'None'}</p>
               <p className="text-xs">Historical approved IPA: {row.approved || 'Not registered'}</p>
               {row.approved && row.approved !== row.ipa && <p className="text-xs text-amber-600">IPA differs from approval — review required</p>}
             </div>
             <div className="flex flex-wrap gap-2"><button onClick={() => play(row)} disabled={!voices.length} className="rounded-lg border px-3 py-2 text-xs">Original</button>
+            <button onClick={()=>playAzure([row])} disabled={loading || !(ipaDrafts[row.name] ?? row.ipa).trim()} className="rounded-lg bg-primary text-primary-foreground px-3 py-2 text-xs">Play IPA</button>
+            <button onClick={()=>playAzure([row],true)} disabled={loading} className="rounded-lg border px-3 py-2 text-xs">Play Azure Original</button>
             <button onClick={async()=>{try {await navigator.clipboard.writeText(ipaDrafts[row.name] ?? row.ipa); setSaveStatus('IPA copied');} catch {setSaveStatus('Copy failed');}}} className="rounded-lg border px-3 py-2 text-xs">Copy IPA</button>
             <button onClick={()=>copySsml([row])} className="rounded-lg border px-3 py-2 text-xs">Copy SSML</button>
             <a href={PLAYGROUND} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-xs">Azure Playground</a></div>
