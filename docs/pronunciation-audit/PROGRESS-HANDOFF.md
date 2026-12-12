@@ -112,6 +112,12 @@ Last updated: 2026-12-12
 - **Amal:** user requested the same root pattern as the selected Amalek reading, adapted to Amal, and explicitly approved the UK English sample with cue `AM-uh-l` on 2026-12-12. Canonical approval.
 - **Amad:** not yet approved; retain as pending and do not advance the alphabetical cursor past it as a completed word.
 
+## Next voice batch — Amad / Amalekite / Amalekites
+- **Amad** — still pending from prior batch; existing GitHub respelling `AY-mad` in `bibleNameReadings.ts`. Wiktionary search result for lowercase `amad` is Middle English/common adjective, not the biblical proper name, so do not apply its IPA to the Bible name.
+- **Amalekite** — Wiktionary English entry confirms derived formation Amalek + `-ite` and plural Amalekites, but has no English IPA section. No dedicated app respelling found; use default UK English voice for testing, do not infer IPA from Amalek.
+- **Amalekites** — existing GitHub respelling `uh-MAL-uh-kites` in `speechText.ts`; Wiktionary singular entry identifies it as the plural. Preserve existing respelling for the audio test; no separate English IPA found in the inspected Wiktionary page.
+- These are test targets; none approved yet. Amal and Amalek remain canonically approved. Continue after this batch with Amam.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -159,4 +165,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The next batch must resume at **Amad** because it precedes Amal alphabetically and was not approved. Then continue with **Amalekite** and **Amalekites**. Amal and Amalek are canonically approved; do not repeat them. After this batch, continue with Amam and later entries.
+The next batch is **Amad, Amalekite, Amalekites**. Amal and Amalek are canonically approved; do not repeat them. After this batch, continue with Amam and later entries.
