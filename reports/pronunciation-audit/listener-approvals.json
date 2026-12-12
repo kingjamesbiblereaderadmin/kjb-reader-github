@@ -685,6 +685,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User explicitly corrected initial vowel to uh 2026-12-12; original IPA restored"
+    },
+    "ahisamach": {
+      "ipa": "əˈhɪsəmək",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "playback_override": "uh high sa mack",
+      "approval_evidence": "Explicit listener approval 2026-12-12; stored IPA retained"
     }
   },
   "pending_reconciliation": []
