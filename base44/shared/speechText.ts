@@ -444,6 +444,8 @@ export const IPA_NAMES: Record<string, string> = {
   // Last of all, the words a listener reported sounding wrong, written as
   // phonemes so no conversion can mangle them again (speechReadingFixes.ts).
   ...SPEECH_READING_FIX_IPA,
+  ahava: 'ˈeɪheɪvə',
+  ahavas: 'ˈeɪheɪvəz',
   // Listener-approved name readings, shared by recorder and native bundles.
   adrammelech: 'əˈdræməlɛtʃ',
   adrammelechs: 'əˈdræməlɛtʃɪz',
