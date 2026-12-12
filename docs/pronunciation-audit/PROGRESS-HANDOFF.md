@@ -114,7 +114,7 @@ Last updated: 2026-12-12
 
 ## Next voice batch — Amad / Amalekite / Amalekites
 - **Amad** — still pending from prior batch; existing GitHub respelling `AY-mad` in `bibleNameReadings.ts`. Wiktionary search result for lowercase `amad` is Middle English/common adjective, not the biblical proper name, so do not apply its IPA to the Bible name.
-- **Amalekite** — Wiktionary English entry confirms derived formation Amalek + `-ite` and plural Amalekites, but has no English IPA section. No dedicated app respelling found; use default UK English voice for testing, do not infer IPA from Amalek.
+- **Amalekite** — user directs using the same root pronunciation as the existing GitHub respelling for Amalekites (`uh-MAL-uh-kites`), with the singular `-ite` ending: `uh-MAL-uh-kite`. Corrected UK English sample is pending approval. This is root-based TTS guidance, not sourced IPA.
 - **Amalekites** — existing GitHub respelling `uh-MAL-uh-kites` in `speechText.ts`; Wiktionary singular entry identifies it as the plural. Preserve existing respelling for the audio test; no separate English IPA found in the inspected Wiktionary page.
 - These are test targets; none approved yet. Amal and Amalek remain canonically approved. Continue after this batch with Amam.
 
