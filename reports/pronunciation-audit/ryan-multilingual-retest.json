@@ -1339,9 +1339,39 @@
       "review": "approved",
       "playback_text": "Apharsathchites",
       "ipa_status": "pending verification"
+    },
+    "apharsites": {
+      "word": "Apharsites",
+      "review": "approved",
+      "playback_text": "Apharsites",
+      "ipa_status": "pending verification"
+    },
+    "aphek": {
+      "word": "Aphek",
+      "review": "approved",
+      "playback_text": "Aphek",
+      "ipa_status": "pending verification"
+    },
+    "aphekah": {
+      "word": "Aphekah",
+      "review": "approved",
+      "playback_text": "Aphekah",
+      "ipa_status": "pending verification"
+    },
+    "aphiah": {
+      "word": "Aphiah",
+      "review": "approved",
+      "playback_text": "Aphiah",
+      "ipa_status": "pending verification"
+    },
+    "apis": {
+      "word": "Apis",
+      "review": "approved",
+      "playback_text": "Apis",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Apharsites",
+  "next_word": "Apollonia",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
