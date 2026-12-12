@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-12",
+  "instructions": "Update this register after each listener approval, including unchanged readings. Verify dictionary values against shared and native sources; never mark recorded audio verified without checking regenerated playback. Entries absent from this register are not necessarily unreviewed; historical approvals require reconciliation.",
+  "entries": {
+    "abida": {
+      "ipa": "ɑːˈbaɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abidan": {
+      "ipa": "ɑːˈbaɪdæn",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abiasaph": {
+      "ipa": "əˈbaɪəsæf",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abimelech": {
+      "ipa": "əˈbɪməlɛk",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abishur": {
+      "ipa": "əˈbɪʃə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abitub": {
+      "ipa": "əˈbɪtəb",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "achan": {
+      "ipa": "ˈeɪkən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abiud": {
+      "ipa": "əˈbaɪjuːd",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "achim": {
+      "ipa": "ˈeɪkɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "abinadab": {
+      "ipa": "əˈbɪnədæb",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "achbor": {
+      "ipa": "ˈeɪbɔː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "admatha": {
+      "ipa": "ædˈmæθə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adonijah": {
+      "ipa": "ədəʊnɪˈdʒɑː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adonikam": {
+      "ipa": "ədəʊnɪˈkæm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adami": {
+      "ipa": "ˈædəmaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adamah": {
+      "ipa": "ˈædəmə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adoram": {
+      "ipa": "əˈdɔːəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adrammelech": {
+      "ipa": "əˈdræməlɛtʃ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adramyttium": {
+      "ipa": "ədrəˈmɪtiəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adria": {
+      "ipa": "ˈeɪdriːə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adriel": {
+      "ipa": "ˈeɪdriel",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adullam": {
+      "ipa": "əˈdʌləm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adullamite": {
+      "ipa": "əˈdʌləmaɪt",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adummim": {
+      "ipa": "əˈdʌmɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "advanced to next batch"
+    },
+    "aeneas": {
+      "ipa": "ɪˈniː.əs",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "advanced to next batch"
+    },
+    "aenon": {
+      "ipa": "ˈiːnən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "advanced to next batch"
+    },
+    "agabus": {
+      "ipa": "ˈæɡəbəs",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "agag": {
+      "ipa": "ˈeɪɡæɡ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "agagite": {
+      "ipa": "ˈæɡəɡaɪt",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adonibezek": {
+      "ipa": "ədəʊnɪˈbiːzek",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adoniram": {
+      "ipa": "ˌædəˈnaɪrəm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adonizedek": {
+      "ipa": "ədəʊnɪˈziːdek",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adoraim": {
+      "ipa": "ədəʊˈreɪɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    },
+    "adar": {
+      "ipa": "ˈeɪdɑː",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "conversation approval"
+    }
+  }
+}
