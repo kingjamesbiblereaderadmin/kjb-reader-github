@@ -25,6 +25,7 @@ import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
 import { respellToIpa } from './respellToIpa.ts';
 import { SPEECH_READING_FIX_IPA } from './speechReadingFixes.ts';
 import { SENSE_IPA, SENSE_WORD_IPA } from './senseReadings.ts';
+import { PDF_PRONUNCIATION_OVERRIDES } from './pdfSpeechCorrections.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -517,7 +518,10 @@ for (const [word, reading] of Object.entries(PRONOUNCE)) {
   DERIVED_IPA[word] = respellToIpa(reading);
 }
 Object.assign(IPA_NAMES, DERIVED_IPA);
-for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA })) {
+// Explicit readings transcribed from the listener's correction PDF are the final
+// authority for this correction set; preserve all newer main-branch entries above.
+Object.assign(IPA_NAMES, PDF_PRONUNCIATION_OVERRIDES);
+for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA, ...PDF_PRONUNCIATION_OVERRIDES })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
