@@ -589,9 +589,39 @@
       "review": "approved",
       "playback_text": "ah-high-nuh-dab",
       "ipa_status": "pending verification"
+    },
+    "ahinoam": {
+      "word": "Ahinoam",
+      "review": "approved",
+      "playback_text": "Ahinoam",
+      "ipa_status": "pending verification"
+    },
+    "ahio": {
+      "word": "Ahio",
+      "review": "approved",
+      "playback_text": "Ahio",
+      "ipa_status": "pending verification"
+    },
+    "ahira": {
+      "word": "Ahira",
+      "review": "approved",
+      "playback_text": "Ahira",
+      "ipa_status": "pending verification"
+    },
+    "ahiram": {
+      "word": "Ahiram",
+      "review": "approved",
+      "playback_text": "Ahiram",
+      "ipa_status": "pending verification"
+    },
+    "ahiramites": {
+      "word": "Ahiramites",
+      "review": "approved",
+      "playback_text": "Ahiramites",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahinoam",
+  "next_word": "Ahisamach",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
