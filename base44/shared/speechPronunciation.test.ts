@@ -80,3 +80,38 @@ if (process.env.KJB_CHECK_BIBLE === '1') test('only affected Genesis verses rece
   assert.equal(rows.find(row => row.ref === 'GEN:11:29')?.expected, 'GEN:11:29:p6');
   assert.equal(rows.find(row => row.ref === 'GEN:12:5')?.expected, 'GEN:12:5:p6');
 });
+test('PDF corrections reach the voice as whole British-English phoneme units', () => {
+  const cases = [
+    ['Aaron', 'ˈɛərən'],
+    ['Abelmaim', 'ˌeɪbəlˈmeɪm'],
+    ['affect', 'əˈfɛkt'],
+    ['affected', 'əˈfɛktɪd'],
+    ['affecteth', 'əˈfɛktɪθ'],
+    ['Agate', 'ˈæɡət'],
+    ['Agone', 'əˈɡɒn'],
+    ['Agrippa', 'əˈɡrɪpə'],
+    ['Allegory', 'ˈælɪɡəri'],
+    ['Allure', 'əˈlʊə'],
+    ['Apelles', 'əˈpɛliːz'],
+    ['Armourbearer', 'ˈɑːməˌbɛərə'],
+    ['Asia', 'ˈeɪʒə'],
+    ['Assyria', 'əˈsɪəriə'],
+    ['Backbone', 'ˈbækbəʊn'],
+    ['Baken', 'ˈbeɪkən'],
+    ['Bade', 'beɪd'],
+    ['Baruch', 'ˈbɑːrʊk'],
+    ['Balaam', 'ˈbɑːləm'],
+    ['Balac', 'ˈbɑːlæk'],
+    ['Beguile', 'bɪˈɡaɪl'],
+    ['Brickkiln', 'ˈbrɪkˌkɪln'],
+    ['Boisterous', 'ˈbɔɪstərəs'],
+    ['Caterpillar', 'ˈkætəpɪlə'],
+  ];
+  for (const [word, ipa] of cases) {
+    const ssml = speak(`${word}.`);
+    assert.ok(ssml.includes(phoneme(word, ipa)), `${word}: ${ssml}`);
+  }
+  assert.equal(speechText('Abel-maim').text, 'Abelmaim');
+  assert.equal(speechText('armourbearer').text, 'armourbearer');
+  assert.equal(speechText('baken').text, 'baken');
+});
