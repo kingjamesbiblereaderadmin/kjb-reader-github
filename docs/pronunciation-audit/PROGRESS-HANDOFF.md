@@ -90,6 +90,17 @@ Last updated: 2026-12-12
 - **Alvan** — user directed the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-van`; corrected UK English sample approved on 2026-12-12. Canonical approval. Ignore unverified inventory IPA `ˈælvən`.
 - These three are next test targets; no approvals yet.
 
+## Audit log — Alush / Alvah / Alvan
+- **Alush** — user approved UK English sample using existing GitHub respelling `AY-lush`. Canonical approval.
+- **Alvah** — user-directed respelling `AY-luh-vah`, using the same opening/root sound as Alush; corrected UK English sample approved. Canonical approval.
+- **Alvan** — user-directed respelling `AY-luh-van`, using the same opening/root sound as Alush; corrected UK English sample approved. Canonical approval.
+- **Batch status:** all three canonically approved. User-provided respellings are speech guidance, not IPA.
+
+## Next batch — Amad / Amal / Amalek
+- **Amad** — existing GitHub respelling `AY-mad` in `bibleNameReadings.ts`; no IPA/reviewed Wiktionary English entry found in inspected files.
+- **Amal** — no custom GitHub respelling or verified IPA found; inventory's older IPA `ɒˈmɒl` is marked Moby/derived and is not an allowed source. Default UK English sample.
+- **Amalek** — existing GitHub respelling `AM-uh-lek` in `bibleNameReadingsRest3.ts`; Wiktionary-reviewed English IPA `ˈæm.əˌlɛk` in `wiktionaryReviewedNames.ts` (revision 93542410). Show and test both existing representations; preserve IPA provenance.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
