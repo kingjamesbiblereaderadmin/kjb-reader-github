@@ -409,9 +409,39 @@
       "review": "approved",
       "playback_text": "ay-gag",
       "ipa_status": "pending verification"
+    },
+    "agagite": {
+      "word": "Agagite",
+      "review": "approved",
+      "playback_text": "ahh-gag-ite",
+      "ipa_status": "pending verification"
+    },
+    "agar": {
+      "word": "Agar",
+      "review": "approved",
+      "playback_text": "ay-gar",
+      "ipa_status": "pending verification"
+    },
+    "agee": {
+      "word": "Agee",
+      "review": "approved",
+      "playback_text": "agh-ee",
+      "ipa_status": "pending verification"
+    },
+    "agrippa": {
+      "word": "Agrippa",
+      "review": "approved",
+      "playback_text": "uh-grip-uh",
+      "ipa_status": "pending verification"
+    },
+    "agur": {
+      "word": "Agur",
+      "review": "approved",
+      "playback_text": "ay-gur",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Agagite",
+  "next_word": "Ahab",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
