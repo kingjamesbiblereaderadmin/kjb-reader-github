@@ -1,0 +1,15 @@
+{
+  "voice": "en-US-RyanMultilingualNeural",
+  "locale": "en-GB",
+  "method": "Manual plain-text listening review; IPA not independently verified",
+  "entries": {
+    "aaron": {
+      "word": "Aaron",
+      "review": "approved",
+      "playback_text": "Aaron",
+      "evidence": "User said Aaron is good, so keep that; rejected AIR respelling.",
+      "ipa_status": "pending verification"
+    }
+  },
+  "next_word": "Aaronites"
+}
