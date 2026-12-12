@@ -1039,9 +1039,39 @@
       "review": "approved",
       "playback_text": "Ammizabad",
       "ipa_status": "pending verification"
+    },
+    "ammon": {
+      "word": "Ammon",
+      "review": "approved",
+      "playback_text": "Ammon",
+      "ipa_status": "pending verification"
+    },
+    "ammonite": {
+      "word": "Ammonite",
+      "review": "approved",
+      "playback_text": "Ammonite",
+      "ipa_status": "pending verification"
+    },
+    "ammonites": {
+      "word": "Ammonites",
+      "review": "approved",
+      "playback_text": "Ammonites",
+      "ipa_status": "pending verification"
+    },
+    "amnon": {
+      "word": "Amnon",
+      "review": "approved",
+      "playback_text": "Amnon",
+      "ipa_status": "pending verification"
+    },
+    "amok": {
+      "word": "Amok",
+      "review": "approved",
+      "playback_text": "Amok",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ammon",
+  "next_word": "Amon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
