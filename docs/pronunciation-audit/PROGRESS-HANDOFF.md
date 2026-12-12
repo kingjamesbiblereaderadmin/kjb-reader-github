@@ -126,6 +126,18 @@ Last updated: 2026-12-12
 - **Amalekites** — user approved UK English sample using existing GitHub respelling `uh-MAL-uh-kites` in `speechText.ts`. Canonical approval on 2026-12-12.
 - **Batch status:** all three are canonically approved. No IPA was invented and no application pronunciation source was changed in this batch.
 
+## Audit log — Amam / Amana / Amariah
+- **Amam** — user approved UK English sample using existing GitHub respelling `AY-mam` from `bibleNameReadings.ts`. Canonical approval on 2026-12-12.
+- **Amana** — user approved UK English sample using existing GitHub respelling `uh-MAY-nuh` from `bibleNameReadings.ts`. Canonical approval on 2026-12-12.
+- **Amariah** — user approved UK English sample using existing GitHub respelling `am-uh-RY-uh` from `bibleNameReadings.ts`. Canonical approval on 2026-12-12.
+- **Batch status:** all three canonically approved; no IPA was invented and app pronunciation files were not changed.
+
+## Next batch — Amasa / Amasai / Amashai
+- **Amasa** — existing GitHub respelling `uh-MAY-suh` in `bibleNameReadingsRest3.ts`. Inventory IPA `əˈmeɪsə` is marked Moby/derived and is not authoritative; no reviewed Wiktionary English IPA found.
+- **Amasai** — existing GitHub respelling `am-uh-SAY-eye` in `bibleNameReadings.ts`; no reviewed Wiktionary English IPA found.
+- **Amashai** — existing GitHub respelling `uh-MASH-eye` in `bibleNameReadings.ts`; no reviewed Wiktionary English IPA found.
+- No approvals yet for this batch.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
