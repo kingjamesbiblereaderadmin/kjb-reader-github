@@ -1639,9 +1639,39 @@
       "review": "approved",
       "playback_text": "Armageddon",
       "ipa_status": "pending verification"
+    },
+    "armenia": {
+      "word": "Armenia",
+      "review": "approved",
+      "playback_text": "Armenia",
+      "ipa_status": "pending verification"
+    },
+    "armoni": {
+      "word": "Armoni",
+      "review": "approved",
+      "playback_text": "Armoni",
+      "ipa_status": "pending verification"
+    },
+    "arnan": {
+      "word": "Arnan",
+      "review": "approved",
+      "playback_text": "Arnan",
+      "ipa_status": "pending verification"
+    },
+    "arnon": {
+      "word": "Arnon",
+      "review": "approved",
+      "playback_text": "Arnon",
+      "ipa_status": "pending verification"
+    },
+    "arodi": {
+      "word": "Arodi",
+      "review": "approved",
+      "playback_text": "Arodi",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Armenia",
+  "next_word": "Arodites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
