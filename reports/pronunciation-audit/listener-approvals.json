@@ -429,11 +429,23 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "achaia": {
+      "ipa": "əˈkeɪjə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "achaicus": {
+      "ipa": "əˈkeɪɪkəs",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit retest approval 2026-12-12"
     }
   },
   "pending_reconciliation": [
-    "achaia",
-    "achaicus",
     "adam",
     "adamant",
     "admiration",
