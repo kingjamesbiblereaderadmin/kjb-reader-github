@@ -545,6 +545,20 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit approval of AY-hay-vuh selected playback 2026-12-12"
+    },
+    "ahasuerus": {
+      "ipa": "əˈhæz.wə.rəs",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Listener approval 2026-12-12; original IPA retained"
+    },
+    "ahaz": {
+      "ipa": "ˈeɪhəz",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Listener approval 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
