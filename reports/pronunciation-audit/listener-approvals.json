@@ -693,6 +693,14 @@
       "recorded_audio": "unverified",
       "playback_override": "uh high sa mack",
       "approval_evidence": "Explicit listener approval 2026-12-12; stored IPA retained"
+    },
+    "ahishar": {
+      "ipa": "əˈhaɪʃə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "playback_override": "a high shah",
+      "approval_evidence": "Listener approved successful playback test 2026-12-12; original IPA retained"
     }
   },
   "pending_reconciliation": []
