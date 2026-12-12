@@ -16,6 +16,7 @@ const NAME_READINGS = {
 };
 
 export default function BibleNamePronunciationTester() {
+  const [drafts, setDrafts] = useState({});
   const [rate, setRate] = useState(0.85);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -60,7 +61,7 @@ export default function BibleNamePronunciationTester() {
   const play = (row, mode) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(mode === 'original' ? row.name.charAt(0).toUpperCase() + row.name.slice(1) : row.respelling.replace(/-/g, ' ').toLowerCase());
+    const utterance = new SpeechSynthesisUtterance(mode === 'original' ? row.name.charAt(0).toUpperCase() + row.name.slice(1) : (mode === 'test' ? (drafts[row.name] ?? row.respelling) : row.respelling).replace(/-/g, ' ').toLowerCase());
     utterance.lang = 'en-GB';
     const voice = voices.find((item) => item.voiceURI === selectedVoiceURI);
     if (voice) utterance.voice = voice;
@@ -130,6 +131,12 @@ export default function BibleNamePronunciationTester() {
             <div className="min-w-0">
               <p className="font-semibold text-sm text-foreground">{row.name}</p>
               <p className="text-sm text-foreground/80">{row.respelling}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <input aria-label={`Trial respelling for ${row.name}`} value={drafts[row.name] ?? row.respelling} onChange={e => setDrafts(prev => ({ ...prev, [row.name]: e.target.value }))} className="min-w-0 rounded border border-border bg-background px-2 py-1 text-sm" placeholder="Try a respelling" />
+                <button onClick={() => play(row, 'test')} disabled={!voices.length || !(drafts[row.name] ?? row.respelling).trim()} className="rounded border px-2 py-1 text-xs">Test</button>
+                <button onClick={() => setDrafts(prev => { const next = {...prev}; delete next[row.name]; return next; })} className="rounded border px-2 py-1 text-xs">Reset</button>
+              </div>
+              <p className="text-xs text-muted-foreground">Trial only — does not save to GitHub.</p>
               <p className="text-xs text-muted-foreground break-all">Effective IPA: {row.ipa || 'None'}</p>
               <p className="text-xs">Historical approved IPA: {row.approved || 'Not registered'}</p>
               {row.approved && row.approved !== row.ipa && <p className="text-xs text-amber-600">IPA differs from approval — review required</p>}
