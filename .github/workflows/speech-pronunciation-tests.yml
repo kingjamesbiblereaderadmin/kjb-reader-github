@@ -8,7 +8,7 @@ on:
       - 'base44/shared/speechPronunciation.test.ts'
       - '.github/workflows/speech-pronunciation-tests.yml'
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'base44/shared/pdfSpeechCorrections.ts'
       - 'base44/shared/speechText.ts'
