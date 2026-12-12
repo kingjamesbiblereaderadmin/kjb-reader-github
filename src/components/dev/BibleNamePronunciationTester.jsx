@@ -60,7 +60,7 @@ export default function BibleNamePronunciationTester() {
   const play = (row, mode) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(mode === 'original' ? row.name.charAt(0).toUpperCase() + row.name.slice(1) : row.respelling.replace(/-/g, ' '));
+    const utterance = new SpeechSynthesisUtterance(mode === 'original' ? row.name.charAt(0).toUpperCase() + row.name.slice(1) : row.respelling.replace(/-/g, ' ').toLowerCase());
     utterance.lang = 'en-GB';
     const voice = voices.find((item) => item.voiceURI === selectedVoiceURI);
     if (voice) utterance.voice = voice;
