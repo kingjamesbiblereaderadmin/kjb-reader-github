@@ -240,6 +240,173 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval"
+    },
+    "accho": {
+      "ipa": "ˈækəʊ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "recovered explicit prior approval"
+    },
+    "adadah": {
+      "ipa": "əˈdeɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "recovered explicit prior approval"
+    },
+    "adaiah": {
+      "ipa": "əˈdeɪjə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adalia": {
+      "ipa": "əˈdeɪliə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "achish": {
+      "ipa": "ˈeɪkɪʃ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adah": {
+      "ipa": "ˈeɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "admah": {
+      "ipa": "ˈædmə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adnah": {
+      "ipa": "ˈædnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "ahiezer": {
+      "ipa": "əhaɪˈiːzə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adbeel": {
+      "ipa": "ˈædbiel",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "addan": {
+      "ipa": "ˈædən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "addar": {
+      "ipa": "ˈædə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "addi": {
+      "ipa": "ˈædaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "addon": {
+      "ipa": "ˈædən",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "ader": {
+      "ipa": "ˈeɪdə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adiel": {
+      "ipa": "ˈeɪdiəl",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adin": {
+      "ipa": "ˈeɪdɪn",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adina": {
+      "ipa": "əˈdaɪnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adino": {
+      "ipa": "ˌædɪˈnəʊ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adithaim": {
+      "ipa": "ədɪˈθeɪɪm",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adlai": {
+      "ipa": "ˈædlaɪ",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
+    },
+    "adna": {
+      "ipa": "ˈædnə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "prior batch approval or advancement"
     }
-  }
+  },
+  "pending_reconciliation": [
+    "abishua",
+    "abner",
+    "abraham",
+    "abram",
+    "achaia",
+    "achaicus",
+    "adam",
+    "adamant",
+    "admiration",
+    "admired",
+    "achshaph"
+  ]
 }
