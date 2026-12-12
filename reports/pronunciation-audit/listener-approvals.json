@@ -446,33 +446,28 @@
     },
     "adam": {
       "review": "approved_default_voice",
-      "override_removal": "pending",
+      "override_removal": "committed_p27",
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
     },
     "adamant": {
       "review": "approved_default_voice",
-      "override_removal": "pending",
+      "override_removal": "committed_p27",
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
     },
     "admiration": {
       "review": "approved_default_voice",
-      "override_removal": "pending",
+      "override_removal": "committed_p27",
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
     },
     "admired": {
       "review": "approved_default_voice",
-      "override_removal": "pending",
+      "override_removal": "committed_p27",
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
     }
   },
-  "pending_reconciliation": [
-    "adam",
-    "adamant",
-    "admiration",
-    "admired"
-  ]
+  "pending_reconciliation": []
 }
