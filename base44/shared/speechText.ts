@@ -1,3 +1,4 @@
+import { LISTENER_OVERRIDES } from './listenerOverrides.ts';
 // The text the speech engine hears, for one verse or note.
 //
 // It lived inside ttsBulk until a second caller needed it (the Discloud runner,
@@ -521,6 +522,7 @@ Object.assign(IPA_NAMES, DERIVED_IPA);
 // Explicit readings transcribed from the listener's correction PDF are the final
 // authority for this correction set; preserve all newer main-branch entries above.
 Object.assign(IPA_NAMES, PDF_PRONUNCIATION_OVERRIDES);
+Object.assign(IPA_NAMES, Object.fromEntries(Object.entries(LISTENER_OVERRIDES).map(([word, entry]) => [word, entry.ipa])));
 for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA, ...PDF_PRONUNCIATION_OVERRIDES })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);

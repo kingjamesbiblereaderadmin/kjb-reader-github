@@ -1,3 +1,6 @@
+import { base44 } from '@/api/base44Client';
+import { respellToIpa } from '../../../base44/shared/respellToIpa.ts';
+import { LISTENER_OVERRIDES } from '../../../base44/shared/listenerOverrides.ts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BIBLE_NAME_READINGS } from '../../../base44/shared/bibleNameReadings.ts';
 import { BIBLE_NAME_READINGS_REST } from '../../../base44/shared/bibleNameReadingsRest.ts';
@@ -16,6 +19,10 @@ const NAME_READINGS = {
 };
 
 export default function BibleNamePronunciationTester() {
+  const [saved, setSaved] = useState(LISTENER_OVERRIDES);
+  const [ipaDrafts, setIpaDrafts] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState('');
   const [drafts, setDrafts] = useState({});
   const [rate, setRate] = useState(0.85);
   const [query, setQuery] = useState('');
@@ -48,12 +55,12 @@ export default function BibleNamePronunciationTester() {
     };
   }, []);
 
-  const rows = useMemo(() => Object.entries({ ...Object.fromEntries(Object.keys(IPA_NAMES).map(name => [name, ''])), ...Object.fromEntries(Object.keys(approvals.entries).map(name => [name, ''])), ...NAME_READINGS })
-    .map(([name, respelling]) => ({ name, respelling, ipa: IPA_NAMES[name.toLowerCase()] || '', approved: approvals.entries[name.toLowerCase()]?.ipa || '' }))
+  const rows = useMemo(() => Object.entries({ ...Object.fromEntries(Object.keys(IPA_NAMES).map(name => [name, ''])), ...Object.fromEntries(Object.keys(approvals.entries).map(name => [name, ''])), ...NAME_READINGS, ...Object.fromEntries(Object.entries(saved).map(([word, entry]) => [word, entry.respelling])) })
+    .map(([name, respelling]) => ({ name, respelling, ipa: saved[name]?.ipa || IPA_NAMES[name.toLowerCase()] || '', approved: approvals.entries[name.toLowerCase()]?.ipa || '' }))
     .sort((a, b) => a.name.localeCompare(b.name))
     .filter((row) => !query || row.name.includes(query.trim().toLowerCase())
       || row.respelling.toLowerCase().includes(query.trim().toLowerCase())
-      || row.ipa.toLowerCase().includes(query.trim().toLowerCase())), [query]);
+      || row.ipa.toLowerCase().includes(query.trim().toLowerCase())), [query, saved]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const visibleRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -76,6 +83,19 @@ export default function BibleNamePronunciationTester() {
     window.speechSynthesis.speak(utterance);
   };
 
+  const save = async (row) => {
+    setSaving(true); setSaveStatus('');
+    try {
+      const respelling = (drafts[row.name] ?? row.respelling).trim();
+      const ipa = (ipaDrafts[row.name] ?? row.ipa).trim();
+      const response = await base44.functions.invoke('savePronunciation', {word:row.name,respelling,ipa});
+      const data = response.data ?? response;
+      if (!data.commit || !data.entry) throw new Error(data.error || 'No GitHub commit returned');
+      setSaved(prev => ({...prev,[row.name]:data.entry}));
+      setSaveStatus('Saved '+row.name+' to GitHub: '+data.commit.slice(0,8));
+    } catch (e) { setSaveStatus(e.message || 'Save failed'); }
+    finally { setSaving(false); }
+  };
   const stop = () => {
     window.speechSynthesis?.cancel();
     setSpeaking('');
@@ -104,6 +124,7 @@ export default function BibleNamePronunciationTester() {
           Original plays the printed word; Respelling plays the phonetic spelling. Neither uses IPA. Compare the effective IPA and historical approval below. Azure IPA playback is not available here; no Bible audio is generated.
         </p>
         <label className="block text-xs">Playback speed: {rate.toFixed(2)}× <input type="range" min="0.5" max="1.2" step="0.05" value={rate} onChange={e => setRate(Number(e.target.value))} /></label>
+        {saveStatus && <p role="status">{saveStatus}</p>}
         {message && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{message}</p>}
       </div>
 
@@ -132,11 +153,15 @@ export default function BibleNamePronunciationTester() {
               <p className="font-semibold text-sm text-foreground">{row.name}</p>
               <p className="text-sm text-foreground/80">{row.respelling}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <input aria-label={`Trial respelling for ${row.name}`} value={drafts[row.name] ?? row.respelling} onChange={e => setDrafts(prev => ({ ...prev, [row.name]: e.target.value }))} className="min-w-0 rounded border border-border bg-background px-2 py-1 text-sm" placeholder="Try a respelling" />
+                <input aria-label={`Trial respelling for ${row.name}`} value={drafts[row.name] ?? row.respelling} onChange={e => { const value=e.target.value; setDrafts(prev => ({...prev,[row.name]:value})); setIpaDrafts(prev => ({...prev,[row.name]: value.toLowerCase() === row.name.toLowerCase() ? '' : respellToIpa(value.replace(/ /g,'-'))})); }} className="min-w-0 rounded border border-border bg-background px-2 py-1 text-sm" placeholder="Try a respelling" />
                 <button onClick={() => play(row, 'test')} disabled={!voices.length || !(drafts[row.name] ?? row.respelling).trim()} className="rounded border px-2 py-1 text-xs">Test</button>
                 <button onClick={() => setDrafts(prev => { const next = {...prev}; delete next[row.name]; return next; })} className="rounded border px-2 py-1 text-xs">Reset</button>
               </div>
-              <p className="text-xs text-muted-foreground">Trial only — does not save to GitHub.</p>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <input aria-label={`IPA for ${row.name}`} value={ipaDrafts[row.name] ?? row.ipa} onChange={e=>setIpaDrafts(prev=>({...prev,[row.name]:e.target.value}))} placeholder="Review or enter IPA" className="rounded border bg-background px-2 py-1 text-sm" />
+                <button disabled={saving || !(ipaDrafts[row.name] ?? row.ipa).trim() || !(drafts[row.name] ?? row.respelling).trim()} onClick={()=>save(row)} className="rounded bg-primary text-primary-foreground px-2 py-1 text-xs">Save / Push</button>
+              </div>
+              <p className="text-xs text-muted-foreground">Review suggested IPA before saving. Browser audio does not verify IPA.</p>
               <p className="text-xs text-muted-foreground break-all">Effective IPA: {row.ipa || 'None'}</p>
               <p className="text-xs">Historical approved IPA: {row.approved || 'Not registered'}</p>
               {row.approved && row.approved !== row.ipa && <p className="text-xs text-amber-600">IPA differs from approval — review required</p>}
