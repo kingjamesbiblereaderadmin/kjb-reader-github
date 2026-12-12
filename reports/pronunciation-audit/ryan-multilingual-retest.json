@@ -1549,9 +1549,39 @@
       "review": "approved",
       "playback_text": "ah-ree-lye",
       "ipa_status": "pending verification"
+    },
+    "arelites": {
+      "word": "Arelites",
+      "review": "approved",
+      "playback_text": "Arelites",
+      "ipa_status": "pending verification"
+    },
+    "areopagite": {
+      "word": "Areopagite",
+      "review": "approved",
+      "playback_text": "Areopagite",
+      "ipa_status": "pending verification"
+    },
+    "areopagus": {
+      "word": "Areopagus",
+      "review": "approved",
+      "playback_text": "Areopagus",
+      "ipa_status": "pending verification"
+    },
+    "aretas": {
+      "word": "Aretas",
+      "review": "approved",
+      "playback_text": "Aretas",
+      "ipa_status": "pending verification"
+    },
+    "argob": {
+      "word": "Argob",
+      "review": "approved",
+      "playback_text": "Argob",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arelites",
+  "next_word": "Aridai",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
