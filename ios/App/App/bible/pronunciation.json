@@ -410,10 +410,10 @@
   "abiathars": "əˈbaɪəθəz",
   "abib": "əˈbɪb",
   "abibs": "əˈbɪbz",
-  "abida": "əˈbiːdə",
-  "abidan": "əˈbaɪdæn",
-  "abidans": "əˈbaɪdænz",
-  "abidas": "əˈbiːdəz",
+  "abida": "ɑːˈbaɪdə",
+  "abidan": "ɑːˈbaɪdæn",
+  "abidans": "ɑːˈbaɪdænz",
+  "abidas": "ɑːˈbaɪdəz",
   "abiel": "ˈæbiel",
   "abiels": "ˈæbielz",
   "abiezer": "ˌæbɪˈiːzə",
@@ -455,8 +455,8 @@
   "abishaloms": "əˈbɪʃələmz",
   "abishua": "əˈbɪʃjuə",
   "abishuas": "əˈbɪʃjuəz",
-  "abishur": "əˈbɪʃər",
-  "abishurs": "əˈbɪʃərz",
+  "abishur": "əˈbɪʃə",
+  "abishurs": "əˈbɪʃəz",
   "abital": "ˈæbɪtəl",
   "abitals": "ˈæbɪtəlz",
   "abitub": "əˈbɪtəb",
@@ -9545,5 +9545,5 @@
   "imputeth": "impyootith",
   "marketh": "mahr-keth"
  },
- "revision": "p23"
+ "revision": "p24"
 }
