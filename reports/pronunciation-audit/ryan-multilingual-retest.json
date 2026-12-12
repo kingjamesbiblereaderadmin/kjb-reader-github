@@ -1159,9 +1159,39 @@
       "review": "approved",
       "playback_text": "Anaiah",
       "ipa_status": "pending verification"
+    },
+    "anak": {
+      "word": "Anak",
+      "review": "approved",
+      "playback_text": "Anak",
+      "ipa_status": "pending verification"
+    },
+    "anakim": {
+      "word": "Anakim",
+      "review": "approved",
+      "playback_text": "Anakim",
+      "ipa_status": "pending verification"
+    },
+    "anamim": {
+      "word": "Anamim",
+      "review": "approved",
+      "playback_text": "Anamim",
+      "ipa_status": "pending verification"
+    },
+    "anammelech": {
+      "word": "Anammelech",
+      "review": "approved",
+      "playback_text": "Anammelech",
+      "ipa_status": "pending verification"
+    },
+    "anani": {
+      "word": "Anani",
+      "review": "approved",
+      "playback_text": "Anani",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Anak",
+  "next_word": "Ananiah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
