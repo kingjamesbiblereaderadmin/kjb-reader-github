@@ -1129,9 +1129,39 @@
       "review": "approved",
       "playback_text": "Amraphel",
       "ipa_status": "pending verification"
+    },
+    "amzi": {
+      "word": "Amzi",
+      "review": "approved",
+      "playback_text": "Amzi",
+      "ipa_status": "pending verification"
+    },
+    "anab": {
+      "word": "Anab",
+      "review": "approved",
+      "playback_text": "Anab",
+      "ipa_status": "pending verification"
+    },
+    "anah": {
+      "word": "Anah",
+      "review": "approved",
+      "playback_text": "Anah",
+      "ipa_status": "pending verification"
+    },
+    "anaharath": {
+      "word": "Anaharath",
+      "review": "approved",
+      "playback_text": "Anaharath",
+      "ipa_status": "pending verification"
+    },
+    "anaiah": {
+      "word": "Anaiah",
+      "review": "approved",
+      "playback_text": "Anaiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Amzi",
+  "next_word": "Anak",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
