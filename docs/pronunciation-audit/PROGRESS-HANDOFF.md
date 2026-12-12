@@ -100,4 +100,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Alexander (Alamoth, Alemeth, Alexander are canonically approved). The next three eligible targets are Alexandria, Alexandrians, and Aliah. Continue comparing the approval register against the complete inventory and maintain this file after each batch.
+The original audit cursor has advanced through Aliah (Alexandria, Alexandrians, Aliah are canonically approved). The next three eligible unapproved entries are **Alian, Alleluia, Allon**. Skip ordinary common word All. Compare all candidates against the canonical approval register before each batch.
