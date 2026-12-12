@@ -24,6 +24,7 @@ import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
 import { respellToIpa } from './respellToIpa.ts';
 import { SPEECH_READING_FIX_IPA } from './speechReadingFixes.ts';
+import { PDF_PRONUNCIATION_OVERRIDES } from './pdfSpeechCorrections.ts';
 import { SENSE_IPA, SENSE_WORD_IPA } from './senseReadings.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
@@ -444,6 +445,9 @@ export const IPA_NAMES: Record<string, string> = {
   // Last of all, the words a listener reported sounding wrong, written as
   // phonemes so no conversion can mangle them again (speechReadingFixes.ts).
   ...SPEECH_READING_FIX_IPA,
+  // Final explicit layer from the listener's correction PDF. These app-authored
+  // readings override conflicting respellings and dictionary-derived defaults.
+  ...PDF_PRONUNCIATION_OVERRIDES,
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
@@ -467,7 +471,7 @@ for (const [word, reading] of Object.entries(PRONOUNCE)) {
   DERIVED_IPA[word] = respellToIpa(reading);
 }
 Object.assign(IPA_NAMES, DERIVED_IPA);
-for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA })) {
+for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA, ...PDF_PRONUNCIATION_OVERRIDES })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
