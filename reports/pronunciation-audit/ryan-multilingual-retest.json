@@ -58,9 +58,44 @@
       "review": "approved",
       "playback_text": "uh-bish-uh",
       "ipa_status": "pending verification"
+    },
+    "abitub": {
+      "word": "Abitub",
+      "review": "approved",
+      "playback_text": "Abitub",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "abiud": {
+      "word": "Abiud",
+      "review": "approved",
+      "playback_text": "Abiud",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "abner": {
+      "word": "Abner",
+      "review": "approved",
+      "playback_text": "Abner",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "abraham": {
+      "word": "Abraham",
+      "review": "approved",
+      "playback_text": "Abraham",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
+    },
+    "abram": {
+      "word": "Abram",
+      "review": "approved",
+      "playback_text": "Abram",
+      "ipa_status": "pending verification",
+      "evidence": "User selected original spelling over respelling."
     }
   },
-  "next_word": "Abitub",
+  "next_word": "Accho",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
