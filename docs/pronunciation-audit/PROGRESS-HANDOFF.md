@@ -85,8 +85,8 @@ Last updated: 2026-12-12
 
 ## Next batch — Alush / Alvah / Alvan
 - **Alush** — existing GitHub respelling `AY-lush` in `bibleNameReadings.ts`. Wiktionary page has only an Albanian given-name entry, not an English IPA entry; do not use it as English pronunciation evidence.
-- **Alvah** — inventory contains IPA `ˈælvə` marked `unverified_moby_or_derived`; this is not an approved Wiktionary or verified Git IPA source, so do not use as authoritative. No matching entry found in inspected app pronunciation tables; Wiktionary English entry not confirmed.
-- **Alvan** — inventory contains IPA `ˈælvən` marked `unverified_moby_or_derived`; this is not an approved Wiktionary or verified Git IPA source, so do not use as authoritative. No matching entry found in inspected app pronunciation tables; Wiktionary English entry not confirmed.
+- **Alvah** — user directs the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-vah`. Corrected UK English sample pending approval. Ignore unverified inventory IPA `ˈælvə`.
+- **Alvan** — user directs the same opening/root sound as Alush, with the name's final letters as the ending: `AY-luh-van`. Corrected UK English sample pending approval. Ignore unverified inventory IPA `ˈælvən`.
 - These three are next test targets; no approvals yet.
 
 ## Purpose
