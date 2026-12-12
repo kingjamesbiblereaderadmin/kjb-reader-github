@@ -443,6 +443,24 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12"
+    },
+    "adam": {
+      "review": "approved_default_voice",
+      "override_removal": "pending",
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "adamant": {
+      "review": "approved_default_voice",
+      "override_removal": "pending",
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "admiration": {
+      "review": "approved_default_voice",
+      "override_removal": "pending",
+      "recorded_audio": "unverified",
+      "approval_evidence": "explicit approval 2026-12-12"
     }
   },
   "pending_reconciliation": [
