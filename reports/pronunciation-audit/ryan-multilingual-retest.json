@@ -1489,9 +1489,39 @@
       "review": "approved",
       "playback_text": "Araunah",
       "ipa_status": "pending verification"
+    },
+    "arba": {
+      "word": "Arba",
+      "review": "approved",
+      "playback_text": "ah-ba",
+      "ipa_status": "pending verification"
+    },
+    "arbathite": {
+      "word": "Arbathite",
+      "review": "approved",
+      "playback_text": "Arbathite",
+      "ipa_status": "pending verification"
+    },
+    "archelaus": {
+      "word": "Archelaus",
+      "review": "approved",
+      "playback_text": "Archelaus",
+      "ipa_status": "pending verification"
+    },
+    "archippus": {
+      "word": "Archippus",
+      "review": "approved",
+      "playback_text": "ar-kip-us",
+      "ipa_status": "pending verification"
+    },
+    "archite": {
+      "word": "Archite",
+      "review": "approved",
+      "playback_text": "Archite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arba",
+  "next_word": "Arcturus",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
