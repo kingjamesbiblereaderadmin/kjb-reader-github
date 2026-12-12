@@ -379,9 +379,39 @@
       "review": "approved",
       "playback_text": "uh-dul-lu-mite",
       "ipa_status": "pending verification"
+    },
+    "adummim": {
+      "word": "Adummim",
+      "review": "approved",
+      "playback_text": "uh-dum-im",
+      "ipa_status": "pending verification"
+    },
+    "aeneas": {
+      "word": "Aeneas",
+      "review": "approved",
+      "playback_text": "Ay-nee-us",
+      "ipa_status": "pending verification"
+    },
+    "aenon": {
+      "word": "Aenon",
+      "review": "approved",
+      "playback_text": "Ae-non",
+      "ipa_status": "pending verification"
+    },
+    "agabus": {
+      "word": "Agabus",
+      "review": "approved",
+      "playback_text": "agh-uh-bus",
+      "ipa_status": "pending verification"
+    },
+    "agag": {
+      "word": "Agag",
+      "review": "approved",
+      "playback_text": "ay-gag",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Adummim",
+  "next_word": "Agagite",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
