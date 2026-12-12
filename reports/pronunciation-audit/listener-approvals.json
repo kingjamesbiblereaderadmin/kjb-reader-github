@@ -538,6 +538,13 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12"
+    },
+    "ahava": {
+      "ipa": "ˈeɪheɪvə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit approval of AY-hay-vuh selected playback 2026-12-12"
     }
   },
   "pending_reconciliation": []
