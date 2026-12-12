@@ -43,6 +43,7 @@ const CATEGORY_STYLES = {
   'NKJV Exposed': { color: 'text-orange-600', bg: 'bg-orange-100/60 dark:bg-card' },
   'Living Bible Exposed': { color: 'text-pink-600', bg: 'bg-pink-100/60 dark:bg-card' },
   'ESV & NIV Exposed': { color: 'text-cyan-600', bg: 'bg-cyan-100/60 dark:bg-card' },
+  'Other Bible Translations Exposed': { color: 'text-violet-600', bg: 'bg-violet-100/60 dark:bg-card' },
 };
 const DEFAULT_STYLE = { color: 'text-violet-500', bg: 'bg-violet-100/60 dark:bg-card' };
 // Only the proper noun / acronym / reference inside a category name needs
@@ -64,6 +65,36 @@ function formatDefenceResourceLinks(item) {
     item.url2 ? `${item.label2 || 'Part 2'}: ${item.url2}` : '',
   ].filter(Boolean).join('\n  ');
 }
+
+const BUILT_IN_DEFENCE_RESOURCES = [
+  {
+    id: 'builtin-ylt-exposed',
+    category: 'Other Bible Translations Exposed',
+    title: "Young's Literal Translation (YLT) Exposed",
+    desc: "External article examining Young's Literal Translation. Read the source article for its arguments and supporting references.",
+    url: 'https://safeguardyoursoul.com/youngs-literal-translation-ylt-exposed/',
+    label: "Read: Young's Literal Translation (YLT) Exposed",
+    order: 1,
+  },
+  {
+    id: 'builtin-net-jesus-is-savior',
+    category: 'Other Bible Translations Exposed',
+    title: 'New English Translation (NET) Exposed',
+    desc: "External article examining the New English Translation. Read the source article for its arguments and supporting references.",
+    url: 'https://www.jesus-is-savior.com/Bible/net_exposed.htm',
+    label: 'Read: NET Exposed — Jesus Is Saviour',
+    order: 2,
+  },
+  {
+    id: 'builtin-net-safeguard',
+    category: 'Other Bible Translations Exposed',
+    title: 'NET — New English Translation Fake Bible Exposed',
+    desc: "A second external article examining the New English Translation. Read the source article for its arguments and supporting references.",
+    url: 'https://safeguardyoursoul.com/net-new-english-translation-fake-bible-exposed/',
+    label: 'Read: NET — New English Translation Fake Bible Exposed',
+    order: 3,
+  },
+];
 
 function renderCategoryName(name) {
   const term = PROTECTED_TERM_BY_CATEGORY[name];
@@ -88,6 +119,7 @@ const CATEGORY_ORDER = [
   'NKJV Exposed',
   'Living Bible Exposed',
   'ESV & NIV Exposed',
+  'Other Bible Translations Exposed',
 ];
 
 export default function KjbDefencePage() {
@@ -184,6 +216,10 @@ export default function KjbDefencePage() {
     // matching how load() already recovers from a genuine fetch failure.
     try {
       const map = new Map();
+      BUILT_IN_DEFENCE_RESOURCES.forEach((it) => {
+        if (!map.has(it.category)) map.set(it.category, []);
+        map.get(it.category).push(it);
+      });
       toArray(items).forEach((it) => {
         if (!it || !it.category) return;
         if (!map.has(it.category)) map.set(it.category, []);
