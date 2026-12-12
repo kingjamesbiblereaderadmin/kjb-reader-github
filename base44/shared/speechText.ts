@@ -444,6 +444,17 @@ export const IPA_NAMES: Record<string, string> = {
   // Last of all, the words a listener reported sounding wrong, written as
   // phonemes so no conversion can mangle them again (speechReadingFixes.ts).
   ...SPEECH_READING_FIX_IPA,
+  // Listener-approved name readings, shared by recorder and native bundles.
+  abinadab: 'əˈbɪnədæb',
+  abinadabs: 'əˈbɪnədæbz',
+  achbor: 'ˈeɪbɔː',
+  achbors: 'ˈeɪbɔːz',
+  admatha: 'ædˈmæθə',
+  admathas: 'ædˈmæθəz',
+  adonijah: 'ədəʊnɪˈdʒɑː',
+  adonijahs: 'ədəʊnɪˈdʒɑːz',
+  adonikam: 'ədəʊnɪˈkæm',
+  adonikams: 'ədəʊnɪˈkæmz',
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
