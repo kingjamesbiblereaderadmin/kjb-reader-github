@@ -159,4 +159,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through Amal (Amalek and Amal are canonically approved; Amad remains pending from the preceding batch). The next three eligible targets after Amalek are **Amalekite, Amalekites, Amam**. Compare against the canonical register and pronunciation files before selection.
+The next batch must resume at **Amad** because it precedes Amal alphabetically and was not approved. Then continue with **Amalekite** and **Amalekites**. Amal and Amalek are canonically approved; do not repeat them. After this batch, continue with Amam and later entries.
