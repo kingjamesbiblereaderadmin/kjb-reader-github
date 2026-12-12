@@ -319,9 +319,39 @@
       "review": "approved",
       "playback_text": "ad-oh-nye-jah",
       "ipa_status": "pending verification"
+    },
+    "adonikam": {
+      "word": "Adonikam",
+      "review": "approved",
+      "playback_text": "ad-oh-nye-kam",
+      "ipa_status": "pending verification"
+    },
+    "adoniram": {
+      "word": "Adoniram",
+      "review": "approved",
+      "playback_text": "ad-oh-nye-ram",
+      "ipa_status": "pending verification"
+    },
+    "adoni-zedek": {
+      "word": "Adoni-zedek",
+      "review": "approved",
+      "playback_text": "ad-oh-nye-zeh-deck",
+      "ipa_status": "pending verification"
+    },
+    "adoraim": {
+      "word": "Adoraim",
+      "review": "approved",
+      "playback_text": "ad-oh-ray-im",
+      "ipa_status": "pending verification"
+    },
+    "adoram": {
+      "word": "Adoram",
+      "review": "approved",
+      "playback_text": "ad-oh-ram",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Adonikam",
+  "next_word": "Adrammelech",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
