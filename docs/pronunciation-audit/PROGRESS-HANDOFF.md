@@ -42,10 +42,10 @@ Last updated: 2026-12-12
 - Do not repeat Alammelech or earlier completed original audit items. Always resume from this cursor and select the next three eligible entries in alphabetical order, skipping ordinary common words.
 
 ## Audit log — Alamoth / Alemeth / Alexander
-- **Alamoth** — user clarified the intended reading as `ah-la-moth` after the default-voice sample. The earlier default-voice approval is superseded for pronunciation correctness; corrected UK voice sample is pending. This is a user-provided respelling, not sourced IPA. No IPA was present in the inspected GitHub pronunciation tables.
+- **Alamoth** — user supplied reading `ah-la-moth`; corrected UK English sample explicitly approved on 2026-12-12. This approval is canonical. This is a user-provided TTS respelling, not sourced IPA. No IPA was present in the inspected GitHub pronunciation tables.
 - **Alemeth** — user approved the UK English voice sample on 2026-12-12. No dedicated phonetic respelling or IPA was present in the inspected GitHub pronunciation tables; the test used the default spoken text. Approval is canonical for the tested audio only. Do not invent IPA or a respelling.
 - **Alexander** — user approved the UK English sample using Wiktionary British/RP IPA `ˌalɪɡˈzɑːndə` from `wiktionaryGreekNames.ts`. Approval is canonical; retain Wiktionary provenance.
-- **Batch status:** Alexander remains canonically approved. Alamoth and Alemeth require corrected UK voice samples using the user's respellings before their pronunciations are treated as final. Do not create IPA from these respellings.
+- **Batch status:** Alamoth, Alemeth and Alexander are all canonically approved. Do not create IPA from the user-provided respellings.
 
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. Include proper names and uncommon/non-common vocabulary. Ordinary common words are excluded, **except** when they occur as part of a hyphenated form, compound, or multiword expression that functions as one spoken unit. Include suffix/inflected forms and plurals when their pronunciation is not safely predictable, as well as unusual compounds and joined forms. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
