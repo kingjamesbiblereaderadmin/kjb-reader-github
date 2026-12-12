@@ -469,9 +469,39 @@
       "review": "approved",
       "playback_text": "ah-has-bye",
       "ipa_status": "pending verification"
+    },
+    "ahasuerus": {
+      "word": "Ahasuerus",
+      "review": "approved",
+      "playback_text": "ah-ha-soo-ee-rus",
+      "ipa_status": "pending verification"
+    },
+    "ahava": {
+      "word": "Ahava",
+      "review": "approved",
+      "playback_text": "ah-ha-vah",
+      "ipa_status": "pending verification"
+    },
+    "ahaz": {
+      "word": "Ahaz",
+      "review": "approved",
+      "playback_text": "ay-haz",
+      "ipa_status": "pending verification"
+    },
+    "ahaziah": {
+      "word": "Ahaziah",
+      "review": "approved",
+      "playback_text": "ay-haz-eye-uh",
+      "ipa_status": "pending verification"
+    },
+    "ahban": {
+      "word": "Ahban",
+      "review": "approved",
+      "playback_text": "ah-ban",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahasuerus",
+  "next_word": "Aher",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
