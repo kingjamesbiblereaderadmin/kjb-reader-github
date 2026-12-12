@@ -979,9 +979,39 @@
       "review": "approved",
       "playback_text": "Amasiah",
       "ipa_status": "pending verification"
+    },
+    "amaziah": {
+      "word": "Amaziah",
+      "review": "approved",
+      "playback_text": "Amaziah",
+      "ipa_status": "pending verification"
+    },
+    "ami": {
+      "word": "Ami",
+      "review": "approved",
+      "playback_text": "Ami",
+      "ipa_status": "pending verification"
+    },
+    "amittai": {
+      "word": "Amittai",
+      "review": "approved",
+      "playback_text": "Amittai",
+      "ipa_status": "pending verification"
+    },
+    "ammah": {
+      "word": "Ammah",
+      "review": "approved",
+      "playback_text": "Ammah",
+      "ipa_status": "pending verification"
+    },
+    "ammi": {
+      "word": "Ammi",
+      "review": "approved",
+      "playback_text": "Ammi",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Amaziah",
+  "next_word": "Ammiel",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
