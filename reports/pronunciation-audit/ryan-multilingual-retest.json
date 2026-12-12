@@ -1099,9 +1099,39 @@
       "review": "approved",
       "playback_text": "ay-moz",
       "ipa_status": "pending verification"
+    },
+    "amphipolis": {
+      "word": "Amphipolis",
+      "review": "approved",
+      "playback_text": "Amphipolis",
+      "ipa_status": "pending verification"
+    },
+    "ampliatus": {
+      "word": "Ampliatus",
+      "review": "approved",
+      "playback_text": "Ampliatus",
+      "ipa_status": "pending verification"
+    },
+    "amram": {
+      "word": "Amram",
+      "review": "approved",
+      "playback_text": "Amram",
+      "ipa_status": "pending verification"
+    },
+    "amramites": {
+      "word": "Amramites",
+      "review": "approved",
+      "playback_text": "Amramites",
+      "ipa_status": "pending verification"
+    },
+    "amraphel": {
+      "word": "Amraphel",
+      "review": "approved",
+      "playback_text": "Amraphel",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Amphipolis",
+  "next_word": "Amzi",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
