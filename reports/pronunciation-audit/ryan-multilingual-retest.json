@@ -529,9 +529,39 @@
       "review": "approved",
       "playback_text": "ah-high-an",
       "ipa_status": "pending verification"
+    },
+    "ahiezer": {
+      "word": "Ahiezer",
+      "review": "approved",
+      "playback_text": "ah-high-ee-zer",
+      "ipa_status": "pending verification"
+    },
+    "ahihud": {
+      "word": "Ahihud",
+      "review": "approved",
+      "playback_text": "ah-high-hud",
+      "ipa_status": "pending verification"
+    },
+    "ahijah": {
+      "word": "Ahijah",
+      "review": "approved",
+      "playback_text": "ah-high-jah",
+      "ipa_status": "pending verification"
+    },
+    "ahikam": {
+      "word": "Ahikam",
+      "review": "approved",
+      "playback_text": "ah-high-kam",
+      "ipa_status": "pending verification"
+    },
+    "ahilud": {
+      "word": "Ahilud",
+      "review": "approved",
+      "playback_text": "ah-high-lud",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ahiezer",
+  "next_word": "Ahimaaz",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
