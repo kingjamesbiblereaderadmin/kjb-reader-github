@@ -228,9 +228,39 @@
       "playback_text": "ad-duh",
       "ipa_status": "pending verification",
       "evidence": "User supplied selected playback spelling."
+    },
+    "addi": {
+      "word": "Addi",
+      "review": "approved",
+      "playback_text": "ad-eye",
+      "ipa_status": "pending verification"
+    },
+    "addon": {
+      "word": "Addon",
+      "review": "approved",
+      "playback_text": "ad-don",
+      "ipa_status": "pending verification"
+    },
+    "ader": {
+      "word": "Ader",
+      "review": "approved",
+      "playback_text": "ay-duh",
+      "ipa_status": "pending verification"
+    },
+    "adiel": {
+      "word": "Adiel",
+      "review": "approved",
+      "playback_text": "Adiel",
+      "ipa_status": "pending verification"
+    },
+    "adin": {
+      "word": "Adin",
+      "review": "approved",
+      "playback_text": "Adin",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Addi",
+  "next_word": "Adina",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
