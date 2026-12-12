@@ -445,6 +445,10 @@ export const IPA_NAMES: Record<string, string> = {
   // phonemes so no conversion can mangle them again (speechReadingFixes.ts).
   ...SPEECH_READING_FIX_IPA,
   // Listener-approved name readings, shared by recorder and native bundles.
+  adrammelech: 'əˈdræməlɛtʃ',
+  adrammelechs: 'əˈdræməlɛtʃɪz',
+  adria: 'ˈeɪdriːə',
+  adrias: 'ˈeɪdriːəz',
   achan: 'ˈeɪkən',
   achans: 'ˈeɪkənz',
   abiud: 'əˈbaɪjuːd',
