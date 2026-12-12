@@ -13,11 +13,13 @@
     },
     "aaronites": {
       "ipa": "ˈɛərənaɪts",
-      "review": "pending_retest",
+      "review": "approved",
       "recorded_audio": "unverified",
-      "retest_status": "pending_browser_ryan",
+      "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending",
-      "approval_evidence": "PDF correction; user confirmed Edge Ryan initial AIR vowel"
+      "approval_evidence": "PDF correction; user confirmed Edge Ryan initial AIR vowel",
+      "playback_override": "Aaronites",
+      "evidence": "User approved original spelling Aaronites in Edge Ryan trial; use original spelling for browser playback. IPA not independently verified."
     },
     "abiasaph": {
       "ipa": "əˈbaɪəsæf",
