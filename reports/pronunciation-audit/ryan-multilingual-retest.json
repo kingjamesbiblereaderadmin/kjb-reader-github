@@ -28,7 +28,37 @@
       "review": "approved",
       "playback_text": "ah-bye-duh",
       "ipa_status": "pending verification"
+    },
+    "abidan": {
+      "word": "Abidan",
+      "review": "approved",
+      "playback_text": "ah-bye-dan",
+      "ipa_status": "pending verification"
+    },
+    "abimelech": {
+      "word": "Abimelech",
+      "review": "approved",
+      "playback_text": "uh-bim-uh-leck",
+      "ipa_status": "pending verification"
+    },
+    "abinadab": {
+      "word": "Abinadab",
+      "review": "approved",
+      "playback_text": "uh-bin-uh-dab",
+      "ipa_status": "pending verification"
+    },
+    "abishua": {
+      "word": "Abishua",
+      "review": "approved",
+      "playback_text": "uh-bish-yoo-uh",
+      "ipa_status": "pending verification"
+    },
+    "abishur": {
+      "word": "Abishur",
+      "review": "approved",
+      "playback_text": "uh-bish-uh",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Abidan"
+  "next_word": "Abitub"
 }
