@@ -1,4 +1,5 @@
 #!/usr/bin/env swift
+// First automated pack build: render the approved IPA register on a macOS runner.
 import AVFoundation
 import Foundation
 
