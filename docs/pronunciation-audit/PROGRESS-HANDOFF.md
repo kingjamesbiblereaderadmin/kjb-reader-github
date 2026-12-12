@@ -33,6 +33,14 @@ Last updated: 2026-12-12
 - **Approval:** all three samples approved by user on 2026-12-12. No IPA was invented and no pronunciation data was changed.
 - **Scope clarification:** exclude ordinary common words. Include common-looking words when part of a hyphenated form, compound, or multiword expression functioning as one spoken unit; include proper names and uncommon vocabulary, plus suffix/inflected/plural forms when pronunciation is not safely predictable.
 
+## Corrected original audit cursor — IMPORTANT
+- User clarified on 2026-12-12 that the **last completed item in the original ongoing alphabetical audit was Alammelech**, not Abimelech.
+- Abimelech was separately retested in this chat and the user selected Wiktionary IPA `əˈbɪm.əˌlɛk`; the canonical IPA update in `speechText.ts` remains valid, but Abimelech must **not** be used as the original audit cursor.
+- Several names (Abinadab, Abinoam, Abiram, Abishag, Abishai, Abishalom and Abishua) were tested/approved in this continuation, but that sequence was mistakenly restarted from an earlier alphabetical section. Keep their approvals as separate audit records; do not use them to move the original cursor backwards.
+- Resume the original inventory immediately after Alammelech. In `whole-name-inventory.json`, the next entries are Alamoth, Alas, Alemeth, Alexander, Alexandria, Alexandrians, Aliah, Alian. Exclude ordinary common word **Alas** under the user's scope rule. Therefore the next three audit targets are **Alamoth, Alemeth, Alexander**.
+- Existing inventory state for those three: no stored IPA or approved respelling was found in the checked GitHub files; their inventory records currently show fallback/default voice. Alexander has a British/RP Wiktionary IPA record in `wiktionaryGreekNames.ts`: `ˌalɪɡˈzɑːndə`. Alamoth and Alemeth need Wiktionary lookup before test; never invent IPA.
+- Do not repeat Alammelech or earlier completed original audit items. Always resume from this cursor and select the next three eligible entries in alphabetical order, skipping ordinary common words.
+
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. Include proper names and uncommon/non-common vocabulary. Ordinary common words are excluded, **except** when they occur as part of a hyphenated form, compound, or multiword expression that functions as one spoken unit. Include suffix/inflected forms and plurals when their pronunciation is not safely predictable, as well as unusual compounds and joined forms. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
 
@@ -68,7 +76,7 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - `base44/shared/speechText.ts` — spoken-text generation and IPA/respelling handling.
 
 ## Current handoff state
-- User has explicitly corrected the workflow: **alphabetical order**, in **batches of three**.
+- User has explicitly corrected the workflow: **alphabetical order**, in **batches of three**. Original audit cursor is **Alammelech**; see corrected cursor above.
 - User's stated next name is typed as **“Abemlieach”**. This spelling did not appear in the repository search. It may be a typo for **Abimelech**, but do not silently correct it; confirm the intended exact Bible-name spelling before generating a sample.
 - The previous assistant's proposed batch (Alammelech, Alexandrians, Aliah) was not confirmed as the active batch; user corrected the next item to “Abemlieach”. Do not continue from Alamoth or assume that earlier proposed list.
 - GitHub inspection previously found:
@@ -79,4 +87,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-Continue the alphabetical inventory after Abimelech, selecting the next three exact entries from the GitHub Bible-name inventory. For any name with multiple stored representations, show and test each stored representation plus Wiktionary IPA where present. Continue maintaining this file after each batch so another chat can resume accurately.
+Continue the original alphabetical inventory after Alammelech with Alamoth, Alemeth, Alexander. Inspect existing GitHub IPA/respelling and Wiktionary records for each before producing UK English audio samples. Continue maintaining this file after each batch.
