@@ -739,9 +739,39 @@
       "review": "approved",
       "playback_text": "Aijalon",
       "ipa_status": "pending verification"
+    },
+    "ain": {
+      "word": "Ain",
+      "review": "approved",
+      "playback_text": "Ain",
+      "ipa_status": "pending verification"
+    },
+    "ajah": {
+      "word": "Ajah",
+      "review": "approved",
+      "playback_text": "Ajah",
+      "ipa_status": "pending verification"
+    },
+    "ajalon": {
+      "word": "Ajalon",
+      "review": "approved",
+      "playback_text": "Ajalon",
+      "ipa_status": "pending verification"
+    },
+    "akan": {
+      "word": "Akan",
+      "review": "approved",
+      "playback_text": "Akan",
+      "ipa_status": "pending verification"
+    },
+    "akkub": {
+      "word": "Akkub",
+      "review": "approved",
+      "playback_text": "Akkub",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ain",
+  "next_word": "Akrabbim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
