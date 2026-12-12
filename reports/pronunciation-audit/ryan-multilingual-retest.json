@@ -1069,9 +1069,39 @@
       "review": "approved",
       "playback_text": "Amok",
       "ipa_status": "pending verification"
+    },
+    "amon": {
+      "word": "Amon",
+      "review": "approved",
+      "playback_text": "Amon",
+      "ipa_status": "pending verification"
+    },
+    "amorite": {
+      "word": "Amorite",
+      "review": "approved",
+      "playback_text": "Amorite",
+      "ipa_status": "pending verification"
+    },
+    "amorites": {
+      "word": "Amorites",
+      "review": "approved",
+      "playback_text": "Amorites",
+      "ipa_status": "pending verification"
+    },
+    "amos": {
+      "word": "Amos",
+      "review": "approved",
+      "playback_text": "Amos",
+      "ipa_status": "pending verification"
+    },
+    "amoz": {
+      "word": "Amoz",
+      "review": "approved",
+      "playback_text": "ay-moz",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Amon",
+  "next_word": "Amphipolis",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
