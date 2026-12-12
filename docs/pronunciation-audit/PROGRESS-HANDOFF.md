@@ -114,9 +114,11 @@ Last updated: 2026-12-12
 
 ## Next voice batch — Amad / Amalekite / Amalekites
 - **Amad** — still pending from prior batch; existing GitHub respelling `AY-mad` in `bibleNameReadings.ts`. Wiktionary search result for lowercase `amad` is Middle English/common adjective, not the biblical proper name, so do not apply its IPA to the Bible name.
-- **Amalekite** — user directs using the same root pronunciation as the existing GitHub respelling for Amalekites (`uh-MAL-uh-kites`), with the singular `-ite` ending: `uh-MAL-uh-kite`. Corrected UK English sample is pending approval. This is root-based TTS guidance, not sourced IPA.
+- **Amalekite** — user directed using the same root pronunciation as the existing GitHub respelling for Amalekites (`uh-MAL-uh-kites`), with the singular `-ite` ending: `uh-MAL-uh-kite`; user approved the corrected UK English sample on 2026-12-12. Canonical approval. This is root-based TTS guidance, not sourced IPA.
 - **Amalekites** — existing GitHub respelling `uh-MAL-uh-kites` in `speechText.ts`; Wiktionary singular entry identifies it as the plural. Preserve existing respelling for the audio test; no separate English IPA found in the inspected Wiktionary page.
 - These are test targets; none approved yet. Amal and Amalek remain canonically approved. Continue after this batch with Amam.
+
+- **Amalekite approval:** user explicitly approved the corrected UK English sample on 2026-12-12. Canonical approval. The current batch still has Amad and Amalekites pending; do not mark the whole batch complete until both are approved or corrected.
 
 ## Purpose
 Audit pronunciation across the complete 66-book Bible text in alphabetical batches of three. First cover proper names and uncommon/non-common vocabulary, including suffix/inflected forms, plurals, hyphenated forms, compounds, and multiword expressions functioning as one spoken unit. Also include ordinary common words when they have materially different senses or context-dependent pronunciations/meanings that could affect spoken delivery. After this first pass is complete, perform a separate pass for all common names. Do not omit common-word homographs/polysemes from the sense-specific pass. The goal is to verify actual recorded/TTS audio, not merely accept a voice engine's default guess.
