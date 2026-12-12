@@ -447,6 +447,10 @@ export const IPA_NAMES: Record<string, string> = {
   ahava: 'ˈeɪheɪvə',
   ahavas: 'ˈeɪheɪvəz',
   // Listener-approved name readings, shared by recorder and native bundles.
+  ahithophel: 'a high thoh fell',
+  ahithophels: 'a high thoh fells',
+  ahitub: 'a high tub',
+  ahitubs: 'a high tubs',
   ahishar: 'a high shah',
   ahishars: 'a high shahs',
   ahisamach: 'uh high sa mack',
