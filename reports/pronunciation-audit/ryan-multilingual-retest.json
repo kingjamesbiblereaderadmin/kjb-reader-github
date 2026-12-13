@@ -2932,9 +2932,27 @@
       "review": "approved",
       "playback_text": "Beraiah",
       "ipa_status": "pending verification"
+    },
+    "berechiah": {
+      "word": "Berechiah",
+      "review": "approved",
+      "playback_text": "Berechiah",
+      "ipa_status": "pending verification"
+    },
+    "bered": {
+      "word": "Bered",
+      "review": "approved",
+      "playback_text": "Bered",
+      "ipa_status": "pending verification"
+    },
+    "beri": {
+      "word": "Beri",
+      "review": "approved",
+      "playback_text": "Beri",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Berechiah",
+  "next_word": "Beriah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
