@@ -2065,9 +2065,27 @@
       "review": "approved",
       "playback_text": "Athenian",
       "ipa_status": "pending verification"
+    },
+    "athenians": {
+      "word": "Athenians",
+      "review": "approved",
+      "playback_text": "Athenians",
+      "ipa_status": "pending verification"
+    },
+    "athens": {
+      "word": "Athens",
+      "review": "approved",
+      "playback_text": "Athens",
+      "ipa_status": "pending verification"
+    },
+    "athlai": {
+      "word": "Athlai",
+      "review": "approved",
+      "playback_text": "Athlai",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Athenians",
+  "next_word": "Attai",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
