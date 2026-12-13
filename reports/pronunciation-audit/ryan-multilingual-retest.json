@@ -3328,9 +3328,27 @@
       "review": "approved",
       "playback_text": "Bezai",
       "ipa_status": "pending verification"
+    },
+    "bezaleel": {
+      "word": "Bezaleel",
+      "review": "approved",
+      "playback_text": "Bezaleel",
+      "ipa_status": "pending verification"
+    },
+    "bezek": {
+      "word": "Bezek",
+      "review": "approved",
+      "playback_text": "Bezek",
+      "ipa_status": "pending verification"
+    },
+    "bezer": {
+      "word": "Bezer",
+      "review": "approved",
+      "playback_text": "Bezer",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bezaleel",
+  "next_word": "Bichri",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
