@@ -3400,9 +3400,27 @@
       "review": "approved",
       "playback_text": "Bileam",
       "ipa_status": "pending verification"
+    },
+    "bilgai": {
+      "word": "Bilgai",
+      "review": "approved",
+      "playback_text": "Bilgai",
+      "ipa_status": "pending verification"
+    },
+    "bilhah": {
+      "word": "Bilhah",
+      "review": "approved",
+      "playback_text": "Bilhah",
+      "ipa_status": "pending verification"
+    },
+    "bilhan": {
+      "word": "Bilhan",
+      "review": "approved",
+      "playback_text": "Bilhan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bilgai",
+  "next_word": "Bilshan",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
