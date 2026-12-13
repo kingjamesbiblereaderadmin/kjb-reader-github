@@ -2878,9 +2878,27 @@
       "review": "approved",
       "playback_text": "Benjamite",
       "ipa_status": "pending verification"
+    },
+    "benjamites": {
+      "word": "Benjamites",
+      "review": "approved",
+      "playback_text": "Benjamites",
+      "ipa_status": "pending verification"
+    },
+    "benoni": {
+      "word": "Benoni",
+      "review": "approved",
+      "playback_text": "Benoni",
+      "ipa_status": "pending verification"
+    },
+    "benzoheth": {
+      "word": "Benzoheth",
+      "review": "approved",
+      "playback_text": "Benzoheth",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Benjamites",
+  "next_word": "Beon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
