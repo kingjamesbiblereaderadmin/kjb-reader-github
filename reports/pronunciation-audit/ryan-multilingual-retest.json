@@ -2644,9 +2644,27 @@
       "review": "approved",
       "playback_text": "Bath-shua",
       "ipa_status": "pending verification"
+    },
+    "bath-sheba's": {
+      "word": "Bath-sheba's",
+      "review": "approved",
+      "playback_text": "Bath-sheba's",
+      "ipa_status": "pending verification"
+    },
+    "bealiah": {
+      "word": "Bealiah",
+      "review": "approved",
+      "playback_text": "Bealiah",
+      "ipa_status": "pending verification"
+    },
+    "bealoth": {
+      "word": "Bealoth",
+      "review": "approved",
+      "playback_text": "Bealoth",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bath-sheba's",
+  "next_word": "Bebai",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
