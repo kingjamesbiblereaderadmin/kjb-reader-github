@@ -2860,9 +2860,27 @@
       "review": "approved",
       "playback_text": "Benhanan",
       "ipa_status": "pending verification"
+    },
+    "beninu": {
+      "word": "Beninu",
+      "review": "approved",
+      "playback_text": "Beninu",
+      "ipa_status": "pending verification"
+    },
+    "benjamin": {
+      "word": "Benjamin",
+      "review": "approved",
+      "playback_text": "Benjamin",
+      "ipa_status": "pending verification"
+    },
+    "benjamite": {
+      "word": "Benjamite",
+      "review": "approved",
+      "playback_text": "Benjamite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beninu",
+  "next_word": "Benjamites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
