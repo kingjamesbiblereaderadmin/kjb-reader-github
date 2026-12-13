@@ -2083,9 +2083,21 @@
       "review": "approved",
       "playback_text": "Athlai",
       "ipa_status": "pending verification"
+    },
+    "attai": {
+      "word": "Attai",
+      "review": "approved",
+      "playback_text": "Attai",
+      "ipa_status": "pending verification"
+    },
+    "attalia": {
+      "word": "Attalia",
+      "review": "approved",
+      "playback_text": "at-ta-leah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Attai",
+  "next_word": "Augustus",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
