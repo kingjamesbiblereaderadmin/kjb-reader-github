@@ -2500,9 +2500,27 @@
       "review": "approved",
       "playback_text": "Baladan",
       "ipa_status": "pending verification"
+    },
+    "balak": {
+      "word": "Balak",
+      "review": "approved",
+      "playback_text": "Balak",
+      "ipa_status": "pending verification"
+    },
+    "bamah": {
+      "word": "Bamah",
+      "review": "approved",
+      "playback_text": "Bamah",
+      "ipa_status": "pending verification"
+    },
+    "bamoth": {
+      "word": "Bamoth",
+      "review": "approved",
+      "playback_text": "Bamoth",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Balak",
+  "next_word": "Bamoth-baal",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
