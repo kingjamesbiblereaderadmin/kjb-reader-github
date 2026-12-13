@@ -2284,24 +2284,24 @@
     },
     "baalah": {
       "word": "Baalah",
-      "review": "pending_retest",
-      "playback_text": "Baal-ah",
+      "review": "approved",
+      "playback_text": "Baalah",
       "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "previous_playback_text": "Baal-ah"
     },
     "baalath": {
       "word": "Baalath",
-      "review": "pending_retest",
-      "playback_text": "Baal-ath",
+      "review": "approved",
+      "playback_text": "Baalath",
       "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "previous_playback_text": "Baal-ath"
     },
     "baalath-beer": {
       "word": "Baalath-beer",
-      "review": "pending_retest",
-      "playback_text": "Baal-ath-beer",
+      "review": "approved",
+      "playback_text": "Baalath-beer",
       "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "previous_playback_text": "Baal-ath-beer"
     },
     "baal-berith": {
       "word": "Baal-berith",
@@ -2430,7 +2430,7 @@
       "retest_reason": "User reported wrong voice"
     }
   },
-  "next_word": "Baalah",
+  "next_word": "Baal-berith",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
