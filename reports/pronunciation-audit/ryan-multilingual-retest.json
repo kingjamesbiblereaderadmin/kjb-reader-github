@@ -2446,9 +2446,27 @@
       "review": "approved",
       "playback_text": "Babylon",
       "ipa_status": "pending verification"
+    },
+    "babylonian": {
+      "word": "Babylonian",
+      "review": "approved",
+      "playback_text": "Babylonian",
+      "ipa_status": "pending verification"
+    },
+    "babylonians": {
+      "word": "Babylonians",
+      "review": "approved",
+      "playback_text": "Babylonians",
+      "ipa_status": "pending verification"
+    },
+    "baca": {
+      "word": "Baca",
+      "review": "approved",
+      "playback_text": "Baca",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Babylonian",
+  "next_word": "Baharumite",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
