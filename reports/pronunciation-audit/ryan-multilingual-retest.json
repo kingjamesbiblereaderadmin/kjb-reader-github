@@ -2698,9 +2698,27 @@
       "review": "approved",
       "playback_text": "Beeliada",
       "ipa_status": "pending verification"
+    },
+    "beelzebub": {
+      "word": "Beelzebub",
+      "review": "approved",
+      "playback_text": "Beelzebub",
+      "ipa_status": "pending verification"
+    },
+    "beer": {
+      "word": "Beer",
+      "review": "approved",
+      "playback_text": "Bee-er",
+      "ipa_status": "pending verification"
+    },
+    "beera": {
+      "word": "Beera",
+      "review": "approved",
+      "playback_text": "Beera",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beelzebub",
+  "next_word": "Beerah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
