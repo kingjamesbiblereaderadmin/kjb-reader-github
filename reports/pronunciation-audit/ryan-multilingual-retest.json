@@ -2353,9 +2353,27 @@
       "review": "approved",
       "playback_text": "Baalim",
       "ipa_status": "pending verification"
+    },
+    "baalis": {
+      "word": "Baalis",
+      "review": "approved",
+      "playback_text": "Baal-is",
+      "ipa_status": "pending verification"
+    },
+    "baal-meon": {
+      "word": "Baal-meon",
+      "review": "approved",
+      "playback_text": "Baal-meon",
+      "ipa_status": "pending verification"
+    },
+    "baal-peor": {
+      "word": "Baal-peor",
+      "review": "approved",
+      "playback_text": "Baal-pee-or",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baalis",
+  "next_word": "Baal-perazim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
