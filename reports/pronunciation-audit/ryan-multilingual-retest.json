@@ -1909,9 +1909,69 @@
       "review": "approved",
       "playback_text": "Asia",
       "ipa_status": "pending verification"
+    },
+    "asiel": {
+      "word": "Asiel",
+      "review": "approved",
+      "playback_text": "Asiel",
+      "ipa_status": "pending verification"
+    },
+    "askelon": {
+      "word": "Askelon",
+      "review": "approved",
+      "playback_text": "Askelon",
+      "ipa_status": "pending verification"
+    },
+    "asnappar": {
+      "word": "Asnappar",
+      "review": "approved",
+      "playback_text": "Asnappar",
+      "ipa_status": "pending verification"
+    },
+    "aspatha": {
+      "word": "Aspatha",
+      "review": "approved",
+      "playback_text": "Aspatha",
+      "ipa_status": "pending verification"
+    },
+    "asriel": {
+      "word": "Asriel",
+      "review": "approved",
+      "playback_text": "Asriel",
+      "ipa_status": "pending verification"
+    },
+    "asrielites": {
+      "word": "Asrielites",
+      "review": "approved",
+      "playback_text": "Asrielites",
+      "ipa_status": "pending verification"
+    },
+    "asshur": {
+      "word": "Asshur",
+      "review": "approved",
+      "playback_text": "Asshur",
+      "ipa_status": "pending verification"
+    },
+    "asshurim": {
+      "word": "Asshurim",
+      "review": "approved",
+      "playback_text": "Asshurim",
+      "ipa_status": "pending verification"
+    },
+    "assir": {
+      "word": "Assir",
+      "review": "approved",
+      "playback_text": "as-seer",
+      "ipa_status": "pending verification"
+    },
+    "assos": {
+      "word": "Assos",
+      "review": "approved",
+      "playback_text": "as-sos",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Asiel",
+  "next_word": "Assur",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
