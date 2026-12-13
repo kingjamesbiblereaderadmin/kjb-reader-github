@@ -3508,9 +3508,27 @@
       "review": "approved",
       "playback_text": "Boaz",
       "ipa_status": "pending verification"
+    },
+    "bochim": {
+      "word": "Bochim",
+      "review": "approved",
+      "playback_text": "Bochim",
+      "ipa_status": "pending verification"
+    },
+    "bocheru": {
+      "word": "Bocheru",
+      "review": "approved",
+      "playback_text": "Bocheru",
+      "ipa_status": "pending verification"
+    },
+    "bohan": {
+      "word": "Bohan",
+      "review": "approved",
+      "playback_text": "Bohan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bochim",
+  "next_word": "Bozrah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
