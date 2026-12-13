@@ -3616,9 +3616,27 @@
       "review": "approved",
       "playback_text": "Caiaphas",
       "ipa_status": "pending verification"
+    },
+    "cain": {
+      "word": "Cain",
+      "review": "approved",
+      "playback_text": "Cain",
+      "ipa_status": "pending verification"
+    },
+    "cainan": {
+      "word": "Cainan",
+      "review": "approved",
+      "playback_text": "Cainan",
+      "ipa_status": "pending verification"
+    },
+    "calah": {
+      "word": "Calah",
+      "review": "approved",
+      "playback_text": "Calah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Cain",
+  "next_word": "Calcol",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
