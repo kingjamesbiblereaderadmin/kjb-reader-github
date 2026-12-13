@@ -2914,9 +2914,27 @@
       "review": "approved",
       "playback_text": "Bera",
       "ipa_status": "pending verification"
+    },
+    "berachah": {
+      "word": "Berachah",
+      "review": "approved",
+      "playback_text": "Berachah",
+      "ipa_status": "pending verification"
+    },
+    "berachiah": {
+      "word": "Berachiah",
+      "review": "approved",
+      "playback_text": "Berachiah",
+      "ipa_status": "pending verification"
+    },
+    "beraiah": {
+      "word": "Beraiah",
+      "review": "approved",
+      "playback_text": "Beraiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Berachah",
+  "next_word": "Berechiah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
