@@ -2536,9 +2536,27 @@
       "review": "approved",
       "playback_text": "Barabbas",
       "ipa_status": "pending verification"
+    },
+    "barachel": {
+      "word": "Barachel",
+      "review": "approved",
+      "playback_text": "Barachel",
+      "ipa_status": "pending verification"
+    },
+    "barachias": {
+      "word": "Barachias",
+      "review": "approved",
+      "playback_text": "Barachias",
+      "ipa_status": "pending verification"
+    },
+    "barak": {
+      "word": "Barak",
+      "review": "approved",
+      "playback_text": "Barak",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Barachel",
+  "next_word": "Barhumite",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
