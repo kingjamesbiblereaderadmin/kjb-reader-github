@@ -3202,9 +3202,27 @@
       "review": "approved",
       "playback_text": "Beth-lehem-judah",
       "ipa_status": "pending verification"
+    },
+    "beth-marcaboth": {
+      "word": "Beth-marcaboth",
+      "review": "approved",
+      "playback_text": "Beth-marcaboth",
+      "ipa_status": "pending verification"
+    },
+    "beth-meon": {
+      "word": "Beth-meon",
+      "review": "approved",
+      "playback_text": "Beth-meon",
+      "ipa_status": "pending verification"
+    },
+    "beth-nimrah": {
+      "word": "Beth-nimrah",
+      "review": "approved",
+      "playback_text": "Beth-nimrah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-marcaboth",
+  "next_word": "Beth-palet",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
