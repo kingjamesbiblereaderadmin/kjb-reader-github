@@ -2173,9 +2173,27 @@
       "review": "approved",
       "playback_text": "Azbuk",
       "ipa_status": "pending verification"
+    },
+    "azekah": {
+      "word": "Azekah",
+      "review": "approved",
+      "playback_text": "Aze-ka",
+      "ipa_status": "pending verification"
+    },
+    "azel": {
+      "word": "Azel",
+      "review": "approved",
+      "playback_text": "Ah-zel",
+      "ipa_status": "pending verification"
+    },
+    "azem": {
+      "word": "Azem",
+      "review": "approved",
+      "playback_text": "Azem",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azekah",
+  "next_word": "Azgad",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
