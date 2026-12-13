@@ -2608,9 +2608,27 @@
       "review": "approved",
       "playback_text": "Baruch",
       "ipa_status": "pending verification"
+    },
+    "barzillai": {
+      "word": "Barzillai",
+      "review": "approved",
+      "playback_text": "Barzillai",
+      "ipa_status": "pending verification"
+    },
+    "bashan": {
+      "word": "Bashan",
+      "review": "approved",
+      "playback_text": "Bashan",
+      "ipa_status": "pending verification"
+    },
+    "bashan-havoth-jair": {
+      "word": "Bashan-havoth-jair",
+      "review": "approved",
+      "playback_text": "Bashan-havoth-jair",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Barzillai",
+  "next_word": "Bashemath",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
