@@ -1091,6 +1091,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "dalmatia": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Dalmatia",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "dalphon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Dalphon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "damaris": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Damaris",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
