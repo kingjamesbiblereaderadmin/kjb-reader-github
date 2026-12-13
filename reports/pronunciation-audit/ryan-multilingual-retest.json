@@ -2716,9 +2716,27 @@
       "review": "approved",
       "playback_text": "Beera",
       "ipa_status": "pending verification"
+    },
+    "beerah": {
+      "word": "Beerah",
+      "review": "approved",
+      "playback_text": "Beerah",
+      "ipa_status": "pending verification"
+    },
+    "beer-elim": {
+      "word": "Beer-elim",
+      "review": "approved",
+      "playback_text": "Beer-elim",
+      "ipa_status": "pending verification"
+    },
+    "beeri": {
+      "word": "Beeri",
+      "review": "approved",
+      "playback_text": "Beeri",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beerah",
+  "next_word": "Beer-lahai-roi",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
