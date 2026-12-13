@@ -3292,9 +3292,27 @@
       "review": "approved",
       "playback_text": "Beth-shittah",
       "ipa_status": "pending verification"
+    },
+    "beth-tappuah": {
+      "word": "Beth-tappuah",
+      "review": "approved",
+      "playback_text": "Beth-tappuah",
+      "ipa_status": "pending verification"
+    },
+    "bethuel": {
+      "word": "Bethuel",
+      "review": "approved",
+      "playback_text": "Bethuel",
+      "ipa_status": "pending verification"
+    },
+    "beth-zur": {
+      "word": "Beth-zur",
+      "review": "approved",
+      "playback_text": "Beth-zur",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-tappuah",
+  "next_word": "Betonim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
