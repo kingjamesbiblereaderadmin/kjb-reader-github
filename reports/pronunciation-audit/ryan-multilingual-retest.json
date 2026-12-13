@@ -2395,27 +2395,24 @@
     },
     "baal-zebub": {
       "word": "Baal-zebub",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-zebub",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-zephon": {
       "word": "Baal-zephon",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-zephon",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baana": {
       "word": "Baana",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baana",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baal-zebub",
+  "next_word": "Baanah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
