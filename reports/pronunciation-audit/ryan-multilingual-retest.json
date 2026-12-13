@@ -2245,9 +2245,27 @@
       "review": "approved",
       "playback_text": "Azriel",
       "ipa_status": "pending verification"
+    },
+    "azrikam": {
+      "word": "Azrikam",
+      "review": "approved",
+      "playback_text": "Azrikam",
+      "ipa_status": "pending verification"
+    },
+    "azubah": {
+      "word": "Azubah",
+      "review": "approved",
+      "playback_text": "Azubah",
+      "ipa_status": "pending verification"
+    },
+    "azur": {
+      "word": "Azur",
+      "review": "approved",
+      "playback_text": "Azur",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azrikam",
+  "next_word": "Azzan",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
