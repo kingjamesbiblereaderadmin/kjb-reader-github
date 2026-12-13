@@ -3544,9 +3544,27 @@
       "review": "approved",
       "playback_text": "Bukkiah",
       "ipa_status": "pending verification"
+    },
+    "bul": {
+      "word": "Bul",
+      "review": "approved",
+      "playback_text": "Bul",
+      "ipa_status": "pending verification"
+    },
+    "bunah": {
+      "word": "Bunah",
+      "review": "approved",
+      "playback_text": "Bunah",
+      "ipa_status": "pending verification"
+    },
+    "bunni": {
+      "word": "Bunni",
+      "review": "approved",
+      "playback_text": "Bunni",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bul",
+  "next_word": "Buz",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
