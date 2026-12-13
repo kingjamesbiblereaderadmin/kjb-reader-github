@@ -2842,9 +2842,27 @@
       "review": "approved",
       "playback_text": "Benejaakan",
       "ipa_status": "pending verification"
+    },
+    "benhadad": {
+      "word": "Benhadad",
+      "review": "approved",
+      "playback_text": "Ben-ha-dad",
+      "ipa_status": "pending verification"
+    },
+    "benhail": {
+      "word": "Benhail",
+      "review": "approved",
+      "playback_text": "Benhail",
+      "ipa_status": "pending verification"
+    },
+    "benhanan": {
+      "word": "Benhanan",
+      "review": "approved",
+      "playback_text": "Benhanan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Benhadad",
+  "next_word": "Beninu",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
