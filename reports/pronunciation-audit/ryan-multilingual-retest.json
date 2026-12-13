@@ -2191,9 +2191,27 @@
       "review": "approved",
       "playback_text": "Azem",
       "ipa_status": "pending verification"
+    },
+    "azgad": {
+      "word": "Azgad",
+      "review": "approved",
+      "playback_text": "Azgad",
+      "ipa_status": "pending verification"
+    },
+    "aziel": {
+      "word": "Aziel",
+      "review": "approved",
+      "playback_text": "ah-zee-el",
+      "ipa_status": "pending verification"
+    },
+    "aziza": {
+      "word": "Aziza",
+      "review": "approved",
+      "playback_text": "Azi-za",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azgad",
+  "next_word": "Azmaveth",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
