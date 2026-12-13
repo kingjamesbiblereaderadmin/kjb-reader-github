@@ -3418,9 +3418,27 @@
       "review": "approved",
       "playback_text": "Bilhan",
       "ipa_status": "pending verification"
+    },
+    "bilshan": {
+      "word": "Bilshan",
+      "review": "approved",
+      "playback_text": "Bilshan",
+      "ipa_status": "pending verification"
+    },
+    "bimhal": {
+      "word": "Bimhal",
+      "review": "approved",
+      "playback_text": "Bimhal",
+      "ipa_status": "pending verification"
+    },
+    "binea": {
+      "word": "Binea",
+      "review": "approved",
+      "playback_text": "Binea",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bilshan",
+  "next_word": "Binnui",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
