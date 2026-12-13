@@ -3058,9 +3058,27 @@
       "review": "approved",
       "playback_text": "Beth-aven",
       "ipa_status": "pending verification"
+    },
+    "beth-azmaveth": {
+      "word": "Beth-azmaveth",
+      "review": "approved",
+      "playback_text": "Beth-azmaveth",
+      "ipa_status": "pending verification"
+    },
+    "beth-baal-meon": {
+      "word": "Beth-baal-meon",
+      "review": "approved",
+      "playback_text": "Beth-baal-meon",
+      "ipa_status": "pending verification"
+    },
+    "beth-barah": {
+      "word": "Beth-barah",
+      "review": "approved",
+      "playback_text": "Beth-barah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-azmaveth",
+  "next_word": "Beth-birei",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
