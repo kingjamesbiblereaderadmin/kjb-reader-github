@@ -3256,9 +3256,27 @@
       "review": "approved",
       "playback_text": "Beth-rapha",
       "ipa_status": "pending verification"
+    },
+    "beth-rehob": {
+      "word": "Beth-rehob",
+      "review": "approved",
+      "playback_text": "Beth-rehob",
+      "ipa_status": "pending verification"
+    },
+    "bethsaida": {
+      "word": "Bethsaida",
+      "review": "approved",
+      "playback_text": "Bethsaida",
+      "ipa_status": "pending verification"
+    },
+    "beth-shan": {
+      "word": "Beth-shan",
+      "review": "approved",
+      "playback_text": "Beth-shan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-rehob",
+  "next_word": "Beth-shemesh",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
