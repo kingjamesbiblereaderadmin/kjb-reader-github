@@ -3562,9 +3562,27 @@
       "review": "approved",
       "playback_text": "Bunni",
       "ipa_status": "pending verification"
+    },
+    "buz": {
+      "word": "Buz",
+      "review": "approved",
+      "playback_text": "Buz",
+      "ipa_status": "pending verification"
+    },
+    "buzi": {
+      "word": "Buzi",
+      "review": "approved",
+      "playback_text": "Buzi",
+      "ipa_status": "pending verification"
+    },
+    "buzite": {
+      "word": "Buzite",
+      "review": "approved",
+      "playback_text": "Buzite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Buz",
+  "next_word": "Cabbon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
