@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "instructions": "Update this register after each listener approval, including unchanged readings. Verify dictionary values against shared and native sources; never mark recorded audio verified without checking regenerated playback. Entries absent from this register are not necessarily unreviewed; historical approvals require reconciliation.",
   "entries": {
     "aaron": {
@@ -1018,6 +1018,30 @@
       "recorded_audio": "unverified",
       "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
       "retest_status": "pending_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amam": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "A-mam",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-13",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amana": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amana",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-13",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amariah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amariah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-13",
+      "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
     }
   },
