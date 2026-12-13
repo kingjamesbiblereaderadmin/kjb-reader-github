@@ -1699,9 +1699,39 @@
       "review": "approved",
       "playback_text": "ar-fax-ad",
       "ipa_status": "pending verification"
+    },
+    "artaxerxes": {
+      "word": "Artaxerxes",
+      "review": "approved",
+      "playback_text": "Artaxerxes",
+      "ipa_status": "pending verification"
+    },
+    "artemas": {
+      "word": "Artemas",
+      "review": "approved",
+      "playback_text": "Artemas",
+      "ipa_status": "pending verification"
+    },
+    "arumah": {
+      "word": "Arumah",
+      "review": "approved",
+      "playback_text": "Arumah",
+      "ipa_status": "pending verification"
+    },
+    "arvad": {
+      "word": "Arvad",
+      "review": "approved",
+      "playback_text": "Arvad",
+      "ipa_status": "pending verification"
+    },
+    "arvadite": {
+      "word": "Arvadite",
+      "review": "approved",
+      "playback_text": "Arvadite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Artaxerxes",
+  "next_word": "Arza",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
@@ -1712,6 +1742,6 @@
     ],
     "method": "Review actual attested forms across all 66 books; test distinct readings in verse context; do not infer approval of variants from root approval alone.",
     "coverage_status": "Inventory reconciliation pending",
-    "batch_size": 5
+    "batch_size": 10
   }
 }
