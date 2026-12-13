@@ -3274,9 +3274,27 @@
       "review": "approved",
       "playback_text": "Beth-shan",
       "ipa_status": "pending verification"
+    },
+    "beth-shemesh": {
+      "word": "Beth-shemesh",
+      "review": "approved",
+      "playback_text": "Beth-shemesh",
+      "ipa_status": "pending verification"
+    },
+    "beth-shemite": {
+      "word": "Beth-shemite",
+      "review": "approved",
+      "playback_text": "Beth-shemite",
+      "ipa_status": "pending verification"
+    },
+    "beth-shittah": {
+      "word": "Beth-shittah",
+      "review": "approved",
+      "playback_text": "Beth-shittah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-shemesh",
+  "next_word": "Beth-tappuah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
