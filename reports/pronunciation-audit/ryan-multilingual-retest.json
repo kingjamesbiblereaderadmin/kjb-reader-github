@@ -2428,9 +2428,27 @@
       "review": "approved",
       "playback_text": "Baaseiah",
       "ipa_status": "pending verification"
+    },
+    "baasha": {
+      "word": "Baasha",
+      "review": "approved",
+      "playback_text": "Baa-shah",
+      "ipa_status": "pending verification"
+    },
+    "babel": {
+      "word": "Babel",
+      "review": "approved",
+      "playback_text": "Babel",
+      "ipa_status": "pending verification"
+    },
+    "babylon": {
+      "word": "Babylon",
+      "review": "approved",
+      "playback_text": "Babylon",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baasha",
+  "next_word": "Babylonian",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
