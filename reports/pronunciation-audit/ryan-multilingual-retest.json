@@ -2734,9 +2734,27 @@
       "review": "approved",
       "playback_text": "Beeri",
       "ipa_status": "pending verification"
+    },
+    "beer-lahai-roi": {
+      "word": "Beer-lahai-roi",
+      "review": "approved",
+      "playback_text": "Beer-lahai-roi",
+      "ipa_status": "pending verification"
+    },
+    "beeroth": {
+      "word": "Beeroth",
+      "review": "approved",
+      "playback_text": "Beeroth",
+      "ipa_status": "pending verification"
+    },
+    "beerothite": {
+      "word": "Beerothite",
+      "review": "approved",
+      "playback_text": "Beerothite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beer-lahai-roi",
+  "next_word": "Beerothites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
