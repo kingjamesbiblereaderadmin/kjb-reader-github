@@ -2572,9 +2572,27 @@
       "review": "approved",
       "playback_text": "Bar-Jesus",
       "ipa_status": "pending verification"
+    },
+    "bar-jona": {
+      "word": "Bar-jona",
+      "review": "approved",
+      "playback_text": "Bar-jona",
+      "ipa_status": "pending verification"
+    },
+    "barnabas": {
+      "word": "Barnabas",
+      "review": "approved",
+      "playback_text": "Barnabas",
+      "ipa_status": "pending verification"
+    },
+    "barsabas": {
+      "word": "Barsabas",
+      "review": "approved",
+      "playback_text": "Barsabas",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bar-jona",
+  "next_word": "Bartholomew",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
