@@ -1729,9 +1729,69 @@
       "review": "approved",
       "playback_text": "Arvadite",
       "ipa_status": "pending verification"
+    },
+    "arza": {
+      "word": "Arza",
+      "review": "approved",
+      "playback_text": "ar-zah",
+      "ipa_status": "pending verification"
+    },
+    "asa": {
+      "word": "Asa",
+      "review": "approved",
+      "playback_text": "ay-sah",
+      "ipa_status": "pending verification"
+    },
+    "asahel": {
+      "word": "Asahel",
+      "review": "approved",
+      "playback_text": "ay-sah-hel",
+      "ipa_status": "pending verification"
+    },
+    "asahiah": {
+      "word": "Asahiah",
+      "review": "approved",
+      "playback_text": "Asahiah",
+      "ipa_status": "pending verification"
+    },
+    "asaiah": {
+      "word": "Asaiah",
+      "review": "approved",
+      "playback_text": "Asaiah",
+      "ipa_status": "pending verification"
+    },
+    "asaph": {
+      "word": "Asaph",
+      "review": "approved",
+      "playback_text": "Asaph",
+      "ipa_status": "pending verification"
+    },
+    "asareel": {
+      "word": "Asareel",
+      "review": "approved",
+      "playback_text": "ah-sah-ree-el",
+      "ipa_status": "pending verification"
+    },
+    "asenath": {
+      "word": "Asenath",
+      "review": "approved",
+      "playback_text": "Asenath",
+      "ipa_status": "pending verification"
+    },
+    "ashan": {
+      "word": "Ashan",
+      "review": "approved",
+      "playback_text": "Ashan",
+      "ipa_status": "pending verification"
+    },
+    "ashbel": {
+      "word": "Ashbel",
+      "review": "approved",
+      "playback_text": "Ashbel",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Arza",
+  "next_word": "Ashbelites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
