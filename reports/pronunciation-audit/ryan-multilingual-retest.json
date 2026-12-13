@@ -2047,9 +2047,27 @@
       "review": "approved",
       "playback_text": "Athaiah",
       "ipa_status": "pending verification"
+    },
+    "athaliah": {
+      "word": "Athaliah",
+      "review": "approved",
+      "playback_text": "ahthaleeah",
+      "ipa_status": "pending verification"
+    },
+    "atharim": {
+      "word": "Atharim",
+      "review": "approved",
+      "playback_text": "Atharim",
+      "ipa_status": "pending verification"
+    },
+    "athenian": {
+      "word": "Athenian",
+      "review": "approved",
+      "playback_text": "Athenian",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Athaliah",
+  "next_word": "Athenians",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
