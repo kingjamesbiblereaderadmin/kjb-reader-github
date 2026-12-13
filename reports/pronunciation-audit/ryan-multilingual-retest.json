@@ -2095,9 +2095,15 @@
       "review": "approved",
       "playback_text": "at-ta-leah",
       "ipa_status": "pending verification"
+    },
+    "augustus": {
+      "word": "Augustus",
+      "review": "approved",
+      "playback_text": "uh-gust-us",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Augustus",
+  "next_word": "Ava",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
