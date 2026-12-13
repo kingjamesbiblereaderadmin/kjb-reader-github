@@ -1789,9 +1789,69 @@
       "review": "approved",
       "playback_text": "Ashbel",
       "ipa_status": "pending verification"
+    },
+    "ashbelites": {
+      "word": "Ashbelites",
+      "review": "approved",
+      "playback_text": "Ashbelites",
+      "ipa_status": "pending verification"
+    },
+    "ashchenaz": {
+      "word": "Ashchenaz",
+      "review": "approved",
+      "playback_text": "Ashchenaz",
+      "ipa_status": "pending verification"
+    },
+    "ashdod": {
+      "word": "Ashdod",
+      "review": "approved",
+      "playback_text": "Ashdod",
+      "ipa_status": "pending verification"
+    },
+    "ashdodites": {
+      "word": "Ashdodites",
+      "review": "approved",
+      "playback_text": "Ashdodites",
+      "ipa_status": "pending verification"
+    },
+    "asher": {
+      "word": "Asher",
+      "review": "approved",
+      "playback_text": "Asher",
+      "ipa_status": "pending verification"
+    },
+    "asherites": {
+      "word": "Asherites",
+      "review": "approved",
+      "playback_text": "Asherites",
+      "ipa_status": "pending verification"
+    },
+    "ashima": {
+      "word": "Ashima",
+      "review": "approved",
+      "playback_text": "Ashima",
+      "ipa_status": "pending verification"
+    },
+    "ashkelon": {
+      "word": "Ashkelon",
+      "review": "approved",
+      "playback_text": "Ashkelon",
+      "ipa_status": "pending verification"
+    },
+    "ashkenaz": {
+      "word": "Ashkenaz",
+      "review": "approved",
+      "playback_text": "Ashkenaz",
+      "ipa_status": "pending verification"
+    },
+    "ashnah": {
+      "word": "Ashnah",
+      "review": "approved",
+      "playback_text": "Ashnah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ashbelites",
+  "next_word": "Ashpenaz",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
