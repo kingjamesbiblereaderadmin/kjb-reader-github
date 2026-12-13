@@ -3454,9 +3454,27 @@
       "review": "approved",
       "playback_text": "Birzavith",
       "ipa_status": "pending verification"
+    },
+    "bishlam": {
+      "word": "Bishlam",
+      "review": "approved",
+      "playback_text": "Bishlam",
+      "ipa_status": "pending verification"
+    },
+    "bithiah": {
+      "word": "Bithiah",
+      "review": "approved",
+      "playback_text": "Bithiah",
+      "ipa_status": "pending verification"
+    },
+    "bithron": {
+      "word": "Bithron",
+      "review": "approved",
+      "playback_text": "Bithron",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bishlam",
+  "next_word": "Bithynia",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
