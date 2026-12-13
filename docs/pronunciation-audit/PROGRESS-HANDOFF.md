@@ -189,3 +189,5 @@ Amam (`A-mam`), Amana (original), and Amariah (original) explicitly approved 202
 
 ### Recovered approvals (2026-12-13)
 Crescens: `Creesherns`; Cyrene: `Sighreen`. Explicitly approved and saved in listener register commit 66d1f9b49703f82ed25ee291fd0e73dddfbc51be. Amminadab remains under review. No change to sequential checkpoint.
+
+Amminadab: `Ahminnadab` explicitly approved and verified in listener register commit 1a97fa44f239612644576961300fb838d1435be2. Review paused for the night; sequential checkpoint unchanged.
