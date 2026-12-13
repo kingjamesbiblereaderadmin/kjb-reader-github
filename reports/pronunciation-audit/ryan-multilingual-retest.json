@@ -2359,24 +2359,21 @@
     },
     "baalis": {
       "word": "Baalis",
-      "review": "pending_retest",
-      "playback_text": "Baal-is",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "review": "approved",
+      "playback_text": "Baalis",
+      "ipa_status": "pending verification"
     },
     "baal-meon": {
       "word": "Baal-meon",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-meon",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-peor": {
       "word": "Baal-peor",
-      "review": "pending_retest",
-      "playback_text": "Baal-pee-or",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "review": "approved",
+      "playback_text": "Baal-peor",
+      "ipa_status": "pending verification"
     },
     "baal-perazim": {
       "word": "Baal-perazim",
@@ -2421,7 +2418,7 @@
       "retest_reason": "User reported wrong voice"
     }
   },
-  "next_word": "Baalis",
+  "next_word": "Baal-perazim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
