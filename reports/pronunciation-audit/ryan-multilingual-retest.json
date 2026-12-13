@@ -3472,9 +3472,27 @@
       "review": "approved",
       "playback_text": "Bithron",
       "ipa_status": "pending verification"
+    },
+    "bithynia": {
+      "word": "Bithynia",
+      "review": "approved",
+      "playback_text": "Bithynia",
+      "ipa_status": "pending verification"
+    },
+    "bizjothjah": {
+      "word": "Bizjothjah",
+      "review": "approved",
+      "playback_text": "Bizjothjah",
+      "ipa_status": "pending verification"
+    },
+    "biztha": {
+      "word": "Biztha",
+      "review": "approved",
+      "playback_text": "Biztha",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bithynia",
+  "next_word": "Blastus",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
