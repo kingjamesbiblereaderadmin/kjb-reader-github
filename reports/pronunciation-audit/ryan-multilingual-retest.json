@@ -2464,9 +2464,27 @@
       "review": "approved",
       "playback_text": "Baca",
       "ipa_status": "pending verification"
+    },
+    "baharumite": {
+      "word": "Baharumite",
+      "review": "approved",
+      "playback_text": "Baharumite",
+      "ipa_status": "pending verification"
+    },
+    "bahurim": {
+      "word": "Bahurim",
+      "review": "approved",
+      "playback_text": "Bahurim",
+      "ipa_status": "pending verification"
+    },
+    "bajith": {
+      "word": "Bajith",
+      "review": "approved",
+      "playback_text": "Bajith",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baharumite",
+  "next_word": "Balaam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
