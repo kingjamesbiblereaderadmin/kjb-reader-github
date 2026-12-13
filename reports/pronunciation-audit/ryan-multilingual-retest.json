@@ -2752,9 +2752,27 @@
       "review": "approved",
       "playback_text": "Beerothite",
       "ipa_status": "pending verification"
+    },
+    "beerothites": {
+      "word": "Beerothites",
+      "review": "approved",
+      "playback_text": "Beerothites",
+      "ipa_status": "pending verification"
+    },
+    "beer-sheba": {
+      "word": "Beer-sheba",
+      "review": "approved",
+      "playback_text": "Beer-sheba",
+      "ipa_status": "pending verification"
+    },
+    "beeshterah": {
+      "word": "Beeshterah",
+      "review": "approved",
+      "playback_text": "Beeshterah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beerothites",
+  "next_word": "Bel",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
