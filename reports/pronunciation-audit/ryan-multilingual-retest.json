@@ -3526,9 +3526,27 @@
       "review": "approved",
       "playback_text": "Bohan",
       "ipa_status": "pending verification"
+    },
+    "bozrah": {
+      "word": "Bozrah",
+      "review": "approved",
+      "playback_text": "Bozrah",
+      "ipa_status": "pending verification"
+    },
+    "bukki": {
+      "word": "Bukki",
+      "review": "approved",
+      "playback_text": "Bukki",
+      "ipa_status": "pending verification"
+    },
+    "bukkiah": {
+      "word": "Bukkiah",
+      "review": "approved",
+      "playback_text": "Bukkiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bozrah",
+  "next_word": "Bul",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
