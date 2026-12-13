@@ -2137,9 +2137,27 @@
       "review": "approved",
       "playback_text": "Azaliah",
       "ipa_status": "pending verification"
+    },
+    "azaniah": {
+      "word": "Azaniah",
+      "review": "approved",
+      "playback_text": "Azaniah",
+      "ipa_status": "pending verification"
+    },
+    "azareel": {
+      "word": "Azareel",
+      "review": "approved",
+      "playback_text": "Azareel",
+      "ipa_status": "pending verification"
+    },
+    "azariah": {
+      "word": "Azariah",
+      "review": "approved",
+      "playback_text": "Azariah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azaniah",
+  "next_word": "Azaz",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
