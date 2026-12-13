@@ -3346,9 +3346,27 @@
       "review": "approved",
       "playback_text": "Bezer",
       "ipa_status": "pending verification"
+    },
+    "bichri": {
+      "word": "Bichri",
+      "review": "approved",
+      "playback_text": "Bichri",
+      "ipa_status": "pending verification"
+    },
+    "bidkar": {
+      "word": "Bidkar",
+      "review": "approved",
+      "playback_text": "Bidkar",
+      "ipa_status": "pending verification"
+    },
+    "bigtha": {
+      "word": "Bigtha",
+      "review": "approved",
+      "playback_text": "Bigtha",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bichri",
+  "next_word": "Bigthan",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
