@@ -3394,9 +3394,15 @@
       "review": "approved",
       "playback_text": "Billgah",
       "ipa_status": "pending verification"
+    },
+    "bileam": {
+      "word": "Bileam",
+      "review": "approved",
+      "playback_text": "Bileam",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bileam",
+  "next_word": "Bilgai",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
