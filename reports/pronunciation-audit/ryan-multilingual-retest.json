@@ -2590,9 +2590,27 @@
       "review": "approved",
       "playback_text": "Barsabas",
       "ipa_status": "pending verification"
+    },
+    "bartholomew": {
+      "word": "Bartholomew",
+      "review": "approved",
+      "playback_text": "Bartholomew",
+      "ipa_status": "pending verification"
+    },
+    "bartimaeus": {
+      "word": "Bartimaeus",
+      "review": "approved",
+      "playback_text": "Bartimaeus",
+      "ipa_status": "pending verification"
+    },
+    "baruch": {
+      "word": "Baruch",
+      "review": "approved",
+      "playback_text": "Baruch",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bartholomew",
+  "next_word": "Barzillai",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
