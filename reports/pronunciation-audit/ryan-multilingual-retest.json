@@ -3436,9 +3436,27 @@
       "review": "approved",
       "playback_text": "Binea",
       "ipa_status": "pending verification"
+    },
+    "binnui": {
+      "word": "Binnui",
+      "review": "approved",
+      "playback_text": "Binnui",
+      "ipa_status": "pending verification"
+    },
+    "birsha": {
+      "word": "Birsha",
+      "review": "approved",
+      "playback_text": "Birsha",
+      "ipa_status": "pending verification"
+    },
+    "birzavith": {
+      "word": "Birzavith",
+      "review": "approved",
+      "playback_text": "Birzavith",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Binnui",
+  "next_word": "Bishlam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
