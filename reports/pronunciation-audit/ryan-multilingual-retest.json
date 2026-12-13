@@ -3184,9 +3184,27 @@
       "review": "approved",
       "playback_text": "Beth-lebaoth",
       "ipa_status": "pending verification"
+    },
+    "bethlehem": {
+      "word": "Bethlehem",
+      "review": "approved",
+      "playback_text": "Bethlehem",
+      "ipa_status": "pending verification"
+    },
+    "bethlehemite": {
+      "word": "Bethlehemite",
+      "review": "approved",
+      "playback_text": "Bethlehemite",
+      "ipa_status": "pending verification"
+    },
+    "beth-lehem-judah": {
+      "word": "Beth-lehem-judah",
+      "review": "approved",
+      "playback_text": "Beth-lehem-judah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bethlehem",
+  "next_word": "Beth-marcaboth",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
