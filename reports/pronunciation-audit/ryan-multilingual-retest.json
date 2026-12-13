@@ -2410,9 +2410,27 @@
       "review": "approved",
       "playback_text": "Baana",
       "ipa_status": "pending verification"
+    },
+    "baanah": {
+      "word": "Baanah",
+      "review": "approved",
+      "playback_text": "Baanah",
+      "ipa_status": "pending verification"
+    },
+    "baara": {
+      "word": "Baara",
+      "review": "approved",
+      "playback_text": "Baa-rah",
+      "ipa_status": "pending verification"
+    },
+    "baaseiah": {
+      "word": "Baaseiah",
+      "review": "approved",
+      "playback_text": "Baaseiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baanah",
+  "next_word": "Baasha",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
