@@ -3634,9 +3634,27 @@
       "review": "approved",
       "playback_text": "Calah",
       "ipa_status": "pending verification"
+    },
+    "calcol": {
+      "word": "Calcol",
+      "review": "approved",
+      "playback_text": "Calcol",
+      "ipa_status": "pending verification"
+    },
+    "caleb": {
+      "word": "Caleb",
+      "review": "approved",
+      "playback_text": "Caleb",
+      "ipa_status": "pending verification"
+    },
+    "caleb-ephratah": {
+      "word": "Caleb-ephratah",
+      "review": "approved",
+      "playback_text": "Caleb-ephratah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Calcol",
+  "next_word": "Calneh",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
