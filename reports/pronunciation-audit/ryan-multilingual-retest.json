@@ -2227,9 +2227,27 @@
       "review": "approved",
       "playback_text": "Aznothtabor",
       "ipa_status": "pending verification"
+    },
+    "azor": {
+      "word": "Azor",
+      "review": "approved",
+      "playback_text": "Azor",
+      "ipa_status": "pending verification"
+    },
+    "azotus": {
+      "word": "Azotus",
+      "review": "approved",
+      "playback_text": "Azotus",
+      "ipa_status": "pending verification"
+    },
+    "azriel": {
+      "word": "Azriel",
+      "review": "approved",
+      "playback_text": "Azriel",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azor",
+  "next_word": "Azrikam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
