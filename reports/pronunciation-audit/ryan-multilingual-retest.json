@@ -2662,9 +2662,27 @@
       "review": "approved",
       "playback_text": "Bealoth",
       "ipa_status": "pending verification"
+    },
+    "bebai": {
+      "word": "Bebai",
+      "review": "approved",
+      "playback_text": "Bebai",
+      "ipa_status": "pending verification"
+    },
+    "becher": {
+      "word": "Becher",
+      "review": "approved",
+      "playback_text": "Becher",
+      "ipa_status": "pending verification"
+    },
+    "bechorath": {
+      "word": "Bechorath",
+      "review": "approved",
+      "playback_text": "Bechorath",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bebai",
+  "next_word": "Bedad",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
