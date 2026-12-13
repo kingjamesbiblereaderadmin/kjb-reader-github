@@ -2323,24 +2323,21 @@
     },
     "baal-hamon": {
       "word": "Baal-hamon",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-hamon",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-hanan": {
       "word": "Baal-hanan",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-hanan",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-hazor": {
       "word": "Baal-hazor",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-hazor",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-hermon": {
       "word": "Baal-hermon",
@@ -2427,7 +2424,7 @@
       "retest_reason": "User reported wrong voice"
     }
   },
-  "next_word": "Baal-hamon",
+  "next_word": "Baal-hermon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
