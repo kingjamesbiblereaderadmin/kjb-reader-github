@@ -3382,9 +3382,21 @@
       "review": "approved",
       "playback_text": "Bigvai",
       "ipa_status": "pending verification"
+    },
+    "bildad": {
+      "word": "Bildad",
+      "review": "approved",
+      "playback_text": "Billdad",
+      "ipa_status": "pending verification"
+    },
+    "bilgah": {
+      "word": "Bilgah",
+      "review": "approved",
+      "playback_text": "Billgah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bildad",
+  "next_word": "Bileam",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
