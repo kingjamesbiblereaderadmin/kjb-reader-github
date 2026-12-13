@@ -2968,9 +2968,27 @@
       "review": "approved",
       "playback_text": "Berith",
       "ipa_status": "pending verification"
+    },
+    "bernice": {
+      "word": "Bernice",
+      "review": "approved",
+      "playback_text": "Bernice",
+      "ipa_status": "pending verification"
+    },
+    "berodach-baladan": {
+      "word": "Berodach-baladan",
+      "review": "approved",
+      "playback_text": "Berodach-baladan",
+      "ipa_status": "pending verification"
+    },
+    "berothah": {
+      "word": "Berothah",
+      "review": "approved",
+      "playback_text": "Berothah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bernice",
+  "next_word": "Berothai",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
