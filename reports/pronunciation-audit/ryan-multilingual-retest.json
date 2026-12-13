@@ -2029,9 +2029,27 @@
       "review": "approved",
       "playback_text": "Ataroth-addar",
       "ipa_status": "pending verification"
+    },
+    "ater": {
+      "word": "Ater",
+      "review": "approved",
+      "playback_text": "Ater",
+      "ipa_status": "pending verification"
+    },
+    "athach": {
+      "word": "Athach",
+      "review": "approved",
+      "playback_text": "Athach",
+      "ipa_status": "pending verification"
+    },
+    "athaiah": {
+      "word": "Athaiah",
+      "review": "approved",
+      "playback_text": "Athaiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ater",
+  "next_word": "Athaliah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
