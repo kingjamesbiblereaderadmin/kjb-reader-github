@@ -3310,9 +3310,27 @@
       "review": "approved",
       "playback_text": "Beth-zur",
       "ipa_status": "pending verification"
+    },
+    "betonim": {
+      "word": "Betonim",
+      "review": "approved",
+      "playback_text": "Betonim",
+      "ipa_status": "pending verification"
+    },
+    "beulah": {
+      "word": "Beulah",
+      "review": "approved",
+      "playback_text": "Beulah",
+      "ipa_status": "pending verification"
+    },
+    "bezai": {
+      "word": "Bezai",
+      "review": "approved",
+      "playback_text": "Bezai",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Betonim",
+  "next_word": "Bezaleel",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
