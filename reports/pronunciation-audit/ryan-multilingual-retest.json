@@ -3148,9 +3148,27 @@
       "review": "approved",
       "playback_text": "Beth-gamul",
       "ipa_status": "pending verification"
+    },
+    "beth-haccerem": {
+      "word": "Beth-haccerem",
+      "review": "approved",
+      "playback_text": "Beth-hak-eh-rem",
+      "ipa_status": "pending verification"
+    },
+    "beth-haran": {
+      "word": "Beth-haran",
+      "review": "approved",
+      "playback_text": "Beth-haran",
+      "ipa_status": "pending verification"
+    },
+    "beth-hogla": {
+      "word": "Beth-hogla",
+      "review": "approved",
+      "playback_text": "Beth-hogla",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-haccerem",
+  "next_word": "Beth-horon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
