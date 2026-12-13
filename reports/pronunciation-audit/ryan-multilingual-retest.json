@@ -2209,9 +2209,27 @@
       "review": "approved",
       "playback_text": "Azi-za",
       "ipa_status": "pending verification"
+    },
+    "azmaveth": {
+      "word": "Azmaveth",
+      "review": "approved",
+      "playback_text": "Azmaveth",
+      "ipa_status": "pending verification"
+    },
+    "azmon": {
+      "word": "Azmon",
+      "review": "approved",
+      "playback_text": "Azmon",
+      "ipa_status": "pending verification"
+    },
+    "aznothtabor": {
+      "word": "Aznothtabor",
+      "review": "approved",
+      "playback_text": "Aznothtabor",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azmaveth",
+  "next_word": "Azor",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
