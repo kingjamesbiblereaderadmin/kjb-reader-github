@@ -3220,9 +3220,27 @@
       "review": "approved",
       "playback_text": "Beth-nimrah",
       "ipa_status": "pending verification"
+    },
+    "beth-palet": {
+      "word": "Beth-palet",
+      "review": "approved",
+      "playback_text": "Beth-palet",
+      "ipa_status": "pending verification"
+    },
+    "beth-pazzez": {
+      "word": "Beth-pazzez",
+      "review": "approved",
+      "playback_text": "Beth-pazzez",
+      "ipa_status": "pending verification"
+    },
+    "beth-peor": {
+      "word": "Beth-peor",
+      "review": "approved",
+      "playback_text": "Beth-peor",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-palet",
+  "next_word": "Bethphage",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
