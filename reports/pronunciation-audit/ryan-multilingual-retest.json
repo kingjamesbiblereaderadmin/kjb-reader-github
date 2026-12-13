@@ -3652,9 +3652,27 @@
       "review": "approved",
       "playback_text": "Caleb-ephratah",
       "ipa_status": "pending verification"
+    },
+    "calneh": {
+      "word": "Calneh",
+      "review": "approved",
+      "playback_text": "Calneh",
+      "ipa_status": "pending verification"
+    },
+    "calno": {
+      "word": "Calno",
+      "review": "approved",
+      "playback_text": "Calno",
+      "ipa_status": "pending verification"
+    },
+    "calvary": {
+      "word": "Calvary",
+      "review": "approved",
+      "playback_text": "Calvary",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Calneh",
+  "next_word": "Camon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
