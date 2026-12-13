@@ -2794,9 +2794,21 @@
       "review": "approved",
       "playback_text": "Beh-lah-ites",
       "ipa_status": "pending verification"
+    },
+    "belial": {
+      "word": "Belial",
+      "review": "approved",
+      "playback_text": "Belial",
+      "ipa_status": "pending verification"
+    },
+    "belshazzar": {
+      "word": "Belshazzar",
+      "review": "approved",
+      "playback_text": "Belshazzar",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Belial",
+  "next_word": "Belteshazzar",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
