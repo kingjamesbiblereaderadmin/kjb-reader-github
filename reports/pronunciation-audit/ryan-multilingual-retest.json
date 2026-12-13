@@ -3580,9 +3580,27 @@
       "review": "approved",
       "playback_text": "Buzite",
       "ipa_status": "pending verification"
+    },
+    "cabbon": {
+      "word": "Cabbon",
+      "review": "approved",
+      "playback_text": "Cabbon",
+      "ipa_status": "pending verification"
+    },
+    "cabul": {
+      "word": "Cabul",
+      "review": "approved",
+      "playback_text": "Cabul",
+      "ipa_status": "pending verification"
+    },
+    "caesar": {
+      "word": "Caesar",
+      "review": "approved",
+      "playback_text": "Caesar",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Cabbon",
+  "next_word": "Caesar's",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
