@@ -3598,9 +3598,27 @@
       "review": "approved",
       "playback_text": "Caesar",
       "ipa_status": "pending verification"
+    },
+    "caesar's": {
+      "word": "Caesar's",
+      "review": "approved",
+      "playback_text": "Caesar's",
+      "ipa_status": "pending verification"
+    },
+    "caesarea": {
+      "word": "Caesarea",
+      "review": "approved",
+      "playback_text": "Sessareeah",
+      "ipa_status": "pending verification"
+    },
+    "caiaphas": {
+      "word": "Caiaphas",
+      "review": "approved",
+      "playback_text": "Caiaphas",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Caesar's",
+  "next_word": "Cain",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
