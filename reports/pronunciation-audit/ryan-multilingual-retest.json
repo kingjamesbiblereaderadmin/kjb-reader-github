@@ -2986,9 +2986,27 @@
       "review": "approved",
       "playback_text": "Berothah",
       "ipa_status": "pending verification"
+    },
+    "berothai": {
+      "word": "Berothai",
+      "review": "approved",
+      "playback_text": "Berothai",
+      "ipa_status": "pending verification"
+    },
+    "besai": {
+      "word": "Besai",
+      "review": "approved",
+      "playback_text": "Besai",
+      "ipa_status": "pending verification"
+    },
+    "besodeiah": {
+      "word": "Besodeiah",
+      "review": "approved",
+      "playback_text": "Besodeiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Berothai",
+  "next_word": "Besor",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
