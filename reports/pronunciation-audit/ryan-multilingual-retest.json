@@ -3076,9 +3076,27 @@
       "review": "approved",
       "playback_text": "Beth-barah",
       "ipa_status": "pending verification"
+    },
+    "beth-birei": {
+      "word": "Beth-birei",
+      "review": "approved",
+      "playback_text": "Beth-birei",
+      "ipa_status": "pending verification"
+    },
+    "beth-car": {
+      "word": "Beth-car",
+      "review": "approved",
+      "playback_text": "Beth-car",
+      "ipa_status": "pending verification"
+    },
+    "beth-dagon": {
+      "word": "Beth-dagon",
+      "review": "approved",
+      "playback_text": "Beth-day-gon",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-birei",
+  "next_word": "Beth-diblathaim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
