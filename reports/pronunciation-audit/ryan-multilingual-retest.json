@@ -2626,9 +2626,27 @@
       "review": "approved",
       "playback_text": "Bashan-havoth-jair",
       "ipa_status": "pending verification"
+    },
+    "bashemath": {
+      "word": "Bashemath",
+      "review": "approved",
+      "playback_text": "Bashemath",
+      "ipa_status": "pending verification"
+    },
+    "bath-sheba": {
+      "word": "Bath-sheba",
+      "review": "approved",
+      "playback_text": "Bath-sheba",
+      "ipa_status": "pending verification"
+    },
+    "bath-shua": {
+      "word": "Bath-shua",
+      "review": "approved",
+      "playback_text": "Bath-shua",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bashemath",
+  "next_word": "Bath-sheba's",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
