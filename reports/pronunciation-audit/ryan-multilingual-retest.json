@@ -2119,9 +2119,27 @@
       "review": "approved",
       "playback_text": "Avim",
       "ipa_status": "pending verification"
+    },
+    "avites": {
+      "word": "Avites",
+      "review": "approved",
+      "playback_text": "Avites",
+      "ipa_status": "pending verification"
+    },
+    "avith": {
+      "word": "Avith",
+      "review": "approved",
+      "playback_text": "Avith",
+      "ipa_status": "pending verification"
+    },
+    "azaliah": {
+      "word": "Azaliah",
+      "review": "approved",
+      "playback_text": "Azaliah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Avites",
+  "next_word": "Azaniah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
