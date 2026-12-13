@@ -2317,9 +2317,27 @@
       "review": "approved",
       "playback_text": "Baal-gad",
       "ipa_status": "pending verification"
+    },
+    "baal-hamon": {
+      "word": "Baal-hamon",
+      "review": "approved",
+      "playback_text": "Baal-hamon",
+      "ipa_status": "pending verification"
+    },
+    "baal-hanan": {
+      "word": "Baal-hanan",
+      "review": "approved",
+      "playback_text": "Baal-hanan",
+      "ipa_status": "pending verification"
+    },
+    "baal-hazor": {
+      "word": "Baal-hazor",
+      "review": "approved",
+      "playback_text": "Baal-hazor",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baal-hamon",
+  "next_word": "Baal-hermon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
