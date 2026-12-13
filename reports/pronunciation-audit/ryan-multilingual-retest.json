@@ -2806,9 +2806,27 @@
       "review": "approved",
       "playback_text": "Belshazzar",
       "ipa_status": "pending verification"
+    },
+    "belteshazzar": {
+      "word": "Belteshazzar",
+      "review": "approved",
+      "playback_text": "Belteshazzar",
+      "ipa_status": "pending verification"
+    },
+    "ben": {
+      "word": "Ben",
+      "review": "approved",
+      "playback_text": "Ben",
+      "ipa_status": "pending verification"
+    },
+    "benaiah": {
+      "word": "Benaiah",
+      "review": "approved",
+      "playback_text": "Benaiah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Belteshazzar",
+  "next_word": "Ben-ammi",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
