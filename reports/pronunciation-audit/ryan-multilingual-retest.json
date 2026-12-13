@@ -2263,9 +2263,27 @@
       "review": "approved",
       "playback_text": "Azur",
       "ipa_status": "pending verification"
+    },
+    "azzan": {
+      "word": "Azzan",
+      "review": "approved",
+      "playback_text": "Azzan",
+      "ipa_status": "pending verification"
+    },
+    "azzur": {
+      "word": "Azzur",
+      "review": "approved",
+      "playback_text": "Azzur",
+      "ipa_status": "pending verification"
+    },
+    "baal": {
+      "word": "Baal",
+      "review": "approved",
+      "playback_text": "Baal",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Azzan",
+  "next_word": "Baalah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
