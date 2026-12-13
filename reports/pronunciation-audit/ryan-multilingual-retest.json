@@ -2824,9 +2824,27 @@
       "review": "approved",
       "playback_text": "Benaiah",
       "ipa_status": "pending verification"
+    },
+    "ben-ammi": {
+      "word": "Ben-ammi",
+      "review": "approved",
+      "playback_text": "Ben-ammi",
+      "ipa_status": "pending verification"
+    },
+    "beneberak": {
+      "word": "Beneberak",
+      "review": "approved",
+      "playback_text": "Beneberak",
+      "ipa_status": "pending verification"
+    },
+    "benejaakan": {
+      "word": "Benejaakan",
+      "review": "approved",
+      "playback_text": "Benejaakan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ben-ammi",
+  "next_word": "Benhadad",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
