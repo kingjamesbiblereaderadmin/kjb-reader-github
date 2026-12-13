@@ -1043,6 +1043,22 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-13",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "crescens": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Creesherns",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-13",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "cyrene": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Sighreen",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-13",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
