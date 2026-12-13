@@ -3040,9 +3040,27 @@
       "review": "approved",
       "playback_text": "Beth-anoth",
       "ipa_status": "pending verification"
+    },
+    "beth-arabah": {
+      "word": "Beth-arabah",
+      "review": "approved",
+      "playback_text": "Beth-arabah",
+      "ipa_status": "pending verification"
+    },
+    "beth-aram": {
+      "word": "Beth-aram",
+      "review": "approved",
+      "playback_text": "Beth-aram",
+      "ipa_status": "pending verification"
+    },
+    "beth-aven": {
+      "word": "Beth-aven",
+      "review": "approved",
+      "playback_text": "Beth-aven",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-arabah",
+  "next_word": "Beth-azmaveth",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
