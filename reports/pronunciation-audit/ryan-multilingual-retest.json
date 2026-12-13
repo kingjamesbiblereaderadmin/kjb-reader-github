@@ -2554,9 +2554,27 @@
       "review": "approved",
       "playback_text": "Barak",
       "ipa_status": "pending verification"
+    },
+    "barhumite": {
+      "word": "Barhumite",
+      "review": "approved",
+      "playback_text": "Barhumite",
+      "ipa_status": "pending verification"
+    },
+    "bariah": {
+      "word": "Bariah",
+      "review": "approved",
+      "playback_text": "Bariah",
+      "ipa_status": "pending verification"
+    },
+    "bar-jesus": {
+      "word": "Bar-Jesus",
+      "review": "approved",
+      "playback_text": "Bar-Jesus",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Barhumite",
+  "next_word": "Bar-jona",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
