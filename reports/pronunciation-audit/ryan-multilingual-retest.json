@@ -1969,9 +1969,69 @@
       "review": "approved",
       "playback_text": "as-sos",
       "ipa_status": "pending verification"
+    },
+    "assur": {
+      "word": "Assur",
+      "review": "approved",
+      "playback_text": "Assur",
+      "ipa_status": "pending verification"
+    },
+    "assyria": {
+      "word": "Assyria",
+      "review": "approved",
+      "playback_text": "Assyria",
+      "ipa_status": "pending verification"
+    },
+    "assyrian": {
+      "word": "Assyrian",
+      "review": "approved",
+      "playback_text": "Assyrian",
+      "ipa_status": "pending verification"
+    },
+    "assyrians": {
+      "word": "Assyrians",
+      "review": "approved",
+      "playback_text": "Assyrians",
+      "ipa_status": "pending verification"
+    },
+    "asuppim": {
+      "word": "Asuppim",
+      "review": "approved",
+      "playback_text": "Asuppim",
+      "ipa_status": "pending verification"
+    },
+    "asyncritus": {
+      "word": "Asyncritus",
+      "review": "approved",
+      "playback_text": "Asyncritus",
+      "ipa_status": "pending verification"
+    },
+    "atad": {
+      "word": "Atad",
+      "review": "approved",
+      "playback_text": "Atad",
+      "ipa_status": "pending verification"
+    },
+    "atarah": {
+      "word": "Atarah",
+      "review": "approved",
+      "playback_text": "Atarah",
+      "ipa_status": "pending verification"
+    },
+    "ataroth": {
+      "word": "Ataroth",
+      "review": "approved",
+      "playback_text": "Ataroth",
+      "ipa_status": "pending verification"
+    },
+    "ataroth-addar": {
+      "word": "Ataroth-addar",
+      "review": "approved",
+      "playback_text": "Ataroth-addar",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Assur",
+  "next_word": "Ater",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
@@ -1982,6 +2042,6 @@
     ],
     "method": "Review actual attested forms across all 66 books; test distinct readings in verse context; do not infer approval of variants from root approval alone.",
     "coverage_status": "Inventory reconciliation pending",
-    "batch_size": 10
+    "batch_size": 3
   }
 }
