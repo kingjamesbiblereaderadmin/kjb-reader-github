@@ -2305,24 +2305,21 @@
     },
     "baal-berith": {
       "word": "Baal-berith",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-berith",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baale": {
       "word": "Baale",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-ur",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-gad": {
       "word": "Baal-gad",
-      "review": "pending_retest",
+      "review": "approved",
       "playback_text": "Baal-gad",
-      "ipa_status": "pending verification",
-      "retest_reason": "User reported wrong voice"
+      "ipa_status": "pending verification"
     },
     "baal-hamon": {
       "word": "Baal-hamon",
@@ -2430,7 +2427,7 @@
       "retest_reason": "User reported wrong voice"
     }
   },
-  "next_word": "Baal-berith",
+  "next_word": "Baal-hamon",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
