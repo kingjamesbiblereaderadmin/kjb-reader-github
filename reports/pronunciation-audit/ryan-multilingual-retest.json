@@ -2281,9 +2281,27 @@
       "review": "approved",
       "playback_text": "Baal",
       "ipa_status": "pending verification"
+    },
+    "baalah": {
+      "word": "Baalah",
+      "review": "approved",
+      "playback_text": "Baal-ah",
+      "ipa_status": "pending verification"
+    },
+    "baalath": {
+      "word": "Baalath",
+      "review": "approved",
+      "playback_text": "Baal-ath",
+      "ipa_status": "pending verification"
+    },
+    "baalath-beer": {
+      "word": "Baalath-beer",
+      "review": "approved",
+      "playback_text": "Baal-ath-beer",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baalah",
+  "next_word": "Baal-berith",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
