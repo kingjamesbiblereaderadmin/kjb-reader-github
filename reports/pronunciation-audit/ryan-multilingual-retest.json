@@ -3094,9 +3094,27 @@
       "review": "approved",
       "playback_text": "Beth-day-gon",
       "ipa_status": "pending verification"
+    },
+    "beth-diblathaim": {
+      "word": "Beth-diblathaim",
+      "review": "approved",
+      "playback_text": "Beth-diblathaim",
+      "ipa_status": "pending verification"
+    },
+    "bethel": {
+      "word": "Bethel",
+      "review": "approved",
+      "playback_text": "Bethel",
+      "ipa_status": "pending verification"
+    },
+    "bethelite": {
+      "word": "Bethelite",
+      "review": "approved",
+      "playback_text": "Bethelite",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-diblathaim",
+  "next_word": "Beth-emek",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
