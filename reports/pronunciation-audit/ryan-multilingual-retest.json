@@ -2335,9 +2335,27 @@
       "review": "approved",
       "playback_text": "Baal-hazor",
       "ipa_status": "pending verification"
+    },
+    "baal-hermon": {
+      "word": "Baal-hermon",
+      "review": "approved",
+      "playback_text": "Baal-hermon",
+      "ipa_status": "pending verification"
+    },
+    "baali": {
+      "word": "Baali",
+      "review": "approved",
+      "playback_text": "Baali",
+      "ipa_status": "pending verification"
+    },
+    "baalim": {
+      "word": "Baalim",
+      "review": "approved",
+      "playback_text": "Baalim",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baal-hermon",
+  "next_word": "Baalis",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
