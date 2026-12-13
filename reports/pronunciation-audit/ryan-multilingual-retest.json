@@ -2950,9 +2950,27 @@
       "review": "approved",
       "playback_text": "Beri",
       "ipa_status": "pending verification"
+    },
+    "beriah": {
+      "word": "Beriah",
+      "review": "approved",
+      "playback_text": "Beriah",
+      "ipa_status": "pending verification"
+    },
+    "beriites": {
+      "word": "Beriites",
+      "review": "approved",
+      "playback_text": "Beriites",
+      "ipa_status": "pending verification"
+    },
+    "berith": {
+      "word": "Berith",
+      "review": "approved",
+      "playback_text": "Berith",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beriah",
+  "next_word": "Bernice",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
