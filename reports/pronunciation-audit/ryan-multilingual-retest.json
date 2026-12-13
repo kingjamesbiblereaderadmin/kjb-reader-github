@@ -2101,9 +2101,27 @@
       "review": "approved",
       "playback_text": "uh-gust-us",
       "ipa_status": "pending verification"
+    },
+    "ava": {
+      "word": "Ava",
+      "review": "approved",
+      "playback_text": "Ava",
+      "ipa_status": "pending verification"
+    },
+    "aven": {
+      "word": "Aven",
+      "review": "approved",
+      "playback_text": "Ay-ven",
+      "ipa_status": "pending verification"
+    },
+    "avim": {
+      "word": "Avim",
+      "review": "approved",
+      "playback_text": "Avim",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ava",
+  "next_word": "Avites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
