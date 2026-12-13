@@ -2518,9 +2518,27 @@
       "review": "approved",
       "playback_text": "Bamoth",
       "ipa_status": "pending verification"
+    },
+    "bamoth-baal": {
+      "word": "Bamoth-baal",
+      "review": "approved",
+      "playback_text": "Bamoth-baal",
+      "ipa_status": "pending verification"
+    },
+    "bani": {
+      "word": "Bani",
+      "review": "approved",
+      "playback_text": "Bani",
+      "ipa_status": "pending verification"
+    },
+    "barabbas": {
+      "word": "Barabbas",
+      "review": "approved",
+      "playback_text": "Barabbas",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bamoth-baal",
+  "next_word": "Barachel",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
