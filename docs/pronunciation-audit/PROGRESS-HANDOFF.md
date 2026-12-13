@@ -186,3 +186,6 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 
 ## Next action
 Amam (`A-mam`), Amana (original), and Amariah (original) explicitly approved 2026-12-13; saved in listener-approvals.json commit b93febcaabab4eba316dd922725f2e2c47b2b9b6. Resume after Amariah by comparing the full inventory against canonical approvals. No IPA or recorded audio verification claimed.
+
+### Recovered approvals (2026-12-13)
+Crescens: `Creesherns`; Cyrene: `Sighreen`. Explicitly approved and saved in listener register commit 66d1f9b49703f82ed25ee291fd0e73dddfbc51be. Amminadab remains under review. No change to sequential checkpoint.
