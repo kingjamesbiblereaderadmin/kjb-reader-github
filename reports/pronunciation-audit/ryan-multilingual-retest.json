@@ -1849,9 +1849,69 @@
       "review": "approved",
       "playback_text": "Ashnah",
       "ipa_status": "pending verification"
+    },
+    "ashpenaz": {
+      "word": "Ashpenaz",
+      "review": "approved",
+      "playback_text": "Ashpenaz",
+      "ipa_status": "pending verification"
+    },
+    "ashriel": {
+      "word": "Ashriel",
+      "review": "approved",
+      "playback_text": "ash-ree-el",
+      "ipa_status": "pending verification"
+    },
+    "ashtaroth": {
+      "word": "Ashtaroth",
+      "review": "approved",
+      "playback_text": "ash-tah-roth",
+      "ipa_status": "pending verification"
+    },
+    "ashterathite": {
+      "word": "Ashterathite",
+      "review": "approved",
+      "playback_text": "ash-teh-rah-thite",
+      "ipa_status": "pending verification"
+    },
+    "ashteroth karnaim": {
+      "word": "Ashteroth Karnaim",
+      "review": "approved",
+      "playback_text": "Ashteroth Karnaim",
+      "ipa_status": "pending verification"
+    },
+    "ashtoreth": {
+      "word": "Ashtoreth",
+      "review": "approved",
+      "playback_text": "Ashtoreth",
+      "ipa_status": "pending verification"
+    },
+    "ashur": {
+      "word": "Ashur",
+      "review": "approved",
+      "playback_text": "Ashur",
+      "ipa_status": "pending verification"
+    },
+    "ashurites": {
+      "word": "Ashurites",
+      "review": "approved",
+      "playback_text": "Ashurites",
+      "ipa_status": "pending verification"
+    },
+    "ashvath": {
+      "word": "Ashvath",
+      "review": "approved",
+      "playback_text": "ash-vath",
+      "ipa_status": "pending verification"
+    },
+    "asia": {
+      "word": "Asia",
+      "review": "approved",
+      "playback_text": "Asia",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Ashpenaz",
+  "next_word": "Asiel",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
