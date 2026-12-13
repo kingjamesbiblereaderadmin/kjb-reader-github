@@ -2284,132 +2284,153 @@
     },
     "baalah": {
       "word": "Baalah",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-ah",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baalath": {
       "word": "Baalath",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-ath",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baalath-beer": {
       "word": "Baalath-beer",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-ath-beer",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-berith": {
       "word": "Baal-berith",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-berith",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baale": {
       "word": "Baale",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-ur",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-gad": {
       "word": "Baal-gad",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-gad",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-hamon": {
       "word": "Baal-hamon",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-hamon",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-hanan": {
       "word": "Baal-hanan",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-hanan",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-hazor": {
       "word": "Baal-hazor",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-hazor",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-hermon": {
       "word": "Baal-hermon",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-hermon",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baali": {
       "word": "Baali",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baali",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baalim": {
       "word": "Baalim",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baalim",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baalis": {
       "word": "Baalis",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-is",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-meon": {
       "word": "Baal-meon",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-meon",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-peor": {
       "word": "Baal-peor",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-pee-or",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-perazim": {
       "word": "Baal-perazim",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-perazim",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-shalisha": {
       "word": "Baal-shalisha",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-shalisha",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-tamar": {
       "word": "Baal-tamar",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-tamar",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-zebub": {
       "word": "Baal-zebub",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-zebub",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baal-zephon": {
       "word": "Baal-zephon",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baal-zephon",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     },
     "baana": {
       "word": "Baana",
-      "review": "approved",
+      "review": "pending_retest",
       "playback_text": "Baana",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "retest_reason": "User reported wrong voice"
     }
   },
-  "next_word": "Baanah",
+  "next_word": "Baalah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
