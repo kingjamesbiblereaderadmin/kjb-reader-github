@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "instructions": "Update this register after each listener approval, including unchanged readings. Verify dictionary values against shared and native sources; never mark recorded audio verified without checking regenerated playback. Entries absent from this register are not necessarily unreviewed; historical approvals require reconciliation.",
   "entries": {
     "aaron": {
@@ -1065,6 +1065,30 @@
       "recorded_audio": "unverified",
       "playback_override": "Ahminnadab",
       "approval_evidence": "Explicit listener approval in chat 2026-12-13",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "dalaiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Dalaiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "daleth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Daleth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "dalmanutha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Dalmanutha",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
     }
