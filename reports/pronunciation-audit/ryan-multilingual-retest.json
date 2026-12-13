@@ -2680,9 +2680,27 @@
       "review": "approved",
       "playback_text": "Bechorath",
       "ipa_status": "pending verification"
+    },
+    "bedad": {
+      "word": "Bedad",
+      "review": "approved",
+      "playback_text": "Be-dad",
+      "ipa_status": "pending verification"
+    },
+    "bedan": {
+      "word": "Bedan",
+      "review": "approved",
+      "playback_text": "Bedan",
+      "ipa_status": "pending verification"
+    },
+    "beeliada": {
+      "word": "Beeliada",
+      "review": "approved",
+      "playback_text": "Beeliada",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bedad",
+  "next_word": "Beelzebub",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
@@ -2693,6 +2711,7 @@
     ],
     "method": "Review actual attested forms across all 66 books; test distinct readings in verse context; do not infer approval of variants from root approval alone.",
     "coverage_status": "Inventory reconciliation pending",
-    "batch_size": 3
+    "batch_size": 3,
+    "user_reported_unique_word_count": 12143
   }
 }
