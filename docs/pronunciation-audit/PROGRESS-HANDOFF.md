@@ -1,6 +1,6 @@
 # KJB Reader Bible-Name Pronunciation Audit — Handoff Notes
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ## Audit log — Abimelech
 - **Spelling confirmed by user:** Abimelech (the user's earlier “Abemlieach” was clarified).
@@ -185,4 +185,4 @@ Audit pronunciation across the complete 66-book Bible text in alphabetical batch
 - Abimelech's existing respelling sample has been approved by the user; see the audit log above. Other stored IPA representations have not yet been separately tested.
 
 ## Next action
-The original audit cursor has advanced through **Amalekites**. Amad, Amalekite and Amalekites are canonically approved. The next three eligible unapproved entries are **Amam, Amana, Amariah**. Compare the canonical approval register and pronunciation data before testing.
+Amam (`A-mam`), Amana (original), and Amariah (original) explicitly approved 2026-12-13; saved in listener-approvals.json commit b93febcaabab4eba316dd922725f2e2c47b2b9b6. Resume after Amariah by comparing the full inventory against canonical approvals. No IPA or recorded audio verification claimed.
