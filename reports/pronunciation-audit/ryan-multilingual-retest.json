@@ -3004,9 +3004,27 @@
       "review": "approved",
       "playback_text": "Besodeiah",
       "ipa_status": "pending verification"
+    },
+    "besor": {
+      "word": "Besor",
+      "review": "approved",
+      "playback_text": "Besor",
+      "ipa_status": "pending verification"
+    },
+    "betah": {
+      "word": "Betah",
+      "review": "approved",
+      "playback_text": "Betah",
+      "ipa_status": "pending verification"
+    },
+    "bethabara": {
+      "word": "Bethabara",
+      "review": "approved",
+      "playback_text": "Bethabara",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Besor",
+  "next_word": "Beth-anath",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
