@@ -3022,6 +3022,12 @@
       "review": "approved",
       "playback_text": "Bethabara",
       "ipa_status": "pending verification"
+    },
+    "bethany": {
+      "word": "Bethany",
+      "review": "approved",
+      "playback_text": "Bethanee",
+      "ipa_status": "pending verification"
     }
   },
   "next_word": "Beth-anath",
