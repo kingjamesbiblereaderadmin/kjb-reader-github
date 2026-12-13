@@ -3166,9 +3166,27 @@
       "review": "approved",
       "playback_text": "Beth-hogla",
       "ipa_status": "pending verification"
+    },
+    "beth-horon": {
+      "word": "Beth-horon",
+      "review": "approved",
+      "playback_text": "Beth-horon",
+      "ipa_status": "pending verification"
+    },
+    "beth-jeshimoth": {
+      "word": "Beth-jeshimoth",
+      "review": "approved",
+      "playback_text": "Beth-jeshimoth",
+      "ipa_status": "pending verification"
+    },
+    "beth-lebaoth": {
+      "word": "Beth-lebaoth",
+      "review": "approved",
+      "playback_text": "Beth-lebaoth",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-horon",
+  "next_word": "Bethlehem",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
