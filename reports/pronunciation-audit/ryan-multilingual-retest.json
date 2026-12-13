@@ -3112,9 +3112,27 @@
       "review": "approved",
       "playback_text": "Bethelite",
       "ipa_status": "pending verification"
+    },
+    "beth-emek": {
+      "word": "Beth-emek",
+      "review": "approved",
+      "playback_text": "Beth-emek",
+      "ipa_status": "pending verification"
+    },
+    "bether": {
+      "word": "Bether",
+      "review": "approved",
+      "playback_text": "Beth-her",
+      "ipa_status": "pending verification"
+    },
+    "bethesda": {
+      "word": "Bethesda",
+      "review": "approved",
+      "playback_text": "Bethesda",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-emek",
+  "next_word": "Beth-ezel",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
