@@ -3364,9 +3364,27 @@
       "review": "approved",
       "playback_text": "Bigtha",
       "ipa_status": "pending verification"
+    },
+    "bigthan": {
+      "word": "Bigthan",
+      "review": "approved",
+      "playback_text": "Bigthan",
+      "ipa_status": "pending verification"
+    },
+    "bigthana": {
+      "word": "Bigthana",
+      "review": "approved",
+      "playback_text": "Bigthana",
+      "ipa_status": "pending verification"
+    },
+    "bigvai": {
+      "word": "Bigvai",
+      "review": "approved",
+      "playback_text": "Bigvai",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bigthan",
+  "next_word": "Bildad",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
@@ -3379,6 +3397,7 @@
     "coverage_status": "Inventory reconciliation pending",
     "batch_size": 3,
     "user_reported_unique_word_count": 12143,
-    "batch_strategy": "Difficult names: 3; familiar names: 10; common words: 20–50 original first; retest exceptions individually and contextual readings in verses."
+    "batch_strategy": "Difficult names: 3; familiar names: 10; common words: 20–50 original first; retest exceptions individually and contextual readings in verses.",
+    "daily_target": 1000
   }
 }
