@@ -2371,9 +2371,27 @@
       "review": "approved",
       "playback_text": "Baal-pee-or",
       "ipa_status": "pending verification"
+    },
+    "baal-perazim": {
+      "word": "Baal-perazim",
+      "review": "approved",
+      "playback_text": "Baal-perazim",
+      "ipa_status": "pending verification"
+    },
+    "baal-shalisha": {
+      "word": "Baal-shalisha",
+      "review": "approved",
+      "playback_text": "Baal-shalisha",
+      "ipa_status": "pending verification"
+    },
+    "baal-tamar": {
+      "word": "Baal-tamar",
+      "review": "approved",
+      "playback_text": "Baal-tamar",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Baal-perazim",
+  "next_word": "Baal-zebub",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
