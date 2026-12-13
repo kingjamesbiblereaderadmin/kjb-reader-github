@@ -2896,9 +2896,27 @@
       "review": "approved",
       "playback_text": "Benzoheth",
       "ipa_status": "pending verification"
+    },
+    "beon": {
+      "word": "Beon",
+      "review": "approved",
+      "playback_text": "Beon",
+      "ipa_status": "pending verification"
+    },
+    "beor": {
+      "word": "Beor",
+      "review": "approved",
+      "playback_text": "Beor",
+      "ipa_status": "pending verification"
+    },
+    "bera": {
+      "word": "Bera",
+      "review": "approved",
+      "playback_text": "Bera",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beon",
+  "next_word": "Berachah",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
