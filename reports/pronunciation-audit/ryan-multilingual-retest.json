@@ -3238,9 +3238,27 @@
       "review": "approved",
       "playback_text": "Beth-peor",
       "ipa_status": "pending verification"
+    },
+    "bethphage": {
+      "word": "Bethphage",
+      "review": "approved",
+      "playback_text": "Bethphage",
+      "ipa_status": "pending verification"
+    },
+    "beth-phelet": {
+      "word": "Beth-phelet",
+      "review": "approved",
+      "playback_text": "Beth-phelet",
+      "ipa_status": "pending verification"
+    },
+    "beth-rapha": {
+      "word": "Beth-rapha",
+      "review": "approved",
+      "playback_text": "Beth-rapha",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bethphage",
+  "next_word": "Beth-rehob",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
