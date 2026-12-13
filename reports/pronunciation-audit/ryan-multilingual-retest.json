@@ -3688,9 +3688,27 @@
       "review": "approved",
       "playback_text": "Canaan",
       "ipa_status": "pending verification"
+    },
+    "canaanite": {
+      "word": "Canaanite",
+      "review": "approved",
+      "playback_text": "Canaanite",
+      "ipa_status": "pending verification"
+    },
+    "canaanites": {
+      "word": "Canaanites",
+      "review": "approved",
+      "playback_text": "Canaanites",
+      "ipa_status": "pending verification"
+    },
+    "candace": {
+      "word": "Candace",
+      "review": "approved",
+      "playback_text": "Candace",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Canaanite",
+  "next_word": "Capernaum",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
