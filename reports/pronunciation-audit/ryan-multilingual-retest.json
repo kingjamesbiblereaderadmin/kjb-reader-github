@@ -2770,9 +2770,27 @@
       "review": "approved",
       "playback_text": "Beeshterah",
       "ipa_status": "pending verification"
+    },
+    "bel": {
+      "word": "Bel",
+      "review": "approved",
+      "playback_text": "Bel",
+      "ipa_status": "pending verification"
+    },
+    "bela": {
+      "word": "Bela",
+      "review": "approved",
+      "playback_text": "Bela",
+      "ipa_status": "pending verification"
+    },
+    "belah": {
+      "word": "Belah",
+      "review": "approved",
+      "playback_text": "Belah",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Bel",
+  "next_word": "Belaites",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
