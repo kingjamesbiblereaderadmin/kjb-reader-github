@@ -3490,9 +3490,27 @@
       "review": "approved",
       "playback_text": "Biztha",
       "ipa_status": "pending verification"
+    },
+    "blastus": {
+      "word": "Blastus",
+      "review": "approved",
+      "playback_text": "Blastus",
+      "ipa_status": "pending verification"
+    },
+    "boanerges": {
+      "word": "Boanerges",
+      "review": "approved",
+      "playback_text": "Boanerges",
+      "ipa_status": "pending verification"
+    },
+    "boaz": {
+      "word": "Boaz",
+      "review": "approved",
+      "playback_text": "Boaz",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Blastus",
+  "next_word": "Bochim",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
