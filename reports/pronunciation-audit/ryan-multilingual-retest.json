@@ -3130,9 +3130,27 @@
       "review": "approved",
       "playback_text": "Bethesda",
       "ipa_status": "pending verification"
+    },
+    "beth-ezel": {
+      "word": "Beth-ezel",
+      "review": "approved",
+      "playback_text": "Beth-ezel",
+      "ipa_status": "pending verification"
+    },
+    "beth-gader": {
+      "word": "Beth-gader",
+      "review": "approved",
+      "playback_text": "Beth-gader",
+      "ipa_status": "pending verification"
+    },
+    "beth-gamul": {
+      "word": "Beth-gamul",
+      "review": "approved",
+      "playback_text": "Beth-gamul",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Beth-ezel",
+  "next_word": "Beth-haccerem",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
@@ -3144,6 +3162,7 @@
     "method": "Review actual attested forms across all 66 books; test distinct readings in verse context; do not infer approval of variants from root approval alone.",
     "coverage_status": "Inventory reconciliation pending",
     "batch_size": 3,
-    "user_reported_unique_word_count": 12143
+    "user_reported_unique_word_count": 12143,
+    "batch_strategy": "Difficult names: 3; familiar names: 10; common words: 20–50 original first; retest exceptions individually and contextual readings in verses."
   }
 }
