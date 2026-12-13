@@ -2788,9 +2788,15 @@
       "review": "approved",
       "playback_text": "Belah",
       "ipa_status": "pending verification"
+    },
+    "belaites": {
+      "word": "Belaites",
+      "review": "approved",
+      "playback_text": "Beh-lah-ites",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Belaites",
+  "next_word": "Belial",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
