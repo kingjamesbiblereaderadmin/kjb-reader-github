@@ -2482,9 +2482,27 @@
       "review": "approved",
       "playback_text": "Bajith",
       "ipa_status": "pending verification"
+    },
+    "balaam": {
+      "word": "Balaam",
+      "review": "approved",
+      "playback_text": "Balaam",
+      "ipa_status": "pending verification"
+    },
+    "balac": {
+      "word": "Balac",
+      "review": "approved",
+      "playback_text": "Balac",
+      "ipa_status": "pending verification"
+    },
+    "baladan": {
+      "word": "Baladan",
+      "review": "approved",
+      "playback_text": "Baladan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Balaam",
+  "next_word": "Balak",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
