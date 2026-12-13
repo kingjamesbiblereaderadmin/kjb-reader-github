@@ -3670,9 +3670,27 @@
       "review": "approved",
       "playback_text": "Calvary",
       "ipa_status": "pending verification"
+    },
+    "camon": {
+      "word": "Camon",
+      "review": "approved",
+      "playback_text": "Camon",
+      "ipa_status": "pending verification"
+    },
+    "cana": {
+      "word": "Cana",
+      "review": "approved",
+      "playback_text": "Cana",
+      "ipa_status": "pending verification"
+    },
+    "canaan": {
+      "word": "Canaan",
+      "review": "approved",
+      "playback_text": "Canaan",
+      "ipa_status": "pending verification"
     }
   },
-  "next_word": "Camon",
+  "next_word": "Canaanite",
   "review_scope": {
     "include": [
       "All Bible proper names, including common names",
