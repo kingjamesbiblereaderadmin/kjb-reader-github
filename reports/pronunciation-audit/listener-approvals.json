@@ -4283,6 +4283,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beerlahairoi": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beer-lahai-roi",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beeroth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beeroth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beerothite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beerothite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
