@@ -631,3 +631,6 @@ Correction: subsequent canonical read-back confirmed Adam and Adamah; 28/696 ret
 
 
 Correction 2026-12-14: The 21 Aher/Ahi-family entries previously marked with root_backtrack were not also marked as current listener retests in the approval register. This has now been reconciled: review=approved, retest_status=listener_approved, and comprehensive_retest status=approved for all 21, based on the user's explicit approval of that batch. Register commit 24913a26f8ab26f9d9ab82395c6160253535293a; read-back verified all 21. This fixes the metadata inconsistency; it does not complete the remaining 125-entry audit.
+
+
+2026-12-14 — FULL AUDIT RESTART, BATCH 1: User explicitly approved the original-spelling listening batch: Aaron, Aaronites, Abiasaph, Abida, Abidan, Abimelech, Abinadab, Abishua, Abishur, Abitub. Fresh-cycle markers written to both ryan-multilingual-retest.json and listener-approvals.json as cycle=full_restart_2026-12-14, batch=1. playback_text and playback_override set to the exact approved original spellings; previous respelling (notably Aaronites='ahrenites') superseded for this new cycle. Dictionary/IPA source revalidation and root-family comparison remain separate and must not be inferred from listener approval. Inventory commit d2ef4f679613fe51f820a9b15841b6aa28192cae; approval register commit 6e5a75c905df5b4d73e7172f5cc1f74b0d1ea9ed.
