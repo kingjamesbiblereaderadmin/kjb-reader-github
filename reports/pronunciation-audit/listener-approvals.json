@@ -2651,6 +2651,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ashchenaz": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashchenaz",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashdod": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashdod",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashdodites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashdodites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
