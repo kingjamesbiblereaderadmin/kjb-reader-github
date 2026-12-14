@@ -289,3 +289,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Araunah, Arba, Arbah approved normal and verified in 9f658dbbfb199aed2d814000fa05fa8b30115dcf. Next Arbathite, Arbite, Archangel. Forward checkpoint Damaris.
 
 2026-12-14: Arbathite, Arbite, Archangel approved normal and verified in e37988b82081cefb8d31a569a8dec180998514b3. Next Archelaus, Archevites, Archi. Forward checkpoint Damaris.
+
+2026-12-14: Archelaus, Archevites, Archi approved normal and verified in ed3e6edb402296248be293ae871ac079afc1d55d. Paused for work; resume this evening at Archippus, Archite, Arcturus. Permanent approvals: 253. Forward checkpoint Damaris.
