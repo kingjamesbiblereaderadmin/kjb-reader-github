@@ -6202,6 +6202,48 @@
         "selection": "Daygon",
         "status": "invalidated_wrong_voice"
       }
+    },
+    "ahoah": {
+      "ipa": "əˈhəʊə",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-14 after repeated TTS respelling corrections",
+      "playback_override": "Ahhohah",
+      "retest_status": "listener_approved",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Ahhohah",
+        "status": "approved",
+        "round": "root_consistency_backtrack"
+      },
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Ahhohah",
+        "ipa_revalidation": "pending"
+      }
+    },
+    "ahohite": {
+      "ipa": "əˈhəʊhaɪt",
+      "review": "approved",
+      "native_dictionaries_match": true,
+      "recorded_audio": "unverified",
+      "approval_evidence": "Explicit listener approval 2026-12-14",
+      "playback_override": "Ahohite",
+      "retest_status": "listener_approved",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Ahohite",
+        "status": "approved",
+        "round": "root_consistency_backtrack"
+      },
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Ahohite",
+        "ipa_revalidation": "pending"
+      }
     }
   },
   "pending_reconciliation": [
