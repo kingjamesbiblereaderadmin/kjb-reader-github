@@ -4899,6 +4899,14 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bethdagon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethdaygone",
+      "approval_evidence": "Explicit listener approval 2026-12-14; joined respelling to minimise gap.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
