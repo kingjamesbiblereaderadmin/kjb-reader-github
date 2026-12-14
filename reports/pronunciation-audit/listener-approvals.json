@@ -2555,6 +2555,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "asahiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asahiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asaiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asaiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asaph": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asaph",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
