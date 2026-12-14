@@ -2083,6 +2083,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "araunah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Araunah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arba": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arba",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arbah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arbah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
