@@ -640,3 +640,6 @@ Correction 2026-12-14: The 21 Aher/Ahi-family entries previously marked with roo
 
 
 2026-12-14 — FULL AUDIT RESTART, BATCH 3: User explicitly approved original-spelling listening batch: Adami, Adar, Adbeel, Addan, Addar, Addi, Addon, Ader, Adiel, Adin. Fresh-cycle markers written to inventory and approval register as cycle=full_restart_2026-12-14, batch=3; playback_text/playback_override set to exact approved original spellings. Listener approval does not by itself establish dictionary/IPA verification or shared-root status. Inventory commit 6b1984d49bda9c4e813f12a8c15ef61941140ef1; approval register commit ea0b2c0edb98ad887f2c8d5954174eb2a83a9761.
+
+
+2026-12-14 — FULL AUDIT RESTART, BATCH 4: User explicitly approved listening batch: Adina, Adino, Adithaim, Adlai, Admah, Admatha, Adna, Adnah, Adoni-bezek, Adonijah. Fresh-cycle markers written to inventory and approval register as cycle=full_restart_2026-12-14, batch=4; playback_text/playback_override set to exact approved original spellings. Adoni-bezek inventory key is `adoni-bezek`, approval register key is `adonibezek`. Listener approval does not by itself establish dictionary/IPA verification or shared-root status. Inventory commit d6ac12092318bfacdc87025556c675989dc159d3; approval register commit 1dc00efa86f4f8e207452340ebdd8dc551af6f21.
