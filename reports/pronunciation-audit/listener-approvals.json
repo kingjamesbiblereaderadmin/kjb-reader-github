@@ -4659,6 +4659,30 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; Bered custom respelling Berrid.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beri": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beri",
+      "approval_evidence": "Listener approval A in chat 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beriah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beriah",
+      "approval_evidence": "Listener approval A in chat 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beriites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beriites",
+      "approval_evidence": "Listener approval A in chat 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
