@@ -4379,6 +4379,14 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "belah": {
+      "review": "approved",
+      "playback_override": "Belah",
+      "recorded_audio": "unverified",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending",
+      "approval_evidence": "User explicitly approved original spelling Belah on 2026-12-14; no sourced IPA established."
     }
   },
   "pending_reconciliation": [
