@@ -369,3 +369,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Asshurim, Assir, Assos approved normal and verified in dc28c27968796bcde238fea6a03a3e32b5e62c63. Next Assur, Asswage, Asswaged. Permanent approvals 354. Forward checkpoint Damaris.
 
 2026-12-14: Assur, Asswage, Asswaged approved normal and verified in 455853096fd3256fccb4af1e7d90a507dce23b37. Next Assyria, Assyrian, Assyrians. Permanent approvals 357. Forward checkpoint Damaris.
+
+2026-12-14: Assyria, Assyrian, Assyrians approved normal and verified in c2b50fcc8f2a7842f97a3065a642497d23bb256a. Next Astaroth, Astonied, Asuppim. Permanent approvals 360. Forward checkpoint Damaris.
