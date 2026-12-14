@@ -249,3 +249,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Antichrist, Antichrists, Antioch approved normal and verified in ba242ddc05afca739322533c64edef17c17048c0. Next Antipas, Antipatris, Antothijah. Forward checkpoint Damaris.
 
 2026-12-14: Antipas and Antipatris approved normal and verified in bb8739b679f820c1a660917556fa8714f9c5ead6. Next Antothijah, Antothite, Anub. Forward checkpoint Damaris.
+
+2026-12-14: Antothijah, Antothite, Anub approved normal and verified in edb09a0a789c951fcc52969be42f5a40f8429bc1. Next Apace, Apelles, Apharsachites. Forward checkpoint Damaris.
