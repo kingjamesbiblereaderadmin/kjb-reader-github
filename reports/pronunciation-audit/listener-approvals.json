@@ -4851,6 +4851,30 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "betharbel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-arbel",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethaven": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-aven",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethazmaveth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-azmaveth",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
