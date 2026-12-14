@@ -353,3 +353,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Ashurites, Ashvath, Asia approved normal and verified in 5b85be6ea83ccb6121ea4f9f512351d406420711. Next Asiel, Askelon, Askest. Permanent approvals 336. Forward checkpoint Damaris.
 
 2026-12-14: Asiel, Askelon, Askest approved normal and verified in 496a52a63cb23acef973dfda1999e5e3b775c70e. Next Asketh, Asnah, Asnappar. Permanent approvals 339. Forward checkpoint Damaris.
+
+2026-12-14: Asketh approved as Askethh and verified in e7af3d5de52d2d6ab2134c2b4ba6ba353d11e704. Asnah and Asnappar remain pending. Permanent approvals 340. Forward checkpoint Damaris.
