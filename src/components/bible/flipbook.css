@@ -191,7 +191,7 @@
 .kjb-fb-twocol { column-rule: 1px solid var(--fb-rule); font-size: 0.92em; }
 .kjb-fb-twocol .kjb-fb-title { font-size: 1.12em; }
 .kjb-fb-para { text-indent: 1.1em; }
-.kjb-fb-para.kjb-fb-first { text-indent: 0; }
+.kjb-fb-para.kjb-fb-first, .kjb-fb-para.kjb-fb-pilcrow { text-indent: 0; } /* a pilcrow verse already marks its paragraph: no first-line indent */
 /* A pilcrow verse that opens a paragraph part-way down the page gets the same
    blank line above it as the Read view gives it; when it lands at the top of a
    page the gap is cleared (kjb-fb-flush) so it starts flush, like a
