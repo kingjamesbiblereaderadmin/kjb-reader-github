@@ -278,8 +278,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achbor",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achbor",
+        "status": "approved"
+      }
     },
     "achim": {
       "ipa": "ˈeɪkɪm",
@@ -287,8 +293,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achim",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achim",
+        "status": "approved"
+      }
     },
     "achish": {
       "ipa": "ˈeɪkɪʃ",
@@ -296,8 +308,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achish",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achish",
+        "status": "approved"
+      }
     },
     "achshaph": {
       "ipa": "ˈækʃəf",
