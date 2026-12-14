@@ -4355,6 +4355,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "behind": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Behind",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "behold": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Behold",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "being": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Being",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
