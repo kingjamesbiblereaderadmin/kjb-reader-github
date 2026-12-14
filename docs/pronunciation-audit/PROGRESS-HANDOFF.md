@@ -283,3 +283,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Aram, Aram-naharaim, Aram-zobah approved normal and verified in 9614db1e27207a54d7583f7676f3a58ab0c19931. Next Aramitess, Aran, Ararat. Forward checkpoint Damaris.
 
 2026-12-14: Corrected Aram-naharaim playback override to Aramnahraim; original Bible spelling unchanged. Verified in 70e4b595f9f3b9a06df52cb32a4f46983c28673d. Next Aramitess, Aran, Ararat.
+
+2026-12-14: Aramitess, Aran, Ararat approved normal and verified in 582f71525e3a29cee43ba16530db43818f30c07e. Next Araunah, Arba, Arbah. Forward checkpoint Damaris.
