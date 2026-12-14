@@ -499,3 +499,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Before, Beforetime, Beginning approved normal. Commit 0e81a0c0aaebb4f3ec213e3fa15ba8c661d284c2; verified approved, approved, approved. Total 528. Resume after Beginning. All common words included, backtrack later; broader inventory reconciliation outstanding.
 
 2026-12-14: Behind, Behold, Being approved normal. Commit dff896d4bf209019eb02f886bd6a5fffea8593cb; verified approved, approved, approved. Total 531. Resume after Being. All common words included, backtrack later; broader inventory reconciliation outstanding.
+
+
+2026-12-14: Belial, Believe, Believest approved normal; commit 8c559066cad25955fcc94b30eaebf7cb0e953076; read-back verified approved, approved, approved. Total 539. Next Beloved, Belshazzar, Belteshazzar. All common words included; broader vocabulary reconciliation outstanding.
