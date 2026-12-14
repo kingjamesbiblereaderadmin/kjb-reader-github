@@ -391,3 +391,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Athlai and Atonement approved normal and verified in dd0fcafa0df379b61a87d350079b5feadd00abcc. Next Atonements, Atroth, Attai. Permanent approvals 378. Forward checkpoint Damaris.
 
 2026-12-14: Atonements, Atroth, Attai approved normal and verified in a3fdcebb4f8d36706e1c079e38af7be8bd97b39e. Next Attalia, Attent, Augustus. Permanent approvals 381. Forward checkpoint Damaris.
+
+2026-12-14: Attalia normal, Attent as Attentt, Augustus as Awgustus approved and verified in f73131fde1434638ca5ed53052da1477a0f2158d. Next Aul, Austere, Ava. Permanent approvals 384. Forward checkpoint Damaris.
