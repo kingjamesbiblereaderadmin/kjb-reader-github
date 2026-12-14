@@ -321,3 +321,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Arpad, Arphad, Arphaxad approved normal and verified in 603b16afab0ec276242f61f49ea744b7f8afc27f. Next Arrogancy, Artaxerxes, Artemas. Permanent approvals 291. Forward checkpoint Damaris.
 
 2026-12-14: Arrogancy, Artaxerxes, Artemas approved normal and verified in ac97ff40c1a71856af7a86dd62e5ae1ef8fed7ec. Next Artificer, Artificers, Aruboth. Permanent approvals 294. Forward checkpoint Damaris.
+
+2026-12-14: Artificer, Artificers, Aruboth approved normal and verified in 503040552605c935ec565a3c31e534e2bc30a097. Next Arumah, Arvad, Arvadite. Permanent approvals 297. Forward checkpoint Damaris.
