@@ -53,8 +53,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "uh-by-duh",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "uh-by-duh",
+        "status": "approved"
+      }
     },
     "abidan": {
       "ipa": "ɑːˈbaɪdæn",
@@ -62,8 +68,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "uh-by-dan",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "uh-by-dan",
+        "status": "approved"
+      }
     },
     "abimelech": {
       "ipa": "əˈbɪməlɛk",
