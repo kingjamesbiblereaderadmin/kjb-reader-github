@@ -3875,6 +3875,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "barabbas": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barabbas",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barachel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barachel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barachias": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barachias",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
