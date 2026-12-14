@@ -83,8 +83,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abimelech",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Abimelech",
+        "status": "approved"
+      }
     },
     "abinadab": {
       "ipa": "əˈbɪnədæb",
