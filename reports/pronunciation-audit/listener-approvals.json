@@ -2723,6 +2723,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ashkenaz": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashkenaz",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashnah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashnah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashpenaz": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashpenaz",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
