@@ -2899,6 +2899,22 @@
       "approval_evidence": "Listener selected Assaye in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "asriel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asriel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asrielites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asrielites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
