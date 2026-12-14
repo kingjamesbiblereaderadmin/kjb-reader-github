@@ -343,3 +343,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Asherites, Ashima, Ashkelon approved normal and verified in b84cb09503088409b64ae762855317b015e44126. Next Ashkenaz, Ashnah, Ashpenaz. Permanent approvals 324. Forward checkpoint Damaris.
 
 2026-12-14: Ashkenaz, Ashnah, Ashpenaz approved normal and verified in d91ee7c5ff7870a05bb91be0079ca36308fe28e3. Next Ashriel, Ashtaroth, Ashterathite. Permanent approvals 327. Forward checkpoint Damaris.
+
+2026-12-14: Ashriel, Ashtaroth, Ashterathite approved normal and verified in 624c5efcf60bbb4250f134b724eda086996f8ddb. Next Ashteroth, Ashtoreth, Ashur. Permanent approvals 330. Forward checkpoint Damaris.
