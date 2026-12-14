@@ -1651,6 +1651,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "antichrist": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Antichrist",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "antichrists": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Antichrists",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "antioch": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Antioch",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
