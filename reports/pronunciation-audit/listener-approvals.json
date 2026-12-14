@@ -4491,6 +4491,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beneberak": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bene-berak",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "benejaakan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bene-jaakan",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "benhadad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ben-hadad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
