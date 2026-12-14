@@ -4832,7 +4832,7 @@
       "review": "approved",
       "recorded_audio": "unverified",
       "playback_override": "Bethany",
-      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.; Explicit retest selection: original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
     },
@@ -5281,7 +5281,7 @@
       "review": "approved",
       "recorded_audio": "unverified",
       "playback_override": "Bileam",
-      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.; Explicit retest selection: original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
     },
@@ -5545,7 +5545,7 @@
       "review": "approved",
       "recorded_audio": "unverified",
       "playback_override": "Caesarea",
-      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.; Explicit retest selection: original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
     },
