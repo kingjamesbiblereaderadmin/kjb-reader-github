@@ -1963,6 +1963,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ar",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ara": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ara",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arab": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arab",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
