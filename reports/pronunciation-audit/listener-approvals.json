@@ -3731,6 +3731,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baaseiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baaseiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baasha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baasha",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "babel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Babel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
