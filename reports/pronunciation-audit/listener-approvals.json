@@ -1355,6 +1355,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "amramites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amramites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amraphel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amraphel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amzi": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amzi",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
