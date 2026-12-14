@@ -442,63 +442,123 @@
     "adina": {
       "word": "Adina",
       "review": "approved",
-      "playback_text": "uh-dye-nuh",
-      "ipa_status": "pending verification"
+      "playback_text": "Adina",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adina"
+      }
     },
     "adino": {
       "word": "Adino",
       "review": "approved",
-      "playback_text": "uh-dye-noh",
-      "ipa_status": "pending verification"
+      "playback_text": "Adino",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adino"
+      }
     },
     "adithaim": {
       "word": "Adithaim",
       "review": "approved",
-      "playback_text": "ad-ih-thay-im",
-      "ipa_status": "pending verification"
+      "playback_text": "Adithaim",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adithaim"
+      }
     },
     "adlai": {
       "word": "Adlai",
       "review": "approved",
-      "playback_text": "ad-lay",
-      "ipa_status": "pending verification"
+      "playback_text": "Adlai",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adlai"
+      }
     },
     "admah": {
       "word": "Admah",
       "review": "approved",
-      "playback_text": "ad-muh",
-      "ipa_status": "pending verification"
+      "playback_text": "Admah",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Admah"
+      }
     },
     "admatha": {
       "word": "Admatha",
       "review": "approved",
-      "playback_text": "ad-math-uh",
-      "ipa_status": "pending verification"
+      "playback_text": "Admatha",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Admatha"
+      }
     },
     "adna": {
       "word": "Adna",
       "review": "approved",
-      "playback_text": "ad-nuh",
-      "ipa_status": "pending verification"
+      "playback_text": "Adna",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adna"
+      }
     },
     "adnah": {
       "word": "Adnah",
       "review": "approved",
-      "playback_text": "ad-nah",
+      "playback_text": "Adnah",
       "ipa_status": "pending verification",
-      "evidence": "User corrected previously approved playback spelling."
+      "evidence": "User corrected previously approved playback spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adnah"
+      }
     },
     "adoni-bezek": {
       "word": "Adoni-bezek",
       "review": "approved",
-      "playback_text": "ad-oh-nye-bee-zec",
-      "ipa_status": "pending verification"
+      "playback_text": "Adoni-bezek",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adoni-bezek"
+      }
     },
     "adonijah": {
       "word": "Adonijah",
       "review": "approved",
-      "playback_text": "ad-oh-nye-jah",
-      "ipa_status": "pending verification"
+      "playback_text": "Adonijah",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adonijah"
+      }
     },
     "adonikam": {
       "word": "Adonikam",
