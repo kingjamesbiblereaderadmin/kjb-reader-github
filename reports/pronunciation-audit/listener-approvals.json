@@ -4779,6 +4779,30 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "besor": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Besor",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "betah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Betah",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beten": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beten",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
