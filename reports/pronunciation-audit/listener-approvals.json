@@ -3707,6 +3707,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baana": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baana",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baanah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baanah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baara": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baara",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
