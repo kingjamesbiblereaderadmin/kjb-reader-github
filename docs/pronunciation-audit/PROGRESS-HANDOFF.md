@@ -541,3 +541,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Berothite, Besai, Beseech approved originals. Commit 19db3bcb7d6418a59034509110a8556c1bd59cfe; read-back verified true. Total 578. Next Beside, Besides, Besodeiah. Common words included; broader vocabulary reconciliation outstanding.
+
+
+2026-12-14: Beside, Besides, Besodeiah approved originals. Commit 46fe40aad4c040a50c2dd10ce8ecead56b239d46; read-back verified true. Total 581. Next Besor, Betah, Beten. Common words included; broader vocabulary reconciliation outstanding.
