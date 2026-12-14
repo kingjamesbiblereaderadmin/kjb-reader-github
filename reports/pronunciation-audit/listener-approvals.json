@@ -2131,6 +2131,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "archelaus": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Archelaus",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "archevites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Archevites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "archi": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Archi",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
