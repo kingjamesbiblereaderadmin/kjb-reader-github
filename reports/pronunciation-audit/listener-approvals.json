@@ -3923,6 +3923,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "barhumite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barhumite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bariah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bariah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barjesus": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bar-jesus",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
