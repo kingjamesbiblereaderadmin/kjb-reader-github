@@ -217,3 +217,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Amok, Amon, Amorite approved normal and verified in c777b8b688f907fdfb1b3cb7870a5a1687475fd3. Reconciliation through Amorite. Forward checkpoint Damaris.
 
 2026-12-14: Amorites, Amos, Amoz approved normal and verified in d5a77cb6d4b2fc98717b085d653f892d1f51c195. Next Amphipolis, Amplias, Amram. Forward checkpoint Damaris.
+
+2026-12-14: Amphipolis, Amplias, Amram approved normal and verified in 822d46371d8f7666c2f5067b2728f210c70edc7f. Next Amramites, Amraphel, Amzi. Forward checkpoint Damaris.
