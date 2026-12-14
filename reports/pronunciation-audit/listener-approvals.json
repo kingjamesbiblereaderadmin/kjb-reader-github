@@ -4827,6 +4827,30 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bethany": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethany",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "betharabah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-arabah",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "betharam": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-aram",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
