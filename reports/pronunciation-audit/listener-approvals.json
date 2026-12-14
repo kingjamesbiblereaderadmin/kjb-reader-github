@@ -816,12 +816,19 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Addina",
+      "playback_override": "Adina",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Addina",
+        "selection": "Adina",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adina",
+        "inventory_key": "adina"
       }
     },
     "adino": {
@@ -832,12 +839,19 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Addino",
+      "playback_override": "Adino",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Addino",
+        "selection": "Adino",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adino",
+        "inventory_key": "adino"
       }
     },
     "adithaim": {
@@ -846,8 +860,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adithaim",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adithaim",
+        "status": "approved",
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adithaim",
+        "inventory_key": "adithaim"
+      }
     },
     "adlai": {
       "ipa": "ˈædlaɪ",
@@ -855,8 +883,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adlai",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adlai",
+        "status": "approved",
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adlai",
+        "inventory_key": "adlai"
+      }
     },
     "admah": {
       "ipa": "ˈædmə",
@@ -864,8 +906,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Admah",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Admah",
+        "status": "approved",
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Admah",
+        "inventory_key": "admah"
+      }
     },
     "admatha": {
       "ipa": "ædˈmæθə",
@@ -873,8 +929,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Admatha",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Admatha",
+        "status": "approved",
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Admatha",
+        "inventory_key": "admatha"
+      }
     },
     "admiration": {
       "ipa": "ˌædməˈreɪʃən",
@@ -902,8 +972,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adna",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adna",
+        "status": "approved",
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adna",
+        "inventory_key": "adna"
+      }
     },
     "adnah": {
       "ipa": "ˈædnə",
@@ -911,8 +995,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adnah",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adnah",
+        "status": "approved",
+        "round": "full_restart_batch_4"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adnah",
+        "inventory_key": "adnah"
+      }
     },
     "adonibezek": {
       "ipa": "ədəʊnɪˈbiːzek",
@@ -922,18 +1020,25 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; Adoni-root consistency retest",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Adonee-beh-zek",
+      "playback_override": "Adoni-bezek",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Adonee-beh-zek",
+        "selection": "Adoni-bezek",
         "status": "approved",
-        "round": "root_consistency_backtrack"
+        "round": "full_restart_batch_4"
       },
       "root_backtrack": {
         "date": "2026-12-14",
         "status": "listener_approved_respelling_saved",
         "respelling": "Adonee-beh-zek",
         "ipa_revalidation": "pending"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adoni-bezek",
+        "inventory_key": "adoni-bezek"
       }
     },
     "adonijah": {
@@ -944,18 +1049,25 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; Adoni-root consistency retest",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Adoneejah",
+      "playback_override": "Adonijah",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Adoneejah",
+        "selection": "Adonijah",
         "status": "approved",
-        "round": "root_consistency_backtrack"
+        "round": "full_restart_batch_4"
       },
       "root_backtrack": {
         "date": "2026-12-14",
         "status": "listener_approved_respelling_saved",
         "respelling": "Adoneejah",
         "ipa_revalidation": "pending"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 4,
+        "status": "listener_approved",
+        "selection": "Adonijah",
+        "inventory_key": "adonijah"
       }
     },
     "adonikam": {
