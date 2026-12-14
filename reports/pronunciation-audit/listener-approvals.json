@@ -3347,6 +3347,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "azarael": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azarael",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azareel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azareel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azariah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azariah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
