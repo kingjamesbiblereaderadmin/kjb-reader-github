@@ -2059,6 +2059,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "aramitess": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aramitess",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aran": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aran",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ararat": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ararat",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
