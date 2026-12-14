@@ -279,3 +279,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Arabah, Arabia, Arabian approved normal and verified in 448dfcccbef997ecf2a42e37e8bb6385784d0474. Next Arabians, Arad, Arah. Forward checkpoint Damaris.
 
 2026-12-14: Arabians, Arad, Arah approved normal and verified in de32891cfa603a49ebbbdfe6070cafa450ff8950. Next Aram, Aram-naharaim, Aram-zobah. Forward checkpoint Damaris.
+
+2026-12-14: Aram, Aram-naharaim, Aram-zobah approved normal and verified in 9614db1e27207a54d7583f7676f3a58ab0c19931. Next Aramitess, Aran, Ararat. Forward checkpoint Damaris.
