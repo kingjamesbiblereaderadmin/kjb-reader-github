@@ -437,3 +437,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Baalath, Baalath-beer, Baale approved normal and verified in cd63e3cdc8b76928ec03ce4b0188e6fb3eaab4a0. Next Baali, Baalim, Baalis. Permanent approvals 444. Forward checkpoint Damaris.
 
 2026-12-14: Baali, Baalim, Baalis approved normal and verified in ba03aa554d8e840b46738d3028af9518c809eac6. Resume after Baalis. Permanent register contains 448 entries; approved count requires status filtering. Forward checkpoint Damaris.
+
+2026-12-14: Baana, Baanah, Baara approved normal and verified in 195d44e79943be43941049c204d5e3a52910e2b8. Permanent approvals 450 (one additional pending retest). Resume after Baara. Forward checkpoint Damaris.
