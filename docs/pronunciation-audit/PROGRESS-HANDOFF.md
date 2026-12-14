@@ -610,3 +610,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Adalia addayleeah explicitly approved and saved in place; 26/696 voice restart retests, duplicates 0. Other nine in prior batch still pending. Similar spelling candidates checked in inventory; etymological relationship and UK IPA not established, no related overrides changed. Commit 791855dd4739ea465faed274c6d5d443b90e8137.
 
 2026-12-14: Adam and Adamah original spellings accepted together by listener ('Good'); root-family listening check passed by user. 26/696 retested; duplicates 0; verified=false; commit 3e39f09d92c49a543cf34a075533b823167f2047. Other eight pending; independent IPA verification pending.
+
+Correction: subsequent canonical read-back confirmed Adam and Adamah; 28/696 retested. Earlier read-back was stale.
