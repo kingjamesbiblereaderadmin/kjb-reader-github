@@ -467,3 +467,5 @@ User explicitly requires testing ALL ordinary common words too, not merely uncom
 Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6ea396d1f1c4c1b41f42; verified approved, approved, approved. Total 483. Resume after Bartimaeus; forward checkpoint Damaris.
 
 2026-12-14: Baruch and Barzillai approved normal; Bashan approved as user-directed Bayshan (no hyphen). Use same root for Bashan-havoth-jair, pending listener approval. Commit 76048b4615860388f171acbf64d4303fa8d4755e; verified approved, approved, approved. Total 486. Resume after Bashan; forward checkpoint Damaris. All common words included, backtrack later.
+
+2026-12-14: Interpreted Approved as whole batch: Bashan-havoth-jair as Bayshan-hayvoth-jayer, Bashemath and Basmath normal. Commit 881dbb9e4bb1f96d18e611357a3532b498154ced; verified approved, approved, approved. Total 489. Resume after Basmath. Show three progress bars in one row (daily goal, today/total, overall), compact time estimates. All common words included, backtrack later; broader inventory reconciliation outstanding.
