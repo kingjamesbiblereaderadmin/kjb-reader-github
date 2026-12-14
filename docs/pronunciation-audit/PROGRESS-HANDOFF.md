@@ -405,3 +405,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Avouched as A-vowcht approved and verified in eeda13d286020474ca4555a9ad5c02c23e5af04d. Next Awakest, Awaketh, Axletrees. Permanent approvals 396. Forward checkpoint Damaris.
 
 2026-12-14: Awakest, Awaketh, Axletrees approved normal and verified in e8d3eccf29837d08ba6ef1598474b7ac4dce0b7a. Next Azal, Azaliah, Azaniah. Permanent approvals 399. Forward checkpoint Damaris.
+
+2026-12-14: Azal, Azaliah, Azaniah approved normal and verified in de4c001d863d3b1ac1a25d7c64463b5461bf8fa9. Next Azarael, Azareel, Azariah. Permanent approvals 402. Forward checkpoint Damaris.
