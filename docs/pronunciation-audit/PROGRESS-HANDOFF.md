@@ -445,3 +445,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Babylon, Babylonian, Babylonians approved normal and verified in 44478ce38173376e91761342ca56e4c95d626ce1. Permanent approvals 456. Resume after Babylonians. Forward checkpoint Damaris.
 
 2026-12-14: Baca, Bahurim, Bajith approved normal and verified in 21d8be6a9945308b43f56f96d1a8fdcd4fa4210b. Permanent approvals 459. Resume after Bajith. Forward checkpoint Damaris.
+
+2026-12-14: Balaam, Balac, Baladan approved normal and verified in adca5061b1d1b90829baefce662bebdc43c12814. Permanent approvals 462. Resume after Baladan. Forward checkpoint Damaris.
