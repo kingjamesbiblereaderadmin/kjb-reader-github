@@ -4941,12 +4941,13 @@
       "ipa_revalidation": "pending"
     },
     "betheshcol": {
-      "review": "approved",
+      "review": "excluded_invalid_candidate",
       "recorded_audio": "unverified",
       "playback_override": "Beth-eshcol",
       "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "exclusion_reason": "Absent from repository name inventory; KJB search supports Eshcol, not Beth-eshcol. Retain historical listener evidence; full PCE text check pending."
     },
     "bethgader": {
       "review": "approved",
