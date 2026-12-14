@@ -1115,6 +1115,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "amasa": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amasa",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amasai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amasai",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amashai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amashai",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
