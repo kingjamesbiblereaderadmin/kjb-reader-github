@@ -4163,6 +4163,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beauty": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beauty",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bebai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bebai",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "because": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Because",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
