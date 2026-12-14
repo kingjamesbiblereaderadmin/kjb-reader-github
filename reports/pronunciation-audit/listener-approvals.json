@@ -3491,6 +3491,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "azrikam": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azrikam",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azubah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azubah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azur": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azur",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
