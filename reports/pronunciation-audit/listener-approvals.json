@@ -188,8 +188,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abraham",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Abraham",
+        "status": "approved"
+      }
     },
     "abram": {
       "ipa": "ˈeɪbrəm",
@@ -197,8 +203,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abram",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Abram",
+        "status": "approved"
+      }
     },
     "accho": {
       "ipa": "ˈækəʊ",
@@ -206,8 +218,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Accho",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Accho",
+        "status": "approved"
+      }
     },
     "achaia": {
       "ipa": "əˈkeɪjə",
@@ -4905,7 +4923,12 @@
       "playback_override": "Bethany",
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.; Explicit retest selection: original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Bethany",
+        "status": "approved"
+      }
     },
     "betharabah": {
       "review": "approved",
@@ -5354,7 +5377,12 @@
       "playback_override": "Bileam",
       "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.; Explicit retest selection: original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Bileam",
+        "status": "approved"
+      }
     },
     "bilgah": {
       "review": "approved",
@@ -5618,7 +5646,12 @@
       "playback_override": "Caesarea",
       "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.; Explicit retest selection: original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Caesarea",
+        "status": "approved"
+      }
     },
     "caiaphas": {
       "review": "approved",
@@ -5746,7 +5779,12 @@
       "playback_override": "Bethesda",
       "approval_evidence": "Explicit listener retest approval of original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Bethesda",
+        "status": "approved"
+      }
     },
     "dabbasheth": {
       "review": "approved",
@@ -5754,7 +5792,12 @@
       "playback_override": "Dabbasheth",
       "approval_evidence": "Explicit listener retest approval of original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Dabbasheth",
+        "status": "approved"
+      }
     },
     "daberath": {
       "review": "approved",
@@ -5762,7 +5805,12 @@
       "playback_override": "Daberath",
       "approval_evidence": "Explicit listener retest approval of original spelling, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Daberath",
+        "status": "approved"
+      }
     },
     "dagon": {
       "review": "approved",
@@ -5770,7 +5818,12 @@
       "playback_override": "Daygon",
       "approval_evidence": "Explicit listener retest selection Daygon, 2026-12-14.",
       "retest_status": "listener_approved",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Daygon",
+        "status": "approved"
+      }
     }
   },
   "pending_reconciliation": [
