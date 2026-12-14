@@ -3827,6 +3827,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "balak": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Balak",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bamah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bamah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bamoth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bamoth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
