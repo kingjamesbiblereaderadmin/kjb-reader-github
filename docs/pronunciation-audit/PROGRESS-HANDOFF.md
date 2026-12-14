@@ -550,3 +550,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Bethabara, Beth-anath, Beth-anoth approved originals. Commit b640c86130428f1836c4667a5b4740d9c1dcb128; read-back verified true. Total 587. Next Bethany, Beth-arabah, Beth-aram. Common words included; broader vocabulary reconciliation outstanding.
+
+
+2026-12-14: Bethany, Beth-arabah, Beth-aram approved originals. Commit 5c8a16388d976f7138b2f0d7320758fc85cf4a5b; read-back verified true. Total 590. Next Beth-arbel, Beth-aven, Beth-azmaveth. Common words included; broader vocabulary reconciliation outstanding.
