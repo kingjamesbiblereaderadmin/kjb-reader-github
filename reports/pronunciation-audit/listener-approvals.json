@@ -4467,6 +4467,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "ben": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ben",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "benaiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Benaiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "benammi": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ben-ammi",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
