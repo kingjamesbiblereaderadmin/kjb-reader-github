@@ -3395,6 +3395,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "azekah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azekah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azem": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azem",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
