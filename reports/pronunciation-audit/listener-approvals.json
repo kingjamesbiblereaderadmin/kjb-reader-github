@@ -3755,6 +3755,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "babylon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Babylon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "babylonian": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Babylonian",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "babylonians": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Babylonians",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
