@@ -213,3 +213,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Ammonites, Ammonitess, Amnon approved normal and verified in 32c2b496cccf9b6e471ec1fbbc23945be22009b0. Next Amok, Amon, Amorite. Forward checkpoint Damaris.
 
 2026-12-14: Correction: Ammonitess approved as Ammoneyetess, verified in 0fa924c6c36622116b79ae7320d814dc1f2deba4. Ammonites and Amnon remain normal. Next Amok, Amon, Amorite.
+
+2026-12-14: Amok, Amon, Amorite approved normal and verified in c777b8b688f907fdfb1b3cb7870a5a1687475fd3. Reconciliation through Amorite. Forward checkpoint Damaris.
