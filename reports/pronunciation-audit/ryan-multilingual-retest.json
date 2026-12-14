@@ -683,62 +683,122 @@
     "adummim": {
       "word": "Adummim",
       "review": "approved",
-      "playback_text": "uh-dum-im",
-      "ipa_status": "pending verification"
+      "playback_text": "Adummim",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Adummim"
+      }
     },
     "aeneas": {
       "word": "Aeneas",
       "review": "approved",
-      "playback_text": "Ay-nee-us",
-      "ipa_status": "pending verification"
+      "playback_text": "Aeneas",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Aeneas"
+      }
     },
     "aenon": {
       "word": "Aenon",
       "review": "approved",
-      "playback_text": "Ae-non",
-      "ipa_status": "pending verification"
+      "playback_text": "Aenon",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Aenon"
+      }
     },
     "agabus": {
       "word": "Agabus",
       "review": "approved",
-      "playback_text": "agh-uh-bus",
-      "ipa_status": "pending verification"
+      "playback_text": "Agabus",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agabus"
+      }
     },
     "agag": {
       "word": "Agag",
       "review": "approved",
-      "playback_text": "ay-gag",
-      "ipa_status": "pending verification"
+      "playback_text": "Agag",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agag"
+      }
     },
     "agagite": {
       "word": "Agagite",
       "review": "approved",
-      "playback_text": "ahh-gag-ite",
-      "ipa_status": "pending verification"
+      "playback_text": "Agagite",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agagite"
+      }
     },
     "agar": {
       "word": "Agar",
       "review": "approved",
-      "playback_text": "ay-gar",
-      "ipa_status": "pending verification"
+      "playback_text": "Agar",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agar"
+      }
     },
     "agee": {
       "word": "Agee",
       "review": "approved",
-      "playback_text": "agh-ee",
-      "ipa_status": "pending verification"
+      "playback_text": "Ag-ee",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Ag-ee"
+      }
     },
     "agrippa": {
       "word": "Agrippa",
       "review": "approved",
-      "playback_text": "uh-grip-uh",
-      "ipa_status": "pending verification"
+      "playback_text": "Agrippa",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agrippa"
+      }
     },
     "agur": {
       "word": "Agur",
       "review": "approved",
-      "playback_text": "ay-gur",
-      "ipa_status": "pending verification"
+      "playback_text": "Agur",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agur"
+      }
     },
     "ahab": {
       "word": "Ahab",
