@@ -261,3 +261,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Aphrah, Aphses, Apollonia approved normal and verified in b0cc80801a11f9be7371dd05e68a73c29a1fb115. Next Apollos, Apollyon, Apostleship. Forward checkpoint Damaris.
 
 2026-12-14: Apollos, Apollyon, Apostleship approved normal and verified in 4b8c3f1062cc6367ccad47c4a65dbfcb4378dea2. Next Apothecaries, Apothecary, Appaim. Forward checkpoint Damaris.
+
+2026-12-14: Apothecaries, Apothecary, Appaim approved normal and verified in 0c13f30c99966680c94ec49b7021204d210aea82. Next Apparelled, Appeareth, Appeaseth. Forward checkpoint Damaris.
