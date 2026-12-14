@@ -1763,6 +1763,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "aphekah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aphekah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aphiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aphiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aphik": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aphik",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
