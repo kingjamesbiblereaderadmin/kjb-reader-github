@@ -1403,6 +1403,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "anaiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Anaiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "anak": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Anak",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "anakims": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Anakims",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
