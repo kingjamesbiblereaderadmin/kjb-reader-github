@@ -3059,6 +3059,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ataroth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ataroth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ataroth-adar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ataroth-adar",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ataroth-addar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ataroth-addar",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
