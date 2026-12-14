@@ -3683,6 +3683,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baali": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baali",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baalim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baalim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baalis": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baalis",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
