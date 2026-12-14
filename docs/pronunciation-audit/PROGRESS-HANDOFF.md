@@ -471,3 +471,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Interpreted Approved as whole batch: Bashan-havoth-jair as Bayshan-hayvoth-jayer, Bashemath and Basmath normal. Commit 881dbb9e4bb1f96d18e611357a3532b498154ced; verified approved, approved, approved. Total 489. Resume after Basmath. Show three progress bars in one row (daily goal, today/total, overall), compact time estimates. All common words included, backtrack later; broader inventory reconciliation outstanding.
 
 2026-12-14: basons, Bath-rabbim, Bath-sheba approved normal (unqualified approval). Commit 12fd96223d771f524032687cade4562474708ff2; verified approved, approved, approved. Total 492. Resume after Bath-sheba. All common words included, backtrack later; broader inventory reconciliation outstanding.
+
+2026-12-14: Bath-shua approved Bat-shooa; Bavai and Bazlith approved originals. Commit 9d3833df210362895ba99b7c4bcce78d9aa3a6de; verified approved, approved, approved. Total 495. Resume after Bazlith. Label test blocks Originals and Respellings; keep progress in one row. All common words included, backtrack later; broader inventory reconciliation outstanding.
