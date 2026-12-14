@@ -489,3 +489,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Beelzebub, Beer, Beera approved normal (unqualified approval). Commit 171c965edca3415e16a815a8df17cb9c81aff323; verified approved, approved, approved. Total 516. Resume after Beera. All common words included, backtrack later; broader inventory reconciliation outstanding.
 
 2026-12-14: Beerah, Beer-elim, Beeri approved normal (unqualified approval). Commit a08c97a73f2ec483f05e1c6c58f82f57c04c3e65; verified approved, approved, approved. Total 519. Resume after Beeri. All common words included, backtrack later; broader inventory reconciliation outstanding.
+
+2026-12-14: User explicitly confirms that approval means normal/original pronunciation unless they specify otherwise. Beer-lahai-roi, Beeroth, Beerothite approved normal. Commit 7ac21a527c0f9f56e6460cd9469891aff4f7e9b5; verified approved, approved, approved. Total 522. Resume after Beerothite. All common words included, backtrack later; broader inventory reconciliation outstanding.
