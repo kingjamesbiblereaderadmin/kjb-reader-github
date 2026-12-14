@@ -2779,6 +2779,22 @@
       "approval_evidence": "Explicit listener approval of Ash-ur in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "ashteroth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashteroth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashtoreth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashtoreth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
