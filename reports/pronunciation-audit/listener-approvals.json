@@ -1327,8 +1327,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "advanced to next batch",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adummim",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adummim",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Adummim",
+        "inventory_key": "adummim"
+      }
     },
     "aeneas": {
       "ipa": "ɪˈniː.əs",
@@ -1336,8 +1350,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "advanced to next batch",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Aeneas",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Aeneas",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Aeneas",
+        "inventory_key": "aeneas"
+      }
     },
     "aenon": {
       "ipa": "ˈiːnən",
@@ -1345,8 +1373,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "advanced to next batch",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Aenon",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Aenon",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Aenon",
+        "inventory_key": "aenon"
+      }
     },
     "agabus": {
       "ipa": "ˈæɡəbəs",
@@ -1354,8 +1396,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Agabus",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Agabus",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agabus",
+        "inventory_key": "agabus"
+      }
     },
     "agag": {
       "ipa": "ˈeɪɡæɡ",
@@ -1363,8 +1419,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Agag",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Agag",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agag",
+        "inventory_key": "agag"
+      }
     },
     "agagite": {
       "ipa": "ˈæɡəɡaɪt",
@@ -1372,8 +1442,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "conflict_requires_review"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "conflict_requires_review",
+      "playback_override": "Agagite",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Agagite",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agagite",
+        "inventory_key": "agagite"
+      }
     },
     "agar": {
       "ipa": "ˈeɪɡɑː",
@@ -1381,8 +1465,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "conflict_requires_review"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "conflict_requires_review",
+      "playback_override": "Agar",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Agar",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agar",
+        "inventory_key": "agar"
+      }
     },
     "agee": {
       "ipa": "ˈæɡi",
@@ -1390,8 +1488,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Ag-ee",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Ag-ee",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Ag-ee",
+        "inventory_key": "agee"
+      }
     },
     "agrippa": {
       "ipa": "əˈɡrɪpə",
@@ -1399,8 +1511,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "User approved retaining original table IPA despite playback discrepancy 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Agrippa",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Agrippa",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agrippa",
+        "inventory_key": "agrippa"
+      }
     },
     "agur": {
       "ipa": "ˈeɪɡə",
@@ -1408,8 +1534,22 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Agur",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Agur",
+        "status": "approved",
+        "round": "full_restart_batch_6"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 6,
+        "status": "listener_approved",
+        "selection": "Agur",
+        "inventory_key": "agur"
+      }
     },
     "ahab": {
       "ipa": "ˈeɪhæb",
