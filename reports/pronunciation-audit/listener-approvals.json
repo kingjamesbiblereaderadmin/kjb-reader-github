@@ -2675,6 +2675,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ashdoth-pisgah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashdoth-pisgah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashdothites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashdothites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asher": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asher",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
