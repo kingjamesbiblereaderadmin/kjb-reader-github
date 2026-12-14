@@ -2411,6 +2411,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "arodites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arodites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aroer": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aroer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aroerite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aroerite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
