@@ -4907,6 +4907,766 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; joined respelling to minimise gap.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bethcar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-car",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethdiblathaim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-diblathaim",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-el",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethemek": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-emek",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "betheshcol": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-eshcol",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethgader": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-gader",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethgamul": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-gamul",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethhaccerem": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethhakkerem",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; approved respelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethharan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-haran",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethhogla": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-hogla",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethhoron": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-horon",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethjeshimoth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-jeshimoth",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethlebaoth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-lebaoth",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethlehem": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethlehem",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethlehemite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethlehemmite",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; approved respelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethlehemjudah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethlehem-Judah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; approved respelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethmaachah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-maachah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethmarcaboth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-marcaboth",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethmeon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-meon",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethnimrah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-nimrah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethpalet": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-palet",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethpazzez": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethpazzez",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; approved respelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethpeor": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-peor",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethphelet": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-phelet",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethrapha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-rapha",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethrehob": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-rehob",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethsaida": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethsaida",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethshan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-shan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethshemesh": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-shemesh",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethshittah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-shittah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethtappuah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-tappuah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethuel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethuel",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethzur": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethzoor",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; approved respelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "betonim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Betonim",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beulah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beulah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bezai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bezai",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bezaleel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bezaleel",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bezek": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bezek",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bezer": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bezer",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bichri": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bickree",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; approved respelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bidkar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bidkar",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bigtha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bigtha",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bigthan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bigthan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bigthana": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bigthana",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bigvai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bigvai",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bildad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bildad",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bileam": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bileam",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bilgah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bilgah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bilgai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bilgai",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bilhah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bilhah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bilhan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bilhan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bilshan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bilshan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bimhal": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bimhal",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "binea": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Binea",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "binnui": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Binnui",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "birsha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Birsha",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "birzavith": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Birzavith",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bishlam": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bishlam",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bithiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bithiah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bithron": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bithron",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bithynia": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bithynia",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bizjothjah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bizjothjah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "boanerges": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Boanerges",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "boaz": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Boaz",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bocheru": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bocheru",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bochim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bochim",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bohan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bohan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bozez": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bozez",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bozkath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bozkath",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bozrah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bozrah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bukki": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bukki",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bukkiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bukkiah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bul": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bul",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bunah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bunah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bunni": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bunni",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "buz": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Buz",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "buzi": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Buzi",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "cabul": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Cabul",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "caesar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Caesar",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "caesarea": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Caesarea",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "caiaphas": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Caiaphas",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "cain": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Cain",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "cainan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Cainan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "calah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Calah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "calcol": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Calcol",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "caleb": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Caleb",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "calebephratah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Caleb-ephratah",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "calneh": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Calneh",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "calno": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Calno",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "calvary": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Calvary",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "camon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Camon",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "cana": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Cana",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "canaan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Canaan",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "canaanite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Canaanite",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "canaanitess": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Canaanitess",
+      "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
