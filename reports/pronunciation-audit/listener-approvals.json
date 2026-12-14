@@ -233,8 +233,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achaia",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achaia",
+        "status": "approved"
+      }
     },
     "achaicus": {
       "ipa": "əˈkeɪɪkəs",
@@ -242,8 +248,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achaicus",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achaicus",
+        "status": "approved"
+      }
     },
     "achan": {
       "ipa": "ˈeɪkən",
@@ -251,8 +263,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achan",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achan",
+        "status": "approved"
+      }
     },
     "achbor": {
       "ipa": "ˈeɪbɔː",
