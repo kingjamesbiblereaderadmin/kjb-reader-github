@@ -1022,193 +1022,336 @@
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Ahher",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Ahher",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahi": {
       "ipa": "ˈeɪhaɪ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Ahee",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Ahee",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahiah": {
       "ipa": "əˈhaɪə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheeah",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheeah",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahiam": {
       "ipa": "əˈhaɪəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheeam",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheeam",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahian": {
       "ipa": "əˈhaɪən",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12",
+      "approval_evidence": "Explicit listener approval 2026-12-12; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheean",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheean",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahiezer": {
       "ipa": "əhaɪˈiːzə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "prior batch approval or advancement",
+      "approval_evidence": "prior batch approval or advancement; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheezer",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheezer",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahihud": {
       "ipa": "əˈhaɪhʊd",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12",
+      "approval_evidence": "Explicit listener approval 2026-12-12; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheehud",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheehud",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahijah": {
       "ipa": "əˈhaɪdʒə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12",
+      "approval_evidence": "Explicit listener approval 2026-12-12; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheejah",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheejah",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahikam": {
       "ipa": "əˈhaɪkəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheekam",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheekam",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahilud": {
       "ipa": "əˈhaɪləd",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheelud",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheelud",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahimaaz": {
       "ipa": "əˈhɪmeɪəz",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheemaaz",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheemaaz",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahiman": {
       "ipa": "əˈhaɪmən",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained",
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheeman",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheeman",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahimelech": {
       "ipa": "əˈhɪməlek",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained",
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheemelech",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheemelech",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahimoth": {
       "ipa": "əˈhaɪməθ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained",
+      "approval_evidence": "Listener responded Good 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheemoth",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheemoth",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahinadab": {
       "ipa": "əˈhɪnədəb",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA",
+      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheenadab",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheenadab",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahinoam": {
       "ipa": "əˈhɪnəʊəm",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA",
+      "approval_evidence": "Batch feedback singled out Ahio for correction; retained original IPA; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheenoam",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheenoam",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahio": {
       "ipa": "əˈhaɪəʊ",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "approval_evidence": "User explicitly corrected initial vowel to uh 2026-12-12; original IPA restored",
+      "approval_evidence": "User explicitly corrected initial vowel to uh 2026-12-12; original IPA restored; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "ipa_revalidation": "pending",
+      "playback_override": "Aheeo",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheeo",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahisamach": {
       "ipa": "əˈhɪsəmək",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "playback_override": "uh high sa mack",
-      "approval_evidence": "Explicit listener approval 2026-12-12; stored IPA retained",
+      "playback_override": "Aheesamach",
+      "approval_evidence": "Explicit listener approval 2026-12-12; stored IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "conflict_requires_review"
+      "ipa_revalidation": "conflict_requires_review",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheesamach",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahishar": {
       "ipa": "əˈhaɪʃə",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "playback_override": "a high shah",
-      "approval_evidence": "Listener approved successful playback test 2026-12-12; original IPA retained",
+      "playback_override": "Aheeshar",
+      "approval_evidence": "Listener approved successful playback test 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "conflict_requires_review"
+      "ipa_revalidation": "conflict_requires_review",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheeshar",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahithophel": {
       "ipa": "əˈhɪθəʊfel",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "playback_override": "a high thoh fell",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "playback_override": "Aheethophel",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "conflict_requires_review"
+      "ipa_revalidation": "conflict_requires_review",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheethophel",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahitub": {
       "ipa": "əˈhaɪtəb",
       "review": "approved",
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
-      "playback_override": "a high tub",
-      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained",
+      "playback_override": "Aheetub",
+      "approval_evidence": "Explicit listener approval 2026-12-12; original IPA retained; Explicit listener-approved root-backtrack respelling 2026-12-14",
       "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "conflict_requires_review"
+      "ipa_revalidation": "conflict_requires_review",
+      "root_backtrack": {
+        "date": "2026-12-14",
+        "status": "listener_approved_respelling_saved",
+        "respelling": "Aheetub",
+        "ipa_revalidation": "pending"
+      }
     },
     "ahlab": {
       "ipa": "ˈɑːləb",
