@@ -195,3 +195,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Resumed after Dagon at user's direction. Dalaiah, Daleth, Dalmanutha approved normal, verified in 247cd5ce9c0348bbdd4e9fff7a0933a5e70c3574. Next: Dalmatia, Dalphon, Damaris. Earlier approvals remain to be reconciled.
 
 2026-12-14: Dalmatia, Dalphon, Damaris approved normal and verified in c6fcde7fb2274c00f6a7f05c93b241c7d38f1dd7. Forward review paused after Damaris; reconciliation resumes at Amasa, Amasai, Amashai.
+
+2026-12-14: Reconciliation through Amashai: Amasa, Amasai, Amashai approved normal and verified in 4002b8cf415683cf47bbcff3f13a1f8d2ac693b1. Next Amasiah, Amaziah, Ambassage. Forward checkpoint remains Damaris.
