@@ -3323,6 +3323,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "azal": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azal",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azaliah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azaliah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azaniah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azaniah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
