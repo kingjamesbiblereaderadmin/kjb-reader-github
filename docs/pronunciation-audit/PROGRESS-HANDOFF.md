@@ -335,3 +335,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Asenath, Aser, Ashan approved normal and verified in 35a6e975a9434504c1c103f5b5f33e30289f7d19. Next Ashbea, Ashbel, Ashbelites. Permanent approvals 312. Forward checkpoint Damaris.
 
 2026-12-14: Ashbea, Ashbel, Ashbelites approved normal and verified in 5aa5e22c3a0fbd66b0c9f6f5fce884574cd015e1. Next Ashchenaz, Ashdod, Ashdodites. Permanent approvals 315. Forward checkpoint Damaris.
+
+2026-12-14: Ashchenaz, Ashdod, Ashdodites approved normal and verified in 95c5388f8b9759451f60533efbd9679c63eb570b. Next Ashdoth-pisgah, Ashdothites, Asher. Permanent approvals 318. Forward checkpoint Damaris.
