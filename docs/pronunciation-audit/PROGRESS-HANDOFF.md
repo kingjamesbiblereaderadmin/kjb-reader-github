@@ -421,3 +421,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Azor, Azotus, Azriel approved normal and verified in 67793b91adddec42489e633610636cb2ef6d4c7a. Resume after Azriel. Permanent approvals 420. Forward checkpoint Damaris.
 
 2026-12-14: Azrikam, Azubah, Azur approved normal and verified in 79646c236432e6f931521bfdb220790dbd90944c. Next Azzah, Azzan, Azzur. Permanent approvals 423. Forward checkpoint Damaris.
+
+2026-12-14: Azzah, Azzan, Azzur approved normal and verified in f6a2e3226b7d42aa3a22f9d30ad147596ee5774f. Next Baal, Baal-berith, Baal-gad. Permanent approvals 426. Forward checkpoint Damaris.
