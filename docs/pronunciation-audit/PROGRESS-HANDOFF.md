@@ -532,3 +532,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Beri, Beriah, Beriites approved originals. Commit 8954ee8a6937522cda75f1315d2674359d6b3c98; read-back verified true. Total 569. Next Berites, Berith, Bernice. Common words included; broader vocabulary reconciliation outstanding.
+
+
+2026-12-14: Berites, Berith, Bernice approved originals. Commit 40052c0c171eab058303656de0afe84d066530a5; read-back verified true. Total 572. Next Berodach-baladan, Berothah, Berothai. Common words included; broader vocabulary reconciliation outstanding.
