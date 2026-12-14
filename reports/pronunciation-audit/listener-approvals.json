@@ -3803,6 +3803,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "balaam": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Balaam",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "balac": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Balac",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baladan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baladan",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
