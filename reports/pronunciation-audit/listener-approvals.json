@@ -2267,6 +2267,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "arieh": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arieh",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ariel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ariel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aright": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aright",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
