@@ -3443,6 +3443,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "azmaveth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azmaveth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "azmon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azmon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "aznoth-tabor": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aznoth-tabor",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
