@@ -2195,6 +2195,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ardon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ardon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "areli": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Areli",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arelites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arelites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
