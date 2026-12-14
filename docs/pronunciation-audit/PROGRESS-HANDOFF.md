@@ -273,3 +273,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Approacheth, Approvest, Approveth approved normal and verified in f2eb05a277c88bd9c192a9ac8b64a80552edacc9. Next Aquila, Ar, Ara. Forward checkpoint Damaris.
 
 2026-12-14: Aquila approved normal and verified in 123131a33dcff094aafa78fa324ed2dcbfb28164. Next Ar, Ara, Arab. Forward checkpoint Damaris.
+
+2026-12-14: Ar, Ara, Arab approved normal and verified in 44b0b5b7126b61c7d173ff27168b449775050a60. Next Arabah, Arabia, Arabian. Forward checkpoint Damaris.
