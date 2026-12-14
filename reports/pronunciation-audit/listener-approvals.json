@@ -410,11 +410,12 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Uh-day-lee-uh",
+      "playback_override": "addayleeah",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Uh-day-lee-uh",
-        "status": "invalidated_wrong_voice"
+        "selection": "addayleeah",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "adam": {
