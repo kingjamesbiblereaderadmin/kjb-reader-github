@@ -3659,6 +3659,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baalath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baalath",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baalath-beer": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baalath-beer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baale": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baale",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
