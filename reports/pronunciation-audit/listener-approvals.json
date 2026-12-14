@@ -4707,6 +4707,30 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "berodachbaladan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berodach-baladan",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "berothah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berothah",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "berothai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berothai",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
