@@ -431,7 +431,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Adam",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "adamah": {
@@ -440,8 +441,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adamah",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adamah",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "adamant": {
       "ipa": "ˈædəmənt",
