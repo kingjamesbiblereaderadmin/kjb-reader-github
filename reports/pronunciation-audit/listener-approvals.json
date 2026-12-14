@@ -3899,6 +3899,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "barak": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barak",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barbarian": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barbarian",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barbarians": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barbarians",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
