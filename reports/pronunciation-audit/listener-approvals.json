@@ -3851,6 +3851,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bamothbaal": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bamoth-baal",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bani": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bani",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baptist": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baptist",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
