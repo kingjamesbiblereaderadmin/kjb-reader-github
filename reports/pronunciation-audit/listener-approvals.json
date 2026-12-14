@@ -2035,6 +2035,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "aram": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aram",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aram-naharaim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aram-naharaim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aram-zobah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aram-zobah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
