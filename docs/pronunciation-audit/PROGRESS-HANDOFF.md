@@ -584,3 +584,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Abimelech original explicitly confirmed, read-back verified 7be7e6008cb26772a7f33a8c04b19d1a8261710c. Batch 2 complete; 6/696 retested, 696 approvals, zero normalized duplicate keys. Next abinadab, abishua, abishur. IPA validation remains separate.
 
 2026-12-14: Batch 3 Abinadab, Abishua, Abishur originals explicitly approved. Register commit 8ab7182af4d62dd9ca99420503ae7627fe0a0ade; read-back verified=true; retested 9/696. Next abitub, abiud, abner.
+
+2026-12-14: Batch 4 Abitub, Abiud, Abner originals selected; commit fd6fa4f082eefd3ec552a09a15cc1ae3e4a5a944 verified=true. Skip already comprehensively retested entries; also reconcile recent explicit historical retests before presenting them again. Next abraham, abram, accho.
