@@ -511,3 +511,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Bene-berak, Bene-jaakan, Ben-hadad approved normal; commit 85a4f5986dfaa7afd57a7802ff2e1b5ef9da2854; read-back verified approved, approved, approved. Total 548. Next Ben-hail, Ben-hanan, Beninu. All common words included; broader vocabulary reconciliation outstanding.
+
+
+2026-12-14: Ben-hail, Ben-hanan, Beninu approved normal; commit 98581e863da414b24ead8c1e275be538f72dd97b; read-back verified approved, approved, approved. Total 551. Next Benjamin, Benjamite, Benjamites. All common words included; broader vocabulary reconciliation outstanding.
