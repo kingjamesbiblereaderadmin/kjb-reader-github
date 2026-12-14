@@ -5,21 +5,32 @@
   "entries": {
     "aaron": {
       "ipa": "ˈɛərən",
-      "review": "pending_retest",
+      "review": "approved",
       "recorded_audio": "unverified",
-      "retest_status": "pending_browser_ryan",
+      "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "approval_evidence": "PDF correction; recent listening confirmed initial AIR vowel"
+      "approval_evidence": "PDF correction; recent listening confirmed initial AIR vowel",
+      "playback_override": "Aaron",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "original",
+        "status": "approved"
+      }
     },
     "aaronites": {
       "ipa": "ˈɛərənaɪts",
       "review": "approved",
       "recorded_audio": "unverified",
-      "retest_status": "approved_browser_ryan",
+      "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
       "approval_evidence": "PDF correction; user confirmed Edge Ryan initial AIR vowel",
       "playback_override": "Aaronites",
-      "evidence": "User approved original spelling Aaronites in Edge Ryan trial; use original spelling for browser playback. IPA not independently verified."
+      "evidence": "User approved original spelling Aaronites in Edge Ryan trial; use original spelling for browser playback. IPA not independently verified.",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "original",
+        "status": "approved"
+      }
     },
     "abiasaph": {
       "ipa": "əˈbaɪəsæf",
@@ -27,8 +38,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abiasaph",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "original",
+        "status": "approved"
+      }
     },
     "abida": {
       "ipa": "ɑːˈbaɪdə",
