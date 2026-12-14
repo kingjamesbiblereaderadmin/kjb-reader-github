@@ -1235,6 +1235,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ammizabad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ammizabad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ammon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ammon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ammonite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ammonite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
