@@ -461,3 +461,7 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Barhumite, Bariah, Bar-jesus approved normal; commit ecf3682bc398b2f178738b82c9d6ac6791b4b7e6; verified approved, approved, approved. Total 477. Resume after Bar-jesus; forward checkpoint Damaris. Full vocabulary reconciliation outstanding.
 
 2026-12-14: Bar-jona, Barkos, Barnabas approved normal; commit 9a26ad062a94b340d1e976177f7dad5b78679609; verified approved, approved, approved. Total 480. Resume after Barnabas; forward checkpoint Damaris. Full vocabulary reconciliation outstanding.
+
+## Mandatory scope expansion — 2026-12-14
+User explicitly requires testing ALL ordinary common words too, not merely uncommon words, names, compounds or context-dependent words. This supersedes earlier exclusion rules. Continue current pass and later backtrack from the beginning against the complete PCE vocabulary, including all previously skipped common words (e.g. Alas, Bands, Barley), common names, inflections and context-dependent pronunciations. Do not mark skipped words approved without listening approval. Reconcile complete vocabulary and canonical register, deduplicate already approved readings, and recalculate denominator; 12,143 remains provisional. Include ordinary words encountered going forward. Do not lose the current cursor.
+Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6ea396d1f1c4c1b41f42; verified approved, approved, approved. Total 483. Resume after Bartimaeus; forward checkpoint Damaris.
