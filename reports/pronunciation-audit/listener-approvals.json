@@ -2963,6 +2963,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "assur": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Assur",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asswage": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asswage",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asswaged": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asswaged",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
