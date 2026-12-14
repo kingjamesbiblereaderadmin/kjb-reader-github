@@ -349,3 +349,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Ashur individually approved as Ash-ur and verified in 26810595e67653967758e04a942c1b5a6b81b7d9. Ashteroth and Ashtoreth remain pending. Permanent approvals 331. Forward checkpoint Damaris.
 
 2026-12-14: Ashteroth, Ashtoreth approved normal and verified in f398c795783873d1a856fe9e012cc68ad348f508. Next Ashurites, Ashvath, Asia. Permanent approvals 333. Forward checkpoint Damaris.
+
+2026-12-14: Ashurites, Ashvath, Asia approved normal and verified in 5b85be6ea83ccb6121ea4f9f512351d406420711. Next Asiel, Askelon, Askest. Permanent approvals 336. Forward checkpoint Damaris.
