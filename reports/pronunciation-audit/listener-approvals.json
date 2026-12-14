@@ -1907,6 +1907,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "apphia": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apphia",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "appii": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "App-e",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "appointeth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Appointeth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
