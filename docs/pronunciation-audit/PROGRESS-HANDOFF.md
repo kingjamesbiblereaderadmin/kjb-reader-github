@@ -572,3 +572,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Explicit retest selection ORIGINAL for Bethany, Bileam, Caesarea; verified register commit 5f0a2f1c51a7c8f83989874b55548b2a970c6e85. Count unchanged 695. Earlier respellings superseded.
 
 2026-12-14: Bethesda, Dabbasheth, Daberath original retests explicitly approved; read-back verified register commit 85921f72da255e4f02f89d5127c28b52526dccef. Count unchanged 695. Next uncertain retest Dagon.
+
+2026-12-14: Daygon explicitly reconfirmed; register commit 6715841773e6e144c941bc8de627400c7e981a5e, count 695 unchanged. Historical conversation search identified uncertain Aaron, Aaronites, Abida, Abidan, Abimelech, Accho, Achshaph, Adadah, Akkub, Ahisamach, Ahishar, Ahithophel, Ahitub, Agar, Agag/Agagite. Retest unresolved selections and reconcile IPA separately. Historical search is not exhaustive. Resume new words after Canaanitess only after uncertainty review.
