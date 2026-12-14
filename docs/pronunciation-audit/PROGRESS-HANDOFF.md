@@ -427,3 +427,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Baal, Baal-berith, Baal-gad approved normal and verified in 178f172e8cd056ea4d8c0521e61fbbd8bd8f3837. Next Baal-hamon, Baal-hanan, Baal-hazor. Permanent approvals 429. Forward checkpoint Damaris.
 
 2026-12-14: Baal-hamon, Baal-hanan, Baal-hazor approved normal and verified in 87a1dbc01681d53214b75894c67b8538858e933d. Resume after Baal-hazor. Permanent approvals 432. Forward checkpoint Damaris.
+
+2026-12-14: Baal-hermon, Baal-meon, Baal-peor approved normal and verified in a12a880c477dfe7736eb5b335548f3b2bfb71bd0. Next Baal-perazim, Baal-shalisha, Baal-tamar. Permanent approvals 435. Forward checkpoint Damaris.
