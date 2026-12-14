@@ -245,11 +245,12 @@
       "approval_evidence": "explicit retest approval 2026-12-12",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Achaia",
+      "playback_override": "Akaya",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Achaia",
-        "status": "invalidated_wrong_voice"
+        "selection": "Akaya",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achaicus": {
@@ -260,11 +261,12 @@
       "approval_evidence": "explicit retest approval 2026-12-12",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Achaicus",
+      "playback_override": "Akayicus",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Achaicus",
-        "status": "invalidated_wrong_voice"
+        "selection": "Akayicus",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achan": {
@@ -275,11 +277,12 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Achan",
+      "playback_override": "Akan",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Achan",
-        "status": "invalidated_wrong_voice"
+        "selection": "Akan",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achbor": {
@@ -290,11 +293,12 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Achbor",
+      "playback_override": "Akbor",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Achbor",
-        "status": "invalidated_wrong_voice"
+        "selection": "Akbor",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achim": {
@@ -305,11 +309,12 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Achim",
+      "playback_override": "Akim",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Achim",
-        "status": "invalidated_wrong_voice"
+        "selection": "Akim",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achish": {
