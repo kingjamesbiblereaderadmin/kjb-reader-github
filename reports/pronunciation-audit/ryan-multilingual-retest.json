@@ -563,62 +563,122 @@
     "adonikam": {
       "word": "Adonikam",
       "review": "approved",
-      "playback_text": "ad-oh-nye-kam",
-      "ipa_status": "pending verification"
+      "playback_text": "Adonikam",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adonikam"
+      }
     },
     "adoniram": {
       "word": "Adoniram",
       "review": "approved",
-      "playback_text": "ad-oh-nye-ram",
-      "ipa_status": "pending verification"
+      "playback_text": "Adoniram",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adoniram"
+      }
     },
     "adoni-zedek": {
       "word": "Adoni-zedek",
       "review": "approved",
-      "playback_text": "ad-oh-nye-zeh-deck",
-      "ipa_status": "pending verification"
+      "playback_text": "Adoni-zedek",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adoni-zedek"
+      }
     },
     "adoraim": {
       "word": "Adoraim",
       "review": "approved",
-      "playback_text": "ad-oh-ray-im",
-      "ipa_status": "pending verification"
+      "playback_text": "Adoraim",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adoraim"
+      }
     },
     "adoram": {
       "word": "Adoram",
       "review": "approved",
-      "playback_text": "ad-oh-ram",
-      "ipa_status": "pending verification"
+      "playback_text": "Adoram",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adoram"
+      }
     },
     "adrammelech": {
       "word": "Adrammelech",
       "review": "approved",
-      "playback_text": "ad-ram-uh-leck",
-      "ipa_status": "pending verification"
+      "playback_text": "Adrammelech",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adrammelech"
+      }
     },
     "adramyttium": {
       "word": "Adramyttium",
       "review": "approved",
-      "playback_text": "ad-ruh-mi-tee-um",
-      "ipa_status": "pending verification"
+      "playback_text": "Adramyttium",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adramyttium"
+      }
     },
     "adriel": {
       "word": "Adriel",
       "review": "approved",
-      "playback_text": "ay-dree-el",
-      "ipa_status": "pending verification"
+      "playback_text": "Adriel",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adriel"
+      }
     },
     "adullam": {
       "word": "Adullam",
       "review": "approved",
-      "playback_text": "uh-dul-lam",
-      "ipa_status": "pending verification"
+      "playback_text": "Adullam",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adullam"
+      }
     },
     "adullamite": {
       "word": "Adullamite",
       "review": "approved",
-      "playback_text": "uh-dul-lu-mite",
-      "ipa_status": "pending verification"
+      "playback_text": "Adullamite",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 5,
+        "status": "listener_approved",
+        "selection": "Adullamite"
+      }
     },
     "adummim": {
       "word": "Adummim",
