@@ -2627,6 +2627,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ashbea": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashbea",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashbel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashbel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashbelites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashbelites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
