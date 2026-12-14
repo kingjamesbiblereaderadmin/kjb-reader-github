@@ -4635,6 +4635,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "berea": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berea",
+      "approval_evidence": "Explicit listener approval 2026-12-14; Bered custom respelling Berrid.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "berechiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berechiah",
+      "approval_evidence": "Explicit listener approval 2026-12-14; Bered custom respelling Berrid.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bered": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berrid",
+      "approval_evidence": "Explicit listener approval 2026-12-14; Bered custom respelling Berrid.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
