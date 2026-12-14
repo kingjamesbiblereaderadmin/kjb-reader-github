@@ -2483,6 +2483,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "artificer": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Artificer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "artificers": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Artificers",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aruboth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aruboth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
