@@ -377,3 +377,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Astaroth and Asuppim approved normal and verified in f551bae1fd3c082bb7416b798170df3b69553174. Next Asyncritus, Atad, Atarah. Permanent approvals 363. Forward checkpoint Damaris.
 
 2026-12-14: Asyncritus, Atad, Atarah approved normal and verified in a248bcbaf7a4690147349f6523ff331e93a9c0f1. Next Ataroth, Ataroth-adar, Ataroth-addar. Permanent approvals 366. Forward checkpoint Damaris.
+
+2026-12-14: Ataroth, Ataroth-adar, Ataroth-addar approved normal and verified in a5627e9fcdddb549ebf9f6d42e9fabcf96e016db. Next Ater, Athach, Athaiah. Permanent approvals 369. Forward checkpoint Damaris.
