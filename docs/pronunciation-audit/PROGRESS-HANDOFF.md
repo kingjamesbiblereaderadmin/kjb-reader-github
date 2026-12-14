@@ -447,3 +447,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Baca, Bahurim, Bajith approved normal and verified in 21d8be6a9945308b43f56f96d1a8fdcd4fa4210b. Permanent approvals 459. Resume after Bajith. Forward checkpoint Damaris.
 
 2026-12-14: Balaam, Balac, Baladan approved normal and verified in adca5061b1d1b90829baefce662bebdc43c12814. Permanent approvals 462. Resume after Baladan. Forward checkpoint Damaris.
+
+2026-12-14: Balak, Bamah, Bamoth approved normal and verified in ec8886d2731e06aac0c63560b984de422830d251. Permanent approvals 462. Resume after Bamoth. Forward checkpoint Damaris. On every approval, persist and read back canonical register, update handoff, cross-check next batch against source inventory and register before presentation, and report progress and daily time estimates.
