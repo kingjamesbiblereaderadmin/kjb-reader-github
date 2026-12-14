@@ -4091,6 +4091,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bazluth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bazluth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "be": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Be",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bealiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bealiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
