@@ -2219,6 +2219,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "areopagite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Areopagite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "areopagus": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Areopagus",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aretas": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aretas",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
