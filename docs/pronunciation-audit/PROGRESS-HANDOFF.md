@@ -598,3 +598,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Batch 9 Adaiah Uh-day-yuh, Adalia Uh-day-lee-uh, Adam original approved; canonical playback overrides updated in place. Commit 8b093bec12c574ee8d2b912efe41833cee412f61 verified=true; 34/696 retested, duplicates 0. Next adamah, adamant, adami.
 
 2026-12-14: User reports wrong voice used; restart comprehensive retest from Aaron, ten words per batch. Prior 34 comprehensive confirmations invalidated, playback selections retained as candidates, 696 historical approvals not current-voice verified. Register d8a691482dfcccb70cd14af8d5ba8c2853adeed5. Confirm exact voice before counting new approvals.
+
+2026-12-14: Voice restart batch 1: Aaron, Aaronites, Abiasaph, Abida, Abidan, Abimelech, Abinadab, Abishua, Abishur, Abitub originals approved; exact voice name not explicitly confirmed. Commit cafe50122c094a01946baf83d4a9905d5324db2b verified=true; 10/696 retested, duplicates 0. Next abiud, abner, abraham, abram, accho, achaia, achaicus, achan, achbor, achim.
