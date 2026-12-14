@@ -4683,6 +4683,30 @@
       "approval_evidence": "Listener approval A in chat 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "berites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berites",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "berith": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berith",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bernice": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bernice",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
