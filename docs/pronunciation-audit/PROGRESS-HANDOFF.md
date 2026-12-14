@@ -562,3 +562,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Beth-dagon approved Bethdaygone; commit 09c9a9eb3bd2eb78dc8640d9a711233b18dcb6b9; read-back verified true. Total 597. Pending Beth-car, Beth-diblathaim. Common words included; broader vocabulary reconciliation outstanding.
+
+
+2026-12-14: Reconciled 95 listener approvals after Beth-dagon through Canaanitess; register commit aff043474bbc944e1bf08520650e9bff36b682b0. Read-back verified 692 approved entries; no duplicates among recovered entries. Daily conversational count 571 not independently reconciled; denominator 12,143 provisional. Verify next targets against inventory and register; backtrack skipped ordinary words. IPA and recorded audio remain unverified where pending.
