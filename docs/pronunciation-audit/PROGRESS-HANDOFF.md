@@ -451,3 +451,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Balak, Bamah, Bamoth approved normal and verified in ec8886d2731e06aac0c63560b984de422830d251. Permanent approvals 462. Resume after Bamoth. Forward checkpoint Damaris. On every approval, persist and read back canonical register, update handoff, cross-check next batch against source inventory and register before presentation, and report progress and daily time estimates.
 
 2026-12-14: Re-read default branch and exact approval commit ec8886d2731e06aac0c63560b984de422830d251; Balak, Bamah, Bamoth verified approved. Correct permanent approval count: 465.
+
+2026-12-14: Bamoth-baal, Bani, Baptist approved normal; commit 41cf4d2d51b45748ecb90ac7729f0086e72787d6; read-back statuses approved, approved, approved. Resume after Baptist; forward checkpoint Damaris. Broader vocabulary inventory still requires reconciliation.
