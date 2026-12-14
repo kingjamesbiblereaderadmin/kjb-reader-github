@@ -223,3 +223,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Amramites, Amraphel, Amzi approved normal and verified in e2bdab960a3fc00f723300239ea3adc2b77a1063. Next Anab, Anah, Anaharath. Forward checkpoint Damaris.
 
 2026-12-14: Anab, Anah, Anaharath approved normal and verified in 257d6b35663916c84d5a5d1c281bb965f73d755f. Next Anaiah, Anak, Anakims. Forward checkpoint Damaris.
+
+2026-12-14: Anaiah, Anak, Anakims approved normal and verified in 295012ae08d1ad0fb087dd556ec67b546eb569bc. Next Anamim, Anammelech, Anan. Show normal spelling only once unless custom respelling differs. Forward checkpoint Damaris.
