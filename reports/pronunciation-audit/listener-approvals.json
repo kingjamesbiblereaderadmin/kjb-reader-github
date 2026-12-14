@@ -4387,6 +4387,22 @@
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending",
       "approval_evidence": "User explicitly approved original spelling Belah on 2026-12-14; no sourced IPA established."
+    },
+    "bela": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bela",
+      "approval_evidence": "Historical listener approval reconfirmed explicitly in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "belaites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beh-lah-ites",
+      "approval_evidence": "Historical listener approval reconfirmed explicitly in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
