@@ -1427,6 +1427,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "anamim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Anamim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "anammelech": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Anammelech",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "anan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Anan",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
