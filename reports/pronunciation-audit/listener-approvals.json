@@ -4211,6 +4211,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bedan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bedan",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bedeiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bedeiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beeliada": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beeliada",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
