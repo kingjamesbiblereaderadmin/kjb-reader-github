@@ -399,3 +399,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Availeth as A-vayleth, Aven normal, Avengeth as A-venjeth approved and verified in 9bb40c333d21bcb2283558397d9f6602235873b5. Next Avim, Avims, Avites. Permanent approvals 390. Forward checkpoint Damaris.
 
 2026-12-14: Avim, Avims, Avites approved normal and verified in 66f84e259a22f47ca0437900fdfb8e46943cbebe. Next Avith, Avouched, Awaked. Permanent approvals 393. Forward checkpoint Damaris.
+
+2026-12-14: Avith and Awaked approved normal and verified in 0d727581a45d25df4f4d07fc6a61947fcd27bf6d. Avouched pending respelling retest. Permanent approvals 395. Forward checkpoint Damaris.
