@@ -361,3 +361,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Asp, Aspatha, Asps approved normal and verified in 4b890649189f61d2d6651011d41a3f3422d681c6. Next Asriel, Asrielites, Assay. Permanent approvals 345. Forward checkpoint Damaris.
 
 2026-12-14: Assay approved as Assaye and verified in 780b3ae4655e693f51d3c9a7e79acfd33a7f0df4. Asriel and Asrielites remain pending. Permanent approvals 346. Forward checkpoint Damaris.
+
+2026-12-14: Asriel, Asrielites approved normal and verified in 1eda86616658e69a750b9c096d118338a6d8b302. Next Assayed, Assaying, Asshur. Permanent approvals 348. Forward checkpoint Damaris.
