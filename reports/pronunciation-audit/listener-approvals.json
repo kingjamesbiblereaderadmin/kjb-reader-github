@@ -1331,6 +1331,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "amphipolis": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amphipolis",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amplias": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amplias",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amram": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amram",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
