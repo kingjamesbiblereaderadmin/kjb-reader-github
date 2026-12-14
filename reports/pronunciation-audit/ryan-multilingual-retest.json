@@ -192,67 +192,127 @@
     "achim": {
       "word": "Achim",
       "review": "approved",
-      "playback_text": "ay-kim",
-      "ipa_status": "pending verification"
+      "playback_text": "Achim",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Achim"
+      }
     },
     "achish": {
       "word": "Achish",
       "review": "approved",
       "playback_text": "Achish",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Achish"
+      }
     },
     "achshaph": {
       "word": "Achshaph",
       "review": "approved",
       "playback_text": "Achshaph",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Achshaph"
+      }
     },
     "adadah": {
       "word": "Adadah",
       "review": "approved",
-      "playback_text": "ah-dah-dah",
-      "ipa_status": "pending verification"
+      "playback_text": "Adadah",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adadah"
+      }
     },
     "adah": {
       "word": "Adah",
       "review": "approved",
-      "playback_text": "ah-dah",
-      "ipa_status": "pending verification"
+      "playback_text": "Adah",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adah"
+      }
     },
     "adaiah": {
       "word": "Adaiah",
       "review": "approved",
       "playback_text": "Adaiah",
       "ipa_status": "pending verification",
-      "evidence": "User selected original spelling."
+      "evidence": "User selected original spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adaiah"
+      }
     },
     "adalia": {
       "word": "Adalia",
       "review": "approved",
       "playback_text": "Adalia",
       "ipa_status": "pending verification",
-      "evidence": "User selected original spelling."
+      "evidence": "User selected original spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adalia"
+      }
     },
     "adam": {
       "word": "Adam",
       "review": "approved",
       "playback_text": "Adam",
       "ipa_status": "pending verification",
-      "evidence": "User selected original spelling."
+      "evidence": "User selected original spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adam"
+      }
     },
     "adamah": {
       "word": "Adamah",
       "review": "approved",
       "playback_text": "Adamah",
       "ipa_status": "pending verification",
-      "evidence": "User selected original spelling."
+      "evidence": "User selected original spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adamah"
+      }
     },
     "adamant": {
       "word": "Adamant",
       "review": "approved",
       "playback_text": "Adamant",
       "ipa_status": "pending verification",
-      "evidence": "User selected original spelling."
+      "evidence": "User selected original spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adamant"
+      }
     },
     "adami": {
       "word": "Adami",
