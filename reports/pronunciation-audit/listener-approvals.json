@@ -596,12 +596,18 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Addam-e",
+      "playback_override": "Adami",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Addam-e",
+        "selection": "Adami",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adami"
       }
     },
     "adar": {
@@ -612,12 +618,18 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Addar",
+      "playback_override": "Adar",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Addar",
+        "selection": "Adar",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adar"
       }
     },
     "adbeel": {
@@ -633,7 +645,13 @@
         "date": "2026-12-14",
         "selection": "Adbeel",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adbeel"
       }
     },
     "addan": {
@@ -649,7 +667,13 @@
         "date": "2026-12-14",
         "selection": "Addan",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addan"
       }
     },
     "addar": {
@@ -665,7 +689,13 @@
         "date": "2026-12-14",
         "selection": "Addar",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addar"
       }
     },
     "addi": {
@@ -676,12 +706,18 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Add-e",
+      "playback_override": "Addi",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Add-e",
+        "selection": "Addi",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addi"
       }
     },
     "addon": {
@@ -697,7 +733,13 @@
         "date": "2026-12-14",
         "selection": "Addon",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addon"
       }
     },
     "ader": {
@@ -706,8 +748,21 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Ader",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Ader",
+        "status": "approved",
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Ader"
+      }
     },
     "adiel": {
       "ipa": "ˈeɪdiəl",
@@ -715,8 +770,21 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adiel",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adiel",
+        "status": "approved",
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adiel"
+      }
     },
     "adin": {
       "ipa": "ˈeɪdɪn",
@@ -726,12 +794,18 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Addin",
+      "playback_override": "Adin",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Addin",
+        "selection": "Adin",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_3"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adin"
       }
     },
     "adina": {
