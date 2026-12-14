@@ -568,3 +568,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Integrity reconciliation: Beth-eshcol excluded as unsupported candidate (commit b84eda5c8577560274ecafbece57b3dafec5b527; full PCE check pending). Recovered historical approvals Bethesda, Dabbasheth, Daberath originals and Dagon as Daygon (commit 55a3bd49712a820ddd62bc0f90974811287edda6); read-back verified 695 approved entries. Beth-her absent from name inventory; investigate before adding. Earlier Bethanee, bee-le-am and Sessareeah differ from later original approvals; retain latest unless user directs otherwise. Full conversation coverage, daily count and full vocabulary denominator not verified. Current review cursor Canaanitess; next inventory candidates Canaanitish, Candace, Canneh. Backtrack skipped entries and ordinary words; do not infer approvals.
+
+2026-12-14: Explicit retest selection ORIGINAL for Bethany, Bileam, Caesarea; verified register commit 5f0a2f1c51a7c8f83989874b55548b2a970c6e85. Count unchanged 695. Earlier respellings superseded.
