@@ -317,67 +317,127 @@
     "adami": {
       "word": "Adami",
       "review": "approved",
-      "playback_text": "ad-uh-my",
+      "playback_text": "Adami",
       "ipa_status": "pending verification",
-      "evidence": "User supplied selected playback spelling."
+      "evidence": "User supplied selected playback spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adami"
+      }
     },
     "adar": {
       "word": "Adar",
       "review": "approved",
-      "playback_text": "ay-dah",
+      "playback_text": "Adar",
       "ipa_status": "pending verification",
-      "evidence": "User supplied selected playback spelling."
+      "evidence": "User supplied selected playback spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adar"
+      }
     },
     "adbeel": {
       "word": "Adbeel",
       "review": "approved",
-      "playback_text": "ad-bee-el",
+      "playback_text": "Adbeel",
       "ipa_status": "pending verification",
-      "evidence": "User supplied selected playback spelling."
+      "evidence": "User supplied selected playback spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adbeel"
+      }
     },
     "addan": {
       "word": "Addan",
       "review": "approved",
-      "playback_text": "ad-dan",
+      "playback_text": "Addan",
       "ipa_status": "pending verification",
-      "evidence": "User supplied selected playback spelling."
+      "evidence": "User supplied selected playback spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addan"
+      }
     },
     "addar": {
       "word": "Addar",
       "review": "approved",
-      "playback_text": "ad-duh",
+      "playback_text": "Addar",
       "ipa_status": "pending verification",
-      "evidence": "User supplied selected playback spelling."
+      "evidence": "User supplied selected playback spelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addar"
+      }
     },
     "addi": {
       "word": "Addi",
       "review": "approved",
-      "playback_text": "ad-eye",
-      "ipa_status": "pending verification"
+      "playback_text": "Addi",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addi"
+      }
     },
     "addon": {
       "word": "Addon",
       "review": "approved",
-      "playback_text": "ad-don",
-      "ipa_status": "pending verification"
+      "playback_text": "Addon",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Addon"
+      }
     },
     "ader": {
       "word": "Ader",
       "review": "approved",
-      "playback_text": "ay-duh",
-      "ipa_status": "pending verification"
+      "playback_text": "Ader",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Ader"
+      }
     },
     "adiel": {
       "word": "Adiel",
       "review": "approved",
       "playback_text": "Adiel",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adiel"
+      }
     },
     "adin": {
       "word": "Adin",
       "review": "approved",
       "playback_text": "Adin",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 3,
+        "status": "listener_approved",
+        "selection": "Adin"
+      }
     },
     "adina": {
       "word": "Adina",
