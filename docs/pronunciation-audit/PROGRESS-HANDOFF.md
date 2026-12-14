@@ -457,3 +457,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Barabbas, Barachel, Barachias approved normal (interpreting unqualified Approved as normal); commit 7396d4b2d87df3381ca3b340a8f8ea633704dd7f; read-back statuses approved, approved, approved; 471 approved. Resume after Barachias; forward checkpoint Damaris. Broader vocabulary reconciliation outstanding.
 
 2026-12-14: Barak, Barbarian, Barbarians approved normal; commit be229a2ef6b6fcd14eff3e140109cf7210ac9db4; verified approved, approved, approved. Total 474. Resume after Barbarians. Report daily approvals against both daily goal and overall inventory; distinguish reconciled approvals from actual review date. Forward checkpoint Damaris; full vocabulary reconciliation outstanding.
+
+2026-12-14: Barhumite, Bariah, Bar-jesus approved normal; commit ecf3682bc398b2f178738b82c9d6ac6791b4b7e6; verified approved, approved, approved. Total 477. Resume after Bar-jesus; forward checkpoint Damaris. Full vocabulary reconciliation outstanding.
