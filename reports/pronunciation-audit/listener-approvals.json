@@ -2867,6 +2867,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "asp": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asp",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aspatha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aspatha",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "asps": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asps",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
