@@ -4067,6 +4067,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bathshua": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bat-shooa",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bavai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bavai",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bazlith": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bazlith",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
