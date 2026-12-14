@@ -265,3 +265,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Apothecaries, Apothecary, Appaim approved normal and verified in 0c13f30c99966680c94ec49b7021204d210aea82. Next Apparelled, Appeareth, Appeaseth. Forward checkpoint Damaris.
 
 2026-12-14: Apparelled, Appeareth, Appeaseth approved normal and verified in f0e7f70220e96808abb9cda54126e0effce4b598. Next Appertain, Appertained, Appertaineth. Forward checkpoint Damaris.
+
+2026-12-14: Appertain, Appertained, Appertaineth approved normal and verified in bf62a4f3a0854b8c6ae702731e71c7a6d696aeef. Next Apphia, Appii, Appointeth. Forward checkpoint Damaris.
