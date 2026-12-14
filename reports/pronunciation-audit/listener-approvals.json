@@ -2315,6 +2315,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ariseth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ariseth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aristarchus": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aristarchus",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aristobulus": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aristobulus",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
