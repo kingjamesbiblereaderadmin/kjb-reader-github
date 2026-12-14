@@ -255,3 +255,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Apace, Apelles, Apharsachites approved normal and verified in d04fe76e17f29bdcf269d50d637ed718edeff95c. Next Apharsathchites, Apharsites, Aphek. Forward checkpoint Damaris.
 
 2026-12-14: Apharsathchites, Apharsites, Aphek approved normal and verified in 35606f32171d286d142e0b7f7101f06fc55a9c04. Next Aphekah, Aphiah, Aphik. Forward checkpoint Damaris.
+
+2026-12-14: Aphekah, Aphiah, Aphik approved normal and verified in 7108ce94ff61018e1367fc141715fae9e8d52502. Next Aphrah, Aphses, Apollonia. Forward checkpoint Damaris.
