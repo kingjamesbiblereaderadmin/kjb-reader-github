@@ -2243,6 +2243,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "argob": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Argob",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aridai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aridai",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aridatha": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aridatha",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
