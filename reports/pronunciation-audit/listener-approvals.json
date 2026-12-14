@@ -1835,6 +1835,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "apothecaries": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apothecaries",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "apothecary": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apothecary",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "appaim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Appaim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
