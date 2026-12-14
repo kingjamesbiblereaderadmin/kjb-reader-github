@@ -313,3 +313,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Arkite, Armageddon, Armenia approved normal and verified in 7646830ed2fb8a4af5e8556cf2b6e5bbbc3f580d. Next Armoni, Armourbearer, Arnan. Permanent approvals 279. Forward checkpoint Damaris.
 
 2026-12-14: Armoni, Armourbearer, Arnan approved normal and verified in 3f80dd43c3bae4139c57c3757eecf88eb9e63f11. Next Arnon, Arod, Arodi. Permanent approvals 282. Forward checkpoint Damaris.
+
+2026-12-14: Arnon, Arod, Arodi approved normal and verified in a5b0c97ac154676df20380d52b19b992b53073b5. Next Arodites, Aroer, Aroerite. Permanent approvals 285. Forward checkpoint Damaris.
