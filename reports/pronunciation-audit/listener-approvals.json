@@ -5668,6 +5668,38 @@
       "approval_evidence": "Explicit listener approval recovered from conversation 2026-12-14; original test spelling.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bethesda": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethesda",
+      "approval_evidence": "Recovered explicit listener approval from 2026-12-13 conversation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "dabbasheth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Dabbasheth",
+      "approval_evidence": "Recovered explicit listener approval from 2026-12-13 conversation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "daberath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Daberath",
+      "approval_evidence": "Recovered explicit listener approval from 2026-12-13 conversation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "dagon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Daygon",
+      "approval_evidence": "Recovered explicit listener approval from 2026-12-13 conversation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
