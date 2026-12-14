@@ -441,3 +441,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Baana, Baanah, Baara approved normal and verified in 195d44e79943be43941049c204d5e3a52910e2b8. Permanent approvals 450 (one additional pending retest). Resume after Baara. Forward checkpoint Damaris.
 
 2026-12-14: Baaseiah, Baasha, Babel approved normal and verified in c3634796ae8dd3db1bc6f897a76b048518397091. Permanent approvals 453. Resume after Babel. Forward checkpoint Damaris.
+
+2026-12-14: Babylon, Babylonian, Babylonians approved normal and verified in 44478ce38173376e91761342ca56e4c95d626ce1. Permanent approvals 456. Resume after Babylonians. Forward checkpoint Damaris.
