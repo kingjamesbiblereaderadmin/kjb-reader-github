@@ -143,8 +143,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abitub",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Abitub",
+        "status": "approved"
+      }
     },
     "abiud": {
       "ipa": "əˈbaɪjuːd",
@@ -152,8 +158,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abiud",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Abiud",
+        "status": "approved"
+      }
     },
     "abner": {
       "ipa": "ˈæbnə",
@@ -161,8 +173,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Abner",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Abner",
+        "status": "approved"
+      }
     },
     "abraham": {
       "ipa": "ˈeɪbrəhæm",
