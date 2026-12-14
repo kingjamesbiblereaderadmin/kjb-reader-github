@@ -4443,6 +4443,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beloved": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Be-lov-ed",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "belshazzar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Belshazzar",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "belteshazzar": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Belteshazzar",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
