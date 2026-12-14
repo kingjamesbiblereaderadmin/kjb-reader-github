@@ -523,3 +523,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Beon, Beor, Bera approved normal; commit 5c0d3bbafa00b87fcf65e7fd61235fc596fb4cfc; read-back verified approved, approved, approved. Total 560. Next Berachah, Berachiah, Beraiah. All common words included; broader vocabulary reconciliation outstanding.
+
+
+2026-12-14: Berachah, Berachiah, Beraiah approved normal; commit 8469e569483740f5d8b1f817818bf140b577ebd9; read-back verified approved, approved, approved. Total 563. Next Berea, Berechiah, Bered. All common words included; broader vocabulary reconciliation outstanding.
