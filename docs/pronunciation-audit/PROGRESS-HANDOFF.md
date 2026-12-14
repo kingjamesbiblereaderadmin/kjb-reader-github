@@ -301,3 +301,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Ardon, Areli, Arelites approved normal and verified in 10e3cd2c81f774a5a687d513a8cce63c04fffa04. Paused for work. Resume at Areopagite, Areopagus, Aretas. Permanent approvals 261. Forward checkpoint Damaris.
 
 2026-12-14: Areopagite, Areopagus, Aretas approved normal and verified in 9350041bd91f98c3c347d50560c212b88a66471f. Next Argob, Aridai, Aridatha. Permanent approvals 264. Forward checkpoint Damaris.
+
+2026-12-14: Argob, Aridai, Aridatha approved normal and verified in de10e1a54655c4de3204794b4faeaf9462c1510e. Next Arieh, Ariel, Aright. Permanent approvals 267. Forward checkpoint Damaris.
