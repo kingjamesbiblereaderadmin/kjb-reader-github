@@ -590,3 +590,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Batch 5 Abraham, Abram, Accho originals approved and replaced existing playback overrides in place. Seven recent explicit retests Bethany, Bileam, Caesarea, Bethesda, Dabbasheth, Daberath, Dagon reconciled into comprehensive count, not repeated. Register 7b2452788372f5c158d4edbeaf29cba5c55d5a42 verified=true; 22/696 retested; duplicates 0. Next achaia, achaicus, achan. Runtime integration and IPA verification separate.
 
 2026-12-14: Batch 6 Achaia, Achaicus, Achan originals approved, replaced overrides; commit a4832885a1bfc7a50ec54702d9a63efce7eac72a verified=true; 25/696 retested, duplicates 0. Label each copy-paste block as original spelling or currently stored respelling; distinguish canonical override from inventory fallback. Next achbor, achim, achish.
+
+2026-12-14: Batch 7 Achbor, Achim, Achish originals approved; canonical playback overrides replaced in place. Commit 125e0e4bb7413eeb4474e9c481d9abc7ea35d6a0 verified=true; 28/696 retested, duplicates 0. Next achshaph, adadah, adah.
