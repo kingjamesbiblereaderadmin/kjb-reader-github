@@ -586,3 +586,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Batch 3 Abinadab, Abishua, Abishur originals explicitly approved. Register commit 8ab7182af4d62dd9ca99420503ae7627fe0a0ade; read-back verified=true; retested 9/696. Next abitub, abiud, abner.
 
 2026-12-14: Batch 4 Abitub, Abiud, Abner originals selected; commit fd6fa4f082eefd3ec552a09a15cc1ae3e4a5a944 verified=true. Skip already comprehensively retested entries; also reconcile recent explicit historical retests before presenting them again. Next abraham, abram, accho.
+
+2026-12-14: Batch 5 Abraham, Abram, Accho originals approved and replaced existing playback overrides in place. Seven recent explicit retests Bethany, Bileam, Caesarea, Bethesda, Dabbasheth, Daberath, Dagon reconciled into comprehensive count, not repeated. Register 7b2452788372f5c158d4edbeaf29cba5c55d5a42 verified=true; 22/696 retested; duplicates 0. Next achaia, achaicus, achan. Runtime integration and IPA verification separate.
