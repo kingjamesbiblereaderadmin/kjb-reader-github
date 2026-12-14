@@ -1627,6 +1627,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14; lexical context unverified",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "answeredst": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Answeredst",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "answerest": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Answerest",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "answereth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Answereth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
