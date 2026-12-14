@@ -4235,6 +4235,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beelzebub": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beelzebub",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beer": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beera": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beera",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
