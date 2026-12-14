@@ -4019,6 +4019,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bashanhavothjair": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bayshan-hayvoth-jayer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bashemath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bashemath",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "basmath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Basmath",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
