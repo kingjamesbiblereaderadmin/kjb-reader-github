@@ -475,3 +475,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Bath-shua approved Bat-shooa; Bavai and Bazlith approved originals. Commit 9d3833df210362895ba99b7c4bcce78d9aa3a6de; verified approved, approved, approved. Total 495. Resume after Bazlith. Label test blocks Originals and Respellings; keep progress in one row. All common words included, backtrack later; broader inventory reconciliation outstanding.
 
 2026-12-14: Bazluth, Be, Bealiah approved originals (interpreted as batch approval); Be pronounced bee in isolation. Commit fea0f3e6e6430378a2f7e604ab3acda1dbdec91b; verified approved, approved, approved. Total 498. Resume after Bealiah. All common words included, backtrack later; broader inventory reconciliation outstanding.
+
+2026-12-14: Bealoth, Bear, Beareth approved normal. Commit ca502030a3c7ffb27a1e384cd287a062fa427437; verified approved, approved, approved. Total 501. Resume after Beareth. All common words included, backtrack later; broader inventory reconciliation outstanding.
