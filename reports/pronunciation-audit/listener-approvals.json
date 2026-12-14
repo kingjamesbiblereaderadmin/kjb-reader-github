@@ -323,8 +323,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "explicit retest approval 2026-12-12",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Achshaph",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Achshaph",
+        "status": "approved"
+      }
     },
     "adadah": {
       "ipa": "əˈdeɪdə",
@@ -332,8 +338,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "recovered explicit prior approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adadah",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adadah",
+        "status": "approved"
+      }
     },
     "adah": {
       "ipa": "ˈeɪdə",
@@ -341,8 +353,14 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adah",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adah",
+        "status": "approved"
+      }
     },
     "adaiah": {
       "ipa": "əˈdeɪjə",
