@@ -4803,6 +4803,30 @@
       "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "bethabara": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bethabara",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethanath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-anath",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bethanoth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beth-anoth",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
