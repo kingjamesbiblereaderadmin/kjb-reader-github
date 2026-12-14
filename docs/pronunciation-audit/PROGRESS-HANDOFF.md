@@ -612,3 +612,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Adam and Adamah original spellings accepted together by listener ('Good'); root-family listening check passed by user. 26/696 retested; duplicates 0; verified=false; commit 3e39f09d92c49a543cf34a075533b823167f2047. Other eight pending; independent IPA verification pending.
 
 Correction: subsequent canonical read-back confirmed Adam and Adamah; 28/696 retested. Earlier read-back was stale.
+
+2026-12-14: Explicit eight-word approval [["adamant","Adamant"],["adami","Addam-e"],["adar","Addar"],["adbeel","Adbeel"],["addan","Addan"],["addar","Addar"],["addi","Add-e"],["addon","Addon"]]. Canonical readback true; 36/696 retests; duplicate keys 0. Adar/Addar intentionally share playback, distinct entries. Adami/Addi ending aligned by listener, not established shared etymology. Retrospective root audit of earlier 28 remains pending; independent UK IPA pending. Commit c6251dae16fdf370bb89eed0385e8ead6aeb82fe.
