@@ -614,3 +614,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 Correction: subsequent canonical read-back confirmed Adam and Adamah; 28/696 retested. Earlier read-back was stale.
 
 2026-12-14: Explicit eight-word approval [["adamant","Adamant"],["adami","Addam-e"],["adar","Addar"],["adbeel","Adbeel"],["addan","Addan"],["addar","Addar"],["addi","Add-e"],["addon","Addon"]]. Canonical readback true; 36/696 retests; duplicate keys 0. Adar/Addar intentionally share playback, distinct entries. Adami/Addi ending aligned by listener, not established shared etymology. Retrospective root audit of earlier 28 remains pending; independent UK IPA pending. Commit c6251dae16fdf370bb89eed0385e8ead6aeb82fe.
+
+2026-12-14: Adin, Adina, Adino approved as [["adin","Addin"],["adina","Addina"],["adino","Addino"]]. Verified=true; 39/696 retested; duplicates 0. Initial vowel aligned by listener; UK IPA and etymology pending. Other seven pending; retrospective root audit pending. Commit 0900af5a3353aac369442f1334f839d94d5698c6.
