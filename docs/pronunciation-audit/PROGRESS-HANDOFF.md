@@ -582,3 +582,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Batch 2 partial: Abida uh-by-duh and Abidan uh-by-dan explicitly approved; Abimelech unresolved, unchanged. Register 30a3f51314e6c8c41281c98a2513d4535a997a02 read-back verified; 5/696 retested, 696 approvals. Always test actual saved playback respellings, save each explicit approval immediately, check normalized duplicate keys and read-back, update handoff every time. Original-only tests must not be represented as custom respelling tests.
 
 2026-12-14: Abimelech original explicitly confirmed, read-back verified 7be7e6008cb26772a7f33a8c04b19d1a8261710c. Batch 2 complete; 6/696 retested, 696 approvals, zero normalized duplicate keys. Next abinadab, abishua, abishur. IPA validation remains separate.
+
+2026-12-14: Batch 3 Abinadab, Abishua, Abishur originals explicitly approved. Register commit 8ab7182af4d62dd9ca99420503ae7627fe0a0ade; read-back verified=true; retested 9/696. Next abitub, abiud, abner.
