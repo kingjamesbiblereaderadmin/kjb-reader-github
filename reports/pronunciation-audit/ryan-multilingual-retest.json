@@ -8,63 +8,123 @@
       "review": "approved",
       "playback_text": "Aaron",
       "evidence": "User said Aaron is good, so keep that; rejected AIR respelling.",
-      "ipa_status": "pending verification"
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Aaron"
+      }
     },
     "aaronites": {
       "word": "Aaronites",
       "review": "approved",
-      "playback_text": "ahrenites",
+      "playback_text": "Aaronites",
       "ipa_status": "pending verification",
-      "evidence": "User approved ahrenites; ah-ronites produced unwanted own sound."
+      "evidence": "User approved ahrenites; ah-ronites produced unwanted own sound.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Aaronites"
+      }
     },
     "abiasaph": {
       "word": "Abiasaph",
       "review": "approved",
-      "playback_text": "uh-bye-uh-saf",
-      "ipa_status": "pending verification"
+      "playback_text": "Abiasaph",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abiasaph"
+      }
     },
     "abida": {
       "word": "Abida",
       "review": "approved",
-      "playback_text": "ah-bye-duh",
-      "ipa_status": "pending verification"
+      "playback_text": "Abida",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abida"
+      }
     },
     "abidan": {
       "word": "Abidan",
       "review": "approved",
-      "playback_text": "ah-bye-dan",
-      "ipa_status": "pending verification"
+      "playback_text": "Abidan",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abidan"
+      }
     },
     "abimelech": {
       "word": "Abimelech",
       "review": "approved",
-      "playback_text": "uh-bim-uh-leck",
-      "ipa_status": "pending verification"
+      "playback_text": "Abimelech",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abimelech"
+      }
     },
     "abinadab": {
       "word": "Abinadab",
       "review": "approved",
-      "playback_text": "uh-bin-uh-dab",
-      "ipa_status": "pending verification"
+      "playback_text": "Abinadab",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abinadab"
+      }
     },
     "abishua": {
       "word": "Abishua",
       "review": "approved",
-      "playback_text": "uh-bish-yoo-uh",
-      "ipa_status": "pending verification"
+      "playback_text": "Abishua",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abishua"
+      }
     },
     "abishur": {
       "word": "Abishur",
       "review": "approved",
-      "playback_text": "uh-bish-uh",
-      "ipa_status": "pending verification"
+      "playback_text": "Abishur",
+      "ipa_status": "pending verification",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abishur"
+      }
     },
     "abitub": {
       "word": "Abitub",
       "review": "approved",
       "playback_text": "Abitub",
       "ipa_status": "pending verification",
-      "evidence": "User selected original spelling over respelling."
+      "evidence": "User selected original spelling over respelling.",
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abitub"
+      }
     },
     "abiud": {
       "word": "Abiud",
@@ -3723,5 +3783,6 @@
     "user_reported_unique_word_count": 12143,
     "batch_strategy": "Difficult names: 3; familiar names: 10; common words: 20–50 original first; retest exceptions individually and contextual readings in verses.",
     "daily_target": 1000
-  }
+  },
+  "updated": "2026-12-14"
 }
