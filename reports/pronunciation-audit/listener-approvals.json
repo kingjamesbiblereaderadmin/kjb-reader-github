@@ -3419,6 +3419,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "azgad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Azgad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "aziel": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aziel",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "aziza": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aziza",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
