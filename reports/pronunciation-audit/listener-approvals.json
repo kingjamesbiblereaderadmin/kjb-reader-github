@@ -458,8 +458,15 @@
       "recorded_audio": "unverified",
       "approval_evidence": "User requested restoration of original IPA after default voice test",
       "override_removal": "reversed_p28",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adamant",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adamant",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "adami": {
       "ipa": "ˈædəmaɪ",
@@ -467,8 +474,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Addam-e",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Addam-e",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "adar": {
       "ipa": "ˈeɪdɑː",
@@ -476,8 +490,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "conversation approval",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Addar",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Addar",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "adbeel": {
       "ipa": "ˈædbiel",
@@ -485,8 +506,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Adbeel",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Adbeel",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "addan": {
       "ipa": "ˈædən",
@@ -494,8 +522,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Addan",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Addan",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "addar": {
       "ipa": "ˈædə",
@@ -503,8 +538,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Addar",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Addar",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "addi": {
       "ipa": "ˈædaɪ",
@@ -512,8 +554,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Add-e",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Add-e",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "addon": {
       "ipa": "ˈædən",
@@ -521,8 +570,15 @@
       "native_dictionaries_match": true,
       "recorded_audio": "unverified",
       "approval_evidence": "prior batch approval or advancement",
-      "retest_status": "pending_browser_ryan",
-      "ipa_revalidation": "pending"
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending",
+      "playback_override": "Addon",
+      "comprehensive_retest": {
+        "date": "2026-12-14",
+        "selection": "Addon",
+        "status": "approved",
+        "round": "voice_restart"
+      }
     },
     "ader": {
       "ipa": "ˈeɪdə",
