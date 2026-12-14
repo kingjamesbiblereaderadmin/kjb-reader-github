@@ -15,7 +15,13 @@
         "date": "2026-12-14",
         "selection": "Aaron",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Aaron"
       }
     },
     "aaronites": {
@@ -31,7 +37,13 @@
         "date": "2026-12-14",
         "selection": "Aaronites",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Aaronites"
       }
     },
     "abiasaph": {
@@ -47,7 +59,13 @@
         "date": "2026-12-14",
         "selection": "Abiasaph",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abiasaph"
       }
     },
     "abida": {
@@ -63,7 +81,13 @@
         "date": "2026-12-14",
         "selection": "Abida",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abida"
       }
     },
     "abidan": {
@@ -79,7 +103,13 @@
         "date": "2026-12-14",
         "selection": "Abidan",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abidan"
       }
     },
     "abimelech": {
@@ -95,7 +125,13 @@
         "date": "2026-12-14",
         "selection": "Abimelech",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abimelech"
       }
     },
     "abinadab": {
@@ -111,7 +147,13 @@
         "date": "2026-12-14",
         "selection": "Abinadab",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abinadab"
       }
     },
     "abishua": {
@@ -127,7 +169,13 @@
         "date": "2026-12-14",
         "selection": "Abishua",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abishua"
       }
     },
     "abishur": {
@@ -143,7 +191,13 @@
         "date": "2026-12-14",
         "selection": "Abishur",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abishur"
       }
     },
     "abitub": {
@@ -159,7 +213,13 @@
         "date": "2026-12-14",
         "selection": "Abitub",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_1"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 1,
+        "status": "listener_approved",
+        "selection": "Abitub"
       }
     },
     "abiud": {
