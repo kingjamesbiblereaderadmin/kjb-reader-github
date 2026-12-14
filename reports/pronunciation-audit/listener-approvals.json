@@ -4187,6 +4187,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "becher": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Becher",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bechorath": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bechorath",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bedad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bedad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
