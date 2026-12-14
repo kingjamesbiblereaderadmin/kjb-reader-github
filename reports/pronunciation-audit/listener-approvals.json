@@ -3539,6 +3539,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baal": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baal",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baal-berith": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baal-berith",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baal-gad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baal-gad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
