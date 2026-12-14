@@ -2011,6 +2011,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "arabians": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arabians",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
