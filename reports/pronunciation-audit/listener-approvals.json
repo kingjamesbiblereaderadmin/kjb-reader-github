@@ -3275,6 +3275,22 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "avith": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Avith",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "awaked": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Awaked",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
