@@ -3563,6 +3563,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baal-hamon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baal-hamon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baal-hanan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baal-hanan",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "baal-hazor": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baal-hazor",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
