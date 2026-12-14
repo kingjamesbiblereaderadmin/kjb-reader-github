@@ -4611,6 +4611,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "berachah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berachah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "berachiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Berachiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beraiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beraiah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; unqualified approval means original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
