@@ -3947,6 +3947,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "barjona": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bar-jona",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barkos": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barkos",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "barnabas": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Barnabas",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
