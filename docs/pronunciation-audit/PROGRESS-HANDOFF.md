@@ -594,3 +594,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Batch 7 Achbor, Achim, Achish originals approved; canonical playback overrides replaced in place. Commit 125e0e4bb7413eeb4474e9c481d9abc7ea35d6a0 verified=true; 28/696 retested, duplicates 0. Next achshaph, adadah, adah.
 
 2026-12-14: Batch 8 Achshaph, Adadah, Adah originals approved; canonical playback overrides replaced in place. Commit 9799f670cb423937f0892589600c0ecdf15807f8 verified=true; 31/696 retested, duplicates 0. Next adaiah, adalia, adam.
+
+2026-12-14: Batch 9 Adaiah Uh-day-yuh, Adalia Uh-day-lee-uh, Adam original approved; canonical playback overrides updated in place. Commit 8b093bec12c574ee8d2b912efe41833cee412f61 verified=true; 34/696 retested, duplicates 0. Next adamah, adamant, adami.
