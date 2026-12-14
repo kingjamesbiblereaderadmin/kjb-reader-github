@@ -2987,6 +2987,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "assyria": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Assyria",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "assyrian": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Assyrian",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "assyrians": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Assyrians",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
