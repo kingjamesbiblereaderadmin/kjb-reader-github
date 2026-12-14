@@ -3107,6 +3107,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "athaliah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Athaliah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "athenians": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Athenians",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "athens": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Athens",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
