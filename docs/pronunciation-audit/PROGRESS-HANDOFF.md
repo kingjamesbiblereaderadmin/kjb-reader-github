@@ -565,3 +565,6 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 
 
 2026-12-14: Reconciled 95 listener approvals after Beth-dagon through Canaanitess; register commit aff043474bbc944e1bf08520650e9bff36b682b0. Read-back verified 692 approved entries; no duplicates among recovered entries. Daily conversational count 571 not independently reconciled; denominator 12,143 provisional. Verify next targets against inventory and register; backtrack skipped ordinary words. IPA and recorded audio remain unverified where pending.
+
+
+2026-12-14: Integrity reconciliation: Beth-eshcol excluded as unsupported candidate (commit b84eda5c8577560274ecafbece57b3dafec5b527; full PCE check pending). Recovered historical approvals Bethesda, Dabbasheth, Daberath originals and Dagon as Daygon (commit 55a3bd49712a820ddd62bc0f90974811287edda6); read-back verified 695 approved entries. Beth-her absent from name inventory; investigate before adding. Earlier Bethanee, bee-le-am and Sessareeah differ from later original approvals; retain latest unless user directs otherwise. Full conversation coverage, daily count and full vocabulary denominator not verified. Current review cursor Canaanitess; next inventory candidates Canaanitish, Candace, Canneh. Backtrack skipped entries and ordinary words; do not infer approvals.
