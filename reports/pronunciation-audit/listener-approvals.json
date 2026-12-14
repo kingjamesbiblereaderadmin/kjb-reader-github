@@ -3155,6 +3155,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "atonements": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Atonements",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "atroth": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Atroth",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "attai": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Attai",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
