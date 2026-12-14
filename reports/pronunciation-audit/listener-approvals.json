@@ -4259,6 +4259,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beerah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beerah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beerelim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beer-elim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "beeri": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beeri",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
