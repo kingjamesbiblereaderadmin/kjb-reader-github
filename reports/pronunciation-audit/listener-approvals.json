@@ -4043,6 +4043,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "basons": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "basons",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bathrabbim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bath-rabbim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bathsheba": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bath-sheba",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
