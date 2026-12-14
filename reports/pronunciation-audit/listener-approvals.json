@@ -1619,6 +1619,14 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "ans": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "An-s",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14; lexical context unverified",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
