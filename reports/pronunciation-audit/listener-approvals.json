@@ -1811,6 +1811,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "apollos": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apollos",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "apollyon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apollyon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "apostleship": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apostleship",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
