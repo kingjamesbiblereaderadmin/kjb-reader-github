@@ -374,12 +374,18 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Akim",
+      "playback_override": "Achim",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Akim",
+        "selection": "Achim",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Achim"
       }
     },
     "achish": {
@@ -395,7 +401,13 @@
         "date": "2026-12-14",
         "selection": "Achish",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Achish"
       }
     },
     "achshaph": {
@@ -411,7 +423,13 @@
         "date": "2026-12-14",
         "selection": "Achshaph",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Achshaph"
       }
     },
     "adadah": {
@@ -427,7 +445,13 @@
         "date": "2026-12-14",
         "selection": "Adadah",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adadah"
       }
     },
     "adah": {
@@ -443,7 +467,13 @@
         "date": "2026-12-14",
         "selection": "Adah",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adah"
       }
     },
     "adaiah": {
@@ -459,7 +489,13 @@
         "date": "2026-12-14",
         "selection": "Adaiah",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adaiah"
       }
     },
     "adalia": {
@@ -470,12 +506,18 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "addayleeah",
+      "playback_override": "Adalia",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "addayleeah",
+        "selection": "Adalia",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adalia"
       }
     },
     "adam": {
@@ -492,7 +534,13 @@
         "date": "2026-12-14",
         "selection": "Adam",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adam"
       }
     },
     "adamah": {
@@ -508,7 +556,13 @@
         "date": "2026-12-14",
         "selection": "Adamah",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adamah"
       }
     },
     "adamant": {
@@ -525,7 +579,13 @@
         "date": "2026-12-14",
         "selection": "Adamant",
         "status": "approved",
-        "round": "voice_restart"
+        "round": "full_restart_batch_2"
+      },
+      "fresh_audit": {
+        "cycle": "full_restart_2026-12-14",
+        "batch": 2,
+        "status": "listener_approved",
+        "selection": "Adamant"
       }
     },
     "adami": {
