@@ -395,3 +395,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Attalia normal, Attent as Attentt, Augustus as Awgustus approved and verified in f73131fde1434638ca5ed53052da1477a0f2158d. Next Aul, Austere, Ava. Permanent approvals 384. Forward checkpoint Damaris.
 
 2026-12-14: Aul as Awl, Austere as Awsteer, Ava normal approved and verified in 9a88336f40a67ff32a555100b3361783f91addbf. Next Availeth, Aven, Avengeth. Permanent approvals 387. Forward checkpoint Damaris.
+
+2026-12-14: Availeth as A-vayleth, Aven normal, Avengeth as A-venjeth approved and verified in 9bb40c333d21bcb2283558397d9f6602235873b5. Next Avim, Avims, Avites. Permanent approvals 390. Forward checkpoint Damaris.
