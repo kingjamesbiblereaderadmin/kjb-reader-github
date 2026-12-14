@@ -2459,6 +2459,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "arrogancy": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arrogancy",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "artaxerxes": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Artaxerxes",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "artemas": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Artemas",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
