@@ -174,7 +174,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abiud",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abner": {
@@ -189,7 +190,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abner",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abraham": {
@@ -204,7 +206,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abraham",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abram": {
@@ -219,7 +222,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abram",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "accho": {
@@ -234,7 +238,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Accho",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achaia": {
@@ -329,7 +334,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Achish",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "achshaph": {
@@ -344,7 +350,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Achshaph",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "adadah": {
@@ -359,7 +366,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Adadah",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "adah": {
@@ -374,7 +382,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Adah",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "adaiah": {
@@ -385,11 +394,12 @@
       "approval_evidence": "prior batch approval or advancement",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "Uh-day-yuh",
+      "playback_override": "Adaiah",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "Uh-day-yuh",
-        "status": "invalidated_wrong_voice"
+        "selection": "Adaiah",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "adalia": {
