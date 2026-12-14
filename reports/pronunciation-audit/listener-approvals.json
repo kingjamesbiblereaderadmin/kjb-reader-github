@@ -1739,6 +1739,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "apharsathchites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apharsathchites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "apharsites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Apharsites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "aphek": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Aphek",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
