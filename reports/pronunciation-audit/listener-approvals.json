@@ -2507,6 +2507,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "arumah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arumah",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arvad": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arvad",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arvadite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arvadite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
