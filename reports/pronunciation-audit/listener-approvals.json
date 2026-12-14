@@ -3779,6 +3779,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "baca": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Baca",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bahurim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bahurim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "bajith": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Bajith",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
