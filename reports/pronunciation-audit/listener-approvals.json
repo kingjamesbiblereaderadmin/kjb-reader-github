@@ -3203,6 +3203,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "aul": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Awl",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "austere": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Awsteer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "ava": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ava",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
