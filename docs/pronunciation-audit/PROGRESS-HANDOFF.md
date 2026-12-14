@@ -385,3 +385,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Athaliah, Athenians, Athens approved normal and verified in d1b2196726f5619a264b8825de43cdc8bf4dcb68. Next Athirst, Athlai, Atonement. Permanent approvals 375. Forward checkpoint Damaris.
 
 2026-12-14: Athirst approved as A-thirst and verified in 37b0298ea76652b99142ced7ea8cfff8f5545438. Athlai and Atonement pending confirmation. Permanent approvals 376. Forward checkpoint Damaris.
+
+2026-12-14: Athlai and Atonement approved normal and verified in 51460fd704a976b2eb18c73b9aca2ae0f10e976f. Next Atonements, Atroth, Attai. Permanent approvals 378. Forward checkpoint Damaris.
