@@ -2699,6 +2699,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "asherites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Asherites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashima": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashima",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "ashkelon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Ashkelon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
