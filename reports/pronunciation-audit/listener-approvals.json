@@ -13,8 +13,9 @@
       "playback_override": "Aaron",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "original",
-        "status": "invalidated_wrong_voice"
+        "selection": "Aaron",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "aaronites": {
@@ -28,8 +29,9 @@
       "evidence": "User approved original spelling Aaronites in Edge Ryan trial; use original spelling for browser playback. IPA not independently verified.",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "original",
-        "status": "invalidated_wrong_voice"
+        "selection": "Aaronites",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abiasaph": {
@@ -43,8 +45,9 @@
       "playback_override": "Abiasaph",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "original",
-        "status": "invalidated_wrong_voice"
+        "selection": "Abiasaph",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abida": {
@@ -55,11 +58,12 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "uh-by-duh",
+      "playback_override": "Abida",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "uh-by-duh",
-        "status": "invalidated_wrong_voice"
+        "selection": "Abida",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abidan": {
@@ -70,11 +74,12 @@
       "approval_evidence": "conversation approval",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending",
-      "playback_override": "uh-by-dan",
+      "playback_override": "Abidan",
       "comprehensive_retest": {
         "date": "2026-12-14",
-        "selection": "uh-by-dan",
-        "status": "invalidated_wrong_voice"
+        "selection": "Abidan",
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abimelech": {
@@ -89,7 +94,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abimelech",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abinadab": {
@@ -104,7 +110,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abinadab",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abishua": {
@@ -119,7 +126,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abishua",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abishur": {
@@ -134,7 +142,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abishur",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abitub": {
@@ -149,7 +158,8 @@
       "comprehensive_retest": {
         "date": "2026-12-14",
         "selection": "Abitub",
-        "status": "invalidated_wrong_voice"
+        "status": "approved",
+        "round": "voice_restart"
       }
     },
     "abiud": {
