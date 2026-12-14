@@ -4755,6 +4755,30 @@
       "approval_evidence": "Listener approval Normal 2026-12-14; original pronunciation.",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "beside": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Beside",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "besides": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Besides",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
+    },
+    "besodeiah": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Besodeiah",
+      "approval_evidence": "Explicit listener approval 2026-12-14; original pronunciation.",
+      "retest_status": "listener_approved",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
