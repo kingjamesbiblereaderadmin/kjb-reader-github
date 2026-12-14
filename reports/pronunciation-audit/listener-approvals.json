@@ -3251,6 +3251,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "listener_approved",
       "ipa_revalidation": "pending"
+    },
+    "avim": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Avim",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "avims": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Avims",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "avites": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Avites",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
