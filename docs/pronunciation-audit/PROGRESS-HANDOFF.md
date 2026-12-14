@@ -596,3 +596,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Batch 8 Achshaph, Adadah, Adah originals approved; canonical playback overrides replaced in place. Commit 9799f670cb423937f0892589600c0ecdf15807f8 verified=true; 31/696 retested, duplicates 0. Next adaiah, adalia, adam.
 
 2026-12-14: Batch 9 Adaiah Uh-day-yuh, Adalia Uh-day-lee-uh, Adam original approved; canonical playback overrides updated in place. Commit 8b093bec12c574ee8d2b912efe41833cee412f61 verified=true; 34/696 retested, duplicates 0. Next adamah, adamant, adami.
+
+2026-12-14: User reports wrong voice used; restart comprehensive retest from Aaron, ten words per batch. Prior 34 comprehensive confirmations invalidated, playback selections retained as candidates, 696 historical approvals not current-voice verified. Register d8a691482dfcccb70cd14af8d5ba8c2853adeed5. Confirm exact voice before counting new approvals.
