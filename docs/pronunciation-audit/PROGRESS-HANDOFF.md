@@ -375,3 +375,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Astonied approved as Astonid and verified in e55de76c6233a324ffe8dbd93e797f897977958d. Astaroth and Asuppim remain pending. Permanent approvals 361. Forward checkpoint Damaris.
 
 2026-12-14: Astaroth and Asuppim approved normal and verified in f551bae1fd3c082bb7416b798170df3b69553174. Next Asyncritus, Atad, Atarah. Permanent approvals 363. Forward checkpoint Damaris.
+
+2026-12-14: Asyncritus, Atad, Atarah approved normal and verified in a248bcbaf7a4690147349f6523ff331e93a9c0f1. Next Ataroth, Ataroth-adar, Ataroth-addar. Permanent approvals 366. Forward checkpoint Damaris.
