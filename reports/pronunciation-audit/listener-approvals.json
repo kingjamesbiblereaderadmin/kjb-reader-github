@@ -2363,6 +2363,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "armoni": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Armoni",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "armourbearer": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Armourbearer",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "arnan": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Arnan",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
