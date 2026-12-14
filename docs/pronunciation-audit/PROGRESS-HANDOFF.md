@@ -209,3 +209,5 @@ Amminadab: `Ahminnadab` explicitly approved and verified in listener register co
 2026-12-14: Ammihud, Amminadib, Ammishaddai approved normal and verified in d3446ba6f3d3a9a2f2e3659d78d05042791353c6. Next Ammizabad, Ammon, Ammonite. Forward checkpoint Damaris.
 
 2026-12-14: Ammizabad, Ammon, Ammonite approved normal and verified in 5204e425b4cc0346fc562984974fe4002f1352e0. Next Ammonites, Ammonitess, Amnon. Forward checkpoint Damaris.
+
+2026-12-14: Ammonites, Ammonitess, Amnon approved normal and verified in 32c2b496cccf9b6e471ec1fbbc23945be22009b0. Next Amok, Amon, Amorite. Forward checkpoint Damaris.
