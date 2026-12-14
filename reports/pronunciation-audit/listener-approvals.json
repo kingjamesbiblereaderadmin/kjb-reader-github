@@ -1283,6 +1283,30 @@
       "approval_evidence": "Explicit listener approval in chat 2026-12-14",
       "retest_status": "approved_browser_ryan",
       "ipa_revalidation": "pending"
+    },
+    "amok": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amok",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amon": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amon",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
+    },
+    "amorite": {
+      "review": "approved",
+      "recorded_audio": "unverified",
+      "playback_override": "Amorite",
+      "approval_evidence": "Explicit listener approval in chat 2026-12-14",
+      "retest_status": "approved_browser_ryan",
+      "ipa_revalidation": "pending"
     }
   },
   "pending_reconciliation": [
