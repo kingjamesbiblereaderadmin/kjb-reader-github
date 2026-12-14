@@ -479,3 +479,5 @@ Barsabas, Bartholomew, Bartimaeus approved normal; commit 477ae0f8bd18e657fa4c6e
 2026-12-14: Bealoth, Bear, Beareth approved normal. Commit ca502030a3c7ffb27a1e384cd287a062fa427437; verified approved, approved, approved. Total 501. Resume after Beareth. All common words included, backtrack later; broader inventory reconciliation outstanding.
 
 2026-12-14: Beasts, Beat, Beautiful approved normal. Commit 31d62008c77087001d58c55307f5418c069abe00; verified approved, approved, approved. Total 504. Resume after Beautiful. All common words included, backtrack later; broader inventory reconciliation outstanding.
+
+2026-12-14: Beauty, Bebai, Because approved normal (unqualified approval). Commit 127d6168828cf0e2f8f903fba1b31bc8c1fdc12e; verified approved, approved, approved. Total 507. Resume after Because. All common words included, backtrack later; broader inventory reconciliation outstanding.
