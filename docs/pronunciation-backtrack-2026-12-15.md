@@ -117,3 +117,5 @@ Approved originals: Alive, All, Allege, Alleging, Allow, Allowed, Allowance. Occ
 Approved originals: Almighty, Almond, Almonds, Almost, Alms, Aloes, Alone. Continue whole Bible review; occurrence verification pending.
 
 Approved originals: Along, Aloud, Already, Also, Altar, Altars, Altogether. Occurrence verification pending.
+
+Approved originals: Always, Am, Amazed, Amazement, Ambassador, Ambassadors, Ambush. Occurrence verification pending. Show remaining batch counts overall and by alphabetical section.
