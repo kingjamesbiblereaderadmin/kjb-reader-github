@@ -2433,6 +2433,79 @@
       "approved_date": "2026-12-15",
       "batch": 34,
       "source_verified": false
+    },
+    "ahishar": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false,
+      "respelling": "Aheeshar"
+    },
+    "ahithophel": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false,
+      "respelling": "Aheethophel"
+    },
+    "ahitub": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false,
+      "respelling": "Aheetub"
+    },
+    "ahlab": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
+    },
+    "ahlai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
+    },
+    "ahoah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
+    },
+    "ahohite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
+    },
+    "aholah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
+    },
+    "aholiab": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
+    },
+    "aholibah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 35,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
