@@ -365,6 +365,22 @@
       "count": 9,
       "context": "elderly",
       "status": "listener-approved"
+    },
+    "agate": {
+      "status": "listener-approved",
+      "batch": 2
+    },
+    "agates": {
+      "status": "listener-approved",
+      "batch": 2
+    },
+    "alms": {
+      "status": "listener-approved",
+      "batch": 2
+    },
+    "anise": {
+      "status": "listener-approved",
+      "batch": 2
     }
   }
 }
