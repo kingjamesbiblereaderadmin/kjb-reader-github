@@ -105,3 +105,5 @@ Approved originals: Advance, Advanced, Advantage, Adversaries, Adversary, Advers
 Approved originals: Advice, Advise, Advised, Advocate, Affect, Affection, Affections. Occurrence verification pending.
 
 Approved originals: Afflicted, Affliction, Afflictions, Afford, Affrighted, Afore, Aforetime. Occurrence verification pending.
+
+Approved originals: Afraid, Afterward, Afterwards, Again, Against, Agony. Aged pending: nine source occurrences scanned, all elderly sense.
