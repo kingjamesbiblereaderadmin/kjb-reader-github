@@ -144,3 +144,5 @@ UK contextual review: Read approved in tested present and past contexts using or
 UK contextual review: Bow approved in tested weapon/rainbow and bending contexts. Full occurrence classification and speech-rule reconciliation pending. Show contextual backtracking approval progress each batch; no Azure generation today.
 
 UK contextual review: Lead approved in tested guiding and metal contexts. Occurrence classification and speech-rule reconciliation pending.
+
+UK contextual review: Live approved in tested verb and adjective contexts, including live goat and live coal. Occurrence classification and speech-rule reconciliation pending.
