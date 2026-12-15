@@ -1770,6 +1770,76 @@
       "approved_date": "2026-12-15",
       "batch": 25,
       "source_verified": false
+    },
+    "advised": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "advisement": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "advocate": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "afar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "affairs": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "affect": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "affected": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "affecteth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "affection": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
+    },
+    "affectionately": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 26,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
