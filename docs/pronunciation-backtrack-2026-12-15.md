@@ -166,3 +166,5 @@ Listener superseding approval: asswaged → assuaged for speech only; retain PCE
 Moveth approved in original verse context; preserve original spelling. Runtime occurrence verification pending.
 
 Approved modern speech spelling for shew family: shew/show, shewed/showed, shewing/showing, sheweth/showeth, shewn/shown, shewbread/showbread. Preserve printed PCE. Existing replacements retained and protected from IPA overrides; runtime verification pending.
+
+Musick approved in original verse context (Luke 15:25). Preserve original speech spelling; runtime verification pending.
