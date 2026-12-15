@@ -59,3 +59,7 @@ Abounded (5), aboundeth (3), abounding (3), about (632), above (223): original s
 ## Abroad through abundance
 
 Abroad (80), absence (2), abstain (6), abstinence (1), abundance (68): original spelling approved. Inventory total 157; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
+
+## Abundant through abusing
+
+Abundant (13), abundantly (32), abused (1), abusers (1), abusing (1): original spelling approved. Inventory total 48; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
