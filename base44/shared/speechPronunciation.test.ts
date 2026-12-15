@@ -5,7 +5,7 @@ import { buildSsml } from './speechSsml.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { SPOKEN_NAME_CORRECTIONS, needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { possessiveIpa } from './speechPossessives.ts';
-import { pinnedIn, pinCandidatesForBook } from './pinTargets.ts';
+import { pinnedIn, pinCandidatesForBook, DOETH_REVISION } from './pinTargets.ts';
 
 const voice = 'en-GB-RyanNeural';
 const escape = value => value.replace(/'/g, '&apos;');
@@ -16,6 +16,8 @@ test('approved doeth respelling stays whole and applies regardless of case', () 
   assert.equal(speechText('doeth').text, 'dooeth');
   assert.equal(speechText('DOETH').text, 'dooeth');
   assert.equal(speechText('he doeth good').text, 'he dooeth good');
+  assert.equal(pinnedIn('Laban doeth unto thee'), true);
+  assert.equal(DOETH_REVISION, 'p22');
 });
 
 test('reported names remain one original word and one phoneme', () => {
