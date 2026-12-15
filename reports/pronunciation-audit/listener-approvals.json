@@ -914,6 +914,77 @@
       "approved_date": "2026-12-15",
       "batch": 13,
       "source_verified": false
+    },
+    "accused": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "accuser": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "accusers": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "accuseth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "accusing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "accustomed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "aceldama": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false,
+      "respelling": "Akeldama"
+    },
+    "achaia": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "achaicus": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
+    },
+    "achan": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 14,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
