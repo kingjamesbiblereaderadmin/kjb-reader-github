@@ -343,7 +343,7 @@ const PRONOUNCE_RE = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
 // word at the stem ("tak-eth"), and a hyphen closes that syllable, so the engine
 // says "tack-eth" instead of "tayk-eth". These keep the e: "take-eth".
 export const ETH_SILENT_E: Record<string, string> = {
-  'abideth': 'abide-eth', 'accuseth': 'accuse-eth', 'acknowledgeth': 'acknowledge-eth', 'advantageth': 'advantage-eth',
+  'accuseth': 'accuse-eth', 'acknowledgeth': 'acknowledge-eth', 'advantageth': 'advantage-eth',
   'agreeth': 'agree-eth', 'appeaseth': 'appease-eth', 'approveth': 'approve-eth', 'ariseth': 'arise-eth',
   'avengeth': 'avenge-eth', 'awaketh': 'awake-eth', 'backbiteth': 'backbite-eth',
   'becometh': 'become-eth', 'behaveth': 'behave-eth', 'believeth': 'believe-eth', 'bereaveth': 'bereave-eth',
@@ -529,6 +529,8 @@ for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IP
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
+// Listener-approved original spellings must bypass automatic speech transformations.
+export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation']);
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
@@ -562,6 +564,7 @@ export function splitEth(text: string) {
 // reads the word the way the Authorised Version is read aloud: "pleas-eth".
 export function speechText(raw: string) {
   const british = respell(applyHeteronyms(normalizeSpeechText(raw), hasIpa).text);
-  const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa));
+  const preserveApproved = (word: string) => APPROVED_ORIGINAL_SPELLINGS.has(word.toLowerCase()) || hasIpa(word);
+  const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitVerbEndings(british, ETH_SILENT_E, preserveApproved), preserveApproved), preserveApproved));
   return { text: plain, changed: false, revision: '' };
 }
