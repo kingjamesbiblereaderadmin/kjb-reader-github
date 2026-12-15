@@ -3845,6 +3845,77 @@
       "approved_date": "2026-12-15",
       "batch": 54,
       "source_verified": false
+    },
+    "anoint": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "anointed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "anointedst": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "anointest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "anointing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "anon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "another": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "ans": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false,
+      "respelling": "anz"
+    },
+    "answer": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
+    },
+    "answerable": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
