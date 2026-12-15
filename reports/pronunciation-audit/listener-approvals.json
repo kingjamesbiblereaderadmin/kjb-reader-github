@@ -844,6 +844,76 @@
       "approved_date": "2026-12-15",
       "batch": 12,
       "source_verified": false
+    },
+    "accord": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "according": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accordingly": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "account": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accounted": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accounting": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accounts": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accursed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accusation": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
+    },
+    "accuse": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 13,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
