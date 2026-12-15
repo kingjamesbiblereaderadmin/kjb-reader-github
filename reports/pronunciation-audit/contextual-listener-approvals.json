@@ -385,6 +385,46 @@
     "entrance": {
       "status": "listener-approved",
       "reading": "default"
+    },
+    "aaron": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "aaronites": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abaddon": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abagtha": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abana": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abarim": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abda": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abdeel": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
     }
   }
 }
