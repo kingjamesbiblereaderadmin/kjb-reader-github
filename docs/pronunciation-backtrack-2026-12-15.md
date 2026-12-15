@@ -71,3 +71,7 @@ Accept (25), acceptable (23), acceptably (1), acceptance (1), acceptation (2, pr
 ## Accepted through access
 
 Accepted (29), acceptest (1), accepteth (4), accepting (1), access (3): original spelling approved. Inventory total 38; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
+
+## Accompanied through accomplished
+
+Accompanied (4), accompany (1), accompanying (1), accomplish (13), accomplished (26): original spelling approved. Inventory total 45; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
