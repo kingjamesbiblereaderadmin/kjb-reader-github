@@ -3422,6 +3422,77 @@
       "approved_date": "2026-12-15",
       "batch": 48,
       "source_verified": false
+    },
+    "ammonites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "ammonitess": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false,
+      "respelling": "Ammon-nightess"
+    },
+    "amnon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "amok": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "amon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "among": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "amongst": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "amorite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "amorites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
+    },
+    "amos": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 49,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
