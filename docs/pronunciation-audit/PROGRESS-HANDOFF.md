@@ -92,3 +92,7 @@ Contextual batch 2: six additional listener readings saved and verified (12 tota
 Contextual batch 3: seven additional listener readings saved and verified (19 total). Source verification pending; 620 alphabetical approvals unchanged. Next contextual batch 4.
 
 Contextual batch 4 saved: 27 listener readings total, unverified linguistically. User requires ALL contextual classification and Wiktionary verification before any further batches. Pause both contextual batch 5 and alphabetical batch 63. Do not count illustrative contexts as verified PCE occurrences.
+
+
+## Latest reconciliation — 2026-12-15
+Supersedes earlier progress counts. Corrected local inventory: 12,804 spellings; 256 added, 29 removed. Active listener approvals: 618; ans and alph retired, preserved under retired_entries in canonical register. Run 2 (49528833612) scans corrected inventory; completion not yet confirmed. Contextual classification remains incomplete. Before resuming, test original and proposed respelling in the same actual PCE verse for each attested contextual reading; retest 27 provisional contextual approvals. Wiktionary only. Do not resume alphabetical batches until classification and reconciliation complete.
