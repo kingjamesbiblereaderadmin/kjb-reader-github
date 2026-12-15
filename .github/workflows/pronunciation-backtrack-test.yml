@@ -1,0 +1,23 @@
+name: Pronunciation backtrack test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pronunciation-backtrack-test.yml'
+      - 'base44/shared/speechText.ts'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify actual shared speech text across Bible
+        run: |
+          deno run --allow-read --allow-write=audit-output --allow-net=base44.app scripts/verify-backtrack-speech.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backtrack-speech-results
+          path: audit-output/backtrack-speech.json
