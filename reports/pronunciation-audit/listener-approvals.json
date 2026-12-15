@@ -748,11 +748,10 @@
     },
     "acceptation": {
       "status": "approved",
-      "mode": "respelling",
+      "mode": "default",
       "approved_date": "2026-12-15",
       "batch": 11,
-      "source_verified": false,
-      "respelling": "Akseptayshun"
+      "source_verified": false
     },
     "accepted": {
       "status": "approved",
