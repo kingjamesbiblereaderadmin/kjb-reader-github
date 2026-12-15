@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Download, ExternalLink, Puzzle, ShieldCheck, Sma
 import { InstallOptionCards } from '@/components/GetAppOptions';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 import { ChromeIcon, EdgeIcon, FirefoxIcon, OperaIcon, SafariIcon } from '@/components/BrowserIcons';
+import DownloadBibleSection from '@/components/bible/DownloadBibleSection';
 
 // Same official listings as ExtensionPage.jsx. Firefox/Opera can be overridden
 // by the admin-editable ExtensionConfig (Dev Tools → Extension Links), using
@@ -202,6 +203,17 @@ export default function DownloadPage() {
           </div>
         </section>
 
+        {/* Download Bible (same options as Settings -> Download Bible) */}
+        <section id="download-bible" className="rounded-2xl border border-indigo-200 dark:border-border bg-indigo-100/60 dark:bg-card overflow-hidden shadow-lg shadow-black/[0.03] scroll-mt-4">
+          <div className="flex flex-col gap-1 px-5 py-3.5 bg-white/70 dark:bg-secondary/50">
+            <h2 className="font-serif text-lg font-semibold text-foreground">Download Bible</h2>
+            <p className="font-sans text-xs text-muted-foreground">Whole Bible with layout options</p>
+          </div>
+          <div className="pt-4">
+            <DownloadBibleSection />
+          </div>
+        </section>
+
         {/* Privacy policy quick card */}
         <Link
           to="/privacy"
@@ -212,7 +224,6 @@ export default function DownloadPage() {
           </span>
           <span className="flex flex-col min-w-0 text-left">
             <span className="font-sans text-sm font-semibold text-foreground leading-tight">Privacy Policy</span>
-            <span className="font-sans text-xs text-muted-foreground leading-tight">Including the Apple TV app</span>
           </span>
           <ArrowRight className="w-4 h-4 ml-auto shrink-0 text-muted-foreground" />
         </Link>
