@@ -3209,6 +3209,76 @@
       "approved_date": "2026-12-15",
       "batch": 45,
       "source_verified": false
+    },
+    "amazement": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "amaziah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambassador": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambassadors": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambassage": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "amber": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambush": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambushes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambushment": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
+    },
+    "ambushments": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 46,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
