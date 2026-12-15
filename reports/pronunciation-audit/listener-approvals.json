@@ -3138,6 +3138,77 @@
       "approved_date": "2026-12-15",
       "batch": 44,
       "source_verified": false
+    },
+    "amalekite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amalekites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amam": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false,
+      "respelling": "A-mam"
+    },
+    "amana": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amariah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amasa": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amasai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amashai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amasiah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
+    },
+    "amazed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 45,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
