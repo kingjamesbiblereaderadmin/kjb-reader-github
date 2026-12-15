@@ -423,6 +423,76 @@
       "approved_date": "2026-12-15",
       "batch": 6,
       "source_verified": false
+    },
+    "abishag": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abishai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abishalom": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abishua": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abishur": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abital": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abitub": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abiud": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "abjects": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
+    },
+    "able": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 7,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
