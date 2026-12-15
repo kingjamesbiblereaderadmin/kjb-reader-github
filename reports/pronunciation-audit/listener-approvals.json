@@ -703,6 +703,77 @@
       "approved_date": "2026-12-15",
       "batch": 10,
       "source_verified": false
+    },
+    "abusing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "accad": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "accept": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "acceptable": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "acceptably": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "acceptance": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "acceptation": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false,
+      "respelling": "Akseptayshun"
+    },
+    "accepted": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "acceptest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
+    },
+    "accepteth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 11,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
