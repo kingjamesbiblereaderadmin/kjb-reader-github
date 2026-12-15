@@ -1,5 +1,5 @@
 {
-  "batch": 1,
+  "batch": 2,
   "source_verified": false,
   "entries": [
     {
@@ -37,6 +37,48 @@
       "reading": "default",
       "context": "verb",
       "status": "listener-approved"
+    },
+    {
+      "word": "bow",
+      "reading": "Boh",
+      "context": "weapon",
+      "status": "listener-approved",
+      "batch": 2
+    },
+    {
+      "word": "bow",
+      "reading": "rhymes with now",
+      "context": "bend down",
+      "status": "listener-approved",
+      "batch": 2
+    },
+    {
+      "word": "blessed",
+      "reading": "Bless-id",
+      "context": "adjective",
+      "status": "listener-approved",
+      "batch": 2
+    },
+    {
+      "word": "blessed",
+      "reading": "Blest",
+      "context": "past-tense verb",
+      "status": "listener-approved",
+      "batch": 2
+    },
+    {
+      "word": "close",
+      "reading": "Clohss",
+      "context": "near",
+      "status": "listener-approved",
+      "batch": 2
+    },
+    {
+      "word": "close",
+      "reading": "Clohz",
+      "context": "shut",
+      "status": "listener-approved",
+      "batch": 2
     }
   ]
 }
