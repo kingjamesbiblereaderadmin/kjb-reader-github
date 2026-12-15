@@ -1,0 +1,73 @@
+name: PCE contextual pronunciation classification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/contextual-pronunciation-classification.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: contextual-pronunciation-evidence
+          run-id: 49528833612
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Export complete speech source
+        run: |
+          mkdir -p classification
+          deno eval --no-check 'import {speechSourceInventory} from "./base44/shared/speechSourceInventory.ts"; console.log(JSON.stringify(await speechSourceInventory()));' > classification/source.json
+      - name: Reconcile inventory and classify evidence candidates
+        run: |
+          python3 - <<'PY'
+          import json, re, collections, pathlib, unicodedata
+          p=pathlib.Path('classification')
+          source=json.loads((p/'source.json').read_text())
+          assert (source['books'],source['chapters'],source['verses'])==(66,1189,31102)
+          def norm(s): return unicodedata.normalize('NFC',s).casefold().replace('’',"'")
+          occurrences=collections.defaultdict(list)
+          for unit in source['items']:
+              for m in re.finditer(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*",unit['text'],re.UNICODE):
+                  occurrences[norm(m.group())].append(dict(ref=unit['ref'],kind=unit['kind'],text=unit['text'],start=m.start(),end=m.end(),original=m.group()))
+          evidence={norm(d['word']):d for d in map(json.loads,pathlib.Path('evidence/evidence.jsonl').open())}
+          root=pathlib.Path('reports/pronunciation-audit')
+          approvals=json.loads((root/'listener-approvals.json').read_text())
+          contextual=json.loads((root/'contextual-listener-approvals.json').read_text())
+          priority=set('a aged absent abuse advocate associate bow blessed cursed close content learned lead led live lives increase incense read wound sow refuse tear tears wind winds lower present record rebel use house houses desert entrance perfect subject'.split())
+          counts=collections.Counter()
+          with (p/'review.jsonl').open('w') as f, (p/'inventory.jsonl').open('w') as inv:
+              for w,occ in sorted(occurrences.items()):
+                  d=evidence.get(w,{})
+                  ipa=d.get('ipa',[])
+                  groups=[]
+                  for e in d.get('entries',[]):
+                      sounds=[s for s in e.get('sounds',[]) if 'ipa' in s]
+                      if sounds:
+                          groups.append(dict(pos=e.get('pos'),etymology=e.get('etymology_number'),sounds=sounds,senses=e.get('senses',[])))
+                  distinct={tuple(sorted({s['ipa'] for s in g['sounds']})) for g in groups}
+                  status=('priority-context-review' if w in priority or len(distinct)>1 else 'variant-context-review' if len(ipa)>1 else 'missing-evidence-review' if not ipa else 'single-ipa-screened')
+                  counts[status]+=1
+                  row=dict(word=w,status=status,occurrence_count=len(occ),source=d.get('source'),ipa=ipa,groups=groups,listener_approval=approvals['entries'].get(w),contextual_approvals=[e for e in contextual['entries'] if norm(e['word'])==w])
+                  inv.write(json.dumps(dict(word=w,status=status,occurrence_count=len(occ)),ensure_ascii=False)+'\n')
+                  if status!='single-ipa-screened':
+                      row['occurrences']=occ
+                      f.write(json.dumps(row,ensure_ascii=False)+'\n')
+          summary=dict(books=source['books'],chapters=source['chapters'],verses=source['verses'],actual_inventory=len(occurrences),evidence_inventory=len(evidence),counts=counts,missing_from_evidence=sorted(set(occurrences)-set(evidence)),absent_from_source=sorted(set(evidence)-set(occurrences)),approvals_absent_from_source=sorted(set(approvals['entries'])-set(occurrences)),context_classification_complete=False,note='Automated triage only: every candidate needs semantic review; single IPA is not proof of absence of contextual variation.')
+          (p/'summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False))
+          print(json.dumps({k:v for k,v in summary.items() if not isinstance(v,list)},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contextual-classification-review
+          path: classification/
+          if-no-files-found: error
