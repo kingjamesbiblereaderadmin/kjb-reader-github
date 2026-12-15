@@ -2353,6 +2353,86 @@
       "approved_date": "2026-12-15",
       "batch": 33,
       "source_verified": false
+    },
+    "ahimelech": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheemelech",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahimoth": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheemoth",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahinadab": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheenadab",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahinoam": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheenoam",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahio": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeoh",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahira": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheerah",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahiram": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeram",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahiramites": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeramites",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahisamach": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheesamach",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
+    },
+    "ahishahar": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeshahar",
+      "approved_date": "2026-12-15",
+      "batch": 34,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
