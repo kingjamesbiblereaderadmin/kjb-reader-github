@@ -339,5 +339,32 @@
       "reject": 23,
       "waste": 3
     }
+  },
+  "backtrack_approvals": {
+    "absent": {
+      "count": 11,
+      "context": "adjective",
+      "status": "listener-approved"
+    },
+    "abuse": {
+      "count": 3,
+      "context": "verb",
+      "status": "listener-approved"
+    },
+    "advocate": {
+      "count": 1,
+      "context": "noun",
+      "status": "listener-approved"
+    },
+    "affect": {
+      "count": 2,
+      "context": "verb",
+      "status": "listener-approved"
+    },
+    "aged": {
+      "count": 9,
+      "context": "elderly",
+      "status": "listener-approved"
+    }
   }
 }
