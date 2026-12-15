@@ -530,7 +530,7 @@ for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IP
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
 // Listener-approved original spellings must bypass automatic speech transformations.
-export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting', 'act', 'activity', 'acts', 'abased', 'abasing', 'abated', 'abhor', 'abhorred', 'abhorrest', 'abhorreth', 'abhorring', 'abide', 'abiding', 'ability', 'abjects', 'able', 'aboard', 'abode', 'abodest', 'abolish', 'abolished']);
+export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting', 'act', 'activity', 'acts', 'abased', 'abasing', 'abated', 'abhor', 'abhorred', 'abhorrest', 'abhorreth', 'abhorring', 'abide', 'abiding', 'ability', 'abjects', 'able', 'aboard', 'abode', 'abodest', 'abolish', 'abolished', 'abominable', 'abominably', 'abomination', 'abominations', 'abound']);
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
