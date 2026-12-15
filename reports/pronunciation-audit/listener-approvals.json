@@ -2201,6 +2201,78 @@
       "approved_date": "2026-12-15",
       "batch": 31,
       "source_verified": false
+    },
+    "aharhel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahasai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahasbai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahasuerus": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false,
+      "respelling": "Uhhazwerus"
+    },
+    "ahava": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahaz": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahaziah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahban": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "aher": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false
+    },
+    "ahi": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 32,
+      "source_verified": false,
+      "respelling": "Ahee"
     }
   },
   "pending_reconciliation": [],
