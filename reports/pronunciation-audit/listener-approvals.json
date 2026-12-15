@@ -1197,6 +1197,76 @@
       "approved_date": "2026-12-15",
       "batch": 17,
       "source_verified": false
+    },
+    "adam": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "adamah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "adamant": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "adami": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "adar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "adbeel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "add": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "addan": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "addar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
+    },
+    "added": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 18,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
