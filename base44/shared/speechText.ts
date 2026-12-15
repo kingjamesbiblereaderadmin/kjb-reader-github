@@ -37,6 +37,7 @@ export const PRONOUNCE: Record<string, string> = {
   gomorrah: 'gu-mor-uh',
   saith: 'seth',
   doth: 'duth',
+  ado: 'adoo',
   doeth: 'dooeth',
   moveth: 'moo-vith',
   // The -eth split left "rule-ith", which the voice read with a short u —
@@ -530,8 +531,8 @@ for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IP
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
 // Listener-approved original spellings must bypass automatic speech transformations.
-export const APPROVED_ORIGINAL_SPELLINGS = new Set(['admiration', 'admired', 'admonish', 'admonished', 'admonition', 'adjure', 'adjured', 'administration', 'administrations', 'adamant', 'added', 'adders', 'addeth', 'acquitteth', 'abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting', 'act', 'activity', 'acts', 'abased', 'abasing', 'abated', 'abhor', 'abhorred', 'abhorrest', 'abhorreth', 'abhorring', 'abide', 'abiding', 'ability', 'abjects', 'able', 'aboard', 'abode', 'abodest', 'abolish', 'abolished', 'abominable', 'abominably', 'abomination', 'abominations', 'abound', 'abounded', 'aboundeth', 'abounding', 'about', 'above', 'abroad', 'absence', 'abstain', 'abstinence', 'abundance', 'abundant', 'abundantly', 'abused', 'abusers', 'abusing', 'accept', 'acceptable', 'acceptably', 'acceptance', 'accepted', 'acceptest', 'accepteth', 'accepting', 'access', 'accompanied', 'accompany', 'accompanying', 'accomplish', 'accomplished', 'accomplishing', 'accomplishment', 'accord', 'according', 'accordingly', 'account', 'accounted', 'accounting', 'accounts', 'accusation', 'accuse', 'accused', 'accuser']);
-const APPROVED_SPEECH_REPLACEMENTS: Record<string, string> = { cometh: 'comethh', doeth: 'dooeth', acre: 'aeyker', acres: 'aeykers' };
+export const APPROVED_ORIGINAL_SPELLINGS = new Set(['adoption', 'adorn', 'adorned', 'adorning', 'admiration', 'admired', 'admonish', 'admonished', 'admonition', 'adjure', 'adjured', 'administration', 'administrations', 'adamant', 'added', 'adders', 'addeth', 'acquitteth', 'abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting', 'act', 'activity', 'acts', 'abased', 'abasing', 'abated', 'abhor', 'abhorred', 'abhorrest', 'abhorreth', 'abhorring', 'abide', 'abiding', 'ability', 'abjects', 'able', 'aboard', 'abode', 'abodest', 'abolish', 'abolished', 'abominable', 'abominably', 'abomination', 'abominations', 'abound', 'abounded', 'aboundeth', 'abounding', 'about', 'above', 'abroad', 'absence', 'abstain', 'abstinence', 'abundance', 'abundant', 'abundantly', 'abused', 'abusers', 'abusing', 'accept', 'acceptable', 'acceptably', 'acceptance', 'accepted', 'acceptest', 'accepteth', 'accepting', 'access', 'accompanied', 'accompany', 'accompanying', 'accomplish', 'accomplished', 'accomplishing', 'accomplishment', 'accord', 'according', 'accordingly', 'account', 'accounted', 'accounting', 'accounts', 'accusation', 'accuse', 'accused', 'accuser']);
+const APPROVED_SPEECH_REPLACEMENTS: Record<string, string> = { ado: 'adoo', cometh: 'comethh', doeth: 'dooeth', acre: 'aeyker', acres: 'aeykers' };
 for (const word of [...APPROVED_ORIGINAL_SPELLINGS, ...Object.keys(APPROVED_SPEECH_REPLACEMENTS)]) delete IPA_NAMES[word];
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
