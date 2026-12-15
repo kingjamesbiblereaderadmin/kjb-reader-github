@@ -143,6 +143,76 @@
       "approved_date": "2026-12-15",
       "batch": 2,
       "source_verified": false
+    },
+    "abel-maim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abel-meholah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abel-mizraim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abel-shittim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abez": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abhor": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abhorred": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abhorrest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abhorreth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
+    },
+    "abhorring": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 3,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
