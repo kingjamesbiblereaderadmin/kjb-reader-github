@@ -690,6 +690,11 @@
       "status": "listener-approved",
       "review": "name-skip-confirmed",
       "reading": "default"
+    },
+    "accursed": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "written-confirmed"
     }
   }
 }
