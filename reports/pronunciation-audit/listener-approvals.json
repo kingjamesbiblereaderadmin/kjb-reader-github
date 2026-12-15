@@ -2052,9 +2052,82 @@
     },
     "agate": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
       "approved_date": "2026-12-15",
       "batch": 29,
+      "source_verified": false,
+      "respelling": "Aggut"
+    },
+    "agates": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false,
+      "respelling": "Agguts"
+    },
+    "age": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "aged": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "agee": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false,
+      "respelling": "Ahgee"
+    },
+    "ages": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "ago": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "agone": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "agony": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "agree": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
+      "source_verified": false
+    },
+    "agreed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 30,
       "source_verified": false
     }
   },
