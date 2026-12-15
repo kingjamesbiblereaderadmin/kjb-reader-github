@@ -213,6 +213,76 @@
       "approved_date": "2026-12-15",
       "batch": 3,
       "source_verified": false
+    },
+    "abi": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abi-albon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abi-ezer": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abi-ezrite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abi-ezrites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abia": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abiah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abiasaph": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abiathar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
+    },
+    "abib": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 4,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
