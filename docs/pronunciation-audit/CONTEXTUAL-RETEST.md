@@ -9,7 +9,7 @@ No audio generation authorized. Preserve printed PCE. Listener approval, occurre
 | refuse | reject | reffyooss | Exodus 4:23; 1 Samuel 15:9; Lamentations 3:45; Amos 8:6 | 23 / 3 |
 | tear | — | tair | Psalms 7:2 | 13 rend |
 | tears | tears | — | Revelation 21:4 | pending |
-| aged | aged | — | Titus 2:2–3; Philemon 1:9 | reported 9 |
+| aged | — | ay-jid | Titus 2:2–3; Philemon 1:9 | reported 9 |
 | entrance | entrance | — | Psalms 119:130 | reported 11 |
 | abode | abode | — | Genesis 29:14; 2 Kings 19:27 | pending revalidation |
 | accord | accord | — | Acts 1:14 | pending revalidation |
@@ -22,3 +22,5 @@ No audio generation authorized. Preserve printed PCE. Listener approval, occurre
 - Other approved contexts: a, absent, abuse, advocate, associate, bow, blessed, close, content, cursed, learned, lead, live, lives, increase, incense, wind. See canonical contextual register for readings; verify attestation before implementing.
 - Name skips require user confirmation. Group by distinct sound, not grammatical label. Use Wiktionary only.
 - Execute source-only regression checks for every affected occurrence before any future recording. Audible tests pending; no paid requests.
+
+Latest listener test: tears, entrance, abode, accord, read (both), sow (both) original approved; aged ay-jid approved. Shared heteronym rules updated for aged, read and sow. Downstream and occurrence execution verification pending. No generation.
