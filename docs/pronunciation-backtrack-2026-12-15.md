@@ -87,3 +87,5 @@ Account (17), accounted (12), accounting (1), accounts (1), accusation (10), acc
 Additional issue: cometh requires pronunciation correction; awaiting approved respelling and occurrence verification.
 
 Cometh: user approved `Comethh`. Updated existing ending-rule mapping to `comethh`; actual occurrence count and final Azure input verification pending. Bible text unchanged.
+
+User approved Acquitteth (original), Acre (aeyker), Acres (aeykers), Act and Acts (original). Acquitteth added to original-spelling protection; source membership pending regression test.
