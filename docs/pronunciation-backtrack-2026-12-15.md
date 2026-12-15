@@ -109,3 +109,5 @@ Approved originals: Afflicted, Affliction, Afflictions, Afford, Affrighted, Afor
 Approved originals: Afraid, Afterward, Afterwards, Again, Against, Agony. Aged pending: nine source occurrences scanned, all elderly sense.
 
 Approved original: Aged, including Job 12:20 and Philemon 9. Final Azure occurrence verification pending.
+
+Approved originals: Agree, Agreed, Agreement, Alabaster, Alarm, Alien, Aliens. Occurrence verification pending.
