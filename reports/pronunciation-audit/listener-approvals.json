@@ -3279,6 +3279,79 @@
       "approved_date": "2026-12-15",
       "batch": 46,
       "source_verified": false
+    },
+    "amen": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
+    },
+    "amend": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
+    },
+    "amends": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
+    },
+    "amerce": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
+    },
+    "amethyst": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
+    },
+    "ami": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false,
+      "respelling": "Amee"
+    },
+    "amiable": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false,
+      "respelling": "Ammeeable"
+    },
+    "aminadab": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false,
+      "respelling": "Amminadab"
+    },
+    "amiss": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
+    },
+    "amittai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 47,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
