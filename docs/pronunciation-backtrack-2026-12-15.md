@@ -31,3 +31,7 @@ Counts independently checked against saved PCE text. These are listener approval
 | acts | 67 | original | original spelling protection committed |
 
 Total: 274 reported occurrences; latest batch counts pending independent source scan. Accusers: John 8:10; Acts 23:30, 23:35, 24:8, 25:16, 25:18; 2 Timothy 3:3; Titus 2:3. Accuseth: John 5:45. Accursed references: DEU 21:23; JOS 6:17, 6:18 (3), 7:1 (2), 7:11, 7:12 (2), 7:13 (2), 7:15, 22:20; 1CH 2:7; ISA 65:20; ROM 9:3; 1CO 12:3; GAL 1:8, 1:9. Nine occurrences of 'accursed thing'; one nominal 'the accursed'; one postpositive 'thing accursed'; nine other uses. Latest listener decision: retain original spelling in all contexts. No Bible text changes. Runtime and generated audio verification pending for all groups.
+
+## Context reapproval
+
+Independent whole-word source scan: abase 4, abased 4, abasing 1, abated 6, abhor 19 (18 verse lines). All 34 occurrences approved as original spelling. Abase already recorded above; four additional words, 30 additional occurrences. Ending-rule protection saved; full Azure pipeline output test pending.
