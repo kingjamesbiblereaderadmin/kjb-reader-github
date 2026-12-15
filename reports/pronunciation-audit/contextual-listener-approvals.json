@@ -1,5 +1,5 @@
 {
-  "batch": 7,
+  "batch": 8,
   "source_verified": false,
   "entries": [
     {
@@ -293,6 +293,30 @@
       "reading": "default",
       "status": "listener-approved",
       "batch": 7
+    },
+    {
+      "word": "abode",
+      "context": "verb",
+      "reference": "Genesis 29:14",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 8
+    },
+    {
+      "word": "abode",
+      "context": "noun",
+      "reference": "2 Kings 19:27",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 8
+    },
+    {
+      "word": "accord",
+      "context": "noun",
+      "reference": "Acts 1:14",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 8
     }
   ],
   "occurrence_review": {
