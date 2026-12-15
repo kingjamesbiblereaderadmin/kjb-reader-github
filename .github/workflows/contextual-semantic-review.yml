@@ -1,0 +1,55 @@
+name: PCE semantic pronunciation review
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/contextual-semantic-review.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: contextual-classification-review
+          run-id: 49531084630
+          github-token: ${{ github.token }}
+          path: input
+      - name: Assign explicit contextual readings
+        run: |
+          mkdir -p output
+          python3 - <<'PY'
+          import json, collections
+          from pathlib import Path
+          counts=collections.Counter()
+          words=collections.Counter()
+          # Explicit reference rules for well-defined homographs; other
+          # occurrences remain unresolved rather than receiving guessed IPA.
+          with open('output/occurrences.jsonl','w') as out:
+              for row in map(json.loads,open('input/review.jsonl')):
+                  w=row['word']
+                  for o in row['occurrences']:
+                      ref=o['ref'].upper()
+                      sense=None
+                      if w=='sow':
+                          sense='female pig' if ref=='2PE:2:22' else None
+                      if w=='wound' and ref in ('JHN:19:40','ACT:5:6'):
+                          sense='past tense of wind (wrap)'
+                      if w=='lead' and ref=='EXO:15:10':
+                          sense='metal'
+                      if w=='refuse' and ref in ('LAM:3:45','AMO:8:6'):
+                          sense='waste noun'
+                      status='proposed-context' if sense else 'unresolved'
+                      counts[status]+=1
+                      words[w]+=1
+                      out.write(json.dumps(dict(word=w,occurrence=o,status=status,proposed_sense=sense,source=row.get('source'),listener_approval=row.get('listener_approval'),contextual_approvals=row.get('contextual_approvals')),ensure_ascii=False)+'\n')
+          summary=dict(counts=counts,words=len(words),context_classification_complete=False,note='Initial explicit reference rules only; proposed readings require evidence and reference verification. No approvals modified.')
+          Path('output/summary.json').write_text(json.dumps(summary,indent=2))
+          print(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semantic-review
+          path: output/
