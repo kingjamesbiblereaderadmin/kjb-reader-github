@@ -43,3 +43,7 @@ Abhorred (16), abhorrest (2), abhorreth (5), abhorring (1), abide (82): original
 ## Further original spelling approvals
 
 Abideth (30, previously approved), abiding (9), ability (7), abjects (1), able (160): original spelling approved. Reported inventory counts, 207 total, 177 excluding previously approved abideth. Ending-rule protection committed. Independent count and Azure output verification pending.
+
+## Aboard through abolished
+
+Aboard (1), abode (69), abodest (1), abolish (1), abolished (5): original spelling approved. Reported inventory total 77; independent source count and actual Azure input verification pending. Ending-rule protection committed.
