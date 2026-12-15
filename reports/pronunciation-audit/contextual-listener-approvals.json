@@ -1,5 +1,5 @@
 {
-  "batch": 5,
+  "batch": 6,
   "source_verified": false,
   "entries": [
     {
@@ -248,6 +248,22 @@
       "reading": "default",
       "status": "listener-approved",
       "batch": 5
+    },
+    {
+      "word": "wind",
+      "context": "moving air",
+      "reference": "Genesis 8:1",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 6
+    },
+    {
+      "word": "tears",
+      "context": "crying",
+      "reference": "Revelation 21:4",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 6
     }
   ]
 }
