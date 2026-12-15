@@ -133,3 +133,6 @@ Approved originals: appearances, appeared, appeareth, appearing, appease, appeas
 Approved originals: aprons, apt, arabia, arabian, arabians, archangel, archer, archers, arches, are, arguing, arguments, aright, arise, ariseth, arising, arm, armed, armenia, armholes, armies, armour, armourbearer, armoury, arms, army, arose, array, arrayed, arrived. Contextual sound scan and Azure verification pending.
 
 Approved originals: arrogancy, arrow, arrows, art, artificer, artificers, artillery, arts, as, asa, asahel, asaph, ascend, ascended, ascendeth, ascending, ascent, ascribe, ascribed, ash, ashamed, ashes, asia, aside, ask, asked, askest, asketh, asking, asleep. Contextual sound scan and Azure verification pending.
+
+
+UK contextual review: Learned and Blessed approved with original spelling in both one- and two-syllable contexts. Preserve original contextual input; full occurrence classification and Azure verification pending. No audio generation requested today.
