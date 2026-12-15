@@ -2998,13 +2998,6 @@
       "batch": 42,
       "source_verified": false
     },
-    "alph": {
-      "status": "approved",
-      "mode": "default",
-      "approved_date": "2026-12-15",
-      "batch": 43,
-      "source_verified": false
-    },
     "alpha": {
       "status": "approved",
       "mode": "default",
@@ -3895,14 +3888,6 @@
       "batch": 55,
       "source_verified": false
     },
-    "ans": {
-      "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 55,
-      "source_verified": false,
-      "respelling": "anz"
-    },
     "answer": {
       "status": "approved",
       "mode": "default",
@@ -4410,5 +4395,24 @@
   },
   "pending_reconciliation": [],
   "retest_policy": "All 12577 attested unique word forms, including ordinary words; additional context-dependent readings tracked separately. Wiktionary only for external pronunciation evidence. No inferred approval.",
-  "cycle": "full_restart_2026-12-15"
+  "cycle": "full_restart_2026-12-15",
+  "retired_entries": {
+    "ans": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 55,
+      "source_verified": false,
+      "respelling": "anz",
+      "retirement_reason": "Absent from corrected Unicode PCE inventory"
+    },
+    "alph": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 43,
+      "source_verified": false,
+      "retirement_reason": "Absent from corrected Unicode PCE inventory"
+    }
+  }
 }
