@@ -530,7 +530,7 @@ for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IP
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
 // Listener-approved original spellings must bypass automatic speech transformations.
-export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting']);
+export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting', 'act', 'activity', 'acts']);
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
@@ -566,5 +566,5 @@ export function speechText(raw: string) {
   const british = respell(applyHeteronyms(normalizeSpeechText(raw), hasIpa).text);
   const preserveApproved = (word: string) => APPROVED_ORIGINAL_SPELLINGS.has(word.toLowerCase()) || hasIpa(word);
   const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitVerbEndings(british, ETH_SILENT_E, preserveApproved), preserveApproved), preserveApproved));
-  return { text: plain, changed: false, revision: '' };
+  return { text: plain.replace(/\bacres?\b/gi, word => word.toLowerCase() === 'acre' ? 'aeyker' : 'aeykers'), changed: false, revision: '' };
 }
