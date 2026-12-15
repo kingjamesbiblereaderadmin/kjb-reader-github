@@ -7,7 +7,6 @@ on:
       - 'base44/shared/speechText.ts'
       - 'base44/shared/pinTargets.ts'
       - 'base44/shared/verbEndings.ts'
-      - 'base44/shared/verbEndings.ts'
       - 'base44/shared/speechPronunciation.test.ts'
       - '.github/workflows/speech-pronunciation-tests.yml'
   push:
@@ -15,6 +14,7 @@ on:
     paths:
       - 'base44/shared/pdfSpeechCorrections.ts'
       - 'base44/shared/speechText.ts'
+      - 'base44/shared/verbEndings.ts'
       - 'base44/shared/pinTargets.ts'
       - 'base44/shared/speechPronunciation.test.ts'
       - '.github/workflows/speech-pronunciation-tests.yml'
