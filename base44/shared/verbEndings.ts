@@ -2,7 +2,7 @@ import { repairVerbStem } from './verbStemRepairs.ts';
 
 // The -eth helper must not rewrite place names, people, ordinal numbers, or
 // words with an explicit whole-word speech respelling (doeth → dooeth).
-const NON_VERBS = /^(?:doeth|aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|moresheth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zareth|zereth|zoheleth|zoheth|bosheth|ishbosheth|teeth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
+const NON_VERBS = /^(?:doeth|dooeth|aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|moresheth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zareth|zereth|zoheleth|zoheth|bosheth|ishbosheth|teeth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
 // The same words as a plain list, so the native apps' pronunciation table can
 // carry them without parsing the pattern above.
 export const NON_VERB_WORDS = NON_VERBS.source
