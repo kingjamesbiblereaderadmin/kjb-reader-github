@@ -88,3 +88,5 @@ Uploaded KJB-Bible-1col-line-full-names-subscripts-colophons.txt, SHA256 9f78196
 Contextual batch 1: six listener approvals saved and verified in reports/pronunciation-audit/contextual-listener-approvals.json. Wiktionary verification pending. Original 620 approvals unchanged; next contextual batch 2.
 
 Contextual batch 2: six additional listener readings saved and verified (12 total). Source verification pending; 620 alphabetical approvals unchanged. Next contextual batch 3.
+
+Contextual batch 3: seven additional listener readings saved and verified (19 total). Source verification pending; 620 alphabetical approvals unchanged. Next contextual batch 4.
