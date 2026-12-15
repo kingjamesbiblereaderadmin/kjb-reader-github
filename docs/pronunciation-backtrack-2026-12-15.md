@@ -148,3 +148,5 @@ UK contextual review: Lead approved in tested guiding and metal contexts. Occurr
 UK contextual review: Live approved in tested verb and adjective contexts, including live goat and live coal. Occurrence classification and speech-rule reconciliation pending.
 
 UK contextual review: Wound and wounds approved in tested injury and winding contexts. Occurrence classification and speech-rule reconciliation pending.
+
+UK contextual review: Present approved in tested noun, adjective and verb contexts. Occurrence classification and speech-rule reconciliation pending.
