@@ -103,3 +103,5 @@ Approved originals: Adulterer, Adulterers, Adulteress, Adulteries, Adulterous, A
 Approved originals: Advance, Advanced, Advantage, Adversaries, Adversary, Adversity. Occurrence verification pending.
 
 Approved originals: Advice, Advise, Advised, Advocate, Affect, Affection, Affections. Occurrence verification pending.
+
+Approved originals: Afflicted, Affliction, Afflictions, Afford, Affrighted, Afore, Aforetime. Occurrence verification pending.
