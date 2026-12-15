@@ -12,6 +12,12 @@ const escape = value => value.replace(/'/g, '&apos;');
 const speak = text => buildSsml(speechText(text).text, voice, IPA_NAMES);
 const phoneme = (text, ipa) => `<phoneme alphabet="ipa" ph="${ipa}">${escape(text)}</phoneme>`;
 
+test('approved doeth respelling stays whole and applies regardless of case', () => {
+  assert.equal(speechText('doeth').text, 'dooeth');
+  assert.equal(speechText('DOETH').text, 'dooeth');
+  assert.equal(speechText('he doeth good').text, 'he dooeth good');
+});
+
 test('reported names remain one original word and one phoneme', () => {
   for (const [name] of Object.entries(SPOKEN_NAME_CORRECTIONS)) {
     const word = name[0].toUpperCase() + name.slice(1);
