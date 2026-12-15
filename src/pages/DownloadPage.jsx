@@ -14,7 +14,7 @@ const DEFAULT_URLS = {
   chrome: 'https://chromewebstore.google.com/detail/kjb-reader-sidepanel/gbnipepkpenjgdpjfepgcgddmgbofmah',
   edge: 'https://microsoftedge.microsoft.com/addons/detail/kjb-reader-sidepanel/bphmmbiepbhfnfijaapbmpimkkjdceee',
   firefox: 'https://addons.mozilla.org/en-US/firefox/addon/kjb-reader-sidepanel/',
-  opera: 'https://base44.app/api/apps/6a713d810d97fdb5921ed14e/files/mp/public/6a713d810d97fdb5921ed14e/694b49acd_kjb-reader-opera-v04331.zip',
+  opera: 'https://base44.app/api/apps/6a713d810d97fdb5921ed14e/files/mp/public/6a713d810d97fdb5921ed14e/5f6bd40dc_kjb-reader-opera-v04342.zip',
   mac: 'https://apps.apple.com/us/app/kjb-reader-sidepanel/id6813502666',
 };
 
@@ -47,7 +47,7 @@ const EXTENSION_LINKS = [
     key: 'opera',
     label: 'Opera',
     cta: 'Download ZIP',
-    note: 'Follow instructions at bottom of page',
+    note: 'Install steps below',
     Icon: OperaIcon,
     hover: 'hover:border-rose-300 hover:shadow-rose-500/20 dark:hover:border-rose-800/60',
     accent: 'from-rose-400 to-red-600',
@@ -200,6 +200,38 @@ export default function DownloadPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </Link>
+          </div>
+        </section>
+
+        {/* Extension installation instructions (same as the Extension page, plus Opera ZIP steps) */}
+        <section id="extension-install" className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm scroll-mt-4">
+          <h2 className="font-serif text-lg font-semibold text-foreground">Extension Installation Instructions</h2>
+          <ol className="space-y-3 font-sans text-sm leading-relaxed text-foreground/90">
+            <li className="flex items-start gap-3">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground bg-primary">1</span>
+              <span>Install from your browser&rsquo;s official store — click the matching button above: Chrome Web Store (Chrome), Microsoft Edge Add-ons (Edge), Firefox Add-ons (Firefox), or the ZIP download (Opera).</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground bg-primary">2</span>
+              <span>Safari on iPhone, iPad and Mac — click &lsquo;Safari (iOS + Mac)&rsquo; above to open the App Store.</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground bg-primary">3</span>
+              <span>Once installed, pin the KJB Reader icon to your toolbar and click any Bible reference on a page to open it in the side panel.</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground bg-primary">4</span>
+              <span>If references don&rsquo;t respond on some sites, enable the extension&rsquo;s permissions: on Safari, open Settings &rarr; Safari &rarr; Extensions &rarr; KJB Reader (Mac: Safari &rarr; Settings &rarr; Extensions) and turn on &lsquo;Allow Search Page Results&rsquo;, &lsquo;Allow in Private Windows&rsquo; and &lsquo;Allow on Every Website&rsquo;; on Chrome, Edge and Firefox, open your browser&rsquo;s extensions settings for KJB Reader and allow it in InPrivate/Incognito/private windows and on all websites.</span>
+            </li>
+          </ol>
+          <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/20 p-4 space-y-2">
+            <h3 className="font-sans text-sm font-semibold text-foreground">Opera (ZIP install)</h3>
+            <ol className="list-decimal pl-5 space-y-1.5 font-sans text-sm leading-relaxed text-foreground/90">
+              <li>Tap <strong>Opera</strong> above to download the ZIP, then unzip it into a folder you will keep.</li>
+              <li>In Opera, open <span className="font-mono text-xs">opera://extensions</span> and turn on <strong>Developer mode</strong>.</li>
+              <li>Click <strong>Load unpacked</strong> and choose the unzipped folder.</li>
+              <li>Pin the KJB Reader icon, then continue with step 3 above. Don&rsquo;t delete the folder, or the extension will be removed.</li>
+            </ol>
           </div>
         </section>
 
