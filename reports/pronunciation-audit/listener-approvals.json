@@ -4336,6 +4336,76 @@
       "approved_date": "2026-12-15",
       "batch": 61,
       "source_verified": false
+    },
+    "apphia": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "appii": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "apple": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "apples": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "applied": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "apply": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "appoint": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "appointed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "appointeth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
+    },
+    "appointment": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 62,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
