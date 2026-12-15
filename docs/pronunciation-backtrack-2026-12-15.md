@@ -136,3 +136,5 @@ Approved originals: arrogancy, arrow, arrows, art, artificer, artificers, artill
 
 
 UK contextual review: Learned and Blessed approved with original spelling in both one- and two-syllable contexts. Preserve original contextual input; full occurrence classification and Azure verification pending. No audio generation requested today.
+
+UK contextual review: Cursed approved in tested original verse contexts; full occurrence classification and speech-rule reconciliation pending. No Azure generation.
