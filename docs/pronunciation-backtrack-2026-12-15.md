@@ -119,3 +119,5 @@ Approved originals: Almighty, Almond, Almonds, Almost, Alms, Aloes, Alone. Conti
 Approved originals: Along, Aloud, Already, Also, Altar, Altars, Altogether. Occurrence verification pending.
 
 Approved originals: Always, Am, Amazed, Amazement, Ambassador, Ambassadors, Ambush. Occurrence verification pending. Show remaining batch counts overall and by alphabetical section.
+
+Approved originals: Amen, Amend, Amends, Amidst, Among, Amongst, Ancient. Common names in batches of 15; ordinary words in batches of 7. Occurrence verification pending.
