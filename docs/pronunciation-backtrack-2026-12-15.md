@@ -39,3 +39,7 @@ Independent whole-word source scan: abase 4, abased 4, abasing 1, abated 6, abho
 ## Further context approval
 
 Abhorred (16), abhorrest (2), abhorreth (5), abhorring (1), abide (82): original spelling approved. Counts from existing inventory (106 total), independent source scan and Azure output verification pending. Ending-rule protection committed.
+
+## Further original spelling approvals
+
+Abideth (30, previously approved), abiding (9), ability (7), abjects (1), able (160): original spelling approved. Reported inventory counts, 207 total, 177 excluding previously approved abideth. Ending-rule protection committed. Independent count and Azure output verification pending.
