@@ -28,7 +28,7 @@
     },
     {
       "word": "aged",
-      "reading": "default",
+      "reading": "ay-jid",
       "context": "elderly",
       "status": "listener-approved"
     },
@@ -381,6 +381,10 @@
     "anise": {
       "status": "listener-approved",
       "batch": 2
+    },
+    "entrance": {
+      "status": "listener-approved",
+      "reading": "default"
     }
   }
 }
