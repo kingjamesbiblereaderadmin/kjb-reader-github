@@ -2646,6 +2646,76 @@
       "approved_date": "2026-12-15",
       "batch": 37,
       "source_verified": false
+    },
+    "al-taschith": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alabaster": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alameth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alammelech": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alamoth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alarm": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alas": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "albeit": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "alemeth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
+    },
+    "aleph": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 38,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
