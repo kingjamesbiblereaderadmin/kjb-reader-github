@@ -1,0 +1,42 @@
+{
+  "batch": 1,
+  "source_verified": false,
+  "entries": [
+    {
+      "word": "a",
+      "reading": "Uh",
+      "context": "indefinite article",
+      "status": "listener-approved"
+    },
+    {
+      "word": "absent",
+      "reading": "default",
+      "context": "adjective",
+      "status": "listener-approved"
+    },
+    {
+      "word": "abuse",
+      "reading": "default",
+      "context": "verb",
+      "status": "listener-approved"
+    },
+    {
+      "word": "advocate",
+      "reading": "default",
+      "context": "noun",
+      "status": "listener-approved"
+    },
+    {
+      "word": "aged",
+      "reading": "Ay-jid",
+      "context": "elderly",
+      "status": "listener-approved"
+    },
+    {
+      "word": "associate",
+      "reading": "default",
+      "context": "verb",
+      "status": "listener-approved"
+    }
+  ]
+}
