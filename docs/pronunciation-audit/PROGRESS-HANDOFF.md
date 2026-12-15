@@ -103,3 +103,5 @@ Supersedes earlier progress counts. Corrected local inventory: 12,804 spellings;
 Batch 6: 37 contextual listener approvals; wind (air) and tears (crying) default. Two invalid test phrases excluded. 618 alphabetical approvals unchanged.
 
 Batch 7 partial: 38 contextual listener approvals. Tear (rend) tair approved; wound (past of wind) wownd also applies to Acts 5:6. Desert and refuse additional contexts pending testing. Always present original PCE excerpts before respellings; verify occurrences before testing; report remaining count. Full occurrence verification remains incomplete.
+
+Batch 7: 39 contextual listener entries. Reviewed occurrence records for tear (13 rend), wound (23 injury, 2 wrapped), desert (41 wilderness, 1 recompense), refuse (23 reject, 3 waste). Desert recompense dessert and refuse waste reffyooss approved; wilderness listener approval still pending explicit confirmation. Other contextual words not certified complete.
