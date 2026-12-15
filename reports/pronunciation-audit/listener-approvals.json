@@ -3775,6 +3775,76 @@
       "approved_date": "2026-12-15",
       "batch": 53,
       "source_verified": false
+    },
+    "anger": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "angered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "angle": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "angry": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "anguish": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "aniam": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "anim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "anise": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "anna": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
+    },
+    "annas": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 54,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
