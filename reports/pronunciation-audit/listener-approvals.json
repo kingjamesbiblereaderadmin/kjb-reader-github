@@ -72,6 +72,14 @@
       "approved_date": "2026-12-15",
       "batch": 1,
       "source_verified": false
+    },
+    "abed-nego": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Abednigoh",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
