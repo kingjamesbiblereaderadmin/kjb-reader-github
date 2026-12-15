@@ -150,3 +150,5 @@ UK contextual review: Live approved in tested verb and adjective contexts, inclu
 UK contextual review: Wound and wounds approved in tested injury and winding contexts. Occurrence classification and speech-rule reconciliation pending.
 
 UK contextual review: Present approved in tested noun, adjective and verb contexts. Occurrence classification and speech-rule reconciliation pending.
+
+UK contextual review: Record approved in tested noun and verb contexts. First contextual batch 10/10 approved; occurrence classification and speech-rule reconciliation pending.
