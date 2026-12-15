@@ -3916,6 +3916,76 @@
       "approved_date": "2026-12-15",
       "batch": 55,
       "source_verified": false
+    },
+    "answered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "answeredst": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "answerest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "answereth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "answering": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "answers": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "ant": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "antichrist": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "antichrists": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
+    },
+    "antioch": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 56,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
