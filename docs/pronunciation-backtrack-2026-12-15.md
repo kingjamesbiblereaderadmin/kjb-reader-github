@@ -154,3 +154,5 @@ UK contextual review: Present approved in tested noun, adjective and verb contex
 UK contextual review: Record approved in tested noun and verb contexts. First contextual batch 10/10 approved; occurrence classification and speech-rule reconciliation pending.
 
 UK contextual review: Use approved in tested noun and verb contexts. After contextual backtracking, resume alphabetical whole-Bible review at the pending As batch (Asp onward), retaining prior approvals, and finish all words. No Azure generation today; occurrence verification and speech-rule reconciliation pending.
+
+UK contextual review: User approved final combined test batch (Increase, Perfect, Close, Torment, Desert, Excuse, Separate, Refuse, Rebel, Sow, Tear, Aged, Beloved, Crooked) as presented. Working inventory 25/25 test groups approved; samples did not cover every claimed contrast, so exhaustive occurrence and contrast verification remains pending. Resume alphabetical review from Asp. No Azure generation today.
