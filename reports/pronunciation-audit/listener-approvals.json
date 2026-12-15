@@ -1337,6 +1337,76 @@
       "approved_date": "2026-12-15",
       "batch": 19,
       "source_verified": false
+    },
+    "adin": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "adina": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "adino": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "adithaim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "adjure": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "adjured": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "adlai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "admah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "admatha": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
+    },
+    "administered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 20,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
