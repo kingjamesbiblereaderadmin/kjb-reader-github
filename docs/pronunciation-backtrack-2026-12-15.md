@@ -51,3 +51,7 @@ Aboard (1), abode (69), abodest (1), abolish (1), abolished (5): original spelli
 ## Abominable through abound
 
 Abominable (23), abominably (1), abomination (76), abominations (76), abound (19): original spelling approved. Inventory total 195; actual Azure input verification pending. Ending-rule protection committed.
+
+## Abounded through above
+
+Abounded (5), aboundeth (3), abounding (3), about (632), above (223): original spelling approved. Inventory total 866; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
