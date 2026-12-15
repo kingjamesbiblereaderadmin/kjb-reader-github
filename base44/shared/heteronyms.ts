@@ -49,6 +49,7 @@ export const RESPELL: Record<string, string> = {
   // Unambiguous tokens also carry IPA through both direct Azure and the proxy.
   maketh: 'maykith',
   imputeth: 'impyootith',
+  doeth: 'dooeth',
 };
 
 // Plain mode: no pinned IPA. Azure reads the printed text as it is.
@@ -289,7 +290,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
     // An explicit dictionary pin must survive this earlier legacy respeller.
-    if (preserveWord(word)) return word;
+    if (word.toLowerCase() !== 'doeth' && preserveWord(word)) return word;
     const replacement = RESPELL[word.toLowerCase()];
     if (!replacement) return word;
     changed = true;
