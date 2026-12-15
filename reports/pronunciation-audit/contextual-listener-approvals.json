@@ -1,5 +1,5 @@
 {
-  "batch": 4,
+  "batch": 5,
   "source_verified": false,
   "entries": [
     {
@@ -184,6 +184,70 @@
       "context": "verb",
       "status": "listener-approved",
       "batch": 4
+    },
+    {
+      "word": "read",
+      "context": "present",
+      "reference": "Deuteronomy 17:19",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "read",
+      "context": "past",
+      "reference": "Exodus 24:7",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "wound",
+      "context": "injure",
+      "reference": "Deuteronomy 32:39",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "wound",
+      "context": "past of wind",
+      "reference": "John 19:40",
+      "reading": "wownd",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "sow",
+      "context": "plant",
+      "reference": "Genesis 47:23",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "sow",
+      "context": "female pig",
+      "reference": "2 Peter 2:22",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "refuse",
+      "context": "reject",
+      "reference": "Exodus 4:23",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
+    },
+    {
+      "word": "refuse",
+      "context": "waste",
+      "reference": "Lamentations 3:45",
+      "reading": "default",
+      "status": "listener-approved",
+      "batch": 5
     }
   ]
 }
