@@ -121,3 +121,5 @@ Approved originals: Along, Aloud, Already, Also, Altar, Altars, Altogether. Occu
 Approved originals: Always, Am, Amazed, Amazement, Ambassador, Ambassadors, Ambush. Occurrence verification pending. Show remaining batch counts overall and by alphabetical section.
 
 Approved originals: Amen, Amend, Amends, Amidst, Among, Amongst, Ancient. Common names in batches of 15; ordinary words in batches of 7. Occurrence verification pending.
+
+Approved originals: Ancients, Angel, Angels, Anger, Angry, Anguish, Anointed. Updated batch size: 15 for ordinary names and words; contextual exceptions separately. Occurrence verification pending.
