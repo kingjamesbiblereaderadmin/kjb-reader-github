@@ -170,3 +170,5 @@ Approved modern speech spelling for shew family: shew/show, shewed/showed, shewi
 Musick approved in original verse context (Luke 15:25). Preserve original speech spelling; runtime verification pending.
 
 Approved original contextual forms: sojourned, sojourners, sojourning, swear. Six samples contained four unique tested forms; sojourn, sojourneth and sojournings not yet tested. Runtime verification pending.
+
+Approved original contextual readings: sojourn (Genesis 12:10) and sojourneth (Exodus 12:49). PCE occurrence scan recorded 33 and 15 respectively; sojournings has 0. Preserve original spellings in speech. Runtime verification pending.
