@@ -694,7 +694,9 @@
     "accursed": {
       "status": "listener-approved",
       "reading": "default",
-      "review": "written-confirmed"
+      "review": "written-confirmed",
+      "contextual_variation": true,
+      "note": "User confirmed Azure correctly distinguishes the reading in 'keep yourselves from the accursed thing' from other tested contexts; retain original spelling in both."
     }
   }
 }
