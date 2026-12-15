@@ -2787,6 +2787,76 @@
       "approved_date": "2026-12-15",
       "batch": 39,
       "source_verified": false
+    },
+    "alike": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "alive": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "all": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "alleging": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "allegory": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "alleluia": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "allied": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "allon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "allon-bachuth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
+    },
+    "allow": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 40,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
