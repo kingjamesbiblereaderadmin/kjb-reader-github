@@ -101,3 +101,5 @@ Supersedes earlier progress counts. Corrected local inventory: 12,804 spellings;
 35 contextual listener approvals recorded (8 new: read, wound, sow, refuse, two readings each). Only wound meaning wrapped uses wownd; other seven default. 618 alphabetical approvals unchanged. Full occurrence classification remains incomplete; manual review replaces paid API approach. API cancellation not verified.
 
 Batch 6: 37 contextual listener approvals; wind (air) and tears (crying) default. Two invalid test phrases excluded. 618 alphabetical approvals unchanged.
+
+Batch 7 partial: 38 contextual listener approvals. Tear (rend) tair approved; wound (past of wind) wownd also applies to Acts 5:6. Desert and refuse additional contexts pending testing. Always present original PCE excerpts before respellings; verify occurrences before testing; report remaining count. Full occurrence verification remains incomplete.
