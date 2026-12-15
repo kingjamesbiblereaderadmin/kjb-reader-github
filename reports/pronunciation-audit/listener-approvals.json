@@ -2927,6 +2927,76 @@
       "approved_date": "2026-12-15",
       "batch": 41,
       "source_verified": false
+    },
+    "almost": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "alms": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "almsdeeds": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "almug": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "aloes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "alone": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "along": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "aloof": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "aloth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
+    },
+    "aloud": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 42,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
