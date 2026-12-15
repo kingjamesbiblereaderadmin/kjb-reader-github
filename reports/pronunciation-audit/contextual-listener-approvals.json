@@ -1,5 +1,5 @@
 {
-  "batch": 3,
+  "batch": 4,
   "source_verified": false,
   "entries": [
     {
@@ -128,6 +128,62 @@
       "context": "metal",
       "status": "listener-approved",
       "batch": 3
+    },
+    {
+      "word": "live",
+      "reading": "Liv",
+      "context": "verb",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "live",
+      "reading": "Lyve",
+      "context": "adjective",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "lives",
+      "reading": "Lyves",
+      "context": "plural of life",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "lives",
+      "reading": "Livz",
+      "context": "verb",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "increase",
+      "reading": "IN-crease",
+      "context": "noun",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "increase",
+      "reading": "In-CREASE",
+      "context": "verb",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "incense",
+      "reading": "IN-cense",
+      "context": "noun",
+      "status": "listener-approved",
+      "batch": 4
+    },
+    {
+      "word": "incense",
+      "reading": "In-CENSE",
+      "context": "verb",
+      "status": "listener-approved",
+      "batch": 4
     }
   ]
 }
