@@ -3493,6 +3493,76 @@
       "approved_date": "2026-12-15",
       "batch": 49,
       "source_verified": false
+    },
+    "amounting": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amoz": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amphipolis": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amplias": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amram": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amramites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amraphel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "amzi": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "an": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
+    },
+    "anab": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 50,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
