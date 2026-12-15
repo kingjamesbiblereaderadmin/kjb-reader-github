@@ -4,15 +4,15 @@ Reset: 2026-12-15. Cycle: full_restart_2026-12-15.
 
 All previous review progress is reset. Historical records remain only in Git history; existing app pronunciation tables and PCE text are unchanged and do not count as approval.
 
-- Approved: 440 / 12,577 unique word forms (inventory summary.json).
-- Remaining: 12,137. Today: 440 / 1,000. Completed batches: 44; remaining batches: 1,214. Next batch: 45. Last approved: amalek.
+- Approved: 450 / 12,577 unique word forms (inventory summary.json).
+- Remaining: 12,127. Today: 450 / 1,000. Completed batches: 45; remaining batches: 1,213. Next batch: 46. Last approved: amazed.
 - Start from the first attested word in unique-words.txt, including ordinary words; batches of 10. Context-dependent readings and multiword units tracked separately.
 - Canonical register: reports/pronunciation-audit/listener-approvals.json. Retest file is derived, not an independent approval authority.
 - Use Wiktionary only for external pronunciation evidence; distinguish listener approval from source verification. Verify actual shared roots before applying consistency rules.
 - Save each approved batch to GitHub, read back and verify before proceeding. Calculate counts from canonical register; stop if saving fails.
 - No previous approvals carry over. No pending reconciliation from earlier cycles.
 
-After every approval, update this handoff from the verified canonical register and provide links to both files, with remaining batch count. Batch 45 is pending.
+After every approval, update this handoff from the verified canonical register and provide links to both files, with remaining batch count. Batch 46 is pending.
 
 Report remaining batches, daily goal, estimated hours and days after every approval; label assumed pace until measured.
 
@@ -45,3 +45,5 @@ Batch 42: All ten original spellings approved; source and root verification pend
 Batch 43: All ten original spellings approved; source and root verification pending.
 
 Batch 44: Alush → A-lush; nine others original spellings approved; source and root verification pending.
+
+Batch 45: Amam → A-mam; nine others original spellings approved; source and root verification pending.
