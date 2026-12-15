@@ -113,3 +113,5 @@ Approved original: Aged, including Job 12:20 and Philemon 9. Final Azure occurre
 Approved originals: Agree, Agreed, Agreement, Alabaster, Alarm, Alien, Aliens. Occurrence verification pending.
 
 Approved originals: Alive, All, Allege, Alleging, Allow, Allowed, Allowance. Occurrence verification pending.
+
+Approved originals: Almighty, Almond, Almonds, Almost, Alms, Aloes, Alone. Continue whole Bible review; occurrence verification pending.
