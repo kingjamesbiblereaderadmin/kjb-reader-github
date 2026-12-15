@@ -115,3 +115,5 @@ Approved originals: Agree, Agreed, Agreement, Alabaster, Alarm, Alien, Aliens. O
 Approved originals: Alive, All, Allege, Alleging, Allow, Allowed, Allowance. Occurrence verification pending.
 
 Approved originals: Almighty, Almond, Almonds, Almost, Alms, Aloes, Alone. Continue whole Bible review; occurrence verification pending.
+
+Approved originals: Along, Aloud, Already, Also, Altar, Altars, Altogether. Occurrence verification pending.
