@@ -1700,6 +1700,76 @@
       "approved_date": "2026-12-15",
       "batch": 24,
       "source_verified": false
+    },
+    "advantageth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "adventure": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "adventured": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "adversaries": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "adversary": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "adversities": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "adversity": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "advertise": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "advice": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
+    },
+    "advise": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 25,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
