@@ -3986,6 +3986,76 @@
       "approved_date": "2026-12-15",
       "batch": 56,
       "source_verified": false
+    },
+    "antipas": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "antipatris": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "antiquity": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "antothijah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "antothite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "ants": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "anub": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "anvil": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "any": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
+    },
+    "apace": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 57,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
