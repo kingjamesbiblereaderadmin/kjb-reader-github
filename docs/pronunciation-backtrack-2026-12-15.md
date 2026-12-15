@@ -123,3 +123,5 @@ Approved originals: Always, Am, Amazed, Amazement, Ambassador, Ambassadors, Ambu
 Approved originals: Amen, Amend, Amends, Amidst, Among, Amongst, Ancient. Common names in batches of 15; ordinary words in batches of 7. Occurrence verification pending.
 
 Approved originals: Ancients, Angel, Angels, Anger, Angry, Anguish, Anointed. Updated batch size: 15 for ordinary names and words; contextual exceptions separately. Occurrence verification pending.
+
+Approved originals: anoint, anointing, another, answer, answered, answerest, answereth, answering, ant, antichrist, antichrists, ants, any, apart. Anything excluded from this batch; source counts and final Azure input require independent verification.
