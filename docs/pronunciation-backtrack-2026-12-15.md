@@ -91,3 +91,5 @@ Cometh: user approved `Comethh`. Updated existing ending-rule mapping to `cometh
 User approved Acquitteth (original), Acre (aeyker), Acres (aeykers), Act and Acts (original). Acquitteth added to original-spelling protection; source membership pending regression test.
 
 Approved original spellings: Adamant, Added, Adders, Addeth. Saved to speech protection set. Occurrence counts require independent verification by regression workflow.
+
+Approved original spellings: Adjure, Adjured, Administration, Administrations. Occurrence counts pending regression verification.
