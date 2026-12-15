@@ -89,3 +89,5 @@ Additional issue: cometh requires pronunciation correction; awaiting approved re
 Cometh: user approved `Comethh`. Updated existing ending-rule mapping to `comethh`; actual occurrence count and final Azure input verification pending. Bible text unchanged.
 
 User approved Acquitteth (original), Acre (aeyker), Acres (aeykers), Act and Acts (original). Acquitteth added to original-spelling protection; source membership pending regression test.
+
+Approved original spellings: Adamant, Added, Adders, Addeth. Saved to speech protection set. Occurrence counts require independent verification by regression workflow.
