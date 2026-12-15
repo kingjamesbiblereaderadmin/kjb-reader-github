@@ -1,0 +1,50 @@
+name: PCE AI contextual classification
+on:
+  workflow_dispatch:
+    inputs:
+      resume_run:
+        description: Previous AI classification run ID for checkpoints (optional)
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check API configuration
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Set OPENAI_API_KEY in repository Actions secrets before running."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: contextual-classification-review
+          run-id: 49531084630
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run != ''
+        with:
+          name: ai-contextual-results
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+          path: output
+      - name: Classify occurrences
+        timeout-minutes: 330
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CLASSIFICATION_MODEL: gpt-4.1-mini
+        run: python3 scripts/classify-contextual-pronunciation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-contextual-results
+          path: output/
+          if-no-files-found: warn
