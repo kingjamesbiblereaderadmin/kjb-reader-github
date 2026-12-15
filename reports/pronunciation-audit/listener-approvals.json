@@ -774,6 +774,76 @@
       "approved_date": "2026-12-15",
       "batch": 11,
       "source_verified": false
+    },
+    "accepting": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "access": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accho": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accompanied": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accompany": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accompanying": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accomplish": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accomplished": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accomplishing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
+    },
+    "accomplishment": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 12,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
