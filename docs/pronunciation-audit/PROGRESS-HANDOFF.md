@@ -4,15 +4,15 @@ Reset: 2026-12-15. Cycle: full_restart_2026-12-15.
 
 All previous review progress is reset. Historical records remain only in Git history; existing app pronunciation tables and PCE text are unchanged and do not count as approval.
 
-- Approved: 530 / 12,577 unique word forms (inventory summary.json).
-- Remaining: 12,047. Today: 530 / 1,000. Completed batches: 53; remaining batches: 1,205. Next batch: 54. Last approved: angels.
+- Approved: 540 / 12,577 unique word forms (inventory summary.json).
+- Remaining: 12,037. Today: 540 / 1,000. Completed batches: 54; remaining batches: 1,204. Next batch: 55. Last approved: annas.
 - Start from the first attested word in unique-words.txt, including ordinary words; batches of 10. Context-dependent readings and multiword units tracked separately.
 - Canonical register: reports/pronunciation-audit/listener-approvals.json. Retest file is derived, not an independent approval authority.
 - Use Wiktionary only for external pronunciation evidence; distinguish listener approval from source verification. Verify actual shared roots before applying consistency rules.
 - Save each approved batch to GitHub, read back and verify before proceeding. Calculate counts from canonical register; stop if saving fails.
 - No previous approvals carry over. No pending reconciliation from earlier cycles.
 
-After every approval, update this handoff from the verified canonical register and provide links to both files, with remaining batch count. Batch 54 is pending.
+After every approval, update this handoff from the verified canonical register and provide links to both files, with remaining batch count. Batch 55 is pending.
 
 Report remaining batches, daily goal, estimated hours and days after every approval; label assumed pace until measured.
 
@@ -63,3 +63,5 @@ Batch 51: Anah → A-nah; nine others original spellings approved; source and ro
 Batch 52: All ten original spellings approved; source and root verification pending.
 
 Batch 53: Anem → a-nem; nine others original spellings approved; source and root verification pending.
+
+Batch 54: All ten original spellings approved; source and root verification pending.
