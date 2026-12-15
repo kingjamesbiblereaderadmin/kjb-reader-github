@@ -97,3 +97,5 @@ Approved original spellings: Adjure, Adjured, Administration, Administrations. O
 Approved original spellings: Admiration, Admired, Admonish, Admonished, Admonition. Occurrence counts pending regression verification.
 
 Approved Ado → Adoo; Adoption, Adorn, Adorned, Adorning original. Adopted excluded pending source membership. Occurrence verification pending.
+
+Approved originals: Adulterer, Adulterers, Adulteress, Adulteries, Adulterous, Adultery. User confirmed Adopted excluded from PCE. Adv- batch awaiting approval. Occurrence verification pending.
