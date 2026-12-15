@@ -80,6 +80,69 @@
       "approved_date": "2026-12-15",
       "batch": 2,
       "source_verified": false
+    },
+    "abated": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abba": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abda": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abdeel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abdi": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abdiel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abdon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
+    },
+    "abel-beth-maachah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 2,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
