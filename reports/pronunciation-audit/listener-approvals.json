@@ -493,6 +493,76 @@
       "approved_date": "2026-12-15",
       "batch": 7,
       "source_verified": false
+    },
+    "abner": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "aboard": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abode": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abodest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abolish": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abolished": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abominable": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abominably": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abomination": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
+    },
+    "abominations": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 8,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
