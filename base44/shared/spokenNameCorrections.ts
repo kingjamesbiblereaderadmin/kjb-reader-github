@@ -10,7 +10,6 @@ export const SPOKEN_NAME_CORRECTIONS = {
   iscah: { ipa: 'ˈɪskə', soundsLike: 'IS-kuh' },
   terah: { ipa: 'ˈtɪərə', soundsLike: 'TEER-uh' },
   lot: { ipa: 'lɒt', soundsLike: 'LOT' },
-  enos: { ipa: 'ˈiːnəs', soundsLike: 'EE-nus' },
   methuselah: { ipa: 'məˈθjuːzələ', soundsLike: 'muh-THYOO-zuh-luh' },
   selah: { ipa: 'ˈsiːlə', soundsLike: 'SEE-luh' },
   benaiah: { ipa: 'bəˈneɪə', soundsLike: 'buh-NAY-uh' },
