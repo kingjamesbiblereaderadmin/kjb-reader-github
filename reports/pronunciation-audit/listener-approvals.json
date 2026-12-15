@@ -1553,6 +1553,83 @@
       "approved_date": "2026-12-15",
       "batch": 22,
       "source_verified": false
+    },
+    "adorned": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "Adornd"
+    },
+    "adorneth": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "A-dorneth"
+    },
+    "adorning": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false
+    },
+    "adrammelech": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "Adrammelek"
+    },
+    "adramyttium": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "Adramitteeum"
+    },
+    "adria": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "Adreeah"
+    },
+    "adriel": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "Adree-el"
+    },
+    "adullam": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false
+    },
+    "adullamite": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false,
+      "respelling": "Adullam-ite"
+    },
+    "adulterer": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 23,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
