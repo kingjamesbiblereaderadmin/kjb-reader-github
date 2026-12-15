@@ -2273,6 +2273,86 @@
       "batch": 32,
       "source_verified": false,
       "respelling": "Ahee"
+    },
+    "ahiah": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeah",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahiam": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeyam",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahian": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheean",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahiezer": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeezer",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahihud": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheehud",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahijah": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheejah",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahikam": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheekam",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahilud": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheelud",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahimaaz": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheemaaz",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
+    },
+    "ahiman": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Aheeman",
+      "approved_date": "2026-12-15",
+      "batch": 33,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
