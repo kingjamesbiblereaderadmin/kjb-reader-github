@@ -353,6 +353,76 @@
       "approved_date": "2026-12-15",
       "batch": 5,
       "source_verified": false
+    },
+    "abihud": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abijah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abijam": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abilene": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "ability": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abimael": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abimelech": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abinadab": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abinoam": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
+    },
+    "abiram": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 6,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
