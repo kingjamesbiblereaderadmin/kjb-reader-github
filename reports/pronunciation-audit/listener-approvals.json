@@ -3634,6 +3634,76 @@
       "approved_date": "2026-12-15",
       "batch": 51,
       "source_verified": false
+    },
+    "ananias": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "anath": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "anathema": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "anathoth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "ancestors": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "anchor": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "anchors": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "ancient": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "ancients": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
+    },
+    "ancle": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 52,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
