@@ -164,3 +164,5 @@ Superseding approval: original verse-context readings of abideth, acceptation, a
 Listener superseding approval: asswaged → assuaged for speech only; retain PCE printed spelling. Runtime occurrence verification pending. No Azure generation.
 
 Moveth approved in original verse context; preserve original spelling. Runtime occurrence verification pending.
+
+Approved modern speech spelling for shew family: shew/show, shewed/showed, shewing/showing, sheweth/showeth, shewn/shown, shewbread/showbread. Preserve printed PCE. Existing replacements retained and protected from IPA overrides; runtime verification pending.
