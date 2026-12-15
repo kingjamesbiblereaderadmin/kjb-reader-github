@@ -283,6 +283,76 @@
       "approved_date": "2026-12-15",
       "batch": 4,
       "source_verified": false
+    },
+    "abida": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abidan": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abide": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abideth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abiding": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abiel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abiezer": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abigail": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abihail": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
+    },
+    "abihu": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 5,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
