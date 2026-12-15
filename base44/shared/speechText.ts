@@ -37,6 +37,7 @@ export const PRONOUNCE: Record<string, string> = {
   gomorrah: 'gu-mor-uh',
   saith: 'seth',
   doth: 'duth',
+  doeth: 'dooeth',
   moveth: 'moo-vith',
   // The -eth split left "rule-ith", which the voice read with a short u —
   // "rawleth" instead of "roo-leth" (Proverbs 22:7). The long u is written in.
