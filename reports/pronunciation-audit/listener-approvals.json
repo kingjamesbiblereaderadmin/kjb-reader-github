@@ -2,7 +2,78 @@
   "schema_version": 1,
   "updated": "2026-12-15",
   "instructions": "Single canonical register for current listener approvals. Save each approved batch and verify committed read-back before continuing. Previous cycles are excluded; existing app pronunciation data is not proof of approval.",
-  "entries": {},
+  "entries": {
+    "a": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "aaron": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "aaronites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abaddon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abagtha": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abana": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abarim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abase": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abased": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    },
+    "abasing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 1,
+      "source_verified": false
+    }
+  },
   "pending_reconciliation": [],
   "retest_policy": "All 12577 attested unique word forms, including ordinary words; additional context-dependent readings tracked separately. Wiktionary only for external pronunciation evidence. No inferred approval.",
   "cycle": "full_restart_2026-12-15"
