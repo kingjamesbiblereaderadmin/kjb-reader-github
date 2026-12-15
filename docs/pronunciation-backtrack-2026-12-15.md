@@ -162,3 +162,5 @@ Permanent review protocol: resume at Asp. Show compact daily goal (1000) and who
 Superseding approval: original verse-context readings of abideth, acceptation, acre, acres, ado, cometh, assurance and assure approved; doeth now do-eth (not dooeth). Shared speechText.ts and heteronyms.ts updated and readback verified. Runtime occurrence verification pending. Always test original in verse context before introducing or retaining a custom respelling; historical overrides also require this review. No Azure today.
 
 Listener superseding approval: asswaged → assuaged for speech only; retain PCE printed spelling. Runtime occurrence verification pending. No Azure generation.
+
+Moveth approved in original verse context; preserve original spelling. Runtime occurrence verification pending.
