@@ -521,7 +521,9 @@ Object.assign(IPA_NAMES, DERIVED_IPA);
 // Explicit readings transcribed from the listener's correction PDF are the final
 // authority for this correction set; preserve all newer main-branch entries above.
 Object.assign(IPA_NAMES, PDF_PRONUNCIATION_OVERRIDES);
-Object.assign(IPA_NAMES, Object.fromEntries(Object.entries(LISTENER_OVERRIDES).map(([word, entry]) => [word, entry.ipa])));
+const LISTENER_IPA_OVERRIDES = Object.fromEntries(Object.entries(LISTENER_OVERRIDES).filter(([, entry]) => Boolean(entry.ipa)).map(([word, entry]) => [word, entry.ipa!]));
+export const LISTENER_RESPELL_OVERRIDES = Object.fromEntries(Object.entries(LISTENER_OVERRIDES).filter(([, entry]) => Boolean(entry.respell)).map(([word, entry]) => [word, entry.respell!]));
+Object.assign(IPA_NAMES, LISTENER_IPA_OVERRIDES);
 for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA, ...PDF_PRONUNCIATION_OVERRIDES })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
@@ -544,7 +546,7 @@ export function respell(text: string) {
       const { root, suffix } = splitPossessive(word);
       if (APPROVED_ORIGINAL_SPELLINGS.has(root.toLowerCase())) return word;
       if (hasIpa(word) || hasIpa(root)) return word;
-      const reading = APPROVED_SPEECH_REPLACEMENTS[root.toLowerCase()] ?? PRONOUNCE[root.toLowerCase()];
+      const reading = LISTENER_RESPELL_OVERRIDES[root.toLowerCase()] ?? APPROVED_SPEECH_REPLACEMENTS[root.toLowerCase()] ?? PRONOUNCE[root.toLowerCase()];
       if (reading) return possessiveRespelling(reading.toLowerCase(), suffix);
       // Earlier context rules can already have respelled a possessive, such as
       // beloved's -> be-lov-ed's. Its ending must stay attached too.
