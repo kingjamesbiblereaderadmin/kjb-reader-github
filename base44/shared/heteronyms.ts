@@ -49,7 +49,7 @@ export const RESPELL: Record<string, string> = {
   // Unambiguous tokens also carry IPA through both direct Azure and the proxy.
   maketh: 'maykith',
   imputeth: 'impyootith',
-  doeth: 'dooeth',
+  doeth: 'do-eth',
 };
 
 // Plain mode: no pinned IPA. Azure reads the printed text as it is.
