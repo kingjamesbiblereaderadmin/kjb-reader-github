@@ -1477,6 +1477,82 @@
       "approved_date": "2026-12-15",
       "batch": 21,
       "source_verified": false
+    },
+    "ado": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false,
+      "respelling": "Adoo"
+    },
+    "adoni-bezek": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false,
+      "respelling": "Adonee-beh-zek"
+    },
+    "adoni-zedek": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false,
+      "respelling": "Adonee-zedek"
+    },
+    "adonijah": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false,
+      "respelling": "Adoneejah"
+    },
+    "adonikam": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false,
+      "respelling": "Adoneekam"
+    },
+    "adoniram": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false,
+      "respelling": "Adoneeram"
+    },
+    "adoption": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false
+    },
+    "adoraim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false
+    },
+    "adoram": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false
+    },
+    "adorn": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 22,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
