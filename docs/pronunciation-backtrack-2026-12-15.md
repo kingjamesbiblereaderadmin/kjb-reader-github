@@ -35,3 +35,7 @@ Total: 274 reported occurrences; latest batch counts pending independent source 
 ## Context reapproval
 
 Independent whole-word source scan: abase 4, abased 4, abasing 1, abated 6, abhor 19 (18 verse lines). All 34 occurrences approved as original spelling. Abase already recorded above; four additional words, 30 additional occurrences. Ending-rule protection saved; full Azure pipeline output test pending.
+
+## Further context approval
+
+Abhorred (16), abhorrest (2), abhorreth (5), abhorring (1), abide (82): original spelling approved. Counts from existing inventory (106 total), independent source scan and Azure output verification pending. Ending-rule protection committed.
