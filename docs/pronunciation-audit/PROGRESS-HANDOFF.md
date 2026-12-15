@@ -96,3 +96,6 @@ Contextual batch 4 saved: 27 listener readings total, unverified linguistically.
 
 ## Latest reconciliation — 2026-12-15
 Supersedes earlier progress counts. Corrected local inventory: 12,804 spellings; 256 added, 29 removed. Active listener approvals: 618; ans and alph retired, preserved under retired_entries in canonical register. Run 2 (49528833612) scans corrected inventory; completion not yet confirmed. Contextual classification remains incomplete. Before resuming, test original and proposed respelling in the same actual PCE verse for each attested contextual reading; retest 27 provisional contextual approvals. Wiktionary only. Do not resume alphabetical batches until classification and reconciliation complete.
+
+## Manual contextual review — batch 5
+35 contextual listener approvals recorded (8 new: read, wound, sow, refuse, two readings each). Only wound meaning wrapped uses wownd; other seven default. 618 alphabetical approvals unchanged. Full occurrence classification remains incomplete; manual review replaces paid API approach. API cancellation not verified.
