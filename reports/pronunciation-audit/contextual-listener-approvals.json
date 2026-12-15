@@ -485,6 +485,56 @@
       "status": "listener-approved",
       "review": "name-skip-confirmed",
       "reading": "default"
+    },
+    "abi": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abi-albon": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abi-ezer": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abi-ezrite": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abi-ezrites": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abia": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abiah": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abiasaph": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abiathar": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abib": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
     }
   }
 }
