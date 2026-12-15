@@ -4126,6 +4126,76 @@
       "approved_date": "2026-12-15",
       "batch": 58,
       "source_verified": false
+    },
+    "aphrah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "aphses": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apiece": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apollonia": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apollos": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apollyon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apostle": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apostles": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apostleship": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
+    },
+    "apothecaries": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 59,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
