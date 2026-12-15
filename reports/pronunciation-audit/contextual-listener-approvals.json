@@ -712,6 +712,326 @@
       "status": "listener-approved",
       "reading": "default",
       "review": "written-confirmed"
+    },
+    "abasing": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abated": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abhor": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abhorred": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abhorrest": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abhorreth": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abhorring": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abide": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abiding": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "ability": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abjects": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "able": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "aboard": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abode": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abodest": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abolish": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abolished": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abominable": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abominably": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abomination": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abominations": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abound": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abounded": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "aboundeth": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abounding": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "about": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "above": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abroad": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "absence": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abstain": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abstinence": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abundance": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abundant": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abundantly": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abused": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abusers": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "abusing": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accept": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "acceptable": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "acceptably": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "acceptance": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accepted": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "acceptest": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accepteth": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accepting": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "access": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accompanied": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accompany": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accompanying": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accomplish": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accomplished": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accomplishing": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accomplishment": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accord": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "according": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accordingly": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "account": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accounted": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accounting": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accounts": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accusation": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accuse": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accused": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    },
+    "accuser": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
     }
   }
 }
