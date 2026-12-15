@@ -125,10 +125,10 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     case 'sowest':
       return `soh${word.slice(3)}`;
     // ── tear: weeping is teer, rending is tair ──
-    case 'tears': return 'teers';
+    case 'tears': return word;
     case 'tear': return 'tair';
     // ── wound: an injury is woond, "wound about" is the past of wind ──
-    case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : 'woond';
+    case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : word;
     case 'wounds': return 'woondz';
     // ── present: the gift and the adjective are PREZ-ent, the verb pre-ZENT ──
     // "present thyself there to me" (Exodus 34:2), "he shall present the man"
@@ -211,7 +211,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // "cursed be Canaan" and "cursed is the ground" carry their own syllable;
     // "he cursed the LORD's anointed" is the plain past and does not.
     case 'cursed': return cursedSense(before, after);
-    case 'aged': return 'ay-jid';
+    case 'aged': return word;
     case 'crooked': return 'crook-ed';
     case 'beloved': return 'be-lov-ed';
     default: return word;
