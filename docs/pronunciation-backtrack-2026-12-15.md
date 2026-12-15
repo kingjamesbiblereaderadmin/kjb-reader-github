@@ -79,3 +79,9 @@ Accompanied (4), accompany (1), accompanying (1), accomplish (13), accomplished 
 ## Accomplishing through accordingly
 
 Accomplishing (1), accomplishment (1), accord (16), according (797), accordingly (1): original spelling approved. Inventory total 816; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
+
+## Final eight backtrack approvals
+
+Account (17), accounted (12), accounting (1), accounts (1), accusation (10), accuse (16), accused (14), accuser (1): original spelling approved. Inventory total 72. All 69 backtrack words approved; independent context scans and actual Azure input verification pending. Ending-rule protection committed.
+
+Additional issue: cometh requires pronunciation correction; awaiting approved respelling and occurrence verification.
