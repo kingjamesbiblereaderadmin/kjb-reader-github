@@ -343,7 +343,7 @@ const PRONOUNCE_RE = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
 // word at the stem ("tak-eth"), and a hyphen closes that syllable, so the engine
 // says "tack-eth" instead of "tayk-eth". These keep the e: "take-eth".
 export const ETH_SILENT_E: Record<string, string> = {
-  'accuseth': 'accuse-eth', 'acknowledgeth': 'acknowledge-eth', 'advantageth': 'advantage-eth',
+  'acknowledgeth': 'acknowledge-eth', 'advantageth': 'advantage-eth',
   'agreeth': 'agree-eth', 'appeaseth': 'appease-eth', 'approveth': 'approve-eth', 'ariseth': 'arise-eth',
   'avengeth': 'avenge-eth', 'awaketh': 'awake-eth', 'backbiteth': 'backbite-eth',
   'becometh': 'become-eth', 'behaveth': 'behave-eth', 'believeth': 'believe-eth', 'bereaveth': 'bereave-eth',
@@ -530,7 +530,7 @@ for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IP
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
 // Listener-approved original spellings must bypass automatic speech transformations.
-export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation', 'accursed']);
+export const APPROVED_ORIGINAL_SPELLINGS = new Set(['abideth', 'abase', 'acceptation', 'accursed', 'accusers', 'accuseth']);
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
