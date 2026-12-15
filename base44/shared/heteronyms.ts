@@ -82,7 +82,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // ── read: present "reed", past "red" ──
     // "he that readeth" is the present; "have ye not read" is the past.
     case 'read':
-      return readSense(before, after);
+      return word;
     case 'readeth':
     case 'readest':
     case 'reading':
@@ -119,7 +119,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `bough${word.slice(3)}`;
     // ── sow: scattering seed is soh, the pig is sau ──
     case 'sow':
-      return /^(?:a|the|that)$/.test(prev) ? 'sau' : 'soh';
+      return word;
     case 'sowed': return 'sohd';
     case 'soweth':
     case 'sowest':
@@ -211,7 +211,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // "cursed be Canaan" and "cursed is the ground" carry their own syllable;
     // "he cursed the LORD's anointed" is the plain past and does not.
     case 'cursed': return cursedSense(before, after);
-    case 'aged': return word;
+    case 'aged': return 'ay-jid';
     case 'crooked': return 'crook-ed';
     case 'beloved': return 'be-lov-ed';
     default: return word;
