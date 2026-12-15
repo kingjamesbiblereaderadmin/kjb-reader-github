@@ -199,7 +199,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // cup"). Only the noun is followed by "of" or "in"; every verb use takes
     // "to" ("refuse to let him go"). ──
     case 'refuse':
-      return /^(?:of|in)$/.test(next) ? 'ref-use' : word;
+      return /\b(?:all that was vile and|offscouring and)\s*$/i.test(before) || /^\s+of the wheat\b/i.test(after) ? 'reffyooss' : word;
     // ── -ed words the AV gives a syllable of their own ──
     case 'blessed':
       return blessedSense(before, after);
@@ -211,7 +211,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // "cursed be Canaan" and "cursed is the ground" carry their own syllable;
     // "he cursed the LORD's anointed" is the plain past and does not.
     case 'cursed': return cursedSense(before, after);
-    case 'aged': return 'ay-jed';
+    case 'aged': return 'ay-jid';
     case 'crooked': return 'crook-ed';
     case 'beloved': return 'be-lov-ed';
     default: return word;
@@ -285,7 +285,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // 7:27 said "their DEZ-erts".
   const source = joined
     .replace(/\b(their\s+)deserts\b/gi, '$1dih-zurts')
-    .replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
+    .replace(/\b(their\s+)desert\b/gi, '$1dessert');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
     // An explicit dictionary pin must survive this earlier legacy respeller.
@@ -338,7 +338,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|dessert|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;
