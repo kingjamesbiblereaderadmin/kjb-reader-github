@@ -697,6 +697,21 @@
       "review": "written-confirmed",
       "contextual_variation": true,
       "note": "User confirmed Azure correctly distinguishes the reading in 'keep yourselves from the accursed thing' from other tested contexts; retain original spelling in both."
+    },
+    "abase": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "written-confirmed"
+    },
+    "abased": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "written-confirmed"
+    },
+    "acceptation": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "written-confirmed"
     }
   }
 }
