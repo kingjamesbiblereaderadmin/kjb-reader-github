@@ -1840,6 +1840,78 @@
       "approved_date": "2026-12-15",
       "batch": 26,
       "source_verified": false
+    },
+    "affectioned": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "affections": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "affinity": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "affirm": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false,
+      "respelling": "Afirm"
+    },
+    "affirmed": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false,
+      "respelling": "Afirmed"
+    },
+    "afflict": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "afflicted": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "afflictest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "affliction": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
+    },
+    "afflictions": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 27,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
