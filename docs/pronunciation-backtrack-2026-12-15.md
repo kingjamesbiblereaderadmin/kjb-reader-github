@@ -10,7 +10,12 @@ Counts independently checked against saved PCE text. These are listener approval
 | doeth | 96 | dooeth | existing whole-word rule confirmed |
 | accursed | 20 | original in every context | original spelling protection committed |
 
-| accusers | 8 | original | original spelling protection committed; count pending independent recheck |
-| accuseth | 1 | original | original spelling protection committed; count pending independent recheck |
+| accusers | 8 | original | original spelling protection committed; count independently verified |
+| accuseth | 1 | original | original spelling protection committed; count independently verified |
 
-Total: 161 reported occurrences (latest nine pending independent count verification). Accursed references: DEU 21:23; JOS 6:17, 6:18 (3), 7:1 (2), 7:11, 7:12 (2), 7:13 (2), 7:15, 22:20; 1CH 2:7; ISA 65:20; ROM 9:3; 1CO 12:3; GAL 1:8, 1:9. Nine occurrences of 'accursed thing'; one nominal 'the accursed'; one postpositive 'thing accursed'; nine other uses. Latest listener decision: retain original spelling in all contexts. No Bible text changes. Runtime and generated audio verification pending for all groups.
+| accustomed | 1 | original | original spelling protection committed |
+| acknowledged | 3 | original | original spelling protection committed |
+| acknowledgeth | 1 | original | original spelling protection committed |
+| acknowledging | 3 | original | original spelling protection committed |
+
+Total: 169 independently verified occurrences. Accusers: John 8:10; Acts 23:30, 23:35, 24:8, 25:16, 25:18; 2 Timothy 3:3; Titus 2:3. Accuseth: John 5:45. Accursed references: DEU 21:23; JOS 6:17, 6:18 (3), 7:1 (2), 7:11, 7:12 (2), 7:13 (2), 7:15, 22:20; 1CH 2:7; ISA 65:20; ROM 9:3; 1CO 12:3; GAL 1:8, 1:9. Nine occurrences of 'accursed thing'; one nominal 'the accursed'; one postpositive 'thing accursed'; nine other uses. Latest listener decision: retain original spelling in all contexts. No Bible text changes. Runtime and generated audio verification pending for all groups.
