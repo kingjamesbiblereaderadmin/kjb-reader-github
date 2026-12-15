@@ -67,3 +67,7 @@ Abundant (13), abundantly (32), abused (1), abusers (1), abusing (1): original s
 ## Accept through acceptation
 
 Accept (25), acceptable (23), acceptably (1), acceptance (1), acceptation (2, previously approved): original spelling approved. Inventory total 52; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
+
+## Accepted through access
+
+Accepted (29), acceptest (1), accepteth (4), accepting (1), access (3): original spelling approved. Inventory total 38; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
