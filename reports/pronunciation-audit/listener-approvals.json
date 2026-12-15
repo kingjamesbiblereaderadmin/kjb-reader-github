@@ -2129,6 +2129,78 @@
       "approved_date": "2026-12-15",
       "batch": 30,
       "source_verified": false
+    },
+    "agreement": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "agreeth": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false,
+      "respelling": "Agree-eth"
+    },
+    "agrippa": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "aground": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "ague": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false,
+      "respelling": "Aygyoo"
+    },
+    "agur": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "ah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "aha": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "ahab": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
+    },
+    "aharah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 31,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
