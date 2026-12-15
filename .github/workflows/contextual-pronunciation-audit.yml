@@ -1,0 +1,70 @@
+name: Contextual pronunciation evidence audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/contextual-pronunciation-audit.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract raw Wiktionary evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p contextual-output
+          python3 - <<'PY'
+          import urllib.request, re, gzip, json, collections, unicodedata, urllib.parse
+          from html.parser import HTMLParser
+          from pathlib import Path
+          base = 'https://kaikki.org/dictionary/rawdata.html'
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      self.links.extend(v for k,v in attrs if k=='href' and v)
+          parser=Links()
+          parser.feed(urllib.request.urlopen(base, timeout=60).read().decode())
+          urls=[urllib.parse.urljoin(base,x) for x in parser.links if x.split('/')[-1]=='raw-wiktextract-data.jsonl.gz']
+          if not urls:
+              raise RuntimeError('Raw English Wiktionary archive link not found')
+          def norm(w):
+              return unicodedata.normalize('NFC',w).casefold()
+          root=Path('reports/pronunciation-audit')
+          words={norm(w.strip()) for w in (root/'unique-words.txt').read_text().splitlines() if w.strip()}
+          approvals=json.loads((root/'listener-approvals.json').read_text())
+          contextual=json.loads((root/'contextual-listener-approvals.json').read_text())
+          words.update(norm(w) for w in approvals['entries'])
+          words.update(norm(e['word']) for e in contextual['entries'])
+          found=collections.defaultdict(list)
+          with urllib.request.urlopen(urls[0],timeout=180) as response, gzip.GzipFile(fileobj=response) as stream:
+              for line in stream:
+                  d=json.loads(line)
+                  w=norm(d.get('word',''))
+                  if d.get('lang_code')!='en' or w not in words:
+                      continue
+                  found[w].append({k:d[k] for k in ('word','pos','etymology_number','etymology_text','sounds','senses','forms') if k in d})
+          out=Path('contextual-output')
+          counts=collections.Counter()
+          with (out/'evidence.jsonl').open('w') as f:
+              for w in sorted(words):
+                  entries=found[w]
+                  ipa=sorted({s['ipa'] for e in entries for s in e.get('sounds',[]) if 'ipa' in s})
+                  status='missing-entry' if not entries else 'missing-ipa' if not ipa else 'multiple-ipa-review' if len(ipa)>1 else 'single-ipa-review'
+                  counts[status]+=1
+                  f.write(json.dumps(dict(word=w,status=status,ipa=ipa,entries=entries,source='https://en.wiktionary.org/wiki/'+urllib.parse.quote(w),context_status='unclassified'),ensure_ascii=False)+'\n')
+          (out/'summary.json').write_text(json.dumps(dict(dataset=urls[0],inventory_words=len(words),counts=counts,context_classification_complete=False,license='CC BY-SA / GFDL; Wiktionary contributors via Wiktextract'),indent=2))
+          print((out/'summary.json').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contextual-pronunciation-evidence
+          path: contextual-output/
+          if-no-files-found: error
