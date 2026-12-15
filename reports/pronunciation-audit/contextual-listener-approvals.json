@@ -425,6 +425,16 @@
       "status": "listener-approved",
       "review": "name-skip-confirmed",
       "reading": "default"
+    },
+    "a": {
+      "status": "listener-approved",
+      "review": "default-confirmed",
+      "reading": "default"
+    },
+    "abba": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
     }
   }
 }
