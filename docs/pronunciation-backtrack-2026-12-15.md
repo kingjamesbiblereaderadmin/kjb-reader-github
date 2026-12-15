@@ -95,3 +95,5 @@ Approved original spellings: Adamant, Added, Adders, Addeth. Saved to speech pro
 Approved original spellings: Adjure, Adjured, Administration, Administrations. Occurrence counts pending regression verification.
 
 Approved original spellings: Admiration, Admired, Admonish, Admonished, Admonition. Occurrence counts pending regression verification.
+
+Approved Ado → Adoo; Adoption, Adorn, Adorned, Adorning original. Adopted excluded pending source membership. Occurrence verification pending.
