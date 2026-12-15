@@ -1,5 +1,8 @@
 name: PCE AI contextual classification
 on:
+  push:
+    paths:
+      - '.github/workflows/contextual-ai-classification.yml'
   workflow_dispatch:
     inputs:
       resume_run:
