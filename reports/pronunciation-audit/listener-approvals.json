@@ -2716,6 +2716,77 @@
       "approved_date": "2026-12-15",
       "batch": 38,
       "source_verified": false
+    },
+    "alexander": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "alexandria": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "alexandrians": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "algum": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false,
+      "respelling": "Al-gum"
+    },
+    "aliah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "alian": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "alien": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "alienate": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "alienated": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
+    },
+    "aliens": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 39,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
