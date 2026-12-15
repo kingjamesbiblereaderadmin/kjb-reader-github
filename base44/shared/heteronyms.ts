@@ -199,7 +199,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // cup"). Only the noun is followed by "of" or "in"; every verb use takes
     // "to" ("refuse to let him go"). ──
     case 'refuse':
-      return /\b(?:all that was vile and|offscouring and)\s*$/i.test(before) || /^\s+of the wheat\b/i.test(after) ? 'reffyooss' : word;
+      return /\b(?:vile and|offscouring and)\s*$/i.test(before) || /^\s+of the wheat\b/i.test(after) ? 'reffyooss' : word;
     // ── -ed words the AV gives a syllable of their own ──
     case 'blessed':
       return blessedSense(before, after);
