@@ -1125,6 +1125,78 @@
       "approved_date": "2026-12-15",
       "batch": 16,
       "source_verified": false
+    },
+    "acre": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false,
+      "respelling": "Aeyker"
+    },
+    "acres": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false,
+      "respelling": "Aeykers"
+    },
+    "act": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "actions": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "activity": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "acts": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "adadah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "adah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "adaiah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
+    },
+    "adalia": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 17,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
