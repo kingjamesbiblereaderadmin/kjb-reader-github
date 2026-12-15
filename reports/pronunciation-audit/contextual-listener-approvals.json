@@ -435,6 +435,56 @@
       "status": "listener-approved",
       "review": "name-skip-confirmed",
       "reading": "default"
+    },
+    "abdi": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abdiel": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abdon": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abel": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abel-beth-maachah": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abel-maim": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abel-meholah": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abel-mizraim": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abel-shittim": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
+    },
+    "abez": {
+      "status": "listener-approved",
+      "review": "name-skip-confirmed",
+      "reading": "default"
     }
   }
 }
