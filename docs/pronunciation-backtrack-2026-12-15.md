@@ -93,3 +93,5 @@ User approved Acquitteth (original), Acre (aeyker), Acres (aeykers), Act and Act
 Approved original spellings: Adamant, Added, Adders, Addeth. Saved to speech protection set. Occurrence counts require independent verification by regression workflow.
 
 Approved original spellings: Adjure, Adjured, Administration, Administrations. Occurrence counts pending regression verification.
+
+Approved original spellings: Admiration, Admired, Admonish, Admonished, Admonition. Occurrence counts pending regression verification.
