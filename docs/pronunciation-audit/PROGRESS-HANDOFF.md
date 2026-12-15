@@ -116,3 +116,11 @@ Backtrack batch 2: agate, agates, alms, anise listener-approved. Preserve existi
 
 ## Written backtrack protocol
 User now requests written occurrence groups for confirmation, not repeated voice tests. Enumerate every occurrence of each approved word, group by actual sound, retain original spelling for approved default readings, and apply only confirmed replacements. Existing extraction of 512 words / 83,696 occurrences covers review candidates, not all 618 approvals; semantic review remains pending. Maintain CONTEXTUAL-RETEST.md with references and source execution status. No generation.
+
+
+## Backtrack approval — doeth
+- User-approved pronunciation: `dooeth`.
+- Scope: all occurrences of `doeth` in the PCE; keep the displayed Bible text unchanged.
+- Production rule: `PRONOUNCE.doeth = 'dooeth'` in `base44/shared/speechText.ts`, so the shared speech-text pipeline applies it wherever the word occurs.
+- Approval was already present in `reports/pronunciation-audit/contextual-listener-approvals.json` as `listener-approved`, reading `dooeth`, scope `all-occurrences`.
+- Rebuild/release and runtime verification are still required before claiming every platform is updated.
