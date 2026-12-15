@@ -101,3 +101,5 @@ Approved Ado → Adoo; Adoption, Adorn, Adorned, Adorning original. Adopted excl
 Approved originals: Adulterer, Adulterers, Adulteress, Adulteries, Adulterous, Adultery. User confirmed Adopted excluded from PCE. Adv- batch awaiting approval. Occurrence verification pending.
 
 Approved originals: Advance, Advanced, Advantage, Adversaries, Adversary, Adversity. Occurrence verification pending.
+
+Approved originals: Advice, Advise, Advised, Advocate, Affect, Affection, Affections. Occurrence verification pending.
