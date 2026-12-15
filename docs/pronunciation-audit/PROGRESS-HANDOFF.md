@@ -99,3 +99,5 @@ Supersedes earlier progress counts. Corrected local inventory: 12,804 spellings;
 
 ## Manual contextual review — batch 5
 35 contextual listener approvals recorded (8 new: read, wound, sow, refuse, two readings each). Only wound meaning wrapped uses wownd; other seven default. 618 alphabetical approvals unchanged. Full occurrence classification remains incomplete; manual review replaces paid API approach. API cancellation not verified.
+
+Batch 6: 37 contextual listener approvals; wind (air) and tears (crying) default. Two invalid test phrases excluded. 618 alphabetical approvals unchanged.
