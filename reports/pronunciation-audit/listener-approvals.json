@@ -3352,6 +3352,76 @@
       "approved_date": "2026-12-15",
       "batch": 47,
       "source_verified": false
+    },
+    "ammah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammi": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammiel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammihud": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "amminadab": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "amminadib": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammishaddai": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammizabad": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
+    },
+    "ammonite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 48,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
