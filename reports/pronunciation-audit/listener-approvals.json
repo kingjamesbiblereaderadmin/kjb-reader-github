@@ -1267,6 +1267,76 @@
       "approved_date": "2026-12-15",
       "batch": 18,
       "source_verified": false
+    },
+    "adder": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "adders": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "addeth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "addi": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "addicted": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "addition": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "additions": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "addon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "ader": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
+    },
+    "adiel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 19,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
