@@ -125,3 +125,5 @@ Approved originals: Amen, Amend, Amends, Amidst, Among, Amongst, Ancient. Common
 Approved originals: Ancients, Angel, Angels, Anger, Angry, Anguish, Anointed. Updated batch size: 15 for ordinary names and words; contextual exceptions separately. Occurrence verification pending.
 
 Approved originals: anoint, anointing, another, answer, answered, answerest, answereth, answering, ant, antichrist, antichrists, ants, any, apart. Anything excluded from this batch; source counts and final Azure input require independent verification.
+
+Approved originals: apace, apes, apiece, apostle, apostles, apostleship, apothecaries, apothecary, apparel, apparelled, apparently, appeal, appealed, appear, appearance. Mandatory contextual classification for every batch: group occurrences only by actual pronunciation differences, not grammatical categories or meanings unless they change sound. Independent source scan and final Azure input verification pending.
