@@ -109,3 +109,5 @@ Batch 7: 39 contextual listener entries. Reviewed occurrence records for tear (1
 Desert wilderness default approved; 40 contextual listener entries. Mandatory pre-test gate: inspect every actual PCE occurrence and Wiktionary evidence, group by reading, present original excerpts for each attested reading, exclude unattested senses, and distinguish listener approval from verified occurrence coverage. Previously reported occurrence counts require independent revalidation before certification.
 
 Batch 8: abode (noun and verb) and accord (noun) default listener-approved. User requires all actual occurrences grouped by context in chat, separate copyable original-text blocks per group, then bulk apply approved speech rules. Occurrence counts and production implementation remain subject to verification.
+
+Backtrack batch 1: absent 11, abuse 3, advocate 1, affect 2, aged 9 occurrence records inspected and listener-approved. Show expected British readings and distinct variants at top, including whether attested in PCE; no autoplay; short original phrases grouped by reading. Production implementation pending.
