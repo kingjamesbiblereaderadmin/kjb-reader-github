@@ -1032,6 +1032,17 @@
       "status": "listener-approved",
       "reading": "default",
       "review": "listener-confirmed"
+    },
+    "abideth": {
+      "status": "listener-approved",
+      "reading": "default",
+      "review": "listener-confirmed"
+    }
+  },
+  "pending_retests": {
+    "doeth": {
+      "status": "pending",
+      "proposed": "dooeth"
     }
   }
 }
