@@ -81,3 +81,6 @@ Batch 60: All ten original spellings approved; source and root verification pend
 Batch 61: All ten original spellings approved; source and root verification pending.
 
 Batch 62: All ten original spellings approved. Pause alphabetical review; scan all PCE contexts for distinct readings, using Wiktionary only for linguistic evidence, and backtrack approved words before resuming.
+
+## Contextual occurrence index — 2026-12-15
+Uploaded KJB-Bible-1col-line-full-names-subscripts-colophons.txt, SHA256 9f781969f659e6359204661891f6312aa34b7d43e710922e9331dba5cd57f7c6. Indexed 66 books, 1189 chapters, 31102 distinct verses including 21 Romans 10 verses; 789752 verse tokens, 792641 total tokens, 12749 verse spellings, 12806 total spellings. Contents excluded; internal apostrophes/hyphens retained; lowercase keys, original surface retained. 111 preliminary candidates, not exhaustive. SQLite index delivered in chat, not committed. Source equivalence and canonical inventory reconciliation pending; contextual sense classification and Wiktionary verification pending. Batch 63 remains paused; 620 listener approvals unchanged.
