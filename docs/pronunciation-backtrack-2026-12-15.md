@@ -63,3 +63,7 @@ Abroad (80), absence (2), abstain (6), abstinence (1), abundance (68): original 
 ## Abundant through abusing
 
 Abundant (13), abundantly (32), abused (1), abusers (1), abusing (1): original spelling approved. Inventory total 48; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
+
+## Accept through acceptation
+
+Accept (25), acceptable (23), acceptably (1), acceptance (1), acceptation (2, previously approved): original spelling approved. Inventory total 52; independent context scan and actual Azure input verification pending. Ending-rule protection committed.
