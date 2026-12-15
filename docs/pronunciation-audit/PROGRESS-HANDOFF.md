@@ -4,15 +4,15 @@ Reset: 2026-12-15. Cycle: full_restart_2026-12-15.
 
 All previous review progress is reset. Historical records remain only in Git history; existing app pronunciation tables and PCE text are unchanged and do not count as approval.
 
-- Approved: 330 / 12,577 unique word forms (inventory summary.json).
-- Remaining: 12,247. Today: 330 / 1,000. Completed batches: 33; remaining batches: 1,225. Next batch: 34. Last approved: ahiman.
+- Approved: 340 / 12,577 unique word forms (inventory summary.json).
+- Remaining: 12,237. Today: 340 / 1,000. Completed batches: 34; remaining batches: 1,224. Next batch: 35. Last approved: ahishahar.
 - Start from the first attested word in unique-words.txt, including ordinary words; batches of 10. Context-dependent readings and multiword units tracked separately.
 - Canonical register: reports/pronunciation-audit/listener-approvals.json. Retest file is derived, not an independent approval authority.
 - Use Wiktionary only for external pronunciation evidence; distinguish listener approval from source verification. Verify actual shared roots before applying consistency rules.
 - Save each approved batch to GitHub, read back and verify before proceeding. Calculate counts from canonical register; stop if saving fails.
 - No previous approvals carry over. No pending reconciliation from earlier cycles.
 
-After every approval, update this handoff from the verified canonical register and provide links to both files, with remaining batch count. Batch 34 is pending.
+After every approval, update this handoff from the verified canonical register and provide links to both files, with remaining batch count. Batch 35 is pending.
 
 Report remaining batches, daily goal, estimated hours and days after every approval; label assumed pace until measured.
 
@@ -23,3 +23,5 @@ Batch 31: Agreeth → Agree-eth; Ague → Aygyoo; Ahab and Aharah default. NEXT 
 Batch 32: Ahasuerus → Uhhazwerus; Ahi → Ahee; others default. Listener approval; source verification pending.
 
 Batch 33: ahiah → Aheeah; ahiam → Aheeyam; ahian → Aheean; ahiezer → Aheeezer; ahihud → Aheehud; ahijah → Aheejah; ahikam → Aheekam; ahilud → Aheelud; ahimaaz → Aheemaaz; ahiman → Aheeman. Listener approval; shared roots and source verification pending.
+
+Batch 34: ahimelech → Aheemelech; ahimoth → Aheemoth; ahinadab → Aheenadab; ahinoam → Aheenoam; ahio → Aheeoh; ahira → Aheerah; ahiram → Aheeram; ahiramites → Aheeramites; ahisamach → Aheesamach; ahishahar → Aheeshahar. NEXT interpreted as listener approval; shared roots and source verification pending.
