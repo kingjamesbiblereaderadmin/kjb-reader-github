@@ -47,3 +47,7 @@ Abideth (30, previously approved), abiding (9), ability (7), abjects (1), able (
 ## Aboard through abolished
 
 Aboard (1), abode (69), abodest (1), abolish (1), abolished (5): original spelling approved. Reported inventory total 77; independent source count and actual Azure input verification pending. Ending-rule protection committed.
+
+## Abominable through abound
+
+Abominable (23), abominably (1), abomination (76), abominations (76), abound (19): original spelling approved. Inventory total 195; actual Azure input verification pending. Ending-rule protection committed.
