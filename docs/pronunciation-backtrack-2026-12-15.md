@@ -107,3 +107,5 @@ Approved originals: Advice, Advise, Advised, Advocate, Affect, Affection, Affect
 Approved originals: Afflicted, Affliction, Afflictions, Afford, Affrighted, Afore, Aforetime. Occurrence verification pending.
 
 Approved originals: Afraid, Afterward, Afterwards, Again, Against, Agony. Aged pending: nine source occurrences scanned, all elderly sense.
+
+Approved original: Aged, including Job 12:20 and Philemon 9. Final Azure occurrence verification pending.
