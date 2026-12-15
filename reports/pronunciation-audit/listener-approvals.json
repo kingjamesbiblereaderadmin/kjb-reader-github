@@ -2857,6 +2857,76 @@
       "approved_date": "2026-12-15",
       "batch": 40,
       "source_verified": false
+    },
+    "allowance": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "allowed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "alloweth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "allure": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "almighty": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "almodad": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "almon": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "almon-diblathaim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "almond": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
+    },
+    "almonds": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 41,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
