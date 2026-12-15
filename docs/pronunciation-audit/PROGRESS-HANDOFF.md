@@ -90,3 +90,5 @@ Contextual batch 1: six listener approvals saved and verified in reports/pronunc
 Contextual batch 2: six additional listener readings saved and verified (12 total). Source verification pending; 620 alphabetical approvals unchanged. Next contextual batch 3.
 
 Contextual batch 3: seven additional listener readings saved and verified (19 total). Source verification pending; 620 alphabetical approvals unchanged. Next contextual batch 4.
+
+Contextual batch 4 saved: 27 listener readings total, unverified linguistically. User requires ALL contextual classification and Wiktionary verification before any further batches. Pause both contextual batch 5 and alphabetical batch 63. Do not count illustrative contexts as verified PCE occurrences.
