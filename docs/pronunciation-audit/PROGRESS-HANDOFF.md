@@ -128,7 +128,7 @@ User now requests written occurrence groups for confirmation, not repeated voice
 
 ## Doeth correction implementation — 2026-12-15
 - Confirmed 96 exact whole-word occurrences of `doeth` in the bundled PCE Bible text (case-insensitive; punctuation and bracketed KJB editorial markup retained).
-- Shared speech rule remains `PRONOUNCE.doeth = 'dooeth'`; added `doeth` to the `-eth` splitter's exception list so it is emitted as one whole-word respelling (`dooeth`), not split as `doo-eth`.
+- Shared speech rule remains `PRONOUNCE.doeth = 'dooeth'`; added both `doeth` and its respelled output `dooeth` to the `-eth` splitter's exception list, so the approved output stays whole and is not split as `doo-eth`.
 - Added `DOETH_REVISION = 'p22'` in `base44/shared/pinTargets.ts`; every verse containing `doeth` is now explicitly targeted for a fresh audio take under `p22`, superseding older recordings. Cache key includes the revision.
 - Added regression coverage for lower/upper case, sentence context, and recording-target eligibility. Workflow path filters include `verbEndings.ts` and `pinTargets.ts`.
-- Source changes are committed to `main`. Audio regeneration/re-recording for the 96 occurrences and post-build/runtime verification remain outstanding; do not claim the live app audio is updated until those complete.
+- Source changes are committed to `main`. Speech pronunciation regression tests passed on commit `f10054df`. Audio regeneration/re-recording for the verses containing the 96 occurrences and post-build/runtime verification remain outstanding; do not claim the live app audio is updated until those complete.
