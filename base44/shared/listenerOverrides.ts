@@ -1,2 +1,6 @@
-// Permanent website listening approvals. Updated by admin-only save function.
-export const LISTENER_OVERRIDES: Record<string, {ipa:string; review:string; ipa_revalidation:string}> = {};
+// Canonical listener-approved pronunciation overrides.
+// Wiktionary-sourced IPA stays source-labelled in the master IPA inventory;
+// listener respellings here are explicitly user-approved and are not attributed to Wiktionary.
+export const LISTENER_OVERRIDES: Record<string, {ipa?:string; respell?:string; review:string; ipa_revalidation:string}> = {
+  enos: { respell: 'eenoss', review: 'Listener-approved British-voice respelling; replaces prior Enos reading EE-nos.', ipa_revalidation: 'Not a Wiktionary IPA entry; approved by contextual listening.' },
+};
