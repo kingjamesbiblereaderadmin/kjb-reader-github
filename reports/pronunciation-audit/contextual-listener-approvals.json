@@ -1,5 +1,5 @@
 {
-  "batch": 2,
+  "batch": 3,
   "source_verified": false,
   "entries": [
     {
@@ -79,6 +79,55 @@
       "context": "shut",
       "status": "listener-approved",
       "batch": 2
+    },
+    {
+      "word": "content",
+      "reading": "Con-TENT",
+      "context": "satisfied",
+      "status": "listener-approved",
+      "batch": 3
+    },
+    {
+      "word": "cursed",
+      "reading": "Curs-id",
+      "context": "adjective",
+      "status": "listener-approved",
+      "batch": 3
+    },
+    {
+      "word": "cursed",
+      "reading": "Curst",
+      "context": "verb",
+      "status": "listener-approved",
+      "batch": 3
+    },
+    {
+      "word": "learned",
+      "reading": "Learn-id",
+      "context": "knowledgeable",
+      "status": "listener-approved",
+      "batch": 3
+    },
+    {
+      "word": "learned",
+      "reading": "Lernd",
+      "context": "acquired knowledge",
+      "status": "listener-approved",
+      "batch": 3
+    },
+    {
+      "word": "lead",
+      "reading": "Leed",
+      "context": "guide",
+      "status": "listener-approved",
+      "batch": 3
+    },
+    {
+      "word": "lead",
+      "reading": "Led",
+      "context": "metal",
+      "status": "listener-approved",
+      "batch": 3
     }
   ]
 }
