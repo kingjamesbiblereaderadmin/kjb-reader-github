@@ -41,6 +41,9 @@ export const PIN_REVISION = 'p5';
 // Only compounds that were actually derived, not ones already sourced in IPA.
 // One targeted take replaces all earlier compound-converter mistakes.
 export const ENGLISH_COMPOUND_REVISION = 'p21';
+// The approved whole-word doeth → dooeth reading must replace every older take.
+export const DOETH_REVISION = 'p22';
+const needsDoethFix = (text: string) => /\bdoeth\b/i.test(text);
 const ENGLISH_COMPOUND_WORDS = new Set(Object.keys(JOINED_ENGLISH_READINGS).filter(word => !hasIpa(word)));
 const needsEnglishCompoundFix = (text: string) => {
   for (const match of text.matchAll(/[A-Za-z][A-Za-z'-]*/g)) {
@@ -308,7 +311,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsItesFix(text) || needsRefuseFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsDoethFix(text) || needsItesFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -328,7 +331,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${ENGLISH_COMPOUND_REVISION}:${ITES_FIXED_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${DOETH_REVISION}:${ENGLISH_COMPOUND_REVISION}:${ITES_FIXED_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -348,7 +351,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsEnglishCompoundFix(normalized)
+      const revision = needsDoethFix(normalized)
+         ? DOETH_REVISION
+         : needsEnglishCompoundFix(normalized)
         ? ENGLISH_COMPOUND_REVISION
         : needsItesFix(normalized)
         ? ITES_FIXED_REVISION
