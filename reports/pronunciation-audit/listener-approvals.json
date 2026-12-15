@@ -3563,6 +3563,77 @@
       "approved_date": "2026-12-15",
       "batch": 50,
       "source_verified": false
+    },
+    "anah": {
+      "status": "approved",
+      "mode": "respelling",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false,
+      "respelling": "A-nah"
+    },
+    "anaharath": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anaiah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anak": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anakims": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anamim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anammelech": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anan": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "anani": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
+    },
+    "ananiah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 51,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
