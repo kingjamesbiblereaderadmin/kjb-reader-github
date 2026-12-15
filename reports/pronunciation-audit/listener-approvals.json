@@ -985,6 +985,76 @@
       "approved_date": "2026-12-15",
       "batch": 14,
       "source_verified": false
+    },
+    "achar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achaz": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achbor": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achim": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achish": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achmetha": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achor": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achsah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achshaph": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
+    },
+    "achzib": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-15",
+      "batch": 15,
+      "source_verified": false
     }
   },
   "pending_reconciliation": [],
