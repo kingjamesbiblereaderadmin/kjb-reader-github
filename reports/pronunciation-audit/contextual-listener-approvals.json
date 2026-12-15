@@ -1,5 +1,5 @@
 {
-  "batch": 6,
+  "batch": 7,
   "source_verified": false,
   "entries": [
     {
@@ -215,7 +215,8 @@
       "reference": "John 19:40",
       "reading": "wownd",
       "status": "listener-approved",
-      "batch": 5
+      "batch": 5,
+      "additional_reference": "Acts 5:6"
     },
     {
       "word": "sow",
@@ -264,6 +265,14 @@
       "reading": "default",
       "status": "listener-approved",
       "batch": 6
+    },
+    {
+      "word": "tear",
+      "context": "rend",
+      "reference": "Psalms 7:2",
+      "reading": "tair",
+      "status": "listener-approved",
+      "batch": 7
     }
   ]
 }
