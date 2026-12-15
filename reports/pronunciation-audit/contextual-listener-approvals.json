@@ -246,9 +246,13 @@
       "word": "refuse",
       "context": "waste",
       "reference": "Lamentations 3:45",
-      "reading": "default",
+      "reading": "reffyooss",
       "status": "listener-approved",
-      "batch": 5
+      "batch": 5,
+      "additional_references": [
+        "1 Samuel 15:9",
+        "Amos 8:6"
+      ]
     },
     {
       "word": "wind",
@@ -273,6 +277,35 @@
       "reading": "tair",
       "status": "listener-approved",
       "batch": 7
+    },
+    {
+      "word": "desert",
+      "context": "deserved recompense",
+      "reference": "Psalms 28:4",
+      "reading": "dessert",
+      "status": "listener-approved",
+      "batch": 7
     }
-  ]
+  ],
+  "occurrence_review": {
+    "tear": {
+      "total": 13,
+      "rend": 13
+    },
+    "wound": {
+      "total": 25,
+      "injury": 23,
+      "wrapped": 2
+    },
+    "desert": {
+      "total": 42,
+      "wilderness": 41,
+      "recompense": 1
+    },
+    "refuse": {
+      "total": 26,
+      "reject": 23,
+      "waste": 3
+    }
+  }
 }
