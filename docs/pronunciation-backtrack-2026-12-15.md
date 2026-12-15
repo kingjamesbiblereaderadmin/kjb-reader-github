@@ -111,3 +111,5 @@ Approved originals: Afraid, Afterward, Afterwards, Again, Against, Agony. Aged p
 Approved original: Aged, including Job 12:20 and Philemon 9. Final Azure occurrence verification pending.
 
 Approved originals: Agree, Agreed, Agreement, Alabaster, Alarm, Alien, Aliens. Occurrence verification pending.
+
+Approved originals: Alive, All, Allege, Alleging, Allow, Allowed, Allowance. Occurrence verification pending.
