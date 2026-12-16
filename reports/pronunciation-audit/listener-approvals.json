@@ -11010,7 +11010,8 @@
     },
     "arches": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
+      "respelling": "artches",
       "approved_date": "2026-12-16",
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
