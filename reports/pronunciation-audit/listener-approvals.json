@@ -10613,11 +10613,12 @@
     },
     "aul": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
       "approved_date": "2026-12-16",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "contextual-retest",
+      "respelling": "awl"
     },
     "austere": {
       "status": "approved",
