@@ -269,3 +269,5 @@ Group 12: 30 original spelling approvals. Canonical readback verified 1867 entri
 Group 13: 30 original spelling approvals. Canonical readback verified 1897 entries. Next positions 391–420. Source and runtime verification pending.
 
 Group 14: 30 approvals, Bedad → Beedad, Beer-elim → Beer Eelim, remaining original. Canonical readback verified 1927 entries. Next positions 421–450. Source and runtime verification pending.
+
+Group 15: 30 approvals, Bela → Beelah, Belah → Bellah, Belaites → Beelahites, remaining original. Canonical readback verified 1957 entries. Next positions 451–480. Source and runtime verification pending.
