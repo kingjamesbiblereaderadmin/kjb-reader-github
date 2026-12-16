@@ -171,3 +171,5 @@ User testing configuration changed from Ryan to Ethan, highest Dragon mode, Enha
 Ordinary batch 4: 98 original spellings listener approved with Ethan highest Dragon mode and Enhanced Pronunciation. Curse and dove pending; cursed retest pending; lives contextual scan pending. Provisional count 610. Historical source verification and inventory reconciliation pending.
 
 Batch 4 complete: cursed retested, curse and dove approved original with Ethan Dragon enhanced. Provisional count 612/12143; cursed not double counted. Full contextual and source verification pending.
+
+User requests 1,000 ordinary words per batch going forward, alphabetically sorted for testing. Batch 5 remains pending; contextual tests requested for asses, journeyed, princes, sojourn, vineyard.
