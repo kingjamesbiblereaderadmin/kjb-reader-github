@@ -14412,6 +14412,248 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-10"
+    },
+    "banded": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "bani": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Banee",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banished": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banishment": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "bank": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banks": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banner": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banners": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banquet": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banqueting": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "banquetings": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "baptisms": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "baptist": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "baptizest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "baptizing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "bar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "bar-jesus": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "bar-jona": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barabbas": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Barabbass",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barachel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barachias": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barak": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barbarians": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barbarous": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barbed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barber": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barefoot": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barest": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "barhumite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
+    },
+    "bariah": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-11"
     }
   },
   "pending_reconciliation": [],
