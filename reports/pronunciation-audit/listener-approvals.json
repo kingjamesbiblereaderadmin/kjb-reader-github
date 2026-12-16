@@ -7995,6 +7995,31 @@
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 4–6",
       "review_batch": "ordinary-3"
+    },
+    "wound": {
+      "status": "approved",
+      "mode": "default",
+      "respelling": null,
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "John 19:40; Acts 5:6; Exodus 21:25",
+      "contextual_readings": [
+        "/wuːnd/ injury",
+        "/waʊnd/ wrapping"
+      ]
+    },
+    "wounding": {
+      "status": "approved",
+      "mode": "default",
+      "respelling": null,
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 4:23",
+      "contextual_readings": [
+        "/ˈwuːndɪŋ/ injury"
+      ]
     }
   },
   "pending_reconciliation": [],
