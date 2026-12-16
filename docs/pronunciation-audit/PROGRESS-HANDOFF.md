@@ -289,3 +289,5 @@ Group 20 partial approval: Bethany → Bethanee. Canonical readback verified 207
 Group 20 complete: 29 original spellings plus previously approved Bethanee. Canonical readback verified 2107 entries. Next positions 601–630. Source, contextual and runtime verification pending.
 
 Group 21 partial approval: Bildad → Billdad. Canonical readback verified 2108 entries; remaining 29 pending. Source and runtime verification pending.
+
+Group 21 complete: 29 original spellings plus previously approved Billdad. Canonical readback verified 2137 entries. Next positions 631–660. Source, contextual and runtime verification pending.
