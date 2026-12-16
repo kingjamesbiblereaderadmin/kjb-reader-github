@@ -197,3 +197,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Listener approved original spellings longedst, millions, obeisance, peradventure, plenteous, plenteousness, poor, provender. Exact PCE and historical source verification and runtime reconciliation pending; progress held.
 
 2026-12-16: Listener approved original spellings rebelled, rid, roughly, saith, saidst, sepulchres, sheaf, sinew. Exact PCE and historical source verification and runtime reconciliation pending; progress held.
+
+2026-12-16: Approved doeth -> dooeth for all occurrences, and original spellings sod, sojourned, sojourner, stalk, stand, statutes, surety. Subtilty awaits explicit original versus subtlety decision. Source verification and runtime reconciliation pending; progress held.
