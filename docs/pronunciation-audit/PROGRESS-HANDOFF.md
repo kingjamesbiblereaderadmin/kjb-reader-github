@@ -157,3 +157,5 @@ Genesis 2:7–8 remaining 13 words approved original and saved. Provisional coun
 Ordinary batch 1: 100 original spellings approved, Genesis 1–3, including die in Genesis 2:17. Provisional count 312 / 12,143; remaining 11831. Canonical register contains 837 entries across cycles. Next ordinary batch continues Genesis 3:6 onward; deferred unusual words and names remain pending. Dictionary and inventory reconciliation pending.
 
 Ordinary batch 2: 96 approved originals; sewed, enmity, vagabond, come pending context. Provisional total 408. Future copy lists alphabetical, extraction in book order. Dictionary and inventory reconciliation pending.
+
+Sewed approved original /səʊd/, Genesis 3:7. Provisional count 409; come, enmity, vagabond still pending explicit approval. Historical source and full occurrence verification pending.
