@@ -8020,6 +8020,889 @@
       "contextual_readings": [
         "/ˈwuːndɪŋ/ injury"
       ]
+    },
+    "asswaged": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "beasts": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "bird": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "breed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "broken": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "burnt": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "by": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "cause": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "cease": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "clean": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "cloud": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "cold": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "covenant": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "covered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "covering": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "cut": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "decreased": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "delivered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "destroyed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "do": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "dread": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "dried": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "entered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "establish": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "even": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "exceedingly": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "fear": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "fishes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "flood": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "foot": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "fountains": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "fro": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "gather": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "generation": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "heat": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "high": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "hills": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "house": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "hundredth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "increased": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "kinds": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "leaf": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "lift": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "lives": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4",
+      "context_verification": "pending"
+    },
+    "lo": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "month": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "mountains": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "nights": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "no": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "off": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "offered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "offerings": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "olive": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "perpetual": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "pluckt": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "prevail": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "prevailed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "pulled": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "raven": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "remained": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "remember": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "remembered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "removed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "require": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "restrained": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "returned": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "righteous": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "savour": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "seedtime": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "seen": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "selfsame": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "sevens": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "seventeenth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "shed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "shut": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "six": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "smelled": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "smite": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "sole": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "sort": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "spake": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "stayed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "stopped": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "stories": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "substance": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "summer": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "sweet": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "tenth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "therein": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "things": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "token": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "tops": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "until": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "upward": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "windows": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "winter": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "year": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "youth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
     }
   },
   "pending_reconciliation": [],
