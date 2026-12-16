@@ -275,3 +275,5 @@ Group 15: 30 approvals, Bela → Beelah, Belah → Bellah, Belaites → Beelahit
 Group 16: 30 original spelling approvals including beloved in Matthew 3:17 and 1 John 4:7. Canonical readback verified 1987 entries. Next positions 481–510. Exhaustive contextual, source and runtime verification pending.
 
 Group 17: 30 original spelling approvals. Canonical readback verified 2017 entries. Next positions 511–540. Exhaustive contextual, source and runtime verification pending.
+
+Group 18: 30 original spelling approvals. Canonical readback verified 2047 entries. Next positions 541–570. Exhaustive contextual, source and runtime verification pending.
