@@ -267,3 +267,5 @@ Group 11: 30 approvals, Bani → Banee, Barabbas → Barabbass, remaining origin
 Group 12: 30 original spelling approvals. Canonical readback verified 1867 entries. Next positions 361–390. Source and runtime verification pending.
 
 Group 13: 30 original spelling approvals. Canonical readback verified 1897 entries. Next positions 391–420. Source and runtime verification pending.
+
+Group 14: 30 approvals, Bedad → Beedad, Beer-elim → Beer Eelim, remaining original. Canonical readback verified 1927 entries. Next positions 421–450. Source and runtime verification pending.
