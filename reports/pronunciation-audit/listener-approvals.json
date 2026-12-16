@@ -16824,6 +16824,15 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-20"
+    },
+    "bildad": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Billdad",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-21"
     }
   },
   "pending_reconciliation": [],
