@@ -165,3 +165,5 @@ Come, enmity and vagabond approved original after contextual tests. Ordinary bat
 Ordinary batch 3: 99 approved originals, wounding pending Genesis 4:23 contextual test. Cursed and renown listener approved; full contextual scans for cursed, lower, perfect and historical dictionary verification remain pending. Provisional count 511. Inventory reconciliation pending.
 
 Wound and wounding approved original in tested Ryan contexts. Batch 3 complete; provisional count 512 / 12,143 (wounding added, wound treated as earlier reviewed contextual item to avoid double counting). Full occurrence scan, historical dictionary verification, active runtime rule reconciliation and inventory reconciliation pending.
+
+User testing configuration changed from Ryan to Ethan, highest Dragon mode, Enhanced Pronunciation enabled, starting ordinary batch 4. Exact provider model identifier not independently verified. Preserve prior approvals and their original voice metadata; label subsequent approvals with user-reported configuration.
