@@ -159,3 +159,5 @@ Ordinary batch 1: 100 original spellings approved, Genesis 1–3, including die 
 Ordinary batch 2: 96 approved originals; sewed, enmity, vagabond, come pending context. Provisional total 408. Future copy lists alphabetical, extraction in book order. Dictionary and inventory reconciliation pending.
 
 Sewed approved original /səʊd/, Genesis 3:7. Provisional count 409; come, enmity, vagabond still pending explicit approval. Historical source and full occurrence verification pending.
+
+Come, enmity and vagabond approved original after contextual tests. Ordinary batch 2 complete. Provisional count 412 / 12,143. Next batch alphabetical display, continuing Genesis 4. Historical dictionary and full inventory reconciliation pending.
