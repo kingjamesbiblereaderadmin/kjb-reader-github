@@ -339,6 +339,30 @@
       "reference": "Acts 16:7",
       "reading": "A-saying",
       "status": "listener-approved"
+    },
+    {
+      "word": "assayed",
+      "reference": "Deuteronomy 4:34",
+      "context": "attempting",
+      "reading": "default",
+      "status": "listener-approved",
+      "review_voice": "en-GB-RyanNeural"
+    },
+    {
+      "word": "assayed",
+      "reference": "Acts 9:26",
+      "context": "attempting",
+      "reading": "default",
+      "status": "listener-approved",
+      "review_voice": "en-GB-RyanNeural"
+    },
+    {
+      "word": "assaying",
+      "reference": "Hebrews 11:29",
+      "context": "attempting",
+      "reading": "default",
+      "status": "listener-approved",
+      "review_voice": "en-GB-RyanNeural"
     }
   ],
   "occurrence_review": {
