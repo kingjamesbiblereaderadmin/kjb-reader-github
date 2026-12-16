@@ -11007,6 +11007,14 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "review_batch": "contextual-retest"
+    },
+    "arches": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Ezekiel 40"
     }
   },
   "pending_reconciliation": [],
