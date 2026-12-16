@@ -207,3 +207,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Listener approved original spellings ass, befall, beguiled, bereaved, besought, bosom, budded, cast, chariot. All-occurrence and historical source verification and runtime reconciliation pending. Prior six-word batch tabret, trough, wast, whoredom, yourselves, wrath has not received explicit approval; retain pending. Progress held.
 
 2026-12-16: Listener approved original spellings tabret, trough, wast, whoredom, yourselves, wrath. Flagged ordinary word listener review completed except inventory spelling reconciliation (stalked/stalk, statues/statutes, subtility/subtilty). All-occurrence, historical source and runtime reconciliation pending; progress held.
+
+2026-12-16: Approved 20 original spellings: archer, archers, arise, armed, arms, army, arose, arrayed, artificer, ascending, ashes, ask, asked, asketh, assembly, assigned, attained, audience, awaked, away. Genesis-derived alphabetical batch; global ordering and source verification pending. Biblical names deferred. Register count 1331; not reconciled overall progress.
