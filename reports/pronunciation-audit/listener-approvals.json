@@ -10160,6 +10160,71 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "review_batch": "contextual-retest"
+    },
+    "sod": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "sojourned": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "sojourner": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "stalk": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "stand": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "statutes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "surety": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "doeth": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "dooeth",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
     }
   },
   "pending_reconciliation": [],
