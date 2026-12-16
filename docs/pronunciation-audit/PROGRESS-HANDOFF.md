@@ -245,3 +245,5 @@ Batch 1000-1 group 1: 30 approvals verified; Aram-naharaim → Aram Naharayim, A
 Batch 1000-1 group 2: positions 31–60 approved original spelling; canonical readback verified 1567 entries. Next positions 61–90. Source and runtime verification pending.
 
 Batch 1000-1 group 3: positions 61–90 approved original spelling; canonical readback verified 1597 entries. Next positions 91–120. Source and runtime verification pending.
+
+Batch 1000-1 group 4: positions 91–120 approved original spelling; canonical readback verified 1627 entries. Next positions 121–150. Source and runtime verification pending.
