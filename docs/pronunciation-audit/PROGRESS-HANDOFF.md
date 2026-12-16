@@ -251,3 +251,5 @@ Batch 1000-1 group 4: positions 91–120 approved original spelling; canonical r
 Batch 1000-1 group 5: positions 121–150 approved; canonical readback verified 1657 entries. Assay family contextual register retained, exhaustive occurrence verification pending (PCE retrieval encoding error). Next positions 151–180.
 
 Batch 1000-1 group 6: positions 151–180 approved original spelling; canonical readback verified 1687 entries. Next positions 181–210. Source and runtime verification pending.
+
+Batch 1000-1 group 7: 29 of 30 approved; Augustus → Awgustus, Azaz → Az-zaz; axes pending context. Canonical readback verified 1716 entries. Source and runtime verification pending.
