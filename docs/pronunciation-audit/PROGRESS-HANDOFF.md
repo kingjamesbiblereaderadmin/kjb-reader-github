@@ -257,3 +257,5 @@ Batch 1000-1 group 7: 29 of 30 approved; Augustus → Awgustus, Azaz → Az-zaz;
 Group 7 completed: axes original spelling approved in Psalm 74:5–6; 1717 canonical entries verified, 210/1000 batch words approved. Exhaustive occurrence verification pending. Next positions 211–240.
 
 Group 8: 30 approvals, Baal-peor → Baal Peeor, remaining original. Canonical readback verified 1747 entries. Next positions 241–270. Source and runtime verification pending.
+
+Group 9: 30 approvals, Baale → Baal-ee, Baara → Baahra, remaining original. Canonical readback verified 1777 entries. Next positions 271–300. Source and runtime verification pending.
