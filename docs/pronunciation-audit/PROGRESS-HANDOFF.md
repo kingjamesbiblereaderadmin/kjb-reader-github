@@ -185,3 +185,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: User approved 20 actually present target words in original-spelling retest batch 2: aceldama, acres, ado, adonikam, adorned, adramyttium, adria, affirm, affirmed, afresh, agates, ahasuerus, algum, ami, amiable, aminadab, aaronites, accuseth, zethar, abi. Five intended targets absent: abed-nego, adorneth, affording, affright, agreeth. Source verification remains pending; Abi excerpt alone retrieved from PCE. Runtime reconciliation pending; no double counting of retests.
 
 2026-12-16: Approved original spelling retests for abed-nego, adorneth, affording, agreeth. Affright absent from test and remains pending. Historical source and exact PCE context verification pending; runtime reconciliation pending. Retests not counted twice.
+
+2026-12-16: Affright original spelling listener approved in isolation. Exact PCE context and historical source verification pending. Runtime reconciliation pending; no progress increment for retest.
