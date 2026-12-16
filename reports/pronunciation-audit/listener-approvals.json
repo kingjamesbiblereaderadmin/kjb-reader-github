@@ -16176,11 +16176,12 @@
     },
     "bestir": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
       "approved_date": "2026-12-16",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
-      "review_batch": "1000-1-group-18"
+      "review_batch": "1000-1-group-18",
+      "respelling": "Be-stir"
     },
     "betah": {
       "status": "approved",
