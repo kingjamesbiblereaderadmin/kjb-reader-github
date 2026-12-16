@@ -203,3 +203,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Subtilty explicitly approved as original spelling, not subtlety. Proverbs 1:4 listener test. Historical source verification and runtime reconciliation pending; progress held.
 
 2026-12-16: Listener approved original spellings theirs, thither, tithes, travail, troughs, victuals, timbrel. Tabret and trough still pending. Exact PCE and historical source verification and runtime reconciliation pending; progress held.
+
+2026-12-16: Listener approved original spellings ass, befall, beguiled, bereaved, besought, bosom, budded, cast, chariot. All-occurrence and historical source verification and runtime reconciliation pending. Prior six-word batch tabret, trough, wast, whoredom, yourselves, wrath has not received explicit approval; retain pending. Progress held.
