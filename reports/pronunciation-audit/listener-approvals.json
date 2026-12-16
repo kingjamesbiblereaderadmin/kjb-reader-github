@@ -16342,6 +16342,15 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-18"
+    },
+    "beth-peor": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Beth Peeor",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-19"
     }
   },
   "pending_reconciliation": [],
