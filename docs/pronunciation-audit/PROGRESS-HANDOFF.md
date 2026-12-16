@@ -163,3 +163,5 @@ Sewed approved original /səʊd/, Genesis 3:7. Provisional count 409; come, enmi
 Come, enmity and vagabond approved original after contextual tests. Ordinary batch 2 complete. Provisional count 412 / 12,143. Next batch alphabetical display, continuing Genesis 4. Historical dictionary and full inventory reconciliation pending.
 
 Ordinary batch 3: 99 approved originals, wounding pending Genesis 4:23 contextual test. Cursed and renown listener approved; full contextual scans for cursed, lower, perfect and historical dictionary verification remain pending. Provisional count 511. Inventory reconciliation pending.
+
+Wound and wounding approved original in tested Ryan contexts. Batch 3 complete; provisional count 512 / 12,143 (wounding added, wound treated as earlier reviewed contextual item to avoid double counting). Full occurrence scan, historical dictionary verification, active runtime rule reconciliation and inventory reconciliation pending.
