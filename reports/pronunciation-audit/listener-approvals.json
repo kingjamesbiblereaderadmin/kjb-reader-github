@@ -4724,6 +4724,46 @@
       "source_verified": false,
       "scope": "all-occurrences",
       "review_voice": "en-GB-RyanNeural"
+    },
+    "cattle": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:24–25"
+    },
+    "creeping": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:24–25"
+    },
+    "thing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:24–25"
+    },
+    "beast": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:24–25"
+    },
+    "creepeth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:24–25"
     }
   },
   "pending_reconciliation": [],
