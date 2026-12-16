@@ -13679,6 +13679,16 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-7"
+    },
+    "axes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-7",
+      "reference": "Psalm 74:5–6",
+      "contextual_review_pending": true
     }
   },
   "pending_reconciliation": [],
