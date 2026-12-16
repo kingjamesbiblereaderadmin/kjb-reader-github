@@ -7077,6 +7077,33 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 3:7"
+    },
+    "come": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 4:14",
+      "review_batch": "ordinary-2"
+    },
+    "enmity": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 3:15",
+      "review_batch": "ordinary-2"
+    },
+    "vagabond": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 4:12",
+      "review_batch": "ordinary-2"
     }
   },
   "pending_reconciliation": [],
