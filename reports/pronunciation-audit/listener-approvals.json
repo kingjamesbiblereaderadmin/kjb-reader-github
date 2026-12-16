@@ -10838,6 +10838,15 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "reference": "1 Kings 7:16"
+    },
+    "asp": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Asp",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Isaiah 11:8"
     }
   },
   "pending_reconciliation": [],
