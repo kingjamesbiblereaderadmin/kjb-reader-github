@@ -212,11 +212,11 @@
     {
       "word": "wound",
       "context": "past of wind",
-      "reference": "John 19:40",
+      "reference": "Acts 5:6",
       "reading": "wownd",
       "status": "listener-approved",
       "batch": 5,
-      "additional_reference": "Acts 5:6"
+      "note": "Earlier approval retained pending full-verse retest; John 19:40 superseded."
     },
     {
       "word": "sow",
@@ -317,6 +317,28 @@
       "reading": "default",
       "status": "listener-approved",
       "batch": 8
+    },
+    {
+      "word": "wound",
+      "context": "past of wind",
+      "reference": "John 19:40",
+      "reading": "default",
+      "status": "listener-approved",
+      "note": "Latest full-verse Ryan test supersedes wownd for this verse."
+    },
+    {
+      "word": "lead",
+      "context": "metal",
+      "reference": "Jeremiah 6:29",
+      "reading": "default",
+      "status": "listener-approved"
+    },
+    {
+      "word": "assaying",
+      "context": "attempting",
+      "reference": "Acts 16:7",
+      "reading": "A-saying",
+      "status": "listener-approved"
     }
   ],
   "occurrence_review": {
