@@ -7245,9 +7245,9 @@
       "mode": "default",
       "approved_date": "2026-12-16",
       "source_verified": false,
-      "review_voice": "en-GB-RyanNeural",
-      "reference": "Genesis 4–6",
-      "review_batch": "ordinary-3"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 3:14,17",
+      "review_batch": "ordinary-4"
     },
     "daughters": {
       "status": "approved",
@@ -8902,6 +8902,24 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
       "reference": "Genesis 6–9",
+      "review_batch": "ordinary-4"
+    },
+    "curse": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 8:21; 27:12",
+      "review_batch": "ordinary-4"
+    },
+    "dove": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
+      "reference": "Genesis 8:8",
       "review_batch": "ordinary-4"
     }
   },
