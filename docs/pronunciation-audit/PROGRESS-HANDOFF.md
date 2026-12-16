@@ -169,3 +169,5 @@ Wound and wounding approved original in tested Ryan contexts. Batch 3 complete; 
 User testing configuration changed from Ryan to Ethan, highest Dragon mode, Enhanced Pronunciation enabled, starting ordinary batch 4. Exact provider model identifier not independently verified. Preserve prior approvals and their original voice metadata; label subsequent approvals with user-reported configuration.
 
 Ordinary batch 4: 98 original spellings listener approved with Ethan highest Dragon mode and Enhanced Pronunciation. Curse and dove pending; cursed retest pending; lives contextual scan pending. Provisional count 610. Historical source verification and inventory reconciliation pending.
+
+Batch 4 complete: cursed retested, curse and dove approved original with Ethan Dragon enhanced. Provisional count 612/12143; cursed not double counted. Full contextual and source verification pending.
