@@ -265,3 +265,5 @@ Group 10: 30 original spelling approvals. Canonical readback verified 1807 entri
 Group 11: 30 approvals, Bani → Banee, Barabbas → Barabbass, remaining original. Canonical readback verified 1837 entries. Next positions 331–360. Source and runtime verification pending.
 
 Group 12: 30 original spelling approvals. Canonical readback verified 1867 entries. Next positions 361–390. Source and runtime verification pending.
+
+Group 13: 30 original spelling approvals. Canonical readback verified 1897 entries. Next positions 391–420. Source and runtime verification pending.
