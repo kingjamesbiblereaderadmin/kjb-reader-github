@@ -187,3 +187,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Approved original spelling retests for abed-nego, adorneth, affording, agreeth. Affright absent from test and remains pending. Historical source and exact PCE context verification pending; runtime reconciliation pending. Retests not counted twice.
 
 2026-12-16: Affright original spelling listener approved in isolation. Exact PCE context and historical source verification pending. Runtime reconciliation pending; no progress increment for retest.
+
+2026-12-16: Original spelling contextual listener approvals: chode, clave, commune, compassed, content, dost, dowry. Approval applies to tested readings; other contextual readings, historical source verification and runtime reconciliation remain pending. Progress held pending inventory reconciliation.
