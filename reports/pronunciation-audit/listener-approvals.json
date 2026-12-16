@@ -1927,11 +1927,11 @@
     },
     "affright": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 28,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Afright"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-3"
     },
     "affrighted": {
       "status": "approved",
