@@ -263,3 +263,5 @@ Group 9: 30 approvals, Baale → Baal-ee, Baara → Baahra, remaining original. 
 Group 10: 30 original spelling approvals. Canonical readback verified 1807 entries. Next positions 301–330. Source and runtime verification pending.
 
 Group 11: 30 approvals, Bani → Banee, Barabbas → Barabbass, remaining original. Canonical readback verified 1837 entries. Next positions 331–360. Source and runtime verification pending.
+
+Group 12: 30 original spelling approvals. Canonical readback verified 1867 entries. Next positions 361–390. Source and runtime verification pending.
