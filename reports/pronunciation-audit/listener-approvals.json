@@ -10710,12 +10710,12 @@
     },
     "beguiling": {
       "status": "approved",
-      "mode": "respelling",
-      "respelling": "Beguyling",
+      "mode": "default",
       "approved_date": "2026-12-16",
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_batch": "contextual-retest",
+      "reference": "2 Peter 2:14"
     },
     "behoved": {
       "status": "approved",
