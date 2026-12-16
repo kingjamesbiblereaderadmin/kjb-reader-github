@@ -173,3 +173,5 @@ Ordinary batch 4: 98 original spellings listener approved with Ethan highest Dra
 Batch 4 complete: cursed retested, curse and dove approved original with Ethan Dragon enhanced. Provisional count 612/12143; cursed not double counted. Full contextual and source verification pending.
 
 User requests 1,000 ordinary words per batch going forward, alphabetically sorted for testing. Batch 5 remains pending; contextual tests requested for asses, journeyed, princes, sojourn, vineyard.
+
+Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Provisional 712/12143. Next batch 1000 ordinary words, resume Genesis 12:16; historical source and full contextual verification pending.
