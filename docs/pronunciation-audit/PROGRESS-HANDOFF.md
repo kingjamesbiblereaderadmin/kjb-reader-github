@@ -277,3 +277,5 @@ Group 16: 30 original spelling approvals including beloved in Matthew 3:17 and 1
 Group 17: 30 original spelling approvals. Canonical readback verified 2017 entries. Next positions 511–540. Exhaustive contextual, source and runtime verification pending.
 
 Group 18: 30 original spelling approvals. Canonical readback verified 2047 entries. Next positions 541–570. Exhaustive contextual, source and runtime verification pending.
+
+Group 18 correction: bestir → Be-stir supersedes default; canonical readback verified. Count unchanged at 2047. Group 19 pending.
