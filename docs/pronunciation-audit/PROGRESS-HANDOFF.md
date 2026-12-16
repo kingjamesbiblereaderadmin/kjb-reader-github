@@ -219,3 +219,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Chamois → Shamwah approved. Calve in Job 39:1 must match Psalm 29:9; test shared respelling before approval, including calveth. Historical and runtime verification pending.
 
 2026-12-16: Calve (Job 39:1; Psalm 29:9) and calveth (Job 21:10) approved original spelling; no verse-specific respelling requested. Historical and runtime verification pending.
+
+2026-12-16: Original spellings approved: calamities, calamity, cassia, castest, casteth, cast, changeth, chant. Historical source, full occurrence and runtime verification pending.
