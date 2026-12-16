@@ -10234,6 +10234,62 @@
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "reference": "Proverbs 1:4",
       "review_batch": "contextual-retest"
+    },
+    "theirs": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "thither": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "tithes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "travail": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "troughs": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "victuals": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "timbrel": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
     }
   },
   "pending_reconciliation": [],
