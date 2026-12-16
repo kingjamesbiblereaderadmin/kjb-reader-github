@@ -21,9 +21,10 @@
     "aaronites": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-15",
-      "batch": 1,
-      "source_verified": false
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "abaddon": {
       "status": "approved",
@@ -218,9 +219,10 @@
     "abi": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-15",
-      "batch": 4,
-      "source_verified": false
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "abi-albon": {
       "status": "approved",
@@ -940,9 +942,10 @@
     "accuseth": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-15",
-      "batch": 14,
-      "source_verified": false
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "accusing": {
       "status": "approved",
@@ -960,11 +963,11 @@
     },
     "aceldama": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 14,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Akeldama"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "achaia": {
       "status": "approved",
@@ -1137,11 +1140,11 @@
     },
     "acres": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 17,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Aeykers"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "act": {
       "status": "approved",
@@ -1481,11 +1484,11 @@
     },
     "ado": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 22,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Adoo"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "adoni-bezek": {
       "status": "approved",
@@ -1513,11 +1516,11 @@
     },
     "adonikam": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 22,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Adoneekam"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "adoniram": {
       "status": "approved",
@@ -1557,11 +1560,11 @@
     },
     "adorned": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 23,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Adornd"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "adorneth": {
       "status": "approved",
@@ -1588,19 +1591,19 @@
     },
     "adramyttium": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 23,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Adramitteeum"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "adria": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 23,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Adreeah"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "adriel": {
       "status": "approved",
@@ -1865,19 +1868,19 @@
     },
     "affirm": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 27,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Afirm"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "affirmed": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 27,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Afirmed"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "afflict": {
       "status": "approved",
@@ -1975,11 +1978,11 @@
     },
     "afresh": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 28,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Ahfresh"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "after": {
       "status": "approved",
@@ -2061,11 +2064,11 @@
     },
     "agates": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 30,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Agguts"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "age": {
       "status": "approved",
@@ -2226,11 +2229,11 @@
     },
     "ahasuerus": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 32,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Uhhazwerus"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "ahava": {
       "status": "approved",
@@ -2741,11 +2744,11 @@
     },
     "algum": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 39,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Al-gum"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "aliah": {
       "status": "approved",
@@ -3312,27 +3315,27 @@
     },
     "ami": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 47,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Amee"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "amiable": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 47,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Ammeeable"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "aminadab": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 47,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Amminadab"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     },
     "amiss": {
       "status": "approved",
@@ -9821,6 +9824,14 @@
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
       "reference": "Genesis 9–12",
       "review_batch": "ordinary-5"
+    },
+    "zethar": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-2"
     }
   },
   "pending_reconciliation": [],
