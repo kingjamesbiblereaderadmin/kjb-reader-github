@@ -7068,6 +7068,15 @@
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 3–4",
       "review_batch": "ordinary-2"
+    },
+    "sewed": {
+      "status": "approved",
+      "mode": "default",
+      "ipa": "/səʊd/",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 3:7"
     }
   },
   "pending_reconciliation": [],
