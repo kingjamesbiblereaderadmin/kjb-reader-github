@@ -9832,6 +9832,62 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "review_batch": "override-retest-2"
+    },
+    "chode": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "clave": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "commune": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "compassed": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "content": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "dost": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
+    },
+    "dowry": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "contextual-retest"
     }
   },
   "pending_reconciliation": [],
