@@ -10772,8 +10772,8 @@
       "mode": "default",
       "approved_date": "2026-12-16",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-32-context"
     },
     "calamity": {
       "status": "approved",
