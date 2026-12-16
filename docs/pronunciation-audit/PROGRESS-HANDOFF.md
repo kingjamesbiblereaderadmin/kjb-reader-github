@@ -191,3 +191,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Original spelling contextual listener approvals: chode, clave, commune, compassed, content, dost, dowry. Approval applies to tested readings; other contextual readings, historical source verification and runtime reconciliation remain pending. Progress held pending inventory reconciliation.
 
 2026-12-16: Listener approved original spellings ewes, ewe, eyed, fatness, inhabitants, hast, ill, leanfleshed, kine, integrity. Habitations was not in test and remains pending. Exact PCE/source verification, other readings and runtime reconciliation pending; progress held.
+
+2026-12-16: Listener approved original spellings habitations, lien, lie, longeth, measures, mercies, messengers, met. Longedst remains pending (longeth tested instead). Source/context and runtime reconciliation pending; progress held.
