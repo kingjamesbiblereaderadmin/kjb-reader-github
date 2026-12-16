@@ -10740,6 +10740,15 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "review_batch": "contextual-retest"
+    },
+    "chamois": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Shamwah",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Deuteronomy 14:5"
     }
   },
   "pending_reconciliation": [],
