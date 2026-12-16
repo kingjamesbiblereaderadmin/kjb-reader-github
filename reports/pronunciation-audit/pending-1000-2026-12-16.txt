@@ -166,7 +166,6 @@ athaiah
 athaliah
 athenians
 athens
-athirst
 athlai
 atonements
 atroth
@@ -998,3 +997,4 @@ captivity
 carbuncle
 carbuncles
 carcas
+carcase
