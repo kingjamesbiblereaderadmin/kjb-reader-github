@@ -10290,6 +10290,87 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "review_batch": "contextual-retest"
+    },
+    "ass": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 22:3",
+      "review_batch": "contextual-retest"
+    },
+    "befall": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 42:4",
+      "review_batch": "contextual-retest"
+    },
+    "beguiled": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 3:13",
+      "review_batch": "contextual-retest"
+    },
+    "bereaved": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 42:36",
+      "review_batch": "contextual-retest"
+    },
+    "besought": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 42:21",
+      "review_batch": "contextual-retest"
+    },
+    "bosom": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 16:5",
+      "review_batch": "contextual-retest"
+    },
+    "budded": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 40:10",
+      "review_batch": "contextual-retest"
+    },
+    "cast": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 21:10",
+      "review_batch": "contextual-retest"
+    },
+    "chariot": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "Genesis 41:43",
+      "review_batch": "contextual-retest"
     }
   },
   "pending_reconciliation": [],
