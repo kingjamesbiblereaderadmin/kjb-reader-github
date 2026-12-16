@@ -10709,12 +10709,13 @@
     },
     "beguiling": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
       "approved_date": "2026-12-16",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest",
-      "reference": "2 Peter 2:14"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "latest-chat-reconciliation",
+      "reference": "2 Peter 2:14",
+      "respelling": "Beguyling"
     },
     "behoved": {
       "status": "approved",
@@ -11968,6 +11969,33 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "chat-reconciliation"
+    },
+    "athirst": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "A-thirst",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "latest-chat-reconciliation"
+    },
+    "naphtali": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Naf-thah-li",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "latest-chat-reconciliation"
+    },
+    "jehovah-jireh": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Jehovah-jye-ra",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "latest-chat-reconciliation"
     }
   },
   "pending_reconciliation": [],
