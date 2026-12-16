@@ -249,3 +249,5 @@ Batch 1000-1 group 3: positions 61–90 approved original spelling; canonical re
 Batch 1000-1 group 4: positions 91–120 approved original spelling; canonical readback verified 1627 entries. Next positions 121–150. Source and runtime verification pending.
 
 Batch 1000-1 group 5: positions 121–150 approved; canonical readback verified 1657 entries. Assay family contextual register retained, exhaustive occurrence verification pending (PCE retrieval encoding error). Next positions 151–180.
+
+Batch 1000-1 group 6: positions 151–180 approved original spelling; canonical readback verified 1687 entries. Next positions 181–210. Source and runtime verification pending.
