@@ -77,11 +77,11 @@
     },
     "abed-nego": {
       "status": "approved",
-      "mode": "respelling",
-      "respelling": "Abednigoh",
-      "approved_date": "2026-12-15",
-      "batch": 2,
-      "source_verified": false
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-3"
     },
     "abated": {
       "status": "approved",
@@ -1568,11 +1568,11 @@
     },
     "adorneth": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 23,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "A-dorneth"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-3"
     },
     "adorning": {
       "status": "approved",
@@ -1919,11 +1919,11 @@
     },
     "affording": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 28,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Afording"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-3"
     },
     "affright": {
       "status": "approved",
@@ -2143,11 +2143,11 @@
     },
     "agreeth": {
       "status": "approved",
-      "mode": "respelling",
-      "approved_date": "2026-12-15",
-      "batch": 31,
+      "mode": "default",
+      "approved_date": "2026-12-16",
       "source_verified": false,
-      "respelling": "Agree-eth"
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "review_batch": "override-retest-3"
     },
     "agrippa": {
       "status": "approved",
