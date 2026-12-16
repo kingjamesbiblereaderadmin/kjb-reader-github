@@ -279,3 +279,5 @@ Group 17: 30 original spelling approvals. Canonical readback verified 2017 entri
 Group 18: 30 original spelling approvals. Canonical readback verified 2047 entries. Next positions 541–570. Exhaustive contextual, source and runtime verification pending.
 
 Group 18 correction: bestir → Be-stir supersedes default; canonical readback verified. Count unchanged at 2047. Group 19 pending.
+
+Group 19 partial approval: Beth-peor → Beth Peeor, matching Baal Peeor. Canonical readback verified 2048 entries; remaining 29 group 19 words pending. Source and runtime verification pending.
