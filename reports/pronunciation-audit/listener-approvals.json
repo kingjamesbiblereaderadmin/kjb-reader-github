@@ -5190,6 +5190,16 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 2:4–6"
+    },
+    "eden": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": true,
+      "source": "Redpath, user-supplied Genesis 2:10 image; long initial E, short second E, first syllable stress",
+      "ipa": "/ˈiːdən/",
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:8, 2:10"
     }
   },
   "pending_reconciliation": [],
