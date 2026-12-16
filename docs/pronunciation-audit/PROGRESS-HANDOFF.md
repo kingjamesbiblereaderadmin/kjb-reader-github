@@ -139,3 +139,5 @@ Supersedes the earlier alphabetical workflow for current review; preserve histor
 Genesis 1:24–25: cattle, creeping, thing, beast, creepeth approved original spellings, canonical read-back verified. Current provisional review count 144 / 12,143; remaining 11,999; canonical register contains 670 entries across review cycles. Next Genesis 1:26. Source verification and reconciliation pending.
 
 Genesis 1:26: us, man, our, image, likeness, have, dominion, fish, sea, all approved original spellings; canonical read-back verified. Provisional review count 154 / 12,143; remaining 11,989. Canonical register contains 679 entries across cycles. Next review Genesis 1:27–28; reconcile skipped words and counts, source verification pending.
+
+Genesis 1:27–28: created, own, male, female, replenish, subdue, upon approved original spellings; canonical read-back verified. Provisional review count 161 / 12,143; remaining 11,982. Canonical register contains 686 entries across cycles. Next Genesis 1:29–31; reconcile skipped words and counts, source verification pending.
