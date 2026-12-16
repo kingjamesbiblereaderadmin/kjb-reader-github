@@ -4981,6 +4981,86 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 1:29–31"
+    },
+    "thus": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "heavens": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "finished": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "host": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "seventh": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "ended": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "work": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "rested": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "sanctified": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
+    },
+    "because": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:1–3"
     }
   },
   "pending_reconciliation": [],
