@@ -299,3 +299,5 @@ Group 23 complete: Blindeth → Blyndeth; Boanerges and remaining words original
 Group 24 partial approval: Boisterous original. Canonical readback verified 2198 entries; remaining 29 pending. Source and runtime verification pending.
 
 Group 24 complete: 30 original spellings including Bolled in Exodus 9:31. Canonical readback verified 2227 entries. Next positions 721–750. Source, contextual and runtime verification pending.
+
+Backtrack correction: aul → awl for speech only; canonical readback verified. No punctuation change authorized. Group 25 pending. Runtime and occurrence verification pending.
