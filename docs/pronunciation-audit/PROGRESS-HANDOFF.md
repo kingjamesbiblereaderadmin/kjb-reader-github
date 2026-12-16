@@ -223,3 +223,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Original spellings approved: calamities, calamity, cassia, castest, casteth, cast, changeth, chant. Historical source, full occurrence and runtime verification pending.
 
 2026-12-16: Chapiter → Chappiter; chapiters → Chappiters approved. Asp must be spoken as one word, not letters; retest pending. Remaining group four words not explicitly approved. Historical and runtime verification pending.
+
+2026-12-16: asp → Asp (capital A only) approved after Isaiah 11:8 full verse test. Preserve exact casing in speech output; displayed Bible unchanged. Other occurrences, historical source and runtime verification pending.
