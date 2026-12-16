@@ -271,3 +271,5 @@ Group 13: 30 original spelling approvals. Canonical readback verified 1897 entri
 Group 14: 30 approvals, Bedad → Beedad, Beer-elim → Beer Eelim, remaining original. Canonical readback verified 1927 entries. Next positions 421–450. Source and runtime verification pending.
 
 Group 15: 30 approvals, Bela → Beelah, Belah → Bellah, Belaites → Beelahites, remaining original. Canonical readback verified 1957 entries. Next positions 451–480. Source and runtime verification pending.
+
+Group 16: 30 original spelling approvals including beloved in Matthew 3:17 and 1 John 4:7. Canonical readback verified 1987 entries. Next positions 481–510. Exhaustive contextual, source and runtime verification pending.
