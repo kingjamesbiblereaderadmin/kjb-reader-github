@@ -5070,6 +5070,126 @@
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 2:5; Genesis 3:19",
       "ipa": "/tɪl/"
+    },
+    "these": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "generations": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "lord": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "plant": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "field": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "before": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "grew": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "caused": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "rain": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "but": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "went": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "up": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "mist": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "watered": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
+    },
+    "whole": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 2:4–6"
     }
   },
   "pending_reconciliation": [],
