@@ -239,3 +239,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 
 ## 2026-12-16 latest chat reconciliation
 Canonical register: 1507 approvals; legacy inventory 12577 forms, including two retired forms. 11068 unapproved non-retired forms. Corrected 12,804-form inventory not recovered; counts provisional against legacy inventory. Latest chat overrides and verse-specific decisions saved. Queue refreshed: reports/pronunciation-audit/pending-1000-2026-12-16.txt (1000 words). User requests testing in chat in smaller groups within each 1000-word batch. Full contextual occurrence, linguistic source and runtime verification remain pending; do not claim complete.
+
+Batch 1000-1 group 1: 30 approvals verified; Aram-naharaim → Aram Naharayim, Arba → Ar-bah, Ard → Ahrd; others default. Register 1537 entries. Source/root and runtime verification pending. Next queue positions 31–60.
