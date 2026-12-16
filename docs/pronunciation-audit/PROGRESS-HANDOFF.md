@@ -259,3 +259,5 @@ Group 7 completed: axes original spelling approved in Psalm 74:5–6; 1717 canon
 Group 8: 30 approvals, Baal-peor → Baal Peeor, remaining original. Canonical readback verified 1747 entries. Next positions 241–270. Source and runtime verification pending.
 
 Group 9: 30 approvals, Baale → Baal-ee, Baara → Baahra, remaining original. Canonical readback verified 1777 entries. Next positions 271–300. Source and runtime verification pending.
+
+Group 10: 30 original spelling approvals. Canonical readback verified 1807 entries. Next positions 301–330. Source and runtime verification pending.
