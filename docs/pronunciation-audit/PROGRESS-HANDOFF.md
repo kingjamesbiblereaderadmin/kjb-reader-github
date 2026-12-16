@@ -261,3 +261,5 @@ Group 8: 30 approvals, Baal-peor → Baal Peeor, remaining original. Canonical r
 Group 9: 30 approvals, Baale → Baal-ee, Baara → Baahra, remaining original. Canonical readback verified 1777 entries. Next positions 271–300. Source and runtime verification pending.
 
 Group 10: 30 original spelling approvals. Canonical readback verified 1807 entries. Next positions 301–330. Source and runtime verification pending.
+
+Group 11: 30 approvals, Bani → Banee, Barabbas → Barabbass, remaining original. Canonical readback verified 1837 entries. Next positions 331–360. Source and runtime verification pending.
