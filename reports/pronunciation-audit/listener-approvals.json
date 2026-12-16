@@ -10820,6 +10820,24 @@
       "source_verified": false,
       "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
       "review_batch": "contextual-retest"
+    },
+    "chapiter": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Chappiter",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "1 Kings 7:16"
+    },
+    "chapiters": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Chappiters",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
+      "reference": "1 Kings 7:16"
     }
   },
   "pending_reconciliation": [],
