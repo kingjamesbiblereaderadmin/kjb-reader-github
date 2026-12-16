@@ -293,3 +293,5 @@ Group 21 partial approval: Bildad → Billdad. Canonical readback verified 2108 
 Group 21 complete: 29 original spellings plus previously approved Billdad. Canonical readback verified 2137 entries. Next positions 631–660. Source, contextual and runtime verification pending.
 
 Group 22 complete: 30 original spellings. Canonical readback verified 2167 entries. Next positions 661–690. Source, contextual and runtime verification pending.
+
+Group 23 complete: Blindeth → Blyndeth; Boanerges and remaining words original. Canonical readback verified 2197 entries. Next positions 691–720. Source, contextual and runtime verification pending.
