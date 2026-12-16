@@ -235,3 +235,7 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Arches approved original after contextual listening. Exact occurrence count, historical source and runtime verification pending. Other batch words not explicitly approved.
 
 2026-12-16: Arches → artches approved after testing round about and thereof contexts; supersedes original spelling approval. Apply to all arches occurrences in speech only; runtime and occurrence verification pending. No additional unique approval counted.
+
+
+## 2026-12-16 latest chat reconciliation
+Canonical register: 1507 approvals; legacy inventory 12577 forms, including two retired forms. 11068 unapproved non-retired forms. Corrected 12,804-form inventory not recovered; counts provisional against legacy inventory. Latest chat overrides and verse-specific decisions saved. Queue refreshed: reports/pronunciation-audit/pending-1000-2026-12-16.txt (1000 words). User requests testing in chat in smaller groups within each 1000-word batch. Full contextual occurrence, linguistic source and runtime verification remain pending; do not claim complete.
