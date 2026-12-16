@@ -301,3 +301,5 @@ Group 24 partial approval: Boisterous original. Canonical readback verified 2198
 Group 24 complete: 30 original spellings including Bolled in Exodus 9:31. Canonical readback verified 2227 entries. Next positions 721–750. Source, contextual and runtime verification pending.
 
 Backtrack correction: aul → awl for speech only; canonical readback verified. No punctuation change authorized. Group 25 pending. Runtime and occurrence verification pending.
+
+Group 25 complete: 30 original spellings. Canonical readback verified 2257 entries. Next positions 751–780. Source, contextual and runtime verification pending.
