@@ -231,3 +231,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Apprehend and apprehended approved original in Philippians 3:12–13. Remaining batch requires exact PCE inventory reconciliation; historical and runtime verification pending.
 
 2026-12-16: Original spellings approved: approach, approached, approacheth, approaching, approve, approved, approvest, approveth, approving, apt, selah. Selah is spoken, no respelling. Historical source, occurrence and runtime verification pending.
+
+2026-12-16: Arches approved original after contextual listening. Exact occurrence count, historical source and runtime verification pending. Other batch words not explicitly approved.
