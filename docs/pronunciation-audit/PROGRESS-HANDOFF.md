@@ -147,3 +147,5 @@ Genesis 1:29–31: behold, given, bearing, face, shall, meat, green, wherein, ha
 Genesis 2:1–3: thus, heavens, finished, host, seventh, ended, work, rested, sanctified, because approved original spellings; canonical read-back verified. Provisional review count 182 / 12,143; remaining 11,961. Canonical register contains 707 entries across cycles. Next Genesis 2:4–6; source verification and skipped-word reconciliation pending.
 
 Till approved original in Genesis 2:5 and 3:19; /tɪl/ both. Provisional progress 183 / 12,143; remaining 11,960. Other 15 words of Genesis 2:4–6 batch awaiting explicit approval. Exhaustive occurrence and dictionary verification pending.
+
+Genesis 2:4–6 remaining 15 words approved original; canonical read-back verified. Provisional count 198 / 12,143; remaining 11,945. Next Genesis 2:7 onward. User requires actual repository PCE database extraction for next verses and word selection, not recalled text. Reconciliation and dictionary verification pending.
