@@ -213,3 +213,5 @@ Batch 5: 100 original spellings listener approved with Ethan Dragon enhanced. Pr
 2026-12-16: Approved original spellings assurance, assure, attent, augment, aul, austere, avengeth, avouched, bald, baptizeth. Remaining flagged words and unflagged batch not yet explicitly approved; historical and occurrence verification pending.
 
 2026-12-16: Group two approved: barn, barns, bason, basons, becometh, befalleth, beguiling, behoved, bestead, bulwarks. Beguiling → Beguyling; other nine original. Runtime and historical source verification pending.
+
+2026-12-16: Full verse 2 Peter 2:14 retest supersedes Beguyling: beguiling approved original spelling; remove respelling from canonical record. Runtime reconciliation pending.
