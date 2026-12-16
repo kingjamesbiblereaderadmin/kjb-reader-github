@@ -4893,6 +4893,94 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "reference": "Genesis 1:27–28"
+    },
+    "behold": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "given": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "bearing": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "face": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "shall": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "meat": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "green": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "wherein": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "had": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "very": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
+    },
+    "sixth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "reference": "Genesis 1:29–31"
     }
   },
   "pending_reconciliation": [],
