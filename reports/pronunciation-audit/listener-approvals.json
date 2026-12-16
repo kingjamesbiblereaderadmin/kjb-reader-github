@@ -16583,6 +16583,15 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-19"
+    },
+    "bethany": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Bethanee",
+      "approved_date": "2026-12-16",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-20"
     }
   },
   "pending_reconciliation": [],
