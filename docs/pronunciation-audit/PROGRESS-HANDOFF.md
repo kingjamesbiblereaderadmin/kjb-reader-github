@@ -149,3 +149,5 @@ Genesis 2:1–3: thus, heavens, finished, host, seventh, ended, work, rested, sa
 Till approved original in Genesis 2:5 and 3:19; /tɪl/ both. Provisional progress 183 / 12,143; remaining 11,960. Other 15 words of Genesis 2:4–6 batch awaiting explicit approval. Exhaustive occurrence and dictionary verification pending.
 
 Genesis 2:4–6 remaining 15 words approved original; canonical read-back verified. Provisional count 198 / 12,143; remaining 11,945. Next Genesis 2:7 onward. User requires actual repository PCE database extraction for next verses and word selection, not recalled text. Reconciliation and dictionary verification pending.
+
+Eden approved original, Redpath Genesis 2:10 image consulted (long initial E, short second E, initial stress); modern British IPA /ˈiːdən/ is interpretation. Provisional count 199 / 12,143; remaining 11,944. Other 13 words in Genesis 2:7–8 pending approval. Repository PCE text retrieved via base64; use actual text for subsequent batches. Full reconciliation pending.
