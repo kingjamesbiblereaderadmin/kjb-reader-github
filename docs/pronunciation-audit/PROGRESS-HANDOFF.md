@@ -285,3 +285,5 @@ Group 19 partial approval: Beth-peor → Beth Peeor, matching Baal Peeor. Canoni
 Group 19 complete: 29 original spellings plus previously approved Beth Peeor. Canonical readback verified 2077 entries. Next positions 571–600. Source, contextual and runtime verification pending.
 
 Group 20 partial approval: Bethany → Bethanee. Canonical readback verified 2078 entries; remaining 29 pending. Source and runtime verification pending.
+
+Group 20 complete: 29 original spellings plus previously approved Bethanee. Canonical readback verified 2107 entries. Next positions 601–630. Source, contextual and runtime verification pending.
