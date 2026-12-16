@@ -243,3 +243,5 @@ Canonical register: 1507 approvals; legacy inventory 12577 forms, including two 
 Batch 1000-1 group 1: 30 approvals verified; Aram-naharaim → Aram Naharayim, Arba → Ar-bah, Ard → Ahrd; others default. Register 1537 entries. Source/root and runtime verification pending. Next queue positions 31–60.
 
 Batch 1000-1 group 2: positions 31–60 approved original spelling; canonical readback verified 1567 entries. Next positions 61–90. Source and runtime verification pending.
+
+Batch 1000-1 group 3: positions 61–90 approved original spelling; canonical readback verified 1597 entries. Next positions 91–120. Source and runtime verification pending.
