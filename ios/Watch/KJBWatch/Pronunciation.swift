@@ -1181,6 +1181,8 @@ enum Pronunciation {
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
+            // Listener-reported syllable gaps: retain natural system pronunciation.
+            if ["waters", "beginning", "without"].contains(word) { continue }
             #if os(watchOS) || os(tvOS)
             // Attach one phoneme range to the original word, preserving cue offsets.
             let psalmArticle = word == "a" && ns.substring(from: NSMaxRange(match.range))
