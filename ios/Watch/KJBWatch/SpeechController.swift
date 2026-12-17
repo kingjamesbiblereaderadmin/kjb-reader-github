@@ -396,14 +396,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // fragment at a verse boundary (the short "sh/zh" sound).
             // Replace it with whitespace so adjacent words remain separated;
             // the verse punctuation below supplies the audible paragraph pause.
-            let corrected = trimmed
+            let corrected = Pronunciation.spoken(trimmed)
                 .replacingOccurrences(of: "\u{00B6}", with: " ")
                 .split(whereSeparator: { $0.isWhitespace })
                 .joined(separator: " ")
             #elseif os(watchOS)
             let corrected = Pronunciation.matched(trimmed).string
             #else
-            let corrected = trimmed
+            let corrected = Pronunciation.matched(trimmed).string
             #endif
             guard !corrected.isEmpty else { return }
             #if os(tvOS)
