@@ -195,7 +195,6 @@
     "blasphemeth": "blaspheme-eth",
     "breatheth": "breathe-eth",
     "bridleth": "bridle-eth",
-    "calveth": "calve-eth",
     "careth": "care-eth",
     "carrieth": "carry-eth",
     "causeth": "cause-eth",
@@ -2062,7 +2061,7 @@
     "calebephratah": "ˈkeɪlebefrətə",
     "calebephratahs": "ˈkeɪlebefrətəz",
     "calebs": "ˈkeɪləbz",
-    "calf": "kæf",
+    "calf": "kɑːf",
     "calneh": "ˈkælne",
     "calnehs": "ˈkælnez",
     "calno": "ˈkælnəʊ",
@@ -11369,7 +11368,8 @@
     "utter": "ˈʌtə",
     "victual": "ˈvɪtəl",
     "wither": "ˈwɪðə",
-    "fisher": "ˈfɪʃə"
+    "fisher": "ˈfɪʃə",
+    "calveth": "ˈkɑːvɪθ"
   },
   "nonVerbs": [
     "aijeleth",
@@ -11544,5 +11544,5 @@
     "enos's": "eenossiz",
     "enos'": "eenoss"
   },
-  "revision": "p42"
+  "revision": "p43"
 }
