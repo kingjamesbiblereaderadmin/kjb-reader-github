@@ -276,19 +276,22 @@ enum Pronunciation {
         case "uses": return "yoos-es"
         // Match the shared contextual speech rules before applying native IPA.
         case "present":
-            if ["thyself", "yourselves", "yourself", "himself", "herself", "themselves", "them", "him", "her", "thee", "me", "you", "us"].contains(next) { return "pre-sent" }
-            if ["shall", "shalt", "will", "wilt", "would", "may", "might", "must", "can", "could", "should", "to", "then", "and", "do", "doth", "did", "didst"].contains(prev),
-               !["with", "here", "there", "at", "in", "among"].contains(next) { return "pre-sent" }
+            if ["thyself", "yourselves", "yourself", "himself", "herself", "themselves", "them", "him", "her", "thee", "me", "you", "us", "it"].contains(next) { return "pre-sent" }
+            if next == "the", ["man", "beast"].contains(next2) { return "pre-sent" }
+            if ["their", "your", "our"].contains(next), ["supplication", "supplications", "bodies"].contains(next2) { return "pre-sent" }
+            if next == "every", next2 == "man" { return "pre-sent" }
             return word
         case "record":
-            return prev == "to" ? "re-cord" : word
+            return ["to", "i"].contains(prev) ? "re-cord" : word
         case "rebel":
             return "re-bel"
         case "increase":
             if preceding(#"\busury\b"#) { return word }
+            if prev == "that", next == "vanity" { return "in-crease" }
             if ["the", "a", "an", "her", "his", "its", "their", "thy", "my", "our", "your", "thine", "mine", "of", "much", "any", "no", "all", "such", "this", "that", "every", "great", "for", "with"].contains(prev) { return word }
-            if ["of", "in", "unto", "for", "from", "with", "thereof"].contains(next) { return word }
-            return "in-crease"
+            if ["shall", "shalt", "will", "would", "may", "might", "must", "should", "didst", "not", "greatly", "riches", "field", "they", "righteous", "goods", "that", "ye", "and", "to"].contains(prev) { return "in-crease" }
+            if ["thine", "our"].contains(next), ["army", "faith"].contains(next2) { return "in-crease" }
+            return word
         case "perfect":
             if ["will", "shall", "would", "may", "might", "to", "and", "doth", "did"].contains(prev),
                ["that", "it", "them", "him", "thee", "me", "us", "his", "her", "thy", "my"].contains(next) { return "per-fect" }
@@ -297,7 +300,7 @@ enum Pronunciation {
             return ["us", "me", "them", "him", "her", "thee", "you"].contains(next) ? "tor-ment" : word
         case "separate":
             if ["place", "places", "cities", "city"].contains(next) { return "sep-rat" }
-            if preceding(#"\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$"#) { return "sep-rat" }
+            if prev == "undefiled" || preceding(#"\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$"#) { return "sep-rat" }
             return word
         case "close":
             return next == "up" && ["and", "to", "will", "shall", "then"].contains(prev) ? "cloze" : word

@@ -134,8 +134,7 @@
     "withdrawest": "withdraw-est",
     "workest": "work-est",
     "worshippest": "worship-est",
-    "wouldest": "would-est",
-    "writest": "write-est"
+    "wouldest": "would-est"
   },
   "eth": {
     "agreeth": "agree-eth",
@@ -235,7 +234,6 @@
     "satisfieth": "satisfy-eth",
     "scaleth": "scale-eth",
     "scourgeth": "scourge-eth",
-    "separateth": "separate-eth",
     "shaketh": "shake-eth",
     "shameth": "shame-eth",
     "shineth": "shine-eth",
@@ -251,8 +249,7 @@
     "trembleth": "tremble-eth",
     "waketh": "wake-eth",
     "wasteth": "waste-eth",
-    "wipeth": "wipe-eth",
-    "writeth": "write-eth"
+    "wipeth": "wipe-eth"
   },
   "ipa": {
     "aaron": "ˈɛərən",
@@ -5531,6 +5528,7 @@
     "in-crease": "ɪnˈkriːs",
     "incontinent": "ɪŋˈkɒntɪnənt",
     "incontinents": "ɪŋˈkɒntɪnənts",
+    "increase": "ˈɪnkriːs",
     "increased": "ɪnˈkriːst",
     "increasest": "ɪnˈkriːsɪst",
     "increaseth": "ɪnˈkriːsɪθ",
@@ -8399,6 +8397,7 @@
     "perezuzzah": "pəezˈʌzə",
     "perezuzzahs": "pəezˈʌzəz",
     "perezuzzas": "pəezˈʌzəz",
+    "perfect": "ˈpɜːfɪkt",
     "perfected": "pəˈfɛktɪd",
     "perfecting": "pəˈfɛktɪŋ",
     "performed": "pəˈfɔːmd",
@@ -8701,6 +8700,7 @@
     "presbytery": "ˈprɛz.bɪ.tɛr.i",
     "presbyterys": "ˈprɛz.bɪ.tɛr.iz",
     "presence": "ˈprɛzəns",
+    "present": "ˈprɛzənt",
     "presented": "prɪˈzɛntɪd",
     "presently": "ˈprɛzəntli",
     "preserve": "prəˈzɜːv",
@@ -8776,6 +8776,7 @@
     "proof": "pruːf",
     "proper": "ˈprɒpə",
     "prophecy": "ˈprɒfɪsi",
+    "prophesieth": "ˈprɒfɪsaɪɪθ",
     "prophesy": "ˈprɒfɪsaɪ",
     "prophet": "ˈprɒfɪt",
     "prophetess": "prɒfɪˈtɛs",
@@ -9009,6 +9010,7 @@
     "recompensing": "ˈrɛkəmpɛnsɪŋ",
     "recompensings": "ˌriːkəmˈpɛnsɪŋz",
     "reconcile": "ˈrɛkənsaɪl",
+    "record": "ˈrɛkɔːd",
     "recorder": "riˈkɔːdə",
     "recount": "rɪˈkaʊnt",
     "recounts": "rɪˈkaʊnts",
@@ -9545,6 +9547,7 @@
     "seedtimes": "ˈsiːdˌtaɪmz",
     "seem": "ˈsɪjm",
     "seemed": "sɪjmd",
+    "seemeth": "ˈsiːmɪθ",
     "seemly": "ˈsiːmli",
     "seemlys": "ˈsiːmliz",
     "seethe": "siːð",
@@ -9597,7 +9600,9 @@
     "seorim": "siˈəʊrɪm",
     "seorims": "siˈəʊrɪmz",
     "sep-rat": "ˈsɛpərət",
+    "separate": "ˈsɛpəreɪt",
     "separated": "ˈsɛpəreɪtɪd",
+    "separateth": "ˈsɛpəreɪtɪθ",
     "separation": "ˌsɛpəˈreɪʃən",
     "sephar": "ˈsiːfə",
     "sepharad": "ˈsefəræd",
@@ -10337,6 +10342,8 @@
     "spoken": "ˈspəʊkən",
     "spot": "spɒt",
     "spots": "spɒts",
+    "spreadest": "ˈsprɛdɪst",
+    "spreadeth": "ˈsprɛdɪθ",
     "sprout": "spraʊt",
     "sprouts": "spraʊts",
     "squared": "skwɛəd",
@@ -10661,6 +10668,7 @@
     "taxings": "ˈtæksɪŋz",
     "teacher": "ˈtiːtʃə",
     "teachers": "ˈtiːtʃəːz",
+    "teareth": "ˈtɛərɪθ",
     "tebah": "ˈtiːbə",
     "tebahs": "ˈtiːbəz",
     "tebaliah": "tebəˈlaɪə",
@@ -11475,6 +11483,7 @@
     "worst": "wɜːst",
     "worthy": "ˈwɜːði",
     "wot": "wɒt",
+    "woundeth": "ˈwuːndɪθ",
     "wove": "wəʊv",
     "woven": "ˈwəʊvən",
     "wownd": "waʊnd",
@@ -11484,6 +11493,8 @@
     "wretched": "ˈrɛtʃɪd",
     "wring": "rɪŋ",
     "write": "raɪt",
+    "writest": "ˈraɪtɪst",
+    "writeth": "ˈraɪtɪθ",
     "wrong": "ˈrɒŋ",
     "wrote": "rəʊt",
     "wrought": "rɔːt",
@@ -11966,5 +11977,5 @@
     "imputeth": "impyootith",
     "marketh": "mahr-keth"
   },
-  "revision": "p50"
+  "revision": "p51"
 }

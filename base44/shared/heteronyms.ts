@@ -140,14 +140,17 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // (1 Samuel 13:15). The verb takes a reflexive or a person as its object,
     // or follows a modal; a gift follows an article or a possessive.
     case 'present':
-      if (/^(?:thyself|yourselves|yourself|himself|herself|themselves|them|him|her|thee|me|you|us)$/.test(next)) return 'pre-sent';
-      if (/^(?:shall|shalt|will|wilt|would|may|might|must|can|could|should|to|then|and|do|doth|did|didst)$/.test(prev)
-        && !/^(?:with|here|there|at|in|among)$/.test(next)) return 'pre-sent';
+      // PCE verb objects: reflexives, persons, the man/beast, and supplications/bodies.
+      // "shall the present be brought" and "the time then present" are not verbs.
+      if (/^(?:thyself|yourselves|yourself|himself|herself|themselves|them|him|her|thee|me|you|us|it)$/.test(next)) return 'pre-sent';
+      if (next === 'the' && /^(?:man|beast)$/.test(next2)) return 'pre-sent';
+      if (/^(?:their|your|our)$/.test(next) && /^(?:supplication|supplications|bodies)$/.test(next2)) return 'pre-sent';
+      if (next === 'every' && next2 === 'man') return 'pre-sent';
       return word;
-    // ── record: only the infinitive is the verb ("to record", re-CORD).
+    // ── record: the infinitive and "I record my name" (Exodus 20:24).
     // "bare record", "the record that God gave" are the noun (REK-ord). ──
     case 'record':
-      return prev === 'to' ? 're-cord' : word;
+      return /^(?:to|i)$/.test(prev) ? 're-cord' : word;
     // ── rebel: every one in the AV is the verb ("that ye might rebel",
     // re-BEL). The noun is printed "rebels" and keeps its own reading. ──
     case 'rebel':
@@ -164,9 +167,11 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // price", "if riches increase"). ──
     case 'increase':
       if (/\busury\b/i.test(before)) return word;
+      if (prev === 'that' && next === 'vanity') return 'in-crease';
       if (/^(?:the|a|an|her|his|its|their|thy|my|our|your|thine|mine|of|much|any|no|all|such|this|that|every|great|for|with)$/.test(prev)) return word;
-      if (/^(?:of|in|unto|for|from|with|thereof)$/.test(next)) return word;
-      return 'in-crease';
+      if (/^(?:shall|shalt|will|would|may|might|must|should|didst|not|greatly|riches|field|they|righteous|goods|that|ye|and|to)$/.test(prev)) return 'in-crease';
+      if (/^(?:thine|our)$/.test(next) && /^(?:army|faith)$/.test(next2)) return 'in-crease';
+      return word;
     // ── perfect: "the LORD will perfect that which concerneth me" and "might
     // perfect that which is lacking" are the verb (per-FECT); every other one
     // is the adjective (PER-fect). ──
@@ -191,7 +196,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // separate us" are the verb and keep the printed word. ──
     case 'separate':
       if (/^(?:place|places|cities|city)$/.test(next)) return 'sep-rat';
-      if (/\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$/i.test(before)) return 'sep-rat';
+      if (prev === 'undefiled' || /\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$/i.test(before)) return 'sep-rat';
       return word;
     // ── object: "and object, if they had ought against me" is the verb
     // (ob-JECT); the noun keeps the printed word. ──

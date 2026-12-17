@@ -1276,3 +1276,108 @@ test('selected labelled content forms and archaic variants reach the shared and 
   }
   assert.deepEqual([...found].sort(), Object.keys(expected).sort());
 });
+
+
+test('context audit: default pins and corrected PCE noun and verb branches', () => {
+  const expected = {
+  "present": "ˈprɛzənt",
+  "record": "ˈrɛkɔːd",
+  "increase": "ˈɪnkriːs",
+  "perfect": "ˈpɜːfɪkt",
+  "separate": "ˈsɛpəreɪt",
+  "teareth": "ˈtɛərɪθ",
+  "woundeth": "ˈwuːndɪθ",
+  "spreadest": "ˈsprɛdɪst",
+  "spreadeth": "ˈsprɛdɪθ",
+  "seemeth": "ˈsiːmɪθ",
+  "writest": "ˈraɪtɪst",
+  "writeth": "ˈraɪtɪθ",
+  "separateth": "ˈsɛpəreɪtɪθ",
+  "prophesieth": "ˈprɒfɪsaɪɪθ"
+};
+  const pins = nativePronunciationTables().ipa;
+  for (const [word, ipa] of Object.entries(expected)) assert.equal(pins[word], ipa, word);
+  const examples = [
+  [
+    "a present for Esau",
+    "present"
+  ],
+  [
+    "the time then present",
+    "present"
+  ],
+  [
+    "that ye present your bodies",
+    "pre-sent"
+  ],
+  [
+    "we do not present our supplications",
+    "pre-sent"
+  ],
+  [
+    "where I record my name",
+    "re-cord"
+  ],
+  [
+    "my record is true",
+    "record"
+  ],
+  [
+    "if riches increase",
+    "in-crease"
+  ],
+  [
+    "they increase in riches",
+    "in-crease"
+  ],
+  [
+    "things that increase vanity",
+    "in-crease"
+  ],
+  [
+    "increase our faith",
+    "in-crease"
+  ],
+  [
+    "the increase of his house",
+    "increase"
+  ],
+  [
+    "maketh increase of the body",
+    "increase"
+  ],
+  [
+    "with a perfect heart",
+    "perfect"
+  ],
+  [
+    "will perfect that which concerneth me",
+    "per-fect"
+  ],
+  [
+    "undefiled separate from sinners",
+    "sep-rat"
+  ],
+  [
+    "separate thyself",
+    "separate"
+  ],
+  [
+    "he teareth the arm",
+    "teareth"
+  ],
+  [
+    "he woundeth",
+    "woundeth"
+  ],
+  [
+    "he spreadeth",
+    "spreadeth"
+  ],
+  [
+    "thou writest",
+    "writest"
+  ]
+];
+  for (const [phrase, alias] of examples) assert.ok(speak(phrase).toLowerCase().includes(phoneme(alias, pins[alias]).toLowerCase()), phrase);
+});
