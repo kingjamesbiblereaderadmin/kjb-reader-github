@@ -328,7 +328,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func speechRate(_ requested: Int) -> Float {
         #if os(visionOS)
         let speed = min(4, max(1, requested))
-        let table: [Float] = [0.25, 0.32, 0.40, 0.48]
+        let table: [Float] = [0.40, 0.45, 0.50, 0.55]
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #elseif os(tvOS)
