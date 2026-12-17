@@ -152,3 +152,20 @@ test('active Enos listener override is exported to native speech including posse
   assert.equal(speechText('Enos').text, 'eenoss');
   assert.equal(speechText("Enos's house").text, 'eenossiz house');
 });
+
+test('calf family uses consistent silent L and RP vowel in every context', () => {
+  const native = nativePronunciationTables();
+  const cases = [['calf', 'kɑːf'], ['calve', 'kɑːv'], ['calves', 'kɑːvz'], ['calveth', 'ˈkɑːvɪθ']];
+  for (const [word, ipa] of cases) {
+    assert.equal(IPA_NAMES[word], ipa);
+    assert.equal(native.ipa[word], ipa);
+    assert.equal(native.eth[word], undefined);
+    assert.equal(native.respelled[word], undefined);
+    assert.equal(speechText(word).text, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+  for (const phrase of ['when the hinds do calve', 'maketh the hinds to calve', 'their cow calveth', 'the calves of our lips']) {
+    const word = phrase.match(/\\b(?:calve|calves|calveth)\\b/)[0];
+    assert.ok(speak(phrase).includes(phoneme(word, IPA_NAMES[word])), phrase);
+  }
+});
