@@ -609,6 +609,7 @@ struct VisionReader: View {
                                   ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
                     .padding(.bottom, 6)
+                    .id("chapter-top")
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                         Text(AttributedString.frontMatter(sub, size: textSize, face: face))
@@ -696,21 +697,27 @@ struct VisionReader: View {
             // rather than formatting every verse before the page can respond.
             .task(id: chapterKey) {
                 isLoadingChapter = true
+                let requestedKey = chapterKey
+                proxy.scrollTo("chapter-top", anchor: .top)
                 let loaded = await VisionBibleLoader.shared.verses(
                     place.abbr, chapter: place.chapter
                 )
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, requestedKey == chapterKey else { return }
+                viewport.rows.removeAll()
                 textCache.values.removeAll(keepingCapacity: true)
                 verses = loaded
                 loadedChapterKey = chapterKey
                 isLoadingChapter = false
+                await Task.yield()
+                guard !Task.isCancelled, requestedKey == chapterKey else { return }
+                proxy.scrollTo("chapter-top", anchor: .top)
                 if let announce = pendingContinuation {
                     pendingContinuation = nil
                     listen(announceBook: announce)
                 }
                 // Wait for the lazy stack to create the requested row before
                 // scrolling to a verse opened from Search.
-                if let chosen = highlightVerse {
+                if let chosen = highlightVerse, requestedKey == chapterKey {
                     await Task.yield()
                     guard !Task.isCancelled else { return }
                     withAnimation(.easeInOut(duration: 0.25)) {
@@ -726,7 +733,11 @@ struct VisionReader: View {
             }
             // Reading aloud owns the scroll here too.
             .overlay {
-                if isLoadingChapter {
+                if !isLoadingChapter && verses.isEmpty {
+                    Text("Chapter text could not be loaded.")
+                        .padding(24)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                } else if isLoadingChapter {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("Loading chapter…")
