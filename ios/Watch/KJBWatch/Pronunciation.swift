@@ -246,7 +246,7 @@ enum Pronunciation {
             return ["a", "an", "the", "his", "her", "their", "thy", "my", "your", "our"].contains(prev)
                 && ["eye", "eyes"].contains(next) ? "teer" : "tair"
         case "tears":
-            return ["down", "apart", "asunder", "off", "through"].contains(next) ? "tairz" : "teers"
+            return word
         // wound: an injury is woond, "wound about" is the past of wind
         case "wound":
             // "wound him up" is the past of wind; a wound to the body is
@@ -282,8 +282,7 @@ enum Pronunciation {
                 || ["be", "is", "are", "was", "were"].contains(next)
             return adjectiveLead ? "curs-ed" : word
         case "aged":
-            return ["a", "an", "the", "very", "more", "most", "so"].contains(prev)
-                ? "ay-jed" : "ayjd"
+            return "ay-jid"
         case "crooked": return "crook-ed"
         case "beloved": return "be-lov-ed"
         default: return word
