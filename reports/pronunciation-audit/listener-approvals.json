@@ -20400,7 +20400,8 @@
     },
     "Chapiter": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
+      "respelling": "Chappiter",
       "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
@@ -20408,7 +20409,8 @@
     },
     "Chapiters": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
+      "respelling": "Chappiters",
       "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
