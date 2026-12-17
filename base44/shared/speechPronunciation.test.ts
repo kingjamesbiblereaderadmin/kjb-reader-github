@@ -498,3 +498,38 @@ test('conduct has verb stress in every PCE occurrence', async () => {
   assert.equal(refs.length, 3);
   assert.equal(nativePronunciationTables().ipa.conduct, 'kənˈdʌkt');
 });
+
+// Saved Wiktionary RP evidence and regular inflections of those attested roots.
+test('RP BATH vowels and write survive legacy short-A overrides', () => {
+  const pins = nativePronunciationTables().ipa;
+  const expected = {
+  "pass": "pɑːs",
+  "passest": "ˈpɑːsɪst",
+  "passeth": "ˈpɑːsɪθ",
+  "grass": "ɡrɑːs",
+  "rather": "ˈrɑːðə",
+  "staff": "stɑːf",
+  "path": "pɑːθ",
+  "casting": "ˈkɑːstɪŋ",
+  "castest": "ˈkɑːstɪst",
+  "casteth": "ˈkɑːstɪθ",
+  "dance": "dɑːns",
+  "chance": "tʃɑːns",
+  "enchantment": "ɪnˈtʃɑːntmənt",
+  "enchantments": "ɪnˈtʃɑːntmənts",
+  "examples": "ɪɡˈzɑːmpəlz",
+  "task": "tɑːsk",
+  "bath": "bɑːθ",
+  "advantageth": "ədˈvɑːntɪdʒɪθ",
+  "blasting": "ˈblɑːstɪŋ",
+  "fasted": "ˈfɑːstɪd",
+  "commandments": "kəˈmɑːndmənts",
+  "craftsmen": "ˈkrɑːftsmən",
+  "write": "raɪt"
+};
+  for (const [word, ipa] of Object.entries(expected)) {
+    assert.equal(IPA_NAMES[word], ipa, word);
+    assert.equal(pins[word], ipa, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+});

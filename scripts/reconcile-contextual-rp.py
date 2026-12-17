@@ -19,6 +19,15 @@ def ipa_key(value):
     # vowel length, stress, consonants, or phonemic contrasts.
     return unicodedata.normalize("NFC", value.strip().strip("/[]")).replace(".", "").replace("g", "ɡ")
 
+def broad_ipa_key(value):
+    # Compare broad English phonemes separately from exact transcription.
+    # Latin r is conventional English IPA shorthand for the approximant;
+    # tie bars and these narrow allophonic marks do not change phoneme identity.
+    # Never strip length, lexical stress, or a vowel/consonant contrast.
+    return ipa_key(value).translate(str.maketrans({
+        "r": "ɹ", "͡": "", "͜": "", "̯": "", "ʰ": "", "̠": "", "ʷ": ""
+    }))
+
 def candidate_readings(record):
     strict, british, other = set(), set(), set()
     for entry in record.get("entries", []):
@@ -45,6 +54,10 @@ def assess(group, record):
         status = "rp-phoneme-match-sense-unverified"
     elif ipa_key(group["ipa"]) in british:
         status = "uk-phoneme-match-sense-unverified"
+    elif broad_ipa_key(group["ipa"]) in {broad_ipa_key(v) for v in strict}:
+        status = "rp-broad-notation-match-sense-unverified"
+    elif broad_ipa_key(group["ipa"]) in {broad_ipa_key(v) for v in british}:
+        status = "uk-broad-notation-match-sense-unverified"
     else:
         status = "actual-ipa-differs-from-labelled-evidence"
     return status, sorted(strict), sorted(british), sorted(other)
@@ -91,4 +104,7 @@ if __name__ == "__main__":
     assert assess({"ipa": "kənˈdʊkt"}, sample)[0] == "actual-ipa-differs-from-labelled-evidence"
     assert assess({"ipa": None}, sample)[0] == "actual-ipa-not-pinned"
     assert assess({"ipa": "kənˈdʌkt"}, None)[0] == "missing-evidence-record"
+    assert broad_ipa_key("pʰɑːs") == broad_ipa_key("pɑːs")
+    assert broad_ipa_key("pæs") != broad_ipa_key("pɑːs")
+    assert broad_ipa_key("ˈd͡ʒɒn") == broad_ipa_key("ˈdʒɒn")
     main()
