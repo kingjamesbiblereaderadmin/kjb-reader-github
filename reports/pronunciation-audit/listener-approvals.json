@@ -1,14 +1,13 @@
 {
   "schema_version": 1,
   "updated": "2026-12-17",
-  "instructions": "Current listener approvals only. Biblical names: Oxford Self-Pronouncing Bible. Ordinary words: Wiktionary and OED, British pronunciation. Test contextual variants and use en-GB-RyanNeural. Save and verify each approval. Prior cycle archived at reports/pronunciation-audit/listener-approvals-archive-2026-12-17.json.",
+  "instructions": "Current listener approvals only. Biblical names: Oxford Self-Pronouncing Bible. Ordinary words: Wiktionary only, British pronunciation. Test contextual variants and use en-GB-RyanNeural. Save and verify each approval. Prior cycle archived at reports/pronunciation-audit/listener-approvals-archive-2026-12-17.json.",
   "entries": {},
   "pending_reconciliation": {},
   "retest_policy": {
     "reference_names": "Oxford Self-Pronouncing Bible",
     "reference_ordinary": [
-      "Wiktionary",
-      "OED"
+      "Wiktionary"
     ],
     "voice": "en-GB-RyanNeural",
     "list_size": 1000,
