@@ -311,8 +311,11 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "buyer": "ˈbaɪə",
   "cake": "keɪk",
   "calm": "kɑːm",
+  // Wiktionary RP calf, calve, calves; calveth is derived from calve + -eth (/ɪθ/).
+  "calf": "kɑːf",
   "calve": "kɑːv",
   "calves": "kɑːvz",
+  "calveth": "ˈkɑːvɪθ",
   "canker": "ˈkæŋkə",
   "cared": "kɛəd",
   "carelessly": "ˈkɛələsli",
