@@ -10753,8 +10753,7 @@
     },
     "calve": {
       "status": "approved",
-      "mode": "respelling",
-      "respelling": "carve",
+      "mode": "default",
       "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
