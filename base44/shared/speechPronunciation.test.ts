@@ -165,7 +165,7 @@ test('calf family uses consistent silent L and RP vowel in every context', () =>
     assert.ok(speak(word).includes(phoneme(word, ipa)), word);
   }
   for (const phrase of ['when the hinds do calve', 'maketh the hinds to calve', 'their cow calveth', 'the calves of our lips']) {
-    const word = phrase.match(/\\b(?:calve|calves|calveth)\\b/)[0];
+    const word = phrase.match(/\b(?:calve|calves|calveth)\b/)[0];
     assert.ok(speak(phrase).includes(phoneme(word, IPA_NAMES[word])), phrase);
   }
 });
