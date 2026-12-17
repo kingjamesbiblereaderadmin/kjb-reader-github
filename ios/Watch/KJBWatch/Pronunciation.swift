@@ -115,7 +115,7 @@ enum Pronunciation {
             let next2 = index + 2 < words.count ? words[index + 2] : ""
             var said: String? = tables.respelled[lower]
             if said == nil, senseWords.contains(lower) {
-                let candidate = say(lower, prev, next, next2, before)
+                let candidate = say(lower, prev, next, next2, before, String(out.dropFirst(sourcePrefix.count)))
                 if candidate != lower { said = candidate }
             }
             if let said {
@@ -214,7 +214,9 @@ enum Pronunciation {
     }
 
     /// Which sense the verse settles, from the words either side.
-    private static func say(_ word: String, _ prev: String, _ next: String, _ next2: String, _ before: String) -> String {
+    private static func say(_ word: String, _ prev: String, _ next: String, _ next2: String, _ before: String, _ after: String) -> String {
+        func preceding(_ pattern: String) -> Bool { before.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
+        func following(_ pattern: String) -> Bool { after.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
         switch word {
         // read: present "reed", past "red"
         case "read":
@@ -273,38 +275,29 @@ enum Pronunciation {
             return "teerz"
         // wound: an injury is woond, "wound about" is the past of wind
         case "wound":
-            // "wound him up" is the past of wind; a wound to the body is
-            // "woond". The two-word and three-word cues preserve that distinction.
-            return ["about", "round", "roundabout", "up"].contains(next)
-                || next2 == "up"
-                || (next == "it" && next2 == "in") ? "wownd" : "woond"
+            return following(#"^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b"#) ? "wownd" : "woond"
         case "wounds": return "woondz"
         // -ed words the AV gives a syllable of their own
         case "blessed":
-            // Past-tense "the LORD blessed them" is one syllable. The
-            // adjectival "a blessed hope" keeps the two-syllable form.
-            let adjectiveLead = ["a", "an", "the", "my", "thy", "his", "her",
-                                 "our", "your", "their", "most", "more", "very"].contains(prev)
-            let copulaNext = ["be", "is", "are", "was", "were"].contains(next)
-            let pastAux = ["have", "hast", "has", "hath", "had", "having"].contains(prev)
-            return pastAux || copulaNext || !adjectiveLead ? "blest" : "bless-ed"
+            if preceding(#"\b(?:have|hast|has|hath|had|having)\s+(?:(?:not|already|also|thus)\s+)?$"#) { return "blest" }
+            if preceding(#"\b(?:a|an|the|most|thy|my|his|her|our|your)\s*$"#) { return "bless-ed" }
+            if preceding(#"\b(?:be|am|is|are|art|was|were|being)\s*$"#) { return "bless-ed" }
+            if following(#"^\s*(?:be|is|are|art|shall|shalt|of|above|for|in|with)\b"#) { return "bless-ed" }
+            if preceding(#"\bcall(?:ed)?\s+(?:me|us|them|him|her|you|thee)\s*$"#) { return "bless-ed" }
+            return "blest"
         case "blessedness": return "bless-ed-ness"
         case "learned":
-            if ["have", "hast", "has", "hath", "had", "having", "never", "ye", "we", "they", "he", "she", "i", "thou"].contains(prev) { return "learnd" }
-            if ["a", "an", "the", "was", "were", "is", "are", "being", "most", "very", "more"].contains(prev) { return "learn-ed" }
-            if ["in", "of", "man", "men"].contains(next) { return "learn-ed" }
-            return "learnd"
+            if preceding(#"\b(?:have|hast|has|hath|had|having)\s+(?:not\s+|never\s+)?$"#) { return "learnd" }
+            if preceding(#"\b(?:am|is|are|art|was|were|being)\s+(?:not\s+)?$"#) { return "learn-ed" }
+            if preceding(#"\b(?:a|an|the|most|very|more)\s*$"#) { return "learn-ed" }
+            return following(#"^\s*(?:in|man|men)\b"#) ? "learn-ed" : "learnd"
         // Keep the spelling intact so the pinned NAY-kid supplies the sound.
         case "naked": return word
         case "cursed":
-            // The verb ("the Philistine cursed David") is one syllable;
-            // the adjective/passive participle ("a cursed thing", "is cursed")
-            // retains the extra syllable.
-            let adjectiveLead = ["a", "an", "the", "this", "that", "his", "her",
-                                 "their", "thy", "my", "your", "our", "is", "are",
-                                 "was", "were", "be", "been", "being", "art", "most", "very"].contains(prev)
-                || ["be", "is", "are", "was", "were"].contains(next)
-            return adjectiveLead ? "curs-ed" : word
+            if preceding(#"\b(?:have|hast|has|hath|had|having)\s+(?:not\s+)?$"#) { return "curst" }
+            if following(#"^\s*(?:be|is|are|art|shall|shalt|thing|things|children|above|from)\b"#) { return "curs-ed" }
+            if preceding(#"\b(?:a|an|the|be|am|is|are|art|was|were|being)\s*$"#) { return "curs-ed" }
+            return "curst"
         case "aged":
             return "ay-jid"
         case "crooked": return "crook-ed"

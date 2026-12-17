@@ -439,7 +439,7 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "concupiscence": "kənˈkjuːpɪsəns",
   "condemn": "kənˈdɛm",
   "condescend": "ˌkɒndɪˈsɛnd",
-  "conduct": "ˈkɒndʌkt",
+  "conduct": "kənˈdʌkt",
   "conferred": "kənˈfɜːd",
   "confidence": "ˈkɒnfɪdəns",
   "confident": "ˈkɒnfɪdənt",
