@@ -505,10 +505,14 @@ struct VisionChapterPicker: View {
                 // itself rather than only in the shrunken window title.
                 Text(book.fullName)
                     .visionAppFont(22, bold: true)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
                 Text("Choose a chapter")
                     .visionAppFont(15)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button("\(chapter)") { open(Place(abbr: book.abbr, chapter: chapter)) }
