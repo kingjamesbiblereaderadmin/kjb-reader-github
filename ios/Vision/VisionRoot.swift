@@ -480,6 +480,7 @@ struct VisionChapterPicker: View {
                             .contentShape(Rectangle())
                     }
                 }
+                .padding(.top, 16)
             }
             .padding()
         }
