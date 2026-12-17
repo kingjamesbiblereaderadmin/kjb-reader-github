@@ -800,3 +800,78 @@ test('native Swift dispatch covers every shared contextual word and the seven re
     assert.ok(speak(phrase).toLowerCase().includes(phoneme(alias, pins[alias]).toLowerCase()), phrase);
   }
 });
+
+
+test('derived archaic RP verb forms are pinned throughout all 66 books', () => {
+  const expected = {
+  "ceaseth": "ˈsiːsɪθ",
+  "chargest": "ˈtʃɑːdʒɪst",
+  "chastenest": "ˈtʃeɪsənɪst",
+  "chasteneth": "ˈtʃeɪsənɪθ",
+  "chastiseth": "tʃæˈstaɪzɪθ",
+  "cherisheth": "ˈtʃɛrɪʃɪθ",
+  "choosest": "ˈtʃuːzɪst",
+  "chooseth": "ˈtʃuːzɪθ",
+  "clothest": "ˈkləʊðɪst",
+  "concealeth": "kənˈsiːlɪθ",
+  "concerneth": "kənˈsɜːnɪθ",
+  "condemnest": "kənˈdɛmɪst",
+  "condemneth": "kənˈdɛmɪθ",
+  "confirmeth": "kənˈfɜːmɪθ",
+  "continueth": "kənˈtɪnjuːɪθ",
+  "crownest": "ˈkraʊnɪst",
+  "crowneth": "ˈkraʊnɪθ",
+  "cuttest": "ˈkʌtɪst",
+  "cutteth": "ˈkʌtɪθ",
+  "darkeneth": "ˈdɑːkənɪθ",
+  "decayeth": "dɪˈkeɪɪθ",
+  "defendest": "dɪˈfɛndɪst",
+  "delayeth": "dɪˈleɪɪθ",
+  "denieth": "dɪˈnaɪɪθ",
+  "departeth": "dɪˈpɑːtɪθ",
+  "descendeth": "dɪˈsɛndɪθ",
+  "deserveth": "dɪˈzɜːvɪθ",
+  "disappointeth": "dɪsəˈpɔɪntɪθ",
+  "dissolvest": "dɪˈzɒlvɪst",
+  "divideth": "dɪˈvaɪdɪθ",
+  "doubteth": "ˈdaʊtɪθ",
+  "dreameth": "ˈdriːmɪθ",
+  "drieth": "ˈdraɪɪθ",
+  "driveth": "ˈdraɪvɪθ",
+  "endeth": "ˈɛndɪθ",
+  "enlargeth": "ɪnˈlɑːdʒɪθ",
+  "establisheth": "ɪˈstæblɪʃɪθ",
+  "exerciseth": "ˈɛksəsaɪzɪθ",
+  "fashioneth": "ˈfæʃənɪθ",
+  "fighteth": "ˈfaɪtɪθ"
+};
+  const pins = nativePronunciationTables().ipa;
+  const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
+  assert.equal(files.length, 66);
+  const found = new Set();
+  const pattern = new RegExp('\\b(?:' + Object.keys(expected).join('|') + ')\\b', 'gi');
+  for (const [word, ipa] of Object.entries(expected)) {
+    assert.equal(pins[word], ipa, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+  for (const file of files) {
+    const book = JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
+    for (const chapter of book) for (const verse of chapter) {
+      if (!verse.n || !verse.t) continue;
+      const matches = [...normalizeSpeechText(verse.t).matchAll(pattern)];
+      if (!matches.length) continue;
+      const ssml = speak(verse.t).toLowerCase();
+      const counts = {};
+      for (const match of matches) {
+        const word = match[0].toLowerCase();
+        found.add(word);
+        counts[word] = (counts[word] || 0) + 1;
+      }
+      for (const [word, count] of Object.entries(counts)) {
+        assert.ok(ssml.split(phoneme(word, expected[word]).toLowerCase()).length - 1 >= count, file + ':' + verse.n + ' ' + word);
+      }
+    }
+  }
+  assert.deepEqual([...found].sort(), Object.keys(expected).sort());
+});
