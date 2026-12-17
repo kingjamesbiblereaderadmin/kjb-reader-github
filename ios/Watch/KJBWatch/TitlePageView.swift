@@ -19,7 +19,7 @@ struct TitlePageView: View {
     // Owner 2026-12-05: Continue carries the page on into the first chapter of
     // the book it stands in front of, the way the reader carries on.
     @EnvironmentObject private var nav: Nav
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.speed) private var speed = 4
     @AppStorage(Pref.continueOn) private var continueOn = true
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
     /// The lines this page prints, in the words of the front matter.
@@ -35,13 +35,6 @@ struct TitlePageView: View {
     // (or any following line) out of alignment with the spoken highlight.
     private var visibleLines: [String] {
         lines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    }
-
-    /// Larger vertical breaks separate the printed title-page sections.
-    /// The wording and reading order remain untouched.
-    private func sectionGapBefore(_ index: Int, testament key: String) -> CGFloat {
-        let starts = key == "old" ? [2, 4, 7, 8] : [2, 5, 8]
-        return starts.contains(index) ? 18 : (index == 0 ? 0 : 5)
     }
 
     /// The chapter the page stands in front of.
@@ -70,19 +63,16 @@ struct TitlePageView: View {
         VStack(spacing: 4) {
         ScrollViewReader { proxy in
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(spacing: 0) {
                 switch target {
-                case .testament(let key):
+                case .testament:
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(line)
-                            .padding(.top, sectionGapBefore(index, testament: key))
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 2)
                             .id(index)
-                            // Owner 2026-12-05: the line being read lights, so the
-                            // eye knows where the voice is on the page.
                             .background(
                                 RoundedRectangle(cornerRadius: 3)
                                     .fill(speech.spoken == .frontLine(index)
@@ -96,14 +86,20 @@ struct TitlePageView: View {
                             .tracking(2)
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
-                        Text(book.name)
+                            .background(speech.spoken == .frontLine(0) ? Color.accentColor.opacity(0.30) : Color.clear)
+                            .id(0)
+                        Text(book.fullName)
                             .kjbFont(20, bold: true)
                             .foregroundColor(book.ot ? .orange : .pink)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
+                            .background(speech.spoken == .frontLine(1) ? Color.accentColor.opacity(0.30) : Color.clear)
+                            .id(1)
                         Text("\(book.chapters) \(book.chapters == 1 ? "Chapter" : "Chapters")")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
+                            .background(speech.spoken == .frontLine(2) ? Color.accentColor.opacity(0.30) : Color.clear)
+                            .id(2)
                         Rectangle()
                             .fill(Color.accentColor)
                             .frame(width: 40, height: 1)
@@ -124,7 +120,7 @@ struct TitlePageView: View {
         // read while the screen sits still at the top.
         .onChange(of: speech.spoken) { spoken in
             guard case .frontLine(let index) = spoken else { return }
-            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+            withTransaction(Transaction(animation: nil)) { proxy.scrollTo(index, anchor: .center) }
         }
         }
         HStack(spacing: 8) {

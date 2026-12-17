@@ -93,7 +93,7 @@ struct ReaderView: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    @AppStorage(Pref.speed) private var speed = 5
+    @AppStorage(Pref.speed) private var speed = 4
     // (see onAppear: a speed stored above six is brought back inside the
     // watch's range)
     @AppStorage(Pref.continueOn) private var continueOn = true
@@ -182,9 +182,6 @@ struct ReaderView: View {
     }
 
     var body: some View {
-        // Owner 2026-12-04: the words take the whole screen and scroll beneath
-        // the strip and the clock, the way the main menu scrolls under the
-        // watch's clock, instead of being pushed down by a reserved bar.
         reading
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 2) {
@@ -194,16 +191,9 @@ struct ReaderView: View {
                     if testamentPage == nil { heading }
                     playerBar
                 }
-                .padding(.horizontal, 1)
-                // Owner 2026-12-04: watchOS keeps its own clock and offers no
-                // way to hide it. The material still runs to the very top so no
-                // blank band appears, but the heading starts below the clock
-                // rather than under it, so the two never overlap.
-                .padding(.top, 34)
                 .padding(.bottom, 2)
                 .background(.ultraThinMaterial)
             }
-            .ignoresSafeArea(edges: .top)
         // Owner 2026-12-04: the New Testament title page takes the screen after
         // Malachi 4, and Matthew 1 follows it.
         .overlay {
@@ -215,9 +205,8 @@ struct ReaderView: View {
                     ))
             }
         }
-        // Owner 2026-12-04: the system bar is hidden so the player and the back
-        // button share one row above the words instead of crowding the text.
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarBackButtonHidden(false)
         // Owner 2026-12-04: leaving the reader, by the back button or by the
         // swipe, stops the voice. Opening the verse sheet is not leaving.
         .onAppear { readerVisible = true }
@@ -531,11 +520,11 @@ struct ReaderView: View {
         VStack(spacing: 6) {
             ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 6) {
+                VStack(spacing: 0) {
                     // Owner 2026-12-05: this copy of the title page follows the
                     // voice down its lines too, so both ways of opening it behave
                     // the same and neither reads off the bottom of the watch.
-                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
+                    ForEach(Array(testamentReadingLines(key).enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
@@ -550,9 +539,6 @@ struct ReaderView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                // The first line begins below the fixed clock strip; later
-                // lines can scroll underneath that strip.
-                .padding(.top, 42)
                 .padding(.bottom, 10)
             }
             .onChange(of: jumpToTopRequest) { _ in
@@ -562,7 +548,7 @@ struct ReaderView: View {
             }
             .onChange(of: speech.spoken) { spoken in
                 guard case .frontLine(let index) = spoken else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+                withTransaction(Transaction(animation: nil)) { proxy.scrollTo(index, anchor: .center) }
             }
             }
             HStack(spacing: 8) {
@@ -592,12 +578,6 @@ struct ReaderView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.black)
-        // The strip and menu control are anchored to the physical top edge,
-        // in the Watch clock area, while the title text scrolls underneath.
-        .overlay(alignment: .top) {
-            testamentTimeStrip
-        }
-        .ignoresSafeArea(edges: .top)
         // Owner 2026-12-05: the page starts its own reading the moment it takes
         // the screen, line by line, instead of relying on a timer fired from the
         // chapter behind it. A stop from that chapter can land just after, so if
@@ -615,31 +595,10 @@ struct ReaderView: View {
         }
     }
 
-    private var testamentTimeStrip: some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .frame(height: 42)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-            }
-            .overlay(alignment: .topLeading) {
-                Button {
-                    speech.stop()
-                    nav.contentsSelector()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .semibold))
-                        .frame(width: 28, height: 28)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 5)
-                .padding(.top, 6)
-                .accessibilityLabel("Back to main menu")
-            }
-            .frame(maxWidth: .infinity)
-            .allowsHitTesting(true)
+    private func testamentReadingLines(_ key: String) -> [String] {
+        store.front.testamentLines(key).filter {
+            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
     }
 
     /// Owner 2026-12-05: a page that took the screen by itself reads even if the
@@ -654,7 +613,7 @@ struct ReaderView: View {
         speech.stop()
         // Numbered, so each line lights as it is read; Continue then carries
         // on into the first chapter.
-        speech.read(lines: store.front.testamentLines(key), speed: speed, numbered: true) {
+        speech.read(lines: testamentReadingLines(key), speed: speed, numbered: true) {
             // A manual Next/Back cancels this hand-off; only a naturally
             // completed title-page narration may continue into the chapter.
             guard narrationGeneration == request, testamentPage == key else { return }
@@ -1008,7 +967,7 @@ struct ReaderView: View {
                     } else if currentHeight > screenHeight, screenHeight > 0 {
                         let lineHeight = size * 1.25
                         // Keep the spoken line at its current reading position.
-                        let index = max(0, floor(CGFloat(speech.meter.value) * currentHeight / lineHeight) - 1)
+                        let index = max(0, floor(CGFloat(speech.meter.value) * currentHeight / lineHeight))
                         let anchor = index * lineHeight / (currentHeight - screenHeight)
                         withTransaction(transaction) {
                             proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
@@ -1038,8 +997,7 @@ struct ReaderView: View {
                             }
                         } else if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
-                            // Retain the same one-line delay after the lazy row has its final layout.
-                            let index = max(0, floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight) - 1)
+                            let index = max(0, floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight))
                             let anchor = index * lineHeight / (laidOutHeight - screenHeight)
                             withTransaction(transaction) {
                                 proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
@@ -1191,7 +1149,7 @@ struct ReaderView: View {
                 // text moves up one line, keeping the lit line at the top.
                 let lineHeight = size * 1.25
                 // Scroll only after the voice has moved on to the next line.
-                let index = max(0, floor(CGFloat(value) * height / lineHeight) - 1)
+                let index = max(0, floor(CGFloat(value) * height / lineHeight))
                 guard Double(index) != followed else { return }
                 followed = Double(index)
                 let anchor = index * lineHeight / (height - screenHeight)
@@ -1221,11 +1179,6 @@ struct ReaderView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        // Owner 2026-12-04: the system bar goes, so the words run up under the
-        // watch's own clock instead of a reserved bar holding that height.
-        .toolbar(.hidden, for: .navigationBar)
-        // Owner 2026-12-04: the player sits at the top of the screen beside the
-        // back button, so the words keep the whole screen below it.
         .sheet(item: $picked) { verse in
             VerseActions(place: place, verse: verse) { start in
                 picked = nil

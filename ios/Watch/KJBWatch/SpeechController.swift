@@ -380,6 +380,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let table: [Float] = [0.40, 0.50, 0.55, 0.60]
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
+        #elseif os(watchOS)
+        let table: [Float] = [0.30, 0.40, 0.50, 0.60]
+        return table[min(4, max(1, requested)) - 1]
         #else
         let speed = min(6, max(1, requested))
         let table: [Float] = [0.30, 0.40, 0.50, 0.60, 0.65, 1.00]
@@ -390,9 +393,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// UTF-16 offsets are required for AVSpeechSynthesizer callback ranges.
     private func wordStarts(_ text: String) -> [Int] {
+        #if os(watchOS)
+        // Match spoken tokens in both strings. A printed ¶ or standalone
+        // punctuation occupies space but must not advance the word index.
+        let pattern = #"[\p{L}\p{N}]\S*"#
+        #else
+        let pattern = #"\S+"#
+        #endif
         let length = (text as NSString).length
         guard length > 0,
-              let regex = try? NSRegularExpression(pattern: #"\S+"#) else { return [] }
+              let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         return regex.matches(in: text, range: NSRange(location: 0, length: length))
             .map { $0.range.location }
     }
@@ -409,6 +419,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// Builds the speech string and cue map together. All offsets are NSString
     /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
+    #if os(watchOS)
+    private var useFullWatchPronunciation: Bool {
+        UserDefaults.standard.bool(forKey: "watchFullPronunciation")
+    }
+    #endif
+
     #if os(tvOS)
     private var useFullTVPronunciation: Bool {
         UserDefaults.standard.bool(forKey: "tvFullPronunciation")
@@ -448,7 +464,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 .split(whereSeparator: { $0.isWhitespace })
                 .joined(separator: " ")
             #elseif os(watchOS)
-            let corrected = Pronunciation.matched(trimmed).string
+            let corrected = useFullWatchPronunciation
+                ? Pronunciation.matched(trimmed).string
+                : Pronunciation.spoken(trimmed)
             #else
             let corrected = Pronunciation.matched(trimmed).string
             #endif
@@ -492,6 +510,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 } else {
                     text += "\n"
                 }
+                #elseif os(watchOS)
+                // Printed title lines already have individual cues. Avoid
+                // inserting an audible ellipsis at each visual line break.
+                if case .heading = kind, !".!?;:…".contains(final) { text += "." }
                 #else
                 if !".!?;:…".contains(final) { text += " …" }
                 #endif
@@ -657,7 +679,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let visionVoice = visionSystemVoice
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
-            #if os(tvOS)
+            #if os(watchOS)
+            let made = useFullWatchPronunciation
+                ? AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
+                : AVSpeechUtterance(string: string)
+            #elseif os(tvOS)
             let made = useFullTVPronunciation
                 ? AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
                 : AVSpeechUtterance(string: string)
@@ -668,7 +694,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             #if os(visionOS)
             made.voice = visionVoice
             #elseif os(watchOS)
-            made.voice = Self.watchVoice()
+            made.voice = Self.standardBritishVoice() ?? Self.watchVoice()
             #elseif os(tvOS)
             #if targetEnvironment(simulator)
             made.voice = Self.britishVoice()
@@ -960,11 +986,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let cue = cues[low]
         let offset = max(0, range.location - cue.range.location)
         let word = cue.spokenWords.lastIndex(where: { $0 <= offset }) ?? 0
+        #if os(watchOS)
+        // Lead the wrapped-line transition by one word within the same
+        // verse only. Never anticipate the next verse or skip a cue's start.
+        let displayWord: Int
+        if case .verse = cue.kind, low == litCue, word > 0 {
+            displayWord = word + 1
+        } else {
+            displayWord = word
+        }
+        #else
+        let displayWord = word
+        #endif
         let displayOffset: Int
         if cue.displayWords.isEmpty {
             displayOffset = 0
         } else {
-            displayOffset = cue.displayWords[min(word, cue.displayWords.count - 1)]
+            displayOffset = cue.displayWords[min(displayWord, cue.displayWords.count - 1)]
         }
 
         voiceProgress = true
