@@ -144,6 +144,7 @@ function splitOneEst(word: string) {
 export function splitEstVerbs(text, hasIpa) {
   return text.replace(/\b([A-Za-z]{2,}est)\b/g, (word) => {
     if (hasIpa(word)) return word;
+    if (MODERN_EST.has(word.toLowerCase())) return word;
     const listed = EST_VERBS[word.toLowerCase()];
     return listed ? listed.replace(/^(.+)-est$/, (_all, stem) => `${repairVerbStem(stem)}-est`) : splitOneEst(word);
   });
