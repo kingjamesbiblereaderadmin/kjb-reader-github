@@ -55,9 +55,9 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # build on the existing results branch so earlier passes are kept
           if git fetch origin "$BR" 2>/dev/null; then BASE=FETCH_HEAD; else BASE=HEAD; fi
-          git stash -u -q || true
-          git checkout -q -B "$BR" "$BASE"
-          git stash pop -q || true
+          mkdir -p /tmp/out && cp -r reports/pronunciation-audit/wiktionary-* /tmp/out/ 2>/dev/null || true
+          git checkout -q -f -B "$BR" "$BASE"
+          cp -r /tmp/out/. reports/pronunciation-audit/ 2>/dev/null || true
           git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-rp-roots.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Wiktionary RP evidence run ($MODE)"
           git push -f origin "$BR"
