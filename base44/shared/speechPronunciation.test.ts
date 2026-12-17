@@ -457,7 +457,7 @@ test('desert and deserts retain the context-selected RP pins in every PCE verse'
     assert.equal(pins[token], ipa);
   }
   const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
-  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\\.json$/.test(name));
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
   assert.equal(files.length, 66);
   const recompense = new Set(['PSA:28:4', 'EZK:7:27']);
   const found = new Set();
@@ -466,11 +466,11 @@ test('desert and deserts retain the context-selected RP pins in every PCE verse'
     const book = JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
     for (let c = 0; c < book.length; c++) for (const v of book[c]) {
       if (!v.n || !v.t) continue;
-      const matches = [...normalizeSpeechText(v.t).matchAll(/\\bdesert(s?)\\b/gi)];
+      const matches = [...normalizeSpeechText(v.t).matchAll(/\bdesert(s?)\b/gi)];
       if (!matches.length) continue;
       const ref = file.slice(0,3) + ':' + (c+1) + ':' + v.n;
       const expected = matches.map(m => (recompense.has(ref) ? 'dessert' : 'dezert') + m[1].toLowerCase());
-      const actual = [...speechText(v.t).text.matchAll(/\\b(?:dezert|dessert)s?\\b/gi)].map(m=>m[0].toLowerCase());
+      const actual = [...speechText(v.t).text.matchAll(/\b(?:dezert|dessert)s?\b/gi)].map(m=>m[0].toLowerCase());
       assert.deepEqual(actual, expected, ref);
       for (const token of expected) assert.ok(speak(v.t).toLowerCase().includes(phoneme(token, pins[token]).toLowerCase()), ref + ' ' + token);
       if (recompense.has(ref)) found.add(ref);
