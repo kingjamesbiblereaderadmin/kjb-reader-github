@@ -1296,13 +1296,39 @@ private extension View {
 
 
 @available(visionOS 2.0, *)
+private struct VisionWordOffset: TextAttribute {
+    let offset: Int
+}
+
+@available(visionOS 2.0, *)
 private struct VisionSpokenVerse: View {
     let text: AttributedString
     @ObservedObject var meter: SpeechMeter
     let prefixCount: Int
 
+    // Tag displayed words with their UTF-16 offsets, not glyph counts.
+    // Ligatures and styled runs can have fewer glyphs than source characters.
+    private var taggedText: Text {
+        var result = Text("")
+        var start = text.characters.startIndex
+        var offset = 0
+        while start < text.characters.endIndex {
+            var end = text.characters.index(after: start)
+            if !text.characters[start].isWhitespace {
+                while end < text.characters.endIndex, !text.characters[end].isWhitespace {
+                    end = text.characters.index(after: end)
+                }
+            }
+            let chunk = AttributedString(text[start..<end])
+            result = result + Text(chunk).customAttribute(VisionWordOffset(offset: offset))
+            offset += String(chunk.characters).utf16.count
+            start = end
+        }
+        return result
+    }
+
     var body: some View {
-        Text(text)
+        taggedText
             .textRenderer(VisionLineRenderer(offset: meter.characterOffset + prefixCount))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1313,16 +1339,25 @@ private struct VisionLineRenderer: TextRenderer {
     let offset: Int
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        var start = 0
-        for line in layout {
-            let count = line.reduce(0) { total, run in total + run.count }
-            if offset >= start && offset < start + max(1, count) {
+        // Select the rendered line containing the latest spoken word.
+        var active = 0
+        var best = -1
+        for (index, line) in layout.enumerated() {
+            for run in line {
+                if let tag = run[VisionWordOffset.self],
+                   tag.offset <= offset, tag.offset > best {
+                    best = tag.offset
+                    active = index
+                }
+            }
+        }
+        for (index, line) in layout.enumerated() {
+            if index == active {
                 let rect = line.typographicBounds.rect.insetBy(dx: -2, dy: -1)
                 context.fill(Path(roundedRect: rect, cornerRadius: 4),
                              with: .color(Color.accentColor.opacity(0.28)))
             }
             context.draw(line)
-            start += count
         }
     }
 }
