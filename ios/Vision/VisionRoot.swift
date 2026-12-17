@@ -639,13 +639,17 @@ struct VisionReader: View {
                                                   ? Color.accentColor.opacity(0.30) : Color.clear)
                                     )
                             }
-                            Text(cachedVerse(verse))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .fill(speech.active && speech.spoken == .verse(verse.n)
-                                              ? Color.accentColor.opacity(0.28) : Color.clear)
-                                )
+                            if speech.active && speech.spoken == .verse(verse.n) {
+                                if #available(visionOS 2.0, *) {
+                                    VisionSpokenVerse(text: cachedVerse(verse), meter: speech.meter,
+                                                       prefixCount: String(verse.n).count + 1)
+                                } else {
+                                    Text(cachedVerse(verse))
+                                        .background(Color.accentColor.opacity(0.28))
+                                }
+                            } else {
+                                Text(cachedVerse(verse))
+                            }
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
@@ -1305,4 +1309,37 @@ private struct VisionTap: ViewModifier {
 
 private extension View {
     func visionTap() -> some View { modifier(VisionTap()) }
+}
+
+
+@available(visionOS 2.0, *)
+private struct VisionSpokenVerse: View {
+    let text: AttributedString
+    @ObservedObject var meter: SpeechMeter
+    let prefixCount: Int
+
+    var body: some View {
+        Text(text)
+            .textRenderer(VisionLineRenderer(offset: meter.characterOffset + prefixCount))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+@available(visionOS 2.0, *)
+private struct VisionLineRenderer: TextRenderer {
+    let offset: Int
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        var start = 0
+        for line in layout {
+            let count = line.reduce(0) { total, run in total + run.count }
+            if offset >= start && offset < start + max(1, count) {
+                let rect = line.typographicBounds.rect.insetBy(dx: -2, dy: -1)
+                context.fill(Path(roundedRect: rect, cornerRadius: 4),
+                             with: .color(Color.accentColor.opacity(0.28)))
+            }
+            context.draw(line)
+            start += count
+        }
+    }
 }
