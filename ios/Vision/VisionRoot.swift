@@ -43,7 +43,7 @@ struct VisionRoot: View {
                             Button("About") { page = .about }
                                 .visionTap()
                                 .keyboardShortcut("i", modifiers: .command)
-                            Button("Text") { page = .text }
+                            Button("Font Settings") { page = .text }
                                 .visionTap()
                                 .keyboardShortcut(",", modifiers: .command)
                         }
@@ -51,7 +51,7 @@ struct VisionRoot: View {
                             Button("Title Page") { testament = "old" }
                                 .visionTap()
                             ForEach(store.books.filter { $0.ot }) { b in
-                                Button(b.name) { book = b }
+                                Button(b.name) { testament = nil; testamentCarry = false; carryOnOpen = false; book = b }
                                     .lineLimit(1)
                                     .visionTap()
                             }
@@ -60,7 +60,7 @@ struct VisionRoot: View {
                             Button("Title Page") { testament = "new" }
                                 .visionTap()
                             ForEach(store.books.filter { !$0.ot }) { b in
-                                Button(b.name) { book = b }
+                                Button(b.name) { testament = nil; testamentCarry = false; carryOnOpen = false; book = b }
                                     .lineLimit(1)
                                     .visionTap()
                             }
@@ -74,6 +74,9 @@ struct VisionRoot: View {
                     if let book {
                         VisionChapterPicker(book: book, open: { picked in
                             place = picked
+                            testament = nil
+                            testamentCarry = false
+                            carryOnOpen = false
                             self.book = nil
                         }, close: { self.book = nil })
                     } else if let key = testament {
@@ -81,11 +84,11 @@ struct VisionRoot: View {
                                             carryOn: testamentCarry,
                                             carryDone: { testamentCarry = false },
                                             close: { testament = nil },
-                                            open: { picked in
+                                            open: { picked, autoplay in
                                                 testament = nil
                                                 book = nil
                                                 place = picked
-                                                carryOnOpen = true
+                                                carryOnOpen = autoplay
                                             })
                     } else {
                         VisionReader(place: place,
@@ -101,6 +104,7 @@ struct VisionRoot: View {
                                      },
                                      carryOn: carryOnOpen,
                                      carryDone: { carryOnOpen = false })
+                            .id(place.abbr + "-" + String(place.chapter))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -141,7 +145,7 @@ struct VisionTextView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 HStack {
-                    Text("Text").kjbFont(34, bold: true)
+                    Text("Font Settings").kjbFont(34, bold: true)
                     Spacer(minLength: 0)
                     Button("Done") { dismiss() }
                         .visionTap()
@@ -151,16 +155,13 @@ struct VisionTextView: View {
                     Text("Text size").kjbFont(20, bold: true)
                     HStack(spacing: 16) {
                         Button { fontStep = max(-2, fontStep - 1) } label: {
-                            disc("textformat.size.smaller")
+                            disc("minus")
                         }
                         .buttonStyle(.plain)
                         .hoverEffect(.highlight)
                         .disabled(fontStep <= -2)
-                        Text("Aa")
-                            .font(face.font(26 * ReaderType.scale(fontStep)))
-                            .frame(minWidth: 64)
                         Button { fontStep = min(6, fontStep + 1) } label: {
-                            disc("textformat.size.larger")
+                            disc("plus")
                         }
                         .buttonStyle(.plain)
                         .hoverEffect(.highlight)
@@ -281,7 +282,7 @@ struct VisionSearchView: View {
                     Text("Nothing found").foregroundStyle(.secondary)
                 }
                 ForEach(search.hits) { hit in
-                    Button { opened = hit.place } label: {
+                    Group {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(hit.reference)
                                 .kjbFont(15, bold: true)
@@ -301,7 +302,6 @@ struct VisionSearchView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .visionTap()
                 }
                 if search.searched && !search.hits.isEmpty {
                     Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
@@ -309,10 +309,7 @@ struct VisionSearchView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationDestination(item: $opened) { place in
-                VisionReader(place: place, chapters: {}, highlightVerse: place.verse,
-                                 highlightTerm: lastSearch)
-            }
+
             .scrollIndicators(.visible)
             .navigationTitle("Search")
             // Owner 2026-12-04: the term goes with the results, so returning to
@@ -352,7 +349,7 @@ struct VisionTestamentView: View {
     var carryOn: Bool = false
     var carryDone: () -> Void = {}
     let close: () -> Void
-    let open: (Place) -> Void
+    let open: (Place, Bool) -> Void
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @AppStorage(Pref.fontStep) private var fontStep = 0
@@ -366,7 +363,7 @@ struct VisionTestamentView: View {
     // Keep spoken cue indexes identical to the Watch title page. Empty source
     // rows are layout spacing only; they must not shift the highlighted line.
     private var visibleLines: [String] {
-        lines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        lines.map { $0.replacingOccurrences(of: "¶", with: "").trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 
     private var first: Place { Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1) }
@@ -390,7 +387,7 @@ struct VisionTestamentView: View {
                         Button("Continue to \(store.reference(first.abbr, first.chapter))") {
                             speech.stop()
                             close()
-                            open(first)
+                            open(first, false)
                         }
                         .frame(minHeight: 44)
                     }
@@ -439,7 +436,7 @@ struct VisionTestamentView: View {
         speech.read(lines: visibleLines, speed: speed, numbered: true) {
             guard continueOn else { return }
             close()
-            open(first)
+            open(first, true)
         }
     }
 }
@@ -500,6 +497,7 @@ struct VisionReader: View {
     // Owner 2026-12-05: the saved pace, not a fixed 5. The reader was reading at
     // step 5 whatever the reader had chosen, which is why it sounded blazing.
     @AppStorage(Pref.speed) private var speed = 4
+    @AppStorage(Pref.continueOn) private var continueOn = true
     let chapters: () -> Void
     /// Owner 2026-12-05: after Malachi the testament's own title page is shown
     /// before Matthew, as the printed Bible has it.
@@ -889,13 +887,13 @@ struct VisionReader: View {
 
             Divider().frame(height: 16)
 
-            Button { changeFont(-1) } label: { barIcon("textformat.size.smaller") }
+            Button { changeFont(-1) } label: { barIcon("minus") }
                 .disabled(fontStep <= -2)
                 .help("Smaller text")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("-", modifiers: .command)
 
-            Button { changeFont(1) } label: { barIcon("textformat.size.larger") }
+            Button { changeFont(1) } label: { barIcon("plus") }
                 .disabled(fontStep >= 4)
                 .help("Larger text")
                 .hoverEffect(.highlight)
@@ -968,7 +966,7 @@ struct VisionReader: View {
                      before: before, after: after,
                      colophonLineCount: lines.count) {
             // Owner 2026-12-04: keep reading when a chapter ends.
-            guard let next = store.neighbour(of: place, step: 1) else { return }
+            guard continueOn, let next = store.neighbour(of: place, step: 1) else { return }
             // Owner 2026-12-05: the end of Malachi hands over to the New
             // Testament's title page rather than to Matthew.
             if place.abbr == "MAL", next.abbr == "MAT", next.chapter == 1 {
