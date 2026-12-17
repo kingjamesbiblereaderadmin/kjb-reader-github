@@ -1,0 +1,1725 @@
+{
+  "schema": 1,
+  "sourceCommit": "41fd4d7b",
+  "classification": "Derived phonemic readings; independent whole-form attestation and device playback not established.",
+  "forms": 132,
+  "inventoryOccurrences": 767,
+  "entries": [
+    {
+      "word": "considerest",
+      "ipa": "kənˈsɪdərɪst",
+      "root": "consider",
+      "rootRp": [
+        "/kənˈsɪd.ə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/consider",
+      "wordSource": "https://en.wiktionary.org/wiki/considerest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "considereth",
+      "ipa": "kənˈsɪdərɪθ",
+      "root": "consider",
+      "rootRp": [
+        "/kənˈsɪd.ə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/consider",
+      "wordSource": "https://en.wiktionary.org/wiki/considereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 9,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "coverest",
+      "ipa": "ˈkʌvərɪst",
+      "root": "cover",
+      "rootRp": [
+        "/ˈkʌvə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/cover",
+      "wordSource": "https://en.wiktionary.org/wiki/coverest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "covereth",
+      "ipa": "ˈkʌvərɪθ",
+      "root": "cover",
+      "rootRp": [
+        "/ˈkʌvə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/cover",
+      "wordSource": "https://en.wiktionary.org/wiki/covereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 27,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "criest",
+      "ipa": "ˈkraɪɪst",
+      "root": "cry",
+      "rootRp": [
+        "/kɹaɪ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/cry",
+      "wordSource": "https://en.wiktionary.org/wiki/criest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 5,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "crieth",
+      "ipa": "ˈkraɪɪθ",
+      "root": "cry",
+      "rootRp": [
+        "/kɹaɪ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/cry",
+      "wordSource": "https://en.wiktionary.org/wiki/crieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 17,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "deliverest",
+      "ipa": "dɪˈlɪvərɪst",
+      "root": "deliver",
+      "rootRp": [
+        "/dɪˈlɪv.ə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/deliver",
+      "wordSource": "https://en.wiktionary.org/wiki/deliverest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "delivereth",
+      "ipa": "dɪˈlɪvərɪθ",
+      "root": "deliver",
+      "rootRp": [
+        "/dɪˈlɪv.ə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/deliver",
+      "wordSource": "https://en.wiktionary.org/wiki/delivereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 13,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "desirest",
+      "ipa": "dɪˈzaɪərɪst",
+      "root": "desire",
+      "rootRp": [
+        "/dɪˈzaɪə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/desire",
+      "wordSource": "https://en.wiktionary.org/wiki/desirest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "desireth",
+      "ipa": "dɪˈzaɪərɪθ",
+      "root": "desire",
+      "rootRp": [
+        "/dɪˈzaɪə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/desire",
+      "wordSource": "https://en.wiktionary.org/wiki/desireth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 17,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "devoureth",
+      "ipa": "dɪˈvaʊərɪθ",
+      "root": "devour",
+      "rootRp": [
+        "/dɪˈvaʊə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/devour",
+      "wordSource": "https://en.wiktionary.org/wiki/devoureth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 10,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "discovereth",
+      "ipa": "dɪˈskʌvərɪθ",
+      "root": "discover",
+      "rootRp": [
+        "/dɪˈskʌvə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/discover",
+      "wordSource": "https://en.wiktionary.org/wiki/discovereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "dishonourest",
+      "ipa": "dɪsˈɒnərɪst",
+      "root": "dishonour",
+      "rootRp": [
+        "/dɪsˈɒnə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/dishonour",
+      "wordSource": "https://en.wiktionary.org/wiki/dishonourest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "dishonoureth",
+      "ipa": "dɪsˈɒnərɪθ",
+      "root": "dishonour",
+      "rootRp": [
+        "/dɪsˈɒnə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/dishonour",
+      "wordSource": "https://en.wiktionary.org/wiki/dishonoureth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "entereth",
+      "ipa": "ˈɛntərɪθ",
+      "root": "enter",
+      "rootRp": [
+        "/ˈɛntə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/enter",
+      "wordSource": "https://en.wiktionary.org/wiki/entereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 20,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "erreth",
+      "ipa": "ˈɜːrɪθ",
+      "root": "err",
+      "rootRp": [
+        "/ɜː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/err",
+      "wordSource": "https://en.wiktionary.org/wiki/erreth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "flourisheth",
+      "ipa": "ˈflʌrɪʃɪθ",
+      "root": "flourish",
+      "rootRp": [
+        "/ˈflʌɹ.ɪʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/flourish",
+      "wordSource": "https://en.wiktionary.org/wiki/flourisheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "foameth",
+      "ipa": "ˈfəʊmɪθ",
+      "root": "foam",
+      "rootRp": [
+        "/ˈfəʊ̯m/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/foam",
+      "wordSource": "https://en.wiktionary.org/wiki/foameth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "followeth",
+      "ipa": "ˈfɒləʊɪθ",
+      "root": "follow",
+      "rootRp": [
+        "/ˈfɒləʊ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/follow",
+      "wordSource": "https://en.wiktionary.org/wiki/followeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 15,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "forbeareth",
+      "ipa": "fɔːˈbɛərɪθ",
+      "root": "forbear",
+      "rootRp": [
+        "/fɔːˈbɛə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/forbear",
+      "wordSource": "https://en.wiktionary.org/wiki/forbeareth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "forbiddeth",
+      "ipa": "fəˈbɪdɪθ",
+      "root": "forbid",
+      "rootRp": [
+        "/fəˈbɪd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/forbid",
+      "wordSource": "https://en.wiktionary.org/wiki/forbiddeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "frustrateth",
+      "ipa": "frʌˈstreɪtɪθ",
+      "root": "frustrate",
+      "rootRp": [
+        "/fɹʌˈstɹeɪt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/frustrate",
+      "wordSource": "https://en.wiktionary.org/wiki/frustrateth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "gropeth",
+      "ipa": "ˈɡrəʊpɪθ",
+      "root": "grope",
+      "rootRp": [
+        "/ɡɹəʊp/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/grope",
+      "wordSource": "https://en.wiktionary.org/wiki/gropeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "hearest",
+      "ipa": "ˈhɪərɪst",
+      "root": "hear",
+      "rootRp": [
+        "/ˈhɪə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/hear",
+      "wordSource": "https://en.wiktionary.org/wiki/hearest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 11,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "heareth",
+      "ipa": "ˈhɪərɪθ",
+      "root": "hear",
+      "rootRp": [
+        "/ˈhɪə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/hear",
+      "wordSource": "https://en.wiktionary.org/wiki/heareth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 52,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "hearkeneth",
+      "ipa": "ˈhɑːkənɪθ",
+      "root": "hearken",
+      "rootRp": [
+        "/ˈhɑːk(ə)n/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/hearken",
+      "wordSource": "https://en.wiktionary.org/wiki/hearkeneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "heweth",
+      "ipa": "ˈhjuːɪθ",
+      "root": "hew",
+      "rootRp": [
+        "/hjuː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/hew",
+      "wordSource": "https://en.wiktionary.org/wiki/heweth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "hindereth",
+      "ipa": "ˈhɪndərɪθ",
+      "root": "hinder",
+      "rootRp": [
+        "/ˈhɪndə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/hinder",
+      "wordSource": "https://en.wiktionary.org/wiki/hindereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "honourest",
+      "ipa": "ˈɒnərɪst",
+      "root": "honour",
+      "rootRp": [
+        "/ˈɒnə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/honour",
+      "wordSource": "https://en.wiktionary.org/wiki/honourest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "honoureth",
+      "ipa": "ˈɒnərɪθ",
+      "root": "honour",
+      "rootRp": [
+        "/ˈɒnə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/honour",
+      "wordSource": "https://en.wiktionary.org/wiki/honoureth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 9,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "hurleth",
+      "ipa": "ˈhɜːlɪθ",
+      "root": "hurl",
+      "rootRp": [
+        "/hɜːl/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/hurl",
+      "wordSource": "https://en.wiktionary.org/wiki/hurleth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "knocketh",
+      "ipa": "ˈnɒkɪθ",
+      "root": "knock",
+      "rootRp": [
+        "/nɒk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/knock",
+      "wordSource": "https://en.wiktionary.org/wiki/knocketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "laugheth",
+      "ipa": "ˈlɑːfɪθ",
+      "root": "laugh",
+      "rootRp": [
+        "/lɑːf/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/laugh",
+      "wordSource": "https://en.wiktionary.org/wiki/laugheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "leaveneth",
+      "ipa": "ˈlɛvənɪθ",
+      "root": "leaven",
+      "rootRp": [
+        "/ˈlɛv.ən/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/leaven",
+      "wordSource": "https://en.wiktionary.org/wiki/leaveneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "licketh",
+      "ipa": "ˈlɪkɪθ",
+      "root": "lick",
+      "rootRp": [
+        "/lɪk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/lick",
+      "wordSource": "https://en.wiktionary.org/wiki/licketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "loatheth",
+      "ipa": "ˈləʊðɪθ",
+      "root": "loathe",
+      "rootRp": [
+        "/ləʊð/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/loathe",
+      "wordSource": "https://en.wiktionary.org/wiki/loatheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "lodgest",
+      "ipa": "ˈlɒdʒɪst",
+      "root": "lodge",
+      "rootRp": [
+        "/lɒd͡ʒ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/lodge",
+      "wordSource": "https://en.wiktionary.org/wiki/lodgest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "lodgeth",
+      "ipa": "ˈlɒdʒɪθ",
+      "root": "lodge",
+      "rootRp": [
+        "/lɒd͡ʒ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/lodge",
+      "wordSource": "https://en.wiktionary.org/wiki/lodgeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "mockest",
+      "ipa": "ˈmɒkɪst",
+      "root": "mock",
+      "rootRp": [
+        "/mɒk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/mock",
+      "wordSource": "https://en.wiktionary.org/wiki/mockest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "mocketh",
+      "ipa": "ˈmɒkɪθ",
+      "root": "mock",
+      "rootRp": [
+        "/mɒk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/mock",
+      "wordSource": "https://en.wiktionary.org/wiki/mocketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 5,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "mourneth",
+      "ipa": "ˈmɔːnɪθ",
+      "root": "mourn",
+      "rootRp": [
+        "/mɔːn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/mourn",
+      "wordSource": "https://en.wiktionary.org/wiki/mourneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 11,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "nourisheth",
+      "ipa": "ˈnʌrɪʃɪθ",
+      "root": "nourish",
+      "rootRp": [
+        "/ˈnʌɹ.ɪʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/nourish",
+      "wordSource": "https://en.wiktionary.org/wiki/nourisheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "occupieth",
+      "ipa": "ˈɒkjʊpaɪɪθ",
+      "root": "occupy",
+      "rootRp": [
+        "/ˈɒkjʊpaɪ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/occupy",
+      "wordSource": "https://en.wiktionary.org/wiki/occupieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "openest",
+      "ipa": "ˈəʊpənɪst",
+      "root": "open",
+      "rootRp": [
+        "/ˈəʊ.pən/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/open",
+      "wordSource": "https://en.wiktionary.org/wiki/openest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "openeth",
+      "ipa": "ˈəʊpənɪθ",
+      "root": "open",
+      "rootRp": [
+        "/ˈəʊ.pən/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/open",
+      "wordSource": "https://en.wiktionary.org/wiki/openeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 21,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "opposest",
+      "ipa": "əˈpəʊzɪst",
+      "root": "oppose",
+      "rootRp": [
+        "/əˈpəʊz/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/oppose",
+      "wordSource": "https://en.wiktionary.org/wiki/opposest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "opposeth",
+      "ipa": "əˈpəʊzɪθ",
+      "root": "oppose",
+      "rootRp": [
+        "/əˈpəʊz/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/oppose",
+      "wordSource": "https://en.wiktionary.org/wiki/opposeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "ordaineth",
+      "ipa": "ɔːˈdeɪnɪθ",
+      "root": "ordain",
+      "rootRp": [
+        "/ɔːˈdeɪn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/ordain",
+      "wordSource": "https://en.wiktionary.org/wiki/ordaineth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "ordereth",
+      "ipa": "ˈɔːdərɪθ",
+      "root": "order",
+      "rootRp": [
+        "/ˈɔː.də/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/order",
+      "wordSource": "https://en.wiktionary.org/wiki/ordereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "overcometh",
+      "ipa": "ˌəʊvəˈkʌmɪθ",
+      "root": "overcome",
+      "rootRp": [
+        "/ˌəʊ.vəˈkʌm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/overcome",
+      "wordSource": "https://en.wiktionary.org/wiki/overcometh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 11,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "owest",
+      "ipa": "ˈəʊɪst",
+      "root": "owe",
+      "rootRp": [
+        "/əʊ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/owe",
+      "wordSource": "https://en.wiktionary.org/wiki/owest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "oweth",
+      "ipa": "ˈəʊɪθ",
+      "root": "owe",
+      "rootRp": [
+        "/əʊ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/owe",
+      "wordSource": "https://en.wiktionary.org/wiki/oweth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "pardoneth",
+      "ipa": "ˈpɑːdənɪθ",
+      "root": "pardon",
+      "rootRp": [
+        "/ˈpɑːdn̩/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/pardon",
+      "wordSource": "https://en.wiktionary.org/wiki/pardoneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "perceivest",
+      "ipa": "pəˈsiːvɪst",
+      "root": "perceive",
+      "rootRp": [
+        "/pəˈsiːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/perceive",
+      "wordSource": "https://en.wiktionary.org/wiki/perceivest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "perceiveth",
+      "ipa": "pəˈsiːvɪθ",
+      "root": "perceive",
+      "rootRp": [
+        "/pəˈsiːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/perceive",
+      "wordSource": "https://en.wiktionary.org/wiki/perceiveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "perisheth",
+      "ipa": "ˈpɛrɪʃɪθ",
+      "root": "perish",
+      "rootRp": [
+        "/ˈpɛɹɪʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/perish",
+      "wordSource": "https://en.wiktionary.org/wiki/perisheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 9,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "persecutest",
+      "ipa": "ˈpɜːsɪkjuːtɪst",
+      "root": "persecute",
+      "rootRp": [
+        "/ˈpɜːsɪkjuːt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/persecute",
+      "wordSource": "https://en.wiktionary.org/wiki/persecutest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "pertaineth",
+      "ipa": "pəˈteɪnɪθ",
+      "root": "pertain",
+      "rootRp": [
+        "/pəˈteɪn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/pertain",
+      "wordSource": "https://en.wiktionary.org/wiki/pertaineth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "pondereth",
+      "ipa": "ˈpɒndərɪθ",
+      "root": "ponder",
+      "rootRp": [
+        "/ˈpɒn.də/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/ponder",
+      "wordSource": "https://en.wiktionary.org/wiki/pondereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "possessest",
+      "ipa": "pəˈzɛsɪst",
+      "root": "possess",
+      "rootRp": [
+        "/pəˈzɛs/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/possess",
+      "wordSource": "https://en.wiktionary.org/wiki/possessest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "possesseth",
+      "ipa": "pəˈzɛsɪθ",
+      "root": "possess",
+      "rootRp": [
+        "/pəˈzɛs/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/possess",
+      "wordSource": "https://en.wiktionary.org/wiki/possesseth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "preachest",
+      "ipa": "ˈpriːtʃɪst",
+      "root": "preach",
+      "rootRp": [
+        "/pɹiːt͡ʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/preach",
+      "wordSource": "https://en.wiktionary.org/wiki/preachest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "preacheth",
+      "ipa": "ˈpriːtʃɪθ",
+      "root": "preach",
+      "rootRp": [
+        "/pɹiːt͡ʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/preach",
+      "wordSource": "https://en.wiktionary.org/wiki/preacheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "preservest",
+      "ipa": "prəˈzɜːvɪst",
+      "root": "preserve",
+      "rootRp": [
+        "/pɹəˈzɜːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/preserve",
+      "wordSource": "https://en.wiktionary.org/wiki/preservest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "preserveth",
+      "ipa": "prəˈzɜːvɪθ",
+      "root": "preserve",
+      "rootRp": [
+        "/pɹəˈzɜːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/preserve",
+      "wordSource": "https://en.wiktionary.org/wiki/preserveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 8,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "prevailest",
+      "ipa": "prɪˈveɪlɪst",
+      "root": "prevail",
+      "rootRp": [
+        "/pɹɪˈveɪl/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prevail",
+      "wordSource": "https://en.wiktionary.org/wiki/prevailest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "prevaileth",
+      "ipa": "prɪˈveɪlɪθ",
+      "root": "prevail",
+      "rootRp": [
+        "/pɹɪˈveɪl/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prevail",
+      "wordSource": "https://en.wiktionary.org/wiki/prevaileth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "preventest",
+      "ipa": "prɪˈvɛntɪst",
+      "root": "prevent",
+      "rootRp": [
+        "/pɹɪˈvɛnt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prevent",
+      "wordSource": "https://en.wiktionary.org/wiki/preventest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "proceedeth",
+      "ipa": "prəˈsiːdɪθ",
+      "root": "proceed",
+      "rootRp": [
+        "/pɹəˈsiːd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/proceed",
+      "wordSource": "https://en.wiktionary.org/wiki/proceedeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 11,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "proclaimeth",
+      "ipa": "prəʊˈkleɪmɪθ",
+      "root": "proclaim",
+      "rootRp": [
+        "/pɹəʊˈkleɪm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/proclaim",
+      "wordSource": "https://en.wiktionary.org/wiki/proclaimeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "profiteth",
+      "ipa": "ˈprɒfɪtɪθ",
+      "root": "profit",
+      "rootRp": [
+        "/ˈpɹɒfɪt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/profit",
+      "wordSource": "https://en.wiktionary.org/wiki/profiteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "prolongeth",
+      "ipa": "prəʊˈlɒŋɪθ",
+      "root": "prolong",
+      "rootRp": [
+        "/pɹəʊˈlɒŋ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prolong",
+      "wordSource": "https://en.wiktionary.org/wiki/prolongeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "prospereth",
+      "ipa": "ˈprɒspərɪθ",
+      "root": "prosper",
+      "rootRp": [
+        "/ˈpɹɒspə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prosper",
+      "wordSource": "https://en.wiktionary.org/wiki/prospereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "provoketh",
+      "ipa": "prəˈvəʊkɪθ",
+      "root": "provoke",
+      "rootRp": [
+        "/pɹəˈvəʊk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/provoke",
+      "wordSource": "https://en.wiktionary.org/wiki/provoketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "purgeth",
+      "ipa": "ˈpɜːdʒɪθ",
+      "root": "purge",
+      "rootRp": [
+        "/pɜːd͡ʒ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/purge",
+      "wordSource": "https://en.wiktionary.org/wiki/purgeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "receiveth",
+      "ipa": "rɪˈsiːvɪθ",
+      "root": "receive",
+      "rootRp": [
+        "/ɹɪˈsiːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/receive",
+      "wordSource": "https://en.wiktionary.org/wiki/receiveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 37,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "refuseth",
+      "ipa": "rɪˈfjuːzɪθ",
+      "root": "refuse",
+      "rootRp": [
+        "/ɹɪˈfjuːz/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/refuse",
+      "wordSource": "https://en.wiktionary.org/wiki/refuseth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 9,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "reignest",
+      "ipa": "ˈreɪnɪst",
+      "root": "reign",
+      "rootRp": [
+        "/ɹeɪ̯n/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reign",
+      "wordSource": "https://en.wiktionary.org/wiki/reignest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "reigneth",
+      "ipa": "ˈreɪnɪθ",
+      "root": "reign",
+      "rootRp": [
+        "/ɹeɪ̯n/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reign",
+      "wordSource": "https://en.wiktionary.org/wiki/reigneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 13,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "remainest",
+      "ipa": "rɪˈmeɪnɪst",
+      "root": "remain",
+      "rootRp": [
+        "/ɹɪˈmeɪ̯n/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/remain",
+      "wordSource": "https://en.wiktionary.org/wiki/remainest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "remaineth",
+      "ipa": "rɪˈmeɪnɪθ",
+      "root": "remain",
+      "rootRp": [
+        "/ɹɪˈmeɪ̯n/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/remain",
+      "wordSource": "https://en.wiktionary.org/wiki/remaineth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 37,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "rememberest",
+      "ipa": "rɪˈmɛmbərɪst",
+      "root": "remember",
+      "rootRp": [
+        "/ɹɪˈmɛm.bə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/remember",
+      "wordSource": "https://en.wiktionary.org/wiki/rememberest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "remembereth",
+      "ipa": "rɪˈmɛmbərɪθ",
+      "root": "remember",
+      "rootRp": [
+        "/ɹɪˈmɛm.bə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/remember",
+      "wordSource": "https://en.wiktionary.org/wiki/remembereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 5,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "removeth",
+      "ipa": "rɪˈmuːvɪθ",
+      "root": "remove",
+      "rootRp": [
+        "/ɹɪˈmuːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/remove",
+      "wordSource": "https://en.wiktionary.org/wiki/removeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 5,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "reproachest",
+      "ipa": "rɪˈprəʊtʃɪst",
+      "root": "reproach",
+      "rootRp": [
+        "/ɹɪˈpɹəʊtʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reproach",
+      "wordSource": "https://en.wiktionary.org/wiki/reproachest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "reproacheth",
+      "ipa": "rɪˈprəʊtʃɪθ",
+      "root": "reproach",
+      "rootRp": [
+        "/ɹɪˈpɹəʊtʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reproach",
+      "wordSource": "https://en.wiktionary.org/wiki/reproacheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "requirest",
+      "ipa": "rɪˈkwaɪərɪst",
+      "root": "require",
+      "rootRp": [
+        "/ɹɪˈkwaɪə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/require",
+      "wordSource": "https://en.wiktionary.org/wiki/requirest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "requireth",
+      "ipa": "rɪˈkwaɪərɪθ",
+      "root": "require",
+      "rootRp": [
+        "/ɹɪˈkwaɪə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/require",
+      "wordSource": "https://en.wiktionary.org/wiki/requireth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "restoreth",
+      "ipa": "rɪˈstɔːrɪθ",
+      "root": "restore",
+      "rootRp": [
+        "/ɹɪˈstɔː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/restore",
+      "wordSource": "https://en.wiktionary.org/wiki/restoreth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "returneth",
+      "ipa": "rɪˈtɜːnɪθ",
+      "root": "return",
+      "rootRp": [
+        "/ɹɪˈtɜːn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/return",
+      "wordSource": "https://en.wiktionary.org/wiki/returneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "revealeth",
+      "ipa": "rɪˈviːlɪθ",
+      "root": "reveal",
+      "rootRp": [
+        "/ɹɪˈviːl/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reveal",
+      "wordSource": "https://en.wiktionary.org/wiki/revealeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "rideth",
+      "ipa": "ˈraɪdɪθ",
+      "root": "ride",
+      "rootRp": [
+        "/ɹaɪd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/ride",
+      "wordSource": "https://en.wiktionary.org/wiki/rideth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "roareth",
+      "ipa": "ˈrɔːrɪθ",
+      "root": "roar",
+      "rootRp": [
+        "/ˈɹɔː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/roar",
+      "wordSource": "https://en.wiktionary.org/wiki/roareth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "runnest",
+      "ipa": "ˈrʌnɪst",
+      "root": "run",
+      "rootRp": [
+        "/ɹʌn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/run",
+      "wordSource": "https://en.wiktionary.org/wiki/runnest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "runneth",
+      "ipa": "ˈrʌnɪθ",
+      "root": "run",
+      "rootRp": [
+        "/ɹʌn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/run",
+      "wordSource": "https://en.wiktionary.org/wiki/runneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 11,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sanctifieth",
+      "ipa": "ˈsæŋktɪfaɪɪθ",
+      "root": "sanctify",
+      "rootRp": [
+        "/ˈsæŋk.tɪ.faɪ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/sanctify",
+      "wordSource": "https://en.wiktionary.org/wiki/sanctifieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "savest",
+      "ipa": "ˈseɪvɪst",
+      "root": "save",
+      "rootRp": [
+        "/seɪv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/save",
+      "wordSource": "https://en.wiktionary.org/wiki/savest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "saveth",
+      "ipa": "ˈseɪvɪθ",
+      "root": "save",
+      "rootRp": [
+        "/seɪv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/save",
+      "wordSource": "https://en.wiktionary.org/wiki/saveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "scattereth",
+      "ipa": "ˈskætərɪθ",
+      "root": "scatter",
+      "rootRp": [
+        "/ˈskætə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/scatter",
+      "wordSource": "https://en.wiktionary.org/wiki/scattereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 10,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "scornest",
+      "ipa": "ˈskɔːnɪst",
+      "root": "scorn",
+      "rootRp": [
+        "/skɔːn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/scorn",
+      "wordSource": "https://en.wiktionary.org/wiki/scornest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "scorneth",
+      "ipa": "ˈskɔːnɪθ",
+      "root": "scorn",
+      "rootRp": [
+        "/skɔːn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/scorn",
+      "wordSource": "https://en.wiktionary.org/wiki/scorneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "searchest",
+      "ipa": "ˈsɜːtʃɪst",
+      "root": "search",
+      "rootRp": [
+        "/sɜːt͡ʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/search",
+      "wordSource": "https://en.wiktionary.org/wiki/searchest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "searcheth",
+      "ipa": "ˈsɜːtʃɪθ",
+      "root": "search",
+      "rootRp": [
+        "/sɜːt͡ʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/search",
+      "wordSource": "https://en.wiktionary.org/wiki/searcheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 8,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "seduceth",
+      "ipa": "sɪˈdjuːsɪθ",
+      "root": "seduce",
+      "rootRp": [
+        "/sɪˈdjuːs/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/seduce",
+      "wordSource": "https://en.wiktionary.org/wiki/seduceth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sendest",
+      "ipa": "ˈsɛndɪst",
+      "root": "send",
+      "rootRp": [
+        "/sɛnd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/send",
+      "wordSource": "https://en.wiktionary.org/wiki/sendest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sendeth",
+      "ipa": "ˈsɛndɪθ",
+      "root": "send",
+      "rootRp": [
+        "/sɛnd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/send",
+      "wordSource": "https://en.wiktionary.org/wiki/sendeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 15,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "serveth",
+      "ipa": "ˈsɜːvɪθ",
+      "root": "serve",
+      "rootRp": [
+        "/sɜːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/serve",
+      "wordSource": "https://en.wiktionary.org/wiki/serveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 9,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sewest",
+      "ipa": "ˈsəʊɪst",
+      "root": "sew",
+      "rootRp": [
+        "/səʊ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/sew",
+      "wordSource": "https://en.wiktionary.org/wiki/sewest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "seweth",
+      "ipa": "ˈsəʊɪθ",
+      "root": "sew",
+      "rootRp": [
+        "/səʊ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/sew",
+      "wordSource": "https://en.wiktionary.org/wiki/seweth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sharpeneth",
+      "ipa": "ˈʃɑːpənɪθ",
+      "root": "sharpen",
+      "rootRp": [
+        "/ˈʃɑːpən/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/sharpen",
+      "wordSource": "https://en.wiktionary.org/wiki/sharpeneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "slumbereth",
+      "ipa": "ˈslʌmbərɪθ",
+      "root": "slumber",
+      "rootRp": [
+        "/ˈslʌm.bə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/slumber",
+      "wordSource": "https://en.wiktionary.org/wiki/slumbereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "smelleth",
+      "ipa": "ˈsmɛlɪθ",
+      "root": "smell",
+      "rootRp": [
+        "/smɛl/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/smell",
+      "wordSource": "https://en.wiktionary.org/wiki/smelleth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "speakest",
+      "ipa": "ˈspiːkɪst",
+      "root": "speak",
+      "rootRp": [
+        "/spiːk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/speak",
+      "wordSource": "https://en.wiktionary.org/wiki/speakest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 17,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "speaketh",
+      "ipa": "ˈspiːkɪθ",
+      "root": "speak",
+      "rootRp": [
+        "/spiːk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/speak",
+      "wordSource": "https://en.wiktionary.org/wiki/speaketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 74,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "spendest",
+      "ipa": "ˈspɛndɪst",
+      "root": "spend",
+      "rootRp": [
+        "/spɛnd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/spend",
+      "wordSource": "https://en.wiktionary.org/wiki/spendest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "spendeth",
+      "ipa": "ˈspɛndɪθ",
+      "root": "spend",
+      "rootRp": [
+        "/spɛnd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/spend",
+      "wordSource": "https://en.wiktionary.org/wiki/spendeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "striketh",
+      "ipa": "ˈstraɪkɪθ",
+      "root": "strike",
+      "rootRp": [
+        "/stɹaɪk/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/strike",
+      "wordSource": "https://en.wiktionary.org/wiki/striketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sufferest",
+      "ipa": "ˈsʌfərɪst",
+      "root": "suffer",
+      "rootRp": [
+        "/ˈsʌfə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/suffer",
+      "wordSource": "https://en.wiktionary.org/wiki/sufferest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "suffereth",
+      "ipa": "ˈsʌfərɪθ",
+      "root": "suffer",
+      "rootRp": [
+        "/ˈsʌfə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/suffer",
+      "wordSource": "https://en.wiktionary.org/wiki/suffereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 5,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "sufficeth",
+      "ipa": "səˈfaɪsɪθ",
+      "root": "suffice",
+      "rootRp": [
+        "/səˈfaɪs/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/suffice",
+      "wordSource": "https://en.wiktionary.org/wiki/sufficeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "swimmest",
+      "ipa": "ˈswɪmɪst",
+      "root": "swim",
+      "rootRp": [
+        "/swɪm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/swim",
+      "wordSource": "https://en.wiktionary.org/wiki/swimmest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "swimmeth",
+      "ipa": "ˈswɪmɪθ",
+      "root": "swim",
+      "rootRp": [
+        "/swɪm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/swim",
+      "wordSource": "https://en.wiktionary.org/wiki/swimmeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "tarrieth",
+      "ipa": "ˈtærɪɪθ",
+      "root": "tarry",
+      "rootRp": [
+        "/ˈtæ.ɹi/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/tarry",
+      "wordSource": "https://en.wiktionary.org/wiki/tarrieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "thirsteth",
+      "ipa": "ˈθɜːstɪθ",
+      "root": "thirst",
+      "rootRp": [
+        "/θɜːst/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/thirst",
+      "wordSource": "https://en.wiktionary.org/wiki/thirsteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "uncovereth",
+      "ipa": "ʌnˈkʌvərɪθ",
+      "root": "uncover",
+      "rootRp": [
+        "/ʌnˈkʌvə(ɹ)/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/uncover",
+      "wordSource": "https://en.wiktionary.org/wiki/uncovereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "usest",
+      "ipa": "ˈjuːzɪst",
+      "root": "use",
+      "rootRp": [
+        "/juːz/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/use",
+      "wordSource": "https://en.wiktionary.org/wiki/usest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "vomiteth",
+      "ipa": "ˈvɒmɪtɪθ",
+      "root": "vomit",
+      "rootRp": [
+        "/ˈvɒmɪt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/vomit",
+      "wordSource": "https://en.wiktionary.org/wiki/vomiteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "wanderest",
+      "ipa": "ˈwɒndərɪst",
+      "root": "wander",
+      "rootRp": [
+        "/ˈwɒndə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/wander",
+      "wordSource": "https://en.wiktionary.org/wiki/wanderest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "wandereth",
+      "ipa": "ˈwɒndərɪθ",
+      "root": "wander",
+      "rootRp": [
+        "/ˈwɒndə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/wander",
+      "wordSource": "https://en.wiktionary.org/wiki/wandereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "wanteth",
+      "ipa": "ˈwɒntɪθ",
+      "root": "want",
+      "rootRp": [
+        "/wɒnt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/want",
+      "wordSource": "https://en.wiktionary.org/wiki/wanteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "washest",
+      "ipa": "ˈwɒʃɪst",
+      "root": "wash",
+      "rootRp": [
+        "/wɒʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/wash",
+      "wordSource": "https://en.wiktionary.org/wiki/washest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "worshippeth",
+      "ipa": "ˈwɜːʃɪpɪθ",
+      "root": "worship",
+      "rootRp": [
+        "/ˈwɜː.ʃɪp/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/worship",
+      "wordSource": "https://en.wiktionary.org/wiki/worshippeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    }
+  ]
+}

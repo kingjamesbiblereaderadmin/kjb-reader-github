@@ -875,3 +875,170 @@ test('derived archaic RP verb forms are pinned throughout all 66 books', () => {
   }
   assert.deepEqual([...found].sort(), Object.keys(expected).sort());
 });
+
+
+test('second batch of derived archaic RP forms applies to every PCE occurrence', () => {
+  const expected = {
+  "considerest": "kənˈsɪdərɪst",
+  "considereth": "kənˈsɪdərɪθ",
+  "coverest": "ˈkʌvərɪst",
+  "covereth": "ˈkʌvərɪθ",
+  "criest": "ˈkraɪɪst",
+  "crieth": "ˈkraɪɪθ",
+  "deliverest": "dɪˈlɪvərɪst",
+  "delivereth": "dɪˈlɪvərɪθ",
+  "desirest": "dɪˈzaɪərɪst",
+  "desireth": "dɪˈzaɪərɪθ",
+  "devoureth": "dɪˈvaʊərɪθ",
+  "discovereth": "dɪˈskʌvərɪθ",
+  "dishonourest": "dɪsˈɒnərɪst",
+  "dishonoureth": "dɪsˈɒnərɪθ",
+  "entereth": "ˈɛntərɪθ",
+  "erreth": "ˈɜːrɪθ",
+  "flourisheth": "ˈflʌrɪʃɪθ",
+  "foameth": "ˈfəʊmɪθ",
+  "followeth": "ˈfɒləʊɪθ",
+  "forbeareth": "fɔːˈbɛərɪθ",
+  "forbiddeth": "fəˈbɪdɪθ",
+  "frustrateth": "frʌˈstreɪtɪθ",
+  "gropeth": "ˈɡrəʊpɪθ",
+  "hearest": "ˈhɪərɪst",
+  "heareth": "ˈhɪərɪθ",
+  "hearkeneth": "ˈhɑːkənɪθ",
+  "heweth": "ˈhjuːɪθ",
+  "hindereth": "ˈhɪndərɪθ",
+  "honourest": "ˈɒnərɪst",
+  "honoureth": "ˈɒnərɪθ",
+  "hurleth": "ˈhɜːlɪθ",
+  "knocketh": "ˈnɒkɪθ",
+  "laugheth": "ˈlɑːfɪθ",
+  "leaveneth": "ˈlɛvənɪθ",
+  "licketh": "ˈlɪkɪθ",
+  "loatheth": "ˈləʊðɪθ",
+  "lodgest": "ˈlɒdʒɪst",
+  "lodgeth": "ˈlɒdʒɪθ",
+  "mockest": "ˈmɒkɪst",
+  "mocketh": "ˈmɒkɪθ",
+  "mourneth": "ˈmɔːnɪθ",
+  "nourisheth": "ˈnʌrɪʃɪθ",
+  "occupieth": "ˈɒkjʊpaɪɪθ",
+  "openest": "ˈəʊpənɪst",
+  "openeth": "ˈəʊpənɪθ",
+  "opposest": "əˈpəʊzɪst",
+  "opposeth": "əˈpəʊzɪθ",
+  "ordaineth": "ɔːˈdeɪnɪθ",
+  "ordereth": "ˈɔːdərɪθ",
+  "overcometh": "ˌəʊvəˈkʌmɪθ",
+  "owest": "ˈəʊɪst",
+  "oweth": "ˈəʊɪθ",
+  "pardoneth": "ˈpɑːdənɪθ",
+  "perceivest": "pəˈsiːvɪst",
+  "perceiveth": "pəˈsiːvɪθ",
+  "perisheth": "ˈpɛrɪʃɪθ",
+  "persecutest": "ˈpɜːsɪkjuːtɪst",
+  "pertaineth": "pəˈteɪnɪθ",
+  "pondereth": "ˈpɒndərɪθ",
+  "possessest": "pəˈzɛsɪst",
+  "possesseth": "pəˈzɛsɪθ",
+  "preachest": "ˈpriːtʃɪst",
+  "preacheth": "ˈpriːtʃɪθ",
+  "preservest": "prəˈzɜːvɪst",
+  "preserveth": "prəˈzɜːvɪθ",
+  "prevailest": "prɪˈveɪlɪst",
+  "prevaileth": "prɪˈveɪlɪθ",
+  "preventest": "prɪˈvɛntɪst",
+  "proceedeth": "prəˈsiːdɪθ",
+  "proclaimeth": "prəʊˈkleɪmɪθ",
+  "profiteth": "ˈprɒfɪtɪθ",
+  "prolongeth": "prəʊˈlɒŋɪθ",
+  "prospereth": "ˈprɒspərɪθ",
+  "provoketh": "prəˈvəʊkɪθ",
+  "purgeth": "ˈpɜːdʒɪθ",
+  "receiveth": "rɪˈsiːvɪθ",
+  "refuseth": "rɪˈfjuːzɪθ",
+  "reignest": "ˈreɪnɪst",
+  "reigneth": "ˈreɪnɪθ",
+  "remainest": "rɪˈmeɪnɪst",
+  "remaineth": "rɪˈmeɪnɪθ",
+  "rememberest": "rɪˈmɛmbərɪst",
+  "remembereth": "rɪˈmɛmbərɪθ",
+  "removeth": "rɪˈmuːvɪθ",
+  "reproachest": "rɪˈprəʊtʃɪst",
+  "reproacheth": "rɪˈprəʊtʃɪθ",
+  "requirest": "rɪˈkwaɪərɪst",
+  "requireth": "rɪˈkwaɪərɪθ",
+  "restoreth": "rɪˈstɔːrɪθ",
+  "returneth": "rɪˈtɜːnɪθ",
+  "revealeth": "rɪˈviːlɪθ",
+  "rideth": "ˈraɪdɪθ",
+  "roareth": "ˈrɔːrɪθ",
+  "runnest": "ˈrʌnɪst",
+  "runneth": "ˈrʌnɪθ",
+  "sanctifieth": "ˈsæŋktɪfaɪɪθ",
+  "savest": "ˈseɪvɪst",
+  "saveth": "ˈseɪvɪθ",
+  "scattereth": "ˈskætərɪθ",
+  "scornest": "ˈskɔːnɪst",
+  "scorneth": "ˈskɔːnɪθ",
+  "searchest": "ˈsɜːtʃɪst",
+  "searcheth": "ˈsɜːtʃɪθ",
+  "seduceth": "sɪˈdjuːsɪθ",
+  "sendest": "ˈsɛndɪst",
+  "sendeth": "ˈsɛndɪθ",
+  "serveth": "ˈsɜːvɪθ",
+  "sewest": "ˈsəʊɪst",
+  "seweth": "ˈsəʊɪθ",
+  "sharpeneth": "ˈʃɑːpənɪθ",
+  "slumbereth": "ˈslʌmbərɪθ",
+  "smelleth": "ˈsmɛlɪθ",
+  "speakest": "ˈspiːkɪst",
+  "speaketh": "ˈspiːkɪθ",
+  "spendest": "ˈspɛndɪst",
+  "spendeth": "ˈspɛndɪθ",
+  "striketh": "ˈstraɪkɪθ",
+  "sufferest": "ˈsʌfərɪst",
+  "suffereth": "ˈsʌfərɪθ",
+  "sufficeth": "səˈfaɪsɪθ",
+  "swimmest": "ˈswɪmɪst",
+  "swimmeth": "ˈswɪmɪθ",
+  "tarrieth": "ˈtærɪɪθ",
+  "thirsteth": "ˈθɜːstɪθ",
+  "uncovereth": "ʌnˈkʌvərɪθ",
+  "usest": "ˈjuːzɪst",
+  "vomiteth": "ˈvɒmɪtɪθ",
+  "wanderest": "ˈwɒndərɪst",
+  "wandereth": "ˈwɒndərɪθ",
+  "wanteth": "ˈwɒntɪθ",
+  "washest": "ˈwɒʃɪst",
+  "worshippeth": "ˈwɜːʃɪpɪθ"
+};
+  const pins = nativePronunciationTables().ipa;
+  const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
+  assert.equal(files.length, 66);
+  const found = new Set();
+  const pattern = new RegExp('\\b(?:' + Object.keys(expected).join('|') + ')\\b', 'gi');
+  for (const [word, ipa] of Object.entries(expected)) {
+    assert.equal(pins[word], ipa, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+  for (const file of files) {
+    const book = JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
+    for (const chapter of book) for (const verse of chapter) {
+      if (!verse.n || !verse.t) continue;
+      const matches = [...normalizeSpeechText(verse.t).matchAll(pattern)];
+      if (!matches.length) continue;
+      const ssml = speak(verse.t).toLowerCase();
+      const counts = {};
+      for (const match of matches) {
+        const word = match[0].toLowerCase();
+        found.add(word);
+        counts[word] = (counts[word] || 0) + 1;
+      }
+      for (const [word, count] of Object.entries(counts)) {
+        assert.ok(ssml.split(phoneme(word, expected[word]).toLowerCase()).length - 1 >= count, file + ':' + verse.n + ' ' + word);
+      }
+    }
+  }
+  assert.deepEqual([...found].sort(), Object.keys(expected).sort());
+});
