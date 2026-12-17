@@ -169,3 +169,10 @@ test('calf family uses consistent silent L and RP vowel in every context', () =>
     assert.ok(speak(phrase).includes(phoneme(word, IPA_NAMES[word])), phrase);
   }
 });
+
+test('ligure uses the traditional Wiktionary RP gemstone reading', () => {
+  assert.equal(IPA_NAMES.ligure, 'ˈlɪɡjʊə');
+  assert.equal(nativePronunciationTables().ipa.ligure, 'ˈlɪɡjʊə');
+  assert.equal(speechText('ligure').text, 'ligure');
+  assert.ok(speak('a ligure, an agate, and an amethyst').includes(phoneme('ligure', 'ˈlɪɡjʊə')));
+});
