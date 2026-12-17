@@ -144,12 +144,6 @@ struct VisionTextView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                HStack {
-                    Text("Font Settings").kjbFont(34, bold: true)
-                    Spacer(minLength: 0)
-                    Button("Done") { dismiss() }
-                        .visionTap()
-                }
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Text size").kjbFont(20, bold: true)
@@ -228,6 +222,17 @@ struct VisionTextView: View {
             }
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                Text("Font Settings").kjbFont(34, bold: true)
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.bordered)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity)
+            .background(.regularMaterial)
         }
         .scrollIndicators(.visible)
         .onAppear { speed = min(4, max(1, speed)) }
@@ -413,7 +418,7 @@ struct VisionTestamentView: View {
             .scrollIndicators(.visible)
             .onChange(of: speech.spoken) { spoken in
                 guard case .frontLine(let index) = spoken else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+                proxy.scrollTo(index, anchor: .center)
             }
         }
         .navigationTitle("Title Page")
@@ -766,9 +771,7 @@ struct VisionReader: View {
                 if !opensStanza, let frame = viewport.rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (viewport.rows[verse]?.height ?? 0) > pageHeight
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
-                }
+                proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
             }
             // Owner 2026-12-05: verses are not scrolled through at all. A verse
             // is read as a whole where it sits; the page moves only to bring a
