@@ -20,7 +20,8 @@
     "Source status is extractor output, not linguistic certification. Lowercase lookup can miss proper-name entries; retry exact case before treating a name as unsupported.",
     "Multiple readings require PCE contextual classification. No production pronunciation tables or listener approvals changed.",
     "Derived candidates require checking the root sense, suffix evidence, actual occurrences and runtime. No device playback verified.",
-    "Shared migration and both native bundles now contain 16 reviewed pins. Regular inflections are derived from the root; device playback and complete contextual certification remain pending. Existing original-spelling approvals for these 16 are superseded by the explicit RP migration, consistent with prior migration policy. Weak/strong article a and unsupported proper-name evidence remain open."
+    "Shared migration and both native bundles now contain 16 reviewed pins. Regular inflections are derived from the root; device playback and complete contextual certification remain pending. Existing original-spelling approvals for these 16 are superseded by the explicit RP migration, consistent with prior migration policy. Weak/strong article a and unsupported proper-name evidence remain open.",
+    "p52 regression tests passed; no actual device playback verified."
   ],
   "entries": [
     {
@@ -1461,5 +1462,10 @@
       "abused": "əˈbjuːzd",
       "abusers": "əˈbjuːzəz"
     }
+  },
+  "ciVerification": {
+    "revision": "p52",
+    "run": 50108895610,
+    "conclusion": "success"
   }
 }

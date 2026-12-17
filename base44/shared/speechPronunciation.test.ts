@@ -1417,3 +1417,40 @@ test('alphabetical RP batch 001 pins direct and derived readings across bundles'
     assert.ok(speak(phrase).includes(phoneme(word, expected[word])), phrase);
   }
 });
+
+// Alphabetical batch 002, independent direct evidence and regular derivation.
+test('alphabetical RP batch 002 shares the same whole-word pins across bundles', () => {
+  const expected = {
+  "accept": "əkˈsɛpt",
+  "accepted": "əkˈsɛptɪd",
+  "accomplish": "əˈkʌmplɪʃ",
+  "accomplished": "əˈkʌmplɪʃt",
+  "accusation": "ˌækjʊˈzeɪʃən",
+  "abusing": "əˈbjuːzɪŋ",
+  "acceptest": "əkˈsɛptɪst",
+  "accepteth": "əkˈsɛptɪθ",
+  "accepting": "əkˈsɛptɪŋ",
+  "accomplishing": "əˈkʌmplɪʃɪŋ",
+  "accused": "əˈkjuːzd",
+  "accusers": "əˈkjuːzəz",
+  "accuseth": "əˈkjuːzɪθ",
+  "acknowledged": "əkˈnɒlɪdʒd",
+  "acknowledgement": "əkˈnɒlɪdʒmənt",
+  "acknowledgeth": "əkˈnɒlɪdʒɪθ",
+  "acknowledging": "əkˈnɒlɪdʒɪŋ",
+  "acts": "ækts",
+  "adjured": "əˈdʒʊəd"
+};
+  const native = nativePronunciationTables();
+  for (const path of ['ios/App/App/bible/pronunciation.json', 'ios/Watch/KJBWatch/bible/pronunciation.json']) {
+    const bundled = JSON.parse(readFileSync(path, 'utf8'));
+    assert.equal(bundled.revision, native.revision);
+    for (const [word, ipa] of Object.entries(expected)) assert.equal(bundled.ipa[word], ipa, path + ': ' + word);
+  }
+  for (const [word, ipa] of Object.entries(expected)) {
+    assert.equal(IPA_NAMES[word], ipa, word);
+    assert.equal(native.ipa[word], ipa, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+  for (const [phrase, word] of [['as not abusing it', 'abusing'], ['neither acceptest thou', 'acceptest'], ['that accepteth not the persons', 'accepteth'], ['accomplishing the service', 'accomplishing'], ['that accuseth you', 'accuseth'], ['he that acknowledgeth the Son', 'acknowledgeth'], ['Joshua adjured them', 'adjured']]) assert.ok(speak(phrase).includes(phoneme(word, expected[word])), phrase);
+});

@@ -1,0 +1,2591 @@
+{
+  "schema": 1,
+  "batch": 2,
+  "sourceBranch": "wiktionary-rp-evidence-results",
+  "sourceBlob": "9cebee332bd10fe08a398c322fb3a90c3c31e558",
+  "first": "abusing",
+  "last": "administered",
+  "next": "administration",
+  "counts": {
+    "no-rp-labelled": 46,
+    "rp-found": 26,
+    "no-english-entry": 16,
+    "no-entry": 12
+  },
+  "productionRevision": "p53",
+  "productionPins": {
+    "direct": {
+      "accept": "əkˈsɛpt",
+      "accepted": "əkˈsɛptɪd",
+      "accomplish": "əˈkʌmplɪʃ",
+      "accomplished": "əˈkʌmplɪʃt",
+      "accusation": "ˌækjʊˈzeɪʃən"
+    },
+    "derived": {
+      "abusing": [
+        "abuse",
+        "əˈbjuːzɪŋ"
+      ],
+      "acceptest": [
+        "accept",
+        "əkˈsɛptɪst"
+      ],
+      "accepteth": [
+        "accept",
+        "əkˈsɛptɪθ"
+      ],
+      "accepting": [
+        "accept",
+        "əkˈsɛptɪŋ"
+      ],
+      "accomplishing": [
+        "accomplish",
+        "əˈkʌmplɪʃɪŋ"
+      ],
+      "accused": [
+        "accuse",
+        "əˈkjuːzd"
+      ],
+      "accusers": [
+        "accuser",
+        "əˈkjuːzəz"
+      ],
+      "accuseth": [
+        "accuse",
+        "əˈkjuːzɪθ"
+      ],
+      "acknowledged": [
+        "acknowledge",
+        "əkˈnɒlɪdʒd"
+      ],
+      "acknowledgement": [
+        "acknowledge",
+        "əkˈnɒlɪdʒmənt"
+      ],
+      "acknowledgeth": [
+        "acknowledge",
+        "əkˈnɒlɪdʒɪθ"
+      ],
+      "acknowledging": [
+        "acknowledge",
+        "əkˈnɒlɪdʒɪŋ"
+      ],
+      "acts": [
+        "act",
+        "ækts"
+      ],
+      "adjured": [
+        "adjure",
+        "əˈdʒʊəd"
+      ]
+    }
+  },
+  "certified": 0,
+  "notes": [
+    "100 saved evidence records matched to the inventory counts and sampled references; not a complete occurrence-by-occurrence semantic review.",
+    "Direct and regular derived readings distinguished. Existing pins not counted as independently verified. Accursed, ambiguous exact-case names and unsupported roots remain open. No device playback or deployment verified."
+  ],
+  "entries": [
+    {
+      "word": "abusing",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abusing",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "abusing",
+        "references": [
+          "1 Corinthians 7:31"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈbjuːzɪŋ",
+      "derivationRoot": "abuse"
+    },
+    {
+      "word": "accad",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Accad",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Accad",
+        "references": [
+          "Genesis 10:10"
+        ]
+      },
+      "existingPin": "ˈækæd",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accept",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accept",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əkˈsɛpt/",
+                "/ækˈsɛpt/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To receive, especially with a consent, with favour, or with approval."
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "(Early Modern, obsolete) Accepted."
+            },
+            {
+              "pos": "Noun",
+              "gloss": "(computing) Something that is accepted. Antonym: reject"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 25,
+        "variants": "Accept | accept",
+        "references": [
+          "Genesis 32:20",
+          "Exodus 22:11",
+          "Leviticus 26:41",
+          "Leviticus 26:43",
+          "Deuteronomy 33:11",
+          "1 Samuel 26:19",
+          "2 Samuel 24:23",
+          "Job 13:8",
+          "Job 13:10",
+          "Job 32:21",
+          "Job 42:8",
+          "Psalms 20:3",
+          "Psalms 82:2",
+          "Psalms 119:108",
+          "Proverbs 18:5",
+          "Jeremiah 14:10",
+          "Jeremiah 14:12",
+          "Ezekiel 20:40",
+          "Ezekiel 20:41",
+          "Ezekiel 43:27"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈsɛpt"
+    },
+    {
+      "word": "acceptable",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acceptable",
+      "readings": [],
+      "inventory": {
+        "count": 23,
+        "variants": "acceptable",
+        "references": [
+          "Leviticus 22:20",
+          "Deuteronomy 33:24",
+          "Psalms 19:14",
+          "Psalms 69:13",
+          "Proverbs 10:32",
+          "Proverbs 21:3",
+          "Ecclesiastes 12:10",
+          "Isaiah 49:8",
+          "Isaiah 58:5",
+          "Isaiah 61:2",
+          "Jeremiah 6:20",
+          "Daniel 4:27",
+          "Luke 4:19",
+          "Romans 12:1",
+          "Romans 12:2",
+          "Romans 14:18",
+          "Romans 15:16",
+          "Ephesians 5:10",
+          "Philippians 4:18",
+          "1 Timothy 2:3"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acceptably",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acceptably",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "acceptably",
+        "references": [
+          "Hebrews 12:28"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acceptance",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acceptance",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American, Canada",
+              "ipa": [
+                "/əkˈsɛp.təns/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "(uncountable) The act of accepting; the receiving of something offered, with acquiescence, approbation, or satisfaction; especially, favourable reception; appro"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "acceptance",
+        "references": [
+          "Isaiah 60:7"
+        ]
+      },
+      "existingPin": "əkˈsɛptəns",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acceptation",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acceptation",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "acceptation",
+        "references": [
+          "1 Timothy 1:15",
+          "1 Timothy 4:9"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accepted",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accepted",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əkˈsɛp.tɪd/",
+                "/ækˈsɛp.tɪd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of accept"
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "Generally approved, believed, or recognized."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 29,
+        "variants": "accepted",
+        "references": [
+          "Genesis 4:7",
+          "Genesis 19:21",
+          "Exodus 28:38",
+          "Leviticus 1:4",
+          "Leviticus 7:18",
+          "Leviticus 10:19",
+          "Leviticus 19:7",
+          "Leviticus 22:21",
+          "Leviticus 22:23",
+          "Leviticus 22:25",
+          "Leviticus 22:27",
+          "Leviticus 23:11",
+          "1 Samuel 18:5",
+          "1 Samuel 25:35",
+          "Esther 10:3",
+          "Job 42:9",
+          "Isaiah 56:7",
+          "Jeremiah 37:20",
+          "Jeremiah 42:2",
+          "Luke 4:24"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈsɛptɪd"
+    },
+    {
+      "word": "acceptest",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acceptest",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "acceptest",
+        "references": [
+          "Luke 20:21"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈsɛptɪst",
+      "derivationRoot": "accept"
+    },
+    {
+      "word": "accepteth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accepteth",
+      "readings": [],
+      "inventory": {
+        "count": 4,
+        "variants": "accepteth",
+        "references": [
+          "Job 34:19",
+          "Ecclesiastes 9:7",
+          "Hosea 8:13",
+          "Galatians 2:6"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈsɛptɪθ",
+      "derivationRoot": "accept"
+    },
+    {
+      "word": "accepting",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accepting",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accepting",
+        "references": [
+          "Hebrews 11:35"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈsɛptɪŋ",
+      "derivationRoot": "accept"
+    },
+    {
+      "word": "access",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/access",
+      "readings": [
+        {
+          "etymology": "Etymology 1",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ˈæksɛs/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "(uncountable) A way or means of approaching or entering; an entrance; a passage. The door provides access to the premises."
+            }
+          ]
+        },
+        {
+          "etymology": "Etymology 2",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ˈæksɛs/",
+                "/əkˈsɛs/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To gain or obtain access to."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 3,
+        "variants": "access",
+        "references": [
+          "Romans 5:2",
+          "Ephesians 2:18",
+          "Ephesians 3:12"
+        ]
+      },
+      "existingPin": "ˈæksɛs",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accho",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/accho",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Accho",
+        "references": [
+          "Judges 1:31"
+        ]
+      },
+      "existingPin": "ˈækəʊ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accompanied",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accompanied",
+      "readings": [],
+      "inventory": {
+        "count": 4,
+        "variants": "accompanied",
+        "references": [
+          "Acts 10:23",
+          "Acts 11:12",
+          "Acts 20:4",
+          "Acts 20:38"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accompany",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accompany",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accompany",
+        "references": [
+          "Hebrews 6:9"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accompanying",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accompanying",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "UK",
+              "ipa": [
+                "/əˈkʌm.p(ə.)ni.ɪŋ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "Present together."
+            },
+            {
+              "pos": "Verb",
+              "gloss": "present participle and gerund of accompany"
+            },
+            {
+              "pos": "Noun",
+              "gloss": "That which accompanies; accompaniment."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "accompanying",
+        "references": [
+          "2 Samuel 6:4"
+        ]
+      },
+      "existingPin": "əˈkʌmpəniɪŋ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accomplish",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accomplish",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈkʌm.plɪʃ/",
+                "/əˈkɒm.plɪʃ/",
+                "[2]",
+                "[3]",
+                "[4]"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To finish successfully."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 13,
+        "variants": "accomplish",
+        "references": [
+          "Leviticus 22:21",
+          "1 Kings 5:9",
+          "Job 14:6",
+          "Psalms 64:6",
+          "Isaiah 55:11",
+          "Jeremiah 44:25",
+          "Ezekiel 6:12",
+          "Ezekiel 7:8",
+          "Ezekiel 13:15",
+          "Ezekiel 20:8",
+          "Ezekiel 20:21",
+          "Daniel 9:2",
+          "Luke 9:31"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈkʌmplɪʃ"
+    },
+    {
+      "word": "accomplished",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accomplished",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈkʌm.plɪʃt/",
+                "/əˈkɒm.plɪʃt/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "Completed; effected; established. an accomplished fact When he described the settlers' dominance as accomplished, he meant that it was a fait accompli."
+            },
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of accomplish"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 26,
+        "variants": "accomplished",
+        "references": [
+          "2 Chronicles 36:22",
+          "Esther 2:12",
+          "Job 15:32",
+          "Proverbs 13:19",
+          "Isaiah 40:2",
+          "Jeremiah 25:12",
+          "Jeremiah 25:34",
+          "Jeremiah 29:10",
+          "Jeremiah 39:16",
+          "Lamentations 4:11",
+          "Lamentations 4:22",
+          "Ezekiel 4:6",
+          "Ezekiel 5:13",
+          "Daniel 11:36",
+          "Daniel 12:7",
+          "Luke 1:23",
+          "Luke 2:6",
+          "Luke 2:21",
+          "Luke 2:22",
+          "Luke 12:50"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈkʌmplɪʃt"
+    },
+    {
+      "word": "accomplishing",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accomplishing",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accomplishing",
+        "references": [
+          "Hebrews 9:6"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈkʌmplɪʃɪŋ",
+      "derivationRoot": "accomplish"
+    },
+    {
+      "word": "accomplishment",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accomplishment",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈkɒm.plɪʃ.mənt/",
+                "/əˈkʌm.plɪʃ.mənt/",
+                "[1]",
+                "[2]",
+                "[3]"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "The act of accomplishing; completion; fulfilment. the accomplishment of an enterprise, of a prophecy, etc"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "accomplishment",
+        "references": [
+          "Acts 21:26"
+        ]
+      },
+      "existingPin": "əˈkʌmplɪʃmənt",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accord",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accord",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈkɔːd/"
+              ]
+            }
+          ],
+          "senses": []
+        }
+      ],
+      "inventory": {
+        "count": 16,
+        "variants": "accord",
+        "references": [
+          "Leviticus 25:5",
+          "Joshua 9:2",
+          "Acts 1:14",
+          "Acts 2:1",
+          "Acts 2:46",
+          "Acts 4:24",
+          "Acts 5:12",
+          "Acts 7:57",
+          "Acts 8:6",
+          "Acts 12:10",
+          "Acts 12:20",
+          "Acts 15:25",
+          "Acts 18:12",
+          "Acts 19:29",
+          "2 Corinthians 8:17",
+          "Philippians 2:2"
+        ]
+      },
+      "existingPin": "əˈkɔːd",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "according",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/according",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈkɔː.dɪŋ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "present participle and gerund of accord"
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "Agreeing; in agreement or harmony; harmonious. This according voice of national wisdom."
+            },
+            {
+              "pos": "Adverb",
+              "gloss": "(obsolete) Accordingly; correspondingly."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 793,
+        "variants": "According | according",
+        "references": [
+          "Genesis 6:22",
+          "Genesis 7:5",
+          "Genesis 18:10",
+          "Genesis 18:14",
+          "Genesis 18:21",
+          "Genesis 21:23",
+          "Genesis 25:13",
+          "Genesis 25:16",
+          "Genesis 27:8",
+          "Genesis 27:19",
+          "Genesis 30:34",
+          "Genesis 33:14",
+          "Genesis 34:12",
+          "Genesis 36:40",
+          "Genesis 36:43",
+          "Genesis 39:17",
+          "Genesis 40:5",
+          "Genesis 41:11",
+          "Genesis 41:12",
+          "Genesis 41:40"
+        ]
+      },
+      "existingPin": "əˈkɔːdɪŋ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accordingly",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accordingly",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "UK",
+              "ipa": [
+                "/əˈkɔː(ɹ).dɪŋ.li/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adverb",
+              "gloss": "(manner) Agreeably; correspondingly; suitably. Synonyms: accordantly, compliantly, rightly; see also Thesaurus:conformably He was absent when I called, and I ac"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "accordingly",
+        "references": [
+          "Isaiah 59:18"
+        ]
+      },
+      "existingPin": "əˈkɔːdɪŋli",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "account",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/account",
+      "readings": [],
+      "inventory": {
+        "count": 17,
+        "variants": "account",
+        "references": [
+          "2 Kings 12:4",
+          "1 Chronicles 27:24",
+          "2 Chronicles 26:11",
+          "Job 33:13",
+          "Psalms 144:3",
+          "Ecclesiastes 7:27",
+          "Matthew 12:36",
+          "Matthew 18:23",
+          "Luke 16:2",
+          "Acts 19:40",
+          "Romans 14:12",
+          "1 Corinthians 4:1",
+          "Philippians 4:17",
+          "Philemon 1:18",
+          "Hebrews 13:17",
+          "1 Peter 4:5",
+          "2 Peter 3:15"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accounted",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accounted",
+      "readings": [],
+      "inventory": {
+        "count": 12,
+        "variants": "accounted",
+        "references": [
+          "Deuteronomy 2:11",
+          "Deuteronomy 2:20",
+          "1 Kings 10:21",
+          "2 Chronicles 9:20",
+          "Psalms 22:30",
+          "Isaiah 2:22",
+          "Mark 10:42",
+          "Luke 20:35",
+          "Luke 21:36",
+          "Luke 22:24",
+          "Romans 8:36",
+          "Galatians 3:6"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accounting",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accounting",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Accounting",
+        "references": [
+          "Hebrews 11:19"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accounts",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accounts",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accounts",
+        "references": [
+          "Daniel 6:2"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accursed",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accursed",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "UK",
+              "ipa": [
+                "/əˈkɜː.sɪd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "(prenominal) Hateful; detestable, loathsome. Synonyms: execrable, damnable"
+            },
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of accurse"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 20,
+        "variants": "accursed",
+        "references": [
+          "Deuteronomy 21:23",
+          "Joshua 6:17",
+          "Joshua 6:18",
+          "Joshua 7:1",
+          "Joshua 7:11",
+          "Joshua 7:12",
+          "Joshua 7:13",
+          "Joshua 7:15",
+          "Joshua 22:20",
+          "1 Chronicles 2:7",
+          "Isaiah 65:20",
+          "Romans 9:3",
+          "1 Corinthians 12:3",
+          "Galatians 1:8",
+          "Galatians 1:9"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accusation",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accusation",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American",
+              "ipa": [
+                "/ˌæk.jʊˈzeɪ.ʃ(ə)n/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "The act of accusing."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 10,
+        "variants": "accusation",
+        "references": [
+          "Ezra 4:6",
+          "Matthew 27:37",
+          "Mark 15:26",
+          "Luke 6:7",
+          "Luke 19:8",
+          "John 18:29",
+          "Acts 25:18",
+          "1 Timothy 5:19",
+          "2 Peter 2:11",
+          "Jude 1:9"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "ˌækjʊˈzeɪʃən"
+    },
+    {
+      "word": "accuse",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accuse",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "(Received Pronunciation) enPR: əkyo͞ozʹ,",
+              "ipa": [
+                "/əˈkjuːz/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To find fault with, blame, censure. Synonyms: denounce, fault, put the blame on; see also Thesaurus:blame"
+            },
+            {
+              "pos": "Noun",
+              "gloss": "(obsolete) Accusation."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 16,
+        "variants": "Accuse | accuse",
+        "references": [
+          "Proverbs 30:10",
+          "Matthew 12:10",
+          "Mark 3:2",
+          "Luke 3:14",
+          "Luke 11:54",
+          "Luke 23:2",
+          "Luke 23:14",
+          "John 5:45",
+          "John 8:6",
+          "Acts 24:2",
+          "Acts 24:8",
+          "Acts 24:13",
+          "Acts 25:5",
+          "Acts 25:11",
+          "Acts 28:19",
+          "1 Peter 3:16"
+        ]
+      },
+      "existingPin": "əˈkjuːz",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accused",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accused",
+      "readings": [],
+      "inventory": {
+        "count": 14,
+        "variants": "accused",
+        "references": [
+          "Daniel 3:8",
+          "Daniel 6:24",
+          "Matthew 27:12",
+          "Mark 15:3",
+          "Luke 16:1",
+          "Luke 23:10",
+          "Acts 22:30",
+          "Acts 23:28",
+          "Acts 23:29",
+          "Acts 25:16",
+          "Acts 26:2",
+          "Acts 26:7",
+          "Titus 1:6",
+          "Revelation 12:10"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈkjuːzd",
+      "derivationRoot": "accuse"
+    },
+    {
+      "word": "accuser",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/accuser",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "UK",
+              "ipa": [
+                "/əˈkjuː.zə/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "One who accuses; one who brings a charge of crime or fault. Antonym: accused"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "accuser",
+        "references": [
+          "Revelation 12:10"
+        ]
+      },
+      "existingPin": "əˈkjuːzə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accusers",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accusers",
+      "readings": [],
+      "inventory": {
+        "count": 8,
+        "variants": "accusers",
+        "references": [
+          "John 8:10",
+          "Acts 23:30",
+          "Acts 23:35",
+          "Acts 24:8",
+          "Acts 25:16",
+          "Acts 25:18",
+          "2 Timothy 3:3",
+          "Titus 2:3"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈkjuːzəz",
+      "derivationRoot": "accuser"
+    },
+    {
+      "word": "accuseth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accuseth",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accuseth",
+        "references": [
+          "John 5:45"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈkjuːzɪθ",
+      "derivationRoot": "accuse"
+    },
+    {
+      "word": "accusing",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accusing",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accusing",
+        "references": [
+          "Romans 2:15"
+        ]
+      },
+      "existingPin": "əˈkjuːzɪŋ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "accustomed",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/accustomed",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "accustomed",
+        "references": [
+          "Jeremiah 13:23"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "aceldama",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/aceldama",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Aceldama",
+        "references": [
+          "Acts 1:19"
+        ]
+      },
+      "existingPin": "əˈkeldəmə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achaia",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/achaia",
+      "readings": [],
+      "inventory": {
+        "count": 11,
+        "variants": "Achaia",
+        "references": [
+          "Acts 18:12",
+          "Acts 18:27",
+          "Acts 19:21",
+          "Romans 15:26",
+          "Romans 16:5",
+          "1 Corinthians 16:15",
+          "2 Corinthians 1:1",
+          "2 Corinthians 9:2",
+          "2 Corinthians 11:10",
+          "1 Thessalonians 1:7",
+          "1 Thessalonians 1:8"
+        ]
+      },
+      "existingPin": "əˈkeɪjə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achaicus",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/achaicus",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "Achaicus",
+        "references": [
+          "1 Corinthians 16:17",
+          "1 Corinthians 16:24"
+        ]
+      },
+      "existingPin": "əˈkeɪɪkəs",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achan",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/achan",
+      "readings": [],
+      "inventory": {
+        "count": 6,
+        "variants": "Achan",
+        "references": [
+          "Joshua 7:1",
+          "Joshua 7:18",
+          "Joshua 7:19",
+          "Joshua 7:20",
+          "Joshua 7:24",
+          "Joshua 22:20"
+        ]
+      },
+      "existingPin": "ˈeɪkən",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achar",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/achar",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Achar",
+        "references": [
+          "1 Chronicles 2:7"
+        ]
+      },
+      "existingPin": "ˈeɪkɑː",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achaz",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Achaz",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "Achaz",
+        "references": [
+          "Matthew 1:9"
+        ]
+      },
+      "existingPin": "ˈeɪkəz",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achbor",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 7,
+        "variants": "Achbor",
+        "references": [
+          "Genesis 36:38",
+          "Genesis 36:39",
+          "2 Kings 22:12",
+          "2 Kings 22:14",
+          "1 Chronicles 1:49",
+          "Jeremiah 26:22",
+          "Jeremiah 36:12"
+        ]
+      },
+      "existingPin": "ˈeɪbɔː",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achim",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/achim",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "Achim",
+        "references": [
+          "Matthew 1:14"
+        ]
+      },
+      "existingPin": "ˈeɪkɪm",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achish",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 21,
+        "variants": "Achish",
+        "references": [
+          "1 Samuel 21:10",
+          "1 Samuel 21:11",
+          "1 Samuel 21:12",
+          "1 Samuel 21:14",
+          "1 Samuel 27:2",
+          "1 Samuel 27:3",
+          "1 Samuel 27:5",
+          "1 Samuel 27:6",
+          "1 Samuel 27:9",
+          "1 Samuel 27:10",
+          "1 Samuel 27:12",
+          "1 Samuel 28:1",
+          "1 Samuel 28:2",
+          "1 Samuel 29:2",
+          "1 Samuel 29:3",
+          "1 Samuel 29:6",
+          "1 Samuel 29:8",
+          "1 Samuel 29:9",
+          "1 Kings 2:39",
+          "1 Kings 2:40"
+        ]
+      },
+      "existingPin": "ˈeɪkɪʃ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achmetha",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Achmetha",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Achmetha",
+        "references": [
+          "Ezra 6:2"
+        ]
+      },
+      "existingPin": "ˈækmɪθə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achor",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/achor",
+      "readings": [],
+      "inventory": {
+        "count": 5,
+        "variants": "Achor",
+        "references": [
+          "Joshua 7:24",
+          "Joshua 7:26",
+          "Joshua 15:7",
+          "Isaiah 65:10",
+          "Hosea 2:15"
+        ]
+      },
+      "existingPin": "ˈeɪkɔː",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achsah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 5,
+        "variants": "Achsah",
+        "references": [
+          "Joshua 15:16",
+          "Joshua 15:17",
+          "Judges 1:12",
+          "Judges 1:13",
+          "1 Chronicles 2:49"
+        ]
+      },
+      "existingPin": "ˈæksə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achshaph",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 3,
+        "variants": "Achshaph",
+        "references": [
+          "Joshua 11:1",
+          "Joshua 12:20",
+          "Joshua 19:25"
+        ]
+      },
+      "existingPin": "ˈækʃəf",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "achzib",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 4,
+        "variants": "Achzib",
+        "references": [
+          "Joshua 15:44",
+          "Joshua 19:29",
+          "Judges 1:31",
+          "Micah 1:14"
+        ]
+      },
+      "existingPin": "ˈækzɪb",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acknowledge",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acknowledge",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əkˈnɒl.ɪd͡ʒ/",
+                "[əkˈnɒɫ.ɪd͡ʒ]",
+                "[əɡˈnɒɫ.ɪd͡ʒ]"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To admit the knowledge of; to recognize as a fact or truth; to declare one's belief in. to acknowledge the being of a god"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 16,
+        "variants": "acknowledge",
+        "references": [
+          "Deuteronomy 21:17",
+          "Deuteronomy 33:9",
+          "Psalms 51:3",
+          "Proverbs 3:6",
+          "Isaiah 33:13",
+          "Isaiah 61:9",
+          "Isaiah 63:16",
+          "Jeremiah 3:13",
+          "Jeremiah 14:20",
+          "Jeremiah 24:5",
+          "Daniel 11:39",
+          "Hosea 5:15",
+          "1 Corinthians 14:37",
+          "1 Corinthians 16:18",
+          "2 Corinthians 1:13"
+        ]
+      },
+      "existingPin": "əkˈnɒlɪdʒ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acknowledged",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acknowledged",
+      "readings": [],
+      "inventory": {
+        "count": 3,
+        "variants": "acknowledged",
+        "references": [
+          "Genesis 38:26",
+          "Psalms 32:5",
+          "2 Corinthians 1:14"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈnɒlɪdʒd",
+      "derivationRoot": "acknowledge"
+    },
+    {
+      "word": "acknowledgement",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acknowledgement",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "acknowledgement",
+        "references": [
+          "Colossians 2:2"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈnɒlɪdʒmənt",
+      "derivationRoot": "acknowledge"
+    },
+    {
+      "word": "acknowledgeth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acknowledgeth",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "acknowledgeth",
+        "references": [
+          "1 John 2:23"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈnɒlɪdʒɪθ",
+      "derivationRoot": "acknowledge"
+    },
+    {
+      "word": "acknowledging",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acknowledging",
+      "readings": [],
+      "inventory": {
+        "count": 3,
+        "variants": "acknowledging",
+        "references": [
+          "2 Timothy 2:25",
+          "Titus 1:1",
+          "Philemon 1:6"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əkˈnɒlɪdʒɪŋ",
+      "derivationRoot": "acknowledge"
+    },
+    {
+      "word": "acquaint",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acquaint",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Acquaint",
+        "references": [
+          "Job 22:21"
+        ]
+      },
+      "existingPin": "əˈkweɪnt",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acquaintance",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acquaintance",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈkweɪn.təns/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "(uncountable) A state of being acquainted with a person; originally indicating friendship, intimacy, but now suggesting a slight knowledge less deep than that o"
+            },
+            {
+              "pos": "Verb",
+              "gloss": "(rare, nonstandard) To become acquainted; to seek an acquaintance."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 11,
+        "variants": "acquaintance",
+        "references": [
+          "2 Kings 12:5",
+          "2 Kings 12:7",
+          "Job 19:13",
+          "Job 42:11",
+          "Psalms 31:11",
+          "Psalms 55:13",
+          "Psalms 88:8",
+          "Psalms 88:18",
+          "Luke 2:44",
+          "Luke 23:49",
+          "Acts 24:23"
+        ]
+      },
+      "existingPin": "əˈkweɪntəns",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acquainted",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acquainted",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "General American, Received Pronunciation",
+              "ipa": [
+                "/əˈkweɪntɪd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "(often followed by with) Personally known; familiar."
+            },
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of acquaint"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 2,
+        "variants": "acquainted",
+        "references": [
+          "Psalms 139:3",
+          "Isaiah 53:3"
+        ]
+      },
+      "existingPin": "əˈkweɪntɪd",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acquainting",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acquainting",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "acquainting",
+        "references": [
+          "Ecclesiastes 2:3"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acquit",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acquit",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "(Received Pronunciation, General America",
+              "ipa": [
+                "/əˈkwɪt/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To declare or find innocent or not guilty. Synonyms: absolve, clear, exculpate, exonerate; see also Thesaurus:acquit Antonyms: condemn, convict; se"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 2,
+        "variants": "acquit",
+        "references": [
+          "Job 10:14",
+          "Nahum 1:3"
+        ]
+      },
+      "existingPin": "əˈkwɪt",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acre",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acre",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "(Received Pronunciation) enPR: āʹkə, IPA",
+              "ipa": [
+                "/ˈeɪ.kə/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "An English unit of land area (symbol: a. or ac.) originally denoting a day's ploughing for a yoke of oxen, now standardized as 4,840 square yards or 4,046.86 sq"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "acre",
+        "references": [
+          "1 Samuel 14:14"
+        ]
+      },
+      "existingPin": "ˈeɪkə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acres",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/acres",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "(Received Pronunciation) enPR: āʹkəz, IP",
+              "ipa": [
+                "/ˈeɪ.kəz/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "plural of acre"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "acres",
+        "references": [
+          "Isaiah 5:10"
+        ]
+      },
+      "existingPin": "ˈeɪkəz",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "act",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/act",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, US, Australia",
+              "ipa": [
+                "/ækt/",
+                "[ækt]"
+              ]
+            },
+            {
+              "accent": "Canada, Standard Southern British, Northern England",
+              "ipa": [
+                "/ækt/",
+                "[akt]"
+              ]
+            }
+          ],
+          "senses": []
+        }
+      ],
+      "inventory": {
+        "count": 4,
+        "variants": "act",
+        "references": [
+          "Isaiah 28:21",
+          "Isaiah 59:6",
+          "John 8:4"
+        ]
+      },
+      "existingPin": "ækt",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "actions",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/actions",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "actions",
+        "references": [
+          "1 Samuel 2:3"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "activity",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/activity",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ækˈtɪv.ɪ.ti/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "(uncountable) The state or quality of being active; activeness. Pit row was abuzz with activity."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 1,
+        "variants": "activity",
+        "references": [
+          "Genesis 47:6"
+        ]
+      },
+      "existingPin": "ækˈtɪvɪti",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "acts",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/acts",
+      "readings": [],
+      "inventory": {
+        "count": 67,
+        "variants": "ACTS | acts",
+        "references": [
+          "Deuteronomy 11:3",
+          "Deuteronomy 11:7",
+          "Judges 5:11",
+          "1 Samuel 12:7",
+          "2 Samuel 23:20",
+          "1 Kings 10:6",
+          "1 Kings 11:41",
+          "1 Kings 14:19",
+          "1 Kings 14:29",
+          "1 Kings 15:7",
+          "1 Kings 15:23",
+          "1 Kings 15:31",
+          "1 Kings 16:5",
+          "1 Kings 16:14",
+          "1 Kings 16:20",
+          "1 Kings 16:27",
+          "1 Kings 22:39",
+          "1 Kings 22:45",
+          "2 Kings 1:18",
+          "2 Kings 8:23"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "ækts",
+      "derivationRoot": "act"
+    },
+    {
+      "word": "adadah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adadah",
+        "references": [
+          "Joshua 15:22"
+        ]
+      },
+      "existingPin": "əˈdeɪdə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adah",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/adah",
+      "readings": [],
+      "inventory": {
+        "count": 8,
+        "variants": "Adah",
+        "references": [
+          "Genesis 4:19",
+          "Genesis 4:20",
+          "Genesis 4:23",
+          "Genesis 36:2",
+          "Genesis 36:4",
+          "Genesis 36:10",
+          "Genesis 36:12",
+          "Genesis 36:16"
+        ]
+      },
+      "existingPin": "ˈeɪdə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adaiah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 9,
+        "variants": "Adaiah",
+        "references": [
+          "2 Kings 22:1",
+          "1 Chronicles 6:41",
+          "1 Chronicles 8:21",
+          "1 Chronicles 9:12",
+          "2 Chronicles 23:1",
+          "Ezra 10:29",
+          "Ezra 10:39",
+          "Nehemiah 11:5",
+          "Nehemiah 11:12"
+        ]
+      },
+      "existingPin": "əˈdeɪjə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adalia",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/adalia",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adalia",
+        "references": [
+          "Esther 9:8"
+        ]
+      },
+      "existingPin": "əˈdeɪliə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adam",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/adam",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ˈæd.əm/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "(US, humorous) The day or night before an eve; two days or nights before a holiday, most commonly Christmas."
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 31,
+        "variants": "ADAM | Adam",
+        "references": [
+          "Genesis 2:19",
+          "Genesis 2:20",
+          "Genesis 2:21",
+          "Genesis 2:23",
+          "Genesis 3:8",
+          "Genesis 3:9",
+          "Genesis 3:17",
+          "Genesis 3:20",
+          "Genesis 3:21",
+          "Genesis 4:1",
+          "Genesis 4:25",
+          "Genesis 5:1",
+          "Genesis 5:2",
+          "Genesis 5:3",
+          "Genesis 5:4",
+          "Genesis 5:5",
+          "Deuteronomy 32:8",
+          "Joshua 3:16",
+          "1 Chronicles 1:1",
+          "Job 31:33"
+        ]
+      },
+      "existingPin": "ˈædəm",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adamah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adamah",
+        "references": [
+          "Joshua 19:36"
+        ]
+      },
+      "existingPin": "ˈædəmə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adamant",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/adamant",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "adamant",
+        "references": [
+          "Ezekiel 3:9",
+          "Zechariah 7:12"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adami",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/Adami",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adami",
+        "references": [
+          "Joshua 19:33"
+        ]
+      },
+      "existingPin": "ˈædəmaɪ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adar",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/adar",
+      "readings": [],
+      "inventory": {
+        "count": 10,
+        "variants": "Adar",
+        "references": [
+          "Joshua 15:3",
+          "Ezra 6:15",
+          "Esther 3:7",
+          "Esther 3:13",
+          "Esther 8:12",
+          "Esther 9:1",
+          "Esther 9:15",
+          "Esther 9:17",
+          "Esther 9:19",
+          "Esther 9:21"
+        ]
+      },
+      "existingPin": "ˈeɪdɑː",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adbeel",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "Adbeel",
+        "references": [
+          "Genesis 25:13",
+          "1 Chronicles 1:29"
+        ]
+      },
+      "existingPin": "ˈædbiel",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "add",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/add",
+      "readings": [],
+      "inventory": {
+        "count": 33,
+        "variants": "Add | add",
+        "references": [
+          "Genesis 30:24",
+          "Leviticus 5:16",
+          "Leviticus 6:5",
+          "Leviticus 27:13",
+          "Leviticus 27:15",
+          "Leviticus 27:19",
+          "Leviticus 27:27",
+          "Leviticus 27:31",
+          "Numbers 5:7",
+          "Numbers 35:6",
+          "Deuteronomy 4:2",
+          "Deuteronomy 12:32",
+          "Deuteronomy 19:9",
+          "Deuteronomy 29:19",
+          "2 Samuel 24:3",
+          "1 Kings 12:11",
+          "1 Kings 12:14",
+          "2 Kings 20:6",
+          "1 Chronicles 22:14",
+          "2 Chronicles 10:14"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addan",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/addan",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Addan",
+        "references": [
+          "Ezra 2:59"
+        ]
+      },
+      "existingPin": "ˈædən",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addar",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/addar",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Addar",
+        "references": [
+          "1 Chronicles 8:3"
+        ]
+      },
+      "existingPin": "ˈædə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "added",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/added",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "UK",
+              "ipa": [
+                "[ˈad.əd]",
+                "[ˈad.ɪd]"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of add"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 15,
+        "variants": "Added | added",
+        "references": [
+          "Deuteronomy 5:22",
+          "1 Samuel 12:19",
+          "Jeremiah 36:32",
+          "Jeremiah 45:3",
+          "Daniel 4:36",
+          "Matthew 6:33",
+          "Luke 3:20",
+          "Luke 12:31",
+          "Luke 19:11",
+          "Acts 2:41",
+          "Acts 2:47",
+          "Acts 5:14",
+          "Acts 11:24",
+          "Galatians 2:6",
+          "Galatians 3:19"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adder",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/adder",
+      "readings": [],
+      "inventory": {
+        "count": 4,
+        "variants": "adder",
+        "references": [
+          "Genesis 49:17",
+          "Psalms 58:4",
+          "Psalms 91:13",
+          "Proverbs 23:32"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adders",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/adders",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "adders",
+        "references": [
+          "Psalms 140:3"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addeth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/addeth",
+      "readings": [],
+      "inventory": {
+        "count": 4,
+        "variants": "addeth",
+        "references": [
+          "Job 34:37",
+          "Proverbs 10:22",
+          "Proverbs 16:23",
+          "Galatians 3:15"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addi",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/addi",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Addi",
+        "references": [
+          "Luke 3:28"
+        ]
+      },
+      "existingPin": "ˈædaɪ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addicted",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/addicted",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "addicted",
+        "references": [
+          "1 Corinthians 16:15"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addition",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/addition",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "addition",
+        "references": [
+          "1 Kings 7:30"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "additions",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/additions",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "additions",
+        "references": [
+          "1 Kings 7:29",
+          "1 Kings 7:36"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "addon",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/addon",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Addon",
+        "references": [
+          "Nehemiah 7:61"
+        ]
+      },
+      "existingPin": "ˈædən",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "ader",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/ader",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Ader",
+        "references": [
+          "1 Chronicles 8:15"
+        ]
+      },
+      "existingPin": "ˈeɪdə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adiel",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/Adiel",
+      "readings": [],
+      "inventory": {
+        "count": 3,
+        "variants": "Adiel",
+        "references": [
+          "1 Chronicles 4:36",
+          "1 Chronicles 9:12",
+          "1 Chronicles 27:25"
+        ]
+      },
+      "existingPin": "ˈeɪdiəl",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adin",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/adin",
+      "readings": [],
+      "inventory": {
+        "count": 4,
+        "variants": "Adin",
+        "references": [
+          "Ezra 2:15",
+          "Ezra 8:6",
+          "Nehemiah 7:20",
+          "Nehemiah 10:16"
+        ]
+      },
+      "existingPin": "ˈeɪdɪn",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adina",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/adina",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adina",
+        "references": [
+          "1 Chronicles 11:42"
+        ]
+      },
+      "existingPin": "əˈdaɪnə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adino",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/Adino",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adino",
+        "references": [
+          "2 Samuel 23:8"
+        ]
+      },
+      "existingPin": "ˌædɪˈnəʊ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adithaim",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adithaim",
+        "references": [
+          "Joshua 15:36"
+        ]
+      },
+      "existingPin": "ədɪˈθeɪɪm",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adjure",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/adjure",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈd͡ʒʊə/",
+                "/-d͡ʒɔː/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive)"
+            }
+          ]
+        }
+      ],
+      "inventory": {
+        "count": 5,
+        "variants": "adjure",
+        "references": [
+          "1 Kings 22:16",
+          "2 Chronicles 18:15",
+          "Matthew 26:63",
+          "Mark 5:7",
+          "Acts 19:13"
+        ]
+      },
+      "existingPin": "əˈdʒʊə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "adjured",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/adjured",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "adjured",
+        "references": [
+          "Joshua 6:26",
+          "1 Samuel 14:24"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈdʒʊəd",
+      "derivationRoot": "adjure"
+    },
+    {
+      "word": "adlai",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Adlai",
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Adlai",
+        "references": [
+          "1 Chronicles 27:29"
+        ]
+      },
+      "existingPin": "ˈædlaɪ",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "admah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 5,
+        "variants": "Admah",
+        "references": [
+          "Genesis 10:19",
+          "Genesis 14:2",
+          "Genesis 14:8",
+          "Deuteronomy 29:23",
+          "Hosea 11:8"
+        ]
+      },
+      "existingPin": "ˈædmə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "admatha",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "inventory": {
+        "count": 1,
+        "variants": "Admatha",
+        "references": [
+          "Esther 1:14"
+        ]
+      },
+      "existingPin": "ædˈmæθə",
+      "auditStatus": "pending-source-context-or-runtime-review"
+    },
+    {
+      "word": "administered",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/administered",
+      "readings": [],
+      "inventory": {
+        "count": 2,
+        "variants": "administered",
+        "references": [
+          "2 Corinthians 8:19",
+          "2 Corinthians 8:20"
+        ]
+      },
+      "existingPin": null,
+      "auditStatus": "pending-source-context-or-runtime-review"
+    }
+  ]
+}
