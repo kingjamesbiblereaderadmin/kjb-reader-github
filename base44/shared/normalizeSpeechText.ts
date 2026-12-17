@@ -11,7 +11,7 @@ export function normalizeSpeechText(raw) {
   s = s.replace(/[\u00B6\uFFFD\u000F]/g, ' ');
   s = s.replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"');
   s = s.replace(/&(?:apos|rsquo|#39|#x27);/gi, "'");
-  s = s.replace(/[\u00C6]/g, 'Ae').replace(/[\u00E6]/g, 'ae');
+  s = s.replace(/[\u00C6]/g, 'Ae').replace(/[\u00E6]/g, 'ae').replace(/Œ/g, 'Oe').replace(/œ/g, 'oe');
   s = s.replace(/\[([^\]]*)\]/g, '$1');
   s = s.replace(/\b[A-Z]{2,}\b/g, (w) => w.charAt(0) + w.slice(1).toLowerCase());
   s = s.replace(/\b([A-Za-z]+)'S\b/g, "$1's");
