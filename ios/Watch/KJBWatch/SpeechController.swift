@@ -238,6 +238,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     private func note(_ message: String) {
+        #if os(visionOS)
+        return
+        #endif
         lastEvent = message
         UserDefaults.standard.set(message, forKey: "voice.lastEvent")
         #if os(tvOS)
@@ -597,11 +600,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return
         }
 
+        #if os(visionOS)
+        let visionVoice = Self.britishVoice()
+        #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
             let made = AVSpeechUtterance(string: string)
             made.rate = speechRate(speed)
             #if os(visionOS)
-            made.voice = Self.britishVoice()
+            made.voice = visionVoice
             #elseif os(watchOS)
             made.voice = Self.watchVoice()
             #elseif os(tvOS)
@@ -657,12 +663,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.active = true
             self.playing = true
             self.paused = false
+            #if !os(visionOS)
             self.light(plan.1[0].kind)
+            #endif
             self.note("Starting reading: \(plan.1.count) cues, \(plan.0.count) characters, \(pieces.count) speech segment(s), voice \(finalUtterance.voice?.name ?? "system"), rate \(String(format: "%.2f", finalUtterance.rate))")
             #if os(tvOS)
             self.diagnostic("TV SPEECH QUEUED: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); segments=\(pieces.count); rate=\(String(format: "%.2f", finalUtterance.rate)); audio=\(self.audioSnapshot())")
             #endif
+            #if os(visionOS)
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                guard let self, self.generation == request, self.active else { return }
+                self.light(plan.1[0].kind)
+                for piece in pieces { self.synthesizer.speak(piece.utterance) }
+            }
+            #else
             for piece in pieces { self.synthesizer.speak(piece.utterance) }
+            #endif
         }
 
         #if os(tvOS)
