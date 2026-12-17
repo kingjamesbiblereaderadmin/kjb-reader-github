@@ -9,12 +9,13 @@
 // Pronunciation.swift reads the result as pronunciation.json in the app bundle.
 
 import { RESPELL } from './heteronyms.ts';
-import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES } from './speechText.ts';
+import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES, LISTENER_RESPELL_OVERRIDES } from './speechText.ts';
+import { possessiveRespelling } from './speechPossessives.ts';
 import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p41';
+const REVISION = 'p42';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -45,6 +46,14 @@ export function nativePronunciationTables() {
   for (const [word, reading] of Object.entries(RESPELL)) {
     if (IPA_NAMES[word.toLowerCase()]) continue;
     respelled[word.toLowerCase()] = String(reading).toLowerCase();
+  }
+
+  // Retain active listener-approved names in the same native speech-only table.
+  for (const [word, reading] of Object.entries(LISTENER_RESPELL_OVERRIDES)) {
+    const spoken = reading.toLowerCase();
+    respelled[word] = spoken;
+    respelled[`${word}'s`] = possessiveRespelling(spoken, "'s");
+    if (word.endsWith('s')) respelled[`${word}'`] = spoken;
   }
 
   return {
