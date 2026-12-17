@@ -889,21 +889,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             #endif
         }
         #if os(visionOS)
-        // The Vision reader highlights whole verses, not individual words.
-        // Publishing two observable meter changes for every spoken word made
-        // the SwiftUI reader do unnecessary work and delayed its verse wash.
-        // Keep the detailed meter only for end matter, where it drives follow-scroll.
-        let isEndMatter: Bool
-        switch cue.kind {
-        case .end, .endLine: isEndMatter = true
-        default: isEndMatter = false
-        }
-        if isEndMatter {
-            meter.characterOffset = displayOffset
-            let progress = min(1, max(0,
-                Double(displayOffset) / Double(max(1, cue.displayLength))))
-            meter.value = progress
-        }
+        meter.characterOffset = displayOffset
+        meter.value = min(1, max(0, Double(displayOffset) / Double(max(1, cue.displayLength))))
         #else
         meter.characterOffset = displayOffset
         let progress = min(1, max(0,
