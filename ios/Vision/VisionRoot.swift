@@ -397,7 +397,7 @@ struct VisionTestamentView: View {
                         .frame(minHeight: 44)
                     }
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
-                        Text(AttributedString.frontMatter(line,
+                        Text(AttributedString.verse(line,
                                                           size: 20 * ReaderType.scale(fontStep),
                                                           face: face))
                             .padding(.top, sectionGapBefore(index))
