@@ -393,9 +393,8 @@ struct ReaderView: View {
             // showing the same stanza in both places during narration.
             if let stanza = currentStanza,
                !currentStanzaHeadingVisible {
-                Text(AttributedString.verse(stanza.uppercased(), size: 8, face: face))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                Text(AttributedString.verse(stanza.uppercased(), size: size, face: face))
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
             }
@@ -404,7 +403,7 @@ struct ReaderView: View {
             // instead of scrolling away, and the body of the text does not
             // repeat it. Bracketed words stay italic.
             if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                Text(AttributedString.frontMatter(sub, size: 9, face: face))
+                Text(AttributedString.frontMatter(sub, size: size, face: face))
                     // Apply the wash to the text itself, just like the book
                     // title above; layout and top spacing must not enlarge it.
                     .background(
@@ -413,10 +412,9 @@ struct ReaderView: View {
                                   ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 1)
+                    .padding(.top, 3)
             }
         }
         .frame(maxWidth: .infinity)
@@ -726,7 +724,7 @@ struct ReaderView: View {
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
-                            .font(.system(size: size * 0.75, weight: .semibold, design: .serif))
+                            .font(.system(size: size, weight: .semibold, design: .serif))
                             .tracking(2)
                             .textCase(.uppercase)
                             // Owner 2026-12-05: the closing marker is the
