@@ -129,7 +129,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     case 'tears': return word;
     case 'tear': return 'tair';
     // ── wound: an injury is woond, "wound about" is the past of wind ──
-    case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : word;
+    case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : 'woond';
     case 'wounds': return 'woondz';
     // ── present: the gift and the adjective are PREZ-ent, the verb pre-ZENT ──
     // "present thyself there to me" (Exodus 34:2), "he shall present the man"
