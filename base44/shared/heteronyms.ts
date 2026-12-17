@@ -126,7 +126,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     case 'sowest':
       return `soh${word.slice(3)}`;
     // ── tear: weeping is teer, rending is tair ──
-    case 'tears': return word;
+    case 'tears': return 'teerz';
     case 'tear': return 'tair';
     // ── wound: an injury is woond, "wound about" is the past of wind ──
     case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : 'woond';
