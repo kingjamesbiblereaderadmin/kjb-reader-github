@@ -18,7 +18,7 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     env:
       MODE: ${{ inputs.mode }}
       SAMPLE: ${{ inputs.sample }}
@@ -38,15 +38,19 @@ jobs:
           git fetch origin wiktionary-rp-evidence-results
           git checkout origin/wiktionary-rp-evidence-results -- reports/pronunciation-audit/wiktionary-rp-evidence.json
           node -e "const d=require('./reports/pronunciation-audit/wiktionary-rp-evidence.json');const n=Object.keys(d).length;console.log('first-pass words:',n);if(n<12000){console.error('First pass looks incomplete (<12000 words). Run the full words pass first.');process.exit(1)}"
+      - name: Resume from earlier partial results (full words run)
+        if: ${{ inputs.mode == 'words' && inputs.sample == '0' }}
+        run: |
+          git fetch origin wiktionary-rp-evidence-results 2>/dev/null && git checkout origin/wiktionary-rp-evidence-results -- reports/pronunciation-audit/wiktionary-rp-evidence.json 2>/dev/null && node -e "console.log('resuming with',Object.keys(require('./reports/pronunciation-audit/wiktionary-rp-evidence.json')).length,'words already done')" || echo "starting fresh"
       - name: Fetch
         run: |
           if [ -z "$WIKIMEDIA_TOKEN" ]; then echo "Add repo secret WIKIMEDIA_TOKEN"; exit 1; fi
           if [ "$MODE" = "roots" ]; then
-            node scripts/fetch-wiktionary-roots.mjs
+            timeout 320m node scripts/fetch-wiktionary-roots.mjs
           elif [ "$SAMPLE" != "0" ]; then
-            node scripts/fetch-wiktionary-rp.mjs --sample "$SAMPLE"
+            timeout 320m node scripts/fetch-wiktionary-rp.mjs --sample "$SAMPLE"
           else
-            node scripts/fetch-wiktionary-rp.mjs
+            timeout 320m node scripts/fetch-wiktionary-rp.mjs
           fi
       - name: Commit results to a branch
         if: always()
