@@ -6860,7 +6860,7 @@
   "lover": "ˈlʌvə",
   "lovers": "ˈlʌvəz",
   "loving": "ˈlʌvɪŋ",
-  "lovingkindnesses": "ˈlʌvɪŋkaɪndnɪsɪz",
+  "lovingkindnesses": "ˌlʌvɪŋˈkaɪndnəsɪz",
   "lovingkindnesseses": "ˈlʌvɪŋkaɪndnɪsɪzɪz",
   "lovingkindnessess": "ˈlʌvɪŋkaɪndnɪsɪzɪz",
   "lowest": "ˈləʊɪst",
@@ -11856,7 +11856,8 @@
   "zuzim": "ˈzuːzɪm",
   "zuzims": "ˈzuːzɪmz",
   "zuzimses": "ˈzuːzɪmzɪz",
-  "zuzimss": "ˈzuːzɪmzɪz"
+  "zuzimss": "ˈzuːzɪmzɪz",
+  "lovingkindness": "ˌlʌvɪŋˈkaɪndnəs"
  },
  "nonVerbs": [
   "doeth",
