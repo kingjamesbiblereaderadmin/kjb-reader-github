@@ -253,7 +253,6 @@ struct SettingsView: View {
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 4
-    @AppStorage("watchFullPronunciation") private var fullPronunciation = false
     @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
@@ -316,7 +315,6 @@ struct SettingsView: View {
             }
 
             Section("Listen") {
-                Toggle("Full IPA", isOn: $fullPronunciation)
                 HStack(spacing: 6) {
                     Button { speed = max(1, min(4, speed) - 1) } label: {
                         Image(systemName: "minus").font(.system(size: 11, weight: .bold))

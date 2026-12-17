@@ -419,12 +419,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// Builds the speech string and cue map together. All offsets are NSString
     /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
-    #if os(watchOS)
-    private var useFullWatchPronunciation: Bool {
-        UserDefaults.standard.bool(forKey: "watchFullPronunciation")
-    }
-    #endif
-
     #if os(tvOS)
     private var useFullTVPronunciation: Bool {
         UserDefaults.standard.bool(forKey: "tvFullPronunciation")
@@ -464,9 +458,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 .split(whereSeparator: { $0.isWhitespace })
                 .joined(separator: " ")
             #elseif os(watchOS)
-            let corrected = useFullWatchPronunciation
-                ? Pronunciation.matched(trimmed).string
-                : Pronunciation.spoken(trimmed)
+            let corrected = Pronunciation.watchText(trimmed)
             #else
             let corrected = Pronunciation.matched(trimmed).string
             #endif
@@ -679,11 +671,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let visionVoice = visionSystemVoice
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
-            #if os(watchOS)
-            let made = useFullWatchPronunciation
-                ? AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
-                : AVSpeechUtterance(string: string)
-            #elseif os(tvOS)
+            #if os(tvOS)
             let made = useFullTVPronunciation
                 ? AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
                 : AVSpeechUtterance(string: string)

@@ -159,6 +159,278 @@ enum Pronunciation {
     }
 
 
+    #if os(watchOS)
+    // From whole-name-inventory.json: knownName, no lowercase uses, and
+    // an existing pronunciation in the bundled table. No guessed readings.
+    private static let watchNames = Set("""
+    aaronites abagtha abana abarim abda abdeel abdi abdon abednego abelbethmaachah abelmaim
+    abelmeholah abelmizraim abelshittim abez abi abia abiah abialbon abiasaph abiathar abida abidan
+    abiel abiezrite abiezrites abigail abihail abihu abijah abijam abimael abimelech abinadab
+    abinoam abiram abishag abishai abishalom abishua abishur abital abitub abiud abner abram accad
+    accho achaia achaicus achan achar achaz achbor achim achish achsah achshaph achzib adadah adah
+    adaiah adalia adamah adami adbeel addan addar addi addon ader adin adithaim adlai admah admatha
+    adna adnah adonibezek adonijah adonikam adonizedek adoraim adoram adrammelech adramyttium adria
+    adriel adummim aenon agabus agag agagite agee agrippa agur aharah aharhel ahasai ahasbai
+    ahasuerus ahava ahaz ahaziah ahban aher ahiah ahiam ahian ahiezer ahihud ahijah ahikam ahilud
+    ahimaaz ahiman ahimelech ahimoth ahinadab ahinoam ahio ahira ahiramites ahisamach ahishahar
+    ahishar ahithophel ahitub ahlab ahlai ahoah ahohite aholah aholiab aholibah aholibamah ahumai
+    ahuzam ahuzzath aiah aiath aija aijalon ain ajah ajalon akkub akrabbim alammelech alexandrians
+    aliah alian allon allonbachuth almodad almon almondiblathaim aloth alphaeus altaschith alush
+    alvah alvan amad amal amalek amalekite amalekites amam amana amariah amasa amasai amashai
+    amasiah amaziah ami aminadab amittai ammah ammiel ammihud amminadab amminadib ammishaddai
+    ammizabad ammon ammonite amnon amok amon amorites amoz amphipolis amplias amram amramites
+    amraphel amzi anab anah anaharath anaiah anak anakims anamim anammelech anani ananiah ananias
+    anath anathoth andronicus anem aner anethothite anetothite aniam antioch antipas antipatris
+    antothijah antothite anub apharsachites apharsathchites apharsites aphek aphekah aphiah aphik
+    aphrah aphses apollos appaim apphia appii aquila ara arabah arad arah aram aramnaharaim
+    aramzobah aran ararat araunah arbah arbathite arbite archevites archi archippus archite arcturus
+    ard ardites ardon areli arelites aretas argob aridai aridatha arieh ariel arimathaea arioch
+    arisai aristarchus aristobulus armoni arnan arnon arod arodi arodites aroer aroerite arpad
+    arphad arphaxad artaxerxes aruboth arumah arvad arvadite arza asahiah asaiah asareel asarelah
+    asenath aser ashan ashbea ashbel ashbelites ashchenaz ashdod ashdodites ashdothites
+    ashdothpisgah asher ashima ashkelon ashkenaz ashnah ashpenaz ashriel ashtaroth ashterathite
+    ashteroth ashtoreth ashur ashurites ashvath asiel askelon asnah asnappar aspatha asriel
+    asrielites asshur asshurim assir assos assur astaroth asuppim asyncritus atad atarah ataroth
+    atarothadar atarothaddar ater athach athaiah athaliah athlai atroth attai attalia ava aven avim
+    avims avites avith azal azaliah azaniah azarael azareel azariah azaz azaziah azbuk azekah azel
+    azem azgad aziel aziza azmaveth azmon aznothtabor azor azotus azriel azrikam azubah azur azzah
+    azzan azzur baal baalah baalathbeer baalberith baale baalgad baalhamon baalhanan baalhazor
+    baalhermon baalim baalis baalmeon baalpeor baalperazim baalshalisha baaltamar baalzebub
+    baalzephon baana baanah baara baaseiah baasha babel babylonish baca bachrites baharumite bahurim
+    bajith bakbakkar bakbuk bakbukiah balaam balac baladan balah balak bamothbaal bani barabbas
+    barachel barachias barak barhumite bariah barjesus barjona barkos barsabas bartholomew
+    bartimaeus baruch barzillai bashan bashanhavothjair bashemath basmath bathrabbim bathsheba
+    bathshua bavai bazlith bazluth bealiah bealoth bebai bechorath bedad bedan bedeiah beeliada
+    beera beerah beerelim beeri beerlahairoi beeroth beerothites beersheba beeshterah bel bela
+    belial belshazzar belteshazzar ben benaiah benammi beneberak benejaakan benhadad benhail
+    benhanan beninu benjamite benjamites benoni beon beor bera berachah berachiah beraiah berea
+    berechiah bered beriah beriites berites berodachbaladan berothah berothai berothite besai
+    besodeiah besor betah beten bethanath bethanoth bethany betharabah betharam betharbel bethaven
+    bethbaalmeon bethbarah bethbirei bethcar bethdagon bethdiblathaim bethelite bethemek bether
+    bethezel bethgader bethgamul bethhaccerem bethharan bethhogla bethhoglah bethhoron bethjeshimoth
+    bethjesimoth bethlebaoth bethlehemjudah bethmaachah bethmarcaboth bethmeon bethnimrah bethpalet
+    bethpazzez bethpeor bethphage bethphelet bethrapha bethrehob bethsaida bethshan bethshean
+    bethshemesh bethshemite bethshittah bethtappuah bethul bethzur betonim beulah bezai bezaleel
+    bezek bezer bichri bidkar bigtha bigthana bigvai bildad bileam bilgah bilgai bilhah bilhan
+    bilshan bimhal binea binnui birsha birzavith bishlam bithiah bithron bithynia bizjothjah biztha
+    blastus boaz bocheru bochim bohan booz boscath bosor bozez bozkath bozrah bukki bukkiah bul
+    bunah bunni buzi buzite cabbon cabul caesarea caiaphas cainan calah calcol calebephratah calneh
+    calno camon canaanite canneh capernaum caphthorim caphtorim caphtorims cappadocia carcas
+    carchemish careah carmel carmelite carmi carmites carshena casiphia casluhim cenchrea chalcol
+    chaldaeans chaldea chaldeans chaldees chanaan charashim charran chebar chedorlaomer chelal
+    chelluh chelub chelubai chemarims chemosh chenaanah chenani chenaniah chepharhaammonai chephirah
+    cheran cherethims cherethites cherith chesalon chesed chesulloth chezib chidon chileab chilmad
+    chimham chinneroth chios chisleu chislon chislothtabor chittim chiun chorashan chorazin chozeba
+    chub chushanrishathaim chuza cilicia cinneroth clauda cleopas cleophas cnidus colhozeh colosse
+    conaniah coniah cononiah corinthus cornelius cosam coz cozbi crescens cretes cretians crispus
+    cush cushan cushi cuthah cyrene cyrenians cyrenius dabareh daberath dagon dalaiah dalmanutha
+    dalmatia dalphon damaris danites danjaan dannah dara darda darkon dathan debir decapolis
+    dehavites dekar delaiah demas demetrius derbe deuel diblaim diblath dibon dibongad dibri diklah
+    dilean dimnah dimon dimonah dinah dinaites dinhabah dionysius diotrephes dishan dishon dizahab
+    dodai dodanim dodavah dodo dophkah dothan drusilla dumah dura ebal ebed ebedmelech eber ebiasaph
+    ebronah edar eder edom edomite edomites edrei eglah eglaim eglon ehi ehud ekron ekronites eladah
+    elah elam elamites elasah elath elbethel eldaah eldad elead elealeh eleasah eleazar
+    eleloheisrael eleph elhanan eliab eliada eliadah eliah eliahba eliakim eliam eliasaph eliashib
+    eliathah elidad eliel elienai eliezer elihoenai elihoreph elihu elijah elika elim elimelech
+    elioenai eliphal eliphaz elipheleh eliphelet eliseus elisha elishama elishaphat elisheba elishua
+    eliud elizaphan elizur elkanah elmodam elnaam elnathan eloi elonbethhanan elonites eloth elpaal
+    elpalet elparan eltekeh eltekon eltolad elul eluzai elymas elzabad elzaphan emims emmaus emmor
+    enan endor eneglaim engannim engedi enhaddah enhakkore enhazor enmishpat enoch enrimmon enrogel
+    enshemesh entappuah epaenetus epaphras epaphroditus ephai epher ephesdammim ephesus ephlal
+    ephraim ephraimite ephraimites ephrain ephratah ephrath ephrathites ephron eran eranites erastus
+    erech eri erites esaias esarhaddon esek eshbaal eshban eshcol eshean eshek eshkalonites eshtaol
+    eshtaulites eshtemoa eshtemoh eshton esli esrom etam etham ethan ethanim ethbaal ether ethiopia
+    ethiopian ethnan ethni eubulus euodias euphrates eutychus evi evilmerodach ezbai ezbon ezekias
+    ezekiel ezel ezem ezer eziongaber eziongeber eznite ezrahite ezri festus fortunatus gaal gaash
+    gaba gabbai gabbatha gadarenes gaddiel gadite gadites gaham gahar galal galatia galeed galilaean
+    galilaeans gallim gallio gamaliel gammadims gamul gareb garmite gashmu gatam gathhepher
+    gathrimmon gaza gazathites gazez gazites gazzam geba gebal geber gebim gedaliah gedeon geder
+    gederah gederoth gederothaim gedor gehazi geliloth gemalli gemariah gennesaret genubath gera
+    gerar gergesenes gerizim gershom gershonites geshan geshem geshur geshuri gethsemane geuel gezer
+    gezrites giah gibbethon gibea gibeah gibeath gibeathite gibeon gibeonite gibeonites giblites
+    giddalti giddel gideoni gidom gihon gilalai gilboa gilead gileadite gileadites gilgal giloh
+    gilonite gimzo ginath ginnetho ginnethon girgashites gispa gittahhepher gittaim gittites
+    gizonite goath gob golan golgotha gomorrah gomorrha gozan grecia greece gudgodah guni gunites
+    gurbaal haahashtari habaiah habakkuk habaziniah habor hachaliah hachilah hachmoni hachmonite
+    hadad hadadezer hadadrimmon hadar hadarezer hadashah hadassah hadattah hadid hadlai hadoram
+    hadrach hagab hagaba hagabah hagarenes hagarites hagerite haggai haggeri haggi haggiah haggites
+    haggith hai hakkatan hakkoz hakupha halah halak halhul hali hallohesh halohesh haman hamath
+    hamathzobah hammath hammedatha hammelech hammon hammothdor hamonah hamongog hamor hamuel hamul
+    hamutal hanameel hanan hananeel hanani hananiah hanes haniel hannah hannathon hanniel hanoch
+    hanochites hanun hapharaim hara haradah haran hararite harbona hareph harhaiah harhas harhur
+    harim hariph harnepher harod harodite haroeh harorite harsha harum harumaph haruphite haruz
+    hasadiah hasenuah hashabiah hashabnah hashabniah hashbadana hashem hashmonah hashub hashubah
+    hashum hashupha hasrah hassenaah hasshub hasupha hatach hathath hatipha hatita hattil hattush
+    hauran havilah havothjair hazael hazaiah hazaraddar hazarenan hazargaddah hazarhatticon
+    hazarshual hazarsusah hazarsusim hazazontamar hazelelponi hazerim hazeroth hazezontamar haziel
+    hazo hazor heber heberites hebrew hebrews hebron hebronites hegai hege helah helam helbah helbon
+    heldai heleb heled helek helekites helem heleph helez heli helkai helkath helkathhazzurim helon
+    hemam hemath hemdan hena henadad henoch hepher hepherites hephzibah heresh hermas hermogenes
+    hermon hermonites herod herodians herodias herodion hesed heshbon heshmon heth hethlon hezeki
+    hezekiah hezion hezir hezrai hezro hiddai hiddekel hiel hierapolis hilen hilkiah hillel hinnom
+    hirah hiram hittite hittites hivite hivites hizkiah hizkijah hobab hobah hod hodaiah hodaviah
+    hodesh hodevah hodiah hodijah hoglah hoham holon hophni horam horeb horem horhagidgad hori
+    horims horite horites hormah horonaim hosah hoshaiah hoshama hoshea hotham hothan hothir hukkok
+    hukok humtah hupham huphamites huppim hurai huram huri hushah hushai husham hushathite hushim
+    huzzab ibhar ibleam ibneiah ibnijah ibri ibzan ichabod iconium idalah idbash iddo idumaea idumea
+    igal igdaliah igeal iim ijeabarim ijon ikkesh ilai illyricum imla imlah immanuel immer imna
+    imnah imrah imri india iphedeiah ira iri irijah irnahash irpeel irshemesh iru isaiah iscah
+    ishbah ishbak ishbibenob ishbosheth ishi ishiah ishijah ishma ishmaelite ishmaelites ishmaiah
+    ishmeelite ishmeelites ishmerai ishod ishpan ishtob ishuah ishuai ishui ismachiah ismaiah ispah
+    israelite israelitish issachar isshiah isuah isui ithai ithamar ithiel ithmah ithnan ithra
+    ithran ithream ithrite ithrites ittahkazin ittai ituraea ivah izehar izeharites izhar izharites
+    izrahiah izrahite izri jaakan jaakobah jaala jaalah jaalam jaanai jaareoregim jaasau jaasiel
+    jaazaniah jaazer jaaziah jaaziel jabal jabbok jabesh jabeshgilead jabez jabin jabneel jabneh
+    jachan jachin jachinites jada jadau jaddua jadon jael jagur jahath jahaz jahazah jahaziah
+    jahaziel jahdai jahdiel jahdo jahleel jahleelites jahmai jahzah jahzeel jahzeelites jahzerah
+    jahziel jair jairite jairus jakan jakeh jakim jalon jambres jamin jaminites jamlech janna jannes
+    janoah janohah janum japhia japhlet japhleti japho jarah jareb jared jaresiah jarha jarib
+    jarmuth jaroah jashen jasher jashobeam jashub jashubilehem jashubites jasiel jathniel jattir
+    jazer jaziz jearim jeaterai jeberechiah jebus jebusite jebusites jecamiah jecholiah jechonias
+    jecoliah jeconiah jedaiah jediael jedidah jedidiah jeduthun jeezer jeezerites jegarsahadutha
+    jehaleleel jehalelel jehdeiah jehezekel jehiah jehiel jehieli jehizkiah jehoadah jehoaddan
+    jehoahaz jehoash jehohanan jehoiachin jehoiada jehoiakim jehoiarib jehonadab jehonathan jehoram
+    jehoshabeath jehoshaphat jehosheba jehoshua jehovah jehovahjireh jehovahnissi jehovahshalom
+    jehozabad jehozadak jehu jehubbah jehucal jehudi jehudijah jehush jeiel jekabzeel jekameam
+    jekamiah jekuthiel jemima jemuel jephthae jephthah jephunneh jerah jered jeremai jeremiah
+    jeremoth jeriah jeribai jeriel jerijah jerimoth jerioth jeroboam jeroham jerubbaal jeruel
+    jerusha jerushah jesaiah jeshaiah jeshanah jesharelah jeshebeab jesher jeshimon jeshishai
+    jeshohaiah jeshua jeshurun jesiah jesimiel jesui jesuites jesurun jether jethlah jethro jetur
+    jeuel jeush jeuz jewry jezaniah jezer jezerites jeziel jezliah jezoar jezrahiah jezreel
+    jezreelitess jibsam jidlaph jimna jimnah jimnites jiphtah jiphthahel joab joah joahaz joash
+    joatham jobab jochebed joed joelah joezer jogbehah jogli joha johanan joiada joiakim joiarib
+    jokdeam jokim jokmeam jokneam jokshan joktan joktheel jona jonadab jonan jonathelemrechokim
+    joppa jorah jorai jorim jorkoam josabad josaphat josedech joses joshah joshaphat joshaviah
+    joshbekashah josiah josias josibiah josiphiah jotbah jotbath jotbathah jotham jozabad jozachar
+    jozadak jubal jucal juda judaea judea judith junia jushabhesed juttah kabzeel kadesh
+    kadeshbarnea kadmiel kadmonites kallai kanah kareah karkaa karkor karnaim kartah kartan kattath
+    kedar kedemah kedemoth kedesh kedeshnaphtali kehelathah keilah kelaiah kelita kemuel kenan
+    kenath kenaz kenezite kenite kenites kenizzites kerenhappuch kerioth keturah kezia keziz
+    kibrothhattaavah kibzaim kidron kirharesh kirheres kiriathaim kirjath kirjathaim kirjatharba
+    kirjatharim kirjathbaal kirjathhuzoth kirjathjearim kirjathsannah kirjathsepher kish kishi
+    kishion kison kithlish kitron kittim koa kohath kohathites kolaiah korah korahites korathites
+    kore korhites kushaiah laadah laadan laban lachish lael lahad lahairoi lahmam lahmi laish lakum
+    lamech laodicea laodiceans lapidoth lasea lasha lasharon leannoth lebana lebanah lebanon lebaoth
+    lebbaeus lebonah lecah lehabim lemuel leshem letushim leummim levi levite levites libnah libni
+    libnites libya likhi lodebar loruhamah lubim lubims lucas lucifer ludim luhith lycaonia lycia
+    lydda lydians lysanias lysias lystra maacah maachah maachathi maachathite maachathites maadai
+    maadiah maai maalehacrabbim maarath maaseiah maasiai maath maaz maaziah machbanai machbenah
+    machir machirites machnadebai machpelah madai madian madmannah madmenah madon magbish magdala
+    magdiel magog magormissabib magpiash mahalah mahalaleel mahalath mahali mahanaim mahanehdan
+    maharai mahath mahavite mahazioth mahershalalhashbaz mahlah mahli mahlites mahlon mahol makaz
+    makheloth makkedah maktesh malachi malcham malchiah malchiel malchielites malchijah malchiram
+    malchishua maleleel mallothi malluch mamre manaen manahath manahethites manasseh manasses
+    manassites manoah maoch maon maonites mara maralah marcus mareshah maroth marsena maschil mash
+    masrekah massah mathusala matred matri mattan mattanah mattaniah mattatha mattathah mattathias
+    mattenai matthan matthat matthias mattithiah mazzaroth meah mearah mebunnai mecherathite medad
+    medan mede medeba medes media median megiddo mehetabeel mehetabel mehida mehir meholathite
+    mehujael mehuman mehunim mehunims mejarkon mekonah melatiah melchi melchiah melchisedec
+    melchishua melchizedek melea melech melicu melita melzar memphis memucan menahem menan meonenim
+    meonothai mephaath mephibosheth merab meraiah meraioth merari merarites merathaim meremoth
+    meribah meribahkadesh meribbaal merodachbaladan merom meronothite meroz mesech mesha meshach
+    meshelemiah meshezabeel meshillemith meshillemoth meshobab meshullam mesobaite mesopotamia
+    messiah methegammah methusael methuselah meunim mezahab miamin mibhar mibsam mibzar micaiah
+    micha michah michaiah michal michmas michmash michmethah michri michtam middin midian midianite
+    midianites migdalel migdalgad migdol migron mijamin mikloth mikneiah milalai milcah milcom
+    miletum miletus millo miniamin minni minnith miphkad mirma misgab mishael mishal misham misheal
+    mishma mishmannah mishraites mispar misrephothmaim mithcah mithnite mithredath mitylene mizar
+    mizpah mizpeh mizzah mnason moab moabites moabitess moadiah moladah molech molid moloch
+    morasthite moreh moreshethgath moriah mosera moseroth moza mozah muppim mushi mushites
+    muthlabben mysia naamah naaman naamathite naamites naarah naarai naaran naarath naashon naasson
+    nabal nachon nachor nadab nagge nahalal nahaliel nahallal nahalol naham nahamani naharai nahash
+    nahath nahbi nahshon naioth naphish naphtuhim narcissus nathanmelech naum nazarene nazarite neah
+    neapolis neariah nebai nebajoth neballat nebat nebo nebuchadnezzar nebuchadrezzar nebushasban
+    nebuzaradan necho nedabiah neginah nehelamite nehemiah nehum nehushta nehushtan neiel nekeb
+    nekoda nemuel nemuelites nepheg nephish nephishesim nephthalim nephtoah nephusim nepthalim
+    nereus nergal nergalsharezer neriah nero nethaneel nethaniah nethinims netophah netophathi
+    netophathite netophathites neziah nezib nibhaz nibshan nicanor nicodemus nicolaitans nicopolis
+    niger nimrah nimrim nimrod nineve nineveh ninevites nisan nisroch noadiah nob nobah nod nodab
+    noe nogah nohah nophah nun nymphas obadiah obal obed obededom obil oboth ocran oded ohad ohel
+    olivet olympas omar omri onam onesimus onesiphorus ophel ophir ophni ophrah oreb oren orion
+    ornan orpah osee othni othniel outcast ozem ozni oznites paarai pacatiana padan padanaram padon
+    pagiel pahathmoab pai palal palestina palti paltiel paltite pamphylia paphos paran parbar
+    parmashta parmenas parnach parosh parshandatha parthians paruah parvaim pasach pasdammim paseah
+    pashur patara pathros patrobas pau pedahel pedahzur pedaiah pekah pekahiah pekod pelaiah
+    pelaliah pelatiah peleg pelet pelethites pelonite peniel peninnah penuel peor perazim peresh
+    perez perezuzza perezuzzah perga pergamos perida perizzite perizzites persia persian peruda
+    pethahiah pethor pethuel peulthai phalec phallu phalti phaltiel phanuel pharaoh pharaohhophra
+    pharaohnecho pharaohnechoh phares pharez pharisees pharosh pharpar pharzites phaseah phenice
+    phenicia phichol philemon philetus philippi philistim philistine philistines philologus phinehas
+    phlegon phurah phuvah phygellus pihahiroth pilate pildash pileha piltai pinon piram pirathon
+    pirathonite pisidia pison pispah pithom pithon pleiades poratha porcius potiphar potipherah
+    prisca prochorus ptolemais puah publius pudens puhites pul punites punon purim puteoli putiel
+    raamah raamiah raamses rabbah rabbath rabbith rabmag rabsaris rabshakeh raca rachab rachal
+    raddai ragau raguel rahab raham rahel rakem rakkath rakkon ramah ramath ramathaimzophim
+    ramathite ramathlehi ramathmizpeh rameses ramiah ramoth ramothgilead rapha raphu reaia reaiah
+    reba rechab rechabites rechah reelaiah regem regemmelech rehabiah rehob rehoboam rehum rekem
+    remaliah remmon remmonmethoar remphan rephah rephaiah rephaim rephaims rephidim resen resheph
+    reu reubenite reumah rezeph rezia rezin rezon rhegium rhesa ribai riblah rimmon rimmonparez
+    rinnah riphath rissah rithmah rizpah roboam rogelim rohgah romamtiezer ruhamah rumah sabeans
+    sabta sabtah sabtecha sacar sadducees sadoc salah salamis salathiel salcah salchah salem salim
+    sallai sallu salmon salu samlah samos samothracia sansannah saphir sapphira sarai saraph sardis
+    sardites sarepta sargon sarid saruch sceva secacah sechu segub seir seirath sela selah
+    selahammahlekoth seled semachiah semei seneh senir sennacherib senuah seorim sephar sepharvaim
+    sepharvites serah seraiah serug seth sethur shaalabbin shaalbim shaalbonite shaaph shaaraim
+    shaashgaz shabbethai shachia shadrach shage shahar shaharaim shahazimah shalem shalim shalisha
+    shallum shallun shalmai shalman shalmaneser shamariah shamgar shamhuth shamma shammah shammai
+    shammoth shammua shamsherai shapham shaphan shaphat shapher sharai sharaim sharar sharon
+    sharonite sharuhen shashai shashak shaulites shaveh shavsha shealtiel sheariah shearjashub sheba
+    shebah shebam shebaniah shebarim sheber shebna shebuel shecaniah shechaniah shechem shedeur
+    shehariah shelanites shelemiah sheleph shelesh shelomi shelomith shelomoth shelumiel shemaah
+    shemaiah shemariah shemeber shemer shemida shemidaites shemiramoth shemuel shenazar shenir
+    shepham shephathiah shephatiah shephi shepho shephuphan sherah sherebiah sheresh sherezer
+    sheshach sheshai sheshan sheshbazzar shethar shetharboznai sheva shibboleth shibmah shicron
+    shihor shihorlibnath shilhi shilhim shillem shillemites shiloah shiloh shiloni shilonite
+    shilonites shilshah shimea shimeah shimeam shimeath shimeathites shimei shimeon shimhi shimi
+    shimites shimma shimon shimrath shimri shimrith shimron shimronites shimronmeron shimshai shinab
+    shinar shion shiphi shiphmite shiphrah shiphtan shisha shishak shitrai shiza shoa shobab shobach
+    shobai shobal shobek shobi shocho shochoh shoco shoham shomer shophach shophan shoshannim shua
+    shuah shual shubael shuham shuhamites shuhite shulamite shumathites shunem shuni shunites
+    shupham shuphamites shuppim shushan shushaneduth shuthalhites shuthelah siaha sibbecai sibbechai
+    sibmah sibraim sichem siddim sidon sidonians sihon sihor silla siloah simeonites simri sinai
+    sinim siphmoth sippai sirah sirion sisamai sisera sitnah sivan socho sochoh socoh sodi sodoma
+    sopater sorek sosipater sosthenes sotai stachys stephanas stoicks suah succoth succothbenoth
+    suchathites sukkiims sur susanchites sychar sychem syene syntyche syracuse syria syriack
+    syriadamascus syriamaachah syrian syrophenician taanach taanathshiloh tabbaoth tabbath tabeal
+    tabeel taberah tabrimon tachmonite tadmor tahan tahanites tahapanes tahath tahpanhes tahpenes
+    tahrea tahtimhodshi talmai talmon tamah tamar tammuz taphath tappuah tarah taralah tarpelites
+    tarshish tartak tartan tatnai tebah tebaliah tehaphnehes tehinnah tekel tekoa tekoah tekoite
+    tekoites telabib telah telaim telassar telem telharesha telharsa telmelah temani temanites
+    temeni terah teresh tertullus thaddaeus thahash thamah thamar thara tharshish thebez thelasar
+    theophilus thessalonica theudas thimnathah thummim thyatira tiberias tibhath tibni tidal
+    tiglathpileser tikvah tikvath tilgathpilneser tilon timna timnah timnath timnathheres
+    timnathserah timnite timotheus tiphsah tiras tirathites tirhakah tirhanah tiria tirzah tishbite
+    tizite toah tobadonijah tobijah tochen togarmah tohu tola tolaites tophel tophet topheth
+    trachonitis troas trogyllium trophimus tryphena tryphosa tubal tubalcain tychicus tyrus uel ulai
+    ulam ummah unni uphaz urias uriel urijah urim uthai uzai uzal uzza uzzah uzzensherah uzzi uzzia
+    uzziah uzziel uzzielites vajezatha vaniah vashni vashti vophsi zaanaim zaanan zaanannim zaavan
+    zabad zabbai zabbud zabdi zabdiel zabud zabulon zaccai zacchaeus zacchur zaccur zachariah
+    zacharias zacher zadok zaham zair zalaph zalmon zalmonah zalmunna zamzummims zanoah
+    zaphnathpaaneah zaphon zara zarah zareah zareathites zared zarephath zaretan zarethshahar
+    zarhites zartanah zarthan zatthu zattu zavan zaza zebadiah zebah zebaim zebina zeboiim zeboim
+    zebudah zebul zebulonite zebulun zebulunites zechariah zedad zedekiah zeeb zelah zelek
+    zelophehad zelotes zelzah zemaraim zemarite zemira zenan zenas zephaniah zephath zephathah zephi
+    zepho zephon zephonites zerah zerahiah zered zereda zeredathah zererath zeresh zeri zeror zeruah
+    zerubbabel zeruiah zetham zethan zethar zia ziba zibeon zibia zibiah zichri ziddim zidkijah
+    zidon zidonians ziha ziklag zilpah zilthai zimmah zimran zimri zina zior ziphah ziphims ziphion
+    ziphites ziphron zippor zipporah zithri ziza zizah zoan zoar zoba zobah zobebah zohar zophah
+    zophai zophar zophim zorah zorathites zoreah zorites zorobabel zuar zuriel zurishaddai
+    zuzims
+    """.split(whereSeparator: { $0.isWhitespace }).map { String($0) })
+
+    static func watchText(_ source: String) -> String {
+        tokenise(spoken(source)).map { token -> String in
+            guard token.word else { return token.text }
+            let key = token.text.lowercased()
+            // Retain single-word spelling fixes such as shew -> show.
+            guard let plain = tables.plain?[key], !plain.contains("-"),
+                  !senseWords.contains(key), !watchNames.contains(key),
+                  !plain.contains(" ") else { return token.text }
+            return matchCase(of: token.text, plain)
+        }.joined()
+    }
+    #endif
+
     /// Annotate the exact prepared string without changing its UTF-16 offsets.
     /// Match complete tokens, including possessives, rather than pieces of names.
     static func pinPrepared(_ text: String) -> NSAttributedString {
@@ -167,6 +439,14 @@ enum Pronunciation {
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
+            #if os(watchOS)
+            // Keep AVSpeech's sentence rhythm for ordinary words. Preserve
+            // contextual replacements and only pin names with matching case.
+            let baseName = word.hasSuffix("'s") ? String(word.dropLast(2)) :
+                (word.hasSuffix("'") ? String(word.dropLast()) : word)
+            guard ns.substring(with: match.range).first?.isUppercase == true,
+                  watchNames.contains(baseName.replacingOccurrences(of: "-", with: "")) else { continue }
+            #endif
             var reading = tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")]
             if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
                 let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :
