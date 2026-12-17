@@ -1,5 +1,12 @@
 import SwiftUI
 
+// Match the testament section breaks used by the TV title page.
+// Padding is outside the highlight, so narration never paints the gaps.
+func watchTestamentGapBefore(_ index: Int, key: String) -> CGFloat {
+    let starts = key == "old" ? [2, 4, 7, 8] : [2, 5, 8]
+    return starts.contains(index) ? 12 : (index == 0 ? 0 : 3)
+}
+
 /// Which title page is on screen: one of the two testament pages, or a book's own.
 enum TitleTarget: Hashable {
     case testament(String)   // "old" | "new"
@@ -65,19 +72,20 @@ struct TitlePageView: View {
         ScrollView {
             VStack(spacing: 0) {
                 switch target {
-                case .testament:
+                case .testament(let key):
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 2)
-                            .id(index)
                             .background(
                                 RoundedRectangle(cornerRadius: 3)
                                     .fill(speech.spoken == .frontLine(index)
-                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                                          ? Color.gray.opacity(0.30) : Color.clear)
                             )
+                            .padding(.horizontal, 2)
+                            .padding(.top, watchTestamentGapBefore(index, key: key))
+                            .id(index)
                     }
                 case .book(let abbr):
                     if let book = store.book(abbr) {
