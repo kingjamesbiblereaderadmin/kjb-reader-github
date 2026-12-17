@@ -628,7 +628,7 @@ struct VisionReader: View {
                             )
                     }
 
-                    ForEach(verses) { verse in
+                    ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
                         VisionVerseRow(text: cachedVerse(verse),
                                        heading: verse.h.map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
                                        number: verse.n,
@@ -692,6 +692,9 @@ struct VisionReader: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
                 .frame(maxWidth: .infinity)
+                .opacity(loadedChapterKey == chapterKey ? 1 : 0)
+                .id(chapterKey)
+                .transaction { $0.disablesAnimations = true }
             }
             }
             // Decode the book JSON away from the UI thread. Verse formatting
@@ -710,9 +713,13 @@ struct VisionReader: View {
                 verses = loaded
                 loadedChapterKey = chapterKey
                 isLoadingChapter = false
-                await Task.yield()
+                try? await Task.sleep(nanoseconds: 150_000_000)
                 guard !Task.isCancelled, requestedKey == chapterKey else { return }
-                proxy.scrollTo("chapter-top", anchor: .top)
+                var reset = Transaction()
+                reset.disablesAnimations = true
+                withTransaction(reset) { proxy.scrollTo("chapter-top", anchor: .top) }
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                guard !Task.isCancelled, requestedKey == chapterKey else { return }
                 if let announce = pendingContinuation {
                     pendingContinuation = nil
                     listen(announceBook: announce)
@@ -760,7 +767,7 @@ struct VisionReader: View {
                 }
             )
             .onChange(of: speech.spoken) { spoken in
-                guard speech.active else { return }
+                guard speech.active, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
@@ -972,7 +979,15 @@ struct VisionReader: View {
             }
             let sameBook = next.abbr == place.abbr
             pendingContinuation = !sameBook
-            place = next
+            var reset = Transaction()
+            reset.disablesAnimations = true
+            withTransaction(reset) {
+                loadedChapterKey = ""
+                verses = []
+                viewport.rows.removeAll()
+                isLoadingChapter = true
+                place = next
+            }
         }
     }
 }
