@@ -8,4 +8,6 @@ export const LISTENER_OVERRIDES: Record<string, {ipa?:string; respell?:string; r
   lovingkindness: { ipa: 'ˌlʌvɪŋˈkaɪndnəs', review: 'Whole compound pronunciation correction.', ipa_revalidation: 'Source revalidation pending.' },
   lovingkindnesses: { ipa: 'ˌlʌvɪŋˈkaɪndnəsɪz', review: 'Whole compound plural pronunciation correction.', ipa_revalidation: 'Source revalidation pending.' },
   many: { ipa: 'ˈmɛni', review: 'Pin correct vowel in many to prevent reported playback error.', ipa_revalidation: 'Matches existing native IPA inventory; independent source revalidation pending.' },
+  doer: { ipa: 'ˈduːə', review: 'Preserve two syllables in doer.', ipa_revalidation: 'Source revalidation pending.' },
+  doers: { ipa: 'ˈduːəz', review: 'Correct reported pronunciation of doers.', ipa_revalidation: 'Source revalidation pending.' },
 };
