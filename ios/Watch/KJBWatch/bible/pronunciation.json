@@ -11348,7 +11348,6 @@
     "file": "faɪl",
     "fire": "ˈfaɪə",
     "fresher": "ˈfrɛʃə",
-    "gopher": "ˈɡəʊfə",
     "green": "ɡriːn",
     "hate": "heɪt",
     "homer": "ˈhəʊmə",
@@ -11510,7 +11509,10 @@
   "respelled": {
     "imputeth": "impyootith",
     "marketh": "mahr-keth",
-    "doeth": "dooeth"
+    "doeth": "dooeth",
+    "tear": "tair",
+    "tears": "teerz",
+    "aged": "ay-jid"
   },
   "revision": "p41"
 }
