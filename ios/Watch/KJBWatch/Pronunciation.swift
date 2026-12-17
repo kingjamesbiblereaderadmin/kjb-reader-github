@@ -1185,7 +1185,12 @@ enum Pronunciation {
             // Attach one phoneme range to the original word, preserving cue offsets.
             let psalmArticle = word == "a" && ns.substring(from: NSMaxRange(match.range))
                 .range(of: #"^\s+psalm\b"#, options: [.regularExpression, .caseInsensitive]) != nil
-            let selectedIPA: String? = psalmArticle ? "ə" : inflectionIPA[word]
+            // Preserve the complete kindness syllable and plural ending.
+            let compoundIPA: [String: String] = [
+                "lovingkindness": "ˌlʌvɪŋˈkaɪndnəs",
+                "lovingkindnesses": "ˌlʌvɪŋˈkaɪndnəsɪz"
+            ]
+            let selectedIPA: String? = psalmArticle ? "ə" : (compoundIPA[word] ?? inflectionIPA[word])
             if let ipa = selectedIPA {
                 attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
                                         value: ipa, range: match.range)
