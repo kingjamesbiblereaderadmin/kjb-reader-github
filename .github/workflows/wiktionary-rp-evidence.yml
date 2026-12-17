@@ -3,8 +3,13 @@ name: Wiktionary RP evidence
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "words = first pass over the word list; roots = second pass for unresolved words (needs a finished words run)"
+        type: choice
+        options: [words, roots]
+        default: words
       sample:
-        description: "Sample N words only (0 = full run)"
+        description: "words mode only: sample N words (0 = full run). Samples go to a separate branch."
         default: "5"
 
 permissions:
@@ -13,19 +18,32 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    env:
+      MODE: ${{ inputs.mode }}
+      SAMPLE: ${{ inputs.sample }}
+      WIKIMEDIA_TOKEN: ${{ secrets.WIKIMEDIA_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fetch evidence
-        env:
-          WIKIMEDIA_TOKEN: ${{ secrets.WIKIMEDIA_TOKEN }}
-          SAMPLE: ${{ inputs.sample }}
+      - name: Pick results branch
+        run: |
+          if [ "$MODE" = "words" ] && [ "$SAMPLE" != "0" ]; then BR=wiktionary-rp-evidence-sample; else BR=wiktionary-rp-evidence-results; fi
+          echo "BR=$BR" >> "$GITHUB_ENV"
+      - name: Load first-pass evidence (roots mode)
+        if: ${{ inputs.mode == 'roots' }}
+        run: |
+          git fetch origin wiktionary-rp-evidence-results
+          git checkout origin/wiktionary-rp-evidence-results -- reports/pronunciation-audit/wiktionary-rp-evidence.json
+          node -e "const d=require('./reports/pronunciation-audit/wiktionary-rp-evidence.json');const n=Object.keys(d).length;console.log('first-pass words:',n);if(n<12000){console.error('First pass looks incomplete (<12000 words). Run the full words pass first.');process.exit(1)}"
+      - name: Fetch
         run: |
           if [ -z "$WIKIMEDIA_TOKEN" ]; then echo "Add repo secret WIKIMEDIA_TOKEN"; exit 1; fi
-          if [ "$SAMPLE" != "0" ]; then
+          if [ "$MODE" = "roots" ]; then
+            node scripts/fetch-wiktionary-roots.mjs
+          elif [ "$SAMPLE" != "0" ]; then
             node scripts/fetch-wiktionary-rp.mjs --sample "$SAMPLE"
           else
             node scripts/fetch-wiktionary-rp.mjs
@@ -35,7 +53,11 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          git checkout -B wiktionary-rp-evidence-results
-          git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "Wiktionary RP evidence run"
-          git push -f origin wiktionary-rp-evidence-results
+          # build on the existing results branch so earlier passes are kept
+          if git fetch origin "$BR" 2>/dev/null; then BASE=FETCH_HEAD; else BASE=HEAD; fi
+          git stash -u -q || true
+          git checkout -q -B "$BR" "$BASE"
+          git stash pop -q || true
+          git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-rp-roots.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Wiktionary RP evidence run ($MODE)"
+          git push -f origin "$BR"

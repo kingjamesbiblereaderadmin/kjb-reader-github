@@ -70,7 +70,7 @@ export function parseEnglish(html) {
   return [...entries.values()].filter((e) => e.rp.length || e.other.length || e.senses.length);
 }
 
-async function lookup(title, token) {
+export async function lookup(title, token) {
   const res = await fetch(API + encodeURIComponent(title.replace(/ /g, '_')), {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
