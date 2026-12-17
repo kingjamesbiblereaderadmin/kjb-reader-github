@@ -205,9 +205,11 @@
       "word": "wound",
       "context": "injure",
       "reference": "Deuteronomy 32:39",
-      "reading": "default",
+      "reading": "woond",
       "status": "listener-approved",
-      "batch": 5
+      "batch": 5,
+      "note": "2026-12-17 listener approved explicit respelling for every occurrence in this sense; occurrence scan pending.",
+      "scope": "all-occurrences-in-sense"
     },
     {
       "word": "wound",
@@ -216,7 +218,8 @@
       "reading": "wownd",
       "status": "listener-approved",
       "batch": 5,
-      "note": "Earlier approval retained pending full-verse retest; John 19:40 superseded."
+      "note": "2026-12-17 listener approved explicit respelling for every occurrence in this sense; occurrence scan pending.",
+      "scope": "all-occurrences-in-sense"
     },
     {
       "word": "sow",
@@ -322,9 +325,10 @@
       "word": "wound",
       "context": "past of wind",
       "reference": "John 19:40",
-      "reading": "default",
+      "reading": "wownd",
       "status": "listener-approved",
-      "note": "Latest full-verse Ryan test supersedes wownd for this verse."
+      "note": "2026-12-17 listener approved explicit respelling for every occurrence in this sense; occurrence scan pending.",
+      "scope": "all-occurrences-in-sense"
     },
     {
       "word": "lead",
