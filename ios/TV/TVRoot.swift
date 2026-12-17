@@ -705,6 +705,7 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the title page asked for the chapter to be read, so it
     /// starts speaking once the page has gone.
     @State private var resumeAfterPage = false
+    @AppStorage("tvFullPronunciation") private var fullPronunciation = false
     @AppStorage("tvSpeechSpeed") private var speed = 2
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -776,8 +777,6 @@ private struct TVReader: View {
     /// Stanza headings move into the docked strip once their spoken name is complete.
     @State private var transferredStanzas: Set<Int> = []
 
-    /// Temporary audio diagnostic: preserve speech highlighting but prevent narration-driven viewport movement.
-    private let followsSpeechScrollForAudioDiagnostic = false
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
@@ -1089,8 +1088,8 @@ private struct TVReader: View {
                 if let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
-                // Keep manual remote navigation immediate. Speech-follow
-                // scrolling below retains its gentle animation.
+                // Keep manual remote navigation immediate. Speech also
+                // moves without animation to avoid trailing the voice.
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
@@ -1103,7 +1102,7 @@ private struct TVReader: View {
             // begin. Follow the spoken-part transition explicitly so the
             // opening verse, not the previous stanza, lands at the top.
             .onChange(of: speech.spoken) { spoken in
-                guard followsSpeechScrollForAudioDiagnostic, speech.active, case .verse(let verse) = spoken,
+                guard speech.active, case .verse(let verse) = spoken,
                       verses.first(where: { $0.n == verse })?.h != nil else { return }
                 // Keep the printed heading in the Bible text. The docked
                 // label follows the viewport and appears only when it scrolls away.
@@ -1114,29 +1113,16 @@ private struct TVReader: View {
                 withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
             }
             .onChange(of: speech.current) { verse in
-                guard followsSpeechScrollForAudioDiagnostic, speech.active, let verse = verse else { return }
-                // Verse 1 is already at the top when a chapter opens. Avoid
-                // issuing a redundant animated ScrollViewReader movement at
-                // the exact announcement-to-first-verse speech boundary.
-                // This isolates any sound caused by the reader UI transition.
-                let openingVerse = readVerse == nil && verse == 1
+                guard speech.active, let verse = verse else { return }
                 readVerse = verse
-                if openingVerse { return }
-                // Owner 2026-12-04: the first verse of a stanza brings the whole
-                // page to the top, so the stanza's printed heading sits at the head
-                // of the screen while its name is read; every other verse keeps
-                // the usual centred landing.
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
-                // Owner 2026-12-05: the page only moves for a verse that is not
-                // already wholly in view, except at a stanza's first verse, which
-                // always comes to the top: a new stanza is a new page, and its
-                // name belongs at the head even when the verse was in sight.
+                // Leave room for one more line so the next cue never starts
+                // clipped at the bottom. Let the scroll view clamp at chapter end.
                 if !opensStanza, let frame = rows[verse], pageHeight > 0,
-                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-                let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
-                }
+                   frame.minY >= -1, frame.maxY <= pageHeight - textSize * 1.25 { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
             }
             // Owner 2026-12-05: verses are not scrolled through at all. A verse
             // is read as a whole where it sits; the page moves only to bring a
@@ -1146,7 +1132,7 @@ private struct TVReader: View {
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
-                guard followsSpeechScrollForAudioDiagnostic, speech.active, speech.spoken == .end else { return }
+                guard speech.active, speech.spoken == .end else { return }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
@@ -1323,6 +1309,13 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
+                    Button { fullPronunciation.toggle() } label: {
+                        Label(fullPronunciation ? "Voice: Full IPA" : "Voice: Natural",
+                              systemImage: "waveform")
+                            .kjbFont(17)
+                    }
+                    .focused($focusedControl, equals: "listen-pronunciation")
+                    .disabled(speech.active)
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))

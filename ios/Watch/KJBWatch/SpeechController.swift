@@ -120,6 +120,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #if os(tvOS)
     /// Emit exact queued text and every Unicode scalar, including invisible marks.
     private func diagnosticText(_ label: String, _ value: String) {
+        guard UserDefaults.standard.bool(forKey: "tvTraceSpeechText") else { return }
         diagnostic("\(label) TEXT BEGIN; utf16=\((value as NSString).length); scalars=\(value.unicodeScalars.count)")
         let scalars = Array(value.unicodeScalars)
         for start in stride(from: 0, to: scalars.count, by: 32) {
@@ -376,7 +377,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Four simple Apple TV speed choices: Slow, Normal, Fast and Faster.
         // This tvOS-only table leaves Watch, iOS and visionOS unchanged.
         let speed = min(4, max(1, requested))
-        let table: [Float] = [0.25, 0.35, 0.42, 0.50]
+        let table: [Float] = [0.40, 0.50, 0.55, 0.60]
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #else
@@ -408,6 +409,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// Builds the speech string and cue map together. All offsets are NSString
     /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
+    #if os(tvOS)
+    private var useFullTVPronunciation: Bool {
+        UserDefaults.standard.bool(forKey: "tvFullPronunciation")
+    }
+    #endif
+
     private func makePlan(title: String, verses: [Verse], from verse: Int?,
                           before: [String], after: [String],
                           numberedFront: Bool, colophonLineCount: Int)
@@ -431,7 +438,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // fragment at a verse boundary (the short "sh/zh" sound).
             // Replace it with whitespace so adjacent words remain separated;
             // the verse punctuation below supplies the audible paragraph pause.
-            let corrected = Pronunciation.matched(trimmed).string
+            // Natural keeps the context and explicit respelling pass, but
+            // avoids synthetic suffix breaks and per-word phonetic overrides.
+            let prepared = useFullTVPronunciation
+                ? Pronunciation.matched(trimmed).string
+                : Pronunciation.spoken(trimmed)
+            let corrected = prepared
                 .replacingOccurrences(of: "\u{00B6}", with: " ")
                 .split(whereSeparator: { $0.isWhitespace })
                 .joined(separator: " ")
@@ -645,16 +657,24 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let visionVoice = visionSystemVoice
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
+            #if os(tvOS)
+            let made = useFullTVPronunciation
+                ? AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
+                : AVSpeechUtterance(string: string)
+            #else
             let made = AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
+            #endif
             made.rate = speechRate(speed)
             #if os(visionOS)
             made.voice = visionVoice
             #elseif os(watchOS)
             made.voice = Self.watchVoice()
             #elseif os(tvOS)
-            // Diagnostic isolation: let the tvOS simulator select its own
-            // default voice instead of querying its failing voice catalogue.
-            made.voice = nil
+            #if targetEnvironment(simulator)
+            made.voice = Self.britishVoice()
+            #else
+            made.voice = Self.standardBritishVoice()
+            #endif
             #else
             made.voice = Self.standardBritishVoice()
             #endif
@@ -667,7 +687,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         #if os(tvOS)
         diagnosticText("AVFOUNDATION INPUT", plan.0)
-        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=system-default; postDelay=0.15; mode=single-continuous-utterance")
+        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=en-GB-preferred; postDelay=0.15; mode=single-continuous-utterance")
         #endif
         // Keep the complete reading in one AVSpeechUtterance on every platform.
         // Splitting stanza headings creates stop/start boundaries in AVSpeech;
