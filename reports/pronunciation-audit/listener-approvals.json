@@ -19907,6 +19907,15 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-35"
+    },
+    "Cephas": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Seefas",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-36"
     }
   },
   "pending_reconciliation": [],
