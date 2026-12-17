@@ -88,6 +88,9 @@ enum Pronunciation {
             .replacingOccurrences(of: "Œ", with: "Oe")
         out = out.replacingOccurrences(of: "(their\\s+)desert(s?)\\b", with: "$1dessert$2",
                                        options: [.regularExpression, .caseInsensitive])
+        out = out.replacingOccurrences(of: "\\bdesert(s?)\\b", with: "dezertout = out.replacingOccurrences(of: "(their\\s+)desert(s?)\\b", with: "$1dessert$2",
+                                       options: [.regularExpression, .caseInsensitive])",
+                                        options: [.regularExpression, .caseInsensitive])
 
         let tokens = tokenise(out)
         let words = tokens.filter { $0.word }.map { $0.text.lowercased() }
