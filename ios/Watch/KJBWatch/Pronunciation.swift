@@ -1187,6 +1187,7 @@ enum Pronunciation {
                 .range(of: #"^\s+psalm\b"#, options: [.regularExpression, .caseInsensitive]) != nil
             // Preserve the complete kindness syllable and plural ending.
             let compoundIPA: [String: String] = [
+                "many": "ˈmɛni",
                 "lovingkindness": "ˌlʌvɪŋˈkaɪndnəs",
                 "lovingkindnesses": "ˌlʌvɪŋˈkaɪndnəsɪz"
             ]
