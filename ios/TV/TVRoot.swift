@@ -77,6 +77,8 @@ struct TVRoot: View {
     @State private var open: Place?
     @State private var page: TVPage?
     @State private var sidePage: TVPage?
+    @State private var searchPlace: Place?
+    @State private var searchTerm = ""
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
@@ -147,7 +149,11 @@ struct TVRoot: View {
                         Group {
                             switch sidePage {
                             case .gospel: TVGospelView(close: { self.sidePage = nil })
-                            case .search: TVSearchView(goHome: { self.sidePage = nil })
+                            case .search:
+                                TVSearchView(goHome: { self.sidePage = nil }) { hit, term in
+                                    searchTerm = term
+                                    searchPlace = hit
+                                }
                             case .text: TVTextSettingsView(close: { self.sidePage = nil })
                             case .resources: TVResourcesView(close: { self.sidePage = nil })
                             case .about: TVAboutView(close: { self.sidePage = nil })
@@ -182,6 +188,19 @@ struct TVRoot: View {
             // Gospel is the initial home focus; directional presses now move
             // through the visible menu rows and book list normally.
             .defaultFocus($focus, .page(.gospel))
+            .navigationDestination(item: $searchPlace) { result in
+                TVReader(place: result, highlightVerse: result.verse, markTerm: searchTerm,
+                         onMainMenu: {
+                             searchPlace = nil
+                             sidePage = nil
+                             book = nil
+                             lastPage = .search
+                             land(.page(.search))
+                         }, onSearchResults: {
+                             sidePage = .search
+                             searchPlace = nil
+                         })
+            }
             .navigationDestination(item: $open) { place in
                 TVReader(place: place, autoPlay: autoPlayChapter,
                          onAutoPlayDone: { autoPlayChapter = false },
@@ -683,6 +702,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: how Main Menu leaves, when the reader was opened on top
     /// of the search results rather than straight from the home.
     var onMainMenu: (() -> Void)? = nil
+    var onSearchResults: (() -> Void)? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var enteredAnotherChapter = false
     /// Owner 2026-12-04: the New Testament title page, shown over the chapter
     /// after Malachi 4 so the hand-over never passes through the main menu.
     @State private var testamentPage = false
@@ -837,11 +859,16 @@ private struct TVReader: View {
                         // appearance and colours.
                         .zIndex(2)
                         .focusSection()
-                    chapter
-                        // Keep the reader/player chrome mounted while only the
-                        // Bible content changes between books and chapters.
-                        .zIndex(1)
-                        .focusSection()
+                    ZStack {
+                        chapter
+                            .id("\(place.abbr)-\(place.chapter)")
+                            .transition(reduceMotion ? .opacity : .asymmetric(
+                                insertion: .offset(x: transitionEdge == .trailing ? 44 : -44, y: 0).combined(with: .opacity),
+                                removal: .opacity))
+                    }
+                    .clipped()
+                    .zIndex(1)
+                    .focusSection()
                 }
                 // Clip the moving reader to the television reader's bounds.
                 .clipped()
@@ -892,6 +919,9 @@ private struct TVReader: View {
         }
         .onChange(of: place) { _ in
             // A new chapter starts with its printed stanza headings intact.
+            enteredAnotherChapter = true
+            focusedVerse = nil
+            focusedBlock = nil
             transferredStanzas.removeAll()
             topVerse = nil
             readVerse = nil
@@ -1003,10 +1033,10 @@ private struct TVReader: View {
                             )
                             .focusable(true)
                             .focused($focusedBlock, equals: "end")
-                            .modifier(SpeakingGlow(on: speech.spoken == .end))
+                            .modifier(SpeakingGlow(on: speech.spoken == .endLine(0)))
                             // Owner 2026-12-05: the page can find the closing
                             // words by this name and follow them down.
-                            .id("end")
+                            .id("colophon")
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
@@ -1024,7 +1054,7 @@ private struct TVReader: View {
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
                             // Owner 2026-12-05: the page can find the closing
                             // words by this name and follow them down.
-                            .id("end")
+                            .id("marker")
                     }
                 }
                 .padding(.top, store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30)
@@ -1055,8 +1085,9 @@ private struct TVReader: View {
                 }
             }
             .onAppear {
-                guard let chosen = highlightVerse else { return }
+                guard !enteredAnotherChapter, let chosen = highlightVerse else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    guard !enteredAnotherChapter else { return }
                     withAnimation(.easeInOut(duration: 0.25)) {
                         proxy.scrollTo(chosen, anchor: .center)
                     }
@@ -1131,9 +1162,9 @@ private struct TVReader: View {
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
-                guard speech.active, speech.spoken == .end else { return }
+                guard speech.active, speech.spoken == .endLine(0) else { return }
                 withAnimation(.linear(duration: 0.3)) {
-                    proxy.scrollTo("end", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
+                    proxy.scrollTo("colophon", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
             }
             // Owner 2026-12-05: the page measures itself and keeps where each
@@ -1163,6 +1194,8 @@ private struct TVReader: View {
             // The superscription and the closing markers are lit while spoken.
             .onChange(of: speech.spoken) { spoken in
                 switch spoken {
+                case .endLine: proxy.scrollTo("colophon", anchor: .center)
+                case .end: proxy.scrollTo("marker", anchor: .center)
                 case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("top", anchor: .top) }
                 default: break
                 }
@@ -1194,10 +1227,10 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "navigate-main")
-                    if highlightVerse != nil {
+                    if let onSearchResults {
                         Button {
                             speech.stop()
-                            dismiss()
+                            onSearchResults()
                         } label: {
                             Label("Back to Search", systemImage: "magnifyingglass")
                                 .kjbFont(19)
@@ -1513,12 +1546,13 @@ private struct TVReader: View {
         // Owner 2026-12-04: a title page is read from its own page, not again
         // at the head of Genesis 1 or Matthew 1. Only the superscript is read
         // before the verses here.
-        var before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
-        let after = [store.front.colophonText(place.abbr, place.chapter),
+        let before = [store.front.subscriptText(place.abbr, place.chapter)].compactMap { $0 }
+        let closing = store.front.colophonText(place.abbr, place.chapter)
+        let after = [closing,
                      store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         speech.start(title: announcement,
                      verses: verses, from: verse, speed: speed,
-                     before: before, after: after) {
+                     before: before, after: after, colophonLineCount: closing == nil ? 0 : 1) {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
             guard continueReading else { return }
@@ -1539,7 +1573,7 @@ private struct TVReader: View {
             guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
             transitionEdge = .trailing
-            withAnimation(.easeInOut(duration: 0.34)) {
+            withAnimation(.easeInOut(duration: sameBook ? 0.36 : 0.55)) {
                 place = next
             }
             listen(from: nil, announceBook: !sameBook)
@@ -1960,7 +1994,9 @@ private struct TVTestamentPageView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private var lines: [String] { store.front.testamentLines(key) }
+    private var lines: [String] {
+        store.front.testamentLines(key).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
 
     /// Section boundaries in the printed title-page wording.
     private func sectionGapBefore(_ index: Int) -> CGFloat {
@@ -2179,7 +2215,7 @@ private struct TVTestamentPageView: View {
         }
             .onChange(of: speech.spoken) { spoken in
                 guard case .frontLine(let index) = spoken else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+                withTransaction(Transaction(animation: nil)) { proxy.scrollTo(index, anchor: .center) }
             }
         }
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -2488,7 +2524,8 @@ private struct TVSearchView: View {
     @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
-    @State private var opened: Place?
+    let openResult: (Place, String) -> Void
+    @State private var selectedReference: String?
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
@@ -2573,7 +2610,8 @@ private struct TVSearchView: View {
 
                             ForEach(search.hits) { hit in
                                 Button {
-                                    opened = hit.place
+                                    selectedReference = hit.reference
+                                    openResult(hit.place, query)
                                 } label: {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)
@@ -2610,6 +2648,7 @@ private struct TVSearchView: View {
                                 }
                                 .buttonStyle(TVMenuRowStyle())
                                 .focused($focusedResult, equals: hit.reference)
+                                .id(hit.reference)
                                 .focusEffectDisabled()
                             }
                         }
@@ -2620,10 +2659,6 @@ private struct TVSearchView: View {
             }
             .padding(.horizontal, 44)
             .padding(.top, 12)
-            .navigationDestination(item: $opened) { place in
-                TVReader(place: place, highlightVerse: place.verse, markTerm: query,
-                         onMainMenu: goHome)
-            }
             .navigationTitle("")
             .defaultFocus($searchFieldFocused, true)
             .onAppear {
@@ -2632,12 +2667,19 @@ private struct TVSearchView: View {
                 if query.isEmpty, !lastSearch.isEmpty { query = lastSearch }
                 // Land the Siri Remote on the search field as soon as this
                 // page opens instead of relying on inferred focus order.
-                DispatchQueue.main.async { searchFieldFocused = true }
+                if let reference = selectedReference, search.hits.contains(where: { $0.reference == reference }) {
+                    searchFieldFocused = false
+                    proxy.scrollTo(reference, anchor: .center)
+                    DispatchQueue.main.async { focusedResult = reference }
+                } else {
+                    DispatchQueue.main.async { searchFieldFocused = true }
+                }
             }
         }
     }
 
     private func run() {
+        selectedReference = nil
         lastSearch = query
         search.run(query, books: store.books, front: store.front,
                    wholeWords: wholeWords, scope: scope)

@@ -674,20 +674,33 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=en-GB-preferred; stanzaPause=0.85")
         #endif
         #if os(tvOS)
-        // Queue each stanza with its verses, never a heading alone. Use
-        // original UTF-16 offsets so the callbacks still map to the cue plan.
+        // Keep verses together. Split only at structural boundaries, using
+        // the original UTF-16 base so highlighting stays on the spoken cue.
         let source = plan.0 as NSString
         var starts = [0]
-        for cue in plan.1 {
-            if case .heading = cue.kind, cue.range.location > 0 {
-                starts.append(cue.range.location)
+        var pauses: [TimeInterval] = []
+        for index in plan.1.indices.dropFirst() {
+            let cue = plan.1[index]
+            let delay: TimeInterval
+            switch cue.kind {
+            case .heading, .front, .endLine, .end: delay = 0.85
+            case .frontLine: delay = 0.35
+            case .verse:
+                switch plan.1[index - 1].kind {
+                case .front: delay = 0.75
+                case .announcement: delay = 0.55
+                default: continue
+                }
+            case .announcement: continue
             }
+            starts.append(cue.range.location)
+            pauses.append(delay)
         }
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = starts.enumerated().map { index, start in
             let hasNext = index + 1 < starts.count
             let end = hasNext ? starts[index + 1] : source.length
             let segment = makeUtterance(source.substring(with: NSRange(location: start, length: end - start)))
-            if hasNext { segment.postUtteranceDelay = 0.85 }
+            if hasNext { segment.postUtteranceDelay = pauses[index] }
             return (segment, start)
         }
         #elseif os(visionOS)

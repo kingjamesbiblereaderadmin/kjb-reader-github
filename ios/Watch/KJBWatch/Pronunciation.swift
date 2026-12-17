@@ -111,6 +111,13 @@ enum Pronunciation {
                 continue
             }
             let lower = token.text.lowercased()
+            #if os(watchOS) || os(tvOS)
+            if inflectionIPA[lower] != nil {
+                result += token.text
+                index += 1
+                continue
+            }
+            #endif
             let prev = index > 0 ? words[index - 1] : ""
             let next = index + 1 < words.count ? words[index + 1] : ""
             let next2 = index + 2 < words.count ? words[index + 2] : ""
@@ -418,12 +425,747 @@ enum Pronunciation {
     zuzims
     """.split(whereSeparator: { $0.isWhitespace }).map { String($0) })
 
+    // Only inventory verb forms are eligible. Never infer a verb from the
+    // last letters of a name (Nazareth), ordinal (twentieth) or noun (priest).
+    // Use the shared table first. The fallback forms are speech rules, not
+    // listener approvals or additional attestations of Received Pronunciation.
+    private static let inflectionIPA: [String: String] = {
+        var result: [String: String] = [:]
+        let bundled = """
+        abhorrest abhorreth abideth abodest aboundeth acceptest accepteth accuseth acknowledgeth
+        advantageth affecteth barest calveth carriest carrieth castest casteth causest ceaseth changest
+        chargest chastenest chasteneth chastiseth cherisheth choosest chooseth clothest commandest
+        commandeth concealeth concerneth condemnest condemneth confirmeth considerest considereth
+        consulteth consumeth continueth converteth coverest covereth criest crieth crownest crowneth
+        cuttest cutteth darkeneth dasheth dealeth decayeth declareth defendest delayeth deliverest
+        delivereth denieth departeth descendeth deserveth desirest desireth devoureth dieth directeth
+        disappointeth discerneth discovereth disguiseth dishonourest dishonoureth dissolvest
+        distributeth divideth doubteth draweth dreameth dresseth drieth driveth endeth enlargeth
+        entereth entreateth erreth escapeth establisheth exaltest exerciseth exhorteth faintest
+        fashioneth fighteth findest findeth flourisheth foameth followeth forbeareth forbiddeth
+        forgettest forgetteth formeth forsaketh frustrateth gatherest gathereth gloriest glorieth
+        groaneth gropeth groweth hearest heareth hearkeneth heweth hindereth honourest honoureth
+        hurleth increasest increaseth knocketh laugheth leaveneth licketh livest liveth loatheth
+        lodgest lodgeth looseth maketh meanest mockest mocketh mourneth nourisheth observest observeth
+        occupieth openest openeth opposest opposeth ordaineth ordereth oughtest overcometh owest oweth
+        pardoneth passest passeth perceivest perceiveth performeth perisheth persecutest pertaineth
+        pitieth planteth pondereth possessest possesseth preachest preacheth preparest prepareth
+        preservest preserveth prevailest prevaileth preventest proceedeth proclaimeth procureth
+        profiteth prolongeth prophesieth prospereth proveth provoketh purgeth purifieth pursueth
+        puttest putteth receiveth refuseth reignest reigneth rejecteth remainest remaineth rememberest
+        remembereth removeth renewest reproachest reproacheth reproveth requirest requireth resisteth
+        restoreth returneth revealeth rideth roareth runnest runneth saluteth sanctifieth savest saveth
+        scattereth scornest scorneth searchest searcheth seduceth seemeth sendest sendeth separateth
+        serveth sewest seweth sharpeneth slanderest slandereth slumbereth smelleth speakest speaketh
+        spendest spendeth spreadest spreadeth strengthenedst strengtheneth striketh subdueth sufferest
+        suffereth sufficeth swimmest swimmeth tarrieth tasteth teareth tempteth thirsteth troublest
+        troubleth uncovereth understandest understandeth usest useth valuest vomiteth wanderest
+        wandereth wanteth washest weareth wearieth withholdeth worshippeth woundeth writest
+        writeth
+        """
+        for key in bundled.split(whereSeparator: { $0.isWhitespace }) {
+            let word = String(key)
+            result[word] = tables.ipa[word]
+        }
+        // Whole forms from the saved Wiktionary evidence (unlabelled IPA),
+        // then irregular forms and derived British stem + suffix readings.
+        let rows = """
+        abidest əˈbaɪdɪst
+        drinkest ˈdrɪŋkɪst
+        healest ˈhiːlɪst
+        hopest ˈhəʊpɪst
+        offerest ˈɒfərɪst
+        praisest ˈpreɪzɪst
+        receivest rɪˈsiːvɪst
+        shuttest ˈʃʌtɪst
+        sojournest ˈsɒdʒənɪst
+        waitest ˈweɪtɪst
+        workest ˈwɜːkɪst
+        worshippest ˈwɜːʃɪpɪst
+        magnifieth ˈmæɡnɪfaɪɪθ
+        mortifieth ˈmɔːtɪfaɪɪθ
+        cometh ˈkʌməθ
+        diddest ˈdɪdɛst
+        doest ˈduːɪst
+        doeth ˈduːɪθ
+        loveth ˈlʌvəθ
+        readeth ˈriːdəθ
+        sayest ˈseɪɪst
+        didst dɪdst
+        hadst hædst
+        canst kænst
+        dost dʌst
+        hast hæst
+        wast wɒst
+        saidst sɛdst
+        laidst leɪdst
+        durst dɜːst
+        wouldst wʊdst
+        couldst kʊdst
+        shouldst ʃʊdst
+        doth dʌθ
+        saith sɛθ
+        hath hæθ
+        addeth ˈædɪθ
+        adorneth əˈdɔːnɪθ
+        afflictest əˈflɪktɪst
+        agreeth əˈɡriːɪθ
+        aileth ˈeɪlɪθ
+        alloweth əˈlaʊɪθ
+        altereth ˈɔːltərɪθ
+        anointedst əˈnɔɪntɪdst
+        anointest əˈnɔɪntɪst
+        answeredst ˈɑːnsərɪdst
+        answerest ˈɑːnsərɪst
+        answereth ˈɑːnsərɪθ
+        appeareth əˈpɪərɪθ
+        appeaseth əˈpiːzɪθ
+        appertaineth ˌæpəˈteɪnɪθ
+        appointeth əˈpɔɪntɪθ
+        approacheth əˈprəʊtʃɪθ
+        approvest əˈpruːvɪst
+        approveth əˈpruːvɪθ
+        ariseth əˈraɪzɪθ
+        ascendeth əˈsɛndɪθ
+        askest ˈɑːskɪst
+        asketh ˈɑːskɪθ
+        availeth əˈveɪlɪθ
+        avengeth əˈvɛndʒɪθ
+        awakest əˈweɪkɪst
+        awaketh əˈweɪkɪθ
+        backbiteth ˈbækbaɪtɪθ
+        badest ˈbeɪdɪst
+        baketh ˈbeɪkɪθ
+        baptizest bæpˈtaɪzɪst
+        baptizeth bæpˈtaɪzɪθ
+        bearest ˈbɛərɪst
+        beareth ˈbɛərɪθ
+        beatest ˈbiːtɪst
+        beateth ˈbiːtɪθ
+        becamest bɪˈkeɪmɪst
+        becometh bɪˈkʌmɪθ
+        befalleth bɪˈfɔːlɪθ
+        begettest bɪˈɡɛtɪst
+        begetteth bɪˈɡɛtɪθ
+        beginnest bɪˈɡɪnɪst
+        behaveth bɪˈheɪvɪθ
+        beholdest bɪˈhəʊldɪst
+        beholdeth bɪˈhəʊldɪθ
+        believest bɪˈliːvɪst
+        believeth bɪˈliːvɪθ
+        belongest bɪˈlɒŋɪst
+        belongeth bɪˈlɒŋɪθ
+        bendeth ˈbɛndɪθ
+        bereaveth bɪˈriːvɪθ
+        betrayest bɪˈtreɪɪst
+        betrayeth bɪˈtreɪɪθ
+        bewaileth bɪˈweɪlɪθ
+        bewrayeth bɪˈreɪɪθ
+        biddeth ˈbɪdɪθ
+        bindeth ˈbaɪndɪθ
+        biteth ˈbaɪtɪθ
+        blasphemest blæsˈfiːmɪst
+        blasphemeth blæsˈfiːmɪθ
+        blessest ˈblɛsɪst
+        blesseth ˈblɛsɪθ
+        blindeth ˈblaɪndɪθ
+        blotteth ˈblɒtɪθ
+        bloweth ˈbləʊɪθ
+        boastest ˈbəʊstɪst
+        boasteth ˈbəʊstɪθ
+        borroweth ˈbɒrəʊɪθ
+        boweth ˈbaʊɪθ
+        brakest ˈbreɪkɪst
+        breakest ˈbreɪkɪst
+        breaketh ˈbreɪkɪθ
+        breatheth ˈbriːðɪθ
+        bridleth ˈbraɪdəlɪθ
+        bringest ˈbrɪŋɪst
+        bringeth ˈbrɪŋɪθ
+        broughtest ˈbrɔːtɪst
+        buildedst ˈbɪldɪdst
+        buildest ˈbɪldɪst
+        buildeth ˈbɪldɪθ
+        burneth ˈbɜːnɪθ
+        buyest ˈbaɪɪst
+        buyeth ˈbaɪɪθ
+        calledst ˈkɔːlɪdst
+        callest ˈkɔːlɪst
+        calleth ˈkɔːlɪθ
+        camest ˈkeɪmɪst
+        carest ˈkɛərɪst
+        careth ˈkɛərɪθ
+        castedst ˈkɑːstɪdst
+        catcheth ˈkætʃɪθ
+        causeth ˈkɔːzɪθ
+        challengeth ˈtʃælɪndʒɪθ
+        chanceth ˈtʃɑːnsɪθ
+        changeth ˈtʃeɪndʒɪθ
+        chargedst ˈtʃɑːdʒɪdst
+        chaseth ˈtʃeɪsɪθ
+        cheereth ˈtʃɪərɪθ
+        cheweth ˈtʃuːɪθ
+        clappeth ˈklæpɪθ
+        cleanseth ˈklɛnzɪθ
+        cleaveth ˈkliːvɪθ
+        climbeth ˈklaɪmɪθ
+        comest ˈkʌmɪst
+        comfortedst ˈkʌmfətɪdst
+        comforteth ˈkʌmfətɪθ
+        commandedst kəˈmɑːndɪdst
+        commendeth kəˈmɛndɪθ
+        committest kəˈmɪtɪst
+        committeth kəˈmɪtɪθ
+        compassest ˈkʌmpəsɪst
+        compasseth ˈkʌmpəsɪθ
+        compellest kəmˈpɛlɪst
+        compoundeth kəmˈpaʊndɪθ
+        confesseth kənˈfɛsɪθ
+        consentedst kənˈsɛntɪdst
+        consisteth kənˈsɪstɪθ
+        constraineth kənˈstreɪnɪθ
+        containeth kənˈteɪnɪθ
+        contemneth kənˈtɛmɪθ
+        contendest kənˈtɛndɪst
+        contendeth kənˈtɛndɪθ
+        convinceth kənˈvɪnsɪθ
+        correcteth kəˈrɛktɪθ
+        corrupteth kəˈrʌptɪθ
+        coucheth ˈkaʊtʃɪθ
+        couldest ˈkʊdɪst
+        counteth ˈkaʊntɪθ
+        coupleth ˈkʌpəlɪθ
+        coveredst ˈkʌvərɪdst
+        coveteth ˈkʌvətɪθ
+        craveth ˈkreɪvɪθ
+        createth kriˈeɪtɪθ
+        creepeth ˈkriːpɪθ
+        croucheth ˈkraʊtʃɪθ
+        crownedst ˈkraʊnɪdst
+        cumbereth ˈkʌmbərɪθ
+        cursedst ˈkɜːsɪdst
+        cursest ˈkɜːsɪst
+        curseth ˈkɜːsɪθ
+        dealest ˈdiːlɪst
+        deceiveth dɪˈsiːvɪθ
+        deckedst ˈdɛkɪdst
+        deckest ˈdɛkɪst
+        decketh ˈdɛkɪθ
+        declineth dɪˈklaɪnɪθ
+        deferreth dɪˈfɜːrɪθ
+        defiledst dɪˈfaɪlɪdst
+        defileth dɪˈfaɪlɪθ
+        delightest dɪˈlaɪtɪst
+        delighteth dɪˈlaɪtɪθ
+        deliveredst dɪˈlɪvərɪdst
+        describeth dɪˈskraɪbɪθ
+        desiredst dɪˈzaɪərɪdst
+        despisest dɪˈspaɪzɪst
+        despiseth dɪˈspaɪzɪθ
+        destroyest dɪˈstrɔɪɪst
+        destroyeth dɪˈstrɔɪɪθ
+        deviseth dɪˈvaɪzɪθ
+        devourest dɪˈvaʊərɪst
+        diest ˈdaɪɪst
+        differeth ˈdɪfərɪθ
+        diggedst ˈdɪɡɪdst
+        diggeth ˈdɪɡɪθ
+        dippeth ˈdɪpɪθ
+        disannulleth ˌdɪsəˈnʌlɪθ
+        dissembleth dɪˈsɛmbəlɪθ
+        divineth dɪˈvaɪnɪθ
+        drewest ˈdruːɪst
+        driedst ˈdraɪɪdst
+        drinketh ˈdrɪŋkɪθ
+        droppeth ˈdrɒpɪθ
+        dureth ˈdjʊərɪθ
+        dwellest ˈdwɛlɪst
+        dwelleth ˈdwɛlɪθ
+        earneth ˈɜːnɪθ
+        eatest ˈiːtɪst
+        eateth ˈiːtɪθ
+        edifieth ˈɛdɪfaɪɪθ
+        emboldeneth ɪmˈbəʊldənɪθ
+        encampeth ɪnˈkæmpɪθ
+        endureth ɪnˈdjʊərɪθ
+        enrichest ɪnˈrɪtʃɪst
+        entangleth ɪnˈtæŋɡəlɪθ
+        enticeth ɪnˈtaɪsɪθ
+        enviest ˈɛnviɪst
+        envieth ˈɛnviɪθ
+        escheweth ɪsˈtʃuːɪθ
+        esteemeth ɪˈstiːmɪθ
+        exacteth ɪɡˈzæktɪθ
+        exalteth ɪɡˈzɔːltɪθ
+        exceedest ɪkˈsiːdɪst
+        exceedeth ɪkˈsiːdɪθ
+        excellest ɪkˈsɛlɪst
+        excelleth ɪkˈsɛlɪθ
+        executedst ˈɛksɪkjuːtɪdst
+        executest ˈɛksɪkjuːtɪst
+        executeth ˈɛksɪkjuːtɪθ
+        extendeth ɪkˈstɛndɪθ
+        fadeth ˈfeɪdɪθ
+        faileth ˈfeɪlɪθ
+        fainteth ˈfeɪntɪθ
+        fallest ˈfɔːlɪst
+        falleth ˈfɔːlɪθ
+        fastest ˈfɑːstɪst
+        favourest ˈfeɪvərɪst
+        favoureth ˈfeɪvərɪθ
+        fearest ˈfɪərɪst
+        feareth ˈfɪərɪθ
+        feedest ˈfiːdɪst
+        feedeth ˈfiːdɪθ
+        feignest ˈfeɪnɪst
+        fellest ˈfɛlɪst
+        fetcheth ˈfɛtʃɪθ
+        filledst ˈfɪlɪdst
+        fillest ˈfɪlɪst
+        filleth ˈfɪlɪθ
+        fitteth ˈfɪtɪθ
+        flattereth ˈflætərɪθ
+        fleddest ˈflɛdɪst
+        fleeth ˈfliːɪθ
+        flieth ˈflaɪɪθ
+        floweth ˈfləʊɪθ
+        fluttereth ˈflʌtərɪθ
+        foldeth ˈfəʊldɪθ
+        followedst ˈfɒləʊɪdst
+        foreseeth fɔːˈsiːɪθ
+        forgavest fəˈɡeɪvɪst
+        forgiveth fəˈɡɪvɪθ
+        forsookest fəˈsʊkɪst
+        fouledst ˈfaʊlɪdst
+        foundest ˈfaʊndɪst
+        frameth ˈfreɪmɪθ
+        fretteth ˈfrɛtɪθ
+        gaddest ˈɡædɪst
+        gavest ˈɡeɪvɪst
+        gendereth ˈdʒɛndərɪθ
+        getteth ˈɡɛtɪθ
+        girdedst ˈɡɜːdɪdst
+        girdeth ˈɡɜːdɪθ
+        givest ˈɡɪvɪst
+        giveth ˈɡɪvɪθ
+        glorifieth ˈɡlɔːrɪfaɪɪθ
+        gnasheth ˈnæʃɪθ
+        goest ˈɡəʊɪst
+        goeth ˈɡəʊɪθ
+        graveth ˈɡreɪvɪθ
+        greeteth ˈɡriːtɪθ
+        grieveth ˈɡriːvɪθ
+        halteth ˈhɔːltɪθ
+        handleth ˈhændəlɪθ
+        hangeth ˈhæŋɪθ
+        happeneth ˈhæpənɪθ
+        hardeneth ˈhɑːdənɪθ
+        hasteneth ˈheɪsənɪθ
+        hasteth ˈheɪstɪθ
+        hatcheth ˈhætʃɪθ
+        hatest ˈheɪtɪst
+        hateth ˈheɪtɪθ
+        healeth ˈhiːlɪθ
+        heapeth ˈhiːpɪθ
+        heardest ˈhɜːdɪst
+        hearkenedst ˈhɑːkənɪdst
+        helpeth ˈhɛlpɪθ
+        hidest ˈhaɪdɪst
+        hideth ˈhaɪdɪθ
+        hirest ˈhaɪərɪst
+        holdest ˈhəʊldɪst
+        holdeth ˈhəʊldɪθ
+        hopeth ˈhəʊpɪθ
+        humbledst ˈhʌmbəlɪdst
+        humbleth ˈhʌmbəlɪθ
+        huntest ˈhʌntɪst
+        hunteth ˈhʌntɪθ
+        imagineth ɪˈmædʒɪnɪθ
+        imputeth ɪmˈpjuːtɪθ
+        inclineth ɪnˈklaɪnɪθ
+        inhabitest ɪnˈhæbɪtɪst
+        inhabiteth ɪnˈhæbɪtɪθ
+        inheriteth ɪnˈhɛrɪtɪθ
+        inquirest ɪnˈkwaɪərɪst
+        intendest ɪnˈtɛndɪst
+        intermeddleth ˌɪntəˈmɛdəlɪθ
+        judgest ˈdʒʌdʒɪst
+        judgeth ˈdʒʌdʒɪθ
+        justifieth ˈdʒʌstɪfaɪɪθ
+        keepest ˈkiːpɪst
+        keepeth ˈkiːpɪθ
+        killedst ˈkɪlɪdst
+        killest ˈkɪlɪst
+        killeth ˈkɪlɪθ
+        kindleth ˈkɪndəlɪθ
+        knewest ˈnjuːɪst
+        knowest ˈnəʊɪst
+        knoweth ˈnəʊɪθ
+        laboureth ˈleɪbərɪθ
+        lackest ˈlækɪst
+        lacketh ˈlækɪθ
+        ladeth ˈleɪdɪθ
+        languisheth ˈlæŋɡwɪʃɪθ
+        lappeth ˈlæpɪθ
+        layedst ˈleɪɪdst
+        layest ˈleɪɪst
+        layeth ˈleɪɪθ
+        leadest ˈliːdɪst
+        leadeth ˈliːdɪθ
+        leaneth ˈliːnɪθ
+        leaveth ˈliːvɪθ
+        leddest ˈlɛdɪst
+        leftest ˈlɛftɪst
+        lendeth ˈlɛndɪθ
+        lettest ˈlɛtɪst
+        letteth ˈlɛtɪθ
+        liest ˈlaɪɪst
+        lieth ˈlaɪɪθ
+        liftest ˈlɪftɪst
+        lifteth ˈlɪftɪθ
+        lighteneth ˈlaɪtənɪθ
+        lightest ˈlaɪtɪst
+        lighteth ˈlaɪtɪθ
+        liketh ˈlaɪkɪθ
+        limiteth ˈlɪmɪtɪθ
+        lingereth ˈlɪŋɡərɪθ
+        listeth ˈlɪstɪθ
+        loadeth ˈləʊdɪθ
+        longedst ˈlɒŋɪdst
+        longeth ˈlɒŋɪθ
+        lookest ˈlʊkɪst
+        looketh ˈlʊkɪθ
+        loseth ˈluːzɪθ
+        lotheth ˈləʊðɪθ
+        lovedst ˈlʌvɪdst
+        lovest ˈlʌvɪst
+        loweth ˈləʊɪθ
+        lusteth ˈlʌstɪθ
+        madest ˈmeɪdɪst
+        maintainest meɪnˈteɪnɪst
+        makest ˈmeɪkɪst
+        marchedst ˈmɑːtʃɪdst
+        markest ˈmɑːkɪst
+        marketh ˈmɑːkɪθ
+        marrieth ˈmæriɪθ
+        mayest ˈmeɪɪst
+        meaneth ˈmiːnɪθ
+        meddleth ˈmɛdəlɪθ
+        meetest ˈmiːtɪst
+        meeteth ˈmiːtɪθ
+        melteth ˈmɛltɪθ
+        mightest ˈmaɪtɪst
+        ministereth ˈmɪnɪstərɪθ
+        movedst ˈmuːvɪdst
+        moveth ˈmuːvɪθ
+        multipliedst ˈmʌltɪplaɪɪdst
+        multiplieth ˈmʌltɪplaɪɪθ
+        mustereth ˈmʌstərɪθ
+        nameth ˈneɪmɪθ
+        needest ˈniːdɪst
+        needeth ˈniːdɪθ
+        numberest ˈnʌmbərɪst
+        obeyedst əˈbeɪɪdst
+        obeyeth əˈbeɪɪθ
+        obtaineth əbˈteɪnɪθ
+        offereth ˈɒfərɪθ
+        oppresseth əˈprɛsɪθ
+        overfloweth ˌəʊvəˈfləʊɪθ
+        overtaketh ˌəʊvəˈteɪkɪθ
+        overthroweth ˌəʊvəˈθrəʊɪθ
+        overturneth ˌəʊvəˈtɜːnɪθ
+        owneth ˈəʊnɪθ
+        pacifieth ˈpæsɪfaɪɪθ
+        paintedst ˈpeɪntɪdst
+        panteth ˈpæntɪθ
+        partakest pɑːˈteɪkɪst
+        parteth ˈpɑːtɪθ
+        passedst ˈpɑːsɪdst
+        paweth ˈpɔːɪθ
+        payeth ˈpeɪɪθ
+        persuadest pəˈsweɪdɪst
+        persuadeth pəˈsweɪdɪθ
+        perverteth pəˈvɜːtɪθ
+        pierceth ˈpɪəsɪθ
+        pineth ˈpaɪnɪθ
+        pisseth ˈpɪsɪθ
+        plantedst ˈplɑːntɪdst
+        playedst ˈpleɪɪdst
+        playeth ˈpleɪɪθ
+        pleadeth ˈpliːdɪθ
+        pleaseth ˈpliːzɪθ
+        plotteth ˈplɒtɪθ
+        ploweth ˈplaʊɪθ
+        plucketh ˈplʌkɪθ
+        pouredst ˈpɔːrɪdst
+        poureth ˈpɔːrɪθ
+        praiseth ˈpreɪzɪθ
+        prayest ˈpreɪɪst
+        prayeth ˈpreɪɪθ
+        preparedst prɪˈpɛərɪdst
+        presseth ˈprɛsɪθ
+        profaneth prəˈfeɪnɪθ
+        promisedst ˈprɒmɪsɪdst
+        provideth prəˈvaɪdɪθ
+        provokedst prəˈvəʊkɪdst
+        publisheth ˈpʌblɪʃɪθ
+        puffeth ˈpʌfɪθ
+        purposeth ˈpɜːpəsɪθ
+        quickeneth ˈkwɪkənɪθ
+        quieteth ˈkwaɪətɪθ
+        rageth ˈreɪdʒɪθ
+        raiseth ˈreɪzɪθ
+        rattleth ˈrætəlɪθ
+        reacheth ˈriːtʃɪθ
+        readest ˈriːdɪst
+        reapest ˈriːpɪst
+        reapeth ˈriːpɪθ
+        rebellest rɪˈbɛlɪst
+        rebuketh rɪˈbjuːkɪθ
+        receivedst rɪˈsiːvɪdst
+        reckoneth ˈrɛkənɪθ
+        recompensest ˈrɛkəmpɛnsɪst
+        redeemedst rɪˈdiːmɪdst
+        redeemeth rɪˈdiːmɪθ
+        refraineth rɪˈfreɪnɪθ
+        refresheth rɪˈfrɛʃɪθ
+        refusedst rɪˈfjuːzɪdst
+        regardest rɪˈɡɑːdɪst
+        regardeth rɪˈɡɑːdɪθ
+        rejoicest rɪˈdʒɔɪsɪst
+        rejoiceth rɪˈdʒɔɪsɪθ
+        relieveth rɪˈliːvɪθ
+        renderest ˈrɛndərɪst
+        rendereth ˈrɛndərɪθ
+        rentest ˈrɛntɪst
+        repayeth rɪˈpeɪɪθ
+        repeateth rɪˈpiːtɪθ
+        repentest rɪˈpɛntɪst
+        repenteth rɪˈpɛntɪθ
+        repliest rɪˈplaɪɪst
+        rescueth ˈrɛskjuːɪθ
+        reserveth rɪˈzɜːvɪθ
+        respecteth rɪˈspɛktɪθ
+        restest ˈrɛstɪst
+        resteth ˈrɛstɪθ
+        restrainest rɪˈstreɪnɪst
+        retaineth rɪˈteɪnɪθ
+        revengeth rɪˈvɛndʒɪθ
+        revilest rɪˈvaɪlɪst
+        rewardeth rɪˈwɔːdɪθ
+        risest ˈraɪzɪst
+        riseth ˈraɪzɪθ
+        roasteth ˈrəʊstɪθ
+        robbeth ˈrɒbɪθ
+        rolleth ˈrəʊlɪθ
+        rulest ˈruːlɪst
+        ruleth ˈruːlɪθ
+        rusheth ˈrʌʃɪθ
+        sacrificedst ˈsækrɪfaɪsɪdst
+        sacrificeth ˈsækrɪfaɪsɪθ
+        satest ˈsætɪst
+        satisfiest ˈsætɪsfaɪɪst
+        satisfieth ˈsætɪsfaɪɪθ
+        savourest ˈseɪvərɪst
+        sawest ˈsɔːɪst
+        scaleth ˈskeɪlɪθ
+        scarest ˈskɛərɪst
+        scourgeth ˈskɔːdʒɪθ
+        sealest ˈsiːlɪst
+        sealeth ˈsiːlɪθ
+        seekest ˈsiːkɪst
+        seeketh ˈsiːkɪθ
+        seest ˈsiːɪst
+        seeth ˈsiːɪθ
+        sellest ˈsɛlɪst
+        selleth ˈsɛlɪθ
+        sentest ˈsɛntɪst
+        servedst ˈsɜːvɪdst
+        servest ˈsɜːvɪst
+        settest ˈsɛtɪst
+        setteth ˈsɛtɪθ
+        settlest ˈsɛtəlɪst
+        shaketh ˈʃeɪkɪθ
+        shameth ˈʃeɪmɪθ
+        sheddeth ˈʃɛdɪθ
+        shewedst ˈʃəʊɪdst
+        shewest ˈʃəʊɪst
+        sheweth ˈʃəʊɪθ
+        shineth ˈʃaɪnɪθ
+        shooteth ˈʃuːtɪθ
+        shouldest ˈʃʊdɪst
+        shouteth ˈʃaʊtɪθ
+        shutteth ˈʃʌtɪθ
+        sighest ˈsaɪɪst
+        sigheth ˈsaɪɪθ
+        signifieth ˈsɪɡnɪfaɪɪθ
+        singeth ˈsɪŋɪθ
+        sinnest ˈsɪnɪst
+        sinneth ˈsɪnɪθ
+        sittest ˈsɪtɪst
+        sitteth ˈsɪtɪθ
+        skippedst ˈskɪpɪdst
+        slayeth ˈsleɪɪθ
+        sleepest ˈsliːpɪst
+        sleepeth ˈsliːpɪθ
+        slewest ˈsluːɪst
+        slideth ˈslaɪdɪθ
+        slippeth ˈslɪpɪθ
+        smitest ˈsmaɪtɪst
+        smiteth ˈsmaɪtɪθ
+        smootheth ˈsmuːðɪθ
+        smotest ˈsməʊtɪst
+        snuffeth ˈsnʌfɪθ
+        sojourneth ˈsɒdʒənɪθ
+        sorroweth ˈsɒrəʊɪθ
+        soundeth ˈsaʊndɪθ
+        sowedst ˈsəʊɪdst
+        sowest ˈsəʊɪst
+        soweth ˈsəʊɪθ
+        spakest ˈspeɪkɪst
+        spareth ˈspɛərɪθ
+        spoilest ˈspɔɪlɪst
+        spoileth ˈspɔɪlɪθ
+        springeth ˈsprɪŋɪθ
+        sprinkleth ˈsprɪŋkəlɪθ
+        stablisheth ˈstæblɪʃɪθ
+        staggereth ˈstæɡərɪθ
+        standest ˈstændɪst
+        standeth ˈstændɪθ
+        stayeth ˈsteɪɪθ
+        stealeth ˈstiːlɪθ
+        steppeth ˈstɛpɪθ
+        sticketh ˈstɪkɪθ
+        stillest ˈstɪlɪst
+        stilleth ˈstɪlɪθ
+        stingeth ˈstɪŋɪθ
+        stinketh ˈstɪŋkɪθ
+        stirreth ˈstɜːrɪθ
+        stonest ˈstəʊnɪst
+        stoodest ˈstʊdɪst
+        stoopeth ˈstuːpɪθ
+        stoppeth ˈstɒpɪθ
+        straiteneth ˈstreɪtənɪθ
+        stretchedst ˈstrɛtʃɪdst
+        stretchest ˈstrɛtʃɪst
+        stretcheth ˈstrɛtʃɪθ
+        striveth ˈstraɪvɪθ
+        studieth ˈstʌdiɪθ
+        stumbleth ˈstʌmbəlɪθ
+        subduedst səbˈdjuːɪdst
+        succeedest səkˈsiːɪst
+        supplieth səˈplaɪɪθ
+        swalloweth ˈswɒləʊɪθ
+        swarest ˈswɛərɪst
+        sweareth ˈswɛərɪθ
+        takest ˈteɪkɪst
+        taketh ˈteɪkɪθ
+        talkest ˈtɔːkɪst
+        talketh ˈtɔːkɪθ
+        tarriest ˈtæriɪst
+        teachest ˈtiːtʃɪst
+        teacheth ˈtiːtʃɪθ
+        tellest ˈtɛlɪst
+        telleth ˈtɛlɪθ
+        tendeth ˈtɛndɪθ
+        terrifiest ˈtɛrɪfaɪɪst
+        testifiedst ˈtɛstɪfaɪɪdst
+        testifieth ˈtɛstɪfaɪɪθ
+        thinkest ˈθɪŋkɪst
+        thinketh ˈθɪŋkɪθ
+        thoughtest ˈθɔːtɪst
+        thresheth ˈθrɛʃɪθ
+        threwest ˈθruːɪst
+        thrusteth ˈθrʌstɪθ
+        thundereth ˈθʌndərɪθ
+        tillest ˈtɪlɪst
+        tilleth ˈtɪlɪθ
+        tookest ˈtʊkɪst
+        toucheth ˈtʌtʃɪθ
+        transgressest trænzˈɡrɛsɪst
+        transgresseth trænzˈɡrɛsɪθ
+        travailest ˈtræveɪlɪst
+        travaileth ˈtræveɪlɪθ
+        travelleth ˈtrævəlɪθ
+        treadeth ˈtrɛdɪθ
+        treasurest ˈtrɛʒərɪst
+        trembleth ˈtrɛmbəlɪθ
+        trickleth ˈtrɪkəlɪθ
+        triest ˈtraɪɪst
+        trieth ˈtraɪɪθ
+        trimmest ˈtrɪmɪst
+        troubledst ˈtrʌbəlɪdst
+        trustedst ˈtrʌstɪdst
+        trustest ˈtrʌstɪst
+        trusteth ˈtrʌstɪθ
+        turnest ˈtɜːnɪst
+        turneth ˈtɜːnɪθ
+        upbraideth ʌpˈbreɪdɪθ
+        upholdest ʌpˈhəʊldɪst
+        upholdeth ʌpˈhəʊldɪθ
+        uttereth ˈʌtərɪθ
+        vanisheth ˈvænɪʃɪθ
+        vaunteth ˈvɔːntɪθ
+        visitest ˈvɪzɪtɪst
+        visiteth ˈvɪzɪtɪθ
+        vowedst ˈvaʊɪdst
+        vowest ˈvaʊɪst
+        voweth ˈvaʊɪθ
+        waiteth ˈweɪtɪθ
+        wakeneth ˈweɪkənɪθ
+        waketh ˈweɪkɪθ
+        walkedst ˈwɔːkɪdst
+        walkest ˈwɔːkɪst
+        walketh ˈwɔːkɪθ
+        warmeth ˈwɔːmɪθ
+        warreth ˈwɔːrɪθ
+        wasteth ˈweɪstɪθ
+        watcheth ˈwɒtʃɪθ
+        wateredst ˈwɔːtərɪdst
+        waterest ˈwɔːtərɪst
+        watereth ˈwɔːtərɪθ
+        wavereth ˈweɪvərɪθ
+        waxeth ˈwæksɪθ
+        weakeneth ˈwiːkənɪθ
+        weavest ˈwiːvɪst
+        weepest ˈwiːpɪst
+        weepeth ˈwiːpɪθ
+        weigheth ˈweɪɪθ
+        wentest ˈwɛntɪst
+        whirleth ˈwɜːlɪθ
+        willeth ˈwɪlɪθ
+        winketh ˈwɪŋkɪθ
+        winneth ˈwɪnɪθ
+        winnoweth ˈwɪnəʊɪθ
+        wipeth ˈwaɪpɪθ
+        withdrawest wɪðˈdrɔːɪst
+        withdraweth wɪðˈdrɔːɪθ
+        withereth ˈwɪðərɪθ
+        withheldest wɪðˈhɛldɪst
+        witnesseth ˈwɪtnəsɪθ
+        worketh ˈwɜːkɪθ
+        wotteth ˈwɒtɪθ
+        wouldest ˈwʊdɪst
+        woundedst ˈwuːndɪdst
+        wrongeth ˈrɒŋɪθ
+        wroughtest ˈrɔːtɪst
+        yieldeth ˈjiːldɪθ
+        """
+        for row in rows.split(separator: "\n") {
+            let fields = row.split(separator: " ")
+            guard fields.count == 2 else { continue }
+            let word = String(fields[0])
+            result[word] = tables.ipa[word] ?? String(fields[1])
+        }
+        return result
+    }()
+
     static func narrationText(_ source: String) -> String {
         tokenise(spoken(source)).map { token -> String in
             guard token.word else { return token.text }
             let key = token.text.lowercased()
             // Retain single-word spelling fixes such as shew -> show.
-            guard let plain = tables.plain?[key], !plain.contains("-"),
+            guard inflectionIPA[key] == nil, let plain = tables.plain?[key], !plain.contains("-"),
                   !senseWords.contains(key), !narrationNames.contains(key),
                   !plain.contains(" ") else { return token.text }
             return matchCase(of: token.text, plain)
@@ -440,6 +1182,15 @@ enum Pronunciation {
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
             #if os(watchOS) || os(tvOS)
+            // Attach one phoneme range to the original word, preserving cue offsets.
+            let psalmArticle = word == "a" && ns.substring(from: NSMaxRange(match.range))
+                .range(of: #"^\s+psalm\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+            let selectedIPA: String? = psalmArticle ? "ə" : inflectionIPA[word]
+            if let ipa = selectedIPA {
+                attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
+                                        value: ipa, range: match.range)
+                continue
+            }
             // Keep AVSpeech's sentence rhythm for ordinary words. Preserve
             // contextual replacements and only pin names with matching case.
             let baseName = word.hasSuffix("'s") ? String(word.dropLast(2)) :
