@@ -526,6 +526,8 @@ struct VisionReader: View {
     /// Chapter JSON is loaded off the main thread by the Vision-only cache.
     @State private var verses: [Verse] = []
     @State private var isLoadingChapter = false
+    @State private var loadedChapterKey = ""
+    @State private var pendingContinuation: Bool?
     /// Owner 2026-12-05: where each verse sits and how tall the page is, so a
     /// verse already in view is read where it stands.
     @State private var rows: [Int: CGRect] = [:]
@@ -694,7 +696,12 @@ struct VisionReader: View {
                 )
                 guard !Task.isCancelled else { return }
                 verses = loaded
+                loadedChapterKey = chapterKey
                 isLoadingChapter = false
+                if let announce = pendingContinuation {
+                    pendingContinuation = nil
+                    listen(announceBook: announce)
+                }
                 // Wait for the lazy stack to create the requested row before
                 // scrolling to a verse opened from Search.
                 if let chosen = highlightVerse {
@@ -725,7 +732,7 @@ struct VisionReader: View {
                 }
             }
             .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { rows = $0 }
+            .onPreferenceChange(PageRows.self) { if rows != $0 { rows = $0 } }
             .background(
                 GeometryReader { g in
                     Color.clear
@@ -756,7 +763,7 @@ struct VisionReader: View {
             // Owner 2026-12-05: the colophon and the closing marker are followed
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
-            .onReceive(speech.meter.$value) { value in
+            .onChange(of: speech.spoken) { _ in
                 guard speech.active else { return }
                 let followsEndMatter: Bool
                 switch speech.spoken {
@@ -770,7 +777,7 @@ struct VisionReader: View {
                 default: target = "end"
                 }
                 withAnimation(.linear(duration: 0.3)) {
-                    proxy.scrollTo(target, anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
+                    proxy.scrollTo(target, anchor: .center)
                 }
             }
             .onDisappear { speech.stop() }
@@ -841,7 +848,7 @@ struct VisionReader: View {
             Button {
                 if speech.active { speech.toggle() } else { listen() }
             } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
-                .disabled(verses.isEmpty)
+                .disabled(verses.isEmpty || isLoadingChapter || loadedChapterKey != chapterKey)
                 .help(speech.playing ? "Pause" : "Listen")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.space, modifiers: [])
@@ -926,6 +933,7 @@ struct VisionReader: View {
     }
 
     private func listen(announceBook: Bool = true) {
+        guard loadedChapterKey == chapterKey, !isLoadingChapter, !verses.isEmpty else { return }
         // Owner 2026-12-04: the PCE title at the start of a book, and only the
         // chapter when the reading carries on inside it. A book has no title
         // page of its own, so only the testament's page is read.
@@ -950,8 +958,8 @@ struct VisionReader: View {
                 return
             }
             let sameBook = next.abbr == place.abbr
+            pendingContinuation = !sameBook
             place = next
-            listen(announceBook: !sameBook)
         }
     }
 }
