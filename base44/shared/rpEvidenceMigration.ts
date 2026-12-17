@@ -2314,7 +2314,7 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "zaza": "ˈzɑːzɑː",
   "zeal": "ziːl",
   "zealous": "ˈzɛləs",
-  "zoar": "ˈzəʊɑː"
+  "zoar": "ˈzəʊɑː",
   // Attested root + regular archaic suffix; see RP reconciliation report.
   "commandest": "kəˈmɑːndɪst",
   "commandeth": "kəˈmɑːndɪθ",

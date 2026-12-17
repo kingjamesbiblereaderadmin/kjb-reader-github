@@ -14,6 +14,11 @@
 
 // Keyed by the token the spoken text carries, never by the printed word.
 export const SENSE_IPA: Record<string, string> = {
+  // Actual speech aliases selected by TypeScript and Swift; Wiktionary RP desert/deserts (syllable dots omitted).
+  'dezert': 'ˈdɛzət',
+  'dezerts': 'ˈdɛzəts',
+  'dessert': 'dɪˈzɜːt',
+  'desserts': 'dɪˈzɜːts',
   // Regular inflections derived from their RP verb roots; not direct dictionary attestations.
   'reedeth': 'ˈriːdɪθ',
   'reedest': 'ˈriːdɪst',
