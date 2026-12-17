@@ -1,0 +1,779 @@
+{
+ "alphæus": {
+  "status": "no-rp-labelled",
+  "title": "Alphaeus",
+  "url": "https://en.wiktionary.org/wiki/Alphaeus",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "The name of the father of two of Jesus' disciples: Matthew and James, son of Alphaeus. Traditionally identified with Clopas."
+     }
+    ]
+   }
+  ]
+ },
+ "arimathæa": {
+  "status": "no-rp-labelled",
+  "title": "Arimathaea",
+  "url": "https://en.wiktionary.org/wiki/Arimathaea",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Alternative form of Arimathea."
+     }
+    ]
+   }
+  ]
+ },
+ "authorised": {
+  "status": "no-rp-labelled",
+  "title": "authorised",
+  "url": "https://en.wiktionary.org/wiki/authorised",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Adjective",
+      "gloss": "Alternative spelling of authorized."
+     },
+     {
+      "pos": "Verb",
+      "gloss": "simple past and past participle of authorise"
+     }
+    ]
+   }
+  ]
+ },
+ "bartimæus": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "bible": {
+  "status": "rp-found",
+  "title": "bible",
+  "url": "https://en.wiktionary.org/wiki/bible",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "UK, US",
+      "ipa": [
+       "/ˈbaɪbəl/"
+      ]
+     }
+    ],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Alternative letter-case form of Bible (“a specific version, edition, translation, or copy of the Christian religious text”)."
+     },
+     {
+      "pos": "Noun",
+      "gloss": "Alternative letter-case form of Bible (“a specific version, edition, translation, or copy of the Christian religious text”)."
+     }
+    ]
+   }
+  ]
+ },
+ "chaldæans": {
+  "status": "no-rp-labelled",
+  "title": "Chaldæans",
+  "url": "https://en.wiktionary.org/wiki/Chald%C3%A6ans",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "plural of Chaldæan"
+     }
+    ]
+   }
+  ]
+ },
+ "chapter": {
+  "status": "rp-found",
+  "title": "chapter",
+  "url": "https://en.wiktionary.org/wiki/chapter",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "Received Pronunciation",
+      "ipa": [
+       "/ˈt͡ʃæptə(r)/"
+      ]
+     }
+    ],
+    "other": [
+     {
+      "accent": "US",
+      "ipa": [
+       "/ˈt͡ʃæptɚ/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "One of the main sections into which a published work is divided, especially a book. Detective novel writers try to keep up the suspense until the last chapter."
+     },
+     {
+      "pos": "Verb",
+      "gloss": "To divide into chapters."
+     }
+    ]
+   }
+  ]
+ },
+ "colophons": {
+  "status": "no-rp-labelled",
+  "title": "colophons",
+  "url": "https://en.wiktionary.org/wiki/colophons",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "plural of colophon"
+     }
+    ]
+   }
+  ]
+ },
+ "cæsar": {
+  "status": "no-rp-labelled",
+  "title": "Cæsar",
+  "url": "https://en.wiktionary.org/wiki/C%C3%A6sar",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Alternative spelling of Caesar."
+     },
+     {
+      "pos": "Noun",
+      "gloss": "Alternative spelling of Caesar."
+     }
+    ]
+   }
+  ]
+ },
+ "cæsar's": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "cæsarea": {
+  "status": "no-rp-labelled",
+  "title": "Cæsarea",
+  "url": "https://en.wiktionary.org/wiki/C%C3%A6sarea",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Obsolete spelling of Caesarea."
+     }
+    ]
+   }
+  ]
+ },
+ "deuteronomy": {
+  "status": "rp-found",
+  "title": "Deuteronomy",
+  "url": "https://en.wiktionary.org/wiki/Deuteronomy",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "UK",
+      "ipa": [
+       "/djuːtəˈɹɒnəmi/",
+       "/dʒuːtəˈɹɒnəmi/"
+      ]
+     }
+    ],
+    "other": [
+     {
+      "accent": "General American",
+      "ipa": [
+       "/dutəˈɹɑnəmi/",
+       "/dutɚˈɑnəmi/"
+      ]
+     },
+     {
+      "accent": "Ghana",
+      "ipa": [
+       "/dʊˈtrɔnɔmi/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": ""
+     }
+    ]
+   }
+  ]
+ },
+ "ecclesiastes": {
+  "status": "no-rp-labelled",
+  "title": "Ecclesiastes",
+  "url": "https://en.wiktionary.org/wiki/Ecclesiastes",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [
+     {
+      "accent": "IPA(key): /ɪˌkliːziˈæstiːz/, /əˌkliːziˈæ",
+      "ipa": [
+       "/ɪˌkliːziˈæstiːz/",
+       "/əˌkliːziˈæstiːz/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": ""
+     }
+    ]
+   }
+  ]
+ },
+ "epænetus": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "exodus": {
+  "status": "no-rp-labelled",
+  "title": "exodus",
+  "url": "https://en.wiktionary.org/wiki/exodus",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [
+     {
+      "accent": "IPA(key): /ˈɛksədəs/, /ˈɛɡzədəs/",
+      "ipa": [
+       "/ˈɛksədəs/",
+       "/ˈɛɡzədəs/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "A sudden departure of a large number of people. \"}},\"i\":0}}]}' id=\"mwJQ\">Synonym: (archaic, rare) exode"
+     },
+     {
+      "pos": "Verb",
+      "gloss": "(transitive) To depart from a place in a large group."
+     }
+    ]
+   }
+  ]
+ },
+ "galilæan": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "galilæans": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "genesis": {
+  "status": "no-rp-labelled",
+  "title": "genesis",
+  "url": "https://en.wiktionary.org/wiki/genesis",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [
+     {
+      "accent": "IPA(key): /ˈd͡ʒɛn.ə.sɪs/",
+      "ipa": [
+       "/ˈd͡ʒɛn.ə.sɪs/"
+      ]
+     },
+     {
+      "accent": "pin–pen merger",
+      "ipa": [
+       "/ˈd͡ʒɪn.ə.sɪs/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "The origin, start, or point at which something comes into being. Some point to the creation of Magna Carta as the genesis of English common law."
+     }
+    ]
+   }
+  ]
+ },
+ "hymenæus": {
+  "status": "no-english-entry",
+  "title": "hymenaeus",
+  "url": "https://en.wiktionary.org/wiki/hymenaeus",
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "i-chabod's": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "idumæa": {
+  "status": "no-rp-labelled",
+  "title": "Idumaea",
+  "url": "https://en.wiktionary.org/wiki/Idumaea",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": ""
+     }
+    ]
+   }
+  ]
+ },
+ "ituræa": {
+  "status": "no-english-entry",
+  "title": "Ituraea",
+  "url": "https://en.wiktionary.org/wiki/Ituraea",
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "judæa": {
+  "status": "no-rp-labelled",
+  "title": "Judæa",
+  "url": "https://en.wiktionary.org/wiki/Jud%C3%A6a",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Archaic spelling of Judea."
+     }
+    ]
+   }
+  ]
+ },
+ "lebbæus": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "leviticus": {
+  "status": "no-english-entry",
+  "title": "leviticus",
+  "url": "https://en.wiktionary.org/wiki/leviticus",
+  "fetched": "2026-12-17",
+  "entries": []
+ },
+ "original": {
+  "status": "rp-found",
+  "title": "original",
+  "url": "https://en.wiktionary.org/wiki/original",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "Received Pronunciation, General American, Canada, Australia",
+      "ipa": [
+       "/əˈɹɪd͡ʒ.ɪ.nəl/",
+       "/əˈɹɪd͡ʒ.ə.nəl/",
+       "/əˈɹɪd͡ʒ.nəl/"
+      ]
+     }
+    ],
+    "other": [
+     {
+      "accent": "New Zealand",
+      "ipa": [
+       "/əˈɹəd͡ʒ.ə.nəl/",
+       "/əˈɹəd͡ʒ.nəl/"
+      ]
+     },
+     {
+      "accent": "<ref:{{R:Jespersen:1909-1949|I|13.28|362",
+      "ipa": [
+       "/ɒˈɹɪd͡ʒ.ɪ.nəl/",
+       "[1]"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Adjective",
+      "gloss": "(not comparable) Relating to the origin or beginning; preceding all others. Synonym: primary the original state of mankind; the original laws of a country; the "
+     },
+     {
+      "pos": "Noun",
+      "gloss": "An object or other creation (e.g. narrative work) from which all later copies and variations are derived. Synonym: prototype Antonyms: copy, derivative, remake,"
+     }
+    ]
+   }
+  ]
+ },
+ "prætorium": {
+  "status": "no-rp-labelled",
+  "title": "prætorium",
+  "url": "https://en.wiktionary.org/wiki/pr%C3%A6torium",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "Alternative form of pretorium."
+     }
+    ]
+   }
+  ]
+ },
+ "revised": {
+  "status": "rp-found",
+  "title": "revised",
+  "url": "https://en.wiktionary.org/wiki/revised",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "Received Pronunciation, General American",
+      "ipa": [
+       "/ɹɪˈvaɪzd/"
+      ]
+     }
+    ],
+    "other": [
+     {
+      "accent": "Canada",
+      "ipa": [
+       "/ɹəˈvaɪzd/",
+       "/ɹɪˈvaɪzd/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Adjective",
+      "gloss": "(of written material) Having been altered or corrected"
+     },
+     {
+      "pos": "Verb",
+      "gloss": "simple past and past participle of revise"
+     }
+    ]
+   }
+  ]
+ },
+ "subscripts": {
+  "status": "no-rp-labelled",
+  "title": "subscripts",
+  "url": "https://en.wiktionary.org/wiki/subscripts",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "plural of subscript"
+     },
+     {
+      "pos": "Verb",
+      "gloss": "third-person singular simple present indicative of subscript"
+     }
+    ]
+   }
+  ]
+ },
+ "testaments": {
+  "status": "no-rp-labelled",
+  "title": "testaments",
+  "url": "https://en.wiktionary.org/wiki/testaments",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "plural of testament"
+     },
+     {
+      "pos": "Verb",
+      "gloss": "third-person singular simple present indicative of order"
+     }
+    ]
+   }
+  ]
+ },
+ "thaddæus": {
+  "status": "no-rp-labelled",
+  "title": "Thaddæus",
+  "url": "https://en.wiktionary.org/wiki/Thadd%C3%A6us",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Archaic form of Thaddaeus"
+     }
+    ]
+   }
+  ]
+ },
+ "timæus": {
+  "status": "no-rp-labelled",
+  "title": "Timaeus",
+  "url": "https://en.wiktionary.org/wiki/Timaeus",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [
+     {
+      "accent": "IPA(key): /taɪˈmiːəs/",
+      "ipa": [
+       "/taɪˈmiːəs/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "A male given name from Ancient Greek."
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "status": "rp-found",
+  "title": "translations",
+  "url": "https://en.wiktionary.org/wiki/translations",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "Received Pronunciation",
+      "ipa": [
+       "/tɹænzˈleɪʃənz/",
+       "/tɹænsˈleɪʃənz/",
+       "/tɹɑːnzˈleɪʃənz/",
+       "/tɹɑːnsˈleɪʃənz/"
+      ]
+     }
+    ],
+    "other": [
+     {
+      "accent": "General American",
+      "ipa": [
+       "/tɹænzˈleɪʃənz/"
+      ]
+     }
+    ],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "plural of translation"
+     }
+    ]
+   }
+  ]
+ },
+ "verse": {
+  "status": "rp-found",
+  "title": "verse",
+  "url": "https://en.wiktionary.org/wiki/verse",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [
+     {
+      "accent": "Received Pronunciation",
+      "ipa": [
+       "/ˈvɜːs/"
+      ]
+     }
+    ],
+    "other": [
+     {
+      "accent": "General American",
+      "ipa": [
+       "/ˈvɝs/"
+      ]
+     }
+    ],
+    "senses": []
+   },
+   {
+    "etymology": "Etymology 1",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Noun",
+      "gloss": "A poetic form with regular meter and a fixed rhyme scheme. Synonym: poetry Restoration literature is well known for its carefully constructed verse."
+     },
+     {
+      "pos": "Verb",
+      "gloss": "(obsolete) To compose verses."
+     }
+    ]
+   },
+   {
+    "etymology": "Etymology 2",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Verb",
+      "gloss": "(colloquial, sometimes proscribed) To oppose, to compete against."
+     }
+    ]
+   }
+  ]
+ },
+ "zacchæus": {
+  "status": "no-rp-labelled",
+  "title": "Zacchæus",
+  "url": "https://en.wiktionary.org/wiki/Zacch%C3%A6us",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Obsolete form of Zacchaeus."
+     }
+    ]
+   }
+  ]
+ },
+ "æneas": {
+  "status": "no-rp-labelled",
+  "title": "Æneas",
+  "url": "https://en.wiktionary.org/wiki/%C3%86neas",
+  "fetched": "2026-12-17",
+  "entries": [
+   {
+    "etymology": "Etymology",
+    "rp": [],
+    "other": [],
+    "senses": [
+     {
+      "pos": "Proper noun",
+      "gloss": "Archaic form of Aeneas."
+     }
+    ]
+   }
+  ]
+ },
+ "ænon": {
+  "status": "no-entry",
+  "title": null,
+  "url": null,
+  "fetched": "2026-12-17",
+  "entries": []
+ }
+}
