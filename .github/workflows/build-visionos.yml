@@ -51,10 +51,11 @@ on:
         options: [skip, attach, submit]
         default: skip
 
-# Supersede automatic builds on the same branch without cancelling manual releases.
+# Manual simulator requests supersede automatic simulator builds. Device
+# archives and store uploads use a separate serialized release group.
 concurrency:
-  group: kjb-visionos-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: kjb-visionos-${{ github.ref }}-${{ github.event_name == 'push' && 'simulator' || inputs.mode }}
+  cancel-in-progress: ${{ github.event_name == 'push' || inputs.mode == 'simulator' }}
 
 jobs:
   visionos:

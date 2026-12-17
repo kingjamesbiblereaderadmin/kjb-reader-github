@@ -27,6 +27,12 @@ on:
         type: boolean
         default: false
 
+# Keep only the latest pending OTA release per branch and channel.
+# Let an in-progress upload finish rather than interrupting publication.
+concurrency:
+  group: kjb-android-ota-${{ github.ref }}-${{ inputs.channel }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-26.04

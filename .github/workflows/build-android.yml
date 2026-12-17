@@ -28,6 +28,10 @@ on:
         required: false
         default: 'en-GB'
         type: string
+# Supersede queued builds on the same branch and track; do not interrupt uploads.
+concurrency:
+  group: kjb-android-${{ github.ref }}-${{ inputs.play_track }}
+  cancel-in-progress: ${{ inputs.confirm == 'yes' && inputs.play_track == 'none' }}
 jobs:
   build:
     if: ${{ inputs.confirm == 'yes' }}

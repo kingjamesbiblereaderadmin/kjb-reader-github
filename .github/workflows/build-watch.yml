@@ -9,10 +9,10 @@ on:
       - '.github/workflows/build-watch.yml'
   workflow_dispatch:
 
-# Supersede automatic builds on the same branch without cancelling manual releases.
+# Keep only the newest simulator build per branch, including manual runs.
 concurrency:
-  group: kjb-watch-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: kjb-watch-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apple-watch:
