@@ -108,6 +108,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
         let entry = "\(stamp)  \(message)"
         print("[KJB AUDIO DIAGNOSTICS] \(entry)")
+        #if os(visionOS)
+        return // Avoid publishing and persisting diagnostic logs during narration.
+        #endif
         let prior = UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? ""
         let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(40)
         diagnosticLog = lines.joined(separator: "\n")
@@ -598,7 +601,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let made = AVSpeechUtterance(string: string)
             made.rate = speechRate(speed)
             #if os(visionOS)
-            made.voice = nil
+            made.voice = Self.britishVoice()
             #elseif os(watchOS)
             made.voice = Self.watchVoice()
             #elseif os(tvOS)
@@ -645,7 +648,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.active = true
             self.playing = true
             self.paused = false
+            #if !os(visionOS)
             self.light(plan.1[0].kind)
+            #endif
             self.note("Starting reading: \(plan.1.count) cues, \(plan.0.count) characters, \(pieces.count) speech segment(s), voice \(finalUtterance.voice?.name ?? "system"), rate \(String(format: "%.2f", finalUtterance.rate))")
             #if os(tvOS)
             self.diagnostic("TV SPEECH QUEUED: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); segments=\(pieces.count); rate=\(String(format: "%.2f", finalUtterance.rate)); audio=\(self.audioSnapshot())")
@@ -698,7 +703,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                   self.active, self.utteranceID == ObjectIdentifier(finalUtterance) else { return }
             #if os(tvOS)
             self.note("Narration request accepted by the Apple TV speech engine")
-            #else
+            #elseif !os(visionOS)
             self.note("Narration request accepted by the Watch speech engine")
             #endif
         }
