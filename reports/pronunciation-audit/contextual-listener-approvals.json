@@ -287,15 +287,19 @@
       "reference": "Psalms 28:4",
       "reading": "dessert",
       "status": "listener-approved",
-      "batch": 7
+      "batch": 7,
+      "scope": "all-occurrences-in-sense",
+      "note": "2026-12-17 explicit respell approved; plural adds s; full occurrence scan pending."
     },
     {
       "word": "desert",
       "context": "wilderness",
       "reference": "Exodus 3:1",
-      "reading": "default",
+      "reading": "dezert",
       "status": "listener-approved",
-      "batch": 7
+      "batch": 7,
+      "scope": "all-occurrences-in-sense",
+      "note": "2026-12-17 explicit respell approved; plural adds s; full occurrence scan pending."
     },
     {
       "word": "abode",
