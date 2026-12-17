@@ -19916,6 +19916,15 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-36"
+    },
+    "Cenchrea": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "Senkreeuh",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-36"
     }
   },
   "pending_reconciliation": [],
