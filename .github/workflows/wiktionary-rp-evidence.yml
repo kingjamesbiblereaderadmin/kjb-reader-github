@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
-      MODE: ${{ inputs.mode || 'extras' }}
+      MODE: ${{ inputs.mode || 'words' }}
       SAMPLE: ${{ inputs.sample || '0' }}
       WIKIMEDIA_TOKEN: ${{ secrets.WIKIMEDIA_TOKEN }}
     steps:
@@ -42,9 +42,9 @@ jobs:
           git checkout origin/wiktionary-rp-evidence-results -- reports/pronunciation-audit/wiktionary-rp-evidence.json
           node -e "const d=require('./reports/pronunciation-audit/wiktionary-rp-evidence.json');const n=Object.keys(d).length;console.log('first-pass words:',n);if(n<12000){console.error('First pass looks incomplete (<12000 words). Run the full words pass first.');process.exit(1)}"
       - name: Resume from earlier partial results (full words run)
-        if: ${{ inputs.mode == 'words' && inputs.sample == '0' }}
+        if: ${{ env.MODE == 'words' && env.SAMPLE == '0' }}
         run: |
-          git fetch origin wiktionary-rp-evidence-results 2>/dev/null && git checkout origin/wiktionary-rp-evidence-results -- reports/pronunciation-audit/wiktionary-rp-evidence.json 2>/dev/null && node -e "console.log('resuming with',Object.keys(require('./reports/pronunciation-audit/wiktionary-rp-evidence.json')).length,'words already done')" || echo "starting fresh"
+          git fetch origin wiktionary-rp-evidence-results 2>/dev/null && git checkout FETCH_HEAD -- reports/pronunciation-audit/wiktionary-rp-evidence.json 2>/dev/null && node -e "console.log('resuming with',Object.keys(require('./reports/pronunciation-audit/wiktionary-rp-evidence.json')).length,'words already done')" || echo "starting fresh"
       - name: Fetch
         run: |
           if [ -z "$WIKIMEDIA_TOKEN" ]; then echo "Add repo secret WIKIMEDIA_TOKEN"; exit 1; fi
@@ -57,7 +57,8 @@ jobs:
           elif [ "$SAMPLE" != "0" ]; then
             timeout 320m node scripts/fetch-wiktionary-rp.mjs --sample "$SAMPLE"
           else
-            timeout 320m node scripts/fetch-wiktionary-rp.mjs
+            cat reports/pronunciation-audit/unique-words.txt reports/pronunciation-audit/extra-words.txt | sort -u > /tmp/full-speech-words.txt
+            timeout 320m node scripts/fetch-wiktionary-rp.mjs --words /tmp/full-speech-words.txt
           fi
       - name: Commit results to a branch
         if: always()
