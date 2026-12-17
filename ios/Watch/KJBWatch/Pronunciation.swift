@@ -167,6 +167,31 @@ enum Pronunciation {
         return attributed
     }
 
+
+    /// Annotate the exact prepared string without changing its UTF-16 offsets.
+    /// Match complete tokens, including possessives, rather than pieces of names.
+    static func pinPrepared(_ text: String) -> NSAttributedString {
+        let attributed = NSMutableAttributedString(string: text)
+        let ns = text as NSString
+        guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
+        for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let word = ns.substring(with: match.range).lowercased()
+            var reading = tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")]
+            if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
+                let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :
+                    (["p", "t", "k", "f", "θ"].contains(where: { base.hasSuffix($0) }) ? "s" : "z")
+                reading = base + ending
+            } else if reading == nil, word.hasSuffix("s'") {
+                reading = tables.ipa[String(word.dropLast())]
+            }
+            if let reading {
+                attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
+                                        value: reading, range: match.range)
+            }
+        }
+        return attributed
+    }
+
     // MARK: - Helpers
 
     private static func tokenise(_ text: String) -> [(text: String, word: Bool)] {
