@@ -525,18 +525,26 @@ struct ReaderView: View {
                     // Owner 2026-12-05: this copy of the title page follows the
                     // voice down its lines too, so both ways of opening it behave
                     // the same and neither reads off the bottom of the watch.
-                    ForEach(Array(testamentReadingLines(key).enumerated()), id: \.offset) { index, line in
+                    ForEach(Array(store.front.testamentLines(key).enumerated()), id: \.offset) { index, line in
+                        let blank = line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        let spokenIndex = store.front.testamentLines(key).prefix(index).filter {
+                            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        }.count
+                        if blank {
+                            Color.clear.frame(height: 8)
+                        } else {
                         Text(line)
                             .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 2)
-                            .id(index)
                             .background(
                                 RoundedRectangle(cornerRadius: 3)
-                                    .fill(speech.spoken == .frontLine(index)
-                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    .fill(speech.spoken == .frontLine(spokenIndex)
+                                          ? Color.gray.opacity(0.30) : Color.clear)
                             )
+                            .padding(.horizontal, 2)
+                            .id(spokenIndex)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)
