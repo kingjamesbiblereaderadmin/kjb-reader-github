@@ -1381,3 +1381,39 @@ test('context audit: default pins and corrected PCE noun and verb branches', () 
 ];
   for (const [phrase, alias] of examples) assert.ok(speak(phrase).toLowerCase().includes(phoneme(alias, pins[alias]).toLowerCase()), phrase);
 });
+
+// Batch 001: shared source, actual speech pipeline and checked-in native parity.
+test('alphabetical RP batch 001 pins direct and derived readings across bundles', () => {
+  const expected = {
+  "abhor": "əbˈhɔː",
+  "abhorred": "əbˈhɔːd",
+  "able": "ˈeɪbəl",
+  "about": "əˈbaʊt",
+  "abundance": "əˈbʌndəns",
+  "abasing": "əˈbeɪsɪŋ",
+  "abhorrest": "əbˈhɔːrɪst",
+  "abhorreth": "əbˈhɔːrɪθ",
+  "abhorring": "əbˈhɔːrɪŋ",
+  "abideth": "əˈbaɪdɪθ",
+  "abiding": "əˈbaɪdɪŋ",
+  "abominations": "əˌbɒmɪˈneɪʃənz",
+  "abounded": "əˈbaʊndɪd",
+  "aboundeth": "əˈbaʊndɪθ",
+  "abused": "əˈbjuːzd",
+  "abusers": "əˈbjuːzəz"
+};
+  const native = nativePronunciationTables();
+  for (const path of ['ios/App/App/bible/pronunciation.json', 'ios/Watch/KJBWatch/bible/pronunciation.json']) {
+    const bundled = JSON.parse(readFileSync(path, 'utf8'));
+    assert.equal(bundled.revision, native.revision);
+    for (const [word, ipa] of Object.entries(expected)) assert.equal(bundled.ipa[word], ipa, path + ': ' + word);
+  }
+  for (const [word, ipa] of Object.entries(expected)) {
+    assert.equal(IPA_NAMES[word], ipa, word);
+    assert.equal(native.ipa[word], ipa, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+  for (const [phrase, word] of [['in abasing myself', 'abasing'], ['the land that thou abhorrest', 'abhorrest'], ['his life abhorreth bread', 'abhorreth'], ['an abhorring unto all flesh', 'abhorring'], ['all that abideth not the fire', 'abideth'], ['a furious man aboundeth in transgression', 'aboundeth'], ['abused her all the night', 'abused']]) {
+    assert.ok(speak(phrase).includes(phoneme(word, expected[word])), phrase);
+  }
+});

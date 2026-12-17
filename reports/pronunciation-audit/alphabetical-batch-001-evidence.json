@@ -19,7 +19,8 @@
   "notes": [
     "Source status is extractor output, not linguistic certification. Lowercase lookup can miss proper-name entries; retry exact case before treating a name as unsupported.",
     "Multiple readings require PCE contextual classification. No production pronunciation tables or listener approvals changed.",
-    "Derived candidates require checking the root sense, suffix evidence, actual occurrences and runtime. No device playback verified."
+    "Derived candidates require checking the root sense, suffix evidence, actual occurrences and runtime. No device playback verified.",
+    "Shared migration and both native bundles now contain 16 reviewed pins. Regular inflections are derived from the root; device playback and complete contextual certification remain pending. Existing original-spelling approvals for these 16 are superseded by the explicit RP migration, consistent with prior migration policy. Weak/strong article a and unsupported proper-name evidence remain open."
   ],
   "entries": [
     {
@@ -210,12 +211,13 @@
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abasing",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abase",
         "ipa": "əˈbeɪsɪŋ",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbeɪsɪŋ"
     },
     {
       "word": "abated",
@@ -365,7 +367,8 @@
           ]
         }
       ],
-      "auditStatus": "pending-context-and-runtime"
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əbˈhɔː"
     },
     {
       "word": "abhorred",
@@ -395,43 +398,47 @@
           ]
         }
       ],
-      "auditStatus": "pending-context-and-runtime"
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əbˈhɔːd"
     },
     {
       "word": "abhorrest",
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abhorrest",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abhor",
         "ipa": "əbˈhɔːrɪst",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əbˈhɔːrɪst"
     },
     {
       "word": "abhorreth",
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abhorreth",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abhor",
         "ipa": "əbˈhɔːrɪθ",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əbˈhɔːrɪθ"
     },
     {
       "word": "abhorring",
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abhorring",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abhor",
         "ipa": "əbˈhɔːrɪŋ",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əbˈhɔːrɪŋ"
     },
     {
       "word": "abi",
@@ -547,24 +554,26 @@
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abideth",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abide",
         "ipa": "əˈbaɪdɪθ",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbaɪdɪθ"
     },
     {
       "word": "abiding",
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abiding",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abide",
         "ipa": "əˈbaɪdɪŋ",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbaɪdɪŋ"
     },
     {
       "word": "abiel",
@@ -771,7 +780,8 @@
           "senses": []
         }
       ],
-      "auditStatus": "pending-context-and-runtime"
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "ˈeɪbəl"
     },
     {
       "word": "abner",
@@ -937,12 +947,13 @@
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abominations",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abomination",
         "ipa": "əˌbɒmɪˈneɪʃənz",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˌbɒmɪˈneɪʃənz"
     },
     {
       "word": "abound",
@@ -974,24 +985,26 @@
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abounded",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abound",
         "ipa": "əˈbaʊndɪd",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbaʊndɪd"
     },
     {
       "word": "aboundeth",
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/aboundeth",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abound",
         "ipa": "əˈbaʊndɪθ",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbaʊndɪθ"
     },
     {
       "word": "abounding",
@@ -1061,7 +1074,8 @@
           ]
         }
       ],
-      "auditStatus": "pending-context-and-runtime"
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈbaʊt"
     },
     {
       "word": "above",
@@ -1297,7 +1311,8 @@
           ]
         }
       ],
-      "auditStatus": "pending-context-and-runtime"
+      "auditStatus": "production-pin-added; CI and device verification pending",
+      "appliedIpa": "əˈbʌndəns"
     },
     {
       "word": "abundant",
@@ -1402,24 +1417,49 @@
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abused",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abuse",
         "ipa": "əˈbjuːzd",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbjuːzd"
     },
     {
       "word": "abusers",
       "sourceStatus": "no-rp-labelled",
       "source": "https://en.wiktionary.org/wiki/abusers",
       "readings": [],
-      "auditStatus": "pending-context-and-runtime",
+      "auditStatus": "production-pin-added; CI and device verification pending",
       "derivedCandidate": {
         "root": "abuse",
         "ipa": "əˈbjuːzəz",
         "status": "candidate; not direct whole-form evidence"
-      }
+      },
+      "appliedIpa": "əˈbjuːzəz"
     }
-  ]
+  ],
+  "productionRevision": "p52",
+  "productionPins": {
+    "direct": {
+      "abhor": "əbˈhɔː",
+      "abhorred": "əbˈhɔːd",
+      "able": "ˈeɪbəl",
+      "about": "əˈbaʊt",
+      "abundance": "əˈbʌndəns"
+    },
+    "derived": {
+      "abasing": "əˈbeɪsɪŋ",
+      "abhorrest": "əbˈhɔːrɪst",
+      "abhorreth": "əbˈhɔːrɪθ",
+      "abhorring": "əbˈhɔːrɪŋ",
+      "abideth": "əˈbaɪdɪθ",
+      "abiding": "əˈbaɪdɪŋ",
+      "abominations": "əˌbɒmɪˈneɪʃənz",
+      "abounded": "əˈbaʊndɪd",
+      "aboundeth": "əˈbaʊndɪθ",
+      "abused": "əˈbjuːzd",
+      "abusers": "əˈbjuːzəz"
+    }
+  }
 }

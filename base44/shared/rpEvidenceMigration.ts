@@ -2871,4 +2871,22 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "writeth": "ˈraɪtɪθ",
   "separateth": "ˈsɛpəreɪtɪθ",
   "prophesieth": "ˈprɒfɪsaɪɪθ",
+  // Alphabetical batch 001: Wiktionary RP (syllabic consonants expanded for broad IPA).
+  "abhor": "əbˈhɔː",
+  "abhorred": "əbˈhɔːd",
+  "able": "ˈeɪbəl",
+  "about": "əˈbaʊt",
+  "abundance": "əˈbʌndəns",
+  // Regular inflections of attested RP roots, not direct whole-form attestations.
+  "abasing": "əˈbeɪsɪŋ",
+  "abhorrest": "əbˈhɔːrɪst",
+  "abhorreth": "əbˈhɔːrɪθ",
+  "abhorring": "əbˈhɔːrɪŋ",
+  "abideth": "əˈbaɪdɪθ",
+  "abiding": "əˈbaɪdɪŋ",
+  "abominations": "əˌbɒmɪˈneɪʃənz",
+  "abounded": "əˈbaʊndɪd",
+  "aboundeth": "əˈbaʊndɪθ",
+  "abused": "əˈbjuːzd",
+  "abusers": "əˈbjuːzəz",
 };
