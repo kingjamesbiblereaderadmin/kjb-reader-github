@@ -20397,6 +20397,22 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-37"
+    },
+    "Chapiter": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-37"
+    },
+    "Chapiters": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-37"
     }
   },
   "pending_reconciliation": [],
