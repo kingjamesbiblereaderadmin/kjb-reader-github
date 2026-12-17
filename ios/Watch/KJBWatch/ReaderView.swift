@@ -909,7 +909,7 @@ struct ReaderView: View {
                             var stableSamples = 0
                             var previousTop: CGFloat?
                             var previousHeight: CGFloat?
-                            for _ in 0..<60 {
+                            for _ in 0..<12 {
                                 guard startAfterFollow,
                                       freshStartRequest == request,
                                       readerVisible, !speech.active else { return }
@@ -935,13 +935,10 @@ struct ReaderView: View {
                             }
                             guard startAfterFollow,
                                   freshStartRequest == request,
-                                  readerVisible, !speech.active,
-                                  stableSamples >= 3 else {
-                                // Do not start narration against an unready or
-                                // stale first-verse layout. A later layout pass
-                                // can be requested again without corrupting cues.
-                                return
-                            }
+                                  readerVisible, !speech.active else { return }
+                            // Layout readiness is best-effort: a tall heading or
+                            // missing geometry callback must never strand Play.
+                            // After the bounded wait, start the valid request.
                             // Let TextRenderer receive one final settled frame
                             // before AVSpeechSynthesizer emits its first range.
                             try? await Task.sleep(nanoseconds: 100_000_000)
