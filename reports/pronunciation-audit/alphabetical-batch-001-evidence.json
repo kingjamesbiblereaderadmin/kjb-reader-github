@@ -1,0 +1,1425 @@
+{
+  "schema": 1,
+  "batch": 1,
+  "sourceBranch": "wiktionary-rp-evidence-results",
+  "sourceBlob": "9cebee332bd10fe08a398c322fb3a90c3c31e558",
+  "sourceFile": "reports/pronunciation-audit/wiktionary-rp-evidence.json",
+  "scope": "first 100 records in saved evidence order; full combined inventory reconciliation pending",
+  "first": "a",
+  "last": "abusers",
+  "next": "abusing",
+  "counts": {
+    "rp-found": 26,
+    "no-english-entry": 11,
+    "no-rp-labelled": 34,
+    "no-entry": 29
+  },
+  "derivedCandidates": 11,
+  "certified": 0,
+  "notes": [
+    "Source status is extractor output, not linguistic certification. Lowercase lookup can miss proper-name entries; retry exact case before treating a name as unsupported.",
+    "Multiple readings require PCE contextual classification. No production pronunciation tables or listener approvals changed.",
+    "Derived candidates require checking the root sense, suffix evidence, actual occurrences and runtime. No device playback verified."
+  ],
+  "entries": [
+    {
+      "word": "a",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/a",
+      "readings": [
+        {
+          "etymology": "Etymology 1",
+          "rp": [
+            {
+              "accent": "UK, US",
+              "ipa": [
+                "/eɪ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "The name of the Latin script letter A/a."
+            }
+          ]
+        },
+        {
+          "etymology": "Etymology 5",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ʌ/"
+              ]
+            },
+            {
+              "accent": "(it): (Received Pronunciation) IPA(key):",
+              "ipa": [
+                "/ʌ/",
+                "/ɑ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Pronoun",
+              "gloss": "(obsolete outside England and Scotland dialects) He, she, they: the third-person singular or plural nominative.[4]"
+            }
+          ]
+        },
+        {
+          "etymology": "Etymology 6",
+          "rp": [
+            {
+              "accent": "UK, US",
+              "ipa": [
+                "/ə/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Preposition",
+              "gloss": ""
+            }
+          ]
+        },
+        {
+          "etymology": "Etymology 7",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ɔ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adverb",
+              "gloss": "(chiefly Scotland) All."
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "(chiefly Scotland) All."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "aaron",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/aaron",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "aaronites",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Aaronites",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abaddon",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abaddon",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abagtha",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abana",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abana",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abarim",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abase",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abase",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American",
+              "ipa": [
+                "/əˈbeɪs/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To lower, as in condition in life, office, rank, etc., so as to cause pain or hurt feelings; to degrade, to depress, to humble, to humiliate."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abased",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abased",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbeɪst/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "Humbled; lowered, especially in rank, position, or prestige."
+            },
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of abase"
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abasing",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abasing",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abase",
+        "ipa": "əˈbeɪsɪŋ",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abated",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abated",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abba",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abba",
+      "readings": [
+        {
+          "etymology": "Etymology 1",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ˈæb.ə/",
+                "/æˈbɑ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "(Christianity, Judaism) Father; religious superior; in the Syriac, Coptic, and Ethiopic churches, a title given to the bishops, and by the bishops to the patria"
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abda",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abda",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abdeel",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abdi",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abdi",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abdiel",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abdiel",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abdon",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abdon",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abed-nego",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abel",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abel",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abel-beth-maachah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abel-maim",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abel-meholah",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abel-mizraim",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abel-shittim",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abez",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abhor",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abhor",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əbˈhɔː/",
+                "/əbˈɔː/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To regard (someone or something) as horrifying or detestable; to feel great repugnance toward."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abhorred",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abhorred",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əbˈhɔːd/",
+                "/əbˈɔːd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of abhor"
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "Strongly disliked: hated, despised."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abhorrest",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abhorrest",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abhor",
+        "ipa": "əbˈhɔːrɪst",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abhorreth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abhorreth",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abhor",
+        "ipa": "əbˈhɔːrɪθ",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abhorring",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abhorring",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abhor",
+        "ipa": "əbˈhɔːrɪŋ",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abi",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abi",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abi-albon",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abi-ezer",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abi-ezrite",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abi-ezrites",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abia",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abia",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abiah",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abiah",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abiasaph",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abiathar",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abiathar",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abib",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abib",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abida",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abidan",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abidan",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abide",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abide",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbaɪd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To endure without yielding; to withstand."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abideth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abideth",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abide",
+        "ipa": "əˈbaɪdɪθ",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abiding",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abiding",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abide",
+        "ipa": "əˈbaɪdɪŋ",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abiel",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abiel",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abiezer",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abiezer",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abigail",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abigail",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ˈa.bɪ.ɡeɪl/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "A lady's maid."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abihail",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abihu",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abihud",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abijah",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abijah",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abijam",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abijam",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abilene",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abilene",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "ability",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/ability",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abimael",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/Abimael",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abimelech",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abimelech",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abinadab",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abinoam",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abiram",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abishag",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abishag",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abishai",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abishalom",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abishua",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abishur",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abital",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abitub",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abiud",
+      "sourceStatus": "no-entry",
+      "source": null,
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abjects",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abjects",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "able",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/able",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American",
+              "ipa": [
+                "/ˈeɪ.bl̩/",
+                "[ˈeɪ̯.bɫ̩]"
+              ]
+            }
+          ],
+          "senses": []
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abner",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Abner",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "aboard",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/aboard",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "UK",
+              "ipa": [
+                "/əˈbɔːd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adverb",
+              "gloss": "On board; into or within a ship or boat; hence, into or within a railway car."
+            },
+            {
+              "pos": "Preposition",
+              "gloss": "On board of; onto or into a ship, boat, train, plane."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abode",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abode",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbəʊd/"
+              ]
+            }
+          ],
+          "senses": []
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abodest",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abodest",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abolish",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abolish",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "(Received Pronunciation) enPR: ə-bŏl'ĭsh",
+              "ipa": [
+                "/əˈbɒl.ɪʃ/"
+              ]
+            },
+            {
+              "accent": "Standard Southern British",
+              "ipa": [
+                "/əˈbɒl.ɪʃ/",
+                "/əˈbɒl.əʃ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "To end a law, system, institution, custom or practice."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abolished",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abolished",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbɒlɪʃt/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "simple past and past participle of abolish"
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abominable",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abominable",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abominably",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abominably",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abomination",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abomination",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˌbɒ.mɪˈneɪ.ʃən/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": ""
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abominations",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abominations",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abomination",
+        "ipa": "əˌbɒmɪˈneɪʃənz",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abound",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abound",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbaʊnd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(intransitive) To be full to overflowing; to bristle."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abounded",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abounded",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abound",
+        "ipa": "əˈbaʊndɪd",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "aboundeth",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/aboundeth",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abound",
+        "ipa": "əˈbaʊndɪθ",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abounding",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abounding",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, US",
+              "ipa": [
+                "/əˈbaʊn.dɪŋ/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "Ample, plenty, abundant. abounding food an abounding stream"
+            },
+            {
+              "pos": "Verb",
+              "gloss": "present participle and gerund of abound"
+            },
+            {
+              "pos": "Noun",
+              "gloss": "An abundance."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "about",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/about",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American",
+              "ipa": [
+                "/əˈbaʊ̯t/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Preposition",
+              "gloss": "In a circle around; all round; on every side of; on the outside of; around."
+            },
+            {
+              "pos": "Adverb",
+              "gloss": "On all sides, or in every or any direction from a point; around. \"}},\"i\":0}}]}' id=\"mwAX4\"/>[from before 1150[2]] I looked about at the scenery that surrounded "
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "Moving around or in motion; astir. out and about; up and about After my bout with Guillan-Barre Syndrome, it took me 6 months to be up and about again."
+            },
+            {
+              "pos": "Verb",
+              "gloss": "(nautical, uncommon) To change the course of (a ship) to the other tack; to bring (a ship) about."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "above",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/above",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American",
+              "ipa": [
+                "/əˈbʌv/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Preposition",
+              "gloss": "Physically over; on top of; worn on top of, said of clothing."
+            },
+            {
+              "pos": "Adverb",
+              "gloss": "Directly overhead; vertically on top of."
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "Of heaven; heavenly."
+            },
+            {
+              "pos": "Noun",
+              "gloss": "Heaven."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abraham",
+      "sourceStatus": "no-english-entry",
+      "source": "https://en.wiktionary.org/wiki/abraham",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abram",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abram",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abroad",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abroad",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbɹɔːd/"
+              ]
+            },
+            {
+              "accent": "Standard Southern British, Australia, New Zealand",
+              "ipa": [
+                "/əˈbɹoːd/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adverb",
+              "gloss": "Beyond the bounds of a country; in foreign countries."
+            },
+            {
+              "pos": "Noun",
+              "gloss": "(rare, Scotland) Countries or lands abroad. th</sup> century.\"}},\"i\":0}}]}' id=\"mwiQ\"/>[First attested in the mid 19th century.][1][2]"
+            },
+            {
+              "pos": "Preposition",
+              "gloss": "Throughout, over."
+            },
+            {
+              "pos": "Adjective",
+              "gloss": "(nonstandard, chiefly non-native speakers' English) International."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "absalom",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/Absalom",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "absence",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/absence",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation, General American, Canada",
+              "ipa": [
+                "/ˈæb.səns/",
+                "[ˈæb.sən̩s]",
+                "[ˈæb.sənts]",
+                "[ˈæb.sn̩ts]"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "A state of being away or withdrawn from a place or from companionship Synonym: (nonstandard) absentia Absence makes the heart grow fonder."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "absent",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/absent",
+      "readings": [
+        {
+          "etymology": "Etymology 1",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/ˈæb.sn̩t/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "(not comparable) Being away from a place; withdrawn from a place; existing but not present; (sometimes) missing."
+            },
+            {
+              "pos": "Noun",
+              "gloss": "(with definite article) Something absent, especially absent people collectively; those who were or are not there."
+            },
+            {
+              "pos": "Preposition",
+              "gloss": "In the absence of; without; except. th</sup> century.\"}},\"i\":0}}]}' id=\"mwqg\"/>[First attested in the mid 20th century.][2] Absent taxes modern governments cann"
+            }
+          ]
+        },
+        {
+          "etymology": "Etymology 2",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/æbˈsɛnt/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(reflexive) To keep (oneself) away. Most of the men are retired, jobless, or have otherwise temporarily absented themselves from the workplace."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abstain",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abstain",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əbˈsteɪn/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive, reflexive, obsolete) Keep or withhold oneself."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abstinence",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abstinence",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abundance",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abundance",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbʌn.dn̩s/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "A large quantity; many."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abundant",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abundant",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbʌn.dənt/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adjective",
+              "gloss": "Fully sufficient; found in copious supply; in great quantity; overflowing."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abundantly",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abundantly",
+      "readings": [
+        {
+          "etymology": "Etymology",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbʌn.dn̩t.li/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Adverb",
+              "gloss": "In an abundant manner; in a sufficient degree; in large measure."
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abuse",
+      "sourceStatus": "rp-found",
+      "source": "https://en.wiktionary.org/wiki/abuse",
+      "readings": [
+        {
+          "etymology": "Etymology 1",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbjuːs/"
+              ]
+            },
+            {
+              "accent": "Standard Southern British",
+              "ipa": [
+                "/əˈbjʉws/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Noun",
+              "gloss": "Improper treatment or usage; application to a wrong or bad purpose; an unjust, corrupt or wrongful practice or custom."
+            }
+          ]
+        },
+        {
+          "etymology": "Etymology 2",
+          "rp": [
+            {
+              "accent": "Received Pronunciation",
+              "ipa": [
+                "/əˈbjuːz/"
+              ]
+            }
+          ],
+          "senses": [
+            {
+              "pos": "Verb",
+              "gloss": "(transitive) To put to a wrong use; to misapply; to use improperly; to use for a wrong purpose or end; to pervert"
+            }
+          ]
+        }
+      ],
+      "auditStatus": "pending-context-and-runtime"
+    },
+    {
+      "word": "abused",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abused",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abuse",
+        "ipa": "əˈbjuːzd",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    },
+    {
+      "word": "abusers",
+      "sourceStatus": "no-rp-labelled",
+      "source": "https://en.wiktionary.org/wiki/abusers",
+      "readings": [],
+      "auditStatus": "pending-context-and-runtime",
+      "derivedCandidate": {
+        "root": "abuse",
+        "ipa": "əˈbjuːzəz",
+        "status": "candidate; not direct whole-form evidence"
+      }
+    }
+  ]
+}
