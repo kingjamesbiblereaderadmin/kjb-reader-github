@@ -305,3 +305,5 @@ Backtrack correction: aul → awl for speech only; canonical readback verified. 
 Group 25 complete: 30 original spellings. Canonical readback verified 2257 entries. Next positions 751–780. Source, contextual and runtime verification pending.
 
 Group 26 complete: 30 original spellings; bow, bows and brake flagged for contextual verification (bows samples were not exact occurrences). Canonical readback verified 2287 entries. Next positions 781–810. Source and runtime verification pending.
+
+2026-12-17 contextual review: Desert recompense uses dessert (singular) and desserts (plural) in shared and Watch speech rules; wilderness remains original. Entrance and crying tears retain original. For any attested pronunciation group with a listener-confirmed error, apply the approved speech-only respelling to every occurrence of that group; never alter displayed PCE text. Ripping tears override is conditional on attestation and testing. Full occurrence scan and runtime tests remain pending.
