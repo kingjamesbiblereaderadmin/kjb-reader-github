@@ -517,7 +517,7 @@ test('RP BATH vowels and write survive legacy short-A overrides', () => {
   "chance": "tʃɑːns",
   "enchantment": "ɪnˈtʃɑːntmənt",
   "enchantments": "ɪnˈtʃɑːntmənts",
-  "examples": "ɪɡˈzɑːmpəlz",
+  "examples": "ɪɡˈzɑːmpl̩z",
   "task": "tɑːsk",
   "bath": "bɑːθ",
   "advantageth": "ədˈvɑːntɪdʒɪθ",
