@@ -445,7 +445,7 @@ test('conduct has verb stress in every PCE occurrence', async () => {
   const inventory = await speechSourceInventory(parsePceText(source));
   const refs = [];
   for (const item of inventory.items) {
-    if (!/\\bconduct\\b/i.test(item.text)) continue;
+    if (!/\bconduct\b/i.test(item.text)) continue;
     assert.ok(speak(item.text).includes(phoneme('conduct', 'kənˈdʌkt')), item.ref);
     refs.push(item.ref);
   }
