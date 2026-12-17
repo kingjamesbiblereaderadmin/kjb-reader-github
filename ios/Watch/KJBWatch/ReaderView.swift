@@ -1069,6 +1069,10 @@ struct ReaderView: View {
                     withTransaction(transaction) {
                         proxy.scrollTo("verse-text-\(verse)", anchor: .top)
                     }
+                case .end:
+                    withTransaction(Transaction(animation: nil)) {
+                        proxy.scrollTo("end", anchor: .center)
+                    }
                 case .endLine(let index):
                     // Colophon lines are separate speech segments. Bring each
                     // one into view as it is spoken, just like title-page lines.

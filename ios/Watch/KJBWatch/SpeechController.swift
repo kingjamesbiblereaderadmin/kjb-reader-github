@@ -159,9 +159,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private let synthesizer = AVSpeechSynthesizer()
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
-    /// The current reading is one continuous utterance, mapped to its starting
-    /// offset in the full plan. Keeping a single utterance avoids audio gaps and
-    /// transition artefacts between announcements, headings and verses.
+    #if os(tvOS) || os(watchOS)
+    // Structural sections are submitted only after their highlight has been
+    // published. Ordinary consecutive verses share one continuous utterance.
+    private var sections: [(utterance: AVSpeechUtterance, base: Int)] = []
+    private var sectionDelays: [TimeInterval] = []
+    private var sectionIndex = 0
+    #endif
     private var utteranceBases: [ObjectIdentifier: Int] = [:]
     #if os(visionOS)
     private var visionSegments: [AVSpeechUtterance] = []
@@ -673,7 +677,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         diagnosticText("AVFOUNDATION INPUT", plan.0)
         diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=en-GB-preferred; stanzaPause=0.85")
         #endif
-        #if os(tvOS)
+        #if os(tvOS) || os(watchOS)
         // Keep verses together. Split only at structural boundaries, using
         // the original UTF-16 base so highlighting stays on the spoken cue.
         let source = plan.0 as NSString
@@ -700,7 +704,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let hasNext = index + 1 < starts.count
             let end = hasNext ? starts[index + 1] : source.length
             let segment = makeUtterance(source.substring(with: NSRange(location: start, length: end - start)))
-            if hasNext { segment.postUtteranceDelay = pauses[index] }
+            // Apply the inter-section pause after lighting the incoming cue.
+            segment.preUtteranceDelay = 0
+            if hasNext { segment.postUtteranceDelay = 0 }
             return (segment, start)
         }
         #elseif os(visionOS)
@@ -748,6 +754,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.light(plan.1[0].kind)
                 self.speakVisionSegment(0, request: request)
             }
+            #elseif os(tvOS) || os(watchOS)
+            self.sections = pieces
+            self.sectionDelays = [0.30] + pauses
+            self.presentSection(0, request: request)
             #else
             for piece in pieces { self.synthesizer.speak(piece.utterance) }
             #endif
@@ -816,6 +826,32 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                   before: Array(content.dropFirst()), onFinished: onFinished)
         }
     }
+
+    #if os(tvOS) || os(watchOS)
+    private func presentSection(_ index: Int, request: UInt64) {
+        guard generation == request, active, sections.indices.contains(index),
+              sectionDelays.indices.contains(index),
+              let cueIndex = cues.firstIndex(where: { $0.range.location == sections[index].base }) else { return }
+        sectionIndex = index
+        litCue = cueIndex
+        lastCallbackLocation = sections[index].base
+        light(cues[cueIndex].kind)
+        meter.characterOffset = 0
+        meter.value = 0
+        scrollMeter.value = 0
+        let wait = UInt64(sectionDelays[index] * 1_000_000_000)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: wait)
+            guard let self else { return }
+            while self.generation == request && self.active && self.paused {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+            guard self.generation == request, self.active, self.sectionIndex == index,
+                  self.sections.indices.contains(index) else { return }
+            self.synthesizer.speak(self.sections[index].utterance)
+        }
+    }
+    #endif
 
     #if os(visionOS)
     private func speakVisionSegment(_ index: Int, request: UInt64) {
@@ -900,6 +936,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         completion = nil
         pauseOnStart = false
         utteranceID = nil
+        #if os(tvOS) || os(watchOS)
+        sections.removeAll()
+        sectionDelays.removeAll()
+        #endif
         let hadQueuedSpeech = !utteranceBases.isEmpty
         utteranceBases.removeAll()
         cues.removeAll(keepingCapacity: false)
@@ -1147,6 +1187,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self else { return }
                 self.diagnostic("DELEGATE DID FINISH")
                 #if os(tvOS)
+                #endif
+                #if os(tvOS) || os(watchOS)
+                guard self.active, self.sections.indices.contains(self.sectionIndex),
+                      self.sections[self.sectionIndex].utterance === utterance else { return }
+                if self.sectionIndex + 1 < self.sections.count {
+                    self.utteranceBases.removeValue(forKey: ObjectIdentifier(utterance))
+                    self.presentSection(self.sectionIndex + 1, request: self.generation)
+                    return
+                }
+                self.sections.removeAll()
+                self.sectionDelays.removeAll()
                 #endif
                 #if os(visionOS)
                 if self.active, let base = self.utteranceBases[ObjectIdentifier(utterance)],
