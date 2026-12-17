@@ -814,6 +814,7 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "fire": "ˈfaɪə",
   "firebrand": "ˈfaɪəbrænd",
   "fish": "fɪʃ",
+  "fisher": "ˈfɪʃə",
   "fishermen": "ˈfɪʃəmən",
   "fishes": "ˈfɪʃɪz",
   "fitly": "ˈfɪtli",
