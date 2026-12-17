@@ -323,11 +323,72 @@ test('offline full PCE speech source runs through normalisation, respelling and 
   const words = new Map();
   const tokens = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
   const errors = [];
+
+  // Retain the actual full-context output for EVERY normalized source word,
+  // not just isolated dictionary lookups or hand-picked heteronyms.
+  const contextualGroups = new Map();
+  const alignmentExceptions = [];
+  const numericUnits = [];
+  let alignedOccurrences = 0;
+  let unalignedOccurrences = 0;
+  const decode = s => s.replace(/&(?:apos|quot|lt|gt|amp);/g, x => ({
+    '&apos;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>', '&amp;': '&'
+  })[x]);
+  const lexical = s => [...s.matchAll(tokens)].map(m => m[0]);
+  const suffixCandidates = w => [
+    ...(w.includes('-') ? ['hyphenated'] : []),
+    ...(/'s$|s'$/.test(w) ? ['possessive'] : []),
+    ...(/eth$/.test(w) ? ['eth-candidate'] : []),
+    ...(/est$/.test(w) ? ['est-candidate'] : []),
+    ...(/ed$/.test(w) ? ['ed-candidate'] : []),
+    ...(/ing$/.test(w) ? ['ing-candidate'] : []),
+    ...(/s$/.test(w) ? ['s-candidate'] : []),
+  ];
+  const captureContext = (item, normal, spoken, ssml) => {
+    const source = lexical(normal);
+    const output = [];
+    const body = ssml.slice(ssml.indexOf("'>", ssml.indexOf('<voice')) + 2, ssml.lastIndexOf('</voice>'));
+    const tags = /<phoneme alphabet="ipa" ph="([^"]*)">([^<]*)<\/phoneme>/g;
+    let cursor = 0;
+    const plain = s => lexical(decode(s)).forEach(word => output.push({word, ipa: null}));
+    for (const m of body.matchAll(tags)) {
+      plain(body.slice(cursor,m.index));
+      output.push({word: decode(m[2]), ipa: decode(m[1])});
+      cursor = m.index + m[0].length;
+    }
+    plain(body.slice(cursor));
+    assert.deepEqual(output.map(x => x.word), lexical(spoken), item.ref + ' SSML word preservation');
+    const numbers = normal.match(/\d+/g) || [];
+    if (numbers.length) numericUnits.push({ref:item.ref, source:numbers, spoken:spoken.match(/\d+/g) || [], text:spoken});
+    // Equal token counts give a positional candidate, not a semantic proof.
+    // Unequal counts are never silently dropped or force-aligned.
+    if (source.length !== output.length) {
+      unalignedOccurrences += source.length;
+      alignmentExceptions.push({ref:item.ref, kind:item.kind, source, output, normal, spoken});
+      return;
+    }
+    source.forEach((original, index) => {
+      const word = original.toLowerCase();
+      const actual = output[index];
+      const key = JSON.stringify([word, actual.word.toLowerCase(), actual.ipa]);
+      let group = contextualGroups.get(key);
+      if (!group) {
+        group = {word, spoken:actual.word.toLowerCase(), ipa:actual.ipa,
+          suffixCandidates:suffixCandidates(word), status:'semantic-review-required', occurrences:0, refs:[]};
+        contextualGroups.set(key, group);
+      }
+      group.occurrences++;
+      group.refs.push(item.ref + ':' + index);
+      alignedOccurrences++;
+    });
+  };
+
   for (const item of inventory.items) {
     kinds[item.kind] = (kinds[item.kind] || 0) + 1;
     const normal = normalizeSpeechText(item.text);
     const spoken = speechText(item.text).text;
     const ssml = buildSsml(spoken, voice, IPA_NAMES);
+    captureContext(item, normal, spoken, ssml);
     if (!normal || !spoken || !ssml.endsWith('</voice></speak>') || /\uFFFD/.test(spoken)) errors.push(item.ref);
     for (const m of normal.matchAll(tokens)) {
       const w = m[0].toLowerCase();
@@ -344,9 +405,15 @@ test('offline full PCE speech source runs through normalisation, respelling and 
   });
   const counts = {};
   for (const row of rows) counts[row.status] = (counts[row.status] || 0) + 1;
-  const report = { ...{ books: inventory.books, chapters: inventory.chapters, verses: inventory.verses }, kinds, uniqueForms: rows.length, occurrences: rows.reduce((n,r)=>n+r.occurrences,0), counts, pipelineErrors: errors, pronunciationVerified: false, note: 'Isolated readings are diagnostic only, not occurrence-level sense certification or listening evidence.', rows };
+  const contextual = {
+    alignedOccurrences, unalignedOccurrences, alignmentExceptions, numericUnits,
+    groups: [...contextualGroups.values()].sort((a,b) => a.word.localeCompare(b.word)),
+    note: 'Every normalized lexical occurrence is retained. Equal-length token alignment is provisional; suffix labels are spelling candidates, not grammatical classification. IPA tags are actual SSML output, not independent pronunciation evidence.'
+  };
+  assert.equal(alignedOccurrences + unalignedOccurrences, rows.reduce((n,r)=>n+r.occurrences,0));
+  const report = { contextual, ...{ books: inventory.books, chapters: inventory.chapters, verses: inventory.verses }, kinds, uniqueForms: rows.length, occurrences: rows.reduce((n,r)=>n+r.occurrences,0), counts, pipelineErrors: errors, pronunciationVerified: false, note: 'Isolated readings are diagnostic only, not occurrence-level sense certification or listening evidence.', rows };
   if (process.env.PCE_SPEECH_REPORT) writeFileSync(process.env.PCE_SPEECH_REPORT, JSON.stringify(report,null,2));
-  console.log('FULL_PCE_SPEECH_COVERAGE ' + JSON.stringify({ ...report, rows: undefined }));
+  console.log('FULL_PCE_SPEECH_COVERAGE ' + JSON.stringify({ ...report, rows: undefined, contextual: { alignedOccurrences, unalignedOccurrences, alignmentExceptions: alignmentExceptions.length, numericUnits: numericUnits.length, groups: contextualGroups.size } }));
   assert.equal(inventory.books,66);
   assert.equal(kinds.verse,31102);
   assert.equal(kinds.chapter,1189);
@@ -357,4 +424,13 @@ test('offline full PCE speech source runs through normalisation, respelling and 
   assert.equal(kinds.ending,2);
   assert.ok(kinds.superscription > 0 && kinds.colophon > 0);
   assert.deepEqual(errors, []);
+});
+
+
+test('checked-in native pronunciation tables match the shared generated table', () => {
+  const expected = nativePronunciationTables();
+  for (const path of ['../../ios/App/App/bible/pronunciation.json', '../../ios/Watch/KJBWatch/bible/pronunciation.json']) {
+    const bundled = JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+    assert.deepEqual(bundled, expected, path);
+  }
 });
