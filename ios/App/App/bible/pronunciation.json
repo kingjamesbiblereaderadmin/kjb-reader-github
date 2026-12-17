@@ -1,12 +1,10 @@
 {
   "est": {
     "abidest": "abide-est",
-    "abodest": "abide-est",
     "anointest": "anoint-est",
     "approvest": "approve-est",
     "awakest": "awake-est",
     "baptizest": "baptize-est",
-    "barest": "bare-est",
     "bearest": "bear-est",
     "becamest": "became-est",
     "begettest": "beget-est",
@@ -88,7 +86,6 @@
     "maintainest": "maintain-est",
     "makest": "mak-est",
     "mayest": "may-est",
-    "meanest": "mean-est",
     "meetest": "meet-est",
     "mightest": "might-est",
     "offerest": "offer-est",
@@ -9644,7 +9641,7 @@
     "clear": "ˈklɪə",
     "clearly": "ˈklɪəli",
     "closed": "kləʊzd",
-    "closest": "ˈkləʊsɪst",
+    "closest": "ˈkləʊzɪst",
     "closet": "ˈklɒzɪt",
     "clothe": "ˈkləʊð",
     "clothing": "ˈkləʊðɪŋ",
@@ -11370,7 +11367,10 @@
     "wither": "ˈwɪðə",
     "fisher": "ˈfɪʃə",
     "calveth": "ˈkɑːvɪθ",
-    "ligure": "ˈlɪɡjʊə"
+    "ligure": "ˈlɪɡjʊə",
+    "abodest": "əˈbəʊdɪst",
+    "barest": "ˈbɛərɪst",
+    "meanest": "ˈmiːnɪst"
   },
   "nonVerbs": [
     "aijeleth",
@@ -11545,5 +11545,5 @@
     "enos's": "eenossiz",
     "enos'": "eenoss"
   },
-  "revision": "p44"
+  "revision": "p45"
 }
