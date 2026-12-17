@@ -538,6 +538,9 @@ for (const [word, ipa] of Object.entries(RP_EVIDENCE_MIGRATION)) {
   APPROVED_ORIGINAL_SPELLINGS.delete(word);
   delete LISTENER_RESPELL_OVERRIDES[word];
 }
+// Every PCE aged occurrence means old; keep the approved two-syllable contextual reading.
+APPROVED_ORIGINAL_SPELLINGS.delete('aged');
+delete IPA_NAMES.aged;
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
