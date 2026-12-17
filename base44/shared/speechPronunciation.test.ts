@@ -34,7 +34,10 @@ test('Genesis 11:29 pins every name and both possessives atomically', () => {
   for (const name of ['Abram', 'Nahor', 'Sarai', 'Milcah', 'Haran', 'Iscah']) assert.ok(ssml.includes(`>${name}</phoneme>`), name);
   assert.ok(ssml.includes(phoneme("Abram's", 'ˈeɪbrəmz')));
   assert.ok(ssml.includes(phoneme("Nahor's", 'ˈneɪhɔːz')));
-  assert.equal((ssml.match(/<phoneme /g) || []).length, 9);
+  // Count only the intended name tokens; ordinary words can now carry RP pins.
+  const nameTags = [...ssml.matchAll(/<phoneme [^>]*>([^<]+)<\/phoneme>/g)]
+    .filter(match => /^(Abram|Nahor|Sarai|Milcah|Haran|Iscah)(?:&apos;s)?$/.test(match[1]));
+  assert.equal(nameTags.length, 9);
   assert.ok(!ssml.includes('hair-un'));
   assert.ok(!ssml.includes("</phoneme>&apos;s"));
 });
@@ -122,4 +125,13 @@ test('PDF corrections reach the voice as whole British-English phoneme units', (
   assert.equal(speechText('Abel-maim').text, 'Abelmaim');
   assert.equal(speechText('armourbearer').text, 'armourbearer');
   assert.equal(speechText('baken').text, 'baken');
+});
+
+test('all five PCE title headings expand Saint in the spoken text', () => {
+  for (const name of ['Matthew', 'Mark', 'Luke', 'John']) {
+    const title = 'The Gospel According to St. ' + name;
+    assert.equal(normalizeSpeechText(title), 'The Gospel According to Saint ' + name);
+  }
+  assert.equal(normalizeSpeechText('The Revelation of St. John the Divine'), 'The Revelation of Saint John the Divine');
+  assert.equal(normalizeSpeechText('ST. JOHN'), 'Saint John');
 });
