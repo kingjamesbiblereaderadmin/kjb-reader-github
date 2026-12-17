@@ -627,7 +627,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // the TV log showed audio-queue underflows exactly at those joins.
         // The shared UTF-16 cue map still tracks announcements, headings and verses.
         let utterance = makeUtterance(plan.0)
+        #if os(visionOS)
+        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = plan.1.map { cue in
+            let segment = makeUtterance(cue.spokenText)
+            segment.preUtteranceDelay = 0.18
+            segment.postUtteranceDelay = 0.12
+            return (segment, cue.range.location)
+        }
+        #else
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(utterance, 0)]
+        #endif
         guard let finalUtterance = pieces.last?.utterance else {
             note("Nothing to speak: no valid speech segments")
             completion = nil
@@ -648,9 +657,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.active = true
             self.playing = true
             self.paused = false
-            #if !os(visionOS)
             self.light(plan.1[0].kind)
-            #endif
             self.note("Starting reading: \(plan.1.count) cues, \(plan.0.count) characters, \(pieces.count) speech segment(s), voice \(finalUtterance.voice?.name ?? "system"), rate \(String(format: "%.2f", finalUtterance.rate))")
             #if os(tvOS)
             self.diagnostic("TV SPEECH QUEUED: chars=\((plan.0 as NSString).length); cues=\(plan.1.count); segments=\(pieces.count); rate=\(String(format: "%.2f", finalUtterance.rate)); audio=\(self.audioSnapshot())")
@@ -1019,6 +1026,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self else { return }
                 self.diagnostic("DELEGATE DID FINISH")
                 #if os(tvOS)
+                #endif
+                #if os(visionOS)
+                if self.active, let base = self.utteranceBases[ObjectIdentifier(utterance)],
+                   let index = self.cues.firstIndex(where: { $0.range.location == base }),
+                   index + 1 < self.cues.count {
+                    self.litCue = index + 1
+                    self.meter.characterOffset = 0
+                    self.meter.value = 0
+                    self.light(self.cues[index + 1].kind)
+                    return
+                }
                 #endif
                 guard self.utteranceID == ObjectIdentifier(utterance),
                       self.active else { return }
