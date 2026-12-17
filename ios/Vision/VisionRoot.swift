@@ -662,7 +662,7 @@ struct VisionReader: View {
                         .background(
                             GeometryReader { g in
                                 Color.clear.preference(key: PageRows.self,
-                                                       value: [verse.n: g.frame(in: .named("page"))])
+                                                       value: speech.active ? [verse.n: g.frame(in: .named("page"))] : [:])
                             }
                         )
                     }
@@ -737,7 +737,7 @@ struct VisionReader: View {
                 }
                 if carryOn {
                     carryDone()
-                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    await Task.yield()
                     guard !Task.isCancelled, !speech.active else { return }
                     listen()
                 }
@@ -764,42 +764,25 @@ struct VisionReader: View {
                         .onChange(of: g.size.height) { pageHeight = $0 }
                 }
             )
-            .onChange(of: speech.current) { verse in
-                guard speech.active, let verse = verse else { return }
-                // Owner 2026-12-05: the page only moves for a verse that is not
-                // already wholly in view, so the words do not shift under the eye
-                // while a verse in plain sight is being read.
-                // A stanza's first verse always comes to the top, so its printed
-                // name is at the head of the page; every other verse is left
-                // alone while it is whole in view.
-                let opensStanza = verses.first { $0.n == verse }?.h != nil
-                if !opensStanza, let frame = viewport.rows[verse], pageHeight > 0,
-                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-                let tallerThanPage = (viewport.rows[verse]?.height ?? 0) > pageHeight
-                proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
-            }
-            // Owner 2026-12-05: verses are not scrolled through at all. A verse
-            // is read as a whole where it sits; the page moves only to bring a
-            // verse into view, and lands on its first line when the verse is
-            // taller than the window so its beginning is never lost above it.
-            // Owner 2026-12-05: the colophon and the closing marker are followed
-            // too, so a colophon taller than the screen is read to its end with
-            // the words still in view.
-            .onChange(of: speech.spoken) { _ in
+            .onChange(of: speech.spoken) { spoken in
                 guard speech.active else { return }
-                let followsEndMatter: Bool
-                switch speech.spoken {
-                case .end, .endLine: followsEndMatter = true
-                default: followsEndMatter = false
-                }
-                guard followsEndMatter else { return }
-                let target: AnyHashable
-                switch speech.spoken {
-                case .endLine(let index): target = "colophon-\(index)"
-                default: target = "end"
-                }
-                withAnimation(.linear(duration: 0.3)) {
-                    proxy.scrollTo(target, anchor: .center)
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    switch spoken {
+                    case .heading(let verse):
+                        proxy.scrollTo(verse, anchor: .top)
+                    case .verse(let verse):
+                        if let frame = viewport.rows[verse], pageHeight > 0,
+                           frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
+                        let tall = (viewport.rows[verse]?.height ?? 0) > pageHeight
+                        proxy.scrollTo(verse, anchor: tall ? .top : .center)
+                    case .endLine(let index):
+                        proxy.scrollTo("colophon-\(index)", anchor: .center)
+                    case .end:
+                        proxy.scrollTo("end", anchor: .center)
+                    default: break
+                    }
                 }
             }
             .onChange(of: fontStep) { _ in textCache.values.removeAll() }
