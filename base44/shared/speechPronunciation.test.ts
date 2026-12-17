@@ -176,3 +176,25 @@ test('ligure uses the traditional Wiktionary RP gemstone reading', () => {
   assert.equal(speechText('ligure').text, 'ligure');
   assert.ok(speak('a ligure, an agate, and an amethyst').includes(phoneme('ligure', 'ˈlɪɡjʊə')));
 });
+
+test('PCE archaic -est verbs preserve their contextual stem and ordinary words remain intact', () => {
+  const cases = [['abodest', 'əˈbəʊdɪst'], ['barest', 'ˈbɛərɪst'], ['closest', 'ˈkləʊzɪst'], ['meanest', 'ˈmiːnɪst']];
+  const native = nativePronunciationTables();
+  for (const [word, ipa] of cases) {
+    assert.equal(IPA_NAMES[word], ipa);
+    assert.equal(native.ipa[word], ipa);
+    assert.equal(native.est[word], undefined);
+    assert.equal(speechText(word).text, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
+  }
+  for (const word of ['priest', 'forest', 'honest', 'guest', 'greatest']) assert.equal(speechText(word).text, word);
+});
+
+test('speech-only ligature normalization retains word and possessive boundaries', () => {
+  assert.equal(normalizeSpeechText('Cæsar’s Judæa Æneas Œ œ'), "Caesar's Judaea Aeneas Oe oe");
+  for (const word of ['Cæsar', 'Judæa', 'Æneas']) {
+    const spoken = speechText(word).text;
+    assert.ok(IPA_NAMES[spoken.toLowerCase()], word);
+    assert.ok(speak(word).includes(phoneme(spoken, IPA_NAMES[spoken.toLowerCase()])), word);
+  }
+});
