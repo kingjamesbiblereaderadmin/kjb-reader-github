@@ -101,7 +101,10 @@ enum Pronunciation {
         let words = tokens.filter { $0.word }.map { $0.text.lowercased() }
         var result = ""
         var index = 0
+        var sourcePrefix = ""
         for token in tokens {
+            let before = sourcePrefix
+            sourcePrefix += token.text
             guard token.word else {
                 result += token.text
                 continue
@@ -112,7 +115,7 @@ enum Pronunciation {
             let next2 = index + 2 < words.count ? words[index + 2] : ""
             var said: String? = tables.respelled[lower]
             if said == nil, senseWords.contains(lower) {
-                let candidate = say(lower, prev, next, next2)
+                let candidate = say(lower, prev, next, next2, before)
                 if candidate != lower { said = candidate }
             }
             if let said {
@@ -211,21 +214,26 @@ enum Pronunciation {
     }
 
     /// Which sense the verse settles, from the words either side.
-    private static func say(_ word: String, _ prev: String, _ next: String, _ next2: String) -> String {
+    private static func say(_ word: String, _ prev: String, _ next: String, _ next2: String, _ before: String) -> String {
         switch word {
         // read: present "reed", past "red"
         case "read":
-            if modal.contains(prev) { return "reed" }
-            if pastMark.contains(prev) { return "red" }
-            if objectAfter.contains(next) { return "red" }
-            return "reed"
+            let presentPatterns = [
+                #"\b(?:shall|shalt|will|wilt|would|wouldst|may|mayest|might|must|can|canst|could|couldest|should|shouldst|to|let|do|doth|dost|did|didst)\s+(?:not\s+)?$"#,
+                #"\b(?:heard him|when ye|what ye|ye likewise|did\s+ye\s+never)\s*$"#,
+                #"\b(?:go thou|sit down now),\s*and\s*$"#,
+                #"\bseek ye out\b[^.!?]*\band\s*$"#,
+            ]
+            if presentPatterns.contains(where: { before.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }) { return "reed" }
+            if next == "this", before.range(of: #"\bsaying,\s*$"#, options: [.regularExpression, .caseInsensitive]) != nil { return "reed" }
+            return "red"
         case "readeth", "readest", "reading":
             return "reed" + String(word.dropFirst(4))
         // live: the verb is liv, the adjective in "a live coal" is lyve
         case "live":
             // "live coal" and "live ox" are adjectives (long i); the verb
             // "live in the land" has the short vowel.
-            return ["coal", "coals", "ox", "dog", "animal", "beast"].contains(next) ? "lyve" : "liv"
+            return ["coal", "coals", "ox", "goat"].contains(next) ? "lyve" : "liv"
         // lead: the metal is led, the verb is leed
         case "lead":
             if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }
@@ -255,7 +263,7 @@ enum Pronunciation {
         case "boweth", "bowing": return "bough" + String(word.dropFirst(3))
         // sow: scattering seed is soh, the pig is sau
         case "sow":
-            return ["a", "the", "that"].contains(prev) ? "sau" : "soh"
+            return prev == "the" && next == "that" ? "sau" : "soh"
         case "sowed": return "sohd"
         case "soweth", "sowest": return "soh" + String(word.dropFirst(3))
         // tear: weeping is teer, rending is tair

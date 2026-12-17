@@ -11370,7 +11370,16 @@
     "ligure": "ˈlɪɡjʊə",
     "abodest": "əˈbəʊdɪst",
     "barest": "ˈbɛərɪst",
-    "meanest": "ˈmiːnɪst"
+    "meanest": "ˈmiːnɪst",
+    "reed": "riːd",
+    "red": "rɛd",
+    "soh": "səʊ",
+    "sau": "saʊ",
+    "woond": "wuːnd",
+    "wownd": "waʊnd",
+    "woondz": "wuːndz",
+    "liv": "lɪv",
+    "lyve": "laɪv"
   },
   "nonVerbs": [
     "aijeleth",
@@ -11545,5 +11554,5 @@
     "enos's": "eenossiz",
     "enos'": "eenoss"
   },
-  "revision": "p45"
+  "revision": "p46"
 }

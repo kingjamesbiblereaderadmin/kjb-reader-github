@@ -14,6 +14,16 @@
 
 // Keyed by the token the spoken text carries, never by the printed word.
 export const SENSE_IPA: Record<string, string> = {
+  // Context-selected British readings, rechecked against Wiktionary read, sow, wound and live.
+  'reed': 'riːd',
+  'red': 'rɛd',
+  'soh': 'səʊ',
+  'sau': 'saʊ',
+  'woond': 'wuːnd',
+  'wownd': 'waʊnd',
+  'woondz': 'wuːndz',
+  'liv': 'lɪv',
+  'lyve': 'laɪv',
   // present: the verb, "present thyself before the LORD" (pre-ZENT). The gift
   // and the adjective ("a present for Esau", "were all present") keep the
   // printed word and its first-syllable stress.

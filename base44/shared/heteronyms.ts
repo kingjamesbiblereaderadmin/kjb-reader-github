@@ -83,14 +83,14 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // ── read: present "reed", past "red" ──
     // "he that readeth" is the present; "have ye not read" is the past.
     case 'read':
-      return word;
+      return readSense(before, after);
     case 'readeth':
     case 'readest':
     case 'reading':
       return `reed${word.slice(4)}`;
     // ── live: the verb is liv, the adjective in "a live coal" is lyve ──
     case 'live':
-      return /^(?:coal|coals)$/.test(next) ? 'lyve' : 'liv';
+      return /^(?:coal|coals|ox|goat)$/.test(next) ? 'lyve' : 'liv';
     // ── lead: the metal is led, the verb is leed ──
     case 'lead':
       if (/\b(?:gold|silver|brass|iron|tin|pen|weight|talent)\b[^.!?;:]{0,90}$/i.test(before)) return 'led';
@@ -120,7 +120,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `bough${word.slice(3)}`;
     // ── sow: scattering seed is soh, the pig is sau ──
     case 'sow':
-      return word;
+      return prev === 'the' && next === 'that' ? 'sau' : 'soh';
     case 'sowed': return 'sohd';
     case 'soweth':
     case 'sowest':

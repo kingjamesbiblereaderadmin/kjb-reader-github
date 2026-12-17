@@ -216,3 +216,28 @@ test('Jehovah compound names retain whole-name IPA in speech and native tables',
     assert.ok(speak(printed).includes(phoneme(spoken, ipa)), printed);
   }
 });
+
+test('read, sow, wound and live select explicit RP sense tokens', () => {
+  const native = nativePronunciationTables();
+  const cases = [
+    ['he shall read therein', 'reed', 'riːd'],
+    ['he read in the audience', 'red', 'rɛd'],
+    ['Did ye never read in the scriptures', 'reed', 'riːd'],
+    ['Have ye not read what David did', 'red', 'rɛd'],
+    ['what ye read or acknowledge', 'reed', 'riːd'],
+    ['and read it in our ears. So Baruch read it', 'red', 'rɛd'],
+    ['ye shall sow the land', 'soh', 'səʊ'],
+    ['the sow that was washed', 'sau', 'saʊ'],
+    ['wound it in linen clothes', 'wownd', 'waʊnd'],
+    ['wound him up', 'wownd', 'waʊnd'],
+    ['a deadly wound', 'woond', 'wuːnd'],
+    ['the live goat', 'lyve', 'laɪv'],
+    ['the live ox', 'lyve', 'laɪv'],
+    ['a live coal', 'lyve', 'laɪv'],
+    ['they shall live', 'liv', 'lɪv'],
+  ];
+  for (const [raw, token, ipa] of cases) {
+    assert.equal(native.ipa[token], ipa, raw);
+    assert.ok(speak(raw).includes(phoneme(token, ipa)), raw);
+  }
+});
