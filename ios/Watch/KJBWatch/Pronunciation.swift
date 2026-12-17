@@ -45,6 +45,7 @@ enum Pronunciation {
         "tear", "tears", "read", "readeth", "readest", "reading",
         "live", "wound", "wounds", "blessed", "blessedness",
         "learned", "naked", "cursed", "aged", "crooked", "beloved", "use", "uses", "close", "excuse", "refuse", "object",
+        "present", "record", "rebel", "increase", "perfect", "torment", "separate",
     ]
 
     private static let modal: Set<String> = ["shall", "shalt", "will", "wilt", "would", "may", "might", "must", "can", "could", "should", "to", "let", "do", "doth", "dost", "didst"]
@@ -273,6 +274,31 @@ enum Pronunciation {
         case "use":
             return ["the", "a", "an", "any", "no", "other", "unclean", "natural", "master's", "necessary", "every", "of", "its", "their", "his", "her", "thy", "my", "our", "your"].contains(prev) ? "yoos" : "yooz"
         case "uses": return "yoos-es"
+        // Match the shared contextual speech rules before applying native IPA.
+        case "present":
+            if ["thyself", "yourselves", "yourself", "himself", "herself", "themselves", "them", "him", "her", "thee", "me", "you", "us"].contains(next) { return "pre-sent" }
+            if ["shall", "shalt", "will", "wilt", "would", "may", "might", "must", "can", "could", "should", "to", "then", "and", "do", "doth", "did", "didst"].contains(prev),
+               !["with", "here", "there", "at", "in", "among"].contains(next) { return "pre-sent" }
+            return word
+        case "record":
+            return prev == "to" ? "re-cord" : word
+        case "rebel":
+            return "re-bel"
+        case "increase":
+            if preceding(#"\busury\b"#) { return word }
+            if ["the", "a", "an", "her", "his", "its", "their", "thy", "my", "our", "your", "thine", "mine", "of", "much", "any", "no", "all", "such", "this", "that", "every", "great", "for", "with"].contains(prev) { return word }
+            if ["of", "in", "unto", "for", "from", "with", "thereof"].contains(next) { return word }
+            return "in-crease"
+        case "perfect":
+            if ["will", "shall", "would", "may", "might", "to", "and", "doth", "did"].contains(prev),
+               ["that", "it", "them", "him", "thee", "me", "us", "his", "her", "thy", "my"].contains(next) { return "per-fect" }
+            return word
+        case "torment":
+            return ["us", "me", "them", "him", "her", "thee", "you"].contains(next) ? "tor-ment" : word
+        case "separate":
+            if ["place", "places", "cities", "city"].contains(next) { return "sep-rat" }
+            if preceding(#"\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$"#) { return "sep-rat" }
+            return word
         case "close":
             return next == "up" && ["and", "to", "will", "shall", "then"].contains(prev) ? "cloze" : word
         case "excuse":

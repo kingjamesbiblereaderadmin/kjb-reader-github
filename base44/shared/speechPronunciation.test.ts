@@ -773,3 +773,30 @@ test('PCE close, excuse, refuse, object and wind families use contextual RP pins
   assert.deepEqual(totals,{close:11,closest:1,excuse:3,refuse:26,object:1,wind:123,winds:23,winding:3,wicked:344});
   for(const [word,ipa] of Object.entries({"reffyooss":"ˈrɛfjuːs","blest":"blɛst","curst":"kɜːst","learnd":"lɜːnd"})) assert.equal(pins[word],ipa,word);
 });
+
+
+test('native Swift dispatch covers every shared contextual word and the seven restored IPA aliases', () => {
+  const shared = readFileSync(new URL('./heteronyms.ts', import.meta.url), 'utf8');
+  const swift = readFileSync(new URL('../../ios/Watch/KJBWatch/Pronunciation.swift', import.meta.url), 'utf8');
+  const sharedWords = shared.match(/const WORD = \/\\b\(\?:([^)]*)\)\\b\/gi/);
+  const nativeWords = swift.match(/senseWords: Set<String> = \[([\s\S]*?)\]/);
+  assert.ok(sharedWords && nativeWords, 'context dispatch declarations');
+  const expected = sharedWords[1].split('|').sort();
+  const actual = [...nativeWords[1].matchAll(/"([a-z]+)"/g)].map(m => m[1]).sort();
+  assert.deepEqual(actual, expected, 'all shared context words must reach Swift sense selection');
+  const pins = nativePronunciationTables().ipa;
+  const examples = [
+    ['present thyself', 'pre-sent'],
+    ['to record', 're-cord'],
+    ['they rebel', 're-bel'],
+    ['if riches increase', 'in-crease'],
+    ['will perfect that', 'per-fect'],
+    ['to torment us', 'tor-ment'],
+    ['the separate place', 'sep-rat']
+  ];
+  for (const [phrase, alias] of examples) {
+    assert.ok(pins[alias], alias);
+    assert.ok(swift.includes('"' + alias + '"'), 'native alias ' + alias);
+    assert.ok(speak(phrase).toLowerCase().includes(phoneme(alias, pins[alias]).toLowerCase()), phrase);
+  }
+});
