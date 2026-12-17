@@ -935,7 +935,6 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "gomorrah": "ɡəˈmɔːrə",
   "good": "ɡʊd",
   "goods": "ɡʊdz",
-  "gopher": "ˈɡəʊfə",
   "gored": "ɡɔːd",
   "gorgeous": "ˈɡɔːdʒəs",
   "gospel": "ˈɡɒspəl",
