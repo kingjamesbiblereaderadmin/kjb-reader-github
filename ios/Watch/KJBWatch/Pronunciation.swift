@@ -66,6 +66,9 @@ enum Pronunciation {
     static func spoken(_ text: String) -> String {
         guard !text.isEmpty else { return text }
         var out = text.replacingOccurrences(of: "\\bSt\\.\\s+(?=Matthew\\b|Mark\\b|Luke\\b|John\\b)", with: "Saint ", options: [.regularExpression, .caseInsensitive])
+        out = out.replacingOccurrences(of: "’", with: "'")
+            .replacingOccurrences(of: "‘", with: "'")
+            .replacingOccurrences(of: "ʼ", with: "'")
         // The Authorised Version hyphenates compound names ("Beth-lehem",
         // "En-gedi"). A hyphen makes the voice read two words, so it is dropped
         // and the name is spoken as one, which is what lets its pinned form
