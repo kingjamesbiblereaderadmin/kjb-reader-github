@@ -18,9 +18,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const API = 'https://api.enterprise.wikimedia.com/v2/articles/';
-const WORDS = 'reports/pronunciation-audit/unique-words.txt';
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
+const WORDS = opt('words', 'reports/pronunciation-audit/unique-words.txt');
 const sample = Number(opt('sample', 0));
 const limit = Number(opt('limit', 0));
 const OUT = opt('out', 'reports/pronunciation-audit/wiktionary-rp-evidence.json');
@@ -102,7 +102,9 @@ async function main() {
     for (const w of words) {
       if (out[w]) continue;
       let art = null; let tried = w;
-      for (const t of [w, w[0].toUpperCase() + w.slice(1)]) {
+      const cap = w[0].toUpperCase() + w.slice(1);
+      const titles = [w, cap, ...(/[æœ]/.test(w) ? [w.replace(/æ/g, 'ae').replace(/œ/g, 'oe'), cap.replace(/æ/g, 'ae').replace(/œ/g, 'oe')] : [])];
+      for (const t of titles) {
         art = await lookup(t, token); tried = t;
         await new Promise((r) => setTimeout(r, DELAY));
         if (art) break;
