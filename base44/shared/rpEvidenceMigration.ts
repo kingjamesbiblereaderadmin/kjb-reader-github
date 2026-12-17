@@ -1805,5 +1805,7 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "zaza": "ˈzɑːzɑː",
   "zealous": "ˈzɛləs",
   "zoar": "ˈzəʊɑː",
-  "affect": "əˈfɛkt"
+  "affect": "əˈfɛkt",
+  "accord": "əˈkɔːd",
+  "abode": "əˈbəʊd"
 };
