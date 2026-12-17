@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { speechText, IPA_NAMES } from './speechText.ts';
@@ -240,4 +241,53 @@ test('read, sow, wound and live select explicit RP sense tokens', () => {
     assert.equal(native.ipa[token], ipa, raw);
     assert.ok(speak(raw).includes(phoneme(token, ipa)), raw);
   }
+});
+
+test('all 66 bundled books classify every read, sow, wound and live occurrence by its PCE sense', () => {
+  const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
+  assert.equal(files.length, 66);
+  // Every occurrence not in this exact reference set is the past or passive
+  // participle. Two verses contain both readings; the indices below are zero-based.
+  const present = new Set([
+    'DEU:17:19:0', 'DEU:31:11:0', 'ISA:29:11:0', 'ISA:29:12:0', 'ISA:34:16:0',
+    'JER:36:6:0', 'JER:36:6:1', 'JER:36:15:0', 'JER:51:61:0',
+    'DAN:5:7:0', 'DAN:5:8:0', 'DAN:5:15:0', 'DAN:5:16:0', 'DAN:5:17:0',
+    'MAT:21:42:0', 'LUK:4:16:0', 'ACT:8:30:0', '2CO:1:13:0', 'EPH:3:4:0',
+    'COL:4:16:2', 'REV:5:4:0',
+  ]);
+  const wrap = new Set(['JHN:19:40', 'ACT:5:6']);
+  const adjective = new Set(['EXO:21:35', 'LEV:16:20', 'LEV:16:21', 'ISA:6:6']);
+  const totals = { read: 0, sow: 0, wound: 0, live: 0 };
+  let verses = 0;
+  let chapters = 0;
+  const cases = [
+    ['read', /\b(?:reed|red)\b/gi, (ref, i) => present.has(ref + ':' + i) ? 'reed' : 'red'],
+    ['sow', /\b(?:soh|sau)\b/gi, ref => ref === '2PE:2:22' ? 'sau' : 'soh'],
+    ['wound', /\b(?:woond|wownd)\b/gi, ref => wrap.has(ref) ? 'wownd' : 'woond'],
+    ['live', /\b(?:liv|lyve)\b/gi, ref => adjective.has(ref) ? 'lyve' : 'liv'],
+  ];
+  for (const file of files) {
+    const code = file.slice(0, 3);
+    const book = JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
+    chapters += book.length;
+    for (let c = 0; c < book.length; c++) {
+      for (const v of book[c]) {
+        if (!v.n || !v.t) continue;
+        verses++;
+        const ref = code + ':' + (c + 1) + ':' + v.n;
+        for (const [word, spokenPattern, expected] of cases) {
+          const source = normalizeSpeechText(v.t);
+          const matches = [...source.matchAll(new RegExp('\\b' + word + '\\b', 'gi'))];
+          if (!matches.length) continue;
+          totals[word] += matches.length;
+          const actual = [...speechText(v.t).text.matchAll(spokenPattern)].map(m => m[0].toLowerCase());
+          assert.deepEqual(actual, matches.map((_, i) => expected(ref, i)), ref + ' ' + word);
+        }
+      }
+    }
+  }
+  assert.equal(chapters, 1189);
+  assert.equal(verses, 31102);
+  assert.deepEqual(totals, { read: 70, sow: 37, wound: 25, live: 247 });
 });
