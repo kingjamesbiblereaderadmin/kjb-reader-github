@@ -524,6 +524,8 @@ Object.assign(IPA_NAMES, LISTENER_IPA_OVERRIDES);
 // A listener-approved respelling supersedes any older dictionary IPA for the same headword.
 for (const word of Object.keys(LISTENER_RESPELL_OVERRIDES)) delete IPA_NAMES[word];
 for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA, ...PDF_PRONUNCIATION_OVERRIDES })) {
+  // Do not regenerate IPA from a superseded listener-approved respelling root.
+  if (Object.prototype.hasOwnProperty.call(LISTENER_RESPELL_OVERRIDES, word)) continue;
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
@@ -541,6 +543,8 @@ for (const [word, ipa] of Object.entries(RP_EVIDENCE_MIGRATION)) {
 // Every PCE aged occurrence means old; keep the approved two-syllable contextual reading.
 APPROVED_ORIGINAL_SPELLINGS.delete('aged');
 delete IPA_NAMES.aged;
+// The approved spoken alias for Enos must not inherit the obsolete derived plural pin.
+delete IPA_NAMES.enoss;
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
