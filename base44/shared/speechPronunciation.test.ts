@@ -480,3 +480,21 @@ test('desert and deserts retain the context-selected RP pins in every PCE verse'
   assert.deepEqual([...found].sort(), [...recompense].sort());
   assert.ok(total > 40);
 });
+
+// Wiktionary conduct: verb /kənˈdʌkt/, noun /ˈkɒndʌkt/.
+// All three occurrences in the bundled PCE are verbs, not the noun.
+test('conduct has verb stress in every PCE occurrence', async () => {
+  const bytes = readFileSync(new URL('../../ios/App/App/bible/pce-bible.txt', import.meta.url));
+  let source;
+  try { source = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { source = new TextDecoder('windows-1252').decode(bytes); }
+  const inventory = await speechSourceInventory(parsePceText(source));
+  const refs = [];
+  for (const item of inventory.items) {
+    if (!/\bconduct\b/i.test(item.text)) continue;
+    assert.ok(speak(item.text).includes(phoneme('conduct', 'kənˈdʌkt')), item.ref);
+    refs.push(item.ref);
+  }
+  assert.equal(refs.length, 3);
+  assert.equal(nativePronunciationTables().ipa.conduct, 'kənˈdʌkt');
+});
