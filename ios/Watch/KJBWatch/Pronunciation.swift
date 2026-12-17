@@ -270,10 +270,9 @@ enum Pronunciation {
         case "soweth", "sowest": return "soh" + String(word.dropFirst(3))
         // tear: weeping is teer, rending is tair
         case "tear":
-            return ["a", "an", "the", "his", "her", "their", "thy", "my", "your", "our"].contains(prev)
-                && ["eye", "eyes"].contains(next) ? "teer" : "tair"
+            return "tair"
         case "tears":
-            return word
+            return "teerz"
         // wound: an injury is woond, "wound about" is the past of wind
         case "wound":
             // "wound him up" is the past of wind; a wound to the body is
