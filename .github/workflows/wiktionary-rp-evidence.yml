@@ -1,0 +1,41 @@
+name: Wiktionary RP evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Sample N words only (0 = full run)"
+        default: "5"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch evidence
+        env:
+          WIKIMEDIA_TOKEN: ${{ secrets.WIKIMEDIA_TOKEN }}
+          SAMPLE: ${{ inputs.sample }}
+        run: |
+          if [ -z "$WIKIMEDIA_TOKEN" ]; then echo "Add repo secret WIKIMEDIA_TOKEN"; exit 1; fi
+          if [ "$SAMPLE" != "0" ]; then
+            node scripts/fetch-wiktionary-rp.mjs --sample "$SAMPLE"
+          else
+            node scripts/fetch-wiktionary-rp.mjs
+          fi
+      - name: Commit results to a branch
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -B wiktionary-rp-evidence-results
+          git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Wiktionary RP evidence run"
+          git push -f origin wiktionary-rp-evidence-results
