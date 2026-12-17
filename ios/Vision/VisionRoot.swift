@@ -400,16 +400,16 @@ struct VisionTestamentView: View {
                         Text(AttributedString.verse(line,
                                                           size: 20 * ReaderType.scale(fontStep),
                                                           face: face))
-                            .padding(.top, sectionGapBefore(index))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
-                            .id(index)
                             .background(
                                 RoundedRectangle(cornerRadius: 6)
                                     .fill(speech.spoken == .frontLine(index)
                                           ? Color.accentColor.opacity(0.28) : Color.clear)
                             )
+                            .padding(.top, sectionGapBefore(index))
+                            .id(index)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -588,7 +588,8 @@ struct VisionReader: View {
             // rather than floating over it, so no verse ever passes under it.
             VStack(spacing: 0) {
                 controls
-                        ScrollView {
+                Spacer(minLength: 12).frame(height: 12)
+                ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
 
                     // The book name centred, the chapter under it.
