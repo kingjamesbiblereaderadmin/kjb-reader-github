@@ -1,6 +1,9 @@
 name: Wiktionary RP evidence
 
 on:
+  push:
+    paths:
+      - '.github/workflows/wiktionary-rp-evidence.yml'
   workflow_dispatch:
     inputs:
       mode:
@@ -20,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
-      MODE: ${{ inputs.mode }}
-      SAMPLE: ${{ inputs.sample }}
+      MODE: ${{ inputs.mode || 'extras' }}
+      SAMPLE: ${{ inputs.sample || '0' }}
       WIKIMEDIA_TOKEN: ${{ secrets.WIKIMEDIA_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -61,11 +64,32 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          # build on the existing results branch so earlier passes are kept
-          if git fetch origin "$BR" 2>/dev/null; then BASE=FETCH_HEAD; else BASE=HEAD; fi
-          mkdir -p /tmp/out && cp -r reports/pronunciation-audit/wiktionary-* /tmp/out/ 2>/dev/null || true
+          set -euo pipefail
+          case "$MODE" in
+            extras) FILE=wiktionary-rp-evidence-extras.json ;;
+            roots) FILE=wiktionary-rp-roots.json ;;
+            hyphens) FILE=wiktionary-rp-hyphens.json ;;
+            words) FILE=wiktionary-rp-evidence.json ;;
+            *) exit 1 ;;
+          esac
+          DIR=reports/pronunciation-audit
+          test -s "$DIR/$FILE"
+          node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$DIR/$FILE"
+          OUT=$(mktemp -d)
+          cp "$DIR/$FILE" "$OUT/"
+          if [ -d "$DIR/wiktionary-raw-sample" ]; then cp -r "$DIR/wiktionary-raw-sample" "$OUT/"; fi
+          if git fetch origin "$BR"; then BASE=FETCH_HEAD; else BASE=HEAD; fi
           git checkout -q -f -B "$BR" "$BASE"
-          cp -r /tmp/out/. reports/pronunciation-audit/ 2>/dev/null || true
-          git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-rp-roots.json reports/pronunciation-audit/wiktionary-rp-hyphens.json reports/pronunciation-audit/wiktionary-rp-evidence-extras.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
+          mkdir -p "$DIR"
+          cp "$OUT/$FILE" "$DIR/$FILE"
+          git add -f -- "$DIR/$FILE"
+          if [ -d "$OUT/wiktionary-raw-sample" ]; then
+            cp -r "$OUT/wiktionary-raw-sample" "$DIR/"
+            git add -f -- "$DIR/wiktionary-raw-sample"
+          fi
           git diff --cached --quiet || git commit -m "Wiktionary RP evidence run ($MODE)"
-          git push -f origin "$BR"
+          git push origin "HEAD:refs/heads/$BR"
+          git fetch origin "$BR"
+          git show "FETCH_HEAD:$DIR/$FILE" > "$OUT/verified.json"
+          cmp "$OUT/$FILE" "$OUT/verified.json"
+          echo "Verified saved $DIR/$FILE on $BR"
