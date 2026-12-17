@@ -51,14 +51,9 @@ enum Pronunciation {
     private static let pastMark: Set<String> = ["have", "hast", "has", "hath", "had", "having", "did", "never", "not", "ye", "we", "they", "he", "she", "it", "i", "thou", "and", "then", "when", "after", "afterward", "also", "which", "that", "who", "whosoever", "as", "so", "thus", "but", "if", "because", "wherefore", "for", "therefore"]
     private static let objectAfter: Set<String> = ["it", "in", "all", "before", "therein", "them", "out", "the", "unto", "from", "their", "his", "her", "this", "that", "of", "thereout", "thereof"]
 
-    private static let ipaKeys: [String] = tables.ipa.keys.sorted { $0.count > $1.count }
-    private static let ipaRegex: NSRegularExpression? = {
-        guard !ipaKeys.isEmpty else { return nil }
-        let body = ipaKeys.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
-        return try? NSRegularExpression(pattern: "\\b(?:" + body + ")\\b", options: [.caseInsensitive])
-    }()
-
-    private static let hyphenRegex: NSRegularExpression? = try? NSRegularExpression(pattern: "([A-Z][a-z]+)-(?=[a-z])")
+    // Treat a hyphenated name as one token, including multiple seams, capitalised
+    // suffixes and verse-initial all-caps spelling. Do not join ordinary compounds.
+    private static let hyphenRegex: NSRegularExpression? = try? NSRegularExpression(pattern: "[A-Za-z]+(?:-[A-Za-z]+)+")
 
     // MARK: - The words handed to the engine
 
@@ -74,9 +69,17 @@ enum Pronunciation {
         // and the name is spoken as one, which is what lets its pinned form
         // (BETH-li-hem) apply.
         if let hyphenRegex {
-            out = hyphenRegex.stringByReplacingMatches(in: out,
-                                                       range: NSRange(out.startIndex..., in: out),
-                                                       withTemplate: "$1")
+            let source = out as NSString
+            let matches = hyphenRegex.matches(in: out, range: NSRange(location: 0, length: source.length))
+            let rewritten = NSMutableString(string: out)
+            for match in matches.reversed() {
+                let token = source.substring(with: match.range)
+                let joined = token.replacingOccurrences(of: "-", with: "").lowercased()
+                if tables.ipa[joined] != nil || tables.respelled[joined] != nil {
+                    rewritten.replaceCharacters(in: match.range, with: matchCase(of: token, joined))
+                }
+            }
+            out = rewritten as String
         }
         // Owner 2026-12-04: the KJB prints the ae ligature in Jud\u00e6a, C\u00e6sar,
         // C\u00e6sarea and their kin. The engine reads it off the letters, so it is
@@ -129,18 +132,7 @@ enum Pronunciation {
     /// way, which is the plain, always-audible default.
     static func utterance(_ text: String, pinIPA: Bool = true) -> NSAttributedString {
         let prepared = spoken(text)
-        let attributed = NSMutableAttributedString(string: prepared)
-        guard pinIPA, let ipaRegex else { return attributed }
-        let ns = prepared as NSString
-        let full = NSRange(location: 0, length: ns.length)
-        for match in ipaRegex.matches(in: prepared, range: full) {
-            let word = ns.substring(with: match.range).lowercased()
-            guard let ipa = tables.ipa[word] else { continue }
-            attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
-                                    value: ipa,
-                                    range: match.range)
-        }
-        return attributed
+        return pinIPA ? pinPrepared(prepared) : NSAttributedString(string: prepared)
     }
 
     /// The main app's full pass, in its order: sense words, respellings, the
@@ -159,15 +151,7 @@ enum Pronunciation {
             guard let word else { return token.text }
             return matchCase(of: token.text, word)
         }.joined()
-        let attributed = NSMutableAttributedString(string: said)
-        guard let ipaRegex else { return attributed }
-        let ns = said as NSString
-        for match in ipaRegex.matches(in: said, range: NSRange(location: 0, length: ns.length)) {
-            guard let ipa = tables.ipa[ns.substring(with: match.range).lowercased()] else { continue }
-            attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
-                                    value: ipa, range: match.range)
-        }
-        return attributed
+        return pinPrepared(said)
     }
 
 
@@ -201,8 +185,11 @@ enum Pronunciation {
         var out: [(text: String, word: Bool)] = []
         var current = ""
         var currentIsWord: Bool?
-        for character in text {
-            let isWord = character.isLetter || character == "'"
+        let characters = Array(text)
+        for (index, character) in characters.enumerated() {
+            let internalHyphen = character == "-" && index > 0 && index + 1 < characters.count
+                && characters[index - 1].isLetter && characters[index + 1].isLetter
+            let isWord = character.isLetter || character == "'" || internalHyphen
             if currentIsWord == nil || isWord == currentIsWord {
                 current.append(character)
                 currentIsWord = isWord
