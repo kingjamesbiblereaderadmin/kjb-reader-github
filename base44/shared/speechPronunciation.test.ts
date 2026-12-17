@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { speechText, IPA_NAMES } from './speechText.ts';
+import { nativePronunciationTables } from './nativePronunciation.ts';
 import { buildSsml } from './speechSsml.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { SPOKEN_NAME_CORRECTIONS, needsWholeWordRepair } from './spokenNameCorrections.ts';
@@ -138,4 +139,16 @@ test('all five PCE title headings expand Saint in the spoken text', () => {
   }
   assert.equal(normalizeSpeechText('The Revelation of St. John the Divine'), 'The Revelation of Saint John the Divine');
   assert.equal(normalizeSpeechText('ST. JOHN'), 'Saint John');
+});
+
+
+test('active Enos listener override is exported to native speech including possessives', () => {
+  const native = nativePronunciationTables();
+  assert.equal(native.respelled.enos, 'eenoss');
+  assert.equal(native.respelled["enos's"], 'eenossiz');
+  assert.equal(native.respelled["enos'"], 'eenoss');
+  assert.equal(native.ipa.enos, undefined);
+  assert.equal(native.ipa.enoss, undefined);
+  assert.equal(speechText('Enos').text, 'eenoss');
+  assert.equal(speechText("Enos's house").text, 'eenossiz house');
 });
