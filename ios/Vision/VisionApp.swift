@@ -25,7 +25,13 @@ struct KJBVisionApp: App {
             .environmentObject(speech)
             .task {
                 #if !KJB_PRESS_PROBE
+                guard !storeReady else { return }
+                // Warm the local British speech engine alongside Bible loading,
+                // so the first Play does not also pay the voice startup cost.
+                async let voiceReady: Void = speech.prepareVisionSpeech()
                 await store.loadInitialData()
+                await voiceReady
+                guard !Task.isCancelled else { return }
                 storeReady = true
                 #endif
             }
