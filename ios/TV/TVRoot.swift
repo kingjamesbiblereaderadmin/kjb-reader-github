@@ -705,7 +705,6 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the title page asked for the chapter to be read, so it
     /// starts speaking once the page has gone.
     @State private var resumeAfterPage = false
-    @AppStorage("tvFullPronunciation") private var fullPronunciation = false
     @AppStorage("tvSpeechSpeed") private var speed = 2
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
@@ -1309,13 +1308,6 @@ private struct TVReader: View {
                             .kjbFont(17)
                     }
                     .focused($focusedControl, equals: "listen-continue")
-                    Button { fullPronunciation.toggle() } label: {
-                        Label(fullPronunciation ? "Voice: Full IPA" : "Voice: Natural",
-                              systemImage: "waveform")
-                            .kjbFont(17)
-                    }
-                    .focused($focusedControl, equals: "listen-pronunciation")
-                    .disabled(speech.active)
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").font(.system(size: 17, weight: .semibold))

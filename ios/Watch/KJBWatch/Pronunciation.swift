@@ -159,10 +159,10 @@ enum Pronunciation {
     }
 
 
-    #if os(watchOS)
+    #if os(watchOS) || os(tvOS)
     // From whole-name-inventory.json: knownName, no lowercase uses, and
     // an existing pronunciation in the bundled table. No guessed readings.
-    private static let watchNames = Set("""
+    private static let narrationNames = Set("""
     aaronites abagtha abana abarim abda abdeel abdi abdon abednego abelbethmaachah abelmaim
     abelmeholah abelmizraim abelshittim abez abi abia abiah abialbon abiasaph abiathar abida abidan
     abiel abiezrite abiezrites abigail abihail abihu abijah abijam abimael abimelech abinadab
@@ -418,13 +418,13 @@ enum Pronunciation {
     zuzims
     """.split(whereSeparator: { $0.isWhitespace }).map { String($0) })
 
-    static func watchText(_ source: String) -> String {
+    static func narrationText(_ source: String) -> String {
         tokenise(spoken(source)).map { token -> String in
             guard token.word else { return token.text }
             let key = token.text.lowercased()
             // Retain single-word spelling fixes such as shew -> show.
             guard let plain = tables.plain?[key], !plain.contains("-"),
-                  !senseWords.contains(key), !watchNames.contains(key),
+                  !senseWords.contains(key), !narrationNames.contains(key),
                   !plain.contains(" ") else { return token.text }
             return matchCase(of: token.text, plain)
         }.joined()
@@ -439,13 +439,13 @@ enum Pronunciation {
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
-            #if os(watchOS)
+            #if os(watchOS) || os(tvOS)
             // Keep AVSpeech's sentence rhythm for ordinary words. Preserve
             // contextual replacements and only pin names with matching case.
             let baseName = word.hasSuffix("'s") ? String(word.dropLast(2)) :
                 (word.hasSuffix("'") ? String(word.dropLast()) : word)
             guard ns.substring(with: match.range).first?.isUppercase == true,
-                  watchNames.contains(baseName.replacingOccurrences(of: "-", with: "")) else { continue }
+                  narrationNames.contains(baseName.replacingOccurrences(of: "-", with: "")) else { continue }
             #endif
             var reading = tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")]
             if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {

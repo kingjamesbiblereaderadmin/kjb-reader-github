@@ -419,12 +419,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     /// Builds the speech string and cue map together. All offsets are NSString
     /// UTF-16 offsets because AVSpeechSynthesizer reports NSRange in UTF-16.
-    #if os(tvOS)
-    private var useFullTVPronunciation: Bool {
-        UserDefaults.standard.bool(forKey: "tvFullPronunciation")
-    }
-    #endif
-
     private func makePlan(title: String, verses: [Verse], from verse: Int?,
                           before: [String], after: [String],
                           numberedFront: Bool, colophonLineCount: Int)
@@ -450,15 +444,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // the verse punctuation below supplies the audible paragraph pause.
             // Natural keeps the context and explicit respelling pass, but
             // avoids synthetic suffix breaks and per-word phonetic overrides.
-            let prepared = useFullTVPronunciation
-                ? Pronunciation.matched(trimmed).string
-                : Pronunciation.spoken(trimmed)
-            let corrected = prepared
+            let corrected = Pronunciation.narrationText(trimmed)
                 .replacingOccurrences(of: "\u{00B6}", with: " ")
                 .split(whereSeparator: { $0.isWhitespace })
                 .joined(separator: " ")
             #elseif os(watchOS)
-            let corrected = Pronunciation.watchText(trimmed)
+            let corrected = Pronunciation.narrationText(trimmed)
             #else
             let corrected = Pronunciation.matched(trimmed).string
             #endif
@@ -513,32 +504,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 #if os(tvOS)
                 switch kind {
                 case .announcement, .front, .endLine, .end:
-                    // Give book/chapter announcements and introductory
-                    // superscriptions room to finish before the next cue.
-                    // Ellipsis is a pause within the same utterance, not an
-                    // audio-engine stop/start. Colophon/end cues retain their
-                    // natural continuation unless they are the final text.
-                    if kind == .announcement {
-                        // TEMPORARY ISOLATION TEST: do not append terminal
-                        // punctuation to the book/chapter announcement.
-                        // The announcement itself brings the artefact back;
-                        // test whether AVSpeech is producing it at the final
-                        // punctuation boundary rather than from the words.
-                    } else if kind == .front {
+                    if kind == .announcement || kind == .front {
                         if !".!?;:…".contains(final) { text += "." }
+                        text += "\n"
                     }
                 default:
                     if stanzaBoundary {
-                        // Keep the final verse of a Psalm 119 stanza connected
-                        // to the following stanza heading.
-                        if final == "." {
-                            text.removeLast()
-                            text += ",\n"
-                        } else if !".!?;:,".contains(final) {
-                            text += ",\n"
-                        } else {
-                            text += "\n"
-                        }
+                        // End the sentence before the next stanza. Do not
+                        // soften a final period into a comma.
+                        if ",;:".contains(final) { text.removeLast() }
+                        if !".!?…".contains(final) { text += "." }
+                        text += "\n"
                     } else if !".!?;:…".contains(final) {
                         // A line break after each verse gives tvOS speech a
                         // deliberate breath before the next verse, without
@@ -671,13 +647,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let visionVoice = visionSystemVoice
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
-            #if os(tvOS)
-            let made = useFullTVPronunciation
-                ? AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
-                : AVSpeechUtterance(string: string)
-            #else
             let made = AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
-            #endif
             made.rate = speechRate(speed)
             #if os(visionOS)
             made.voice = visionVoice
@@ -701,13 +671,26 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
         #if os(tvOS)
         diagnosticText("AVFOUNDATION INPUT", plan.0)
-        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=en-GB-preferred; postDelay=0.15; mode=single-continuous-utterance")
+        diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=en-GB-preferred; stanzaPause=0.85")
         #endif
-        // Keep the complete reading in one AVSpeechUtterance on every platform.
-        // Splitting stanza headings creates stop/start boundaries in AVSpeech;
-        // the TV log showed audio-queue underflows exactly at those joins.
-        // The shared UTF-16 cue map still tracks announcements, headings and verses.
-        #if os(visionOS)
+        #if os(tvOS)
+        // Queue each stanza with its verses, never a heading alone. Use
+        // original UTF-16 offsets so the callbacks still map to the cue plan.
+        let source = plan.0 as NSString
+        var starts = [0]
+        for cue in plan.1 {
+            if case .heading = cue.kind, cue.range.location > 0 {
+                starts.append(cue.range.location)
+            }
+        }
+        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = starts.enumerated().map { index, start in
+            let hasNext = index + 1 < starts.count
+            let end = hasNext ? starts[index + 1] : source.length
+            let segment = makeUtterance(source.substring(with: NSRange(location: start, length: end - start)))
+            if hasNext { segment.postUtteranceDelay = 0.85 }
+            return (segment, start)
+        }
+        #elseif os(visionOS)
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = plan.1.map { cue in
             let segment = makeUtterance(cue.spokenText)
             segment.preUtteranceDelay = 0.18
