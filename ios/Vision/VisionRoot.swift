@@ -530,8 +530,16 @@ struct VisionReader: View {
     @State private var pendingContinuation: Bool?
     /// Owner 2026-12-05: where each verse sits and how tall the page is, so a
     /// verse already in view is read where it stands.
-    @State private var rows: [Int: CGRect] = [:]
+    private final class ViewportCache {
+        var rows: [Int: CGRect] = [:]
+    }
+    @State private var viewport = ViewportCache()
     @State private var pageHeight: CGFloat = 0
+
+    private final class VerseTextCache {
+        var values: [String: AttributedString] = [:]
+    }
+    @State private var textCache = VerseTextCache()
 
     private var chapterKey: String { "\(place.abbr)-\(place.chapter)" }
 
@@ -546,6 +554,13 @@ struct VisionReader: View {
 
     /// Owner 2026-12-04: the verse with the searched words marked, when a search
     /// is what brought the reader here.
+    private func cachedVerse(_ verse: Verse) -> AttributedString {
+        let key = "\(chapterKey)-\(fontStep)-\(faceRaw)-\(verse.n)-\(highlightTerm)"
+        if let cached = textCache.values[key] { return cached }
+        let result = markedVerse(verse)
+        textCache.values[key] = result
+        return result
+    }
     private func markedVerse(_ verse: Verse) -> AttributedString {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                        numberSize: textSize * 0.65,
@@ -621,7 +636,7 @@ struct VisionReader: View {
                                                   ? Color.accentColor.opacity(0.30) : Color.clear)
                                     )
                             }
-                            Text(markedVerse(verse))
+                            Text(cachedVerse(verse))
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
@@ -695,6 +710,7 @@ struct VisionReader: View {
                     place.abbr, chapter: place.chapter
                 )
                 guard !Task.isCancelled else { return }
+                textCache.values.removeAll(keepingCapacity: true)
                 verses = loaded
                 loadedChapterKey = chapterKey
                 isLoadingChapter = false
@@ -732,7 +748,7 @@ struct VisionReader: View {
                 }
             }
             .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { if rows != $0 { rows = $0 } }
+            .onPreferenceChange(PageRows.self) { viewport.rows = $0 }
             .background(
                 GeometryReader { g in
                     Color.clear
@@ -749,9 +765,9 @@ struct VisionReader: View {
                 // name is at the head of the page; every other verse is left
                 // alone while it is whole in view.
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
-                if !opensStanza, let frame = rows[verse], pageHeight > 0,
+                if !opensStanza, let frame = viewport.rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-                let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
+                let tallerThanPage = (viewport.rows[verse]?.height ?? 0) > pageHeight
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(verse, anchor: (opensStanza || tallerThanPage) ? .top : .center)
                 }
@@ -780,6 +796,8 @@ struct VisionReader: View {
                     proxy.scrollTo(target, anchor: .center)
                 }
             }
+            .onChange(of: fontStep) { _ in textCache.values.removeAll() }
+            .onChange(of: faceRaw) { _ in textCache.values.removeAll() }
             .onDisappear { speech.stop() }
             .onAppear { speed = min(4, max(1, speed)) }
             .toolbar {
