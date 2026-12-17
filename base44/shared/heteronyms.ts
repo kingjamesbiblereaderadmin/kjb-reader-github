@@ -156,7 +156,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // "by reason of use"), the verb the buzz ("use hospitality"). ──
     case 'use':
       if (/^(?:the|a|an|any|no|other|unclean|natural|master's|necessary|every|of|its|their|his|her|thy|my|our|your)$/.test(prev)) return 'yoos';
-      return word;
+      return 'yooz';
     case 'uses': return 'yoos-es';
     // ── increase: the noun keeps the stress on the first syllable — the crop
     // ("the increase of thy kine") and the interest taken on a loan ("usury and
@@ -342,7 +342,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|desserts?|dezerts?|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|yooz|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|desserts?|dezerts?|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;

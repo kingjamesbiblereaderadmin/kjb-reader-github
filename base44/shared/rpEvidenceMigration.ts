@@ -2342,4 +2342,14 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "fasted": "ˈfɑːstɪd",
   "commandments": "kəˈmɑːndmənts",
   "craftsmen": "ˈkrɑːftsmən",
+  // RP slander root and regular inflections; use verb root /juːz/.
+  "slander": "ˈslɑːndə",
+  "slanders": "ˈslɑːndəz",
+  "slandered": "ˈslɑːndəd",
+  "slanderers": "ˈslɑːndərəz",
+  "slanderest": "ˈslɑːndərɪst",
+  "slandereth": "ˈslɑːndərɪθ",
+  "slanderous": "ˈslɑːndərəs",
+  "slanderously": "ˈslɑːndərəsli",
+  "useth": "ˈjuːzɪθ",
 };

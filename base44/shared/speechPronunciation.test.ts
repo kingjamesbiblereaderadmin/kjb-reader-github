@@ -563,3 +563,41 @@ test('bow and lead select the correct contextual whole-word phonemes in every PC
   }
   assert.deepEqual(totals,{bow:99,lead:60});
 });
+
+test('all PCE use and uses occurrences have explicit noun or verb phonemes', () => {
+  const nouns = new Set(["LEV:7:24","DEU:26:14","2SA:1:18","1CH:28:15","ROM:1:26","ROM:1:27","EPH:4:29","2TI:2:21","HEB:5:14"]);
+  const pins = nativePronunciationTables().ipa;
+  const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
+  assert.equal(files.length, 66);
+  const totals = {noun:0,verb:0,plural:0};
+  for(const file of files) {
+    const book = JSON.parse(readFileSync(new URL(file,folder),'utf8'));
+    for(let c=0;c<book.length;c++) for(const v of book[c]) {
+      if(!v.n || !v.t) continue;
+      const ref = file.slice(0,3)+':'+(c+1)+':'+v.n;
+      const source = normalizeSpeechText(v.t);
+      const expected = [...source.matchAll(/\buses?\b/gi)].map(m=>m[0].toLowerCase()==='uses'?'yoos-es':nouns.has(ref)?'yoos':'yooz');
+      if(!expected.length) continue;
+      const actual = [...speechText(v.t).text.matchAll(/\b(?:yoos-es|yoos|yooz)\b/gi)].map(m=>m[0].toLowerCase());
+      assert.deepEqual(actual,expected,ref);
+      for(const alias of expected) {
+        assert.ok(speak(v.t).toLowerCase().includes(phoneme(alias,pins[alias]).toLowerCase()),ref+' '+alias);
+        totals[alias==='yoos'?'noun':alias==='yooz'?'verb':'plural']++;
+      }
+    }
+  }
+  assert.deepEqual(totals,{noun:9,verb:26,plural:1});
+  assert.equal(pins.yooz,'juːz');
+  assert.equal(pins.yoos,'juːs');
+  assert.equal(pins['yoos-es'],'ˈjuːsɪz');
+});
+
+test('slander family and useth preserve their RP root pronunciations', () => {
+  const pins = nativePronunciationTables().ipa;
+  for (const [word,ipa] of Object.entries({"slander":"ˈslɑːndə","slanders":"ˈslɑːndəz","slandered":"ˈslɑːndəd","slanderers":"ˈslɑːndərəz","slanderest":"ˈslɑːndərɪst","slandereth":"ˈslɑːndərɪθ","slanderous":"ˈslɑːndərəs","slanderously":"ˈslɑːndərəsli","useth":"ˈjuːzɪθ"})) {
+    assert.equal(IPA_NAMES[word],ipa,word);
+    assert.equal(pins[word],ipa,word);
+    assert.ok(speak(word).includes(phoneme(word,ipa)),word);
+  }
+});

@@ -67,7 +67,8 @@ export const SENSE_IPA: Record<string, string> = {
   // use: the noun, "the use of the bow", "the natural use" (the hiss of "juice").
   // The verb, "use hospitality", keeps the printed word and its buzz.
   'yoos': 'juːs',
-  'yoos-es': 'juːsɪz',
+  'yoos-es': 'ˈjuːsɪz',
+  'yooz': 'juːz',
   // increase: the verb, "thou shalt increase the price" (in-CREASE). The noun
   // ("the increase of thy kine") keeps the printed word.
   'in-crease': 'ɪnˈkriːs',

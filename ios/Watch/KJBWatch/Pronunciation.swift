@@ -44,7 +44,7 @@ enum Pronunciation {
         "sow", "soweth", "sowest", "sowed",
         "tear", "tears", "read", "readeth", "readest", "reading",
         "live", "wound", "wounds", "blessed", "blessedness",
-        "learned", "naked", "cursed", "aged", "crooked", "beloved",
+        "learned", "naked", "cursed", "aged", "crooked", "beloved", "use", "uses",
     ]
 
     private static let modal: Set<String> = ["shall", "shalt", "will", "wilt", "would", "may", "might", "must", "can", "could", "should", "to", "let", "do", "doth", "dost", "didst"]
@@ -269,6 +269,10 @@ enum Pronunciation {
             return "tair"
         case "tears":
             return "teerz"
+        // The noun and verb of use have different final consonants.
+        case "use":
+            return ["the", "a", "an", "any", "no", "other", "unclean", "natural", "master's", "necessary", "every", "of", "its", "their", "his", "her", "thy", "my", "our", "your"].contains(prev) ? "yoos" : "yooz"
+        case "uses": return "yoos-es"
         // wound: an injury is woond, "wound about" is the past of wind
         case "wound":
             return following(#"^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b"#) ? "wownd" : "woond"
