@@ -184,13 +184,6 @@ struct ReaderView: View {
     var body: some View {
         VStack(spacing: 0) {
                 VStack(spacing: 2) {
-                    Button { dismiss() } label: {
-                        Label("Back", systemImage: "chevron.left")
-                            .font(.system(size: 12, weight: .medium))
-                            .frame(minHeight: 24)
-                    }
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     // The book name and chapter sit above the player, in the
                     // strip and nowhere in the body of the text, and they step
                     // aside while a testament title page is the thing read.
@@ -367,25 +360,36 @@ struct ReaderView: View {
     /// above the words so it stays in view while the chapter scrolls.
     private var heading: some View {
         VStack(spacing: 0) {
-            Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                .kjbFont(16, bold: true)
-                // Owner 2026-12-05: the book name and the chapter light while
-                // the voice announces them, as the television's docked head
-                // does. In Psalm 119 the stanza name took the light instead, so
-                // the announcement had none and the strip looked wrong.
-                .background(
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
-                )
-                // Owner 2026-12-04: the book name is centred and fits on one
-                // line when it can; a name too long for the width wraps at whole
-                // words onto a second row, never broken mid-word, and only a
-                // name too long for two rows shrinks a little.
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 2) {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: 24, height: 24)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back")
+                Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                    .kjbFont(16, bold: true)
+                    // Owner 2026-12-05: the book name and the chapter light while
+                    // the voice announces them, as the television's docked head
+                    // does. In Psalm 119 the stanza name took the light instead, so
+                    // the announcement had none and the strip looked wrong.
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
+                    )
+                    // Owner 2026-12-04: the book name is centred and fits on one
+                    // line when it can; a name too long for the width wraps at whole
+                    // words onto a second row, never broken mid-word, and only a
+                    // name too long for two rows shrinks a little.
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                Color.clear.frame(width: 24, height: 1)
+                    .accessibilityHidden(true)
+            }
             // Owner 2026-12-04: the chapter, the stanza and the subscript are
             // the book name's colour, not a faded grey.
             Text("Chapter \(place.chapter)")
