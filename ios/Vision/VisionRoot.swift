@@ -567,7 +567,7 @@ struct VisionReader: View {
     private func markedVerse(_ verse: Verse) -> AttributedString {
         var number = AttributedString("\(verse.n) ")
         number.font = face.font(textSize * 0.65, bold: true)
-        number.foregroundColor = .secondary
+        number.foregroundColor = .primary
         let words = number + AttributedString.verse(verse.t, size: textSize, face: face)
         // Owner 2026-12-04: from search, the chosen verse marks the words
         // searched for and nothing else; the verse itself is left plain.
