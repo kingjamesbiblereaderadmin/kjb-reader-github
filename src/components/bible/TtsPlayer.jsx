@@ -195,6 +195,7 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   const followRef = useRef(true);
   // Suppress one scroll: the clip that starts playback must never move the page.
   const skipScrollRef = useRef(false);
+  const readFromHereRef = useRef(null);
 
   // Tapping a verse in the reader arms "start from here" for that verse. This
   // listens on the document instead of threading a callback through the reader
@@ -206,9 +207,18 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
       if (target.dataset.fbv) setSelectedVerse(Number(target.dataset.fbv));
       else if (/^v\d+$/.test(target.id)) setSelectedVerse(Number(target.id.slice(1)));
     };
+    const onReadFromHere = (event) => {
+      const verse = Number(event.detail?.verse);
+      if (!Number.isInteger(verse) || verse < 1 || !verses.some((item) => Number(item.verse) === verse)) return;
+      readFromHereRef.current?.(verse);
+    };
     document.addEventListener('click', onDocumentClick);
-    return () => document.removeEventListener('click', onDocumentClick);
-  }, []);
+    window.addEventListener('kjb-read-from-here', onReadFromHere);
+    return () => {
+      document.removeEventListener('click', onDocumentClick);
+      window.removeEventListener('kjb-read-from-here', onReadFromHere);
+    };
+  }, [verses]);
 
   // The reading must never stop dead at a chapter boundary. The handoff runs
   // through the reader (move to the chapter, its verses arrive, the start
@@ -586,6 +596,14 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
     // does count as said.)
     announcedRef.current = titlePageText ? null : (bookName || label);
     tts.start(verse, intro);
+  };
+  // The verse action row uses the same playback path as the player's own
+  // "start from here" control, keeping chapter announcements and follow-scroll
+  // behaviour identical.
+  readFromHereRef.current = (verse) => {
+    setSelectedVerse(null);
+    playFrom(verse);
+    scrollToVerse(verse);
   };
 
   // Play carries on from where listening got to; only a fresh chapter (or one

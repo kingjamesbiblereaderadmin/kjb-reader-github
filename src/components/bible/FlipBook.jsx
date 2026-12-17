@@ -320,7 +320,17 @@ export default React.forwardRef(function FlipBook({
     const restored = resolveBookPage(saved, {
       layout: positionLayoutRef.current, count, step, offset, minimum, pageOf,
     });
+    // A fresh verse navigation (including a search result) must choose its
+    // opening spread during layout, not rely on a later animated turn. This
+    // avoids the first-page flash and prevents the initial layout commit from
+    // winning a race against the verse jump.
+    const requestedVersePage = isNew && jumpVerse != null
+      ? pageOf(`[data-fbv="${parseInt(jumpVerse, 10)}"], [data-fbv-tail="${parseInt(jumpVerse, 10)}"]`)
+      : null;
     const nextPage = (() => {
+      if (requestedVersePage != null) {
+        return Math.max(minimum, Math.min(offset + Math.floor((Math.min(requestedVersePage, count - 1) - offset) / step) * step, lastStart));
+      }
       if (restored != null) return restored;
       if (isNew) return toEnd ? lastStart : Math.min(pendingStart, count - 1);
       // Reflow keeps the visible fragment, or the spoken word during playback.
@@ -344,7 +354,7 @@ export default React.forwardRef(function FlipBook({
     if (isNew) { landOnEndRef.current = false; pendingPageRef.current = null; }
     setTurn(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flowSignature, loading, positionReady]);
+  }, [flowSignature, loading, positionReady, jumpVerse]);
 
   // The voice keeps the page while it reads: a turn by hand is a detour, and
   // the book goes back to the words being spoken once the sheet has landed.

@@ -619,6 +619,7 @@ export default function ReaderToolbar({
           onCopy={handleTapCopy}
           onShare={handleTapShare}
           onSave={handleTapSave}
+          onRead={listenAvailable ? () => window.dispatchEvent(new CustomEvent('kjb-read-from-here', { detail: { verse: tappedVerseNums[0] } })) : undefined}
           onClose={() => setTappedVerses(new Set())}
         />
       )}

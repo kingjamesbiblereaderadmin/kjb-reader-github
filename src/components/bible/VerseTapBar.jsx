@@ -1,12 +1,12 @@
 import React from 'react';
-import { Highlighter, Copy, Share2, Bookmark, X, ChevronDown } from 'lucide-react';
+import { Highlighter, Copy, Share2, Bookmark, X, ChevronDown, Play } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { HIGHLIGHT_COLORS } from '@/lib/highlightColors';
 
 // Slim action bar shown under the main reader toolbar when a single verse is
 // tapped in normal reading mode — replaces the old floating tap-anchored
 // popover so the options never risk overlapping the verse text or toolbar.
-export default function VerseTapBar({ label, isHighlighted, isSaved, copyFeedback, shareFeedback, saveFeedback, onToggleHighlight, onCopy, onShare, onSave, onClose }) {
+export default function VerseTapBar({ label, isHighlighted, isSaved, copyFeedback, shareFeedback, saveFeedback, onToggleHighlight, onCopy, onShare, onSave, onRead, onClose }) {
   return (
     <div className="mt-2 pt-2 border-t border-border flex items-center gap-2 overflow-x-auto scrollbar-hide">
       <span className="font-sans text-xs text-muted-foreground font-medium whitespace-nowrap">{label}</span>
@@ -40,6 +40,11 @@ export default function VerseTapBar({ label, isHighlighted, isSaved, copyFeedbac
       <button onClick={onSave} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent/20 text-foreground font-sans text-xs font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap">
         <Bookmark className="w-3.5 h-3.5" /> {saveFeedback ? 'Saved!' : (isSaved ? 'Saved' : 'Save')}
       </button>
+      {onRead && (
+        <button onClick={onRead} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-sans text-xs font-medium transition-all duration-200 hover:opacity-90 whitespace-nowrap" data-testid="verse-read-from-here-btn">
+          <Play className="w-3.5 h-3.5" /> Read from here
+        </button>
+      )}
       <button onClick={onClose} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent/20 text-foreground font-sans text-xs font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap">
         <X className="w-3.5 h-3.5" /> Close
       </button>
