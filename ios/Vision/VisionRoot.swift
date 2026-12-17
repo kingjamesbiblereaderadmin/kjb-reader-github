@@ -160,7 +160,7 @@ struct VisionTextView: View {
                         .buttonStyle(.plain)
                         .hoverEffect(.highlight)
                         .disabled(fontStep >= 6)
-                        Text(fontStep == 0 ? "Default" : "Step \(fontStep)")
+                        Text("Size \(fontStep + 3) of 9")
                             .kjbFont(16)
                             .foregroundStyle(.secondary)
                     }
@@ -828,7 +828,7 @@ struct VisionReader: View {
     }
 
     private func changeFont(_ step: Int) {
-        fontStep = min(4, max(-2, fontStep + step))
+        fontStep = min(6, max(-2, fontStep + step))
     }
 
     /// Owner 2026-12-04: one compact bar of small controls, pinned above the text
@@ -890,14 +890,14 @@ struct VisionReader: View {
 
             Divider().frame(height: 16)
 
-            Button { changeFont(-1) } label: { barIcon("minus") }
+            Button { changeFont(-1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
                 .help("Smaller text")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("-", modifiers: .command)
 
-            Button { changeFont(1) } label: { barIcon("plus") }
-                .disabled(fontStep >= 4)
+            Button { changeFont(1) } label: { barText("A+") }
+                .disabled(fontStep >= 6)
                 .help("Larger text")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("=", modifiers: .command)
@@ -913,9 +913,9 @@ struct VisionReader: View {
             // Owner 2026-12-05: the pace can be changed here, one step at a time,
             // and it is the same stored step the other platforms use.
             Button { speed = speed >= 4 ? 1 : speed + 1 } label: {
-                Text("\(speed)")
+                Label("\(speed)", systemImage: "speedometer")
                     .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 44, height: 44)
+                    .frame(minWidth: 64, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .help("Speed: \(min(4, max(1, speed))) of 4")
@@ -937,6 +937,12 @@ struct VisionReader: View {
 
     /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
     /// disc, so the pinch lands on the button it is aimed at.
+    private func barText(_ label: String) -> some View {
+        Text(label).font(.system(size: 17, weight: .semibold))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
     private func barIcon(_ name: String) -> some View {
         Image(systemName: name)
             .font(.system(size: 17, weight: .semibold))
