@@ -543,6 +543,7 @@ struct ReaderView: View {
                                           ? Color.gray.opacity(0.30) : Color.clear)
                             )
                             .padding(.horizontal, 2)
+                            .padding(.top, watchTestamentGapBefore(spokenIndex, key: key))
                             .id(spokenIndex)
                         }
                     }
