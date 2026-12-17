@@ -96,6 +96,10 @@ export const SENSE_IPA: Record<string, string> = {
   // offscouring and refuse" (Lamentations 3:45) — REF-yoos. The verb, "if they
   // refuse to take the cup", keeps the printed word and its buzz.
   'ref-use': 'ˈrɛfjuːs',
+  'reffyooss': 'ˈrɛfjuːs',
+  'blest': 'blɛst',
+  'curst': 'kɜːst',
+  'learnd': 'lɜːnd',
 };
 
 // Words whose AV sense never changes, so no context rule is needed: the printed

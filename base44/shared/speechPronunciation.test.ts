@@ -736,3 +736,40 @@ test('RP content-word evidence batch reaches the shared and native phoneme table
     assert.ok(speak(word).includes(phoneme(word,ipa)),word);
   }
 });
+
+test('PCE close, excuse, refuse, object and wind families use contextual RP pins', () => {
+  const pins = nativePronunciationTables().ipa;
+  const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
+  assert.equal(files.length,66);
+  const totals = {};
+  const cases = {
+    close: ref=>ref==='AMO:9:11'?'cloze':'close',
+    closest: ()=> 'closest',
+    excuse: ref=>['LUK:14:18','ROM:1:20'].includes(ref)?'ex-kyoos':'excuse',
+    refuse: ref=>['1SA:15:9','LAM:3:45','AMO:8:6'].includes(ref)?'reffyooss':'refuse',
+    object: ()=> 'ob-ject',
+    wind: ()=> 'wind',
+    winds: ()=> 'winds',
+    winding: ()=> 'winding',
+    wicked: ()=> 'wicked'
+  };
+  for(const file of files) {
+    const book = JSON.parse(readFileSync(new URL(file,folder),'utf8'));
+    for(let c=0;c<book.length;c++) for(const v of book[c]) {
+      if(!v.n || !v.t) continue;
+      const ref=file.slice(0,3)+':'+(c+1)+':'+v.n;
+      for(const [word,choose] of Object.entries(cases)) {
+        const count=[...normalizeSpeechText(v.t).matchAll(new RegExp('\\b'+word+'\\b','gi'))].length;
+        if(!count) continue;
+        const alias=choose(ref);
+        const tag=phoneme(alias,pins[alias]).toLowerCase();
+        assert.ok(pins[alias],ref+' '+alias);
+        assert.ok(speak(v.t).toLowerCase().split(tag).length-1>=count,ref+' '+word+' '+alias);
+        totals[word]=(totals[word]||0)+count;
+      }
+    }
+  }
+  assert.deepEqual(totals,{close:11,closest:1,excuse:3,refuse:26,object:1,wind:123,winds:23,winding:3,wicked:344});
+  for(const [word,ipa] of Object.entries({"reffyooss":"ˈrɛfjuːs","blest":"blɛst","curst":"kɜːst","learnd":"lɜːnd"})) assert.equal(pins[word],ipa,word);
+});

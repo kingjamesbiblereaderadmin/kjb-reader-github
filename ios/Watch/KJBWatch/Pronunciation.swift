@@ -44,7 +44,7 @@ enum Pronunciation {
         "sow", "soweth", "sowest", "sowed",
         "tear", "tears", "read", "readeth", "readest", "reading",
         "live", "wound", "wounds", "blessed", "blessedness",
-        "learned", "naked", "cursed", "aged", "crooked", "beloved", "use", "uses",
+        "learned", "naked", "cursed", "aged", "crooked", "beloved", "use", "uses", "close", "excuse", "refuse", "object",
     ]
 
     private static let modal: Set<String> = ["shall", "shalt", "will", "wilt", "would", "may", "might", "must", "can", "could", "should", "to", "let", "do", "doth", "dost", "didst"]
@@ -273,6 +273,15 @@ enum Pronunciation {
         case "use":
             return ["the", "a", "an", "any", "no", "other", "unclean", "natural", "master's", "necessary", "every", "of", "its", "their", "his", "her", "thy", "my", "our", "your"].contains(prev) ? "yoos" : "yooz"
         case "uses": return "yoos-es"
+        case "close":
+            return next == "up" && ["and", "to", "will", "shall", "then"].contains(prev) ? "cloze" : word
+        case "excuse":
+            return ["make", "made", "without"].contains(prev) ? "ex-kyoos" : word
+        case "refuse":
+            return preceding(#"\b(?:vile and|offscouring and)\s*$"#) || following(#"^\s+of the wheat\b"#) ? "reffyooss" : word
+        case "object":
+            return ["and", "to", "shall", "will", "may", "might", "can", "could", "would"].contains(prev) ? "ob-ject" : word
+
         // wound: an injury is woond, "wound about" is the past of wind
         case "wound":
             return following(#"^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b"#) ? "wownd" : "woond"

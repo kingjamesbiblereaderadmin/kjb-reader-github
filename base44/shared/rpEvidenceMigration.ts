@@ -2476,4 +2476,12 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "loud": "laʊd",
   "deborah": "ˈdɛbərə",
   "respite": "ˈrɛspɪt",
+  // PCE-context defaults; alternative senses are rewritten before this table is consulted.
+  "close": "kləʊs",
+  "excuse": "ɪkˈskjuːz",
+  "refuse": "rɪˈfjuːz",
+  "wind": "wɪnd",
+  "winds": "wɪndz",
+  "winding": "ˈwaɪndɪŋ",
+  "wicked": "ˈwɪkɪd",
 };

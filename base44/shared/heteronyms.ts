@@ -185,7 +185,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // ── excuse: "began to make excuse" is the noun (the hiss); "we excuse
     // ourselves unto you" is the verb and keeps the printed word. ──
     case 'excuse':
-      return /^(?:make|made)$/.test(prev) ? 'ex-kyoos' : word;
+      return /^(?:make|made|without)$/.test(prev) ? 'ex-kyoos' : word;
     // ── separate: "the separate place", "the separate cities" and "be ye
     // separate" are the adjective (SEP-uh-rut); "separate thyself", "shall
     // separate us" are the verb and keep the printed word. ──
