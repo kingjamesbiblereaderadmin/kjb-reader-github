@@ -3065,11 +3065,9 @@
     "enmishpats": "enˈmɪʃpəts",
     "enoch": "ˈiːnək",
     "enochs": "ˈiːnəks",
-    "enos": "ˈiːnəs",
     "enoses": "ˈiːnəsɪz",
     "enosh": "ˈiːnɒʃ",
     "enoshs": "ˈiːnɒʃɪz",
-    "enoss": "ˈiːnəsɪz",
     "enrich": "ɪnˈrɪtʃ",
     "enrichs": "ɪnˈrɪtʃɪz",
     "enrimmon": "enˈrɪmən",
@@ -11541,7 +11539,10 @@
     "doeth": "dooeth",
     "tear": "tair",
     "tears": "teerz",
-    "aged": "ay-jid"
+    "aged": "ay-jid",
+    "enos": "eenoss",
+    "enos's": "eenossiz",
+    "enos'": "eenoss"
   },
-  "revision": "p41"
+  "revision": "p42"
 }
