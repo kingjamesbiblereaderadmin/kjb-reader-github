@@ -316,3 +316,9 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 
 
 2026-12-17 superseding source policy: ordinary English pronunciation evidence must come from Wiktionary only. Do not use OED or its API/data for ordinary words. Biblical names remain a separate Oxford Self-Pronouncing Bible review; retain existing runtime corrections and archived approvals without certifying them as newly source-verified. The new canonical register has zero approvals following its reset. This supersedes earlier ordinary-word reference selections.
+
+## 2026-12-17 RP source backtrack — p42 checkpoint
+- Shared migration table contains 2310 distinct keyed IPA entries; this is a runtime inventory count, not a count of independently source/context-validated words or new listener approvals.
+- Wiktionary direct RP recheck: archer /ˈɑː.t͡ʃəː/ (https://en.wiktionary.org/wiki/archer), tender /ˈtɛn.dəː/ (https://en.wiktionary.org/wiki/tender), understanding /ʌndəˈstandɪŋ/ (https://en.wiktionary.org/wiki/understanding). Existing shared IPA matches after removing syllable and affricate notation. No replacement needed on this evidence; all-occurrence and device verification not newly performed.
+- Gopher wood (Genesis 6:14): https://en.wiktionary.org/wiki/gopher_wood identifies the Biblical sense but has no explicit IPA; https://en.wiktionary.org/wiki/gopher gives UK IPA for the separate animal/errand-word entry. Keep Biblical gopher out of automatic IPA migration; preserve current runtime fallback and mark pronunciation evidence unresolved. Do not transfer animal evidence into Biblical sense.
+- Speech regression push run 50084285428 passed for f16054c964ed72c28ccfad676bc7fe697b58ecd3. Evidence fetch run 50056406461 job completed successfully; no downloadable Actions artifacts returned in listing. Native build, listening, production deployment, and exhaustive semantic review remain unverified. No new listener approvals claimed.
