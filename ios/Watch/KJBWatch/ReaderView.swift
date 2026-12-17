@@ -184,6 +184,13 @@ struct ReaderView: View {
     var body: some View {
         VStack(spacing: 0) {
                 VStack(spacing: 2) {
+                    Button { dismiss() } label: {
+                        Label("Back", systemImage: "chevron.left")
+                            .font(.system(size: 12, weight: .medium))
+                            .frame(minHeight: 24)
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     // The book name and chapter sit above the player, in the
                     // strip and nowhere in the body of the text, and they step
                     // aside while a testament title page is the thing read.
@@ -206,8 +213,8 @@ struct ReaderView: View {
                     ))
             }
         }
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarBackButtonHidden(false)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
         // Owner 2026-12-04: leaving the reader, by the back button or by the
         // swipe, stops the voice. Opening the verse sheet is not leaving.
         .onAppear { readerVisible = true }
@@ -361,7 +368,7 @@ struct ReaderView: View {
     private var heading: some View {
         VStack(spacing: 0) {
             Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                .kjbFont(12, bold: true)
+                .kjbFont(16, bold: true)
                 // Owner 2026-12-05: the book name and the chapter light while
                 // the voice announces them, as the television's docked head
                 // does. In Psalm 119 the stanza name took the light instead, so
@@ -382,7 +389,7 @@ struct ReaderView: View {
             // Owner 2026-12-04: the chapter, the stanza and the subscript are
             // the book name's colour, not a faded grey.
             Text("Chapter \(place.chapter)")
-                .kjbFont(9)
+                .kjbFont(14)
                 .background(
                     RoundedRectangle(cornerRadius: 3)
                         .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
@@ -393,7 +400,7 @@ struct ReaderView: View {
             // showing the same stanza in both places during narration.
             if let stanza = currentStanza,
                !currentStanzaHeadingVisible {
-                Text(AttributedString.verse(stanza.uppercased(), size: size, face: face))
+                Text(AttributedString.verse(stanza.uppercased(), size: 12, face: face))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 1)
@@ -403,7 +410,7 @@ struct ReaderView: View {
             // instead of scrolling away, and the body of the text does not
             // repeat it. Bracketed words stay italic.
             if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                Text(AttributedString.frontMatter(sub, size: size, face: face))
+                Text(AttributedString.frontMatter(sub, size: 12, face: face))
                     // Apply the wash to the text itself, just like the book
                     // title above; layout and top spacing must not enlarge it.
                     .background(
@@ -1216,7 +1223,7 @@ struct ReaderView: View {
                 // Keep the printed heading in the chapter even after its name
                 // moves into the fixed strip. The strip is a position indicator,
                 // not a replacement for the Bible's printed stanza heading.
-                Text(AttributedString.verse(heading.uppercased(), size: size, face: face))
+                Text(AttributedString.verse(heading.uppercased(), size: 12, face: face))
                     // Match the book-title wash: highlight only the text's
                     // own bounds, before the row's full-width layout modifiers.
                     .background(
