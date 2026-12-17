@@ -1,0 +1,89 @@
+name: Wiktionary RP evidence backtrack
+
+on:
+  push:
+    branches: [audit/rp-evidence-backtrack-v1]
+    paths: ['.github/workflows/wiktionary-rp-backtrack.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: wiktionary-rp-backtrack-v1
+  cancel-in-progress: false
+
+jobs:
+  backtrack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      FIRST_COMMIT: 41fd4d7bfb304c681d25886e501457d68552632a
+      RESULTS: wiktionary-rp-backtrack-results
+      DIR: reports/pronunciation-audit
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test candidate and accent classification
+        run: python3 scripts/test-wiktionary-backtrack.py
+      - name: Load verified original and previous results
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin wiktionary-rp-evidence-results
+          git show "$FIRST_COMMIT:$DIR/wiktionary-rp-evidence.json" > "$DIR/wiktionary-rp-evidence.json"
+          git show "$FIRST_COMMIT:$DIR/wiktionary-rp-evidence-extras.json" > "$DIR/wiktionary-rp-evidence-extras.json"
+          if git ls-remote --exit-code --heads origin "$RESULTS" >/dev/null; then
+            git fetch origin "$RESULTS"
+            git checkout FETCH_HEAD -- "$DIR/wiktionary-rp-backtrack"
+          else
+            code=$?
+            test "$code" -eq 2
+          fi
+      - name: Consolidate existing evidence and verify complete inventory
+        run: python3 scripts/backtrack-wiktionary-evidence.py --source-commit "$FIRST_COMMIT" --offline
+      - name: Prepare checkpoint publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          cat > /tmp/save-rp-backtrack <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          TEMP=$(mktemp -d)
+          trap 'git worktree remove --force "$TEMP/result" >/dev/null 2>&1 || true; rm -rf "$TEMP"' EXIT
+          if git ls-remote --exit-code --heads origin "$RESULTS" >/dev/null; then
+            git fetch origin "$RESULTS"
+            git worktree add --detach "$TEMP/result" FETCH_HEAD
+          else
+            code=$?
+            test "$code" -eq 2
+            git worktree add --detach "$TEMP/result" "$FIRST_COMMIT"
+          fi
+          mkdir -p "$TEMP/result/$DIR/wiktionary-rp-backtrack"
+          for file in articles.json words.json summary.json; do
+            test -s "$DIR/wiktionary-rp-backtrack/$file"
+            cp "$DIR/wiktionary-rp-backtrack/$file" "$TEMP/result/$DIR/wiktionary-rp-backtrack/$file"
+          done
+          git -C "$TEMP/result" add -f "$DIR/wiktionary-rp-backtrack"
+          git -C "$TEMP/result" diff --cached --quiet || git -C "$TEMP/result" commit -m "Save RP/UK evidence backtrack checkpoint"
+          git -C "$TEMP/result" push origin "HEAD:refs/heads/$RESULTS"
+          git fetch origin "$RESULTS"
+          for file in articles.json words.json summary.json; do
+            git show "FETCH_HEAD:$DIR/wiktionary-rp-backtrack/$file" > "$TEMP/verified"
+            cmp "$DIR/wiktionary-rp-backtrack/$file" "$TEMP/verified"
+          done
+          echo "Verified all three saved outputs on $RESULTS"
+          SH
+          chmod +x /tmp/save-rp-backtrack
+          /tmp/save-rp-backtrack
+      - name: Fetch missing candidate titles without repeating saved lookups
+        env:
+          WIKIMEDIA_TOKEN: ${{ secrets.WIKIMEDIA_TOKEN }}
+        run: timeout --signal=INT --kill-after=120s 310m python3 scripts/backtrack-wiktionary-evidence.py --source-commit "$FIRST_COMMIT"
+      - name: Save and verify final or partial evidence
+        if: always()
+        run: |
+          test -x /tmp/save-rp-backtrack
+          /tmp/save-rp-backtrack
+          cat "$DIR/wiktionary-rp-backtrack/summary.json"
+          python3 -c 'import json,os,sys; s=json.load(open(os.environ["DIR"]+"/wiktionary-rp-backtrack/summary.json")); sys.exit(0 if s["complete"] else 2)'
