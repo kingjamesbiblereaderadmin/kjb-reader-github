@@ -765,9 +765,15 @@ struct VisionReader: View {
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
                     switch spoken {
+                    case .announcement:
+                        proxy.scrollTo("chapter-top", anchor: .top)
                     case .heading(let verse):
                         proxy.scrollTo(verse, anchor: .top)
                     case .verse(let verse):
+                        if verse == 1 {
+                            proxy.scrollTo("chapter-top", anchor: .top)
+                            return
+                        }
                         if let frame = viewport.rows[verse], pageHeight > 0,
                            frame.minY >= -1, frame.maxY <= pageHeight * 0.80 { return }
                         proxy.scrollTo(verse, anchor: .top)
