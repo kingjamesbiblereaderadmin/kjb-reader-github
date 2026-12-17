@@ -533,3 +533,33 @@ test('RP BATH vowels and write survive legacy short-A overrides', () => {
     assert.ok(speak(word).includes(phoneme(word, ipa)), word);
   }
 });
+
+// All bow/lead references were compared with the bundled PCE; the noun and verb cannot share a dictionary-first reading.
+test('bow and lead select the correct contextual whole-word phonemes in every PCE verse', () => {
+  const weapon = new Set(["GEN:9:13","GEN:9:14","GEN:9:16","GEN:27:3","GEN:48:22","GEN:49:24","JOS:24:12","1SA:18:4","2SA:1:18","2SA:1:22","2SA:22:35","1KI:22:34","2KI:6:22","2KI:9:24","2KI:13:15","2KI:13:16","1CH:5:18","1CH:12:2","2CH:17:17","2CH:18:33","JOB:20:24","JOB:29:20","PSA:7:12","PSA:11:2","PSA:18:34","PSA:37:14","PSA:44:6","PSA:46:9","PSA:58:7","PSA:76:3","PSA:78:57","ISA:21:15","ISA:41:2","ISA:66:19","JER:6:23","JER:9:3","JER:46:9","JER:49:35","JER:50:14","JER:50:29","JER:50:42","JER:51:3","LAM:2:4","LAM:3:12","EZK:1:28","EZK:39:3","HOS:1:5","HOS:1:7","HOS:2:18","HOS:7:16","AMO:2:15","HAB:3:9","ZEC:9:10","ZEC:9:13","ZEC:10:4","REV:6:2"]);
+  const metal = new Set(["EXO:15:10","NUM:31:22","JOB:19:24","JER:6:29","EZK:22:18","EZK:22:20","EZK:27:12","ZEC:5:7","ZEC:5:8"]);
+  const folder = new URL('../../ios/Watch/KJBWatch/bible/', import.meta.url);
+  const files = readdirSync(folder).filter(name => /^[A-Z0-9]{3}\.json$/.test(name));
+  assert.equal(files.length, 66);
+  const totals = {bow:0,lead:0};
+  const pins = nativePronunciationTables().ipa;
+  for (const [alias,ipa] of Object.entries({"boh":"bəʊ","bohz":"bəʊz","boughd":"baʊd","bougheth":"ˈbaʊɪθ","bough-ith":"ˈbaʊɪθ","boughing":"ˈbaʊɪŋ","tair":"tɛə","ay-jid":"ˈeɪdʒɪd"})) assert.equal(pins[alias],ipa,alias);
+  for(const file of files) {
+    const book = JSON.parse(readFileSync(new URL(file,folder),'utf8'));
+    for(let c=0;c<book.length;c++) for(const v of book[c]) {
+      if(!v.n || !v.t) continue;
+      const ref = file.slice(0,3)+':'+(c+1)+':'+v.n;
+      const source = normalizeSpeechText(v.t);
+      for (const [word,expected,pattern] of [['bow',weapon.has(ref)?'boh':'bough',/\\b(?:boh|bough)\\b/gi],['lead',metal.has(ref)?'led':'leed',/\\b(?:led|leed)\\b/gi]]) {
+        const count = [...source.matchAll(new RegExp('\\b'+word+'\\b','gi'))].length;
+        if(!count) continue;
+        totals[word] += count;
+        // Printed 'led' or 'bough' can share the output spelling, so ensure the selected reading is present at least once per target occurrence.
+        const actual = [...speechText(v.t).text.matchAll(pattern)].map(m=>m[0].toLowerCase());
+        assert.ok(actual.filter(a=>a===expected).length >= count, ref+' '+word+' '+actual);
+        assert.ok(speak(v.t).toLowerCase().includes(phoneme(expected,pins[expected]).toLowerCase()),ref+' '+expected);
+      }
+    }
+  }
+  assert.deepEqual(totals,{bow:99,lead:60});
+});

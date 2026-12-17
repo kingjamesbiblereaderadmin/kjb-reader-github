@@ -238,29 +238,25 @@ enum Pronunciation {
             return ["coal", "coals", "ox", "goat"].contains(next) ? "lyve" : "liv"
         // lead: the metal is led, the verb is leed
         case "lead":
+            if next == "captive" { return "leed" }
+            if preceding(#"\b(?:gold|silver|brass|iron|tin|pen|weight|talent)\b[^.!?;:]{0,90}$"#) { return "led" }
+            if prev == "the" || preceding(#"\biron pen and\s*$"#) { return "led" }
             if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }
-            if next == "in", next2 == "the" { return "led" }
-            if next == "and", ["tin", "brass", "iron", "silver"].contains(next2) { return "led" }
             if ["and", "or"].contains(prev),
-               !["the", "a", "an", "his", "her", "their", "thy", "my", "your", "our", "them", "me", "thee", "you", "him", "it", "us", "forth", "away", "up", "out", "into", "unto", "to", "through", "in", "about"].contains(next) {
-                return "led"
-            }
+               !["the", "a", "an", "his", "her", "their", "thy", "my", "your", "our", "them", "me", "thee", "you", "him", "it", "us", "forth", "away", "up", "out", "into", "unto", "to", "through", "in", "about"].contains(next) { return "led" }
             return "leed"
         case "leadeth", "leadest", "leading", "leads":
             return "leed" + String(word.dropFirst(4))
-        // bow: bending is bough, the weapon and the rainbow are boh
+        // Bow: same source-context rules as the shared TypeScript path.
         case "bow":
-            // The weapon is "boh"; bending is "bough". In the KJB the
-            // unmarked noun is much more common, so do not default to the verb.
-            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves",
-                "myself", "ourselves", "thy", "thine", "his", "her", "their", "unto", "to",
-                "before", "at"].contains(next) { return "bough" }
+            if preceding(#"\b(?:bent|bendeth|draw)\s+(?:their|his|the)\s*$"#) || prev == "by" { return "boh" }
+            if following(#"^\s+and\s+(?:arrows|spear|shield)\b"#) { return "boh" }
+            if ["bent", "battle", "deceitful"].contains(prev) { return "boh" }
+            if ["down", "yourselves", "yourself", "thyself", "himself", "themselves", "unto", "to", "before"].contains(next) { return "bough" }
             if next == "the", ["knee", "knees"].contains(next2) { return "bough" }
-            if next == "the", ["head", "face", "neck"].contains(next2) { return "bough" }
-            if ["i", "we", "they", "he", "she", "thou", "ye"].contains(prev) { return "bough" }
-            return "boh"
-        case "bows":
-            return ["down", "before", "unto", "to"].contains(next) ? "boughz" : "bohz"
+            if ["my", "his", "her", "their", "thy", "our", "your", "the", "a", "this", "that", "with", "whose"].contains(prev) { return "boh" }
+            return "bough"
+        case "bows": return "bohz"
         case "bowed": return "boughd"
         case "boweth", "bowing": return "bough" + String(word.dropFirst(3))
         // sow: scattering seed is soh, the pig is sau

@@ -34,8 +34,16 @@ export const SENSE_IPA: Record<string, string> = {
   'leeds': 'liːdz',
   'leed': 'liːd',
   'led': 'lɛd',
+  // Bow noun and bending verb: distinct whole-word phonemes; inflections follow their roots.
+  'boh': 'bəʊ',
+  'bohz': 'bəʊz',
+  'boughd': 'baʊd',
+  'bougheth': 'ˈbaʊɪθ',
+  'bough-ith': 'ˈbaʊɪθ',
+  'boughing': 'ˈbaʊɪŋ',
+  'ay-jid': 'ˈeɪdʒɪd',
   'teerz': 'tɪəz',
-  'tair': 'teə',
+  'tair': 'tɛə',
   // Context-selected British readings, rechecked against Wiktionary read, sow, wound and live.
   'reed': 'riːd',
   'red': 'rɛd',
