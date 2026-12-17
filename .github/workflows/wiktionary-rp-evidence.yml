@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "words = first pass over the word list; roots = second pass for unresolved words (needs a finished words run)"
+        description: "words = first pass over the word list; roots = second pass for unresolved words (needs a finished words run); hyphens = the 266 hyphenated names"
         type: choice
-        options: [words, roots]
+        options: [words, roots, hyphens]
         default: words
       sample:
         description: "words mode only: sample N words (0 = full run). Samples go to a separate branch."
@@ -47,6 +47,8 @@ jobs:
           if [ -z "$WIKIMEDIA_TOKEN" ]; then echo "Add repo secret WIKIMEDIA_TOKEN"; exit 1; fi
           if [ "$MODE" = "roots" ]; then
             timeout 320m node scripts/fetch-wiktionary-roots.mjs
+          elif [ "$MODE" = "hyphens" ]; then
+            timeout 320m node scripts/fetch-wiktionary-hyphens.mjs
           elif [ "$SAMPLE" != "0" ]; then
             timeout 320m node scripts/fetch-wiktionary-rp.mjs --sample "$SAMPLE"
           else
@@ -62,6 +64,6 @@ jobs:
           mkdir -p /tmp/out && cp -r reports/pronunciation-audit/wiktionary-* /tmp/out/ 2>/dev/null || true
           git checkout -q -f -B "$BR" "$BASE"
           cp -r /tmp/out/. reports/pronunciation-audit/ 2>/dev/null || true
-          git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-rp-roots.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
+          git add reports/pronunciation-audit/wiktionary-rp-evidence.json reports/pronunciation-audit/wiktionary-rp-roots.json reports/pronunciation-audit/wiktionary-rp-hyphens.json reports/pronunciation-audit/wiktionary-raw-sample 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Wiktionary RP evidence run ($MODE)"
           git push -f origin "$BR"
