@@ -14,6 +14,7 @@ export async function speechSourceInventory() {
     // The testament title page is read out before the book's name.
     add(`${code}:0:title`, 'titlePage', TITLE_PAGE_TEXT[code]);
     add(`${code}:0:book-full`, 'bookTitle', NAME_TO_FULL[book] || book);
+    add(`${code}:0:book-short`, 'bookName', book);
     for (const [chapter, verses] of Object.entries(bible[book] || {})) {
       if (!Array.isArray(verses)) continue;
       chapters += 1;
