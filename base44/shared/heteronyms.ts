@@ -286,7 +286,8 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // 7:27 said "their DEZ-erts".
   const source = joined
     .replace(/\b(their\s+)deserts\b/gi, '$1desserts')
-    .replace(/\b(their\s+)desert\b/gi, '$1dessert');
+    .replace(/\b(their\s+)desert\b/gi, '$1dessert')
+    .replace(/\bdesert(s?)\b/gi, 'dezert$1');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
     // An explicit dictionary pin must survive this earlier legacy respeller.
@@ -339,7 +340,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|desserts?|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|desserts?|dezerts?|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;
