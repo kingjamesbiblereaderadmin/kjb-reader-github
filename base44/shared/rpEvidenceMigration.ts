@@ -1,6 +1,3 @@
-// British IPA evidence from completed Wiktionary run 50056406461, attempt 2.
-// Conservative first pass: one English etymology and one distinct labelled phonemic reading.
-// Context-sensitive and ambiguous entries are excluded pending occurrence review.
 export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "abase": "əˈbeɪs",
   "abased": "əˈbeɪst",
@@ -1807,5 +1804,6 @@ export const RP_EVIDENCE_MIGRATION: Record<string, string> = {
   "youngest": "ˈjʌŋɡɪst",
   "zaza": "ˈzɑːzɑː",
   "zealous": "ˈzɛləs",
-  "zoar": "ˈzəʊɑː"
+  "zoar": "ˈzəʊɑː",
+  "affect": "əˈfɛkt"
 };
