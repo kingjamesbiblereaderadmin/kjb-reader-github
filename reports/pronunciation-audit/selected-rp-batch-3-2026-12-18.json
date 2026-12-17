@@ -1,0 +1,2234 @@
+{
+  "schema": 1,
+  "sourceCommit": "41fd4d7b",
+  "classification": "Selected direct and derived readings; semantic and device playback certification incomplete.",
+  "direct": 136,
+  "derived": 61,
+  "inventoryOccurrences": 2260,
+  "entries": [
+    {
+      "word": "carriest",
+      "ipa": "ˈkærɪɪst",
+      "root": "carry",
+      "rootRp": [
+        "/ˈkæɹi/",
+        "/ˈkaɹɪj/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/carry",
+      "wordSource": "https://en.wiktionary.org/wiki/carriest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "carrieth",
+      "ipa": "ˈkærɪɪθ",
+      "root": "carry",
+      "rootRp": [
+        "/ˈkæɹi/",
+        "/ˈkaɹɪj/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/carry",
+      "wordSource": "https://en.wiktionary.org/wiki/carrieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "causest",
+      "ipa": "ˈkɔːzɪst",
+      "root": "cause",
+      "rootRp": [
+        "/kɔːz/",
+        "/koːz/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/cause",
+      "wordSource": "https://en.wiktionary.org/wiki/causest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "changest",
+      "ipa": "ˈtʃeɪndʒɪst",
+      "root": "change",
+      "rootRp": [
+        "/ˈt͡ʃeɪnd͡ʒ/",
+        "/ˈt͡ʃɛjnd͡ʒ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/change",
+      "wordSource": "https://en.wiktionary.org/wiki/changest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "consulteth",
+      "ipa": "kənˈsʌltɪθ",
+      "root": "consult",
+      "rootRp": [
+        "/ˈkɒnsʌlt/",
+        "/kənˈsʌlt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/consult",
+      "wordSource": "https://en.wiktionary.org/wiki/consulteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "consumeth",
+      "ipa": "kənˈsjuːmɪθ",
+      "root": "consume",
+      "rootRp": [
+        "/kənˈsjuːm/",
+        "/kənˈʃuːm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/consume",
+      "wordSource": "https://en.wiktionary.org/wiki/consumeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "converteth",
+      "ipa": "kənˈvɜːtɪθ",
+      "root": "convert",
+      "rootRp": [
+        "/ˈkɒn.vət/",
+        "/kənˈvɜːt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/convert",
+      "wordSource": "https://en.wiktionary.org/wiki/converteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "dasheth",
+      "ipa": "ˈdæʃɪθ",
+      "root": "dash",
+      "rootRp": [
+        "/ˈdæʃ/",
+        "/ˈdaʃ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/dash",
+      "wordSource": "https://en.wiktionary.org/wiki/dasheth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "directeth",
+      "ipa": "dɪˈrɛktɪθ",
+      "root": "direct",
+      "rootRp": [
+        "/daɪˈɹɛkt/",
+        "/dɪˈɹɛkt/",
+        "/dəˈɹɛkt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/direct",
+      "wordSource": "https://en.wiktionary.org/wiki/directeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "discerneth",
+      "ipa": "dɪˈsɜːnɪθ",
+      "root": "discern",
+      "rootRp": [
+        "/dɪˈsɜːn/",
+        "/dɪˈzɜːn/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/discern",
+      "wordSource": "https://en.wiktionary.org/wiki/discerneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "disguiseth",
+      "ipa": "dɪsˈɡaɪzɪθ",
+      "root": "disguise",
+      "rootRp": [
+        "/dɪsˈɡaɪz/",
+        "/dɪzˈɡaɪz/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/disguise",
+      "wordSource": "https://en.wiktionary.org/wiki/disguiseth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "distributeth",
+      "ipa": "dɪˈstrɪbjuːtɪθ",
+      "root": "distribute",
+      "rootRp": [
+        "/dɪˈstɹɪbjuːt/",
+        "/ˈdɪstɹɪbjuːt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/distribute",
+      "wordSource": "https://en.wiktionary.org/wiki/distributeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "draweth",
+      "ipa": "ˈdrɔːɪθ",
+      "root": "draw",
+      "rootRp": [
+        "/dɹɔː/",
+        "/dɹoː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/draw",
+      "wordSource": "https://en.wiktionary.org/wiki/draweth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 12,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "dresseth",
+      "ipa": "ˈdrɛsɪθ",
+      "root": "dress",
+      "rootRp": [
+        "/dɹes/",
+        "/dɹɛs/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/dress",
+      "wordSource": "https://en.wiktionary.org/wiki/dresseth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "entreateth",
+      "ipa": "ɪnˈtriːtɪθ",
+      "root": "entreat",
+      "rootRp": [
+        "/ɪnˈtɹiːt/",
+        "/ɛn-/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/entreat",
+      "wordSource": "https://en.wiktionary.org/wiki/entreateth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "escapeth",
+      "ipa": "ɪˈskeɪpɪθ",
+      "root": "escape",
+      "rootRp": [
+        "/ɪˈskeɪp/",
+        "/ɪk-/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/escape",
+      "wordSource": "https://en.wiktionary.org/wiki/escapeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "exaltest",
+      "ipa": "ɪɡˈzɔːltɪst",
+      "root": "exalt",
+      "rootRp": [
+        "/ɪɡˈzɒlt/",
+        "/ɪɡˈzɔːlt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/exalt",
+      "wordSource": "https://en.wiktionary.org/wiki/exaltest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "exhorteth",
+      "ipa": "ɪɡˈzɔːtɪθ",
+      "root": "exhort",
+      "rootRp": [
+        "/ɛɡˈzɔːt/",
+        "/ɪɡˈzɔːt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/exhort",
+      "wordSource": "https://en.wiktionary.org/wiki/exhorteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "findest",
+      "ipa": "ˈfaɪndɪst",
+      "root": "find",
+      "rootRp": [
+        "/ˈfɑjnd/",
+        "/ˈfaɪ̯nd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/find",
+      "wordSource": "https://en.wiktionary.org/wiki/findest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "findeth",
+      "ipa": "ˈfaɪndɪθ",
+      "root": "find",
+      "rootRp": [
+        "/ˈfɑjnd/",
+        "/ˈfaɪ̯nd/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/find",
+      "wordSource": "https://en.wiktionary.org/wiki/findeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 27,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "forgettest",
+      "ipa": "fəˈɡɛtɪst",
+      "root": "forget",
+      "rootRp": [
+        "/fəˈɡɛt/",
+        "/fɔːˈɡɛt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/forget",
+      "wordSource": "https://en.wiktionary.org/wiki/forgettest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "forgetteth",
+      "ipa": "fəˈɡɛtɪθ",
+      "root": "forget",
+      "rootRp": [
+        "/fəˈɡɛt/",
+        "/fɔːˈɡɛt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/forget",
+      "wordSource": "https://en.wiktionary.org/wiki/forgetteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "formeth",
+      "ipa": "ˈfɔːmɪθ",
+      "root": "form",
+      "rootRp": [
+        "/fɔːm/",
+        "/foːm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/form",
+      "wordSource": "https://en.wiktionary.org/wiki/formeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "forsaketh",
+      "ipa": "fəˈseɪkɪθ",
+      "root": "forsake",
+      "rootRp": [
+        "/fɔːˈseɪk/",
+        "/fə-/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/forsake",
+      "wordSource": "https://en.wiktionary.org/wiki/forsaketh",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 6,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "gatherest",
+      "ipa": "ˈɡæðərɪst",
+      "root": "gather",
+      "rootRp": [
+        "/ˈɡæðə/",
+        "/ˈɡaðə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/gather",
+      "wordSource": "https://en.wiktionary.org/wiki/gatherest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "gathereth",
+      "ipa": "ˈɡæðərɪθ",
+      "root": "gather",
+      "rootRp": [
+        "/ˈɡæðə/",
+        "/ˈɡaðə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/gather",
+      "wordSource": "https://en.wiktionary.org/wiki/gathereth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 17,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "gloriest",
+      "ipa": "ˈɡlɔːrɪɪst",
+      "root": "glory",
+      "rootRp": [
+        "/ˈɡlɔː.ɹi/",
+        "/ˈɡloː.ɹɪj/",
+        "/ˈɡlɔəɹɪ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/glory",
+      "wordSource": "https://en.wiktionary.org/wiki/gloriest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "glorieth",
+      "ipa": "ˈɡlɔːrɪɪθ",
+      "root": "glory",
+      "rootRp": [
+        "/ˈɡlɔː.ɹi/",
+        "/ˈɡloː.ɹɪj/",
+        "/ˈɡlɔəɹɪ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/glory",
+      "wordSource": "https://en.wiktionary.org/wiki/glorieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "groaneth",
+      "ipa": "ˈɡrəʊnɪθ",
+      "root": "groan",
+      "rootRp": [
+        "/ˈɡɹəʊ̯n/",
+        "/ˈɡɹɵ̞ʊ̯n/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/groan",
+      "wordSource": "https://en.wiktionary.org/wiki/groaneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "groweth",
+      "ipa": "ˈɡrəʊɪθ",
+      "root": "grow",
+      "rootRp": [
+        "/ˈɡɹəʊ/",
+        "/ˈɡɹɵ̞ʊ/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/grow",
+      "wordSource": "https://en.wiktionary.org/wiki/groweth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 14,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "looseth",
+      "ipa": "ˈluːsɪθ",
+      "root": "loose",
+      "rootRp": [
+        "/luːs/",
+        "/lʉws/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/loose",
+      "wordSource": "https://en.wiktionary.org/wiki/looseth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "observest",
+      "ipa": "əbˈzɜːvɪst",
+      "root": "observe",
+      "rootRp": [
+        "/əbˈzɜːv/",
+        "/ɒbˈzɜːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/observe",
+      "wordSource": "https://en.wiktionary.org/wiki/observest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "observeth",
+      "ipa": "əbˈzɜːvɪθ",
+      "root": "observe",
+      "rootRp": [
+        "/əbˈzɜːv/",
+        "/ɒbˈzɜːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/observe",
+      "wordSource": "https://en.wiktionary.org/wiki/observeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "oughtest",
+      "ipa": "ˈɔːtɪst",
+      "root": "ought",
+      "rootRp": [
+        "/ɔːt/",
+        "/oːt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/ought",
+      "wordSource": "https://en.wiktionary.org/wiki/oughtest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "performeth",
+      "ipa": "pəˈfɔːmɪθ",
+      "root": "perform",
+      "rootRp": [
+        "/pəˈfɔːm/",
+        "/pɹɪˈfɔːm/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/perform",
+      "wordSource": "https://en.wiktionary.org/wiki/performeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "pitieth",
+      "ipa": "ˈpɪtɪɪθ",
+      "root": "pity",
+      "rootRp": [
+        "/ˈpɪti/",
+        "/ˈpɪtɪj/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/pity",
+      "wordSource": "https://en.wiktionary.org/wiki/pitieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "preparest",
+      "ipa": "prɪˈpɛərɪst",
+      "root": "prepare",
+      "rootRp": [
+        "/pɹɪˈpɛə/",
+        "/pɹɪˈpɛː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prepare",
+      "wordSource": "https://en.wiktionary.org/wiki/preparest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "prepareth",
+      "ipa": "prɪˈpɛərɪθ",
+      "root": "prepare",
+      "rootRp": [
+        "/pɹɪˈpɛə/",
+        "/pɹɪˈpɛː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prepare",
+      "wordSource": "https://en.wiktionary.org/wiki/prepareth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "procureth",
+      "ipa": "prəˈkjʊərɪθ",
+      "root": "procure",
+      "rootRp": [
+        "/pɹəˈkjʊə/",
+        "/pɹəˈkjɔː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/procure",
+      "wordSource": "https://en.wiktionary.org/wiki/procureth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "proveth",
+      "ipa": "ˈpruːvɪθ",
+      "root": "prove",
+      "rootRp": [
+        "/ˈpɹuːv/",
+        "/ˈpɹʉwv/",
+        "/pɹəʊv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/prove",
+      "wordSource": "https://en.wiktionary.org/wiki/proveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "purifieth",
+      "ipa": "ˈpjʊərɪfaɪɪθ",
+      "root": "purify",
+      "rootRp": [
+        "/ˈpjʊəɹɪfaɪ/",
+        "/ˈpjɔːɹɪfaɪ/",
+        "/ˈpjɵːɹɪfɑj/",
+        "/ˈpjoːɹɪfɑj/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/purify",
+      "wordSource": "https://en.wiktionary.org/wiki/purifieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "pursueth",
+      "ipa": "pəˈsjuːɪθ",
+      "root": "pursue",
+      "rootRp": [
+        "/pəˈsjuː/",
+        "/pəˈʃuː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/pursue",
+      "wordSource": "https://en.wiktionary.org/wiki/pursueth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 8,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "puttest",
+      "ipa": "ˈpʊtɪst",
+      "root": "put",
+      "rootRp": [
+        "/pʊt/",
+        "/pɵt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/put",
+      "wordSource": "https://en.wiktionary.org/wiki/puttest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "putteth",
+      "ipa": "ˈpʊtɪθ",
+      "root": "put",
+      "rootRp": [
+        "/pʊt/",
+        "/pɵt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/put",
+      "wordSource": "https://en.wiktionary.org/wiki/putteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 30,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "rejecteth",
+      "ipa": "rɪˈdʒɛktɪθ",
+      "root": "reject",
+      "rootRp": [
+        "/ɹɪˈd͡ʒɛkt/",
+        "/ˈɹiːd͡ʒɛkt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reject",
+      "wordSource": "https://en.wiktionary.org/wiki/rejecteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "renewest",
+      "ipa": "rɪˈnjuːɪst",
+      "root": "renew",
+      "rootRp": [
+        "/ɹɪˈnjuː/",
+        "/ɹɪˈnjʉw/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/renew",
+      "wordSource": "https://en.wiktionary.org/wiki/renewest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "reproveth",
+      "ipa": "rɪˈpruːvɪθ",
+      "root": "reprove",
+      "rootRp": [
+        "/ɹɪˈpɹuːv/",
+        "/ɹiːˈpɹuːv/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/reprove",
+      "wordSource": "https://en.wiktionary.org/wiki/reproveth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "resisteth",
+      "ipa": "rɪˈzɪstɪθ",
+      "root": "resist",
+      "rootRp": [
+        "/ɹɪˈzɪst/",
+        "/ɹəˈzɪst/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/resist",
+      "wordSource": "https://en.wiktionary.org/wiki/resisteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "saluteth",
+      "ipa": "səˈluːtɪθ",
+      "root": "salute",
+      "rootRp": [
+        "/səˈl(j)uːt/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/salute",
+      "wordSource": "https://en.wiktionary.org/wiki/saluteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 5,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "strengtheneth",
+      "ipa": "ˈstrɛŋθənɪθ",
+      "root": "strengthen",
+      "rootRp": [
+        "/ˈstɹɛŋ(k)θən/",
+        "/ˈstɹɛnθən/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/strengthen",
+      "wordSource": "https://en.wiktionary.org/wiki/strengtheneth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 7,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "subdueth",
+      "ipa": "səbˈdjuːɪθ",
+      "root": "subdue",
+      "rootRp": [
+        "/səbˈdjuː/",
+        "/səbˈdʒuː/",
+        "/sʌb-/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/subdue",
+      "wordSource": "https://en.wiktionary.org/wiki/subdueth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 3,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "tasteth",
+      "ipa": "ˈteɪstɪθ",
+      "root": "taste",
+      "rootRp": [
+        "/teɪst/",
+        "/tɛjst/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/taste",
+      "wordSource": "https://en.wiktionary.org/wiki/tasteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "tempteth",
+      "ipa": "ˈtɛmptɪθ",
+      "root": "tempt",
+      "rootRp": [
+        "/tɛm(p)t/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/tempt",
+      "wordSource": "https://en.wiktionary.org/wiki/tempteth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "troublest",
+      "ipa": "ˈtrʌbəlɪst",
+      "root": "trouble",
+      "rootRp": [
+        "/ˈt͡ʃɹʌbəl/",
+        "/ˈtɹʌbəl/",
+        "/ʌ/",
+        "/ə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/trouble",
+      "wordSource": "https://en.wiktionary.org/wiki/troublest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "troubleth",
+      "ipa": "ˈtrʌbəlɪθ",
+      "root": "trouble",
+      "rootRp": [
+        "/ˈt͡ʃɹʌbəl/",
+        "/ˈtɹʌbəl/",
+        "/ʌ/",
+        "/ə/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/trouble",
+      "wordSource": "https://en.wiktionary.org/wiki/troubleth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 10,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "understandest",
+      "ipa": "ˌʌndəˈstændɪst",
+      "root": "understand",
+      "rootRp": [
+        "/ˌʌndəˈstænd/",
+        "/ˌʌndəˈstand/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/understand",
+      "wordSource": "https://en.wiktionary.org/wiki/understandest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "understandeth",
+      "ipa": "ˌʌndəˈstændɪθ",
+      "root": "understand",
+      "rootRp": [
+        "/ˌʌndəˈstænd/",
+        "/ˌʌndəˈstand/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/understand",
+      "wordSource": "https://en.wiktionary.org/wiki/understandeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 11,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "valuest",
+      "ipa": "ˈvæljuːɪst",
+      "root": "value",
+      "rootRp": [
+        "/ˈvæl.juː/",
+        "/ˈvæljəbəl/",
+        "/ˈval.jʉw/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/value",
+      "wordSource": "https://en.wiktionary.org/wiki/valuest",
+      "suffixSource": "https://en.wiktionary.org/wiki/-est",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "weareth",
+      "ipa": "ˈwɛərɪθ",
+      "root": "wear",
+      "rootRp": [
+        "/wɛə/",
+        "/wɛː/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/wear",
+      "wordSource": "https://en.wiktionary.org/wiki/weareth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 1,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "wearieth",
+      "ipa": "ˈwɪərɪɪθ",
+      "root": "weary",
+      "rootRp": [
+        "/ˈwɪə̯ɹi/",
+        "/ˈwɪːɹɪj/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/weary",
+      "wordSource": "https://en.wiktionary.org/wiki/wearieth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 2,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "withholdeth",
+      "ipa": "wɪθˈhəʊldɪθ",
+      "root": "withhold",
+      "rootRp": [
+        "/wɪθˈhəʊld/",
+        "/wɪðˈhəʊld/"
+      ],
+      "rootSource": "https://en.wiktionary.org/wiki/withhold",
+      "wordSource": "https://en.wiktionary.org/wiki/withholdeth",
+      "suffixSource": "https://en.wiktionary.org/wiki/-eth",
+      "inventoryOccurrences": 4,
+      "classification": "derived from labelled root and regular suffix; not directly attested whole form"
+    },
+    {
+      "word": "brown",
+      "ipa": "braʊn",
+      "sourceRp": [
+        "/bɹaʊ̯n/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/brown",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "carbuncle",
+      "ipa": "ˈkɑːbʌŋkl̩",
+      "sourceRp": [
+        "/ˈkɑː.bʌŋ.kl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/carbuncle",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "care",
+      "ipa": "kɛə",
+      "sourceRp": [
+        "/kɛə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/care",
+      "inventoryOccurrences": 20,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "certainly",
+      "ipa": "ˈsɜːtn̩li",
+      "sourceRp": [
+        "/ˈsɜː.tn̩.li/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/certainly",
+      "inventoryOccurrences": 31,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "certainty",
+      "ipa": "ˈsɜːtn̩ti",
+      "sourceRp": [
+        "/ˈsɜːtn̩ti/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/certainty",
+      "inventoryOccurrences": 7,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "cheerful",
+      "ipa": "ˈtʃɪəfl̩",
+      "sourceRp": [
+        "/ˈt͡ʃɪəfl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/cheerful",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "choose",
+      "ipa": "tʃuːz",
+      "sourceRp": [
+        "/t͡ʃuːz/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/choose",
+      "inventoryOccurrences": 59,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "chronicles",
+      "ipa": "ˈkrɒnɪkl̩z",
+      "sourceRp": [
+        "/ˈkɹɒnɪkl̩z/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/chronicles",
+      "inventoryOccurrences": 38,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "circuit",
+      "ipa": "ˈsɜːkɪt",
+      "sourceRp": [
+        "/ˈsɜː.kɪt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/circuit",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "clearer",
+      "ipa": "ˈklɪərə",
+      "sourceRp": [
+        "/ˈklɪəɹə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/clearer",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "clouds",
+      "ipa": "ˈklaʊdz",
+      "sourceRp": [
+        "/ˈklaʊ̯dz/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/clouds",
+      "inventoryOccurrences": 49,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "cockle",
+      "ipa": "ˈkɒkl̩",
+      "sourceRp": [
+        "/ˈkɒkl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/cockle",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "coffin",
+      "ipa": "ˈkɒfɪn",
+      "sourceRp": [
+        "/ˈkɒfɪn/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/coffin",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "coral",
+      "ipa": "ˈkɒrəl",
+      "sourceRp": [
+        "/ˈkɒɹəl/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/coral",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "count",
+      "ipa": "kaʊnt",
+      "sourceRp": [
+        "/kaʊnt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/count",
+      "inventoryOccurrences": 26,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "course",
+      "ipa": "kɔːs",
+      "sourceRp": [
+        "/kɔːs/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/course",
+      "inventoryOccurrences": 35,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "cousin",
+      "ipa": "ˈkʌzn̩",
+      "sourceRp": [
+        "/ˈkʌzn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/cousin",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "cud",
+      "ipa": "kʌd",
+      "sourceRp": [
+        "/kʌd/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/cud",
+      "inventoryOccurrences": 11,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "curtain",
+      "ipa": "ˈkɜːtn̩",
+      "sourceRp": [
+        "/ˈkɜːtn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/curtain",
+      "inventoryOccurrences": 26,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "dear",
+      "ipa": "dɪə",
+      "sourceRp": [
+        "/dɪə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/dear",
+      "inventoryOccurrences": 7,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "defer",
+      "ipa": "dɪˈfɜː",
+      "sourceRp": [
+        "/dɪˈfɜː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/defer",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "delay",
+      "ipa": "dɪˈleɪ",
+      "sourceRp": [
+        "/dɪˈleɪ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/delay",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "den",
+      "ipa": "ˈdɛn",
+      "sourceRp": [
+        "/ˈdɛn/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/den",
+      "inventoryOccurrences": 19,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "egg",
+      "ipa": "ɛɡ",
+      "sourceRp": [
+        "/ɛɡ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/egg",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "err",
+      "ipa": "ɜː",
+      "sourceRp": [
+        "/ɜː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/err",
+      "inventoryOccurrences": 24,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "erred",
+      "ipa": "ɜːd",
+      "sourceRp": [
+        "/ɜːd/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/erred",
+      "inventoryOccurrences": 12,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "eternal",
+      "ipa": "ɪˈtɜːnl̩",
+      "sourceRp": [
+        "/ɪˈtɜː.nl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/eternal",
+      "inventoryOccurrences": 47,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "event",
+      "ipa": "ɪˈvɛnt",
+      "sourceRp": [
+        "/ɪˈvɛnt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/event",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "fasten",
+      "ipa": "ˈfɑːsn̩",
+      "sourceRp": [
+        "/ˈfɑːsn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/fasten",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "fastened",
+      "ipa": "ˈfɑːsn̩d",
+      "sourceRp": [
+        "/ˈfɑːsn̩d/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/fastened",
+      "inventoryOccurrences": 18,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "fellow",
+      "ipa": "ˈfɛləʊ",
+      "sourceRp": [
+        "/ˈfɛl.əʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/fellow",
+      "inventoryOccurrences": 28,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "fighting",
+      "ipa": "ˈfaɪtɪŋ",
+      "sourceRp": [
+        "/ˈfaɪ.tɪŋ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/fighting",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "fine",
+      "ipa": "ˈfaɪn",
+      "sourceRp": [
+        "/ˈfaɪ̯n/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/fine",
+      "inventoryOccurrences": 113,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "firm",
+      "ipa": "fɜːm",
+      "sourceRp": [
+        "/fɜːm/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/firm",
+      "inventoryOccurrences": 7,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "folks",
+      "ipa": "fəʊks",
+      "sourceRp": [
+        "/fəʊks/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/folks",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "forgotten",
+      "ipa": "fəˈɡɒtn̩",
+      "sourceRp": [
+        "/fəˈɡɒt.n̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/forgotten",
+      "inventoryOccurrences": 46,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "frustrate",
+      "ipa": "frʌˈstreɪt",
+      "sourceRp": [
+        "/fɹʌˈstɹeɪt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/frustrate",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "gardens",
+      "ipa": "ˈɡɑːdn̩z",
+      "sourceRp": [
+        "/ˈɡɑːdn̩z/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/gardens",
+      "inventoryOccurrences": 12,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "gender",
+      "ipa": "ˈdʒɛndə",
+      "sourceRp": [
+        "/ˈd͡ʒɛndə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/gender",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "gentle",
+      "ipa": "ˈdʒɛntl̩",
+      "sourceRp": [
+        "/ˈd͡ʒɛn.tl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/gentle",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "girdle",
+      "ipa": "ˈɡɜːdl̩",
+      "sourceRp": [
+        "/ˈɡɜːdl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/girdle",
+      "inventoryOccurrences": 38,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "glutton",
+      "ipa": "ˈɡlʌtn̩",
+      "sourceRp": [
+        "/ˈɡlʌtn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/glutton",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "gore",
+      "ipa": "ɡɔː",
+      "sourceRp": [
+        "/ɡɔː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/gore",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "hairy",
+      "ipa": "ˈhɛəri",
+      "sourceRp": [
+        "/ˈhɛə.ɹi/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/hairy",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "harden",
+      "ipa": "ˈhɑːdn̩",
+      "sourceRp": [
+        "/ˈhɑːdn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/harden",
+      "inventoryOccurrences": 12,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "hardened",
+      "ipa": "ˈhɑːdn̩d",
+      "sourceRp": [
+        "/ˈhɑːdn̩d/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/hardened",
+      "inventoryOccurrences": 33,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "health",
+      "ipa": "ˈhɛlθ",
+      "sourceRp": [
+        "/ˈhɛlθ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/health",
+      "inventoryOccurrences": 17,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "hollow",
+      "ipa": "ˈhɒləʊ",
+      "sourceRp": [
+        "/ˈhɒləʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/hollow",
+      "inventoryOccurrences": 10,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "imprisonment",
+      "ipa": "ɪmˈprɪzn̩mənt",
+      "sourceRp": [
+        "/ɪmˈpɹɪzn̩.mənt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/imprisonment",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "isle",
+      "ipa": "aɪl",
+      "sourceRp": [
+        "/aɪ̯l/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/isle",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "leg",
+      "ipa": "lɛɡ",
+      "sourceRp": [
+        "/lɛɡ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/leg",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "letter",
+      "ipa": "ˈlɛtə",
+      "sourceRp": [
+        "/ˈlɛtə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/letter",
+      "inventoryOccurrences": 37,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "lick",
+      "ipa": "lɪk",
+      "sourceRp": [
+        "/lɪk/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/lick",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "lightning",
+      "ipa": "ˈlaɪtnɪŋ",
+      "sourceRp": [
+        "/ˈlaɪ̯t.nɪŋ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/lightning",
+      "inventoryOccurrences": 13,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "liver",
+      "ipa": "ˈlɪvə",
+      "sourceRp": [
+        "/ˈlɪvə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/liver",
+      "inventoryOccurrences": 14,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "longing",
+      "ipa": "ˈlɒŋɪŋ",
+      "sourceRp": [
+        "/ˈlɒŋɪŋ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/longing",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "lose",
+      "ipa": "luːz",
+      "sourceRp": [
+        "/luːz/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/lose",
+      "inventoryOccurrences": 24,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "lover",
+      "ipa": "ˈlʌvə",
+      "sourceRp": [
+        "/ˈlʌvə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/lover",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "mail",
+      "ipa": "meɪl",
+      "sourceRp": [
+        "/meɪl/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/mail",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "manifold",
+      "ipa": "ˈmænɪˌfəʊld",
+      "sourceRp": [
+        "/ˈmænɪˌfəʊld/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/manifold",
+      "inventoryOccurrences": 8,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "marrow",
+      "ipa": "ˈmærəʊ",
+      "sourceRp": [
+        "/ˈmæɹəʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/marrow",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "mast",
+      "ipa": "mɑːst",
+      "sourceRp": [
+        "/mɑːst/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/mast",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "maw",
+      "ipa": "mɔː",
+      "sourceRp": [
+        "/mɔː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/maw",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "mean",
+      "ipa": "miːn",
+      "sourceRp": [
+        "/miːn/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/mean",
+      "inventoryOccurrences": 22,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "member",
+      "ipa": "ˈmɛmbə",
+      "sourceRp": [
+        "/ˈmɛm.bə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/member",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "mend",
+      "ipa": "mɛnd",
+      "sourceRp": [
+        "/mɛnd/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/mend",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "mention",
+      "ipa": "ˈmɛnʃn̩",
+      "sourceRp": [
+        "/ˈmɛnʃn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/mention",
+      "inventoryOccurrences": 23,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "merciful",
+      "ipa": "ˈmɜːsɪfl̩",
+      "sourceRp": [
+        "/ˈmɜː.sɪ.fl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/merciful",
+      "inventoryOccurrences": 40,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "merry",
+      "ipa": "ˈmɛri",
+      "sourceRp": [
+        "/ˈmɛɹi/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/merry",
+      "inventoryOccurrences": 28,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "myrtle",
+      "ipa": "ˈmɜːtl̩",
+      "sourceRp": [
+        "/ˈmɜːtl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/myrtle",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "narrow",
+      "ipa": "ˈnærəʊ",
+      "sourceRp": [
+        "/ˈnæɹəʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/narrow",
+      "inventoryOccurrences": 9,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "nature",
+      "ipa": "ˈneɪtʃə",
+      "sourceRp": [
+        "/ˈneɪ̯.tʃə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/nature",
+      "inventoryOccurrences": 12,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "nobleman",
+      "ipa": "ˈnəʊbl̩mən",
+      "sourceRp": [
+        "/ˈnəʊbl̩mən/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/nobleman",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "nobles",
+      "ipa": "ˈnəʊbl̩z",
+      "sourceRp": [
+        "/ˈnəʊbl̩z/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/nobles",
+      "inventoryOccurrences": 30,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "notable",
+      "ipa": "ˈnəʊtəbl̩",
+      "sourceRp": [
+        "/ˈnəʊtəbl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/notable",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "observation",
+      "ipa": "ˌɒbzəˈveɪʃn̩",
+      "sourceRp": [
+        "/ˌɒbzəˈveɪʃn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/observation",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "omitted",
+      "ipa": "əʊˈmɪtɪd",
+      "sourceRp": [
+        "/əʊ̯ˈmɪt.ɪd/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/omitted",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "pair",
+      "ipa": "pɛə",
+      "sourceRp": [
+        "/pɛə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/pair",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "palsy",
+      "ipa": "ˈpælzi",
+      "sourceRp": [
+        "/ˈpælzi/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/palsy",
+      "inventoryOccurrences": 13,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "pardon",
+      "ipa": "ˈpɑːdn̩",
+      "sourceRp": [
+        "/ˈpɑːdn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/pardon",
+      "inventoryOccurrences": 16,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "pernicious",
+      "ipa": "pəˈnɪʃəs",
+      "sourceRp": [
+        "/pəˈnɪʃəs/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/pernicious",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "physician",
+      "ipa": "fɪˈzɪʃn̩",
+      "sourceRp": [
+        "/fɪˈzɪʃn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/physician",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "pierce",
+      "ipa": "pɪəs",
+      "sourceRp": [
+        "/pɪəs/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/pierce",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "porter",
+      "ipa": "ˈpɔːtə",
+      "sourceRp": [
+        "/ˈpɔːtə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/porter",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "pour",
+      "ipa": "pɔː",
+      "sourceRp": [
+        "/pɔː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/pour",
+      "inventoryOccurrences": 63,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "powerful",
+      "ipa": "ˈpaʊəfl̩",
+      "sourceRp": [
+        "/ˈpaʊəfl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/powerful",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "price",
+      "ipa": "ˈpraɪs",
+      "sourceRp": [
+        "/ˈpɹaɪ̯s/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/price",
+      "inventoryOccurrences": 33,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "prize",
+      "ipa": "ˈpraɪz",
+      "sourceRp": [
+        "/ˈpɹaɪ̯z/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/prize",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "profitable",
+      "ipa": "ˈprɒfɪtəbl̩",
+      "sourceRp": [
+        "/ˈpɹɒf.ɪ.tə.bl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/profitable",
+      "inventoryOccurrences": 13,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "promotion",
+      "ipa": "prəˈməʊʃn̩",
+      "sourceRp": [
+        "/pɹəˈməʊʃn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/promotion",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "pronounce",
+      "ipa": "prəˈnaʊns",
+      "sourceRp": [
+        "/pɹəˈnaʊns/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/pronounce",
+      "inventoryOccurrences": 23,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "prophecy",
+      "ipa": "ˈprɒfɪsi",
+      "sourceRp": [
+        "/ˈpɹɒfɪsi/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/prophecy",
+      "inventoryOccurrences": 21,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "prophesy",
+      "ipa": "ˈprɒfɪsaɪ",
+      "sourceRp": [
+        "/ˈpɹɒfɪsaɪ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/prophesy",
+      "inventoryOccurrences": 90,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "proud",
+      "ipa": "ˈpraʊd",
+      "sourceRp": [
+        "/ˈpɹaʊ̯d/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/proud",
+      "inventoryOccurrences": 48,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "purple",
+      "ipa": "ˈpɜːpl̩",
+      "sourceRp": [
+        "/ˈpɜː.pl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/purple",
+      "inventoryOccurrences": 48,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "purpose",
+      "ipa": "ˈpɜːpəs",
+      "sourceRp": [
+        "/ˈpɜː.pəs/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/purpose",
+      "inventoryOccurrences": 36,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "refrain",
+      "ipa": "rɪˈfreɪn",
+      "sourceRp": [
+        "/ɹɪˈfɹeɪn/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/refrain",
+      "inventoryOccurrences": 9,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "resort",
+      "ipa": "rɪˈzɔːt",
+      "sourceRp": [
+        "/ɹɪˈzɔːt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/resort",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "rotten",
+      "ipa": "ˈrɒtn̩",
+      "sourceRp": [
+        "/ˈɹɒtn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/rotten",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "rowing",
+      "ipa": "ˈrəʊɪŋ",
+      "sourceRp": [
+        "/ˈɹəʊɪŋ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/rowing",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "saddle",
+      "ipa": "ˈsædl̩",
+      "sourceRp": [
+        "/ˈsædl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/saddle",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "sapphire",
+      "ipa": "ˈsæfaɪə",
+      "sourceRp": [
+        "/ˈsæf.aɪ̯ə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/sapphire",
+      "inventoryOccurrences": 9,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "sew",
+      "ipa": "səʊ",
+      "sourceRp": [
+        "/səʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/sew",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "shore",
+      "ipa": "ʃɔː",
+      "sourceRp": [
+        "/ʃɔː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/shore",
+      "inventoryOccurrences": 17,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "shroud",
+      "ipa": "ˈʃraʊd",
+      "sourceRp": [
+        "/ˈʃɹaʊ̯d/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/shroud",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "singer",
+      "ipa": "ˈsɪŋə",
+      "sourceRp": [
+        "/ˈsɪŋ.ə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/singer",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "single",
+      "ipa": "ˈsɪŋɡl̩",
+      "sourceRp": [
+        "/ˈsɪŋɡl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/single",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "snow",
+      "ipa": "snəʊ",
+      "sourceRp": [
+        "/snəʊ̯/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/snow",
+      "inventoryOccurrences": 24,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "sore",
+      "ipa": "sɔː",
+      "sourceRp": [
+        "/sɔː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/sore",
+      "inventoryOccurrences": 98,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "sting",
+      "ipa": "ˈstɪŋ",
+      "sourceRp": [
+        "/ˈstɪŋ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/sting",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "stir",
+      "ipa": "stɜː",
+      "sourceRp": [
+        "/stɜː/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/stir",
+      "inventoryOccurrences": 20,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "stolen",
+      "ipa": "ˈstəʊln̩",
+      "sourceRp": [
+        "/ˈstəʊ.ln̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/stolen",
+      "inventoryOccurrences": 15,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "stroke",
+      "ipa": "strəʊk",
+      "sourceRp": [
+        "/stɹəʊk/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/stroke",
+      "inventoryOccurrences": 11,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "study",
+      "ipa": "ˈstʌdi",
+      "sourceRp": [
+        "/ˈstʌd.i/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/study",
+      "inventoryOccurrences": 3,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "swallow",
+      "ipa": "ˈswɒləʊ",
+      "sourceRp": [
+        "/ˈswɒl.əʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/swallow",
+      "inventoryOccurrences": 23,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "swim",
+      "ipa": "swɪm",
+      "sourceRp": [
+        "/swɪm/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/swim",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "tare",
+      "ipa": "tɛə",
+      "sourceRp": [
+        "/tɛə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/tare",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "tarry",
+      "ipa": "ˈtæri",
+      "sourceRp": [
+        "/ˈtæ.ɹi/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/tarry",
+      "inventoryOccurrences": 51,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "taunt",
+      "ipa": "tɔːnt",
+      "sourceRp": [
+        "/tɔːnt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/taunt",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "thrones",
+      "ipa": "θrəʊnz",
+      "sourceRp": [
+        "/θɹəʊ̯nz/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/thrones",
+      "inventoryOccurrences": 9,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "tolerable",
+      "ipa": "ˈtɒlərəbl̩",
+      "sourceRp": [
+        "/ˈtɒləɹəbl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/tolerable",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "tongs",
+      "ipa": "tɒŋz",
+      "sourceRp": [
+        "/tɒŋz/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/tongs",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "trance",
+      "ipa": "trɑːns",
+      "sourceRp": [
+        "/tɹɑːns/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/trance",
+      "inventoryOccurrences": 5,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "trow",
+      "ipa": "trəʊ",
+      "sourceRp": [
+        "/tɹəʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/trow",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "turning",
+      "ipa": "ˈtɜːnɪŋ",
+      "sourceRp": [
+        "/ˈtɜː.nɪŋ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/turning",
+      "inventoryOccurrences": 18,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "turtle",
+      "ipa": "ˈtɜːtl̩",
+      "sourceRp": [
+        "/ˈtɜːtl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/turtle",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "unmerciful",
+      "ipa": "ʌnˈmɜːsɪfl̩",
+      "sourceRp": [
+        "/ʌnˈmɜːsɪfl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/unmerciful",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "unprofitable",
+      "ipa": "ʌnˈprɒfɪtəbl̩",
+      "sourceRp": [
+        "/ʌnˈpɹɒf.ɪ.təbl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/unprofitable",
+      "inventoryOccurrences": 7,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "vexation",
+      "ipa": "vɛkˈseɪʃn̩",
+      "sourceRp": [
+        "/vɛkˈseɪʃn̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/vexation",
+      "inventoryOccurrences": 14,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "want",
+      "ipa": "wɒnt",
+      "sourceRp": [
+        "/wɒnt/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/want",
+      "inventoryOccurrences": 31,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "ware",
+      "ipa": "ˈwɛə",
+      "sourceRp": [
+        "/ˈwɛə/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/ware",
+      "inventoryOccurrences": 6,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "warm",
+      "ipa": "wɔːm",
+      "sourceRp": [
+        "/wɔːm/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/warm",
+      "inventoryOccurrences": 8,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "wonderful",
+      "ipa": "ˈwʌndəfl̩",
+      "sourceRp": [
+        "/ˈwʌndəfl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/wonderful",
+      "inventoryOccurrences": 21,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "wrap",
+      "ipa": "ræp",
+      "sourceRp": [
+        "/ɹæp/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/wrap",
+      "inventoryOccurrences": 2,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "wrestle",
+      "ipa": "ˈrɛsl̩",
+      "sourceRp": [
+        "/ˈɹɛsl̩/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/wrestle",
+      "inventoryOccurrences": 1,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    },
+    {
+      "word": "yellow",
+      "ipa": "ˈjɛləʊ",
+      "sourceRp": [
+        "/ˈjɛləʊ/"
+      ],
+      "wordSource": "https://en.wiktionary.org/wiki/yellow",
+      "inventoryOccurrences": 4,
+      "classification": "labelled dictionary IPA, broad transcription; contextual and playback certification not established"
+    }
+  ]
+}
