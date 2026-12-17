@@ -14,6 +14,23 @@
 
 // Keyed by the token the spoken text carries, never by the printed word.
 export const SENSE_IPA: Record<string, string> = {
+  // Regular inflections derived from their RP verb roots; not direct dictionary attestations.
+  'reedeth': 'ˈriːdɪθ',
+  'reedest': 'ˈriːdɪst',
+  'reeding': 'ˈriːdɪŋ',
+  'soheth': 'ˈsəʊɪθ',
+  'sohest': 'ˈsəʊɪst',
+  'sohd': 'səʊd',
+  'liveth': 'ˈlɪvɪθ',
+  'livest': 'ˈlɪvɪst',
+  'leedeth': 'ˈliːdɪθ',
+  'leedest': 'ˈliːdɪst',
+  'leeding': 'ˈliːdɪŋ',
+  'leeds': 'liːdz',
+  'leed': 'liːd',
+  'led': 'lɛd',
+  'teerz': 'tɪəz',
+  'tair': 'teə',
   // Context-selected British readings, rechecked against Wiktionary read, sow, wound and live.
   'reed': 'riːd',
   'red': 'rɛd',

@@ -4,8 +4,8 @@ import { TITLE_PAGE_TEXT } from './titlePageTargets.ts';
 
 // Exact source units sent through the shared speech pipeline. No recordings,
 // entity reads, Azure requests, job dispatches or printed-text changes.
-export async function speechSourceInventory() {
-  const bible = await loadPceBible();
+export async function speechSourceInventory(bibleOverride?: Awaited<ReturnType<typeof loadPceBible>>) {
+  const bible = bibleOverride ?? await loadPceBible();
   const items = [];
   let chapters = 0;
   const add = (ref, kind, text) => { if (text) items.push({ ref, kind, text }); };

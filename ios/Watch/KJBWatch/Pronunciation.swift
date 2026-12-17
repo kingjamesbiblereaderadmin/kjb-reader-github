@@ -253,7 +253,7 @@ enum Pronunciation {
             if ["down", "yourselves", "yourself", "thyself", "himself", "themselves",
                 "myself", "ourselves", "thy", "thine", "his", "her", "their", "unto", "to",
                 "before", "at"].contains(next) { return "bough" }
-            if next == "the", ["knee", "knees"].contains(next2) { return "bau" }
+            if next == "the", ["knee", "knees"].contains(next2) { return "bough" }
             if next == "the", ["head", "face", "neck"].contains(next2) { return "bough" }
             if ["i", "we", "they", "he", "she", "thou", "ye"].contains(prev) { return "bough" }
             return "boh"

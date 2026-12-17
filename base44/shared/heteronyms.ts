@@ -333,7 +333,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // is voiced again under ONE revision — so each affected verse is recorded
   // once, not once per word.
   const contextUpdated = /\b(?:read|readeth|readest|reading|lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|wound|wounds|learned|prophesy|prophesied|prophesieth|prophesying|prophesyings|prophesyest|prophecy|incense|shew|shewed|shewedst|shewest|sheweth|shewing|shewn|shewbread|shewbreads|victuals|blessedness)\b/i.test(text)
-    || /\blive\s+coals?\b/i.test(text);
+    || /\blive\s+(?:coals?|ox|goat)\b/i.test(text);
   // The words whose part of speech the verse settles, beyond the list above
   // (present, record, rebel, use, increase, perfect, close, torment), plus the
   // single-sense words pinned as printed (content, increased, clave, drave).

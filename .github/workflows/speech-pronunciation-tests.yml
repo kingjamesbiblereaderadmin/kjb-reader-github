@@ -7,6 +7,11 @@ on:
       - 'base44/shared/speechText.ts'
       - 'base44/shared/normalizeSpeechText.ts'
       - 'base44/shared/heteronyms.ts'
+      - 'base44/shared/senseReadings.ts'
+      - 'base44/shared/speechSenseRepairs.ts'
+      - 'base44/shared/speechSourceInventory.ts'
+      - 'ios/App/App/bible/pce-bible.txt'
+      - 'ios/Watch/KJBWatch/bible/*.json'
       - 'base44/shared/rpEvidenceMigration.ts'
       - 'base44/shared/nativePronunciation.ts'
       - 'base44/shared/pinTargets.ts'
@@ -20,6 +25,11 @@ on:
       - 'base44/shared/speechText.ts'
       - 'base44/shared/normalizeSpeechText.ts'
       - 'base44/shared/heteronyms.ts'
+      - 'base44/shared/senseReadings.ts'
+      - 'base44/shared/speechSenseRepairs.ts'
+      - 'base44/shared/speechSourceInventory.ts'
+      - 'ios/App/App/bible/pce-bible.txt'
+      - 'ios/Watch/KJBWatch/bible/*.json'
       - 'base44/shared/rpEvidenceMigration.ts'
       - 'base44/shared/nativePronunciation.ts'
       - 'base44/shared/verbEndings.ts'
@@ -41,4 +51,14 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Run speech pronunciation and audit regression tests
+        env:
+          PCE_SPEECH_REPORT: full-pce-speech-coverage.json
         run: npx --yes tsx --test base44/shared/speechPronunciation.test.ts base44/shared/speechAuditChecks.test.ts
+
+      - name: Upload complete source coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-pce-speech-coverage
+          path: full-pce-speech-coverage.json
+          if-no-files-found: warn

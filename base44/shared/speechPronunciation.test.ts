@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { parsePceText } from './biblePceData.ts';
+import { speechSourceInventory } from './speechSourceInventory.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { speechText, IPA_NAMES } from './speechText.ts';
@@ -281,7 +283,11 @@ test('all 66 bundled books classify every read, sow, wound and live occurrence b
           const matches = [...source.matchAll(new RegExp('\\b' + word + '\\b', 'gi'))];
           if (!matches.length) continue;
           totals[word] += matches.length;
-          const actual = [...speechText(v.t).text.matchAll(spokenPattern)].map(m => m[0].toLowerCase());
+          const actual = [...speechText(v.t).text.matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)]
+            .map(m => m[0].toLowerCase()).filter(token => {
+              spokenPattern.lastIndex = 0;
+              return token.match(spokenPattern)?.[0] === token;
+            });
           assert.deepEqual(actual, matches.map((_, i) => expected(ref, i)), ref + ' ' + word);
         }
       }
@@ -290,4 +296,65 @@ test('all 66 bundled books classify every read, sow, wound and live occurrence b
   assert.equal(chapters, 1189);
   assert.equal(verses, 31102);
   assert.deepEqual(totals, { read: 70, sow: 37, wound: 25, live: 247 });
+});
+
+
+test('p47 inflected contextual tokens retain a single explicit IPA pin', () => {
+  for (const [raw, token, ipa] of [
+    ['readeth', 'reedeth', 'ˈriːdɪθ'], ['readest', 'reedest', 'ˈriːdɪst'],
+    ['reading', 'reeding', 'ˈriːdɪŋ'], ['soweth', 'soheth', 'ˈsəʊɪθ'],
+    ['sowest', 'sohest', 'ˈsəʊɪst'], ['sowed', 'sohd', 'səʊd'],
+    ['liveth', 'liveth', 'ˈlɪvɪθ'], ['livest', 'livest', 'ˈlɪvɪst'],
+    ['leadeth', 'leedeth', 'ˈliːdɪθ'], ['leadest', 'leedest', 'ˈliːdɪst'],
+    ['leading', 'leeding', 'ˈliːdɪŋ'], ['leads', 'leeds', 'liːdz'],
+  ]) {
+    assert.ok(speak('he ' + raw).includes(phoneme(token, ipa)), raw);
+    assert.equal(nativePronunciationTables().ipa[token], ipa);
+  }
+});
+
+test('offline full PCE speech source runs through normalisation, respelling and SSML', async () => {
+  const bytes = readFileSync(new URL('../../ios/App/App/bible/pce-bible.txt', import.meta.url));
+  let source;
+  try { source = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { source = new TextDecoder('windows-1252').decode(bytes); }
+  const inventory = await speechSourceInventory(parsePceText(source));
+  const kinds = {};
+  const words = new Map();
+  const tokens = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
+  const errors = [];
+  for (const item of inventory.items) {
+    kinds[item.kind] = (kinds[item.kind] || 0) + 1;
+    const normal = normalizeSpeechText(item.text);
+    const spoken = speechText(item.text).text;
+    const ssml = buildSsml(spoken, voice, IPA_NAMES);
+    if (!normal || !spoken || !ssml.endsWith('</voice></speak>') || /\uFFFD/.test(spoken)) errors.push(item.ref);
+    for (const m of normal.matchAll(tokens)) {
+      const w = m[0].toLowerCase();
+      const entry = words.get(w) || { word: w, occurrences: 0, firstRef: item.ref };
+      entry.occurrences++;
+      words.set(w, entry);
+    }
+  }
+  const rows = [...words.values()].sort((a,b) => a.word.localeCompare(b.word)).map(entry => {
+    const spoken = speechText(entry.word).text;
+    const ipa = IPA_NAMES[spoken.toLowerCase()] || IPA_NAMES[spoken.toLowerCase().replace(/-/g,'')] || null;
+    return { ...entry, isolatedSpeech: spoken, isolatedIPA: ipa,
+      status: ipa ? 'explicit-pin-not-source-certified' : spoken !== entry.word ? 'respelling-or-rule-not-source-certified' : 'default-reading-not-source-certified' };
+  });
+  const counts = {};
+  for (const row of rows) counts[row.status] = (counts[row.status] || 0) + 1;
+  const report = { ...{ books: inventory.books, chapters: inventory.chapters, verses: inventory.verses }, kinds, uniqueForms: rows.length, occurrences: rows.reduce((n,r)=>n+r.occurrences,0), counts, pipelineErrors: errors, pronunciationVerified: false, note: 'Isolated readings are diagnostic only, not occurrence-level sense certification or listening evidence.', rows };
+  if (process.env.PCE_SPEECH_REPORT) writeFileSync(process.env.PCE_SPEECH_REPORT, JSON.stringify(report,null,2));
+  console.log('FULL_PCE_SPEECH_COVERAGE ' + JSON.stringify({ ...report, rows: undefined }));
+  assert.equal(inventory.books,66);
+  assert.equal(kinds.verse,31102);
+  assert.equal(kinds.chapter,1189);
+  assert.equal(kinds.bookName,66);
+  assert.equal(kinds.bookTitle,66);
+  assert.equal(kinds.titlePage,2);
+  assert.equal(kinds.stanza,22);
+  assert.equal(kinds.ending,2);
+  assert.ok(kinds.superscription > 0 && kinds.colophon > 0);
+  assert.deepEqual(errors, []);
 });

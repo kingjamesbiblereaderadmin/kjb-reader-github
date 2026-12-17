@@ -11379,7 +11379,23 @@
     "wownd": "waʊnd",
     "woondz": "wuːndz",
     "liv": "lɪv",
-    "lyve": "laɪv"
+    "lyve": "laɪv",
+    "reedeth": "ˈriːdɪθ",
+    "reedest": "ˈriːdɪst",
+    "reeding": "ˈriːdɪŋ",
+    "soheth": "ˈsəʊɪθ",
+    "sohest": "ˈsəʊɪst",
+    "sohd": "səʊd",
+    "liveth": "ˈlɪvɪθ",
+    "livest": "ˈlɪvɪst",
+    "leedeth": "ˈliːdɪθ",
+    "leedest": "ˈliːdɪst",
+    "leeding": "ˈliːdɪŋ",
+    "leeds": "liːdz",
+    "leed": "liːd",
+    "led": "lɛd",
+    "teerz": "tɪəz",
+    "tair": "teə"
   },
   "nonVerbs": [
     "aijeleth",
@@ -11526,5 +11542,5 @@
     "enos's": "eenossiz",
     "enos'": "eenoss"
   },
-  "revision": "p46"
+  "revision": "p47"
 }
