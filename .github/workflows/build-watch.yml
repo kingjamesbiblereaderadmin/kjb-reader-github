@@ -9,6 +9,11 @@ on:
       - '.github/workflows/build-watch.yml'
   workflow_dispatch:
 
+# Supersede automatic builds on the same branch without cancelling manual releases.
+concurrency:
+  group: kjb-watch-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   build-apple-watch:
     name: Build Apple Watch app (watchOS Simulator)
