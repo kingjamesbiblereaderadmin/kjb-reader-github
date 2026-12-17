@@ -5,6 +5,8 @@ on:
     paths:
       - 'base44/shared/pdfSpeechCorrections.ts'
       - 'base44/shared/speechText.ts'
+      - 'base44/shared/rpEvidenceMigration.ts'
+      - 'base44/shared/nativePronunciation.ts'
       - 'base44/shared/pinTargets.ts'
       - 'base44/shared/verbEndings.ts'
       - 'base44/shared/speechPronunciation.test.ts'
@@ -14,6 +16,8 @@ on:
     paths:
       - 'base44/shared/pdfSpeechCorrections.ts'
       - 'base44/shared/speechText.ts'
+      - 'base44/shared/rpEvidenceMigration.ts'
+      - 'base44/shared/nativePronunciation.ts'
       - 'base44/shared/verbEndings.ts'
       - 'base44/shared/pinTargets.ts'
       - 'base44/shared/speechPronunciation.test.ts'
