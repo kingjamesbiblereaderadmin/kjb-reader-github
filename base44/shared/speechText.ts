@@ -38,7 +38,7 @@ export const PRONOUNCE: Record<string, string> = {
   gomorrah: 'gu-mor-uh',
   saith: 'seth',
   doth: 'duth',
-  doeth: 'do-eth',
+  doeth: 'dooeth',
   // The -eth split left "rule-ith", which the voice read with a short u —
   // "rawleth" instead of "roo-leth" (Proverbs 22:7). The long u is written in.
   ruleth: 'roo-lith',
@@ -576,5 +576,5 @@ export function speechText(raw: string) {
   const british = respell(applyHeteronyms(normalizeSpeechText(raw), word => APPROVED_ORIGINAL_SPELLINGS.has(word.toLowerCase()) || hasIpa(word)).text);
   const preserveApproved = (word: string) => APPROVED_ORIGINAL_SPELLINGS.has(word.toLowerCase()) || hasIpa(word);
   const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitVerbEndings(british, ETH_SILENT_E, preserveApproved), preserveApproved), preserveApproved));
-  return { text: plain, changed: false, revision: '' };
+  return { text: plain.replace(/\bdo(?:-ith|-eth|eth)\b/gi, 'dooeth'), changed: false, revision: '' };
 }
