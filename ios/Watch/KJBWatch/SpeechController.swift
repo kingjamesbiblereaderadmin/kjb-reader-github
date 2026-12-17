@@ -462,11 +462,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             diagnosticText("CUE \(kind) NORMALIZED", corrected)
             // TEMPORARY TEST: pass normalized words through unchanged.
             // This bypasses the letter-by-letter diagnostic spelling path.
-            let spoken = corrected
+            let spoken = numberedFront ? trimmed : corrected
             let mappedDisplayWords = displayWordStarts(shown)
             diagnosticText("CUE \(kind) SPOKEN (NORMALIZED PASSTHROUGH)", spoken)
             #else
-            let spoken = corrected
+            let spoken = numberedFront ? trimmed : corrected
             let mappedDisplayWords = displayWordStarts(shown)
             #endif
 
@@ -651,7 +651,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let visionVoice = visionSystemVoice
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
-            let made = AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
+            let made = AVSpeechUtterance(attributedString: numberedFront ? NSAttributedString(string: string) : Pronunciation.pinPrepared(string))
             made.rate = speechRate(speed)
             #if os(visionOS)
             made.voice = visionVoice
