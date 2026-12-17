@@ -182,8 +182,7 @@ struct ReaderView: View {
     }
 
     var body: some View {
-        reading
-            .safeAreaInset(edge: .top, spacing: 0) {
+        VStack(spacing: 0) {
                 VStack(spacing: 2) {
                     // The book name and chapter sit above the player, in the
                     // strip and nowhere in the body of the text, and they step
@@ -193,6 +192,8 @@ struct ReaderView: View {
                 }
                 .padding(.bottom, 2)
                 .background(.ultraThinMaterial)
+                reading
+                    .frame(maxHeight: .infinity)
             }
         // Owner 2026-12-04: the New Testament title page takes the screen after
         // Malachi 4, and Matthew 1 follows it.
@@ -828,18 +829,17 @@ struct ReaderView: View {
                     return
                 }
                 jump = nil
-                // Owner 2026-12-04: the jump is made again until the verse row
-                // has actually been laid out, however many tries that takes, and
-                // a few more after that in case the scroll did not take.
+                // Restore once after layout, never enqueue animated retries
+                // that can fight the Digital Crown or survive navigation.
                 var tries = 0
-                while rowHeights[target] == nil && tries < 40 {
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                while rowHeights[target] == nil && tries < 10 {
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                    guard !Task.isCancelled, readerVisible else { return }
                     tries += 1
                 }
-                for _ in 0..<3 {
-                    try? await Task.sleep(nanoseconds: 250_000_000)
-                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                guard !Task.isCancelled, readerVisible else { return }
+                withTransaction(Transaction(animation: nil)) {
+                    proxy.scrollTo(target, anchor: .top)
                 }
             }
             // Reading aloud owns the scroll: the verse being spoken is brought
