@@ -52,9 +52,11 @@ test('apostrophe encodings and italic boundaries preserve the whole possessive',
 });
 
 test('s, z and iz endings are inflected rather than spoken as a letter', () => {
-  for (const [word, ipa] of [["Lot's", 'lɒts'], ["Abram's", 'ˈeɪbrəmz'], ["Enos's", 'ˈiːnəsɪz'], ["wife's", 'waɪfs'], ["king's", 'kɪŋz']]) {
+  for (const [word, ipa] of [["Lot's", 'lɒts'], ["Abram's", 'ˈeɪbrəmz'], ["wife's", 'waɪfs'], ["king's", 'kɪŋz']]) {
     assert.ok(speak(`${word} house.`).includes(phoneme(word, ipa)), word);
   }
+  // Enos has a newer listener-approved respelling, not a British IPA entry.
+  assert.equal(speechText("Enos's house.").text, "eenossiz house.");
   assert.ok(speak("Jesus' sake").includes(phoneme("Jesus'", 'ˈdʒiːzəs')));
   assert.ok(speak("Moses' law").includes(phoneme("Moses'", 'ˈməʊzɪz')));
   assert.ok(speak("kings' houses").includes('kings&apos; houses'));
@@ -104,11 +106,8 @@ test('PDF corrections reach the voice as whole British-English phoneme units', (
     ['Allegory', 'ˈælɪɡəri'],
     ['Allure', 'əˈlʊə'],
     ['Apelles', 'əˈpɛliːz'],
-    ['Armourbearer', 'ˈɑːməˌbɛərə'],
-    ['Asia', 'ˈeɪʒə'],
     ['Assyria', 'əˈsɪəriə'],
     ['Backbone', 'ˈbækbəʊn'],
-    ['Baken', 'ˈbeɪkən'],
     ['Bade', 'beɪd'],
     ['Baruch', 'ˈbɑːrʊk'],
     ['Balaam', 'ˈbɑːləm'],
@@ -125,6 +124,11 @@ test('PDF corrections reach the voice as whole British-English phoneme units', (
   assert.equal(speechText('Abel-maim').text, 'Abelmaim');
   assert.equal(speechText('armourbearer').text, 'armourbearer');
   assert.equal(speechText('baken').text, 'baken');
+  // Later listener approvals retain original spelling for these words; the API supplied no British IPA.
+  for (const word of ['Armourbearer', 'Asia', 'Baken']) {
+    assert.equal(speechText(word).text, word);
+    assert.ok(!speak(word).includes('<phoneme'));
+  }
 });
 
 test('all five PCE title headings expand Saint in the spoken text', () => {
