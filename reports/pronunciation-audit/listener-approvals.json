@@ -10753,11 +10753,12 @@
     },
     "calve": {
       "status": "approved",
-      "mode": "default",
+      "mode": "respelling",
       "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
-      "review_batch": "1000-1-group-33"
+      "review_batch": "1000-1-group-33",
+      "respelling": "carve"
     },
     "calveth": {
       "status": "approved",
