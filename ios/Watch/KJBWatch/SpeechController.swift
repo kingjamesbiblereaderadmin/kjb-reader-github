@@ -396,7 +396,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // fragment at a verse boundary (the short "sh/zh" sound).
             // Replace it with whitespace so adjacent words remain separated;
             // the verse punctuation below supplies the audible paragraph pause.
-            let corrected = Pronunciation.spoken(trimmed)
+            let corrected = Pronunciation.matched(trimmed).string
                 .replacingOccurrences(of: "\u{00B6}", with: " ")
                 .split(whereSeparator: { $0.isWhitespace })
                 .joined(separator: " ")
@@ -607,7 +607,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let visionVoice = Self.britishVoice()
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
-            let made = AVSpeechUtterance(string: string)
+            let made = AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
             made.rate = speechRate(speed)
             #if os(visionOS)
             made.voice = visionVoice
