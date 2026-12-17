@@ -1098,5 +1098,107 @@
       "scope": "all-occurrences"
     }
   },
-  "pending_retests": {}
+  "pending_retests": {},
+  "scope_classification": {
+    "source": "public/pce-bible.txt",
+    "date": "2026-12-17",
+    "global": {
+      "tears": {
+        "count": 36,
+        "sense": "crying",
+        "reading": "default",
+        "explicit_candidate": "teers",
+        "candidate_approved": false
+      },
+      "tear": {
+        "count": 13,
+        "sense": "rend",
+        "reading": "tair"
+      },
+      "aged": {
+        "count": 9,
+        "sense": "elderly",
+        "reading": "ay-jid"
+      },
+      "entrance": {
+        "count": 11,
+        "sense": "noun",
+        "reading": "default"
+      },
+      "wounds": {
+        "count": 15,
+        "sense": "injury",
+        "reading": "woondz"
+      },
+      "absent": {
+        "count": 11,
+        "sense": "adjective",
+        "reading": "default"
+      },
+      "abuse": {
+        "count": 3,
+        "sense": "verb",
+        "reading": "default"
+      },
+      "advocate": {
+        "count": 1,
+        "sense": "noun",
+        "reading": "default"
+      },
+      "associate": {
+        "count": 1,
+        "sense": "verb",
+        "reading": "default"
+      },
+      "accord": {
+        "count": 16,
+        "sense": "noun",
+        "reading": "default"
+      },
+      "abode": {
+        "count": 69,
+        "sense": "noun and verb, same pronunciation",
+        "reading": "default"
+      },
+      "content": {
+        "count": 16,
+        "sense": "satisfied or satisfy, same pronunciation",
+        "reading": "Con-TENT"
+      },
+      "assayed": {
+        "count": 4,
+        "sense": "attempted",
+        "reading": "default"
+      },
+      "assaying": {
+        "count": 1,
+        "sense": "attempting",
+        "reading": "default"
+      }
+    },
+    "contextual": {
+      "desert": {
+        "count": 42,
+        "groups": {
+          "wilderness": 41,
+          "recompense": 1
+        }
+      },
+      "deserts": {
+        "count": 6,
+        "groups": {
+          "wilderness": 5,
+          "recompense": 1
+        }
+      },
+      "wound": {
+        "count": 25,
+        "groups": {
+          "injury": 23,
+          "wrapped": 2
+        }
+      }
+    },
+    "remaining": "Other inventory words not yet classified; explicit candidates require listener approval."
+  }
 }
