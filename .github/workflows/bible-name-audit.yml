@@ -9,10 +9,14 @@ on:
     paths:
       - '.github/workflows/bible-name-audit.yml'
       - 'scripts/audit-bible-names.ts'
+      - 'scripts/audit-speech-architecture.ts'
+      - 'scripts/review-speech-conflicts.ts'
       - 'base44/shared/wiktionaryNameAudit.ts'
   pull_request:
     paths:
       - 'scripts/audit-bible-names.ts'
+      - 'scripts/audit-speech-architecture.ts'
+      - 'scripts/review-speech-conflicts.ts'
       - 'base44/shared/**'
       - '.github/workflows/bible-name-audit.yml'
 
@@ -32,6 +36,10 @@ jobs:
           deno-version: v2.x
       - name: Run read-only Bible name audit
         run: deno run --allow-read=. --allow-write=./audit-output --allow-net=base44.app,media.base44.com,en.wiktionary.org scripts/audit-bible-names.ts
+      - name: Run read-only speech architecture audit
+        run: deno run --allow-read=. --allow-write=./audit-output scripts/audit-speech-architecture.ts
+      - name: Run read-only pronunciation conflict review
+        run: deno run --allow-read=. --allow-write=./audit-output scripts/review-speech-conflicts.ts
       - name: Upload audit report
         uses: actions/upload-artifact@v4
         with:
