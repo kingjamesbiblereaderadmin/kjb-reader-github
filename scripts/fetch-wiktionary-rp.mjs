@@ -53,7 +53,7 @@ export function parseEnglish(html) {
     if (/^Pronunciation/i.test(title)) {
       const e = get(etym);
       for (const li of body.split(/<li[\s>]/i).slice(1)) {
-        const t = text(li.split(/<\/li>/i)[0]);
+        const t = text(li.split(/<\/li>/i)[0].replace(/^[^>]*>/, ''));
         const ipas = [...t.matchAll(/(?:\/[^\/\s][^\/]*\/|\[[^\]\s][^\]]*\])/g)].map((m) => m[0]);
         if (!ipas.length) continue;
         const label = (t.match(/^\(?([^:()]*(?:\([^)]*\))?[^:]*?)\)?\s*(?:IPA|Audio|Rhymes)/i) || [])[1] || t.slice(0, 40);
@@ -64,7 +64,7 @@ export function parseEnglish(html) {
     }
     if (POS_RE.test(title)) {
       const li = body.match(/<ol[\s\S]*?<li[^>]*>([\s\S]*?)(?:<\/li>|<ul|<ol)/i);
-      get(etym).senses.push({ pos: title, gloss: li ? text(li[1]).slice(0, 160) : '' });
+      get(etym).senses.push({ pos: title, gloss: li ? text(li[1]).split(/\s\[/)[0].slice(0, 160) : '' });
     }
   }
   return [...entries.values()].filter((e) => e.rp.length || e.other.length || e.senses.length);
