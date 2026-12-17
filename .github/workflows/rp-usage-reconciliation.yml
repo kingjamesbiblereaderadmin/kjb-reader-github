@@ -1,0 +1,52 @@
+name: RP evidence usage reconciliation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rp-usage-reconciliation.yml'
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: wiktionary-rp-evidence-results
+          path: rp-results
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Export full PCE inventory
+        run: |
+          mkdir -p rp-review
+          deno eval --no-check 'import {speechSourceInventory} from "./base44/shared/speechSourceInventory.ts"; console.log(JSON.stringify(await speechSourceInventory()));' > rp-review/source.json
+      - name: Reconcile every occurrence with API evidence and active migration
+        run: |
+          python3 - <<'PY'
+          import json,re,collections,pathlib
+          p=pathlib.Path('rp-review')
+          source=json.loads((p/'source.json').read_text())
+          assert (source['books'],source['chapters'],source['verses'])==(66,1189,31102)
+          evidence=json.loads(pathlib.Path('rp-results/reports/pronunciation-audit/wiktionary-rp-evidence.json').read_text())
+          migration=json.loads(pathlib.Path('base44/shared/rpEvidenceMigration.ts').read_text().split('= ',1)[1].strip().rstrip(';'))
+          occurrences=collections.defaultdict(list)
+          for unit in source['items']:
+              for m in re.finditer(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*",unit['text']):
+                  occurrences[m.group().casefold().replace('’',"'")].append({'ref':unit['ref'],'text':unit['text'],'start':m.start(),'end':m.end()})
+          counts=collections.Counter()
+          with (p/'usage.jsonl').open('w') as f:
+              for word,occ in sorted(occurrences.items()):
+                  ev=evidence.get(word)
+                  status='missing-api-record' if ev is None else 'active-migration-review' if word in migration else 'context-review' if any(e.get('rp') for e in ev.get('entries',[])) else 'no-labelled-evidence'
+                  counts[status]+=1
+                  f.write(json.dumps({'word':word,'status':status,'occurrence_count':len(occ),'occurrences':occ,'evidence':ev,'active_ipa':migration.get(word)},ensure_ascii=False)+'\n')
+          summary={'unique_words':len(occurrences),'api_records':len(evidence),'counts':dict(counts),'missing_api_records':sorted(set(occurrences)-set(evidence)),'context_classification_complete':False}
+          (p/'summary.json').write_text(json.dumps(summary,indent=2))
+          print(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rp-usage-review
+          path: rp-review/
