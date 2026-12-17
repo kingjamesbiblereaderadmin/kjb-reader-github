@@ -12,7 +12,8 @@ actor VisionBibleLoader {
 
     private var books: [String: Entry] = [:]
     private var accessCounter: UInt64 = 0
-    private let capacity = 4
+    private let capacity = 8
+    private var inFlight: [String: Task<[[Verse]]?, Never>] = [:]
 
     func verses(_ abbr: String, chapter: Int) async -> [Verse] {
         guard chapter > 0 else { return [] }
@@ -27,11 +28,18 @@ actor VisionBibleLoader {
 
         // Decode the bundled book away from the main actor. The detached task
         // returns plain model data; SwiftUI state is only updated by the caller.
-        let loaded = await Task.detached(priority: .userInitiated) {
-            BibleStore.load(abbr, as: [[Verse]].self)
-        }.value
-
-        guard !Task.isCancelled, let chapters = loaded else { return [] }
+        let task: Task<[[Verse]]?, Never>
+        if let existing = inFlight[abbr] {
+            task = existing
+        } else {
+            task = Task.detached(priority: .userInitiated) {
+                BibleStore.load(abbr, as: [[Verse]].self)
+            }
+            inFlight[abbr] = task
+        }
+        let loaded = await task.value
+        inFlight[abbr] = nil
+        guard let chapters = loaded else { return [] }
 
         accessCounter &+= 1
         books[abbr] = Entry(chapters: chapters, lastAccess: accessCounter)
@@ -41,7 +49,7 @@ actor VisionBibleLoader {
             books.removeValue(forKey: leastRecent)
         }
 
-        guard chapter <= chapters.count else { return [] }
+        guard !Task.isCancelled, chapter <= chapters.count else { return [] }
         return chapters[chapter - 1]
     }
 }
