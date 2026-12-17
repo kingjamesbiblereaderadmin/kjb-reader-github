@@ -162,6 +162,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     /// offset in the full plan. Keeping a single utterance avoids audio gaps and
     /// transition artefacts between announcements, headings and verses.
     private var utteranceBases: [ObjectIdentifier: Int] = [:]
+    #if os(visionOS)
+    private var visionSegments: [AVSpeechUtterance] = []
+    #endif
     private func owns(_ utterance: AVSpeechUtterance) -> Bool {
         utteranceBases[ObjectIdentifier(utterance)] != nil
     }
@@ -674,8 +677,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 50_000_000)
                 guard let self, self.generation == request, self.active else { return }
+                self.visionSegments = pieces.map { $0.utterance }
                 self.light(plan.1[0].kind)
-                for piece in pieces { self.synthesizer.speak(piece.utterance) }
+                self.speakVisionSegment(0, request: request)
             }
             #else
             for piece in pieces { self.synthesizer.speak(piece.utterance) }
@@ -745,6 +749,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                   before: Array(content.dropFirst()), onFinished: onFinished)
         }
     }
+
+    #if os(visionOS)
+    private func speakVisionSegment(_ index: Int, request: UInt64) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard let self, self.generation == request, self.active else { return }
+            while self.paused {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                guard self.generation == request, self.active else { return }
+            }
+            guard self.visionSegments.indices.contains(index) else { return }
+            self.synthesizer.speak(self.visionSegments[index])
+        }
+    }
+    #endif
 
     func toggle() {
         #if os(tvOS)
@@ -1052,6 +1071,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     self.meter.characterOffset = 0
                     self.meter.value = 0
                     self.light(self.cues[index + 1].kind)
+                    self.speakVisionSegment(index + 1, request: self.generation)
                     return
                 }
                 #endif
