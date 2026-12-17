@@ -164,6 +164,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var utteranceBases: [ObjectIdentifier: Int] = [:]
     #if os(visionOS)
     private var visionSegments: [AVSpeechUtterance] = []
+    private lazy var visionSystemVoice: AVSpeechSynthesisVoice? = Self.britishVoice()
+    private var visionWarmupAttempted = false
+    private var visionWarmupFinished = false
+    private var visionStartUptime: TimeInterval?
     #endif
     private func owns(_ utterance: AVSpeechUtterance) -> Bool {
         utteranceBases[ObjectIdentifier(utterance)] != nil
@@ -297,6 +301,37 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     #if os(tvOS)
+    #endif
+
+    #if os(visionOS)
+    /// Prepare the bundled pronunciation tables and the same system voice used
+    /// for reading while the startup screen is visible. Render to discarded
+    /// buffers, never to the speaker or the live narration synthesizer.
+    func prepareVisionSpeech() async {
+        guard !visionWarmupAttempted else { return }
+        visionWarmupAttempted = true
+        let started = ProcessInfo.processInfo.systemUptime
+        let warmup = AVSpeechSynthesizer()
+        let sample = AVSpeechUtterance(attributedString: Pronunciation.matched("Genesis Chapter one."))
+        sample.voice = visionSystemVoice
+        sample.rate = speechRate(2)
+        warmup.write(sample, toBufferCallback: { [weak self] buffer in
+            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 else { return }
+            Task { @MainActor [weak self] in
+                self?.visionWarmupFinished = true
+            }
+        })
+        // Never trap the app on Loading if the voice service is unavailable.
+        while !visionWarmupFinished,
+              ProcessInfo.processInfo.systemUptime - started < 3,
+              !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+        if !visionWarmupFinished {
+            warmup.stopSpeaking(at: .immediate)
+        }
+        diagnostic("VISION SPEECH PREWARM: completed=\(visionWarmupFinished); seconds=\(ProcessInfo.processInfo.systemUptime - started)")
+    }
     #endif
 
     /// Returns the best available British voice when one is installed.
@@ -538,6 +573,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                before: [String] = [], after: [String] = [],
                numberedFront: Bool = false, colophonLineCount: Int = 0,
                onFinished: @escaping () -> Void) {
+        #if os(visionOS)
+        visionStartUptime = ProcessInfo.processInfo.systemUptime
+        #endif
         // Invalidate the previous playback synchronously before constructing a
         // new plan. Late callbacks can no longer affect the new chapter.
         #if os(tvOS)
@@ -604,7 +642,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
 
         #if os(visionOS)
-        let visionVoice = Self.britishVoice()
+        let visionVoice = visionSystemVoice
         #endif
         func makeUtterance(_ string: String) -> AVSpeechUtterance {
             let made = AVSpeechUtterance(attributedString: Pronunciation.pinPrepared(string))
@@ -635,7 +673,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // Splitting stanza headings creates stop/start boundaries in AVSpeech;
         // the TV log showed audio-queue underflows exactly at those joins.
         // The shared UTF-16 cue map still tracks announcements, headings and verses.
-        let utterance = makeUtterance(plan.0)
         #if os(visionOS)
         let pieces: [(utterance: AVSpeechUtterance, base: Int)] = plan.1.map { cue in
             let segment = makeUtterance(cue.spokenText)
@@ -644,7 +681,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return (segment, cue.range.location)
         }
         #else
-        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(utterance, 0)]
+        let pieces: [(utterance: AVSpeechUtterance, base: Int)] = [(makeUtterance(plan.0), 0)]
         #endif
         guard let finalUtterance = pieces.last?.utterance else {
             note("Nothing to speak: no valid speech segments")
@@ -992,6 +1029,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self else { return }
                 self.diagnostic("DELEGATE DID START")
                 guard self.owns(utterance) else { return }
+                #if os(visionOS)
+                if let started = self.visionStartUptime {
+                    self.visionStartUptime = nil
+                    self.diagnostic("VISION PLAY TO SPEECH START: seconds=\(ProcessInfo.processInfo.systemUptime - started)")
+                }
+                #endif
                 self.note("SYNTH DID START; isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH START: \(self.audioSnapshot())")
