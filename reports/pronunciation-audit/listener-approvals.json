@@ -10753,19 +10753,21 @@
     },
     "calve": {
       "status": "approved",
-      "mode": "default",
-      "approved_date": "2026-12-16",
+      "mode": "respelling",
+      "respelling": "carve",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "reference": "Job 39:1; Psalm 29:9"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-33"
     },
     "calveth": {
       "status": "approved",
-      "mode": "default",
-      "approved_date": "2026-12-16",
+      "mode": "respelling",
+      "respelling": "carveth",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "reference": "Job 21:10"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-33"
     },
     "calamities": {
       "status": "approved",
@@ -19516,11 +19518,12 @@
     },
     "calf": {
       "status": "approved",
-      "mode": "default",
-      "approved_date": "2026-12-16",
+      "mode": "respelling",
+      "respelling": "carf",
+      "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
-      "review_batch": "1000-1-group-32"
+      "review_batch": "1000-1-group-33"
     },
     "calkers": {
       "status": "approved",
@@ -19569,6 +19572,15 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-32"
+    },
+    "calves": {
+      "status": "approved",
+      "mode": "respelling",
+      "respelling": "carves",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-33"
     }
   },
   "pending_reconciliation": [],
