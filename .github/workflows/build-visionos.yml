@@ -51,6 +51,11 @@ on:
         options: [skip, attach, submit]
         default: skip
 
+# Supersede automatic builds on the same branch without cancelling manual releases.
+concurrency:
+  group: kjb-visionos-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   visionos:
     runs-on: xcode-27
