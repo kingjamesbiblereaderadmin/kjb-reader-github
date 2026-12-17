@@ -550,7 +550,7 @@ test('bow and lead select the correct contextual whole-word phonemes in every PC
       if(!v.n || !v.t) continue;
       const ref = file.slice(0,3)+':'+(c+1)+':'+v.n;
       const source = normalizeSpeechText(v.t);
-      for (const [word,expected,pattern] of [['bow',weapon.has(ref)?'boh':'bough',/\\b(?:boh|bough)\\b/gi],['lead',metal.has(ref)?'led':'leed',/\\b(?:led|leed)\\b/gi]]) {
+      for (const [word,expected,pattern] of [['bow',weapon.has(ref)?'boh':'bough',/\b(?:boh|bough)\b/gi],['lead',metal.has(ref)?'led':'leed',/\b(?:led|leed)\b/gi]]) {
         const count = [...source.matchAll(new RegExp('\\b'+word+'\\b','gi'))].length;
         if(!count) continue;
         totals[word] += count;
