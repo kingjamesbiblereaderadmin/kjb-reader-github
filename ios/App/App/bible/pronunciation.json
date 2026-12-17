@@ -10909,7 +10909,19 @@
     "zealous": "ˈzɛləs",
     "accord": "əˈkɔːd",
     "abode": "əˈbəʊd",
-    "affect": "əˈfɛkt"
+    "affect": "əˈfɛkt",
+    "absent": "ˈæbsənt",
+    "abuse": "əˈbjuːz",
+    "associate": "əˈsəʊʃieɪt",
+    "entrance": "ˈɛntrəns",
+    "access": "ˈæksɛs",
+    "accompanying": "əˈkʌmpəniɪŋ",
+    "accomplishment": "əˈkʌmplɪʃmənt",
+    "accordingly": "əˈkɔːdɪŋli",
+    "act": "ækt",
+    "adjure": "əˈdʒʊə",
+    "adorn": "əˈdɔːn",
+    "adventure": "ədˈvɛntʃə"
   },
   "nonVerbs": [
     "aijeleth",
@@ -11078,5 +11090,5 @@
     "agee": "Ag-ee",
     "doeth": "dooeth"
   },
-  "revision": "p38"
+  "revision": "p39"
 }
