@@ -17,6 +17,9 @@ on:
       - 'base44/shared/pinTargets.ts'
       - 'base44/shared/verbEndings.ts'
       - 'base44/shared/speechPronunciation.test.ts'
+      - 'scripts/reconcile-contextual-rp.py'
+      - 'ios/App/App/bible/pronunciation.json'
+      - 'ios/Watch/KJBWatch/Pronunciation.swift'
       - '.github/workflows/speech-pronunciation-tests.yml'
   push:
     branches: ['**']
@@ -35,6 +38,9 @@ on:
       - 'base44/shared/verbEndings.ts'
       - 'base44/shared/pinTargets.ts'
       - 'base44/shared/speechPronunciation.test.ts'
+      - 'scripts/reconcile-contextual-rp.py'
+      - 'ios/App/App/bible/pronunciation.json'
+      - 'ios/Watch/KJBWatch/Pronunciation.swift'
       - '.github/workflows/speech-pronunciation-tests.yml'
 
 permissions:
@@ -55,10 +61,24 @@ jobs:
           PCE_SPEECH_REPORT: full-pce-speech-coverage.json
         run: npx --yes tsx --test base44/shared/speechPronunciation.test.ts base44/shared/speechAuditChecks.test.ts
 
+      - name: Check out independent saved Wiktionary evidence
+        uses: actions/checkout@v4
+        with:
+          ref: wiktionary-rp-evidence-results
+          path: .rp-evidence
+          sparse-checkout: reports/pronunciation-audit/wiktionary-rp-evidence.json
+          sparse-checkout-cone-mode: false
+
+      - name: Reconcile actual contextual phonemes with independent source evidence
+        run: |
+          python3 scripts/reconcile-contextual-rp.py full-pce-speech-coverage.json .rp-evidence/reports/pronunciation-audit/wiktionary-rp-evidence.json full-pce-rp-reconciliation.json
+
       - name: Upload complete source coverage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: full-pce-speech-coverage
-          path: full-pce-speech-coverage.json
+          path: |
+            full-pce-speech-coverage.json
+            full-pce-rp-reconciliation.json
           if-no-files-found: warn
