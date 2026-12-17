@@ -146,7 +146,7 @@ struct VisionTextView: View {
             VStack(alignment: .leading, spacing: 26) {
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Text size").kjbFont(20, bold: true)
+                    Text("Text size").visionAppFont(20, bold: true)
                     HStack(spacing: 16) {
                         Button { fontStep = max(-2, fontStep - 1) } label: {
                             disc("minus")
@@ -161,13 +161,13 @@ struct VisionTextView: View {
                         .hoverEffect(.highlight)
                         .disabled(fontStep >= 6)
                         Text("Size \(fontStep + 3) of 9")
-                            .kjbFont(16)
+                            .visionAppFont(16)
                             .foregroundStyle(.secondary)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Typeface").kjbFont(20, bold: true)
+                    Text("Typeface").visionAppFont(20, bold: true)
                     ForEach(ReaderFont.allCases) { option in
                         Button { faceRaw = option.rawValue } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -192,12 +192,12 @@ struct VisionTextView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Reading speed").kjbFont(20, bold: true)
+                    Text("Reading speed").visionAppFont(20, bold: true)
                     HStack(spacing: 10) {
                         ForEach(1...4, id: \.self) { step in
                             Button { speed = step } label: {
                                 Text("\(step)")
-                                    .font(.system(size: 18, weight: .semibold))
+                                    .visionAppFont(18, bold: true)
                                     .frame(width: 48, height: 44)
                                     .background(step == min(4, max(1, speed))
                                                 ? Color.accentColor.opacity(0.3) : Color.clear,
@@ -209,12 +209,12 @@ struct VisionTextView: View {
                         }
                     }
                     Text("1 is normal reading speed. 4 is the fastest.")
-                        .kjbFont(15)
+                        .visionAppFont(15)
                         .foregroundStyle(.secondary)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Preview").kjbFont(20, bold: true)
+                    Text("Preview").visionAppFont(20, bold: true)
                     Text(sample)
                         .font(face.font(20 * ReaderType.scale(fontStep)))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -225,7 +225,7 @@ struct VisionTextView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
-                Text("Font Settings").kjbFont(34, bold: true)
+                Text("Font Settings").visionAppFont(34, bold: true)
                 Spacer()
                 Button("Done") { dismiss() }
                     .buttonStyle(.bordered)
@@ -240,7 +240,7 @@ struct VisionTextView: View {
 
     private func disc(_ name: String) -> some View {
         Image(systemName: name)
-            .font(.system(size: 17, weight: .semibold))
+            .visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
@@ -265,7 +265,7 @@ struct VisionSearchView: View {
         NavigationStack {
             List {
                 TextField("Search the Bible", text: $query)
-                    .kjbFont(17)
+                    .visionAppFont(17)
                     .onSubmit { run() }
                 // Owner 2026-12-04: All, the Old Testament or the New, and
                 // whole words on their own rather than inside longer ones.
@@ -290,27 +290,27 @@ struct VisionSearchView: View {
                     Group {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(hit.reference)
-                                .kjbFont(15, bold: true)
+                                .visionAppFont(15, bold: true)
                                 .foregroundStyle(.red)
                             // Owner 2026-12-04: a superscription or a colophon
                             // is named as such, so a result with no verse
                             // number is not read as a verse.
                             if let note = hit.note {
                                 Text(note)
-                                    .kjbFont(12)
+                                    .visionAppFont(12)
                                     .foregroundStyle(.secondary)
                             }
                             // Owner 2026-12-04: a long verse is shown from around the word
                             // searched for, with an ellipsis either side.
                             Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
-                                .kjbFont(15)
+                                .visionAppFont(15)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
                 if search.searched && !search.hits.isEmpty {
                     Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                        .kjbFont(13)
+                        .visionAppFont(13)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -467,10 +467,10 @@ struct VisionChapterPicker: View {
                 // Owner 2026-12-04: the whole book name, shown in the panel
                 // itself rather than only in the shrunken window title.
                 Text(book.fullName)
-                    .kjbFont(22, bold: true)
+                    .visionAppFont(22, bold: true)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Choose a chapter")
-                    .font(.system(size: 15))
+                    .visionAppFont(15)
                     .foregroundStyle(.secondary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
@@ -565,9 +565,10 @@ struct VisionReader: View {
         return result
     }
     private func markedVerse(_ verse: Verse) -> AttributedString {
-        let words = AttributedString.numberedVerseText(verse, size: textSize,
-                                                       numberSize: textSize * 0.65,
-                                                       face: face)
+        var number = AttributedString("\(verse.n) ")
+        number.font = face.font(textSize * 0.65, bold: true)
+        number.foregroundColor = .secondary
+        let words = number + AttributedString.verse(verse.t, size: textSize, face: face)
         // Owner 2026-12-04: from search, the chosen verse marks the words
         // searched for and nothing else; the verse itself is left plain.
         if let chosen = highlightVerse, verse.n == chosen, !highlightTerm.isEmpty {
@@ -595,10 +596,10 @@ struct VisionReader: View {
                     // The book name centred, the chapter under it.
                     VStack(spacing: 2) {
                         Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                            .kjbFont(30, bold: true)
+                            .visionAppFont(30, bold: true)
                             .multilineTextAlignment(.center)
                         Text("Chapter \(place.chapter)")
-                            .kjbFont(18, bold: false)
+                            .visionAppFont(18, bold: false)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 8)
@@ -670,7 +671,7 @@ struct VisionReader: View {
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
-                            .kjbFont(14, bold: true)
+                            .visionAppFont(14, bold: true)
                             .tracking(3)
                             .textCase(.uppercase)
                             // Owner 2026-12-05: the closing marker is the
@@ -741,7 +742,7 @@ struct VisionReader: View {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("Loading chapter…")
-                            .font(.system(size: 16, weight: .medium))
+                            .visionAppFont(16, bold: true)
                     }
                     .padding(24)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
@@ -895,7 +896,7 @@ struct VisionReader: View {
             // and it is the same stored step the other platforms use.
             Button { speed = speed >= 4 ? 1 : speed + 1 } label: {
                 Label("\(speed)", systemImage: "speedometer")
-                    .font(.system(size: 15, weight: .semibold))
+                    .visionAppFont(15, bold: true)
                     .frame(minWidth: 64, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -908,7 +909,7 @@ struct VisionReader: View {
         // nowhere, because on visionOS the hovered view is the one that gets
         // pressed, and ours was not the button.
         .buttonStyle(.automatic)
-        .font(.system(size: 17))
+        .visionAppFont(17)
         .padding(.horizontal, 16)
         .padding(.vertical, 7)
         .background(.ultraThinMaterial, in: Capsule())
@@ -919,14 +920,14 @@ struct VisionReader: View {
     /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
     /// disc, so the pinch lands on the button it is aimed at.
     private func barText(_ label: String) -> some View {
-        Text(label).font(.system(size: 17, weight: .semibold))
+        Text(label).visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
 
     private func barIcon(_ name: String) -> some View {
         Image(systemName: name)
-            .font(.system(size: 17, weight: .semibold))
+            .visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
@@ -989,7 +990,7 @@ struct VisionGospelView: View {
                     Spacer(minLength: 0)
                 }
                 Text("The Gospel")
-                    .kjbFont(28, bold: true)
+                    .visionAppFont(28, bold: true)
                     .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
@@ -999,13 +1000,13 @@ struct VisionGospelView: View {
                 }
                 if let gospelPage = URL(string: "https://kingjamesbiblereader.com/gospel") {
                     Link("The full gospel page, with the teaching playlists", destination: gospelPage)
-                        .font(.system(size: 15, weight: .semibold))
+                        .visionAppFont(15, bold: true)
                         .visionTap()
                         .padding(.top, 6)
                 }
                 if let playlist = URL(string: "https://youtube.com/playlist?list=PLNGhZnJavRf3f2_NI79j5GigC6xK5_YYq") {
                     Link("YouTube playlist", destination: playlist)
-                        .font(.system(size: 15, weight: .semibold))
+                        .visionAppFont(15, bold: true)
                         .visionTap()
                 }
             }
@@ -1111,29 +1112,29 @@ struct VisionResourcesView: View {
                     Spacer(minLength: 0)
                 }
                 Text("Resources")
-                    .kjbFont(28, bold: true)
+                    .visionAppFont(28, bold: true)
                     .frame(maxWidth: .infinity)
                 // Owner 2026-12-05: the preachers the website lists, with every
                 // link each of them has, so the headset carries the same shelf of
                 // teaching the phone and the site do instead of a short list.
                 Text("Preachers")
-                    .kjbFont(22, bold: true)
+                    .visionAppFont(22, bold: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 8)
                 ForEach(preachers, id: \.name) { preacher in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(preacher.name)
-                            .kjbFont(18, bold: true)
+                            .visionAppFont(18, bold: true)
                         if !preacher.note.isEmpty {
                             Text(preacher.note)
-                                .font(.system(size: 13))
+                                .visionAppFont(13)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(preacher.links, id: \.self) { address in
                             if let url = URL(string: address) {
                                 Link(destination: url) {
                                     Text(VisionResourcesView.label(address))
-                                        .kjbFont(15)
+                                        .visionAppFont(15)
                                         .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .contentShape(Rectangle())
@@ -1145,7 +1146,7 @@ struct VisionResourcesView: View {
                     .padding(.vertical, 4)
                 }
                 Text("Study and community")
-                    .kjbFont(22, bold: true)
+                    .visionAppFont(22, bold: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 8)
                 ForEach(items, id: \.0) { item in
@@ -1157,13 +1158,13 @@ struct VisionResourcesView: View {
                                 // blue. Each line is set in the page's own colours
                                 // and the address in a quiet grey.
                                 Text(item.0)
-                                    .kjbFont(17, bold: true)
+                                    .visionAppFont(17, bold: true)
                                     .foregroundStyle(.primary)
                                 Text(item.1)
-                                    .font(.system(size: 13))
+                                    .visionAppFont(13)
                                     .foregroundStyle(.secondary)
                                 Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
-                                    .font(.system(size: 12))
+                                    .visionAppFont(12)
                                     .foregroundStyle(.secondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1219,15 +1220,15 @@ struct VisionAboutView: View {
                     Spacer(minLength: 0)
                 }
                 Text("About KJB Reader")
-                    .kjbFont(28, bold: true)
+                    .visionAppFont(28, bold: true)
                     .frame(maxWidth: .infinity)
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.0.uppercased())
-                            .font(.system(size: 12, weight: .semibold))
+                            .visionAppFont(12, bold: true)
                             .foregroundStyle(.secondary)
                         Text(item.1)
-                            .kjbFont(16, bold: false)
+                            .visionAppFont(16, bold: false)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1235,10 +1236,10 @@ struct VisionAboutView: View {
                 Link(destination: URL(string: "mailto:kingjamesbiblereader@outlook.sg")!) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("CONTACT")
-                            .font(.system(size: 12, weight: .semibold))
+                            .visionAppFont(12, bold: true)
                             .foregroundStyle(.secondary)
                         Text("Feedback, corrections and issues: kingjamesbiblereader@outlook.sg")
-                            .kjbFont(16, bold: false)
+                            .visionAppFont(16, bold: false)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1249,10 +1250,10 @@ struct VisionAboutView: View {
                 Link(destination: URL(string: "https://kingjamesbiblereader.com/download")!) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("MORE")
-                            .font(.system(size: 12, weight: .semibold))
+                            .visionAppFont(12, bold: true)
                             .foregroundStyle(.secondary)
                         Text("The full app, with every feature, is at kingjamesbiblereader.com/download")
-                            .kjbFont(16, bold: false)
+                            .visionAppFont(16, bold: false)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -1260,7 +1261,7 @@ struct VisionAboutView: View {
                 .padding(.vertical, 6)
 
                 Text("Version \(version)")
-                    .font(.system(size: 12))
+                    .visionAppFont(12)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
@@ -1356,5 +1357,22 @@ private struct VisionVerseRow: View, Equatable {
                 Text(text)
             }
         }
+    }
+}
+
+
+private struct VisionAppFont: ViewModifier {
+    @AppStorage(Pref.fontStep) private var step = 0
+    @AppStorage(Pref.face) private var faceRaw = ""
+    let size: CGFloat
+    let bold: Bool
+    func body(content: Content) -> some View {
+        content.font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
+            .font(size * ReaderType.scale(step), bold: bold))
+    }
+}
+private extension View {
+    func visionAppFont(_ size: CGFloat, bold: Bool = false) -> some View {
+        modifier(VisionAppFont(size: size, bold: bold))
     }
 }
