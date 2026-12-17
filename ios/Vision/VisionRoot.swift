@@ -625,32 +625,13 @@ struct VisionReader: View {
                     }
 
                     ForEach(verses) { verse in
-                        VStack(alignment: .leading, spacing: 4) {
-                            if let heading = verse.h {
-                                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
-                                    .multilineTextAlignment(.center)
-                                    .frame(maxWidth: .infinity)
-                                    // Owner 2026-12-05: the stanza's printed name
-                                    // lights while the voice is on it, and the
-                                    // verse under it waits until its own turn.
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .fill(speech.active && speech.spoken == .heading(verse.n)
-                                                  ? Color.accentColor.opacity(0.30) : Color.clear)
-                                    )
-                            }
-                            if speech.active && speech.spoken == .verse(verse.n) {
-                                if #available(visionOS 2.0, *) {
-                                    VisionSpokenVerse(text: cachedVerse(verse), meter: speech.meter,
-                                                       prefixCount: String(verse.n).count + 1)
-                                } else {
-                                    Text(cachedVerse(verse))
-                                        .background(Color.accentColor.opacity(0.28))
-                                }
-                            } else {
-                                Text(cachedVerse(verse))
-                            }
-                        }
+                        VisionVerseRow(text: cachedVerse(verse),
+                                       heading: verse.h.map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
+                                       number: verse.n,
+                                       headingActive: speech.active && speech.spoken == .heading(verse.n),
+                                       verseActive: speech.active && speech.spoken == .verse(verse.n),
+                                       meter: speech.meter)
+                            .equatable()
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -1323,6 +1304,45 @@ private struct VisionLineRenderer: TextRenderer {
             }
             context.draw(line)
             start += count
+        }
+    }
+}
+
+
+/// Stable inactive rows do not rebuild their text layout on every speech cue.
+private struct VisionVerseRow: View, Equatable {
+    let text: AttributedString
+    let heading: AttributedString?
+    let number: Int
+    let headingActive: Bool
+    let verseActive: Bool
+    let meter: SpeechMeter
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.number == rhs.number && lhs.headingActive == rhs.headingActive &&
+        lhs.verseActive == rhs.verseActive && lhs.text == rhs.text &&
+        lhs.heading == rhs.heading && lhs.meter === rhs.meter
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let heading {
+                Text(heading)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 6)
+                        .fill(headingActive ? Color.accentColor.opacity(0.30) : Color.clear))
+            }
+            if verseActive {
+                if #available(visionOS 2.0, *) {
+                    VisionSpokenVerse(text: text, meter: meter,
+                                      prefixCount: String(number).count + 1)
+                } else {
+                    Text(text).background(Color.accentColor.opacity(0.28))
+                }
+            } else {
+                Text(text)
+            }
         }
     }
 }
