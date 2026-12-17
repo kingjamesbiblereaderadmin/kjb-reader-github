@@ -48,7 +48,7 @@ struct VisionRoot: View {
                                 .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
-                            Button("Title Page") { testament = "old" }
+                            Button("Title Page") { book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" }
                                 .visionTap()
                             ForEach(store.books.filter { $0.ot }) { b in
                                 Button(b.name) { testament = nil; testamentCarry = false; carryOnOpen = false; book = b }
@@ -57,7 +57,7 @@ struct VisionRoot: View {
                             }
                         }
                         Section("New Testament") {
-                            Button("Title Page") { testament = "new" }
+                            Button("Title Page") { book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" }
                                 .visionTap()
                             ForEach(store.books.filter { !$0.ot }) { b in
                                 Button(b.name) { testament = nil; testamentCarry = false; carryOnOpen = false; book = b }
@@ -380,22 +380,11 @@ struct VisionTestamentView: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
+            titleControls
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    HStack(spacing: 16) {
-                        Button("Close") { speech.stop(); close() }
-                            .frame(minHeight: 44)
-                        Spacer(minLength: 0)
-                        Button(speech.playing ? "Pause" : "Read aloud") { read() }
-                            .frame(minHeight: 44)
-                        Button("Continue to \(store.reference(first.abbr, first.chapter))") {
-                            speech.stop()
-                            close()
-                            open(first, false)
-                        }
-                        .frame(minHeight: 44)
-                    }
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(AttributedString.verse(line,
                                                           size: 20 * ReaderType.scale(fontStep),
@@ -421,6 +410,7 @@ struct VisionTestamentView: View {
                 proxy.scrollTo(index, anchor: .center)
             }
         }
+        }
         .navigationTitle("Title Page")
         // Owner 2026-12-05: a page the reading was handed to speaks its own
         // lines, so each line lights and is followed as it is said.
@@ -432,6 +422,53 @@ struct VisionTestamentView: View {
             }
         }
         .onDisappear { speech.stop() }
+    }
+
+    private var titleControls: some View {
+        HStack(spacing: 10) {
+            Button { speech.stop(); close() } label: { titleIcon("list.bullet") }
+                .help("Menu")
+            Divider().frame(height: 16)
+            Button {
+                speech.stop()
+                open(Place(abbr: "MAL", chapter: 4), false)
+            } label: { titleIcon("chevron.left") }
+                .disabled(key == "old")
+                .help("Previous chapter")
+            Button { read() } label: { titleIcon(speech.playing ? "pause.fill" : "play.fill") }
+                .help(speech.playing ? "Pause" : "Play")
+            Button { speech.stop() } label: { titleIcon("stop.fill") }
+                .disabled(!speech.active)
+                .help("Stop")
+            Button { speech.stop(); open(first, false) } label: { titleIcon("chevron.right") }
+                .help("Next chapter")
+            Divider().frame(height: 16)
+            Button { fontStep = max(-2, fontStep - 1) } label: { Text("A−").frame(width: 44, height: 44) }
+                .disabled(fontStep <= -2)
+            Button { fontStep = min(6, fontStep + 1) } label: { Text("A+").frame(width: 44, height: 44) }
+                .disabled(fontStep >= 6)
+            Button {
+                let all = ReaderFont.allCases
+                if let at = all.firstIndex(of: face) { faceRaw = all[(at + 1) % all.count].rawValue }
+            } label: { titleIcon("textformat") }
+            Button { speed = speed >= 4 ? 1 : speed + 1 } label: {
+                Label("\(speed)", systemImage: "speedometer").frame(minWidth: 64, minHeight: 44)
+            }
+            Button { continueOn.toggle() } label: {
+                Text(continueOn ? "Continue ON" : "Continue OFF").frame(minHeight: 44)
+            }
+        }
+        .buttonStyle(.automatic)
+        .visionAppFont(17)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 7)
+        .background(.ultraThinMaterial, in: Capsule())
+        .padding(.top, 10)
+        .padding(.bottom, 4)
+    }
+
+    private func titleIcon(_ name: String) -> some View {
+        Image(systemName: name).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
     private func read() {
