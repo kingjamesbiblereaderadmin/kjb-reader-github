@@ -268,7 +268,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   const sowUpdated = /\b(?:soweth|sowest|sowed|sower|sowers|sowing)\b/i.test(text);
   // Verses printing "heretick" were voiced from the unpinned letters.
   const heretickUpdated = /\bhereticks?\b/i.test(text);
-  const updated = /\bmarketh\b|\btheir\s+desert\b|\bbow\s+down\b/i.test(text);
+  const updated = /\bmarketh\b|\btheir\s+deserts?\b|\bbow\s+down\b/i.test(text);
   // The Authorised Version hyphenates compound names ("Beth-lehem", "Beth-el",
   // "En-gedi", "Kirjath-jearim"). A hyphen makes the voice read two words, so
   // the printed hyphen is dropped and the name is spoken as one word — which is
@@ -285,7 +285,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // deserts"), not the wilderness. The plural was missed before, so Ezekiel
   // 7:27 said "their DEZ-erts".
   const source = joined
-    .replace(/\b(their\s+)deserts\b/gi, '$1dih-zurts')
+    .replace(/\b(their\s+)deserts\b/gi, '$1desserts')
     .replace(/\b(their\s+)desert\b/gi, '$1dessert');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
@@ -339,7 +339,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|dessert|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|desserts?|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;
