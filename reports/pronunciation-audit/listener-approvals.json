@@ -20663,6 +20663,38 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-38"
+    },
+    "Chastening": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-38"
+    },
+    "Chastise": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-38"
+    },
+    "Chastised": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-38"
+    },
+    "Cherethites": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-38"
     }
   },
   "pending_reconciliation": [],
