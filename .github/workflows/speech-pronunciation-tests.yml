@@ -5,6 +5,8 @@ on:
     paths:
       - 'base44/shared/pdfSpeechCorrections.ts'
       - 'base44/shared/speechText.ts'
+      - 'base44/shared/normalizeSpeechText.ts'
+      - 'base44/shared/heteronyms.ts'
       - 'base44/shared/rpEvidenceMigration.ts'
       - 'base44/shared/nativePronunciation.ts'
       - 'base44/shared/pinTargets.ts'
@@ -16,6 +18,8 @@ on:
     paths:
       - 'base44/shared/pdfSpeechCorrections.ts'
       - 'base44/shared/speechText.ts'
+      - 'base44/shared/normalizeSpeechText.ts'
+      - 'base44/shared/heteronyms.ts'
       - 'base44/shared/rpEvidenceMigration.ts'
       - 'base44/shared/nativePronunciation.ts'
       - 'base44/shared/verbEndings.ts'
