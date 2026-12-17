@@ -4,7 +4,9 @@ import SwiftUI
 // Padding is outside the highlight, so narration never paints the gaps.
 func watchTestamentGapBefore(_ index: Int, key: String) -> CGFloat {
     let starts = key == "old" ? [2, 4, 7, 8] : [2, 5, 8]
-    return starts.contains(index) ? 12 : (index == 0 ? 0 : 3)
+    // Scale the TV's 58/16-point gaps by the Watch-to-TV title type ratio.
+    let scale: CGFloat = 14.0 / 72.0
+    return (starts.contains(index) ? 58 : (index == 0 ? 0 : 16)) * scale
 }
 
 /// Which title page is on screen: one of the two testament pages, or a book's own.
