@@ -31,38 +31,45 @@ struct VisionRoot: View {
                     List {
                         // Keep menu actions above the books so they are found first.
                         Section("Menu") {
-                            Button("Gospel") { page = .gospel }
-                                .visionTap()
+                            Button { page = .gospel } label: {
+                                Text("Gospel").visionTap()
+                            }
                                 .keyboardShortcut("g", modifiers: .command)
-                            Button("Resources") { page = .resources }
-                                .visionTap()
+                            Button { page = .resources } label: {
+                                Text("Resources").visionTap()
+                            }
                                 .keyboardShortcut("r", modifiers: .command)
-                            Button("Search") { page = .search }
-                                .visionTap()
+                            Button { page = .search } label: {
+                                Text("Search").visionTap()
+                            }
                                 .keyboardShortcut("f", modifiers: .command)
-                            Button("About") { page = .about }
-                                .visionTap()
+                            Button { page = .about } label: {
+                                Text("About").visionTap()
+                            }
                                 .keyboardShortcut("i", modifiers: .command)
-                            Button("Font Settings") { page = .text }
-                                .visionTap()
+                            Button { page = .text } label: {
+                                Text("Font Settings").visionTap()
+                            }
                                 .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
-                            Button("Title Page") { book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" }
-                                .visionTap()
+                            Button { book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                                Text("Title Page").visionTap()
+                            }
                             ForEach(store.books.filter { $0.ot }) { b in
-                                Button(b.name) { testament = nil; testamentCarry = false; carryOnOpen = false; book = b }
-                                    .lineLimit(1)
-                                    .visionTap()
+                                Button { testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
+                                    Text(b.name).lineLimit(1).visionTap()
+                                }
                             }
                         }
                         Section("New Testament") {
-                            Button("Title Page") { book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" }
-                                .visionTap()
+                            Button { book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                                Text("Title Page").visionTap()
+                            }
                             ForEach(store.books.filter { !$0.ot }) { b in
-                                Button(b.name) { testament = nil; testamentCarry = false; carryOnOpen = false; book = b }
-                                    .lineLimit(1)
-                                    .visionTap()
+                                Button { testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
+                                    Text(b.name).lineLimit(1).visionTap()
+                                }
                             }
                         }
                     }
