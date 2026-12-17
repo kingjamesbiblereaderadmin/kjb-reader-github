@@ -434,3 +434,12 @@ test('checked-in native pronunciation tables match the shared generated table', 
     assert.deepEqual(bundled, expected, path);
   }
 });
+
+
+test('RP roots retain the long vowel in command and plant archaic inflections', () => {
+  for (const [sentence, word, ipa] of [
+    ['All that thou commandest us we will do', 'commandest', 'kəˈmɑːndɪst'],
+    ['the LORD commandeth', 'commandeth', 'kəˈmɑːndɪθ'],
+    ['she planteth a vineyard', 'planteth', 'ˈplɑːntɪθ'],
+  ]) assert.ok(speak(sentence).includes(phoneme(word, ipa)), word);
+});
