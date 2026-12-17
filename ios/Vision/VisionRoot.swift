@@ -136,7 +136,7 @@ struct VisionTextView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
-    @AppStorage(Pref.speed) private var speed = 4
+    @AppStorage(Pref.speed) private var speed = 1
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private let sample = "In the beginning God created the heaven and the earth."
@@ -208,7 +208,7 @@ struct VisionTextView: View {
                             .hoverEffect(.highlight)
                         }
                     }
-                    Text("Four slower settings. 4 is the fastest.")
+                    Text("1 is normal reading speed. 4 is the fastest.")
                         .kjbFont(15)
                         .foregroundStyle(.secondary)
                 }
@@ -359,7 +359,7 @@ struct VisionTestamentView: View {
     @EnvironmentObject var speech: SpeechController
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
-    @AppStorage(Pref.speed) private var speed = 4
+    @AppStorage(Pref.speed) private var speed = 1
     @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
@@ -501,7 +501,7 @@ struct VisionReader: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     // Owner 2026-12-05: the saved pace, not a fixed 5. The reader was reading at
     // step 5 whatever the reader had chosen, which is why it sounded blazing.
-    @AppStorage(Pref.speed) private var speed = 4
+    @AppStorage(Pref.speed) private var speed = 1
     @AppStorage(Pref.continueOn) private var continueOn = true
     let chapters: () -> Void
     /// Owner 2026-12-05: after Malachi the testament's own title page is shown
@@ -640,6 +640,12 @@ struct VisionReader: View {
                                     )
                             }
                             Text(cachedVerse(verse))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(speech.active && speech.spoken == .verse(verse.n)
+                                              ? Color.accentColor.opacity(0.28) : Color.clear)
+                                )
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
@@ -648,11 +654,6 @@ struct VisionReader: View {
                         // pilcrow verse, not beside the mark.
                         .padding(.top, verse.startsParagraph ? 14 : 0)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(speech.active && speech.current == verse.n && !speech.onHeading
-                                      ? Color.accentColor.opacity(0.28) : Color.clear)
-                        )
                         .id(verse.n)
                         .background(
                             GeometryReader { g in
