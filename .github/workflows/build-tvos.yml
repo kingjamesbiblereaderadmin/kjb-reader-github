@@ -11,6 +11,11 @@ on:
       - '.github/workflows/build-tvos.yml'
   workflow_dispatch:
 
+# Supersede automatic builds on the same branch without cancelling manual releases.
+concurrency:
+  group: kjb-tvos-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   build-apple-tv:
     name: Build Apple TV app (tvOS Simulator)
