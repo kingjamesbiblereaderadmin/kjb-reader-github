@@ -86,7 +86,7 @@ enum Pronunciation {
             .replacingOccurrences(of: "Æ", with: "Ae")
             .replacingOccurrences(of: "œ", with: "oe")
             .replacingOccurrences(of: "Œ", with: "Oe")
-        out = out.replacingOccurrences(of: "(their\\s+)desert", with: "$1dih-zurt",
+        out = out.replacingOccurrences(of: "(their\\s+)desert(s?)\\b", with: "$1dessert$2",
                                        options: [.regularExpression, .caseInsensitive])
 
         let tokens = tokenise(out)
