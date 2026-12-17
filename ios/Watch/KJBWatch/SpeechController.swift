@@ -678,8 +678,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         diagnostic("AVFOUNDATION SUBMIT; rate=\(speechRate(speed)); voice=en-GB-preferred; stanzaPause=0.85")
         #endif
         #if os(tvOS) || os(watchOS)
-        // Keep verses together. Split only at structural boundaries, using
-        // the original UTF-16 base so highlighting stays on the spoken cue.
+        // Give every cue its own utterance so IPA word-range callbacks cannot
+        // advance the verse before AVFoundation reports speech completion.
         let source = plan.0 as NSString
         var starts = [0]
         var pauses: [TimeInterval] = []
@@ -693,9 +693,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 switch plan.1[index - 1].kind {
                 case .front: delay = 0.75
                 case .announcement: delay = 0.55
-                default: continue
+                default: delay = 0.18
                 }
-            case .announcement: continue
+            case .announcement: delay = 0.18
             }
             starts.append(cue.range.location)
             pauses.append(delay)
@@ -1007,6 +1007,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             }
         }
         guard low < cues.count, low >= litCue else { return }
+        #if os(tvOS) || os(watchOS) || os(visionOS)
+        // Only completion-driven section transitions may change the active cue.
+        guard low == litCue || litCue == -1 else { return }
+        #endif
         let cue = cues[low]
         let offset = max(0, range.location - cue.range.location)
         let word = cue.spokenWords.lastIndex(where: { $0 <= offset }) ?? 0
@@ -1193,7 +1197,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                       self.sections[self.sectionIndex].utterance === utterance else { return }
                 if self.sectionIndex + 1 < self.sections.count {
                     self.utteranceBases.removeValue(forKey: ObjectIdentifier(utterance))
-                    self.presentSection(self.sectionIndex + 1, request: self.generation)
+                    let next = self.sectionIndex + 1
+                    let request = self.generation
+                    Task { @MainActor [weak self] in
+                        try? await Task.sleep(nanoseconds: 100_000_000)
+                        guard let self, self.generation == request, self.active else { return }
+                        self.presentSection(next, request: request)
+                    }
                     return
                 }
                 self.sections.removeAll()
