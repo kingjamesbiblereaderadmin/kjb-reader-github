@@ -198,3 +198,21 @@ test('speech-only ligature normalization retains word and possessive boundaries'
     assert.ok(speak(word).includes(phoneme(spoken, IPA_NAMES[spoken.toLowerCase()])), word);
   }
 });
+
+test('Jehovah compound names retain whole-name IPA in speech and native tables', () => {
+  const native = nativePronunciationTables();
+  const names = [
+    ['Jehovah-jireh', 'Jehovahjireh', 'dʒɪhəvəˈdʒaɪrə'],
+    ['Jehovah-nissi', 'Jehovahnissi', 'dʒɪhəvəˈnɪsaɪ'],
+    ['Jehovah-shalom', 'Jehovahshalom', 'dʒɪhəvəʃɑːˈləʊm'],
+  ];
+  for (const [printed, joined, ipa] of names) {
+    assert.equal(IPA_NAMES[printed.toLowerCase()], ipa);
+    assert.equal(IPA_NAMES[joined.toLowerCase()], ipa);
+    assert.equal(native.ipa[printed.toLowerCase()], ipa);
+    assert.equal(native.ipa[joined.toLowerCase()], ipa);
+    const spoken = speechText(printed).text;
+    assert.ok([printed, joined].includes(spoken), spoken);
+    assert.ok(speak(printed).includes(phoneme(spoken, ipa)), printed);
+  }
+});
