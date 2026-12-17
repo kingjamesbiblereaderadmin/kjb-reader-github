@@ -101,7 +101,7 @@ export const EST_VERBS: Record<string, string> = {
   // The silent-e stems this table was missing, from the same sweep of the text:
   // without them "writest" was split "writ-est" (short i) and "risest"
   // "riz-est", the same closing of the vowel that made "ruleth" say "rawleth".
-  'abodest': 'abide-est', 'approvest': 'approve-est', 'baptizest': 'baptize-est',
+  'abodest': 'abode-est', 'approvest': 'approve-est', 'baptizest': 'baptize-est',
   'barest': 'bare-est', 'becamest': 'became-est', 'blasphemest': 'blaspheme-est',
   'despisest': 'despise-est', 'hirest': 'hire-est', 'inquirest': 'inquire-est',
   'opposest': 'oppose-est', 'persecutest': 'persecute-est', 'requirest': 'require-est',
@@ -119,9 +119,9 @@ export const EST_VERBS: Record<string, string> = {
 // verb form can never be mistaken for one of them. Archaic verbs that happen to
 // appear in that word list (carest, diddest, leftest) are deliberately left out:
 // they are two syllables and are split below.
-const MODERN_EST = new Set(`barest basest best chest chiefest choicest closest detest dishonest
+const MODERN_EST = new Set(`basest best chest chiefest choicest detest dishonest
   earnest eldest faintest fairest fastest fattest fewest finest forest goodliest greatest guest
-  harvest highest holiest honest hottest interest lest lightest lowest manifest meanest mightiest
+  harvest highest holiest honest hottest interest lest lightest lowest manifest mightiest
   modest nest pest poorest priest protest request rest smallest stillest straitest strongest
   tempest test trimmest valiantest vest vilest west wrest youngest`.split(/\s+/));
 
