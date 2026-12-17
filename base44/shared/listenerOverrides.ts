@@ -7,4 +7,5 @@ export const LISTENER_OVERRIDES: Record<string, {ipa?:string; respell?:string; r
   exodus: { ipa: 'ˈeksədəs', review: 'British pronunciation of the book name Exodus.', ipa_revalidation: 'British IPA correction; source revalidation pending.' },
   lovingkindness: { ipa: 'ˌlʌvɪŋˈkaɪndnəs', review: 'Whole compound pronunciation correction.', ipa_revalidation: 'Source revalidation pending.' },
   lovingkindnesses: { ipa: 'ˌlʌvɪŋˈkaɪndnəsɪz', review: 'Whole compound plural pronunciation correction.', ipa_revalidation: 'Source revalidation pending.' },
+  many: { ipa: 'ˈmɛni', review: 'Pin correct vowel in many to prevent reported playback error.', ipa_revalidation: 'Matches existing native IPA inventory; independent source revalidation pending.' },
 };
