@@ -769,9 +769,8 @@ struct VisionReader: View {
                         proxy.scrollTo(verse, anchor: .top)
                     case .verse(let verse):
                         if let frame = viewport.rows[verse], pageHeight > 0,
-                           frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-                        let tall = (viewport.rows[verse]?.height ?? 0) > pageHeight
-                        proxy.scrollTo(verse, anchor: tall ? .top : .center)
+                           frame.minY >= -1, frame.maxY <= pageHeight * 0.80 { return }
+                        proxy.scrollTo(verse, anchor: .top)
                     case .endLine(let index):
                         proxy.scrollTo("colophon-\(index)", anchor: .center)
                     case .end:
