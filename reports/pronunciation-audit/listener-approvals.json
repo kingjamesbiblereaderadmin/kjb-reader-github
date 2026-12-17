@@ -4733,10 +4733,10 @@
     "cattle": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
-      "reference": "Genesis 1:24–25"
+      "review_batch": "1000-1-group-35"
     },
     "creeping": {
       "status": "approved",
@@ -5134,10 +5134,10 @@
     "caused": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
-      "reference": "Genesis 2:4–6"
+      "review_batch": "1000-1-group-35"
     },
     "rain": {
       "status": "approved",
@@ -8090,20 +8090,18 @@
     "cause": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
-      "reference": "Genesis 6–9",
-      "review_batch": "ordinary-4"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     },
     "cease": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation enabled)",
-      "reference": "Genesis 6–9",
-      "review_batch": "ordinary-4"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     },
     "clean": {
       "status": "approved",
@@ -10357,10 +10355,10 @@
     "cast": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     },
     "chariot": {
       "status": "approved",
@@ -10788,26 +10786,26 @@
     "cassia": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     },
     "castest": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     },
     "casteth": {
       "status": "approved",
       "mode": "default",
-      "approved_date": "2026-12-16",
+      "approved_date": "2026-12-17",
       "source_verified": false,
-      "review_voice": "Ethan Dragon (highest mode; Enhanced Pronunciation disabled)",
-      "review_batch": "contextual-retest"
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     },
     "changeth": {
       "status": "approved",
@@ -19733,6 +19731,182 @@
       "source_verified": false,
       "review_voice": "en-GB-RyanNeural",
       "review_batch": "1000-1-group-34"
+    },
+    "carts": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "carve": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "carved": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "carving": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "carvings": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "case": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "casement": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "cases": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "castaway": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "casting": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "castle": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "castles": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "catch": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "catcheth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "catching": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "caught": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "causeless": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "causes": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "causeth": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "cave": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "caves": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
+    },
+    "ceased": {
+      "status": "approved",
+      "mode": "default",
+      "approved_date": "2026-12-17",
+      "source_verified": false,
+      "review_voice": "en-GB-RyanNeural",
+      "review_batch": "1000-1-group-35"
     }
   },
   "pending_reconciliation": [],
