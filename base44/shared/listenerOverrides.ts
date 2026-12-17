@@ -5,4 +5,6 @@ export const LISTENER_OVERRIDES: Record<string, {ipa?:string; respell?:string; r
   enos: { respell: 'eenoss', review: 'Listener-approved British-voice respelling; replaces prior Enos reading EE-nos.', ipa_revalidation: 'Not a Wiktionary IPA entry; approved by contextual listening.' },
   juda: { ipa: 'ˈdʒuːdə', review: 'Listener-approved Juda pronunciation matching Judah, distinct from Judea.', ipa_revalidation: 'User-approved IPA; direct Wiktionary RP evidence not established.' },
   exodus: { ipa: 'ˈeksədəs', review: 'British pronunciation of the book name Exodus.', ipa_revalidation: 'British IPA correction; source revalidation pending.' },
+  lovingkindness: { ipa: 'ˌlʌvɪŋˈkaɪndnəs', review: 'Whole compound pronunciation correction.', ipa_revalidation: 'Source revalidation pending.' },
+  lovingkindnesses: { ipa: 'ˌlʌvɪŋˈkaɪndnəsɪz', review: 'Whole compound plural pronunciation correction.', ipa_revalidation: 'Source revalidation pending.' },
 };
