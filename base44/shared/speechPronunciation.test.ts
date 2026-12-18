@@ -116,6 +116,10 @@ test('approved SSML register: all 88 IPA samples use their original word and exp
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,88);
+  for (const text of ["Lord, if thou hadst been here, my brother had not died.", "If thou hadst known, even thou, at least in this thy day."]) {
+    assert.match(speechText(text).text, /\bhadst\b/i);
+    assert.doesNotMatch(speak(text), />hadst<\/phoneme>/i);
+  }
   assert.equal(IPA_NAMES.hath, undefined);
   assert.ok(speak("Hath God said").includes(phoneme("Hath","hæθ")));
   assert.equal(speak("Thomas, because thou hast seen me, thou hast believed.").split(phoneme("hast","hæst")).length - 1, 2);

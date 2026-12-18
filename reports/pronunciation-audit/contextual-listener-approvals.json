@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 9,
+  "batch": 10,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 91,
+  "approved_sample_count": 93,
   "entries": [
     {
       "word": "a",
@@ -1036,6 +1036,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hadst",
+      "reference": "John 11:21",
+      "text": "Lord, if thou hadst been here, my brother had not died.",
+      "context": "conditional auxiliary",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/hadst",
+      "ipa_note": "Listener selected original spelling rather than the two tested Wiktionary stressed IPA variants /hædst/, /hætst/. No acoustic IPA inferred, no explicit phoneme/respelling. No direct p10 pin.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hadst",
+      "reference": "Luke 19:42",
+      "text": "If thou hadst known, even thou, at least in this thy day.",
+      "context": "conditional auxiliary",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/hadst",
+      "ipa_note": "Listener selected original spelling rather than the two tested Wiktionary stressed IPA variants /hædst/, /hætst/. No acoustic IPA inferred, no explicit phoneme/respelling. No direct p10 pin.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1048,19 +1072,15 @@
   },
   "backtrack_approvals": {},
   "pending_retests": {
-    "hadst": {
+    "doeth": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/hadst",
+      "source": "https://en.wiktionary.org/wiki/doeth",
       "candidates": [
         null,
-        "hædst",
-        "hætst"
+        "ˈduːɪθ",
+        "ˈduːəθ"
       ],
-      "additional_dictionary_variants": [
-        "hədst",
-        "hətst"
-      ],
-      "note": "Compare the two stressed variants first, as the listener selected stressed forms for hast/hath; no direct p10 pin. Weak forms only if needed."
+      "note": "No direct p10 IPA pin; runtime legacy rule currently renders do-ith. Compare original spelling with exact current Wiktionary English variants; do not change legacy fallback until listener approval."
     }
   },
   "scope_classification": {
@@ -1068,11 +1088,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 88,
-  "approved_original_sample_count": 3,
+  "approved_original_sample_count": 5,
   "pending_next_batch": [
-    "hadst (original spelling vs Wiktionary stressed /hædst/ and /hætst/; weak variants /hədst/ and /hətst/ available for follow-up)"
+    "doeth (original spelling vs Wiktionary /ˈduːɪθ/ and /ˈduːəθ/)"
   ],
-  "partial_batch": 10,
+  "partial_batch": 11,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }

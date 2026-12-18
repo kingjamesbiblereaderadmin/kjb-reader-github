@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Nine complete SSML batches contain 91 distinct listener-approved word/context samples (88 explicit IPA and three original-spelling selections); batch 10 hadst comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Ten complete SSML batches contain 93 distinct listener-approved word/context samples (88 explicit IPA and five original-spelling selections); batch 11 doeth comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -18,4 +18,6 @@ Batch 8 complete: hast (no direct p10 pin). Listener selected Wiktionary stresse
 
 Batch 9 complete: hath (no direct p10 pin). Listener selected Wiktionary stressed /hæθ/ over original spelling and unstressed /həθ/ in both tested contexts; apply exact IPA, preserving the voiceless /θ/.
 
-Batch 10 pending: hadst (no direct p10 pin). Wiktionary lists stressed /hædst/, /hætst/ and unstressed /hədst/, /hətst/. Compare original and stressed variants first; no rule before approval.
+Batch 10 complete: hadst (no direct p10 pin). Listener selected original spelling over both stressed IPA variants in two contexts. Preserve the written word with no explicit IPA or new respell.
+
+Batch 11 pending: doeth. Wiktionary gives /ˈduːɪθ/ and /ˈduːəθ/; p10 has no direct IPA pin but existing runtime legacy transformations render do-ith. Compare original and both dictionary variants before applying a new rule.
