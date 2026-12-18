@@ -27,7 +27,7 @@
       "voice": "en-GB-Ryan:DragonHDLatestNeural"
     }
   ],
-  "current_batch": 3,
+  "current_batch": 4,
   "batches": [
     {
       "id": 1,
@@ -128,7 +128,7 @@
     {
       "id": 2,
       "title": "Backtrack this chat: calve family, live family, present, use",
-      "status": "partially_approved",
+      "status": "review_complete",
       "entries": [
         {
           "word": "calf",
@@ -263,7 +263,10 @@
             "laɪf"
           ],
           "source": "https://en.wiktionary.org/wiki/life",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "give",
@@ -273,7 +276,10 @@
             "ɡɪv"
           ],
           "source": "https://en.wiktionary.org/wiki/give",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "present",
@@ -322,7 +328,10 @@
             "juːs"
           ],
           "source": "https://en.wiktionary.org/wiki/use",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "use",
@@ -332,14 +341,17 @@
             "juːz"
           ],
           "source": "https://en.wiktionary.org/wiki/use",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         }
       ]
     },
     {
       "id": 3,
       "title": "Backtrack Selah and favour family",
-      "status": "awaiting_listener_review",
+      "status": "review_complete",
       "carryover_pending": [
         {
           "batch": 2,
@@ -360,7 +372,10 @@
           ],
           "source": "https://en.wiktionary.org/wiki/selah",
           "context": "liturgical term; user selected SEE-luh previously",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "selah",
@@ -371,7 +386,10 @@
           ],
           "source": "https://en.wiktionary.org/wiki/selah",
           "context": "liturgical term; not the place name",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "favour",
@@ -381,7 +399,10 @@
             "ˈfeɪvə"
           ],
           "source": "https://en.wiktionary.org/wiki/favor",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "favourest",
@@ -392,6 +413,93 @@
           ],
           "source": "https://en.wiktionary.org/wiki/favourest",
           "ipa_note": "Derived from the Wiktionary favour/favor root and archaic -est ending; no standalone IPA listed.",
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Backtrack wound, desert and tear families",
+      "status": "awaiting_listener_review",
+      "entries": [
+        {
+          "word": "wound",
+          "reference": "Deuteronomy 32:39",
+          "text": "I wound, and I heal.",
+          "ipa": [
+            "wuːnd"
+          ],
+          "source": "https://en.wiktionary.org/wiki/wound",
+          "context": "injure",
+          "status": "pending"
+        },
+        {
+          "word": "wound",
+          "reference": "John 19:40",
+          "text": "Then took they the body of Jesus, and wound it in linen clothes with the spices.",
+          "ipa": [
+            "waʊnd"
+          ],
+          "source": "https://en.wiktionary.org/wiki/wound",
+          "context": "wrapped",
+          "status": "pending"
+        },
+        {
+          "word": "desert",
+          "reference": "Exodus 3:1",
+          "text": "And he led the flock to the backside of the desert.",
+          "ipa": [
+            "ˈdɛzət"
+          ],
+          "source": "https://en.wiktionary.org/wiki/desert",
+          "context": "wilderness",
+          "status": "pending"
+        },
+        {
+          "word": "desert",
+          "reference": "Psalms 28:4",
+          "text": "Give them after the work of their hands; render to them their desert.",
+          "ipa": [
+            "dɪˈzɜːt"
+          ],
+          "source": "https://en.wiktionary.org/wiki/desert",
+          "context": "recompense",
+          "status": "pending"
+        },
+        {
+          "word": "deserts",
+          "reference": "Ezekiel 7:27",
+          "text": "And according to their deserts will I judge them.",
+          "ipa": [
+            "dɪˈzɜːts"
+          ],
+          "source": "https://en.wiktionary.org/wiki/desert",
+          "context": "recompense, plural",
+          "status": "pending"
+        },
+        {
+          "word": "tear",
+          "reference": "Psalms 7:2",
+          "text": "Lest he tear my soul like a lion, rending it in pieces.",
+          "ipa": [
+            "tɛə"
+          ],
+          "source": "https://en.wiktionary.org/wiki/tear",
+          "context": "rend",
+          "status": "pending"
+        },
+        {
+          "word": "tears",
+          "reference": "Revelation 21:4",
+          "text": "And God shall wipe away all tears from their eyes.",
+          "ipa": [
+            "tɪəz"
+          ],
+          "source": "https://en.wiktionary.org/wiki/tears",
+          "context": "crying",
           "status": "pending"
         }
       ]
@@ -651,8 +759,147 @@
       "reading": "original",
       "approved_on": "2026-12-18",
       "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "life",
+      "reference": "John 10:10",
+      "text": "I am come that they might have life, and that they might have it more abundantly.",
+      "ipa": [
+        "laɪf"
+      ],
+      "source": "https://en.wiktionary.org/wiki/life",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "give",
+      "reference": "Matthew 6:11",
+      "text": "Give us this day our daily bread.",
+      "ipa": [
+        "ɡɪv"
+      ],
+      "source": "https://en.wiktionary.org/wiki/give",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "use",
+      "reference": "2 Timothy 2:21",
+      "text": "Sanctified, and meet for the master's use.",
+      "ipa": [
+        "juːs"
+      ],
+      "source": "https://en.wiktionary.org/wiki/use",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "use",
+      "reference": "Matthew 6:7",
+      "text": "But when ye pray, use not vain repetitions.",
+      "ipa": [
+        "juːz"
+      ],
+      "source": "https://en.wiktionary.org/wiki/use",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "selah",
+      "reference": "Psalms 3:2",
+      "text": "Many there be which say of my soul, There is no help for him in God. Selah.",
+      "ipa": [
+        "ˈsiːlə"
+      ],
+      "source": "https://en.wiktionary.org/wiki/selah",
+      "context": "liturgical term; user selected SEE-luh previously",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "selah",
+      "reference": "Habakkuk 3:3",
+      "text": "God came from Teman, and the Holy One from mount Paran. Selah.",
+      "ipa": [
+        "ˈsiːlə"
+      ],
+      "source": "https://en.wiktionary.org/wiki/selah",
+      "context": "liturgical term; not the place name",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "favour",
+      "reference": "Luke 2:52",
+      "text": "And Jesus increased in wisdom and stature, and in favour with God and man.",
+      "ipa": [
+        "ˈfeɪvə"
+      ],
+      "source": "https://en.wiktionary.org/wiki/favor",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "favourest",
+      "reference": "Psalms 41:11",
+      "text": "By this I know that thou favourest me, because mine enemy doth not triumph over me.",
+      "ipa": [
+        "ˈfeɪvərɪst"
+      ],
+      "source": "https://en.wiktionary.org/wiki/favourest",
+      "ipa_note": "Derived from the Wiktionary favour/favor root and archaic -est ending; no standalone IPA listed.",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
     }
   ],
   "next_scope": "Recheck previously tested words in this chat, then resume earlier approved contextual readings. Preserve all audio and p10 snapshot.",
-  "updated": "2026-12-18"
+  "updated": "2026-12-18",
+  "deferred_recording": {
+    "status": "held_until_explicit_user_authorization",
+    "production_audio_regeneration": false,
+    "requested_on": "2026-12-18",
+    "items": [
+      {
+        "family": "live adjective",
+        "priority_reference": "Isaiah 6:6",
+        "references": [
+          "Exodus 21:35",
+          "Leviticus 16:20",
+          "Leviticus 16:21",
+          "Isaiah 6:6"
+        ],
+        "revision": "p20",
+        "note": "Rerecord all four adjective uses later; no changes to verb live. Select the approved voice before generation: Foundry Dragon HD original was listener-approved; Edge Ryan used lighve; current source carries explicit /laɪv/."
+      },
+      {
+        "family": "calve family",
+        "forms": [
+          "calf",
+          "calves",
+          "calve",
+          "calved",
+          "calveth"
+        ],
+        "occurrences": 52,
+        "revision": "p21",
+        "note": "Recheck/re-record family later with original spelling and British delivery. p21 covers inputs changed by bypassing legacy calf/calves pins and calveth suffix split; separately include any incorrect existing calve/calved clips. No generation now."
+      }
+    ]
+  }
 }

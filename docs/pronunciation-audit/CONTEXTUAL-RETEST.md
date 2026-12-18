@@ -27,3 +27,9 @@ Latest listener test: tears, entrance, abode, accord, read (both), sow (both) or
 
 
 Listener-approved Edge Ryan test: adjective **live** → `lighve` (rhymes with five; Wiktionary /laɪv/). Applies only to Exodus 21:35, Leviticus 16:20–21 and Isaiah 6:6. Verb `live` and approved `use` are unchanged. The p10 snapshot and production audio remain unchanged; direct Azure SSML listening is still pending.
+
+
+## Deferred production re-recording — 2026-12-18
+- **Live adjective family:** Isaiah 6:6 (priority), Exodus 21:35 and Leviticus 16:20–21. Re-record all four after explicit release approval; no verb-live replacement. Choose the confirmed voice first (Dragon HD original approved; Edge Ryan lighve approved; current source pins /laɪv/).
+- **Calve family:** 52 word occurrences (calf, calves, calve, calved, calveth). Original spellings selected; verify current clips and include the affected family in the later recording pass. Runtime p21 targets calf/calves/calveth; check the other three calve/calved occurrences too.
+- Both tasks remain on hold; do not publish, resume recording, regenerate audio, or upload replacement clips yet.
