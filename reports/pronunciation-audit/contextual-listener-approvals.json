@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 7,
+  "batch": 8,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 85,
+  "approved_sample_count": 89,
   "entries": [
     {
       "word": "a",
@@ -964,6 +964,54 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hast",
+      "reference": "Genesis 3:11",
+      "text": "Hast thou eaten of the tree, whereof I commanded thee that thou shouldest not eat?",
+      "context": "initial auxiliary in question",
+      "ipa": "hæst",
+      "source": "https://en.wiktionary.org/wiki/hast",
+      "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hast",
+      "reference": "Genesis 4:10",
+      "text": "What hast thou done? the voice of thy brother's blood crieth unto me from the ground.",
+      "context": "interrogative auxiliary",
+      "ipa": "hæst",
+      "source": "https://en.wiktionary.org/wiki/hast",
+      "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hast",
+      "reference": "Psalms 22:1",
+      "text": "My God, my God, why hast thou forsaken me?",
+      "context": "interrogative auxiliary",
+      "ipa": "hæst",
+      "source": "https://en.wiktionary.org/wiki/hast",
+      "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hast",
+      "reference": "John 20:29",
+      "text": "Thomas, because thou hast seen me, thou hast believed.",
+      "context": "declarative auxiliary; twice",
+      "ipa": "hæst",
+      "source": "https://en.wiktionary.org/wiki/hast",
+      "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -976,27 +1024,27 @@
   },
   "backtrack_approvals": {},
   "pending_retests": {
-    "hast": {
+    "hath": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/hast",
+      "source": "https://en.wiktionary.org/wiki/hath",
       "candidates": [
         null,
-        "hæst",
-        "həst"
+        "hæθ",
+        "həθ"
       ],
-      "note": "Wiktionary stressed and unstressed English forms. No direct p10 IPA or plain override. User requested check after approving mixed verse."
+      "note": "Wiktionary stressed and unstressed forms for the archaic third-person singular present verb have. No direct p10 pin."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 82,
+  "approved_ipa_sample_count": 86,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "hast (original spelling vs /hæst/ stressed and /həst/ unstressed; Wiktionary)"
+    "hath (original spelling vs Wiktionary /hæθ/ stressed and /həθ/ unstressed)"
   ],
-  "partial_batch": 8,
+  "partial_batch": 9,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }
