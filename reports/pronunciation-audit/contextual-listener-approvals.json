@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 29,
+  "batch": 30,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 125,
+  "approved_sample_count": 126,
   "entries": [
     {
       "word": "a",
@@ -1468,6 +1468,18 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "contemn",
+      "reference": "Psalms 10:13",
+      "text": "Wherefore doth the wicked contemn God?",
+      "context": "verb, regard with contempt",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/contemn",
+      "ipa_note": "Listener chose original spelling rather than direct Wiktionary /kənˈtɛm/. No explicit IPA or respelling for contemn.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1488,14 +1500,18 @@
         "John 3:21"
       ]
     },
-    "contemn": {
+    "contemned": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/contemn",
+      "source": "https://en.wiktionary.org/wiki/contemned",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/contemn",
+        "https://en.wiktionary.org/wiki/-ed"
+      ],
       "candidates": [
         null,
-        "kənˈtɛm"
+        "kənˈtɛmd"
       ],
-      "note": "Direct Wiktionary IPA; final n silent. Test Psalm 10:13."
+      "note": "Past participle derived from Wiktionary root /kənˈtɛm/ + voiced past-tense /d/. No direct IPA listed; test Psalms 107:11."
     }
   },
   "scope_classification": {
@@ -1503,11 +1519,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 104,
-  "approved_original_sample_count": 21,
+  "approved_original_sample_count": 22,
   "pending_next_batch": [
-    "contemn (original spelling vs Wiktionary /kənˈtɛm/)"
+    "contemned (original spelling vs Wiktionary-derived /kənˈtɛmd/)"
   ],
-  "partial_batch": 30,
+  "partial_batch": 31,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },

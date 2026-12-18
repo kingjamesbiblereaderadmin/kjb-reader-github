@@ -116,6 +116,8 @@ test('approved SSML register: all 104 IPA samples use their original word and ex
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,104);
+  assert.match(speechText("Wherefore doth the wicked contemn God?").text, /\bcontemn\b/i);
+  assert.doesNotMatch(speak("Wherefore doth the wicked contemn God?"), />contemn<\/phoneme>/i);
   assert.ok(speak("As the camel, and the hare, and the coney.").includes(phoneme("coney","ˈkʌni")));
   assert.ok(speak("The conies are but a feeble folk, yet make they their houses in the rocks;").includes(phoneme("conies","ˈkʌniz")));
   assert.ok(speak("The Conies.").includes(phoneme("Conies","ˈkʌniz")));
