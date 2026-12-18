@@ -74,6 +74,10 @@ private struct TVSidePageHeader: View {
 struct TVRoot: View {
     @EnvironmentObject var store: BibleStore
     @State private var book: BookInfo?
+    @State private var selectedChapter = 1
+    // The explicit Main Menu command is different from moving left out of
+    // the chapter grid; only the former may jump to the menu rows.
+    @State private var chapterMenuRequested = false
     @State private var open: Place?
     @State private var page: TVPage?
     @State private var sidePage: TVPage?
@@ -112,6 +116,24 @@ struct TVRoot: View {
         sidePage = item
     }
 
+    private func closeSidePageToMenu() {
+        selectSidePage(nil)
+        land(lastPage.map { .page($0) })
+    }
+
+    private var homeDefaultFocus: TVFocus {
+        if sidePage == nil, let book { return .book(book.abbr) }
+        return .page(lastPage ?? .gospel)
+    }
+
+    private func showChapterMenu() {
+        switch focus {
+        case .chapter?, .menu?: chapterMenuRequested = true
+        default: break
+        }
+        focus = .page(.gospel)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 14) {
@@ -148,12 +170,16 @@ struct TVRoot: View {
                         // Selecting a book from the contents must dismiss any
                         // open side page (Gospel, Resources, Font, etc.) so the
                         // chapter picker replaces it in the right-hand column.
-                        selectSidePage(nil)
+                        if book?.abbr != picked.abbr { selectedChapter = 1 }
                         book = picked
-                        // Owner 2026-12-03: picking a book used to leave focus on
-                        // the book, so the chapters could only be reached by
-                        // moving up and sideways. Focus now jumps into them.
-                        DispatchQueue.main.async { focus = .chapter(1) }
+                        selectSidePage(nil)
+                        // Transfer focus after the selected book's picker exists.
+                        // A stale request must not steal focus from a new page.
+                        DispatchQueue.main.async {
+                            guard book?.abbr == picked.abbr, sidePage == nil,
+                                  open == nil, page == nil else { return }
+                            focus = .chapter(selectedChapter)
+                        }
                     }
                     .frame(width: 540)
                     .focusSection()
@@ -161,16 +187,16 @@ struct TVRoot: View {
                     if let sidePage {
                         Group {
                             switch sidePage {
-                            case .gospel: TVGospelView(close: { self.sidePage = nil })
+                            case .gospel: TVGospelView(close: closeSidePageToMenu)
                             case .search:
-                                TVSearchView(goHome: { selectSidePage(nil) }) { hit, term in
+                                TVSearchView(goHome: closeSidePageToMenu) { hit, term in
                                     searchTerm = term
                                     searchPlace = hit
                                 }
                                 .id(searchSession)
-                            case .text: TVTextSettingsView(close: { self.sidePage = nil })
-                            case .resources: TVResourcesView(close: { self.sidePage = nil })
-                            case .about: TVAboutView(close: { self.sidePage = nil })
+                            case .text: TVTextSettingsView(close: closeSidePageToMenu)
+                            case .resources: TVResourcesView(close: closeSidePageToMenu)
+                            case .about: TVAboutView(close: closeSidePageToMenu)
                             case .testament: EmptyView()
                             }
                         }
@@ -178,7 +204,8 @@ struct TVRoot: View {
                         .focusSection()
                     } else if let book {
                         TVChapterPicker(book: book, focus: $focus,
-                                        showMenu: { focus = .page(.gospel) }) { place in
+                                        showMenu: showChapterMenu) { place in
+                            selectedChapter = place.chapter
                             open = place
                         }
                         .id(book.abbr)
@@ -201,7 +228,7 @@ struct TVRoot: View {
             .padding(.top, 20)
             // Gospel is the initial home focus; directional presses now move
             // through the visible menu rows and book list normally.
-            .defaultFocus($focus, .page(.gospel))
+            .defaultFocus($focus, homeDefaultFocus)
             .navigationDestination(item: $searchPlace) { result in
                 TVReader(place: result, highlightVerse: result.verse, markTerm: searchTerm,
                          onMainMenu: {
@@ -256,16 +283,35 @@ struct TVRoot: View {
             // land, and with no page to return to the resting target takes it.
             land(lastPage.map { .page($0) })
         }
-        .onChange(of: sidePage) { value in
-            if value == nil { land(lastPage.map { .page($0) }) }
-        }
-        .onChange(of: open) { value in
-            // Back from a chapter: focus returns to the book that was opened.
-            if value == nil, let book {
-                land(.book(book.abbr))
+        .onChange(of: focus) { previous, target in
+            if chapterMenuRequested {
+                chapterMenuRequested = false
+                return
             }
-            // Owner 2026-12-04: the title page reading is a one-time handover.
-            if value == nil { skipTestamentPage = false }
+            guard sidePage == nil, page == nil, open == nil, let book else { return }
+            switch previous {
+            case .chapter?, .menu?: break
+            default: return
+            }
+            // Native directional movement between chapter buttons is unchanged.
+            // If Left crosses into the contents column, land on the chosen
+            // book rather than whichever row is at the chapter button's height.
+            switch target {
+            case .book?, .page?:
+                if target != .book(book.abbr) { land(.book(book.abbr)) }
+            default:
+                break
+            }
+        }
+        .onChange(of: open) { previous, value in
+            guard value == nil else { return }
+            // Returning from an ordinary reader restores its chapter button.
+            // The left contents column still displays the selected book.
+            if let previous, let book, previous.abbr == book.abbr, sidePage == nil {
+                selectedChapter = previous.chapter
+                land(.chapter(selectedChapter))
+            }
+            skipTestamentPage = false
         }
     }
 }
@@ -394,20 +440,30 @@ private struct TVBookList: View {
             .coordinateSpace(name: "tvContentsScroll")
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            // Keep the remote's vertical navigation explicit. With a regular
-            // VStack every destination exists before focus is moved, and the
-            // corrected row IDs below match these scroll targets exactly.
+            .onAppear {
+                if activePage == nil, let selected {
+                    proxy.scrollTo(TVFocus.book(selected), anchor: .center)
+                }
+            }
+            .onChange(of: focus.wrappedValue) { previous, target in
+                guard activePage == nil, let selected else { return }
+                if case .chapter? = target {
+                    // Retain the book's position while navigating the grid.
+                    // Do not re-centre for every chapter-to-chapter movement.
+                    if case .chapter? = previous { return }
+                    proxy.scrollTo(TVFocus.book(selected), anchor: .center)
+                } else if target == .book(selected) {
+                    proxy.scrollTo(TVFocus.book(selected), anchor: .center)
+                }
+            }
+            // Only handle up/down while the contents column owns focus.
+            // A chapter focus must never fall back to the first/last menu row.
             .onMoveCommand { direction in
                 guard direction == .up || direction == .down else { return }
                 let rows = order
-                let current = focus.wrappedValue
-                let index = current.flatMap { rows.firstIndex(of: $0) }
-                let nextIndex: Int
-                if let index {
-                    nextIndex = index + (direction == .down ? 1 : -1)
-                } else {
-                    nextIndex = direction == .down ? 0 : rows.count - 1
-                }
+                guard let current = focus.wrappedValue,
+                      let index = rows.firstIndex(of: current) else { return }
+                let nextIndex = index + (direction == .down ? 1 : -1)
                 guard rows.indices.contains(nextIndex) else { return }
                 let next = rows[nextIndex]
                 focus.wrappedValue = next
