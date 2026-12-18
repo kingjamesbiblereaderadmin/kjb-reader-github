@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 25,
+  "batch": 26,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 119,
+  "approved_sample_count": 121,
   "entries": [
     {
       "word": "a",
@@ -1389,6 +1389,30 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cometh",
+      "reference": "Genesis 37:19",
+      "text": "Behold, this dreamer cometh.",
+      "context": "third-person singular present verb",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/cometh",
+      "ipa_note": "Listener selected original spelling instead of exact Wiktionary /ˈkʌm.əθ/. Bypass legacy come-eth fallback; no new IPA or respelling inferred, p10 unchanged.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cometh",
+      "reference": "John 6:35",
+      "text": "He that cometh to me shall never hunger.",
+      "context": "third-person singular present verb",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/cometh",
+      "ipa_note": "Listener selected original spelling instead of exact Wiktionary /ˈkʌm.əθ/. Bypass legacy come-eth fallback; no new IPA or respelling inferred, p10 unchanged.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1409,14 +1433,18 @@
         "John 3:21"
       ]
     },
-    "cometh": {
+    "comest": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/cometh",
+      "source": "https://en.wiktionary.org/wiki/comest",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/come",
+        "https://en.wiktionary.org/wiki/-est"
+      ],
       "candidates": [
         null,
-        "ˈkʌm.əθ"
+        "ˈkʌmɪst"
       ],
-      "note": "Exact Wiktionary English IPA with syllable boundary and Southern England audio; no direct p10 IPA, legacy eth fallback come-eth."
+      "note": "No direct English IPA entry; construct from Wiktionary RP come /kʌm/ and -est /ɪst/. Australian /əst/ and Latin IPA excluded. Legacy p10 est fallback com-est."
     }
   },
   "scope_classification": {
@@ -1424,11 +1452,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 102,
-  "approved_original_sample_count": 17,
+  "approved_original_sample_count": 19,
   "pending_next_batch": [
-    "cometh (original vs exact Wiktionary /ˈkʌm.əθ/)"
+    "comest (original vs /ˈkʌmɪst/ derived from Wiktionary RP come and -est; no direct English IPA)"
   ],
-  "partial_batch": 26,
+  "partial_batch": 27,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },

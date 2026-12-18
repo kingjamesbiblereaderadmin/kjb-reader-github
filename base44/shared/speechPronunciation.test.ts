@@ -116,6 +116,10 @@ test('approved SSML register: all 102 IPA samples use their original word and ex
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,102);
+  for (const sample of ["Behold, this dreamer cometh.", "He that cometh to me shall never hunger."]) {
+    assert.match(speechText(sample).text, /\bcometh\b/i);
+    assert.doesNotMatch(speak(sample), />cometh<\/phoneme>/i);
+  }
   assert.match(speechText('With the hoofs of his horses').text, /\bhoofs\b/);
   assert.doesNotMatch(speak('With the hoofs of his horses'), />hoofs<\/phoneme>/i);
   assert.match(speechText('Or of them that divide the cloven hoof.').text, /\bhoof\b/);
