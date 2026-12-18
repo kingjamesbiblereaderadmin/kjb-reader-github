@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 69,
+  "approved_sample_count": 75,
   "entries": [
     {
       "word": "a",
@@ -765,29 +765,99 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "scourge",
+      "reference": "Job 5:21",
+      "text": "Thou shalt be hid from the scourge of the tongue.",
+      "context": "noun; British RP",
+      "ipa": "skɜːdʒ",
+      "source": "https://en.wiktionary.org/wiki/scourge",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "scourged",
+      "reference": "John 19:1",
+      "text": "Then Pilate therefore took Jesus, and scourged him.",
+      "context": "past tense",
+      "ipa": "skɜːdʒd",
+      "source": "https://en.wiktionary.org/wiki/scourge",
+      "ipa_note": "Derived from RP scourge plus voiced -ed.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "scourges",
+      "reference": "Joshua 23:13",
+      "text": "But they shall be snares and traps unto you, and scourges in your sides.",
+      "context": "plural",
+      "ipa": "ˈskɜːdʒɪz",
+      "source": "https://en.wiktionary.org/wiki/scourge",
+      "ipa_note": "Derived from RP scourge plus syllabic plural ending.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "scourgeth",
+      "reference": "Hebrews 12:6",
+      "text": "For whom the Lord loveth he chasteneth, and scourgeth every son whom he receiveth.",
+      "context": "archaic verb ending",
+      "ipa": "ˈskɜːdʒɪθ",
+      "source": "https://en.wiktionary.org/wiki/scourge",
+      "ipa_note": "Derived from RP scourge plus -eth; no separate IPA.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "scourging",
+      "reference": "Acts 22:24",
+      "text": "And bade that he should be examined by scourging.",
+      "context": "verbal noun",
+      "ipa": "ˈskɜːdʒɪŋ",
+      "source": "https://en.wiktionary.org/wiki/scourge",
+      "ipa_note": "Derived from root plus -ing.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "scourgings",
+      "reference": "Hebrews 11:36",
+      "text": "And others had trial of cruel mockings and scourgings.",
+      "context": "plural verbal noun",
+      "ipa": "ˈskɜːdʒɪŋz",
+      "source": "https://en.wiktionary.org/wiki/scourge",
+      "ipa_note": "Derived from scourging plus plural.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {},
   "backtrack_approvals": {},
   "pending_retests": {
-    "levites": "Listener says existing Levites is fine; do not change p10 reading without confirming which sample. Further family-context tests requested.",
-    "scourge": "Listener requested UK/US comparison before final approval; all scourge-family decisions pending."
+    "levites": "Listener says existing Levites is fine; do not change p10 reading without confirming which sample. Further family-context tests requested."
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 66,
+  "approved_ipa_sample_count": 72,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
     "Levite",
-    "Levites",
-    "scourge",
-    "scourged",
-    "scourges",
-    "scourgeth",
-    "scourging",
-    "scourgings"
+    "Levites"
   ],
   "partial_batch": 7
 }

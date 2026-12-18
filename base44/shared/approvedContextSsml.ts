@@ -391,6 +391,42 @@ export const APPROVED_IPA_RULES = [
     "ipa": "tʃæˈstaɪzɪθ",
     "before": "",
     "after": ""
+  },
+  {
+    "word": "scourge",
+    "ipa": "skɜːdʒ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "scourged",
+    "ipa": "skɜːdʒd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "scourges",
+    "ipa": "ˈskɜːdʒɪz",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "scourgeth",
+    "ipa": "ˈskɜːdʒɪθ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "scourging",
+    "ipa": "ˈskɜːdʒɪŋ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "scourgings",
+    "ipa": "ˈskɜːdʒɪŋz",
+    "before": "",
+    "after": ""
   }
 ] as const;
 const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus']);
