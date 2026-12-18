@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 32,
+  "batch": 33,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 128,
+  "approved_sample_count": 129,
   "entries": [
     {
       "word": "a",
@@ -1512,6 +1512,18 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "contrite",
+      "reference": "Psalms 51:17",
+      "text": "A broken and a contrite heart, O God, thou wilt not despise.",
+      "context": "adjective, penitent",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/contrite",
+      "ipa_note": "Listener chose original spelling rather than either directly listed Wiktionary RP variant. No explicit IPA or respelling for contrite.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1532,15 +1544,18 @@
         "John 3:21"
       ]
     },
-    "contrite": {
+    "corban": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/contrite",
+      "source": "https://en.wiktionary.org/wiki/corban",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/korban"
+      ],
       "candidates": [
         null,
-        "kənˈtɹaɪt",
-        "ˈkɒnˌtɹaɪt"
+        "ˈkɔːbæn",
+        "ˈkɔːbən"
       ],
-      "note": "Both RP IPA variants listed directly. Test Psalms 51:17. No direct p10 pin."
+      "note": "Corban lacks direct IPA. Wiktionary alternative spelling korban lists /ˈkɔː(ɹ)bən/ at English language level, including a separate biblical alternative-form sense; test nonrhotic form distinctly from exact p10 pin. No claim of direct Corban IPA. Mark 7:11."
     }
   },
   "scope_classification": {
@@ -1548,11 +1563,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 104,
-  "approved_original_sample_count": 24,
+  "approved_original_sample_count": 25,
   "pending_next_batch": [
-    "contrite (original spelling vs Wiktionary RP /kənˈtɹaɪt/ and /ˈkɒnˌtɹaɪt/)"
+    "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
-  "partial_batch": 33,
+  "partial_batch": 34,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },

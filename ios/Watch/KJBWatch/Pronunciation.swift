@@ -146,7 +146,7 @@ enum Pronunciation {
         ("coney", "ˈkʌni", "", ""),
         ("conies", "ˈkʌniz", "", "")
     ]
-    private static let approvedWords = Set(approvedRules.map { $0.word } + ["breeches", "levi", "leviticus", "hadst", "doth", "clave", "cleave", "cleaveth", "cloven", "hoof", "hoofs", "cometh", "comest", "contemn", "contemned", "contemneth"])
+    private static let approvedWords = Set(approvedRules.map { $0.word } + ["breeches", "levi", "leviticus", "hadst", "doth", "clave", "cleave", "cleaveth", "cloven", "hoof", "hoofs", "cometh", "comest", "contemn", "contemned", "contemneth", "contrite"])
     private static func approvedIPA(_ word: String, _ before: String, _ after: String) -> String? {
         approvedRules.first { rule in
             rule.word == word && (rule.before.isEmpty || before.range(of: rule.before, options: [.regularExpression, .caseInsensitive]) != nil)
