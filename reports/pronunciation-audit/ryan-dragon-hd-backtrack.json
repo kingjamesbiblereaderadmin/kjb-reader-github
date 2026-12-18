@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 17,
-  "approved_sample_count": 104,
+  "current_batch": 18,
+  "approved_sample_count": 106,
   "batches": [
     {
       "id": 1,
@@ -1360,10 +1360,46 @@
     {
       "id": 17,
       "title": "Wilt contextual check",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "wilt",
+          "reference": "John 5:6",
+          "text": "Wilt thou be made whole?",
+          "context": "interrogative auxiliary, archaic will",
+          "ipa": "wɪlt",
+          "source": "https://en.wiktionary.org/wiki/wilt",
+          "ipa_note": "Exact Wiktionary shared English pronunciation /wɪlt/, selected as option 2 in both contextual comparisons. No direct p10 pin.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "wilt",
+          "reference": "Matthew 8:2",
+          "text": "Lord, if thou wilt, thou canst make me clean.",
+          "context": "conditional archaic will",
+          "ipa": "wɪlt",
+          "source": "https://en.wiktionary.org/wiki/wilt",
+          "ipa_note": "Exact Wiktionary shared English pronunciation /wɪlt/, selected as option 2 in both contextual comparisons. No direct p10 pin.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "Listener selected option 2 /wɪlt/ and requested Dinah and Perizzites next."
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Dinah and Perizzites comparisons",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "wilt (original spelling vs Wiktionary /wɪlt/)"
+        "Dinah (original spelling vs Wiktionary /ˈdaɪnə/, matches p10)",
+        "Perizzites (original spelling vs exact legacy p10 /ˈpɜːɪzzaɪtɪs/; no English IPA found on Wiktionary; comparison only)"
       ]
     }
   ],
@@ -2553,6 +2589,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "wilt",
+      "reference": "John 5:6",
+      "text": "Wilt thou be made whole?",
+      "context": "interrogative auxiliary, archaic will",
+      "ipa": "wɪlt",
+      "source": "https://en.wiktionary.org/wiki/wilt",
+      "ipa_note": "Exact Wiktionary shared English pronunciation /wɪlt/, selected as option 2 in both contextual comparisons. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "wilt",
+      "reference": "Matthew 8:2",
+      "text": "Lord, if thou wilt, thou canst make me clean.",
+      "context": "conditional archaic will",
+      "ipa": "wɪlt",
+      "source": "https://en.wiktionary.org/wiki/wilt",
+      "ipa_note": "Exact Wiktionary shared English pronunciation /wɪlt/, selected as option 2 in both contextual comparisons. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -2577,9 +2637,10 @@
     ],
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
   },
-  "approved_ipa_sample_count": 97,
+  "approved_ipa_sample_count": 99,
   "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "wilt (original spelling vs Wiktionary /wɪlt/)"
+    "Dinah (original spelling vs Wiktionary /ˈdaɪnə/, matches p10)",
+    "Perizzites (original spelling vs exact legacy p10 /ˈpɜːɪzzaɪtɪs/; no English IPA found on Wiktionary; comparison only)"
   ]
 }
