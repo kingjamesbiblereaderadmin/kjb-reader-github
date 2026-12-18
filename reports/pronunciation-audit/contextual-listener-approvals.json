@@ -4,8 +4,8 @@
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
-  "method": "Manual Foundry SSML phoneme test, IPA only; original printed words remain unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 51,
+  "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
+  "approved_sample_count": 53,
   "entries": [
     {
       "word": "a",
@@ -556,6 +556,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "breeches",
+      "reference": "Exodus 28:42",
+      "text": "And thou shalt make them linen breeches to cover their nakedness.",
+      "context": "garment covering hips and thighs",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/breeches",
+      "ipa_note": "User chose original spelling without an IPA override after listening to traditional and modern candidates. Wiktionary lists both, not separately labelled UK or RP; its audio is US. Do not infer acoustic IPA from this approval.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastisement",
+      "reference": "Isaiah 53:5",
+      "text": "The chastisement of our peace was upon him.",
+      "context": "punishment, correction; user chose third variation",
+      "ipa": "tʃæˈstaɪzmənt",
+      "source": "https://en.wiktionary.org/wiki/chastisement",
+      "ipa_note": "User selected last option; first two Wiktionary variants not selected.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {},
@@ -564,5 +588,8 @@
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
-  "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)"
+  "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
+  "approved_ipa_sample_count": 52,
+  "approved_original_sample_count": 1,
+  "partial_batch": 6
 }

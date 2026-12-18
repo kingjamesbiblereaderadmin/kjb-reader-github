@@ -3,14 +3,14 @@
   "cycle": "ssml_ipa_2026-12-19",
   "started": "2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
-  "method": "Manual Foundry SSML phoneme test, IPA only; original printed words remain unchanged; Wiktionary only for pronunciation evidence.",
+  "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
   "status": "in_progress",
   "baseline": "reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json",
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
   "current_batch": 6,
-  "approved_sample_count": 51,
+  "approved_sample_count": 53,
   "batches": [
     {
       "id": 1,
@@ -596,6 +596,53 @@
           "approved_on": "2026-12-19"
         }
       ]
+    },
+    {
+      "id": 6,
+      "title": "Brasen to chastiseth",
+      "status": "partial-approval",
+      "entries": [
+        {
+          "word": "breeches",
+          "reference": "Exodus 28:42",
+          "text": "And thou shalt make them linen breeches to cover their nakedness.",
+          "context": "garment covering hips and thighs",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/breeches",
+          "ipa_note": "User chose original spelling without an IPA override after listening to traditional and modern candidates. Wiktionary lists both, not separately labelled UK or RP; its audio is US. Do not infer acoustic IPA from this approval.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chastisement",
+          "reference": "Isaiah 53:5",
+          "text": "The chastisement of our peace was upon him.",
+          "context": "punishment, correction; user chose third variation",
+          "ipa": "tʃæˈstaɪzmənt",
+          "source": "https://en.wiktionary.org/wiki/chastisement",
+          "ipa_note": "User selected last option; first two Wiktionary variants not selected.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [
+        "brasen",
+        "brood",
+        "budded",
+        "chamois",
+        "chapiter",
+        "chapiters",
+        "chaste",
+        "chasten",
+        "chastened",
+        "chasteneth",
+        "chastening",
+        "chastise",
+        "chastised",
+        "chastiseth"
+      ]
     }
   ],
   "approved_entries": [
@@ -1148,6 +1195,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "breeches",
+      "reference": "Exodus 28:42",
+      "text": "And thou shalt make them linen breeches to cover their nakedness.",
+      "context": "garment covering hips and thighs",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/breeches",
+      "ipa_note": "User chose original spelling without an IPA override after listening to traditional and modern candidates. Wiktionary lists both, not separately labelled UK or RP; its audio is US. Do not infer acoustic IPA from this approval.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastisement",
+      "reference": "Isaiah 53:5",
+      "text": "The chastisement of our peace was upon him.",
+      "context": "punishment, correction; user chose third variation",
+      "ipa": "tʃæˈstaɪzmənt",
+      "source": "https://en.wiktionary.org/wiki/chastisement",
+      "ipa_note": "User selected last option; first two Wiktionary variants not selected.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -1170,5 +1241,7 @@
       "Revelation 21:4"
     ],
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization."
-  }
+  },
+  "approved_ipa_sample_count": 52,
+  "approved_original_sample_count": 1
 }
