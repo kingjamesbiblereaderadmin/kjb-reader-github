@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Eleven complete SSML batches contain 94 distinct listener-approved word/context samples (89 explicit IPA and five original-spelling selections); batch 12 doest comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twelve complete SSML batches contain 96 distinct listener-approved word/context samples (91 explicit IPA and five original-spelling selections); batch 13 doth comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -22,4 +22,6 @@ Batch 10 complete: hadst (no direct p10 pin). Listener selected original spellin
 
 Batch 11 complete: doeth. Listener requested isolated-word comparison, then selected exact Wiktionary /ˈduːɪθ/. Use original word and exact IPA, overriding legacy do-ith without altering p10. This is isolated-word approval, not approval of verse audio.
 
-Batch 12 pending: doest. Wiktionary gives /ˈduːɪst/ and /ˈduːəst/; legacy p10 est fallback is do-est. Compare only the word with original spelling and both IPA variants.
+Batch 12 complete: doest. After requesting context, listener corrected the selection to option 3, exact Wiktionary /ˈduːəst/, in Genesis 4:7 and Matthew 6:3. Doeth retains its separately approved /ˈduːɪθ/; the unstressed vowels differ and no unapproved change is made. Override legacy do-est with original word and approved IPA, leaving p10 unchanged.
+
+Batch 13 pending: doth. Wiktionary /dʌθ/ matches p10 explicit pin. Compare original spelling and exact existing IPA in context.

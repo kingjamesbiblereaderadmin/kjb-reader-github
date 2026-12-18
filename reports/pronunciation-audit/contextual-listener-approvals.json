@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 11,
+  "batch": 12,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 94,
+  "approved_sample_count": 96,
   "entries": [
     {
       "word": "a",
@@ -1072,6 +1072,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "doest",
+      "reference": "Genesis 4:7",
+      "text": "If thou doest well, shalt thou not be accepted?",
+      "context": "conditional main verb",
+      "ipa": "ˈduːəst",
+      "source": "https://en.wiktionary.org/wiki/doest",
+      "ipa_note": "Exact Wiktionary IPA selected as option 3 in both contextual comparisons; user explicitly corrected the earlier selection of option 2 before commit. Doeth /ˈduːɪθ/ remains separately approved (different unstressed vowel); no unapproved change to doeth. Replaces legacy do-est runtime fallback; p10 unchanged.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "doest",
+      "reference": "Matthew 6:3",
+      "text": "But when thou doest alms, let not thy left hand know what thy right hand doeth.",
+      "context": "main verb with approved doeth in same passage",
+      "ipa": "ˈduːəst",
+      "source": "https://en.wiktionary.org/wiki/doest",
+      "ipa_note": "Exact Wiktionary IPA selected as option 3 in both contextual comparisons; user explicitly corrected the earlier selection of option 2 before commit. Doeth /ˈduːɪθ/ remains separately approved (different unstressed vowel); no unapproved change to doeth. Replaces legacy do-est runtime fallback; p10 unchanged.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1092,27 +1116,26 @@
         "John 3:21"
       ]
     },
-    "doest": {
+    "doth": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/doest",
+      "source": "https://en.wiktionary.org/wiki/doth",
       "candidates": [
         null,
-        "ˈduːɪst",
-        "ˈduːəst"
+        "dʌθ"
       ],
-      "note": "p10 has no direct IPA pin; legacy est fallback do-est. Test only the word as requested."
+      "note": "Wiktionary lists /dʌθ/; p10 already pins the same IPA. Compare original and existing pin in context."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 89,
+  "approved_ipa_sample_count": 91,
   "approved_original_sample_count": 5,
   "pending_next_batch": [
-    "doest (isolated word; original spelling vs Wiktionary /ˈduːɪst/ and /ˈduːəst/)"
+    "doth (original spelling vs Wiktionary /dʌθ/; matches p10 explicit pin)"
   ],
-  "partial_batch": 12,
+  "partial_batch": 13,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }
