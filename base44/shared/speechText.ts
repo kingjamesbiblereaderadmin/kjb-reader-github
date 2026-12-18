@@ -5,6 +5,7 @@
 // module, so a verse voiced off-platform sounds exactly like one voiced here.
 
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
+import { isOriginalCalveWord } from './calveFamilyOriginal.ts';
 import { splitVerbEndings, splitEstVerbs, splitPastSt, splitEndingVowel } from './verbEndings.ts';
 import { applyHeteronyms } from './heteronyms.ts';
 import { SHORT_A_IPA } from './shortAIpa.ts';
@@ -480,7 +481,7 @@ export function respell(text: string) {
     PRONOUNCE_RE,
     (word) => {
       const { root, suffix } = splitPossessive(word);
-      if (hasIpa(word) || hasIpa(root)) return word;
+      if (isOriginalCalveWord(root) || hasIpa(word) || hasIpa(root)) return word;
       const reading = PRONOUNCE[root.toLowerCase()];
       if (reading) return possessiveRespelling(reading.toLowerCase(), suffix);
       // Earlier context rules can already have respelled a possessive, such as
@@ -493,7 +494,7 @@ export function respell(text: string) {
 // Split "-eth" verbs into their own final syllable. The stem keeps its silent e
 // where the table above lists it, so the syllable stays open.
 export function splitEth(text: string) {
-  return splitVerbEndings(text, ETH_SILENT_E, hasIpa);
+  return splitVerbEndings(text, ETH_SILENT_E, word => isOriginalCalveWord(word) || hasIpa(word));
 }
 
 // The one entry point: clean the source markup, respell the hard words, then
@@ -501,7 +502,7 @@ export function splitEth(text: string) {
 // voice can split it as "please" + "s" + "eth"; with the break written in it
 // reads the word the way the Authorised Version is read aloud: "pleas-eth".
 export function speechText(raw: string) {
-  const british = respell(applyHeteronyms(normalizeSpeechText(raw), hasIpa).text);
+  const british = respell(applyHeteronyms(normalizeSpeechText(raw), word => isOriginalCalveWord(word) || hasIpa(word)).text);
   const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa));
   return { text: plain, changed: false, revision: '' };
 }

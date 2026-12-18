@@ -55,6 +55,16 @@ enum Pronunciation {
     // instead of compiling a thousands-entry alternation on first play.
     private static let hyphenRegex: NSRegularExpression? = try? NSRegularExpression(pattern: "([A-Z][a-z]+)-(?=[a-z])")
 
+    // Original calve-family readings approved in the British voice review.
+    private static let originalCalveWords: Set<String> = ["calf", "calves", "calve", "calved", "calveth"]
+    private static func isOriginalCalveWord(_ word: String) -> Bool {
+        let lower = word.lowercased()
+        if originalCalveWords.contains(lower) { return true }
+        if lower.hasSuffix("'s") { return originalCalveWords.contains(String(lower.dropLast(2))) }
+        if lower.hasSuffix("s'") { return originalCalveWords.contains(String(lower.dropLast())) }
+        return false
+    }
+
     // MARK: - The words handed to the engine
 
     /// The verse as the voice should say it.
@@ -94,6 +104,11 @@ enum Pronunciation {
                 continue
             }
             let lower = token.text.lowercased()
+            if isOriginalCalveWord(lower) {
+                result += token.text
+                index += 1
+                continue
+            }
             let prev = index > 0 ? words[index - 1] : ""
             let next = index + 1 < words.count ? words[index + 1] : ""
             let next2 = index + 2 < words.count ? words[index + 2] : ""
@@ -128,7 +143,7 @@ enum Pronunciation {
         return tokenise(spoken(text)).map { token -> String in
             guard token.word else { return token.text }
             let lower = token.text.lowercased()
-            if tables.ipa[lower] != nil { return token.text }
+            if isOriginalCalveWord(lower) || tables.ipa[lower] != nil { return token.text }
             var word = tables.plain?[lower]
             if word == nil, lower.count >= 6, lower.hasSuffix("eth"), !nonVerbs.contains(lower) {
                 word = tables.eth?[lower] ?? String(lower.dropLast(3)) + "-eth"
@@ -151,6 +166,7 @@ enum Pronunciation {
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
+            if isOriginalCalveWord(word) { continue }
             var reading = word == "lighve" ? "laɪv" : (tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")])
             if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
                 let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :

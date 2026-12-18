@@ -95,3 +95,16 @@ test('live adjective has explicit Wiktionary IPA without changing p10 tables or 
   assert.doesNotMatch(speak('we shall live'), /ph="laɪv"/);
   assert.equal(IPA_NAMES.lighve, undefined);
 });
+
+test('calve family preserves original spelling and bypasses legacy p10 IPA in speech only', () => {
+  for (const word of ['calf', 'calves', 'calve', 'calved', 'calveth', "calf's", "calves'"]) {
+    assert.equal(speechText(word).text, word);
+    assert.doesNotMatch(speak(word), /<phoneme /, word);
+    assert.doesNotMatch(buildSsml(speechText(word).text, 'en-GB-Ryan:DragonHDLatestNeural', IPA_NAMES), /<phoneme /, word);
+  }
+  assert.equal(IPA_NAMES.calf, 'kæf');
+  assert.equal(IPA_NAMES.calves, 'kævz');
+  assert.ok(pinnedIn('their cow calveth'));
+  assert.ok(pinnedIn('their calf'));
+  assert.ok(pinnedIn('the calves'));
+});

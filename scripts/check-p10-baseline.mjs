@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const gitBlob = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 const files = {
+  "base44/shared/calveFamilyOriginal.ts": "0347c9ad1993643199586ae456e7792581c2b091",
   "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
   "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
   "base44/shared/bibleNameReadingsRest2.ts": "6008c0865bcc8a53c15902ffff68cdcb18ecc11e",
@@ -17,7 +18,7 @@ const files = {
   "base44/shared/mobyIpaNames.ts": "1e864f2da3c11ab12dd62d3c288c8b8c9655f48a",
   "base44/shared/nativePronunciation.ts": "ff9aaef4952a060b844a08f190eed88169741125",
   "base44/shared/normalizeSpeechText.ts": "36129f2d971d90d11dcd935ff6e7e44aaf3bdfa5",
-  "base44/shared/pinTargets.ts": "e47f655f8b43085522dcb10cf7ffbaa75fd5260c",
+  "base44/shared/pinTargets.ts": "e6c3810049f4c7681a6671df7e32351866aaf304",
   "base44/shared/rareWordReadings.ts": "d7993685bbe3bae6ca3b3b9555c3126f293ac268",
   "base44/shared/respellToIpa.ts": "8758648ff6cf761690fb230ad6af65a967d6fa22",
   "base44/shared/senseReadings.ts": "2240aa3502c98e7a43c2f9b32d794ad931d78026",
@@ -27,8 +28,8 @@ const files = {
   "base44/shared/speechPossessives.ts": "12e3aac96a2d3a25b6acf9efc06fb3a7cd520fa3",
   "base44/shared/speechReadingFixes.ts": "aa87362ea04b5eaa6d5dbd74373abbf0c3bfe15a",
   "base44/shared/speechSenseRepairs.ts": "f0a713981e191cfb5ca98f8813d51bbc407e2f4c",
-  "base44/shared/speechSsml.ts": "a717f42991a923aecf8f7cee7e1ea38ba6a1a269",
-  "base44/shared/speechText.ts": "57768fa3dafe8f843f38406048582829aff3389f",
+  "base44/shared/speechSsml.ts": "844c59c0e5dc62d7bd82e412cc1d158f2f4e0e2c",
+  "base44/shared/speechText.ts": "8da14fe586890f52abea7b22c63458d898f52d20",
   "base44/shared/spokenNameCorrections.ts": "2c4f35327d8d613dd546fad1182957df24978364",
   "base44/shared/stanzaPronunciations.ts": "417e86bf13daa6c05cb09d4ad0fcb803850e01a5",
   "base44/shared/verbEndings.ts": "f780757da5eebb5cf5b44c297c9b77663cdfa291",
