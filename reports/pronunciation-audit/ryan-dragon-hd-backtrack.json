@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 27,
-  "approved_sample_count": 121,
+  "current_batch": 28,
+  "approved_sample_count": 123,
   "batches": [
     {
       "id": 1,
@@ -1696,10 +1696,45 @@
     {
       "id": 27,
       "title": "Comest contextual check",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "comest",
+          "reference": "Job 1:7",
+          "text": "Whence comest thou?",
+          "context": "second-person singular present verb",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/comest",
+          "ipa_note": "Listener selected original spelling rather than Wiktionary root-and-suffix-derived /ˈkʌmɪst/. Bypass legacy com-est fallback; no new IPA or respelling inferred.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "comest",
+          "reference": "Matthew 3:14",
+          "text": "I have need to be baptized of thee, and comest thou to me?",
+          "context": "second-person singular present verb",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/comest",
+          "ipa_note": "Listener selected original spelling rather than Wiktionary root-and-suffix-derived /ˈkʌmɪst/. Bypass legacy com-est fallback; no new IPA or respelling inferred.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "Listener selected original spelling in both contextual examples."
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Coney contextual check",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "comest (original vs /ˈkʌmɪst/ derived from Wiktionary RP come and -est; no direct English IPA)"
+        "coney (original vs Wiktionary cony UK /ˈkəʊ.ni/ and historical /ˈkʌni/)"
       ]
     }
   ],
@@ -3110,6 +3145,30 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "comest",
+      "reference": "Job 1:7",
+      "text": "Whence comest thou?",
+      "context": "second-person singular present verb",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/comest",
+      "ipa_note": "Listener selected original spelling rather than Wiktionary root-and-suffix-derived /ˈkʌmɪst/. Bypass legacy com-est fallback; no new IPA or respelling inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "comest",
+      "reference": "Matthew 3:14",
+      "text": "I have need to be baptized of thee, and comest thou to me?",
+      "context": "second-person singular present verb",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/comest",
+      "ipa_note": "Listener selected original spelling rather than Wiktionary root-and-suffix-derived /ˈkʌmɪst/. Bypass legacy com-est fallback; no new IPA or respelling inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -3135,9 +3194,9 @@
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
   },
   "approved_ipa_sample_count": 102,
-  "approved_original_sample_count": 19,
+  "approved_original_sample_count": 21,
   "pending_next_batch": [
-    "comest (original vs /ˈkʌmɪst/ derived from Wiktionary RP come and -est; no direct English IPA)"
+    "coney (original vs Wiktionary cony UK /ˈkəʊ.ni/ and historical /ˈkʌni/)"
   ],
   "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default."
 }
