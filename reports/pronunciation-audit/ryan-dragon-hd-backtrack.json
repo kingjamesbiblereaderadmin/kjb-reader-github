@@ -10,7 +10,7 @@
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
   "current_batch": 7,
-  "approved_sample_count": 75,
+  "approved_sample_count": 78,
   "batches": [
     {
       "id": 1,
@@ -894,15 +894,51 @@
           "status": "listener-approved",
           "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
           "approved_on": "2026-12-19"
+        },
+        {
+          "word": "levites",
+          "reference": "Joshua 21:3",
+          "text": "And the children of Israel gave unto the Levites out of their inheritance.",
+          "context": "plural of Levite; consistent repeated SSML test",
+          "ipa": "ˈliː.vaɪts",
+          "source": "https://en.wiktionary.org/wiki/Levite",
+          "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "levites",
+          "reference": "Exodus 6:25",
+          "text": "These are the heads of the fathers of the Levites according to their families.",
+          "context": "plural of Levite; consistent repeated SSML test",
+          "ipa": "ˈliː.vaɪts",
+          "source": "https://en.wiktionary.org/wiki/Levite",
+          "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "levites",
+          "reference": "Nehemiah 10:38",
+          "text": "And the priest the son of Aaron shall be with the Levites, when the Levites take tithes.",
+          "context": "plural of Levite; consistent repeated SSML test",
+          "ipa": "ˈliː.vaɪts",
+          "source": "https://en.wiktionary.org/wiki/Levite",
+          "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
         }
       ],
       "pending_words": [
-        "Levite",
-        "Levites"
+        "Levite"
       ],
       "notes": [
-        "Levites retained unchanged; user requested more Levi-family context.",
-        "British RP /skɜːdʒ/ selected for scourge and its tested inflections. No American pronunciations approved."
+        "Levites original playback was inconsistent. Listener approved /ˈliː.vaɪts/ in repeated three-context test; p10 remains immutable.",
+        "British RP /skɜːdʒ/ selected for scourge and its tested inflections. No American pronunciations approved.",
+        "Tithes reported wrong in Nehemiah 10:38; prioritize tithe-family comparison."
       ]
     }
   ],
@@ -1742,6 +1778,42 @@
       "status": "listener-approved",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "levites",
+      "reference": "Joshua 21:3",
+      "text": "And the children of Israel gave unto the Levites out of their inheritance.",
+      "context": "plural of Levite; consistent repeated SSML test",
+      "ipa": "ˈliː.vaɪts",
+      "source": "https://en.wiktionary.org/wiki/Levite",
+      "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "levites",
+      "reference": "Exodus 6:25",
+      "text": "These are the heads of the fathers of the Levites according to their families.",
+      "context": "plural of Levite; consistent repeated SSML test",
+      "ipa": "ˈliː.vaɪts",
+      "source": "https://en.wiktionary.org/wiki/Levite",
+      "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "levites",
+      "reference": "Nehemiah 10:38",
+      "text": "And the priest the son of Aaron shall be with the Levites, when the Levites take tithes.",
+      "context": "plural of Levite; consistent repeated SSML test",
+      "ipa": "ˈliː.vaɪts",
+      "source": "https://en.wiktionary.org/wiki/Levite",
+      "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -1763,12 +1835,14 @@
       "Psalms 7:2",
       "Revelation 21:4"
     ],
-    "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization."
+    "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test."
   },
-  "approved_ipa_sample_count": 72,
+  "approved_ipa_sample_count": 75,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "Levite",
-    "Levites"
+    "tithe",
+    "tithes",
+    "tithing",
+    "Levite"
   ]
 }
