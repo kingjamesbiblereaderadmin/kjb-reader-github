@@ -1,3 +1,4 @@
+import { isApprovedWord } from './approvedContextSsml.ts';
 // Words the Authorised Version spells the same but says differently.
 //
 // A neural voice reads the letters, so it has to guess which sense a word
@@ -284,9 +285,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // What is deserved ("render to them their desert", "according to their
   // deserts"), not the wilderness. The plural was missed before, so Ezekiel
   // 7:27 said "their DEZ-erts".
-  const source = joined
-    .replace(/\b(their\s+)deserts\b/gi, '$1dih-zurts')
-    .replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
+  const source = joined;
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
     // An explicit dictionary pin must survive this earlier legacy respeller.
@@ -297,6 +296,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
     return replacement;
   });
   const out = fixed.replace(WORD, (word: string, offset: number, whole: string) => {
+    if (isApprovedWord(word)) return word;
     const before = whole.slice(Math.max(0, offset - 160), offset);
     const after = whole.slice(offset + word.length, offset + word.length + 80);
     const replacement = say(word.toLowerCase(), wordBefore(before), wordAfter(after), secondAfter(after), before, after);
@@ -339,7 +339,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|dessert|desserts|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;

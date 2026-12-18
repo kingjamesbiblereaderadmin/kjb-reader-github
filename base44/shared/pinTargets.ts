@@ -38,6 +38,7 @@ import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION, NA
 import { needsSenseRecording, SENSE_RECORDING_REVISION } from './senseRecordingRevision.ts';
 import { needsLiveAdjectiveRepair, LIVE_ADJECTIVE_REVISION } from './liveAdjectiveRepair.ts';
 import { needsCalveOriginalRecording, CALVE_ORIGINAL_REVISION } from './calveFamilyOriginal.ts';
+import { needsApprovedContextRecording, APPROVED_CONTEXT_REVISION } from './approvedContextSsml.ts';
 
 export const PIN_REVISION = 'p5';
 // The silent-e verbs the "-eth" / "-est" tables were missing. Their takes were
@@ -262,7 +263,7 @@ export function pinnedIn(text: string) {
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsCalveOriginalRecording(text) || needsLiveAdjectiveRepair(text) || needsRefuseFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (needsApprovedContextRecording(text) || needsCalveOriginalRecording(text) || needsLiveAdjectiveRepair(text) || needsRefuseFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -282,7 +283,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 // readings changed would otherwise keep handing out its old candidate list,
 // filing new takes under the old revision key. With the revision in the key, a
 // bump (p10 -> p11) reads the text again and files the corrected reading.
-const candidateKey = (bookCode: string) => `${CALVE_ORIGINAL_REVISION}:${LIVE_ADJECTIVE_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${APPROVED_CONTEXT_REVISION}:${CALVE_ORIGINAL_REVISION}:${LIVE_ADJECTIVE_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -302,7 +303,9 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsCalveOriginalRecording(normalized)
+      const revision = needsApprovedContextRecording(normalized)
+        ? APPROVED_CONTEXT_REVISION
+        : needsCalveOriginalRecording(normalized)
         ? CALVE_ORIGINAL_REVISION
         : needsLiveAdjectiveRepair(normalized)
         ? LIVE_ADJECTIVE_REVISION

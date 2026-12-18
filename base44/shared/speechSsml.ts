@@ -3,6 +3,7 @@ import { splitPossessive, possessiveIpa, POSSESSIVE_ROOT_IPA } from './speechPos
 import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { LIVE_ADJECTIVE_IPA, LIVE_ADJECTIVE_SPOKEN } from './liveAdjectiveRepair.ts';
 import { isOriginalCalveWord } from './calveFamilyOriginal.ts';
+import { approvedIpaFor, isApprovedWord } from './approvedContextSsml.ts';
 const xmlEscape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 function ssmlBody(text: string, ipa: Record<string, string>) {
   // Match complete tokens, not pieces of a generated hyphenated respelling.
@@ -18,9 +19,10 @@ function ssmlBody(text: string, ipa: Record<string, string>) {
     // A compound name ("Kirjath-jearim", "Beth-el", "Ezion-gaber") is pinned
     // under its joined spelling, so looking it up as printed missed the reading
     // and the voice read each half off its letters ("JEER-im").
-    const wholeIpa = lower === LIVE_ADJECTIVE_SPOKEN ? LIVE_ADJECTIVE_IPA : (ipa[lower] || (lower.includes('-') ? ipa[lower.replace(/-/g, '')] : undefined));
+    const direct = approvedIpaFor(lower, text.slice(0, match.index), text.slice(match.index + word.length));
+    const wholeIpa = isApprovedWord(lower) ? direct : (lower === LIVE_ADJECTIVE_SPOKEN ? LIVE_ADJECTIVE_IPA : (ipa[lower] || (lower.includes('-') ? ipa[lower.replace(/-/g, '')] : undefined)));
     const rootIpa = suffix ? ipa[root.toLowerCase()] || POSSESSIVE_ROOT_IPA[root.toLowerCase()] : undefined;
-    const said = isOriginalCalveWord(root) ? undefined : (wholeIpa || (rootIpa ? possessiveIpa(rootIpa, suffix) : undefined));
+    const said = isApprovedWord(lower) ? direct : (isOriginalCalveWord(root) ? undefined : (wholeIpa || (rootIpa ? possessiveIpa(rootIpa, suffix) : undefined)));
     out += xmlEscape(text.slice(last, match.index));
     out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(word)}</phoneme>` : xmlEscape(word);
     last = match.index + word.length;

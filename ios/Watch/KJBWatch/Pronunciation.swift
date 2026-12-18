@@ -55,6 +55,48 @@ enum Pronunciation {
     // instead of compiling a thousands-entry alternation on first play.
     private static let hyphenRegex: NSRegularExpression? = try? NSRegularExpression(pattern: "([A-Z][a-z]+)-(?=[a-z])")
 
+    // Equivalent of the approved Azure SSML IPA, without editing p10 tables.
+    private static let approvedRules: [(word: String, ipa: String, before: String, after: String)] = [
+        ("a", "ə", "", "^\\s+living soul\\b"),
+        ("absent", "ˈæb.sn̩t", "", ""),
+        ("abuse", "əˈbjuːz", "", ""),
+        ("advocate", "ˈædvəkət", "", ""),
+        ("aged", "ˈeɪdʒɪd", "", ""),
+        ("associate", "əˈsəʊʃieɪt", "", ""),
+        ("calf", "kɑːf", "", ""),
+        ("calves", "kɑːvz", "", ""),
+        ("calve", "kɑːv", "", ""),
+        ("calved", "kɑːvd", "", ""),
+        ("calveth", "ˈkɑːvɪθ", "", ""),
+        ("live", "laɪv", "", "^\\s+(?:coal|ox|goat)\\b"),
+        ("live", "lɪv", "", ""),
+        ("lives", "laɪvz", "\\b(?:our|their|your|his|her)\\s+$", ""),
+        ("life", "laɪf", "", ""),
+        ("give", "ɡɪv", "", ""),
+        ("present", "prɪˈzɛnt", "", "^\\s+(?:your bodies|thyself|yourselves|yourself|himself|herself|themselves)\\b"),
+        ("present", "ˈprɛzənt", "\\b(?:a|the|all|his|her|their|thy|my|our|your)\\s+$", ""),
+        ("present", "ˈprɛzənt", "", "^\\s+in spirit\\b"),
+        ("use", "juːs", "\\b(?:the|a|an|any|no|other|unclean|natural|master's|necessary|every|of|its|their|his|her|thy|my|our|your)\\s+$", ""),
+        ("use", "juːz", "", "^\\s+not vain\\b"),
+        ("selah", "ˈsiːlə", "", "^\\s*(?:[.,;:!?]|$)"),
+        ("favour", "ˈfeɪvə", "", ""),
+        ("favourest", "ˈfeɪvərɪst", "", ""),
+        ("wound", "waʊnd", "", "^\\s*(?:(?:it|him|them)\\s+)?(?:about|round|roundabout|up|in\\s+linen)\\b"),
+        ("wound", "wuːnd", "", ""),
+        ("desert", "dɪˈzɜːt", "\\btheir\\s+$", ""),
+        ("deserts", "dɪˈzɜːts", "\\btheir\\s+$", ""),
+        ("desert", "ˈdɛzət", "", ""),
+        ("tear", "tɛə", "", ""),
+        ("tears", "tɪəz", "", "")
+    ]
+    private static let approvedWords = Set(approvedRules.map { $0.word })
+    private static func approvedIPA(_ word: String, _ before: String, _ after: String) -> String? {
+        approvedRules.first { rule in
+            rule.word == word && (rule.before.isEmpty || before.range(of: rule.before, options: [.regularExpression, .caseInsensitive]) != nil)
+                && (rule.after.isEmpty || after.range(of: rule.after, options: [.regularExpression, .caseInsensitive]) != nil)
+        }?.ipa
+    }
+
     // Original calve-family readings approved in the British voice review.
     private static let originalCalveWords: Set<String> = ["calf", "calves", "calve", "calved", "calveth"]
     private static func isOriginalCalveWord(_ word: String) -> Bool {
@@ -91,8 +133,6 @@ enum Pronunciation {
             .replacingOccurrences(of: "Æ", with: "Ae")
             .replacingOccurrences(of: "œ", with: "oe")
             .replacingOccurrences(of: "Œ", with: "Oe")
-        out = out.replacingOccurrences(of: "(their\\s+)desert", with: "$1dih-zurt",
-                                       options: [.regularExpression, .caseInsensitive])
 
         let tokens = tokenise(out)
         let words = tokens.filter { $0.word }.map { $0.text.lowercased() }
@@ -104,7 +144,7 @@ enum Pronunciation {
                 continue
             }
             let lower = token.text.lowercased()
-            if isOriginalCalveWord(lower) {
+            if approvedWords.contains(lower) || isOriginalCalveWord(lower) {
                 result += token.text
                 index += 1
                 continue
@@ -129,12 +169,11 @@ enum Pronunciation {
 
     /// The same words, with the pinned pronunciations attached to their ranges
     /// so the engine says NAY-kid and ee-LY-juh rather than guessing.
-    /// Owner 2026-12-04: the phonetic pins are optional. With pinIPA false the
-    /// words still get the respellings, but the built-in voice reads them its own
-    /// way, which is the plain, always-audible default.
+    /// The new approval-cycle pins always apply. pinIPA controls only the old
+    /// p10 fallback pins; the original-word approvals are never respelled.
     static func utterance(_ text: String, pinIPA: Bool = true) -> NSAttributedString {
         let prepared = spoken(text)
-        return pinIPA ? pinPrepared(prepared) : NSAttributedString(string: prepared)
+        return pinPrepared(prepared, includeLegacyIPA: pinIPA)
     }
 
     /// Prepare the historical p10 readings without applying IPA twice.
@@ -143,7 +182,7 @@ enum Pronunciation {
         return tokenise(spoken(text)).map { token -> String in
             guard token.word else { return token.text }
             let lower = token.text.lowercased()
-            if isOriginalCalveWord(lower) || tables.ipa[lower] != nil { return token.text }
+            if approvedWords.contains(lower) || isOriginalCalveWord(lower) || tables.ipa[lower] != nil { return token.text }
             var word = tables.plain?[lower]
             if word == nil, lower.count >= 6, lower.hasSuffix("eth"), !nonVerbs.contains(lower) {
                 word = tables.eth?[lower] ?? String(lower.dropLast(3)) + "-eth"
@@ -160,13 +199,21 @@ enum Pronunciation {
 
     /// Attach p10 phonemes to the prepared text, preserving cue ranges.
     /// The possessive handling matches the shared p10 recorder.
-    static func pinPrepared(_ text: String) -> NSAttributedString {
+    static func pinPrepared(_ text: String, includeLegacyIPA: Bool = true) -> NSAttributedString {
         let attributed = NSMutableAttributedString(string: text)
         let ns = text as NSString
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
-            if isOriginalCalveWord(word) { continue }
+            if approvedWords.contains(word) {
+                let before = ns.substring(to: match.range.location)
+                let after = ns.substring(from: NSMaxRange(match.range))
+                if let ipa = approvedIPA(word, before, after) {
+                    attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute), value: ipa, range: match.range)
+                }
+                continue
+            }
+            if !includeLegacyIPA || isOriginalCalveWord(word) { continue }
             var reading = word == "lighve" ? "laɪv" : (tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")])
             if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
                 let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :

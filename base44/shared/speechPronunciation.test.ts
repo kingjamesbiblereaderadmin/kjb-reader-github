@@ -14,6 +14,8 @@ const phoneme = (text, ipa) => `<phoneme alphabet="ipa" ph="${ipa}">${escape(tex
 
 test('reported names remain one original word and one phoneme', () => {
   for (const [name] of Object.entries(SPOKEN_NAME_CORRECTIONS)) {
+    // Selah is the separately reviewed liturgical term, not a generic proper name.
+    if (name === 'selah') continue;
     const word = name[0].toUpperCase() + name.slice(1);
     assert.ok(speak(`${word} here.`).includes(phoneme(word, IPA_NAMES[name])), word);
     assert.ok(speak(`${word}'s son.`).includes(phoneme(`${word}'s`, possessiveIpa(IPA_NAMES[name], "'s"))), word);
@@ -87,24 +89,37 @@ test('live adjective has explicit Wiktionary IPA without changing p10 tables or 
     "And Aaron shall lay both his hands upon the head of the live goat, and confess over him all the iniquities of the children of Israel, and all their transgressions in all their sins, putting them upon the head of the goat, and shall send [him] away by the hand of a fit man into the wilderness:",
     "Then flew one of the seraphims unto me, having a live coal in his hand, [which] he had taken with the tongs from off the altar:"
   ]) {
-    assert.match(speechText(phrase).text, /\blighve\b/i);
-    assert.ok(speak(phrase).includes(phoneme('lighve', 'laɪv')), phrase);
+    assert.match(speechText(phrase).text, /\blive\b/i);
+    assert.ok(speak(phrase).includes(phoneme('live', 'laɪv')), phrase);
     assert.ok(pinnedIn(phrase), phrase);
   }
-  assert.match(speechText('we shall live').text, /\bliv\b/i);
+  assert.match(speechText('we shall live').text, /\blive\b/i);
   assert.doesNotMatch(speak('we shall live'), /ph="laɪv"/);
   assert.equal(IPA_NAMES.lighve, undefined);
 });
 
-test('calve family preserves original spelling and bypasses legacy p10 IPA in speech only', () => {
-  for (const word of ['calf', 'calves', 'calve', 'calved', 'calveth', "calf's", "calves'"]) {
+test('calve family preserves original spelling with approved British IPA', () => {
+  for (const [word, ipa] of Object.entries({calf:'kɑːf', calves:'kɑːvz', calve:'kɑːv', calved:'kɑːvd', calveth:'ˈkɑːvɪθ'})) {
     assert.equal(speechText(word).text, word);
-    assert.doesNotMatch(speak(word), /<phoneme /, word);
-    assert.doesNotMatch(buildSsml(speechText(word).text, 'en-GB-Ryan:DragonHDLatestNeural', IPA_NAMES), /<phoneme /, word);
+    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
   }
   assert.equal(IPA_NAMES.calf, 'kæf');
   assert.equal(IPA_NAMES.calves, 'kævz');
   assert.ok(pinnedIn('their cow calveth'));
-  assert.ok(pinnedIn('their calf'));
-  assert.ok(pinnedIn('the calves'));
+});
+
+test('approved SSML register: all 37 samples use their original word and explicit approved IPA', () => {
+  const report = [{"word":"a","text":"And man became a living soul.","ipa":"ə"},{"word":"absent","text":"The LORD watch between me and thee, when we are absent one from another.","ipa":"ˈæb.sn̩t"},{"word":"abuse","text":"That I abuse not my power in the gospel.","ipa":"əˈbjuːz"},{"word":"advocate","text":"And if any man sin, we have an advocate with the Father, Jesus Christ the righteous:","ipa":"ˈædvəkət"},{"word":"aged","text":"That the aged men be sober, grave, temperate, sound in faith, in charity, in patience.","ipa":"ˈeɪdʒɪd"},{"word":"associate","text":"Associate yourselves, O ye people, and ye shall be broken in pieces;","ipa":"əˈsəʊʃieɪt"},{"word":"calf","text":"And Abraham ran unto the herd, and fetcht a calf tender and good.","ipa":"kɑːf"},{"word":"calves","text":"And bring their calves home from them.","ipa":"kɑːvz"},{"word":"calve","text":"The voice of the LORD maketh the hinds to calve.","ipa":"kɑːv"},{"word":"calve","text":"Canst thou mark when the hinds do calve?","ipa":"kɑːv"},{"word":"calved","text":"Yea, the hind also calved in the field.","ipa":"kɑːvd"},{"word":"calveth","text":"Their bull gendereth, and faileth not; their cow calveth, and casteth not her calf.","ipa":"ˈkɑːvɪθ"},{"word":"live","text":"Then flew one of the seraphims unto me, having a live coal in his hand.","ipa":"laɪv"},{"word":"live","text":"The just shall live by faith.","ipa":"lɪv"},{"word":"lives","text":"Therefore we were sore afraid of our lives because of you.","ipa":"laɪvz"},{"word":"life","text":"I am come that they might have life, and that they might have it more abundantly.","ipa":"laɪf"},{"word":"give","text":"Give us this day our daily bread.","ipa":"ɡɪv"},{"word":"present","text":"And took of that which came to his hand a present for Esau his brother.","ipa":"ˈprɛzənt"},{"word":"present","text":"That ye present your bodies a living sacrifice, holy, acceptable unto God.","ipa":"prɪˈzɛnt"},{"word":"present","text":"For I verily, as absent in body, but present in spirit.","ipa":"ˈprɛzənt"},{"word":"use","text":"Sanctified, and meet for the master's use.","ipa":"juːs"},{"word":"use","text":"But when ye pray, use not vain repetitions.","ipa":"juːz"},{"word":"live","text":"Then they shall sell the live ox.","ipa":"laɪv"},{"word":"live","text":"He shall bring the live goat.","ipa":"laɪv"},{"word":"live","text":"And Aaron shall lay both his hands upon the head of the live goat.","ipa":"laɪv"},{"word":"selah","text":"Many there be which say of my soul, There is no help for him in God. Selah.","ipa":"ˈsiːlə"},{"word":"selah","text":"God came from Teman, and the Holy One from mount Paran. Selah.","ipa":"ˈsiːlə"},{"word":"favour","text":"And Jesus increased in wisdom and stature, and in favour with God and man.","ipa":"ˈfeɪvə"},{"word":"favourest","text":"By this I know that thou favourest me, because mine enemy doth not triumph over me.","ipa":"ˈfeɪvərɪst"},{"word":"wound","text":"I wound, and I heal.","ipa":"wuːnd"},{"word":"wound","text":"Then took they the body of Jesus, and wound it in linen clothes with the spices.","ipa":"waʊnd"},{"word":"desert","text":"And he led the flock to the backside of the desert.","ipa":"ˈdɛzət"},{"word":"desert","text":"Give them after the work of their hands; render to them their desert.","ipa":"dɪˈzɜːt"},{"word":"deserts","text":"And according to their deserts will I judge them.","ipa":"dɪˈzɜːts"},{"word":"tear","text":"Lest he tear my soul like a lion, rending it in pieces.","ipa":"tɛə"},{"word":"tears","text":"And God shall wipe away all tears from their eyes.","ipa":"tɪəz"},{"word":"wound","text":"And the young men arose, wound him up, and carried him out, and buried him.","ipa":"waʊnd"}];
+  for (const {word,text,ipa} of report) {
+    const ssml = speak(text);
+    const printed = text.match(new RegExp('\\b' + word + '\\b', 'i'))?.[0];
+    assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
+  }
+  assert.equal(report.length,37);
+  assert.ok(speak('There is no help for him in God. Selah.').includes(phoneme('Selah','ˈsiːlə')));
+  assert.doesNotMatch(speak('Selah unto this day'), /ph="ˈsiːlə"/);
+  assert.ok(speak('the backside of the desert').includes(phoneme('desert','ˈdɛzət')));
+  assert.ok(speak('I wound, and I heal').includes(phoneme('wound','wuːnd')));
+  assert.ok(speak('and wound him up').includes(phoneme('wound','waʊnd')));
+  assert.ok(speak('we shall live').includes(phoneme('live','lɪv')));
 });

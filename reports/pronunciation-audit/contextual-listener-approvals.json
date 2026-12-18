@@ -1,1204 +1,410 @@
 {
-  "batch": 8,
+  "schema_version": 2,
+  "batch": 4,
   "source_verified": false,
+  "cycle": "ssml_ipa_2026-12-19",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "method": "Manual Foundry SSML phoneme test, IPA only; original printed words remain unchanged; Wiktionary only for pronunciation evidence.",
+  "approved_sample_count": 37,
   "entries": [
     {
       "word": "a",
-      "reading": "Uh",
-      "context": "indefinite article",
-      "status": "listener-approved"
+      "reference": "Genesis 2:7",
+      "text": "And man became a living soul.",
+      "context": "unstressed indefinite article",
+      "ipa": "ə",
+      "source": "https://en.wiktionary.org/wiki/a",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     },
     {
       "word": "absent",
-      "reading": "default",
+      "reference": "Genesis 31:49",
+      "text": "The LORD watch between me and thee, when we are absent one from another.",
       "context": "adjective",
-      "status": "listener-approved"
+      "ipa": "ˈæb.sn̩t",
+      "source": "https://en.wiktionary.org/wiki/absent",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     },
     {
       "word": "abuse",
-      "reading": "default",
+      "reference": "1 Corinthians 9:18",
+      "text": "That I abuse not my power in the gospel.",
       "context": "verb",
-      "status": "listener-approved"
+      "ipa": "əˈbjuːz",
+      "source": "https://en.wiktionary.org/wiki/abuse",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     },
     {
       "word": "advocate",
-      "reading": "default",
+      "reference": "1 John 2:1",
+      "text": "And if any man sin, we have an advocate with the Father, Jesus Christ the righteous:",
       "context": "noun",
-      "status": "listener-approved"
+      "ipa": "ˈædvəkət",
+      "source": "https://en.wiktionary.org/wiki/advocate",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     },
     {
       "word": "aged",
-      "reading": "ay-jid",
-      "context": "elderly",
-      "status": "listener-approved"
+      "reference": "Titus 2:2",
+      "text": "That the aged men be sober, grave, temperate, sound in faith, in charity, in patience.",
+      "context": "elderly, adjective or noun",
+      "ipa": "ˈeɪdʒɪd",
+      "source": "https://en.wiktionary.org/wiki/aged",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     },
     {
       "word": "associate",
-      "reading": "default",
+      "reference": "Isaiah 8:9",
+      "text": "Associate yourselves, O ye people, and ye shall be broken in pieces;",
       "context": "verb",
-      "status": "listener-approved"
+      "ipa": "əˈsəʊʃieɪt",
+      "source": "https://en.wiktionary.org/wiki/associate",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "bow",
-      "reading": "Boh",
-      "context": "weapon",
+      "word": "calf",
+      "reference": "Genesis 18:7",
+      "text": "And Abraham ran unto the herd, and fetcht a calf tender and good.",
+      "ipa": "kɑːf",
+      "source": "https://en.wiktionary.org/wiki/calf",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 2
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "bow",
-      "reading": "rhymes with now",
-      "context": "bend down",
+      "word": "calves",
+      "reference": "1 Samuel 6:7",
+      "text": "And bring their calves home from them.",
+      "ipa": "kɑːvz",
+      "source": "https://en.wiktionary.org/wiki/calves",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 2
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "blessed",
-      "reading": "Bless-id",
-      "context": "adjective",
+      "word": "calve",
+      "reference": "Psalms 29:9",
+      "text": "The voice of the LORD maketh the hinds to calve.",
+      "ipa": "kɑːv",
+      "source": "https://en.wiktionary.org/wiki/calve",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 2
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "blessed",
-      "reading": "Blest",
-      "context": "past-tense verb",
+      "word": "calve",
+      "reference": "Job 39:1",
+      "text": "Canst thou mark when the hinds do calve?",
+      "ipa": "kɑːv",
+      "source": "https://en.wiktionary.org/wiki/calve",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 2
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "close",
-      "reading": "Clohss",
-      "context": "near",
+      "word": "calved",
+      "reference": "Jeremiah 14:5",
+      "text": "Yea, the hind also calved in the field.",
+      "ipa": "kɑːvd",
+      "source": "https://en.wiktionary.org/wiki/calved",
+      "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 2
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "close",
-      "reading": "Clohz",
-      "context": "shut",
+      "word": "calveth",
+      "reference": "Job 21:10",
+      "text": "Their bull gendereth, and faileth not; their cow calveth, and casteth not her calf.",
+      "ipa": "ˈkɑːvɪθ",
+      "source": "https://en.wiktionary.org/wiki/calveth",
+      "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 2
-    },
-    {
-      "word": "content",
-      "reading": "Con-TENT",
-      "context": "satisfied",
-      "status": "listener-approved",
-      "batch": 3
-    },
-    {
-      "word": "cursed",
-      "reading": "Curs-id",
-      "context": "adjective",
-      "status": "listener-approved",
-      "batch": 3
-    },
-    {
-      "word": "cursed",
-      "reading": "Curst",
-      "context": "verb",
-      "status": "listener-approved",
-      "batch": 3
-    },
-    {
-      "word": "learned",
-      "reading": "Learn-id",
-      "context": "knowledgeable",
-      "status": "listener-approved",
-      "batch": 3
-    },
-    {
-      "word": "learned",
-      "reading": "Lernd",
-      "context": "acquired knowledge",
-      "status": "listener-approved",
-      "batch": 3
-    },
-    {
-      "word": "lead",
-      "reading": "Leed",
-      "context": "guide",
-      "status": "listener-approved",
-      "batch": 3
-    },
-    {
-      "word": "lead",
-      "reading": "Led",
-      "context": "metal",
-      "status": "listener-approved",
-      "batch": 3
+      "approved_on": "2026-12-19"
     },
     {
       "word": "live",
-      "reading": "Liv",
-      "context": "verb",
+      "reference": "Isaiah 6:6",
+      "text": "Then flew one of the seraphims unto me, having a live coal in his hand.",
+      "ipa": "laɪv",
+      "source": "https://en.wiktionary.org/wiki/live",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
       "word": "live",
-      "reading": "Lyve",
+      "reference": "Romans 1:17",
+      "text": "The just shall live by faith.",
+      "ipa": "lɪv",
+      "source": "https://en.wiktionary.org/wiki/live",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "lives",
+      "reference": "Joshua 9:24",
+      "text": "Therefore we were sore afraid of our lives because of you.",
+      "ipa": "laɪvz",
+      "source": "https://en.wiktionary.org/wiki/lives",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "life",
+      "reference": "John 10:10",
+      "text": "I am come that they might have life, and that they might have it more abundantly.",
+      "ipa": "laɪf",
+      "source": "https://en.wiktionary.org/wiki/life",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "give",
+      "reference": "Matthew 6:11",
+      "text": "Give us this day our daily bread.",
+      "ipa": "ɡɪv",
+      "source": "https://en.wiktionary.org/wiki/give",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "present",
+      "reference": "Genesis 32:13",
+      "text": "And took of that which came to his hand a present for Esau his brother.",
+      "ipa": "ˈprɛzənt",
+      "source": "https://en.wiktionary.org/wiki/present",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "present",
+      "reference": "Romans 12:1",
+      "text": "That ye present your bodies a living sacrifice, holy, acceptable unto God.",
+      "ipa": "prɪˈzɛnt",
+      "source": "https://en.wiktionary.org/wiki/present",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "present",
+      "reference": "1 Corinthians 5:3",
+      "text": "For I verily, as absent in body, but present in spirit.",
+      "ipa": "ˈprɛzənt",
+      "source": "https://en.wiktionary.org/wiki/present",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "use",
+      "reference": "2 Timothy 2:21",
+      "text": "Sanctified, and meet for the master's use.",
+      "ipa": "juːs",
+      "source": "https://en.wiktionary.org/wiki/use",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "use",
+      "reference": "Matthew 6:7",
+      "text": "But when ye pray, use not vain repetitions.",
+      "ipa": "juːz",
+      "source": "https://en.wiktionary.org/wiki/use",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "live",
+      "reference": "Exodus 21:35",
+      "text": "Then they shall sell the live ox.",
       "context": "adjective",
+      "ipa": "laɪv",
+      "source": "https://en.wiktionary.org/wiki/live",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "lives",
-      "reading": "Lyves",
-      "context": "plural of life",
+      "word": "live",
+      "reference": "Leviticus 16:20",
+      "text": "He shall bring the live goat.",
+      "context": "adjective",
+      "ipa": "laɪv",
+      "source": "https://en.wiktionary.org/wiki/live",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "lives",
-      "reading": "Livz",
-      "context": "verb",
+      "word": "live",
+      "reference": "Leviticus 16:21",
+      "text": "And Aaron shall lay both his hands upon the head of the live goat.",
+      "context": "adjective",
+      "ipa": "laɪv",
+      "source": "https://en.wiktionary.org/wiki/live",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "increase",
-      "reading": "IN-crease",
-      "context": "noun",
+      "word": "selah",
+      "reference": "Psalms 3:2",
+      "text": "Many there be which say of my soul, There is no help for him in God. Selah.",
+      "context": "liturgical term; user selected SEE-luh previously",
+      "ipa": "ˈsiːlə",
+      "source": "https://en.wiktionary.org/wiki/selah",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "increase",
-      "reading": "In-CREASE",
-      "context": "verb",
+      "word": "selah",
+      "reference": "Habakkuk 3:3",
+      "text": "God came from Teman, and the Holy One from mount Paran. Selah.",
+      "context": "liturgical term; not the place name",
+      "ipa": "ˈsiːlə",
+      "source": "https://en.wiktionary.org/wiki/selah",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "incense",
-      "reading": "IN-cense",
-      "context": "noun",
+      "word": "favour",
+      "reference": "Luke 2:52",
+      "text": "And Jesus increased in wisdom and stature, and in favour with God and man.",
+      "ipa": "ˈfeɪvə",
+      "source": "https://en.wiktionary.org/wiki/favor",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "incense",
-      "reading": "In-CENSE",
-      "context": "verb",
+      "word": "favourest",
+      "reference": "Psalms 41:11",
+      "text": "By this I know that thou favourest me, because mine enemy doth not triumph over me.",
+      "ipa": "ˈfeɪvərɪst",
+      "source": "https://en.wiktionary.org/wiki/favourest",
+      "ipa_note": "Derived from the Wiktionary favour/favor root and archaic -est ending; no standalone IPA listed.",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 4
-    },
-    {
-      "word": "read",
-      "context": "present",
-      "reference": "Deuteronomy 17:19",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 5
-    },
-    {
-      "word": "read",
-      "context": "past",
-      "reference": "Exodus 24:7",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 5
+      "approved_on": "2026-12-19"
     },
     {
       "word": "wound",
-      "context": "injure",
       "reference": "Deuteronomy 32:39",
-      "reading": "woond",
+      "text": "I wound, and I heal.",
+      "context": "injure",
+      "ipa": "wuːnd",
+      "source": "https://en.wiktionary.org/wiki/wound",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 5,
-      "note": "2026-12-17 listener approved explicit respelling for every occurrence in this sense; occurrence scan pending.",
-      "scope": "all-occurrences-in-sense"
+      "approved_on": "2026-12-19"
     },
     {
       "word": "wound",
-      "context": "past of wind",
-      "reference": "Acts 5:6",
-      "reading": "wownd",
+      "reference": "John 19:40",
+      "text": "Then took they the body of Jesus, and wound it in linen clothes with the spices.",
+      "context": "wrapped",
+      "ipa": "waʊnd",
+      "source": "https://en.wiktionary.org/wiki/wound",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 5,
-      "note": "2026-12-17 listener approved explicit respelling for every occurrence in this sense; occurrence scan pending.",
-      "scope": "all-occurrences-in-sense"
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "sow",
-      "context": "plant",
-      "reference": "Genesis 47:23",
-      "reading": "default",
+      "word": "desert",
+      "reference": "Exodus 3:1",
+      "text": "And he led the flock to the backside of the desert.",
+      "context": "wilderness",
+      "ipa": "ˈdɛzət",
+      "source": "https://en.wiktionary.org/wiki/desert",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 5
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "sow",
-      "context": "female pig",
-      "reference": "2 Peter 2:22",
-      "reading": "default",
+      "word": "desert",
+      "reference": "Psalms 28:4",
+      "text": "Give them after the work of their hands; render to them their desert.",
+      "context": "recompense",
+      "ipa": "dɪˈzɜːt",
+      "source": "https://en.wiktionary.org/wiki/desert",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 5
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "refuse",
-      "context": "reject",
-      "reference": "Exodus 4:23",
-      "reading": "default",
+      "word": "deserts",
+      "reference": "Ezekiel 7:27",
+      "text": "And according to their deserts will I judge them.",
+      "context": "recompense, plural",
+      "ipa": "dɪˈzɜːts",
+      "source": "https://en.wiktionary.org/wiki/desert",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 5
-    },
-    {
-      "word": "refuse",
-      "context": "waste",
-      "reference": "Lamentations 3:45",
-      "reading": "reffyooss",
-      "status": "listener-approved",
-      "batch": 5,
-      "additional_references": [
-        "1 Samuel 15:9",
-        "Amos 8:6"
-      ]
-    },
-    {
-      "word": "wind",
-      "context": "moving air",
-      "reference": "Genesis 8:1",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 6
-    },
-    {
-      "word": "tears",
-      "context": "crying",
-      "reference": "Revelation 21:4",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 6
+      "approved_on": "2026-12-19"
     },
     {
       "word": "tear",
-      "context": "rend",
       "reference": "Psalms 7:2",
-      "reading": "tair",
+      "text": "Lest he tear my soul like a lion, rending it in pieces.",
+      "context": "rend",
+      "ipa": "tɛə",
+      "source": "https://en.wiktionary.org/wiki/tear",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 7
+      "approved_on": "2026-12-19"
     },
     {
-      "word": "desert",
-      "context": "deserved recompense",
-      "reference": "Psalms 28:4",
-      "reading": "dessert",
+      "word": "tears",
+      "reference": "Revelation 21:4",
+      "text": "And God shall wipe away all tears from their eyes.",
+      "context": "crying",
+      "ipa": "tɪəz",
+      "source": "https://en.wiktionary.org/wiki/tears",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "batch": 7,
-      "scope": "all-occurrences-in-sense",
-      "note": "2026-12-17 explicit respell approved; plural adds s; full occurrence scan pending."
-    },
-    {
-      "word": "desert",
-      "context": "wilderness",
-      "reference": "Exodus 3:1",
-      "reading": "dezert",
-      "status": "listener-approved",
-      "batch": 7,
-      "scope": "all-occurrences-in-sense",
-      "note": "2026-12-17 explicit respell approved; plural adds s; full occurrence scan pending."
-    },
-    {
-      "word": "abode",
-      "context": "verb",
-      "reference": "Genesis 29:14",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 8
-    },
-    {
-      "word": "abode",
-      "context": "noun",
-      "reference": "2 Kings 19:27",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 8
-    },
-    {
-      "word": "accord",
-      "context": "noun",
-      "reference": "Acts 1:14",
-      "reading": "default",
-      "status": "listener-approved",
-      "batch": 8
+      "approved_on": "2026-12-19"
     },
     {
       "word": "wound",
-      "context": "past of wind",
-      "reference": "John 19:40",
-      "reading": "wownd",
+      "reference": "Acts 5:6",
+      "text": "And the young men arose, wound him up, and carried him out, and buried him.",
+      "context": "wrapped; past tense of wind",
+      "ipa": "waʊnd",
+      "source": "https://en.wiktionary.org/wiki/wound",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "note": "2026-12-17 listener approved explicit respelling for every occurrence in this sense; occurrence scan pending.",
-      "scope": "all-occurrences-in-sense"
-    },
-    {
-      "word": "lead",
-      "context": "metal",
-      "reference": "Jeremiah 6:29",
-      "reading": "default",
-      "status": "listener-approved"
-    },
-    {
-      "word": "assaying",
-      "context": "attempting",
-      "reference": "Acts 16:7",
-      "reading": "A-saying",
-      "status": "listener-approved"
-    },
-    {
-      "word": "assayed",
-      "reference": "Deuteronomy 4:34",
-      "context": "attempting",
-      "reading": "default",
-      "status": "listener-approved",
-      "review_voice": "en-GB-RyanNeural"
-    },
-    {
-      "word": "assayed",
-      "reference": "Acts 9:26",
-      "context": "attempting",
-      "reading": "default",
-      "status": "listener-approved",
-      "review_voice": "en-GB-RyanNeural"
-    },
-    {
-      "word": "assaying",
-      "reference": "Hebrews 11:29",
-      "context": "attempting",
-      "reading": "default",
-      "status": "listener-approved",
-      "review_voice": "en-GB-RyanNeural"
+      "approved_on": "2026-12-19"
     }
   ],
-  "occurrence_review": {
-    "tear": {
-      "total": 13,
-      "rend": 13
-    },
-    "wound": {
-      "total": 25,
-      "injury": 23,
-      "wrapped": 2
-    },
-    "desert": {
-      "total": 42,
-      "wilderness": 41,
-      "recompense": 1
-    },
-    "refuse": {
-      "total": 26,
-      "reject": 23,
-      "waste": 3
-    }
-  },
-  "backtrack_approvals": {
-    "absent": {
-      "count": 11,
-      "context": "adjective",
-      "status": "listener-approved"
-    },
-    "abuse": {
-      "count": 3,
-      "context": "verb",
-      "status": "listener-approved"
-    },
-    "advocate": {
-      "count": 1,
-      "context": "noun",
-      "status": "listener-approved"
-    },
-    "affect": {
-      "count": 2,
-      "context": "verb",
-      "status": "listener-approved"
-    },
-    "aged": {
-      "count": 9,
-      "context": "elderly",
-      "status": "listener-approved"
-    },
-    "agate": {
-      "status": "listener-approved",
-      "batch": 2
-    },
-    "agates": {
-      "status": "listener-approved",
-      "batch": 2
-    },
-    "alms": {
-      "status": "listener-approved",
-      "batch": 2
-    },
-    "anise": {
-      "status": "listener-approved",
-      "batch": 2
-    },
-    "entrance": {
-      "status": "listener-approved",
-      "reading": "default"
-    },
-    "aaron": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "aaronites": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abaddon": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abagtha": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abana": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abarim": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abda": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abdeel": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "a": {
-      "status": "listener-approved",
-      "review": "default-confirmed",
-      "reading": "default"
-    },
-    "abba": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abdi": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abdiel": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abdon": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abel": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abel-beth-maachah": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abel-maim": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abel-meholah": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abel-mizraim": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abel-shittim": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abez": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abi": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abi-albon": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abi-ezer": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abi-ezrite": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abi-ezrites": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abia": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiah": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiasaph": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiathar": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abib": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abed-nego": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "Abednigoh"
-    },
-    "abida": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abidan": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiel": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiezer": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abigail": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abihail": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abihu": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abihud": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abijah": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abijam": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abilene": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abimael": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abimelech": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abinadab": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abinoam": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiram": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abishag": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abishai": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abishalom": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abishua": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abishur": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abital": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abitub": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abiud": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abner": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abraham": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "abram": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "absalom": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "accad": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "accho": {
-      "status": "listener-approved",
-      "review": "name-skip-confirmed",
-      "reading": "default"
-    },
-    "accursed": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "written-confirmed",
-      "contextual_variation": true,
-      "note": "User confirmed Azure correctly distinguishes the reading in 'keep yourselves from the accursed thing' from other tested contexts; retain original spelling in both."
-    },
-    "abase": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "written-confirmed"
-    },
-    "abased": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "written-confirmed"
-    },
-    "acceptation": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "written-confirmed"
-    },
-    "abasing": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abated": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abhor": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abhorred": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abhorrest": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abhorreth": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abhorring": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abide": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abiding": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "ability": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abjects": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "able": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "aboard": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abode": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abodest": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abolish": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abolished": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abominable": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abominably": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abomination": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abominations": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abound": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abounded": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "aboundeth": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abounding": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "about": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "above": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abroad": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "absence": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abstain": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abstinence": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abundance": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abundant": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abundantly": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abused": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abusers": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abusing": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accept": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "acceptable": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "acceptably": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "acceptance": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accepted": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "acceptest": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accepteth": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accepting": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "access": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accompanied": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accompany": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accompanying": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accomplish": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accomplished": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accomplishing": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accomplishment": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accord": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "according": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accordingly": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "account": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accounted": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accounting": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accounts": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accusation": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accuse": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accused": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "accuser": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "abideth": {
-      "status": "listener-approved",
-      "reading": "default",
-      "review": "listener-confirmed"
-    },
-    "doeth": {
-      "status": "listener-approved",
-      "reading": "dooeth",
-      "scope": "all-occurrences"
-    }
-  },
+  "occurrence_review": {},
+  "backtrack_approvals": {},
   "pending_retests": {},
   "scope_classification": {
-    "source": "public/pce-bible.txt",
-    "date": "2026-12-17",
-    "global": {
-      "tears": {
-        "count": 36,
-        "sense": "crying",
-        "reading": "default",
-        "explicit_candidate": "teers",
-        "candidate_approved": false
-      },
-      "tear": {
-        "count": 13,
-        "sense": "rend",
-        "reading": "tair"
-      },
-      "aged": {
-        "count": 9,
-        "sense": "elderly",
-        "reading": "ay-jid"
-      },
-      "entrance": {
-        "count": 11,
-        "sense": "noun",
-        "reading": "default"
-      },
-      "wounds": {
-        "count": 15,
-        "sense": "injury",
-        "reading": "woondz"
-      },
-      "absent": {
-        "count": 11,
-        "sense": "adjective",
-        "reading": "default"
-      },
-      "abuse": {
-        "count": 3,
-        "sense": "verb",
-        "reading": "default"
-      },
-      "advocate": {
-        "count": 1,
-        "sense": "noun",
-        "reading": "default"
-      },
-      "associate": {
-        "count": 1,
-        "sense": "verb",
-        "reading": "default"
-      },
-      "accord": {
-        "count": 16,
-        "sense": "noun",
-        "reading": "default"
-      },
-      "abode": {
-        "count": 69,
-        "sense": "noun and verb, same pronunciation",
-        "reading": "default"
-      },
-      "content": {
-        "count": 16,
-        "sense": "satisfied or satisfy, same pronunciation",
-        "reading": "Con-TENT"
-      },
-      "assayed": {
-        "count": 4,
-        "sense": "attempted",
-        "reading": "default"
-      },
-      "assaying": {
-        "count": 1,
-        "sense": "attempting",
-        "reading": "default"
-      }
-    },
-    "contextual": {
-      "desert": {
-        "count": 42,
-        "groups": {
-          "wilderness": 41,
-          "recompense": 1
-        }
-      },
-      "deserts": {
-        "count": 6,
-        "groups": {
-          "wilderness": 5,
-          "recompense": 1
-        }
-      },
-      "wound": {
-        "count": 25,
-        "groups": {
-          "injury": 23,
-          "wrapped": 2
-        }
-      }
-    },
-    "remaining": "Other inventory words not yet classified; explicit candidates require listener approval."
-  }
+    "status": "sample-contexts-only; all occurrence classifications pending"
+  },
+  "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)"
 }
