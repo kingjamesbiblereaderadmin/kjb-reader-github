@@ -10,7 +10,7 @@
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
   "current_batch": 7,
-  "approved_sample_count": 82,
+  "approved_sample_count": 83,
   "batches": [
     {
       "id": 1,
@@ -980,10 +980,22 @@
           "status": "listener-approved",
           "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
           "approved_on": "2026-12-19"
+        },
+        {
+          "word": "tithing",
+          "reference": "Deuteronomy 26:12",
+          "text": "When thou hast made an end of tithing.",
+          "context": "verbal noun",
+          "ipa": "taɪðɪŋ",
+          "source": "https://en.wiktionary.org/wiki/tithing",
+          "ipa_note": "Wiktionary /ˈtaɪðɪŋ/ agrees with p10. The Ryan Dragon HD test with the explicit stress marker and syllable boundary variants sounded like teeth-ing. Listener selected option 1: the same phoneme sequence without the explicit stress marker, /taɪðɪŋ/. Use this exact SSML; not a respelling. Full mixed verse listening remains pending.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
         }
       ],
       "pending_words": [
-        "tithing (Deuteronomy 26:12)"
+        "Deuteronomy 26:12 (full verse listening confirmation: two tithing tokens and tithes)"
       ],
       "notes": [
         "Levites original playback was inconsistent. Listener approved /ˈliː.vaɪts/ in repeated three-context test; p10 remains immutable.",
@@ -991,7 +1003,8 @@
         "Tithes reported wrong in Nehemiah 10:38; prioritize tithe-family comparison.",
         "First four tithe-family samples indirectly approved. Last mixed Deuteronomy 26:12 sample remains pending. Isolate tithing and tithes.",
         "Tithing explicit IPA failed listener comparison; original spelling selected. Full mixed verse needs retest.",
-        "Listener clarified Levite is fine, tithing remains the issue; withdraw inferred original-spelling approval, leave original spelling as temporary fallback only."
+        "Listener clarified Levite is fine, tithing remains the issue; withdraw inferred original-spelling approval, leave original spelling as temporary fallback only.",
+        "Tithing: listener rejected stress-marker and syllable-boundary variants as teeth-ing; approved exact unstressed-notation IPA /taɪðɪŋ/ (option 1). Full Deuteronomy 26:12 remains pending listening verification."
       ]
     }
   ],
@@ -1917,6 +1930,18 @@
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithing",
+      "reference": "Deuteronomy 26:12",
+      "text": "When thou hast made an end of tithing.",
+      "context": "verbal noun",
+      "ipa": "taɪðɪŋ",
+      "source": "https://en.wiktionary.org/wiki/tithing",
+      "ipa_note": "Wiktionary /ˈtaɪðɪŋ/ agrees with p10. The Ryan Dragon HD test with the explicit stress marker and syllable boundary variants sounded like teeth-ing. Listener selected option 1: the same phoneme sequence without the explicit stress marker, /taɪðɪŋ/. Use this exact SSML; not a respelling. Full mixed verse listening remains pending.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -1936,13 +1961,14 @@
       "Psalms 28:4",
       "Ezekiel 7:27",
       "Psalms 7:2",
-      "Revelation 21:4"
+      "Revelation 21:4",
+      "Deuteronomy 26:12"
     ],
-    "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test."
+    "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording."
   },
-  "approved_ipa_sample_count": 79,
+  "approved_ipa_sample_count": 80,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "tithing (Deuteronomy 26:12)"
+    "Deuteronomy 26:12 (full verse listening confirmation: two tithing tokens and tithes)"
   ]
 }

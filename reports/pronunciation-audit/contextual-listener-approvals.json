@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 82,
+  "approved_sample_count": 83,
   "entries": [
     {
       "word": "a",
@@ -928,36 +928,37 @@
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithing",
+      "reference": "Deuteronomy 26:12",
+      "text": "When thou hast made an end of tithing.",
+      "context": "verbal noun",
+      "ipa": "taɪðɪŋ",
+      "source": "https://en.wiktionary.org/wiki/tithing",
+      "ipa_note": "Wiktionary /ˈtaɪðɪŋ/ agrees with p10. The Ryan Dragon HD test with the explicit stress marker and syllable boundary variants sounded like teeth-ing. Listener selected option 1: the same phoneme sequence without the explicit stress marker, /taɪðɪŋ/. Use this exact SSML; not a respelling. Full mixed verse listening remains pending.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {},
   "backtrack_approvals": {},
   "pending_retests": {
-    "tithing": {
-      "status": "reopened",
-      "note": "Listener clarified tithing is the issue, not Levite; prior original-spelling preference was inferred and remains provisional. Exact Wiktionary IPA /ˈtaɪðɪŋ/ failed the earlier test. Repeat with syllable boundaries; no permanent approved reading until confirmed.",
-      "prior_candidate": {
-        "word": "tithing",
-        "reference": "Deuteronomy 26:12",
-        "text": "When thou hast made an end of tithing.",
-        "context": "verbal noun",
-        "ipa": null,
-        "source": "https://en.wiktionary.org/wiki/tithing",
-        "ipa_note": "Wiktionary /ˈtaɪðɪŋ/ matches p10. Listener reported the explicit IPA sample wrong in original-vs-IPA comparison; original selected by implication. Full verse remains pending. Do not infer acoustic IPA from original-spelling approval.",
-        "method": "original-spelling",
-        "status": "listener-approved",
-        "approved_on": "2026-12-19"
-      }
+    "Deuteronomy 26:12": {
+      "status": "full-context-listening-pending",
+      "note": "Isolated tithing approved without primary stress marker; check both tithing occurrences and tithes together. Levite p10 unchanged.",
+      "text": "When thou hast made an end of tithing all the tithes of thine increase the third year, which is the year of tithing, and hast given it unto the Levite, the stranger, the fatherless, and the widow, that they may eat within thy gates, and be filled;"
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 79,
+  "approved_ipa_sample_count": 80,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "tithing (Deuteronomy 26:12)"
+    "Deuteronomy 26:12 (full verse listening confirmation: two tithing tokens and tithes)"
   ],
   "partial_batch": 7,
   "unchanged_readings": {

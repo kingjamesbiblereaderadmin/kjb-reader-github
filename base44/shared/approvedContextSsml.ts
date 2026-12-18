@@ -445,17 +445,21 @@ export const APPROVED_IPA_RULES = [
     "ipa": "taɪðz",
     "before": "",
     "after": ""
+  },
+  {
+    "word": "tithing",
+    "ipa": "taɪðɪŋ",
+    "before": "",
+    "after": ""
   }
 ] as const;
-// Tithing is a provisional original-spelling fallback while the IPA retest is pending.
 const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus']);
-const pendingOriginalWords = new Set<string>(['tithing']);
-export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase()) || pendingOriginalWords.has(word.toLowerCase());
+export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase());
 export function approvedIpaFor(word: string, before: string, after: string): string | undefined {
   return APPROVED_IPA_RULES.find(rule => rule.word === word.toLowerCase()
     && (!rule.before || new RegExp(rule.before, 'i').test(before))
     && (!rule.after || new RegExp(rule.after, 'i').test(after)))?.ipa;
 }
-export const APPROVED_CONTEXT_REVISION = 'p22';
+export const APPROVED_CONTEXT_REVISION = 'p23';
 export const needsApprovedContextRecording = (text: string) =>
   /\b(?:wound|tear|tears)\b|\btheir\s+deserts?\b/i.test(text);
