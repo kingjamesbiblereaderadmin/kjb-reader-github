@@ -2157,11 +2157,10 @@
       "reference": "Mark 7:11",
       "text": null,
       "ipa": null,
-      "respelling": "qorbān",
-      "method": "historical-respelling",
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "implementation_status": "pending; explicit respelling not supported by current IPA-only rule table"
+      "approval_note": "Latest user choice supersedes historical respelling; use original spelling."
     },
     {
       "word": "defraud",
@@ -2273,7 +2272,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 84,
+  "approved_original_sample_count": 85,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
