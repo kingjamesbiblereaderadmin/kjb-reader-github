@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 187,
+  "approved_sample_count": 189,
   "entries": [
     {
       "word": "a",
@@ -2162,6 +2162,24 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "implementation_status": "pending; explicit respelling not supported by current IPA-only rule table"
+    },
+    {
+      "word": "defraud",
+      "reference": "Mark 10:19",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
+    },
+    {
+      "word": "defrauded",
+      "reference": "1 Corinthians 6:7",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
     }
   ],
   "occurrence_review": {
@@ -2201,7 +2219,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 76,
+  "approved_original_sample_count": 78,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
