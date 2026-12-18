@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty-four complete SSML batches contain 118 distinct listener-approved word/context samples (102 explicit IPA and sixteen original-spelling selections); batch 25 hoofs comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty-five complete SSML batches contain 119 distinct listener-approved word/context samples (102 explicit IPA and seventeen original-spelling selections); batch 26 cometh comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -48,4 +48,6 @@ Batch 23 complete: cloven original spelling in both contexts. No direct English 
 
 Batch 24 complete: hoof original spelling selected over Wiktionary US-labelled /huːf/ and /hʊf/. No new IPA or respelling.
 
-Batch 25 pending: hoofs plural. Compare original and Wiktionary-derived /huːfs/, /hʊfs/ (US-labelled IPA and rhyme labels; no separately verified RP). Cometh queued afterward (exact Wiktionary /ˈkʌm.əθ/).
+Batch 25 complete: hoofs original spelling chosen instead of long and short vowel test candidates. Singular hoof and plural hoofs separately approved as original.
+
+Batch 26 pending: cometh. Exact Wiktionary /ˈkʌm.əθ/ with Southern England audio. Compare with original; legacy p10 come-eth fallback remains pending new approval.
