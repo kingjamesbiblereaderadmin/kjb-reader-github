@@ -423,7 +423,7 @@
     {
       "id": 4,
       "title": "Backtrack wound, desert and tear families",
-      "status": "awaiting_listener_review",
+      "status": "extended_context_retest",
       "entries": [
         {
           "word": "wound",
@@ -434,7 +434,10 @@
           ],
           "source": "https://en.wiktionary.org/wiki/wound",
           "context": "injure",
-          "status": "pending"
+          "status": "original-short-context-failed",
+          "candidate": "woond",
+          "extended_context": "Deuteronomy 32:38–40",
+          "note": "Listener heard the wrong grammatical sense in the short excerpt. Retry original spelling with neighbouring verses before using respelling."
         },
         {
           "word": "wound",
@@ -467,7 +470,10 @@
           ],
           "source": "https://en.wiktionary.org/wiki/desert",
           "context": "recompense",
-          "status": "pending"
+          "status": "original-short-context-failed",
+          "candidate": "dessert",
+          "extended_context": "Psalms 28:3–5",
+          "note": "Listener heard the wrong grammatical sense in the short excerpt. Retry original spelling with neighbouring verses before using respelling."
         },
         {
           "word": "deserts",
@@ -478,7 +484,10 @@
           ],
           "source": "https://en.wiktionary.org/wiki/desert",
           "context": "recompense, plural",
-          "status": "pending"
+          "status": "original-short-context-failed",
+          "candidate": "desserts",
+          "extended_context": "Ezekiel 7:25–27",
+          "note": "Listener heard the wrong grammatical sense in the short excerpt. Retry original spelling with neighbouring verses before using respelling."
         },
         {
           "word": "tear",
