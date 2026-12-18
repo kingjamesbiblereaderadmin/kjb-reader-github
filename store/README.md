@@ -135,3 +135,7 @@ slots in 2026, so this table is a snapshot, not a contract.
 the Apple TV listing's home layout: the app icon inside a television with the
 feature list beside it, drawn by `scripts/make-tv-icon.py`'s shelf() on the blue
 wash. The dock icon and the tvOS App Store icon stay the plain main app icon.
+
+## TV and Watch promos
+
+`promos/apple-tv-3840x2160/` (11) and `promos/apple-watch-416x496/` + `promos/apple-watch-422x514/` (10 each) are the ASC-ready TV and Watch screenshots. The manual workflow `.github/workflows/asc-tv-watch-screenshots.yml` uploads them with fastlane deliver. Re-check the ASC sizes at upload time.

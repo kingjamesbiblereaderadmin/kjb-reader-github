@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 
-const LAST_UPDATED = 'December 4th, 2026';
+const LAST_UPDATED = 'December 18th, 2026';
 
 function AIDisclaimer() {
   return (
@@ -206,6 +206,24 @@ export default function PrivacyPolicyPage() {
         </p>
       </Section>
 
+      <Section title="Apple Watch App">
+        <p>
+          The KJB Reader app for Apple Watch is a separate native app, and this section applies
+          to it. It does not collect, share or sell any personal information. No account is
+          needed, and there is no advertising or tracking.
+        </p>
+        <p>
+          The Bible text and fonts are included in the app, so you can read offline. Your
+          preferences, such as font, text size, listening speed, last search and reading
+          position, are stored on your Apple Watch. Deleting the app removes them.
+        </p>
+        <p>
+          Listen uses the speech voices provided by Apple Watch. Web addresses shown in the app
+          lead to websites with their own privacy practices. Apple handles download and App
+          Store account information under its own privacy policy.
+        </p>
+      </Section>
+
       <Section title="Device Permissions">
         <p>
           The mobile apps do not request access to your camera, microphone, location,
@@ -244,7 +262,19 @@ export default function PrivacyPolicyPage() {
       <Section title="Third-Party Content & Licences">
         <p>
           The Bible text used is the King James Bible (Pure Cambridge Edition), which is in the
-          public domain.
+          public domain, and so is the Pure Cambridge Edition text used here. It is reproduced
+          unaltered and may be quoted freely.
+        </p>
+        <p>
+          In the United Kingdom the Authorized Version is Crown copyright, printed under Letters
+          Patent with Cambridge University Press as the King's Printer. This app reproduces the
+          Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed
+          edition.
+        </p>
+        <p>
+          The Listen voice recordings are pre-generated audio made once from the verse text with
+          Microsoft Azure AI Speech, then stored and played back inside the app. The app does not send your reading,
+          searches or any personal information to Azure.
         </p>
       </Section>
 

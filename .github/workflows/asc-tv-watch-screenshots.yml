@@ -1,0 +1,114 @@
+# Uploads the Apple TV (3840x2160) and Apple Watch (416x496, optionally 422x514)
+# promo screenshots from store/promos to App Store Connect with fastlane deliver.
+# Manual dispatch only. Uses the same ASC API key secrets as appstore-metadata.yml.
+#
+# The Watch app ships inside the iOS app, so Watch shots go to the iOS version.
+# The Apple TV shots go to the tvOS version of the same app record. Each needs an
+# editable (Prepare for Submission) version in ASC first.
+
+name: ASC TV and Watch screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_tv:
+        description: 'Upload the Apple TV screenshots (3840x2160)'
+        required: false
+        default: true
+        type: boolean
+      upload_watch:
+        description: 'Upload the Apple Watch screenshots (416x496)'
+        required: false
+        default: true
+        type: boolean
+      include_watch_422:
+        description: 'Also upload the 422x514 Watch set (Ultra class). Needs a fastlane that knows that size.'
+        required: false
+        default: false
+        type: boolean
+      overwrite_screenshots:
+        description: 'Replace screenshots already in ASC for the uploaded display types'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: asc-tv-watch-screenshots
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check sizes and stage files
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import glob, struct
+          def size(p):
+              with open(p, 'rb') as f:
+                  h = f.read(24)
+              return struct.unpack('>II', h[16:24])
+          for pat, want in (('store/promos/apple-tv-3840x2160/*.png', (3840, 2160)),
+                            ('store/promos/apple-watch-416x496/*.png', (416, 496)),
+                            ('store/promos/apple-watch-422x514/*.png', (422, 514))):
+              files = sorted(glob.glob(pat))
+              assert files, pat
+              for p in files:
+                  assert size(p) == want, (p, size(p), want)
+              print(pat, len(files), 'ok')
+          PY
+          rm -rf stage; mkdir -p stage/tv/en-US stage/watch/en-US
+          cp store/promos/apple-tv-3840x2160/*.png stage/tv/en-US/
+          cp store/promos/apple-watch-416x496/*.png stage/watch/en-US/
+          if [ "${{ github.event.inputs.include_watch_422 }}" = "true" ]; then
+            for f in store/promos/apple-watch-422x514/*.png; do
+              cp "$f" "stage/watch/en-US/422-$(basename "$f")"
+            done
+          fi
+
+      - name: Write ASC API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euxo pipefail
+          mkdir -p ~/.appstoreconnect/private_keys ios/ci
+          if printf '%s' "$ASC_KEY_P8" | head -c 5 | grep -q 'BEGIN'; then
+            printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 -d > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          fi
+          jq -n --arg key_id "$ASC_KEY_ID" --arg issuer "$ASC_ISSUER_ID" \
+            --rawfile p8 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            '{key_id:$key_id, issuer_id:$issuer, key:$p8, in_house:false}' > ios/ci/asc_key_runtime.json
+
+      - name: Upload Apple TV screenshots
+        if: ${{ github.event.inputs.upload_tv != 'false' }}
+        run: |
+          OW=""; [ "${{ github.event.inputs.overwrite_screenshots }}" = "true" ] && OW="--overwrite_screenshots"
+          fastlane deliver \
+            --api_key_path ios/ci/asc_key_runtime.json \
+            --app_identifier com.kingjamesbiblereader.twa \
+            --platform appletvos \
+            --skip_binary_upload --skip_app_version_update --skip_metadata \
+            --screenshots_path stage/tv $OW \
+            --force --run_precheck_before_submit false
+
+      - name: Upload Apple Watch screenshots
+        if: ${{ github.event.inputs.upload_watch != 'false' }}
+        run: |
+          OW=""; [ "${{ github.event.inputs.overwrite_screenshots }}" = "true" ] && OW="--overwrite_screenshots"
+          fastlane deliver \
+            --api_key_path ios/ci/asc_key_runtime.json \
+            --app_identifier com.kingjamesbiblereader.twa \
+            --skip_binary_upload --skip_app_version_update --skip_metadata \
+            --screenshots_path stage/watch $OW \
+            --force --run_precheck_before_submit false
+
+      - name: Cleanup runtime key
+        if: always()
+        run: rm -f ios/ci/asc_key_runtime.json ~/.appstoreconnect/private_keys/*.p8
