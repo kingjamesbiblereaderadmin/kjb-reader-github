@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 15,
-  "approved_sample_count": 100,
+  "current_batch": 16,
+  "approved_sample_count": 102,
   "batches": [
     {
       "id": 1,
@@ -1290,10 +1290,45 @@
     {
       "id": 15,
       "title": "Didst contextual check",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "didst",
+          "reference": "Matthew 20:13",
+          "text": "Didst thou not agree with me for a penny?",
+          "context": "interrogative auxiliary",
+          "ipa": "dɪdst",
+          "source": "https://en.wiktionary.org/wiki/didst",
+          "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "didst",
+          "reference": "Exodus 15:10",
+          "text": "Thou didst blow with thy wind, the sea covered them.",
+          "context": "declarative auxiliary",
+          "ipa": "dɪdst",
+          "source": "https://en.wiktionary.org/wiki/didst",
+          "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "Listener expressed preference for option 2 /dɪdst/ in both comparisons."
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Shalt contextual check",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "didst (original spelling vs Wiktionary /dɪdst/ and /dɪtst/)"
+        "shalt (original spelling vs Wiktionary /ʃælt/)"
       ]
     }
   ],
@@ -2435,6 +2470,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "didst",
+      "reference": "Matthew 20:13",
+      "text": "Didst thou not agree with me for a penny?",
+      "context": "interrogative auxiliary",
+      "ipa": "dɪdst",
+      "source": "https://en.wiktionary.org/wiki/didst",
+      "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "didst",
+      "reference": "Exodus 15:10",
+      "text": "Thou didst blow with thy wind, the sea covered them.",
+      "context": "declarative auxiliary",
+      "ipa": "dɪdst",
+      "source": "https://en.wiktionary.org/wiki/didst",
+      "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -2459,9 +2518,9 @@
     ],
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
   },
-  "approved_ipa_sample_count": 93,
+  "approved_ipa_sample_count": 95,
   "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "didst (original spelling vs Wiktionary /dɪdst/ and /dɪtst/)"
+    "shalt (original spelling vs Wiktionary /ʃælt/)"
   ]
 }

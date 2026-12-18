@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 14,
+  "batch": 15,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 100,
+  "approved_sample_count": 102,
   "entries": [
     {
       "word": "a",
@@ -1144,6 +1144,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "didst",
+      "reference": "Matthew 20:13",
+      "text": "Didst thou not agree with me for a penny?",
+      "context": "interrogative auxiliary",
+      "ipa": "dɪdst",
+      "source": "https://en.wiktionary.org/wiki/didst",
+      "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "didst",
+      "reference": "Exodus 15:10",
+      "text": "Thou didst blow with thy wind, the sea covered them.",
+      "context": "declarative auxiliary",
+      "ipa": "dɪdst",
+      "source": "https://en.wiktionary.org/wiki/didst",
+      "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1164,27 +1188,26 @@
         "John 3:21"
       ]
     },
-    "didst": {
+    "shalt": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/didst",
+      "source": "https://en.wiktionary.org/wiki/shalt",
       "candidates": [
         null,
-        "dɪdst",
-        "dɪtst"
+        "ʃælt"
       ],
-      "note": "Two Wiktionary English variants. No direct p10 pin."
+      "note": "Exact Wiktionary English IPA; no direct p10 pin."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 93,
+  "approved_ipa_sample_count": 95,
   "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "didst (original spelling vs Wiktionary /dɪdst/ and /dɪtst/)"
+    "shalt (original spelling vs Wiktionary /ʃælt/)"
   ],
-  "partial_batch": 15,
+  "partial_batch": 16,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }
