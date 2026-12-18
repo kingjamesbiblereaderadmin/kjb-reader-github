@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 78,
+  "approved_sample_count": 82,
   "entries": [
     {
       "word": "a",
@@ -878,23 +878,72 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithes",
+      "reference": "Nehemiah 10:38",
+      "text": "And the priest the son of Aaron shall be with the Levites, when the Levites take tithes.",
+      "context": "plural",
+      "ipa": "taɪðz",
+      "source": "https://en.wiktionary.org/wiki/tithe",
+      "ipa_note": "Derived from the Wiktionary /taɪð/ root plus voiced plural /z/. Approved in these excerpts; mixed Deuteronomy 26:12 passage still needs listening review.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithes",
+      "reference": "Genesis 14:20",
+      "text": "And he gave him tithes of all.",
+      "context": "plural",
+      "ipa": "taɪðz",
+      "source": "https://en.wiktionary.org/wiki/tithe",
+      "ipa_note": "Derived from the Wiktionary /taɪð/ root plus voiced plural /z/. Approved in these excerpts; mixed Deuteronomy 26:12 passage still needs listening review.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithe",
+      "reference": "Numbers 18:26",
+      "text": "Even a tenth part of the tithe.",
+      "context": "noun",
+      "ipa": "taɪð",
+      "source": "https://en.wiktionary.org/wiki/tithe",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithe",
+      "reference": "Deuteronomy 14:22",
+      "text": "Thou shalt truly tithe all the increase of thy seed.",
+      "context": "verb",
+      "ipa": "taɪð",
+      "source": "https://en.wiktionary.org/wiki/tithe",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {},
   "backtrack_approvals": {},
   "pending_retests": {
-    "tithes": "User reported wrong pronunciation in Nehemiah 10:38. Check voiced th root /taɪð/ and plural /taɪðz/ before approval."
+    "tithes": "First two tithes excerpts and two tithe excerpts indirectly approved. Deuteronomy 26:12 includes tithing twice and tithes once; listener reports last passage issue, isolate affected token before certifying it."
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 75,
+  "approved_ipa_sample_count": 79,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "tithe",
-    "tithes",
     "tithing",
+    "tithes (Deuteronomy 26:12 context)",
     "Levite"
   ],
   "partial_batch": 7

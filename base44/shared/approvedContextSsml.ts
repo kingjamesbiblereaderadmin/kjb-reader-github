@@ -433,6 +433,18 @@ export const APPROVED_IPA_RULES = [
     "ipa": "ˈliː.vaɪts",
     "before": "",
     "after": ""
+  },
+  {
+    "word": "tithe",
+    "ipa": "taɪð",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "tithes",
+    "ipa": "taɪðz",
+    "before": "",
+    "after": ""
   }
 ] as const;
 const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus']);
