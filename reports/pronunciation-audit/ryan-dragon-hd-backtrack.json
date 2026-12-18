@@ -121,7 +121,7 @@
     {
       "id": 2,
       "title": "Backtrack this chat: calve family, live family, present, use",
-      "status": "awaiting_listener_review",
+      "status": "partially_approved",
       "entries": [
         {
           "word": "calf",
@@ -131,7 +131,9 @@
             "kɑːf"
           ],
           "source": "https://en.wiktionary.org/wiki/calf",
-          "status": "pending"
+          "status": "needs_retest",
+          "candidate": "carf",
+          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
         },
         {
           "word": "calves",
@@ -141,7 +143,9 @@
             "kɑːvz"
           ],
           "source": "https://en.wiktionary.org/wiki/calves",
-          "status": "pending"
+          "status": "needs_retest",
+          "candidate": "carves",
+          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
         },
         {
           "word": "calve",
@@ -151,7 +155,9 @@
             "kɑːv"
           ],
           "source": "https://en.wiktionary.org/wiki/calve",
-          "status": "pending"
+          "status": "needs_retest",
+          "candidate": "carve",
+          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
         },
         {
           "word": "calve",
@@ -161,7 +167,9 @@
             "kɑːv"
           ],
           "source": "https://en.wiktionary.org/wiki/calve",
-          "status": "pending"
+          "status": "needs_retest",
+          "candidate": "carve",
+          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
         },
         {
           "word": "calved",
@@ -171,8 +179,10 @@
             "kɑːvd"
           ],
           "source": "https://en.wiktionary.org/wiki/calved",
-          "status": "pending",
-          "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA"
+          "status": "needs_retest",
+          "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
+          "candidate": "carved",
+          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
         },
         {
           "word": "calveth",
@@ -182,8 +192,10 @@
             "ˈkɑːvɪθ"
           ],
           "source": "https://en.wiktionary.org/wiki/calveth",
-          "status": "pending",
-          "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA"
+          "status": "needs_retest",
+          "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
+          "candidate": "carveth",
+          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
         },
         {
           "word": "live",
@@ -193,7 +205,10 @@
             "laɪv"
           ],
           "source": "https://en.wiktionary.org/wiki/live",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "live",
@@ -203,7 +218,10 @@
             "lɪv"
           ],
           "source": "https://en.wiktionary.org/wiki/live",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "lives",
@@ -213,7 +231,10 @@
             "laɪvz"
           ],
           "source": "https://en.wiktionary.org/wiki/lives",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "life",
@@ -243,7 +264,10 @@
             "ˈprɛzənt"
           ],
           "source": "https://en.wiktionary.org/wiki/present",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "present",
@@ -253,7 +277,10 @@
             "prɪˈzɛnt"
           ],
           "source": "https://en.wiktionary.org/wiki/present",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "present",
@@ -263,7 +290,10 @@
             "ˈprɛzənt"
           ],
           "source": "https://en.wiktionary.org/wiki/present",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "use",
@@ -374,6 +404,84 @@
         "əˈsəʊsieɪt"
       ],
       "source": "https://en.wiktionary.org/wiki/associate",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "live",
+      "reference": "Isaiah 6:6",
+      "text": "Then flew one of the seraphims unto me, having a live coal in his hand.",
+      "ipa": [
+        "laɪv"
+      ],
+      "source": "https://en.wiktionary.org/wiki/live",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "live",
+      "reference": "Romans 1:17",
+      "text": "The just shall live by faith.",
+      "ipa": [
+        "lɪv"
+      ],
+      "source": "https://en.wiktionary.org/wiki/live",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "lives",
+      "reference": "Joshua 9:24",
+      "text": "Therefore we were sore afraid of our lives because of you.",
+      "ipa": [
+        "laɪvz"
+      ],
+      "source": "https://en.wiktionary.org/wiki/lives",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "present",
+      "reference": "Genesis 32:13",
+      "text": "And took of that which came to his hand a present for Esau his brother.",
+      "ipa": [
+        "ˈprɛzənt"
+      ],
+      "source": "https://en.wiktionary.org/wiki/present",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "present",
+      "reference": "Romans 12:1",
+      "text": "That ye present your bodies a living sacrifice, holy, acceptable unto God.",
+      "ipa": [
+        "prɪˈzɛnt"
+      ],
+      "source": "https://en.wiktionary.org/wiki/present",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "present",
+      "reference": "1 Corinthians 5:3",
+      "text": "For I verily, as absent in body, but present in spirit.",
+      "ipa": [
+        "ˈprɛzənt"
+      ],
+      "source": "https://en.wiktionary.org/wiki/present",
       "status": "listener-approved",
       "reading": "original",
       "approved_on": "2026-12-18",
