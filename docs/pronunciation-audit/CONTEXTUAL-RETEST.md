@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Seventeen complete SSML batches contain 106 distinct listener-approved word/context samples (99 explicit IPA and seven original-spelling selections); batch 18 Dinah and Perizzites comparisons pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Eighteen complete SSML batches contain 108 distinct listener-approved word/context samples (99 explicit IPA and nine original-spelling selections); batch 19 Perizzite singular comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -34,4 +34,6 @@ Batch 16 complete: shalt. Listener selected exact Wiktionary /ʃælt/ in both co
 
 Batch 17 complete: wilt. Listener selected exact Wiktionary /wɪlt/ in both contexts. No direct p10 pin.
 
-Batch 18 pending at listener request: Dinah exact Wiktionary /ˈdaɪnə/ matches p10; Perizzites has no English IPA found on Wiktionary, so compare original with existing legacy p10 /ˈpɜːɪzzaɪtɪs/ for listening only. No guessed or newly approved IPA for Perizzites; keep the baseline unchanged.
+Batch 18 complete: listener explicitly confirmed original spelling for both Dinah and Perizzites, bypassing the active p10 pins while preserving the baseline. Dinah Wiktionary /ˈdaɪnə/ matches p10; Perizzites has no English IPA found on Wiktionary, and the existing legacy p10 /ˈpɜːɪzzaɪtɪs/ is not newly approved.
+
+Batch 19 pending: Perizzite singular. Compare original spelling with exact legacy p10 /ˈpɜːɪzaɪt/ (not Wiktionary-verified). Do not infer a singular approval from plural.

@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 17,
+  "batch": 18,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 106,
+  "approved_sample_count": 108,
   "entries": [
     {
       "word": "a",
@@ -1216,6 +1216,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "dinah",
+      "reference": "Genesis 34:1",
+      "text": "And Dinah the daughter of Leah, which she bare unto Jacob.",
+      "context": "Biblical proper name",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/Dinah",
+      "ipa_note": "Wiktionary /ˈdaɪnə/ matches p10; listener confirmed original spelling for both Dinah and Perizzites after explicit clarification. Bypass active IPA; preserve p10. No acoustic IPA inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "perizzites",
+      "reference": "Genesis 34:30",
+      "text": "Among the Canaanites and the Perizzites.",
+      "context": "plural Biblical people name",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/Perizzite",
+      "ipa_note": "No English IPA found on Wiktionary. Listener confirmed original spelling instead of exact legacy p10 /ˈpɜːɪzzaɪtɪs/. Bypass active IPA, preserve p10; singular requires separate comparison. No new IPA inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1236,23 +1260,14 @@
         "John 3:21"
       ]
     },
-    "dinah": {
-      "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/Dinah",
-      "candidates": [
-        null,
-        "ˈdaɪnə"
-      ],
-      "note": "Exact English Wiktionary IPA for Biblical name matches p10."
-    },
-    "perizzites": {
+    "perizzite": {
       "status": "listener-comparison-pending",
       "source": "https://en.wiktionary.org/wiki/Perizzite",
       "candidates": [
         null,
-        "ˈpɜːɪzzaɪtɪs"
+        "ˈpɜːɪzaɪt"
       ],
-      "note": "No English IPA found on Wiktionary; second candidate is exact legacy p10 only, not Wiktionary sourced, not a newly approved correction. Compare original and legacy by listening; do not invent IPA. Singular p10 /ˈpɜːɪzaɪt/ also unreviewed."
+      "note": "No English IPA found on Wiktionary; second candidate is exact legacy p10 only. Plural original approved; singular not yet approved."
     }
   },
   "scope_classification": {
@@ -1260,12 +1275,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 99,
-  "approved_original_sample_count": 7,
+  "approved_original_sample_count": 9,
   "pending_next_batch": [
-    "Dinah (original spelling vs Wiktionary /ˈdaɪnə/, matches p10)",
-    "Perizzites (original spelling vs exact legacy p10 /ˈpɜːɪzzaɪtɪs/; no English IPA found on Wiktionary; comparison only)"
+    "Perizzite singular (original spelling vs legacy p10 /ˈpɜːɪzaɪt/; no Wiktionary IPA)"
   ],
-  "partial_batch": 18,
+  "partial_batch": 19,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }

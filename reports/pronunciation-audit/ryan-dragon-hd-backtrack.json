@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 18,
-  "approved_sample_count": 106,
+  "current_batch": 19,
+  "approved_sample_count": 108,
   "batches": [
     {
       "id": 1,
@@ -1395,11 +1395,45 @@
     {
       "id": 18,
       "title": "Dinah and Perizzites comparisons",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "dinah",
+          "reference": "Genesis 34:1",
+          "text": "And Dinah the daughter of Leah, which she bare unto Jacob.",
+          "context": "Biblical proper name",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/Dinah",
+          "ipa_note": "Wiktionary /ˈdaɪnə/ matches p10; listener confirmed original spelling for both Dinah and Perizzites after explicit clarification. Bypass active IPA; preserve p10. No acoustic IPA inferred.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "perizzites",
+          "reference": "Genesis 34:30",
+          "text": "Among the Canaanites and the Perizzites.",
+          "context": "plural Biblical people name",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/Perizzite",
+          "ipa_note": "No English IPA found on Wiktionary. Listener confirmed original spelling instead of exact legacy p10 /ˈpɜːɪzzaɪtɪs/. Bypass active IPA, preserve p10; singular requires separate comparison. No new IPA inferred.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "Listener explicitly clarified original spelling for both Dinah and Perizzites, overriding active p10 pins but preserving the immutable backup."
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Perizzite singular comparison",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "Dinah (original spelling vs Wiktionary /ˈdaɪnə/, matches p10)",
-        "Perizzites (original spelling vs exact legacy p10 /ˈpɜːɪzzaɪtɪs/; no English IPA found on Wiktionary; comparison only)"
+        "Perizzite singular (original spelling vs legacy p10 /ˈpɜːɪzaɪt/; no Wiktionary IPA)"
       ]
     }
   ],
@@ -2613,6 +2647,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "dinah",
+      "reference": "Genesis 34:1",
+      "text": "And Dinah the daughter of Leah, which she bare unto Jacob.",
+      "context": "Biblical proper name",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/Dinah",
+      "ipa_note": "Wiktionary /ˈdaɪnə/ matches p10; listener confirmed original spelling for both Dinah and Perizzites after explicit clarification. Bypass active IPA; preserve p10. No acoustic IPA inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "perizzites",
+      "reference": "Genesis 34:30",
+      "text": "Among the Canaanites and the Perizzites.",
+      "context": "plural Biblical people name",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/Perizzite",
+      "ipa_note": "No English IPA found on Wiktionary. Listener confirmed original spelling instead of exact legacy p10 /ˈpɜːɪzzaɪtɪs/. Bypass active IPA, preserve p10; singular requires separate comparison. No new IPA inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -2638,9 +2696,8 @@
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
   },
   "approved_ipa_sample_count": 99,
-  "approved_original_sample_count": 7,
+  "approved_original_sample_count": 9,
   "pending_next_batch": [
-    "Dinah (original spelling vs Wiktionary /ˈdaɪnə/, matches p10)",
-    "Perizzites (original spelling vs exact legacy p10 /ˈpɜːɪzzaɪtɪs/; no English IPA found on Wiktionary; comparison only)"
+    "Perizzite singular (original spelling vs legacy p10 /ˈpɜːɪzaɪt/; no Wiktionary IPA)"
   ]
 }

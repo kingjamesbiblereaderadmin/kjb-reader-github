@@ -116,6 +116,13 @@ test('approved SSML register: all 99 IPA samples use their original word and exp
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,99);
+  assert.equal(IPA_NAMES.dinah, 'ˈdaɪnə');
+  assert.equal(IPA_NAMES.perizzites, 'ˈpɜːɪzzaɪtɪs');
+  assert.match(speechText('And Dinah the daughter of Leah').text, /\bDinah\b/);
+  assert.doesNotMatch(speak('And Dinah the daughter of Leah'), />Dinah<\/phoneme>/);
+  assert.match(speechText('Among the Canaanites and the Perizzites').text, /\bPerizzites\b/);
+  assert.doesNotMatch(speak('Among the Canaanites and the Perizzites'), />Perizzites<\/phoneme>/);
+  assert.ok(speak('and the Perizzite').includes(phoneme('Perizzite', 'ˈpɜːɪzaɪt')));
   assert.equal(IPA_NAMES.doth, 'dʌθ');
   for (const sample of ["Doth God pervert judgment?", "Doth a fountain send forth at the same place sweet water and bitter?", "And doth he speak?"]) {
     assert.match(speechText(sample).text, /\bdoth\b/i);
