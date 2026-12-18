@@ -15,6 +15,7 @@ export default function RecordedVerseTester() {
   const [view, setView] = useState({ kind: 'chapter', abbr: 'GEN', chapter: 1, verse: 1 });
   const [reference, setReference] = useState('');
   const [query, setQuery] = useState('');
+  const [batch, setBatch] = useState('');
   const [rows, setRows] = useState([]);
   const [selectedRef, setSelectedRef] = useState('');
   const [page, setPage] = useState(0);
@@ -33,6 +34,22 @@ export default function RecordedVerseTester() {
           const bible = await getBibleData();
           next = findVerseMatches(BIBLE_BOOKS, bible, view.query,
             (name, chapter) => fetchChapterSync(name, chapter)?.verses);
+        } else if (view.kind === 'batch') {
+          next = [];
+          const chapters = new Map();
+          const seen = new Set();
+          for (const parsed of view.references) {
+            if (cancelled) return;
+            const entry = getBookByAbbr(parsed.abbr);
+            const key = entry.abbr + ':' + parsed.chapter;
+            const ref = verseAudioRef(entry.abbr, parsed.chapter, parsed.verse);
+            if (seen.has(ref)) continue;
+            seen.add(ref);
+            if (!chapters.has(key)) chapters.set(key, (await fetchChapter(entry.apiName, parsed.chapter)).verses);
+            const verse = chapters.get(key).find(v => Number(v.verse) === parsed.verse);
+            if (!verse) throw new Error(`Verse not found: ${entry.shortName} ${parsed.chapter}:${parsed.verse}`);
+            next.push({ ref, book: entry.shortName, chapter: parsed.chapter, verse: parsed.verse, text: normalizeApostrophes(verse.text) });
+          }
         } else {
           const entry = getBookByAbbr(view.abbr);
           if (!entry) throw new Error('Unknown Bible book.');
@@ -59,6 +76,16 @@ export default function RecordedVerseTester() {
     return () => { cancelled = true; };
   }, [view]);
 
+  const queuedRef = player.queue?.active ? player.state.row?.ref : null;
+  useEffect(() => {
+    if (!queuedRef) return;
+    const index = rows.findIndex(row => row.ref === queuedRef);
+    if (index >= 0) {
+      setSelectedRef(queuedRef);
+      setPage(Math.floor(index / PAGE_SIZE));
+    }
+  }, [queuedRef, rows]);
+
   const navigate = next => {
     player.stop();
     setRows([]); setSelectedRef(''); setPage(0); setMessage(''); setLoading(true);
@@ -74,6 +101,15 @@ export default function RecordedVerseTester() {
     event.preventDefault();
     if (!query.trim()) { setMessage('Enter a word or phrase to find.'); return; }
     navigate({ kind: 'search', query: query.trim(), abbr: view.abbr, chapter: view.chapter });
+  };
+  const loadBatch = event => {
+    event.preventDefault();
+    const entries = batch.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    if (!entries.length) { setMessage('Enter verse references, one per line.'); return; }
+    const references = entries.map(parseReference);
+    const invalid = references.findIndex(p => !p?.verse || p.verseEnd !== null);
+    if (invalid !== -1) { setMessage('Enter a single verse reference: ' + entries[invalid]); return; }
+    navigate({ kind: 'batch', references, abbr: view.abbr, chapter: view.chapter });
   };
   const choose = row => {
     if (selectedRef !== row.ref) player.stop();
@@ -111,16 +147,28 @@ export default function RecordedVerseTester() {
             {view.kind === 'chapter' && rows.length ? rows.map(r => <option key={r.ref} value={r.ref}>{r.verse}</option>) : <option value="">Select chapter</option>}
           </select></label>
         </div>
-        {view.kind === 'search' && <button type="button" className="text-sm text-primary underline" onClick={() => navigate({ kind: 'chapter', abbr: book.abbr, chapter: view.chapter || 1, verse: 1 })}>Return to selected chapter</button>}
+        {view.kind !== 'chapter' && <button type="button" className="text-sm text-primary underline" onClick={() => navigate({ kind: 'chapter', abbr: book.abbr, chapter: view.chapter || 1, verse: 1 })}>Return to selected chapter</button>}
         <form onSubmit={search} className="space-y-1">
           <label htmlFor="recorded-word" className="text-sm font-medium">Find a word in the Bible</label>
           <div className="flex gap-2"><input id="recorded-word" value={query} onChange={e => setQuery(e.target.value)}
             placeholder="e.g. Selah or favour" className={field} /><button className={button} type="submit"><Search className="w-4 h-4" /> Find</button></div>
           <p className="text-xs text-muted-foreground">Whole words or phrases; all 66 books, verse text only.</p>
         </form>
-        <button type="button" className={button} disabled={!selected || loading} onClick={() => play(selected)}>
-          <Play className="w-4 h-4" /> {selected ? 'Play ' + selected.book + ' ' + selected.chapter + ':' + selected.verse : 'Play selected verse'}
-        </button>
+        <form onSubmit={loadBatch} className="space-y-1">
+          <label htmlFor="recorded-batch" className="text-sm font-medium">Load a verse batch</label>
+          <textarea id="recorded-batch" value={batch} onChange={e => setBatch(e.target.value)} rows={4}
+            placeholder={'Psalm 3:4\nHabakkuk 3:3\nGenesis 18:3'} className={field} />
+          <button type="submit" className={button}>Load batch</button>
+          <p className="text-xs text-muted-foreground">Paste references separated by new lines, commas or semicolons.</p>
+        </form>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={button} disabled={!selected || loading} onClick={() => play(selected)}>
+            <Play className="w-4 h-4" /> {selected ? 'Play ' + selected.book + ' ' + selected.chapter + ':' + selected.verse : 'Play selected verse'}
+          </button>
+          <button type="button" className={button} disabled={!rows.length || loading} onClick={() => player.playAll(rows)}>
+            <Play className="w-4 h-4" /> Play All{rows.length > 0 ? ` (${rows.length})` : ''}
+          </button>
+        </div>
       </div>
       <RecordedVersePlayer player={player} />
       {loading && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading verses…</p>}
