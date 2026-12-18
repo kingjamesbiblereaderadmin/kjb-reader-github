@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 21,
-  "approved_sample_count": 111,
+  "current_batch": 22,
+  "approved_sample_count": 113,
   "batches": [
     {
       "id": 1,
@@ -1493,10 +1493,45 @@
     {
       "id": 21,
       "title": "Cleave contextual check",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "cleave",
+          "reference": "Leviticus 1:17",
+          "text": "And he shall cleave it with the wings thereof.",
+          "context": "split or cut",
+          "ipa": "ˈkliːv",
+          "source": "https://en.wiktionary.org/wiki/cleave",
+          "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "cleave",
+          "reference": "Genesis 2:24",
+          "text": "And shall cleave unto his wife.",
+          "context": "adhere or cling",
+          "ipa": "ˈkliːv",
+          "source": "https://en.wiktionary.org/wiki/cleave",
+          "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "User explicitly approved Wiktionary IPA and clarified unqualified approved means Wiktionary."
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Cleaveth contextual check",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "cleave (original vs Wiktionary /ˈkliːv/ in cut and adhere contexts)"
+        "cleaveth (original vs /ˈkliːvɪθ/ and /ˈkliːvəθ/ derived from Wiktionary cleave and -eth; no direct inflected IPA)"
       ]
     }
   ],
@@ -2773,6 +2808,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cleave",
+      "reference": "Leviticus 1:17",
+      "text": "And he shall cleave it with the wings thereof.",
+      "context": "split or cut",
+      "ipa": "ˈkliːv",
+      "source": "https://en.wiktionary.org/wiki/cleave",
+      "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cleave",
+      "reference": "Genesis 2:24",
+      "text": "And shall cleave unto his wife.",
+      "context": "adhere or cling",
+      "ipa": "ˈkliːv",
+      "source": "https://en.wiktionary.org/wiki/cleave",
+      "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -2797,9 +2856,10 @@
     ],
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
   },
-  "approved_ipa_sample_count": 104,
+  "approved_ipa_sample_count": 106,
   "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "cleave (original vs Wiktionary /ˈkliːv/ in cut and adhere contexts)"
-  ]
+    "cleaveth (original vs /ˈkliːvɪθ/ and /ˈkliːvəθ/ derived from Wiktionary cleave and -eth; no direct inflected IPA)"
+  ],
+  "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default."
 }

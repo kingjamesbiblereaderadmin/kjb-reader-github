@@ -523,6 +523,12 @@ export const APPROVED_IPA_RULES = [
     "ipa": "kleɪv",
     "before": "",
     "after": ""
+  },
+  {
+    "word": "cleave",
+    "ipa": "ˈkliːv",
+    "before": "",
+    "after": ""
   }
 ] as const;
 const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus', 'hadst', 'doth']);
@@ -532,6 +538,6 @@ export function approvedIpaFor(word: string, before: string, after: string): str
     && (!rule.before || new RegExp(rule.before, 'i').test(before))
     && (!rule.after || new RegExp(rule.after, 'i').test(after)))?.ipa;
 }
-export const APPROVED_CONTEXT_REVISION = 'p36';
+export const APPROVED_CONTEXT_REVISION = 'p37';
 export const needsApprovedContextRecording = (text: string) =>
   /\b(?:wound|tear|tears)\b|\btheir\s+deserts?\b/i.test(text);

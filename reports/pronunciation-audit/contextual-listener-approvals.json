@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 20,
+  "batch": 21,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 111,
+  "approved_sample_count": 113,
   "entries": [
     {
       "word": "a",
@@ -1279,6 +1279,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cleave",
+      "reference": "Leviticus 1:17",
+      "text": "And he shall cleave it with the wings thereof.",
+      "context": "split or cut",
+      "ipa": "ˈkliːv",
+      "source": "https://en.wiktionary.org/wiki/cleave",
+      "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cleave",
+      "reference": "Genesis 2:24",
+      "text": "And shall cleave unto his wife.",
+      "context": "adhere or cling",
+      "ipa": "ˈkliːv",
+      "source": "https://en.wiktionary.org/wiki/cleave",
+      "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1299,27 +1323,33 @@
         "John 3:21"
       ]
     },
-    "cleave": {
+    "cleaveth": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/cleave",
+      "source": "https://en.wiktionary.org/wiki/cleaveth",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/cleave",
+        "https://en.wiktionary.org/wiki/-eth"
+      ],
       "candidates": [
         null,
-        "ˈkliːv"
+        "ˈkliːvɪθ",
+        "ˈkliːvəθ"
       ],
-      "note": "Wiktionary English IPA shared by both cut and adhere senses. No direct p10 pin."
+      "note": "No direct English IPA on cleaveth entry; derive from exact approved cleave root and both Wiktionary suffix pronunciations; listener choice required. p10 legacy eth fallback is cleave-eth."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 104,
+  "approved_ipa_sample_count": 106,
   "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "cleave (original vs Wiktionary /ˈkliːv/ in cut and adhere contexts)"
+    "cleaveth (original vs /ˈkliːvɪθ/ and /ˈkliːvəθ/ derived from Wiktionary cleave and -eth; no direct inflected IPA)"
   ],
-  "partial_batch": 21,
+  "partial_batch": 22,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
-  }
+  },
+  "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default."
 }
