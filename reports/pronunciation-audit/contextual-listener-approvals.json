@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 82,
+  "approved_sample_count": 83,
   "entries": [
     {
       "word": "a",
@@ -928,22 +928,33 @@
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithing",
+      "reference": "Deuteronomy 26:12",
+      "text": "When thou hast made an end of tithing.",
+      "context": "verbal noun",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/tithing",
+      "ipa_note": "Wiktionary /ˈtaɪðɪŋ/ matches p10. Listener reported the explicit IPA sample wrong in original-vs-IPA comparison; original selected by implication. Full verse remains pending. Do not infer acoustic IPA from original-spelling approval.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {},
   "backtrack_approvals": {},
   "pending_retests": {
-    "tithes": "First two tithes excerpts and two tithe excerpts indirectly approved. Deuteronomy 26:12 includes tithing twice and tithes once; listener reports last passage issue, isolate affected token before certifying it."
+    "tithes": "First four tithe-family samples approved. Tithing explicit Wiktionary IPA mispronounced; original selected. Retest Deuteronomy 26:12 with original tithing and approved tithes IPA."
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 79,
-  "approved_original_sample_count": 3,
+  "approved_original_sample_count": 4,
   "pending_next_batch": [
-    "tithing",
-    "tithes (Deuteronomy 26:12 context)",
+    "Deuteronomy 26:12 full mixed context",
     "Levite"
   ],
   "partial_batch": 7

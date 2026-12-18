@@ -116,6 +116,9 @@ test('approved SSML register: all 79 IPA samples use their original word and exp
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,79);
+  assert.match(speechText('an end of tithing').text, /\btithing\b/);
+  assert.doesNotMatch(speak('an end of tithing'), />tithing<\/phoneme>/);
+  assert.equal(IPA_NAMES.tithing,'ˈtaɪðɪŋ');
   assert.equal(speak('with the Levites, when the Levites take tithes').split(phoneme('Levites','ˈliː.vaɪts')).length - 1, 2);
   assert.equal(IPA_NAMES.levites,'ˈliːvaɪtɪs');
   assert.ok(speak('and scourgeth every son').includes(phoneme('scourgeth','ˈskɜːdʒɪθ')));
