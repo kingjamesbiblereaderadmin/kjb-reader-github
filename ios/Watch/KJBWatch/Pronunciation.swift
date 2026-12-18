@@ -151,7 +151,7 @@ enum Pronunciation {
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
-            var reading = tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")]
+            var reading = word == "lyve" ? "laɪv" : (tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")])
             if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
                 let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :
                     (["p", "t", "k", "f", "θ"].contains(where: { base.hasSuffix($0) }) ? "s" : "z")
@@ -210,7 +210,7 @@ enum Pronunciation {
         case "live":
             // "live coal" and "live ox" are adjectives (long i); the verb
             // "live in the land" has the short vowel.
-            return ["coal", "coals", "ox", "dog", "animal", "beast"].contains(next) ? "lyve" : "liv"
+            return ["coal", "coals", "ox", "goat", "dog", "animal", "beast"].contains(next) ? "lyve" : "liv"
         // lead: the metal is led, the verb is leed
         case "lead":
             if ["as", "like", "of", "with", "than", "from", "upon"].contains(prev) { return "led" }

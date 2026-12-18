@@ -12,6 +12,7 @@
 
 import { readSense, learnedSense, blessedSense, cursedSense } from './speechSenseRepairs.ts';
 import { SENSE_WORD_IPA } from './senseReadings.ts';
+import { isLiveAdjectiveNext, needsLiveAdjectiveRepair } from './liveAdjectiveRepair.ts';
 
 const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved|present|record|rebel|uses|use|increase|perfect|close|torment|excuse|separate|object|refuse)\b/gi;
 
@@ -89,7 +90,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `reed${word.slice(4)}`;
     // ── live: the verb is liv, the adjective in "a live coal" is lyve ──
     case 'live':
-      return /^(?:coal|coals)$/.test(next) ? 'lyve' : 'liv';
+      return isLiveAdjectiveNext(next) ? 'lyve' : 'liv';
     // ── lead: the metal is led, the verb is leed ──
     case 'lead':
       if (/\b(?:gold|silver|brass|iron|tin|pen|weight|talent)\b[^.!?;:]{0,90}$/i.test(before)) return 'led';
@@ -331,7 +332,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // is voiced again under ONE revision — so each affected verse is recorded
   // once, not once per word.
   const contextUpdated = /\b(?:read|readeth|readest|reading|lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|wound|wounds|learned|prophesy|prophesied|prophesieth|prophesying|prophesyings|prophesyest|prophecy|incense|shew|shewed|shewedst|shewest|sheweth|shewing|shewn|shewbread|shewbreads|victuals|blessedness)\b/i.test(text)
-    || /\blive\s+coals?\b/i.test(text);
+    || needsLiveAdjectiveRepair(text);
   // The words whose part of speech the verse settles, beyond the list above
   // (present, record, rebel, use, increase, perfect, close, torment), plus the
   // single-sense words pinned as printed (content, increased, clave, drave).

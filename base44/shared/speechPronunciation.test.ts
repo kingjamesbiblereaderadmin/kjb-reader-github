@@ -80,3 +80,13 @@ if (process.env.KJB_CHECK_BIBLE === '1') test('only affected Genesis verses rece
   assert.equal(rows.find(row => row.ref === 'GEN:11:29')?.expected, 'GEN:11:29:p6');
   assert.equal(rows.find(row => row.ref === 'GEN:12:5')?.expected, 'GEN:12:5:p6');
 });
+test('live adjective has explicit Wiktionary IPA without changing p10 tables or the verb', () => {
+  for (const phrase of ['live ox', 'live goat', 'live coal']) {
+    assert.match(speechText(phrase).text, /\blyve\b/i);
+    assert.ok(speak(phrase).includes(phoneme('lyve', 'laɪv')), phrase);
+    assert.ok(pinnedIn(phrase), phrase);
+  }
+  assert.match(speechText('we shall live').text, /\bliv\b/i);
+  assert.doesNotMatch(speak('we shall live'), /ph="laɪv"/);
+  assert.equal(IPA_NAMES.lyve, undefined);
+});
