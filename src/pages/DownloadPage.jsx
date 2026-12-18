@@ -273,8 +273,14 @@ export default function DownloadPage() {
               </>
             )}
             <li className="py-1.5">
-              Apple, the Apple logo, App Store, iOS, macOS and Safari are trademarks of Apple Inc.,
-              registered in the U.S. and other countries.
+              Apple, the Apple logo, Apple TV, Apple Watch, iPad, iPhone, Mac, macOS, tvOS, visionOS,
+              watchOS and Safari are trademarks of Apple Inc., registered in the U.S. and other
+              countries and regions. Apple Vision Pro is a trademark of Apple Inc. App Store is a
+              service mark of Apple Inc.
+            </li>
+            <li className="py-1.5">
+              IOS is a trademark or registered trademark of Cisco in the U.S. and other countries
+              and is used under license.
             </li>
             <li className="py-1.5">Chrome and the Chrome logo are trademarks of Google LLC.</li>
             <li className="py-1.5">
