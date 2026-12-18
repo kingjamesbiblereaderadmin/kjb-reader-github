@@ -27,7 +27,7 @@
       "voice": "en-GB-Ryan:DragonHDLatestNeural"
     }
   ],
-  "current_batch": 2,
+  "current_batch": 3,
   "batches": [
     {
       "id": 1,
@@ -332,6 +332,66 @@
             "juːz"
           ],
           "source": "https://en.wiktionary.org/wiki/use",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Backtrack Selah and favour family",
+      "status": "awaiting_listener_review",
+      "carryover_pending": [
+        {
+          "batch": 2,
+          "words": [
+            "life",
+            "give",
+            "use"
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "word": "selah",
+          "reference": "Psalms 3:2",
+          "text": "Many there be which say of my soul, There is no help for him in God. Selah.",
+          "ipa": [
+            "ˈsiːlə"
+          ],
+          "source": "https://en.wiktionary.org/wiki/selah",
+          "context": "liturgical term; user selected SEE-luh previously",
+          "status": "pending"
+        },
+        {
+          "word": "selah",
+          "reference": "Habakkuk 3:3",
+          "text": "God came from Teman, and the Holy One from mount Paran. Selah.",
+          "ipa": [
+            "ˈsiːlə"
+          ],
+          "source": "https://en.wiktionary.org/wiki/selah",
+          "context": "liturgical term; not the place name",
+          "status": "pending"
+        },
+        {
+          "word": "favour",
+          "reference": "Luke 2:52",
+          "text": "And Jesus increased in wisdom and stature, and in favour with God and man.",
+          "ipa": [
+            "ˈfeɪvə"
+          ],
+          "source": "https://en.wiktionary.org/wiki/favor",
+          "status": "pending"
+        },
+        {
+          "word": "favourest",
+          "reference": "Psalms 41:11",
+          "text": "By this I know that thou favourest me, because mine enemy doth not triumph over me.",
+          "ipa": [
+            "ˈfeɪvərɪst"
+          ],
+          "source": "https://en.wiktionary.org/wiki/favourest",
+          "ipa_note": "Derived from the Wiktionary favour/favor root and archaic -est ending; no standalone IPA listed.",
           "status": "pending"
         }
       ]
