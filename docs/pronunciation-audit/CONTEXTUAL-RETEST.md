@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty-one complete SSML batches contain 113 distinct listener-approved word/context samples (106 explicit IPA and seven original-spelling selections); batch 22 cleaveth comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty-two complete SSML batches contain 115 distinct listener-approved word/context samples (108 explicit IPA and seven original-spelling selections); batch 23 cloven comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -42,4 +42,6 @@ Batch 20 complete: clave. User superseded original-spelling selection with exact
 
 Batch 21 complete: cleave. Listener approved exact Wiktionary /ˈkliːv/ in cut and adhere contexts. User clarified that unqualified "approved" means Wiktionary IPA; explicit original or p10 selection overrides this default, and multiple IPA candidates require a selected option.
 
-Batch 22 pending: cleaveth. No direct English IPA on the Wiktionary inflected entry; derive /ˈkliːvɪθ/ and /ˈkliːvəθ/ from approved root and Wiktionary -eth alternatives. Compare with original; p10 legacy eth fallback cleave-eth remains unchanged pending approval.
+Batch 22 complete: cleaveth. Listener chose /ˈkliːvɪθ/ derived from Wiktionary approved root and -eth /ɪθ/ in both senses. Override legacy cleave-eth and retain p10.
+
+Batch 23 pending: cloven. Wiktionary English section has rhyme labels -əʊvən and -uːvən, but no direct English whole-word IPA. Reconstructed candidates are explicitly labeled, not verbatim dictionary IPA. No direct p10 pin.
