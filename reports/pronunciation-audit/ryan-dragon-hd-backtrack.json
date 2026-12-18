@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 29,
-  "approved_sample_count": 124,
+  "current_batch": 30,
+  "approved_sample_count": 125,
   "batches": [
     {
       "id": 1,
@@ -1738,29 +1738,56 @@
           "reference": "Leviticus 11:5",
           "text": "And the coney, because he cheweth the cud.",
           "context": "animal noun",
-          "ipa": null,
+          "ipa": "ˈkʌni",
           "source": "https://en.wiktionary.org/wiki/coney",
           "component_sources": [
             "https://en.wiktionary.org/wiki/cony"
           ],
-          "ipa_note": "Listener selected original spelling over both modern and historical Wiktionary IPA. No guessed respelling or historical dating inferred. Original-spelling rule applies to all occurrences; Deuteronomy 14:7 not counted independently.",
-          "method": "original-spelling",
+          "ipa_note": "Listener superseded the original-spelling approval in p44 and chose the historical pronunciation listed for cony. Source does not date it specifically to 1611. Applies to all biblical animal occurrences.",
+          "method": "ssml-ipa",
           "status": "listener-approved",
           "approved_on": "2026-12-19"
         }
       ],
       "pending_words": [],
       "notes": [
-        "Listener explicitly selected original spelling."
+        "Original spelling selected previously, superseded by explicit choice of historical IPA for both singular and plural."
       ]
     },
     {
       "id": 29,
       "title": "Conies contextual check",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "conies",
+          "reference": "Psalms 104:18",
+          "text": "The high hills are a refuge for the wild goats; and the rocks for the conies.",
+          "context": "plural animal noun",
+          "ipa": "ˈkʌniz",
+          "source": "https://en.wiktionary.org/wiki/conies",
+          "component_sources": [
+            "https://en.wiktionary.org/wiki/cony",
+            "https://en.wiktionary.org/wiki/-s"
+          ],
+          "ipa_note": "Listener chose historical pronunciation; derived from /ˈkʌni/ plus voiced plural /z/, not a directly listed separate plural IPA. Applies to all biblical animal occurrences.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "Listener selected historical Wiktionary-derived plural IPA to match singular."
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Contemn contextual check",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "conies (original vs modern and historical Wiktionary-derived IPA)"
+        "contemn (original spelling vs Wiktionary /kənˈtɛm/)"
       ]
     }
   ],
@@ -3201,13 +3228,29 @@
       "reference": "Leviticus 11:5",
       "text": "And the coney, because he cheweth the cud.",
       "context": "animal noun",
-      "ipa": null,
+      "ipa": "ˈkʌni",
       "source": "https://en.wiktionary.org/wiki/coney",
       "component_sources": [
         "https://en.wiktionary.org/wiki/cony"
       ],
-      "ipa_note": "Listener selected original spelling over both modern and historical Wiktionary IPA. No guessed respelling or historical dating inferred. Original-spelling rule applies to all occurrences; Deuteronomy 14:7 not counted independently.",
-      "method": "original-spelling",
+      "ipa_note": "Listener superseded the original-spelling approval in p44 and chose the historical pronunciation listed for cony. Source does not date it specifically to 1611. Applies to all biblical animal occurrences.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "conies",
+      "reference": "Psalms 104:18",
+      "text": "The high hills are a refuge for the wild goats; and the rocks for the conies.",
+      "context": "plural animal noun",
+      "ipa": "ˈkʌniz",
+      "source": "https://en.wiktionary.org/wiki/conies",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/cony",
+        "https://en.wiktionary.org/wiki/-s"
+      ],
+      "ipa_note": "Listener chose historical pronunciation; derived from /ˈkʌni/ plus voiced plural /z/, not a directly listed separate plural IPA. Applies to all biblical animal occurrences.",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
     }
@@ -3232,12 +3275,12 @@
       "Revelation 21:4",
       "Deuteronomy 26:12"
     ],
-    "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
+    "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused. Compare existing coney and conies recordings with approved historical IPA before any regeneration."
   },
-  "approved_ipa_sample_count": 102,
-  "approved_original_sample_count": 22,
+  "approved_ipa_sample_count": 104,
+  "approved_original_sample_count": 21,
   "pending_next_batch": [
-    "conies (original vs modern and historical Wiktionary-derived IPA)"
+    "contemn (original spelling vs Wiktionary /kənˈtɛm/)"
   ],
   "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default."
 }
