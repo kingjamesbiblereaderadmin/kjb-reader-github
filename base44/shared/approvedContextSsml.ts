@@ -307,6 +307,90 @@ export const APPROVED_IPA_RULES = [
     "ipa": "tʃæˈstaɪzmənt",
     "before": "",
     "after": ""
+  },
+  {
+    "word": "brasen",
+    "ipa": "ˈbreɪzən",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "brood",
+    "ipa": "bruːd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "budded",
+    "ipa": "ˈbʌdɪd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chamois",
+    "ipa": "ˈʃæmwɑː",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chapiter",
+    "ipa": "ˈtʃæpɪtə",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chapiters",
+    "ipa": "ˈtʃæpɪtəz",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chaste",
+    "ipa": "tʃeɪst",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chasten",
+    "ipa": "ˈtʃeɪsən",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chastened",
+    "ipa": "ˈtʃeɪsənd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chasteneth",
+    "ipa": "ˈtʃeɪsənɪθ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chastening",
+    "ipa": "ˈtʃeɪsənɪŋ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chastise",
+    "ipa": "tʃæˈstaɪz",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chastised",
+    "ipa": "tʃæˈstaɪzd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "chastiseth",
+    "ipa": "tʃæˈstaɪzɪθ",
+    "before": "",
+    "after": ""
   }
 ] as const;
 const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches']);

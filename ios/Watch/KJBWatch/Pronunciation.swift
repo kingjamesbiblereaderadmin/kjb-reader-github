@@ -107,7 +107,21 @@ enum Pronunciation {
         ("bowing", "ˈbəʊɪŋ", "", "^\\s+wall\\b"),
         ("bowing", "ˈbaʊɪŋ", "", ""),
         ("bows", "bəʊz", "", ""),
-        ("chastisement", "tʃæˈstaɪzmənt", "", "")
+        ("chastisement", "tʃæˈstaɪzmənt", "", ""),
+        ("brasen", "ˈbreɪzən", "", ""),
+        ("brood", "bruːd", "", ""),
+        ("budded", "ˈbʌdɪd", "", ""),
+        ("chamois", "ˈʃæmwɑː", "", ""),
+        ("chapiter", "ˈtʃæpɪtə", "", ""),
+        ("chapiters", "ˈtʃæpɪtəz", "", ""),
+        ("chaste", "tʃeɪst", "", ""),
+        ("chasten", "ˈtʃeɪsən", "", ""),
+        ("chastened", "ˈtʃeɪsənd", "", ""),
+        ("chasteneth", "ˈtʃeɪsənɪθ", "", ""),
+        ("chastening", "ˈtʃeɪsənɪŋ", "", ""),
+        ("chastise", "tʃæˈstaɪz", "", ""),
+        ("chastised", "tʃæˈstaɪzd", "", ""),
+        ("chastiseth", "tʃæˈstaɪzɪθ", "", "")
     ]
     private static let approvedWords = Set(approvedRules.map { $0.word } + ["breeches"])
     private static func approvedIPA(_ word: String, _ before: String, _ after: String) -> String? {

@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 6,
-  "approved_sample_count": 53,
+  "current_batch": 7,
+  "approved_sample_count": 67,
   "batches": [
     {
       "id": 1,
@@ -600,7 +600,7 @@
     {
       "id": 6,
       "title": "Brasen to chastiseth",
-      "status": "partial-approval",
+      "status": "listener-approved",
       "entries": [
         {
           "word": "breeches",
@@ -625,23 +625,168 @@
           "method": "ssml-ipa",
           "status": "listener-approved",
           "approved_on": "2026-12-19"
+        },
+        {
+          "word": "brasen",
+          "reference": "Exodus 27:4",
+          "text": "And upon the net shalt thou make four brasen rings in the four corners thereof.",
+          "context": "archaic spelling of brazen, of brass",
+          "ipa": "ˈbreɪzən",
+          "source": "https://en.wiktionary.org/wiki/brazen",
+          "ipa_note": "Wiktionary lists brasen as an alternative spelling.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "brood",
+          "reference": "Luke 13:34",
+          "text": "As a hen doth gather her brood under her wings.",
+          "context": "offspring",
+          "ipa": "bruːd",
+          "source": "https://en.wiktionary.org/wiki/brood",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "budded",
+          "reference": "Numbers 17:8",
+          "text": "The rod of Aaron for the house of Levi was budded, and brought forth buds, and bloomed blossoms, and yielded almonds.",
+          "context": "past participle of bud",
+          "ipa": "ˈbʌdɪd",
+          "source": "https://en.wiktionary.org/wiki/budded",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chamois",
+          "reference": "Deuteronomy 14:5",
+          "text": "The hart, and the roebuck, and the fallow deer, and the wild goat, and the pygarg, and the wild ox, and the chamois.",
+          "context": "animal; singular",
+          "ipa": "ˈʃæmwɑː",
+          "source": "https://en.wiktionary.org/wiki/chamois",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chapiter",
+          "reference": "1 Kings 7:16",
+          "text": "The height of the one chapiter was five cubits.",
+          "context": "capital of a pillar",
+          "ipa": "ˈtʃæpɪtə",
+          "source": "https://en.wiktionary.org/wiki/chapiter",
+          "ipa_note": "British non-rhotic adaptation of the Wiktionary rhotic entry /ˈtʃæpɪtɚ/; not an independently listed RP IPA.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chapiters",
+          "reference": "Exodus 36:38",
+          "text": "And he overlaid their chapiters and their fillets with gold.",
+          "context": "plural",
+          "ipa": "ˈtʃæpɪtəz",
+          "source": "https://en.wiktionary.org/wiki/chapiter",
+          "ipa_note": "Derived plural of the non-rhotic chapiter adaptation.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chaste",
+          "reference": "2 Corinthians 11:2",
+          "text": "That I may present you as a chaste virgin to Christ.",
+          "context": "pure",
+          "ipa": "tʃeɪst",
+          "source": "https://en.wiktionary.org/wiki/chaste",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chasten",
+          "reference": "Psalms 6:1",
+          "text": "Neither chasten me in thy hot displeasure.",
+          "context": "correct, discipline",
+          "ipa": "ˈtʃeɪsən",
+          "source": "https://en.wiktionary.org/wiki/chasten",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chastened",
+          "reference": "Psalms 69:10",
+          "text": "When I wept, and chastened my soul with fasting.",
+          "context": "past tense",
+          "ipa": "ˈtʃeɪsənd",
+          "source": "https://en.wiktionary.org/wiki/chastened",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chasteneth",
+          "reference": "Hebrews 12:6",
+          "text": "For whom the Lord loveth he chasteneth, and scourgeth every son whom he receiveth.",
+          "context": "archaic verb ending",
+          "ipa": "ˈtʃeɪsənɪθ",
+          "source": "https://en.wiktionary.org/wiki/chasten",
+          "ipa_note": "Derived from Wiktionary root and -eth suffix.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chastening",
+          "reference": "Proverbs 3:11",
+          "text": "My son, despise not the chastening of the LORD.",
+          "context": "verbal noun",
+          "ipa": "ˈtʃeɪsənɪŋ",
+          "source": "https://en.wiktionary.org/wiki/chasten",
+          "ipa_note": "Derived from root chasten; no standalone IPA.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chastise",
+          "reference": "1 Kings 12:11",
+          "text": "But I will chastise you with scorpions.",
+          "context": "punish",
+          "ipa": "tʃæˈstaɪz",
+          "source": "https://en.wiktionary.org/wiki/chastise",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chastised",
+          "reference": "1 Kings 12:11",
+          "text": "My father hath chastised you with whips.",
+          "context": "past participle",
+          "ipa": "tʃæˈstaɪzd",
+          "source": "https://en.wiktionary.org/wiki/chastise",
+          "ipa_note": "Derived voiced -ed ending.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "chastiseth",
+          "reference": "Psalms 94:10",
+          "text": "He that chastiseth the heathen, shall not he correct?",
+          "context": "archaic verb ending",
+          "ipa": "tʃæˈstaɪzɪθ",
+          "source": "https://en.wiktionary.org/wiki/chastise",
+          "ipa_note": "Derived from root and -eth suffix.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
         }
-      ],
-      "pending_words": [
-        "brasen",
-        "brood",
-        "budded",
-        "chamois",
-        "chapiter",
-        "chapiters",
-        "chaste",
-        "chasten",
-        "chastened",
-        "chasteneth",
-        "chastening",
-        "chastise",
-        "chastised",
-        "chastiseth"
       ]
     }
   ],
@@ -1219,6 +1364,167 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "brasen",
+      "reference": "Exodus 27:4",
+      "text": "And upon the net shalt thou make four brasen rings in the four corners thereof.",
+      "context": "archaic spelling of brazen, of brass",
+      "ipa": "ˈbreɪzən",
+      "source": "https://en.wiktionary.org/wiki/brazen",
+      "ipa_note": "Wiktionary lists brasen as an alternative spelling.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "brood",
+      "reference": "Luke 13:34",
+      "text": "As a hen doth gather her brood under her wings.",
+      "context": "offspring",
+      "ipa": "bruːd",
+      "source": "https://en.wiktionary.org/wiki/brood",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "budded",
+      "reference": "Numbers 17:8",
+      "text": "The rod of Aaron for the house of Levi was budded, and brought forth buds, and bloomed blossoms, and yielded almonds.",
+      "context": "past participle of bud",
+      "ipa": "ˈbʌdɪd",
+      "source": "https://en.wiktionary.org/wiki/budded",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chamois",
+      "reference": "Deuteronomy 14:5",
+      "text": "The hart, and the roebuck, and the fallow deer, and the wild goat, and the pygarg, and the wild ox, and the chamois.",
+      "context": "animal; singular",
+      "ipa": "ˈʃæmwɑː",
+      "source": "https://en.wiktionary.org/wiki/chamois",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chapiter",
+      "reference": "1 Kings 7:16",
+      "text": "The height of the one chapiter was five cubits.",
+      "context": "capital of a pillar",
+      "ipa": "ˈtʃæpɪtə",
+      "source": "https://en.wiktionary.org/wiki/chapiter",
+      "ipa_note": "British non-rhotic adaptation of the Wiktionary rhotic entry /ˈtʃæpɪtɚ/; not an independently listed RP IPA.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chapiters",
+      "reference": "Exodus 36:38",
+      "text": "And he overlaid their chapiters and their fillets with gold.",
+      "context": "plural",
+      "ipa": "ˈtʃæpɪtəz",
+      "source": "https://en.wiktionary.org/wiki/chapiter",
+      "ipa_note": "Derived plural of the non-rhotic chapiter adaptation.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chaste",
+      "reference": "2 Corinthians 11:2",
+      "text": "That I may present you as a chaste virgin to Christ.",
+      "context": "pure",
+      "ipa": "tʃeɪst",
+      "source": "https://en.wiktionary.org/wiki/chaste",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chasten",
+      "reference": "Psalms 6:1",
+      "text": "Neither chasten me in thy hot displeasure.",
+      "context": "correct, discipline",
+      "ipa": "ˈtʃeɪsən",
+      "source": "https://en.wiktionary.org/wiki/chasten",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastened",
+      "reference": "Psalms 69:10",
+      "text": "When I wept, and chastened my soul with fasting.",
+      "context": "past tense",
+      "ipa": "ˈtʃeɪsənd",
+      "source": "https://en.wiktionary.org/wiki/chastened",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chasteneth",
+      "reference": "Hebrews 12:6",
+      "text": "For whom the Lord loveth he chasteneth, and scourgeth every son whom he receiveth.",
+      "context": "archaic verb ending",
+      "ipa": "ˈtʃeɪsənɪθ",
+      "source": "https://en.wiktionary.org/wiki/chasten",
+      "ipa_note": "Derived from Wiktionary root and -eth suffix.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastening",
+      "reference": "Proverbs 3:11",
+      "text": "My son, despise not the chastening of the LORD.",
+      "context": "verbal noun",
+      "ipa": "ˈtʃeɪsənɪŋ",
+      "source": "https://en.wiktionary.org/wiki/chasten",
+      "ipa_note": "Derived from root chasten; no standalone IPA.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastise",
+      "reference": "1 Kings 12:11",
+      "text": "But I will chastise you with scorpions.",
+      "context": "punish",
+      "ipa": "tʃæˈstaɪz",
+      "source": "https://en.wiktionary.org/wiki/chastise",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastised",
+      "reference": "1 Kings 12:11",
+      "text": "My father hath chastised you with whips.",
+      "context": "past participle",
+      "ipa": "tʃæˈstaɪzd",
+      "source": "https://en.wiktionary.org/wiki/chastise",
+      "ipa_note": "Derived voiced -ed ending.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "chastiseth",
+      "reference": "Psalms 94:10",
+      "text": "He that chastiseth the heathen, shall not he correct?",
+      "context": "archaic verb ending",
+      "ipa": "tʃæˈstaɪzɪθ",
+      "source": "https://en.wiktionary.org/wiki/chastise",
+      "ipa_note": "Derived from root and -eth suffix.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -1242,6 +1548,10 @@
     ],
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization."
   },
-  "approved_ipa_sample_count": 52,
-  "approved_original_sample_count": 1
+  "approved_ipa_sample_count": 66,
+  "approved_original_sample_count": 1,
+  "pending_next_batch": [
+    "Levi",
+    "scourgeth"
+  ]
 }
