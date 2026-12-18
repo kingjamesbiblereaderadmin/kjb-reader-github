@@ -137,7 +137,8 @@ enum Pronunciation {
         ("doeth", "ˈduːɪθ", "", ""),
         ("doest", "ˈduːəst", "", ""),
         ("dost", "dʌst", "", ""),
-        ("didst", "dɪdst", "", "")
+        ("didst", "dɪdst", "", ""),
+        ("shalt", "ʃælt", "", "")
     ]
     private static let approvedWords = Set(approvedRules.map { $0.word } + ["breeches", "levi", "leviticus", "hadst", "doth"])
     private static func approvedIPA(_ word: String, _ before: String, _ after: String) -> String? {
