@@ -1,8 +1,8 @@
 import React from 'react';
-import { Loader2, Square } from 'lucide-react';
+import { Loader2, Square, SkipForward } from 'lucide-react';
 
 export default function RecordedVersePlayer({ player }) {
-  const { audioRef, state, rate, stop, changeRate, mediaError } = player;
+  const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
   return (
     <section className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -10,6 +10,7 @@ export default function RecordedVersePlayer({ player }) {
           <h3 className="font-medium text-sm text-foreground">
             {state.row ? state.row.book + ' ' + state.row.chapter + ':' + state.row.verse : 'Recording player'}
           </h3>
+          {queue && <p role="status" className="text-xs text-muted-foreground">{queue.active ? `Verse ${queue.index + 1} of ${queue.total}` : `End of queue (${queue.total} verses)`}</p>}
           {state.recording?.ref && <p className="text-xs text-muted-foreground break-all">Stored clip: {state.recording.ref}</p>}
         </div>
         <div className="flex items-center gap-2">
@@ -19,6 +20,8 @@ export default function RecordedVersePlayer({ player }) {
               {[0.75, 0.9, 1, 1.15, 1.3].map(v => <option key={v} value={v}>{v}×</option>)}
             </select>
           </label>
+          {queue?.active && queue.index + 1 < queue.total && <button type="button" onClick={next}
+            className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm"><SkipForward className="w-3.5 h-3.5" /> Next</button>}
           <button type="button" onClick={stop} disabled={state.phase === 'idle'}
             className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40">
             <Square className="w-3.5 h-3.5" /> Stop
@@ -27,7 +30,7 @@ export default function RecordedVersePlayer({ player }) {
       </div>
       {state.row && <p className="font-serif text-base leading-relaxed text-foreground">{state.row.text.replace(/[\[\]]/g, '')}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Finding saved MP3…</p>}
-      <audio ref={audioRef} controls preload="none" onError={mediaError} className="block w-full max-w-full"
+      <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}
       {state.phase === 'ready' && <a href={state.recording.url} target="_blank" rel="noreferrer"
