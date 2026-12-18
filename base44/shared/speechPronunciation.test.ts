@@ -15,7 +15,7 @@ const phoneme = (text, ipa) => `<phoneme alphabet="ipa" ph="${ipa}">${escape(tex
 test('reported names remain one original word and one phoneme', () => {
   for (const [name] of Object.entries(SPOKEN_NAME_CORRECTIONS)) {
     // Selah is the separately reviewed liturgical term, not a generic proper name.
-    if (name === 'selah') continue;
+    if (name === 'selah' || name === 'levi' || name === 'leviticus') continue;
     const word = name[0].toUpperCase() + name.slice(1);
     assert.ok(speak(`${word} here.`).includes(phoneme(word, IPA_NAMES[name])), word);
     assert.ok(speak(`${word}'s son.`).includes(phoneme(`${word}'s`, possessiveIpa(IPA_NAMES[name], "'s"))), word);
@@ -116,6 +116,10 @@ test('approved SSML register: all 66 IPA samples use their original word and exp
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,66);
+  assert.match(speechText('his name called Levi').text, /\bLevi\b/);
+  assert.doesNotMatch(speak('his name called Levi'), />Levi<\/phoneme>/);
+  assert.match(speechText('called Leviticus').text, /\bLeviticus\b/);
+  assert.doesNotMatch(speak('called Leviticus'), />Leviticus<\/phoneme>/);
   assert.match(speechText('linen breeches').text, /\bbreeches\b/);
   assert.doesNotMatch(speak('linen breeches'), />breeches<\/phoneme>/);
   assert.ok(speak('the chastisement of our peace').includes(phoneme('chastisement','tʃæˈstaɪzmənt')));

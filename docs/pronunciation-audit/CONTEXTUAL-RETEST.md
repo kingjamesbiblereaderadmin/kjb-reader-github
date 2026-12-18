@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Six complete SSML batches contain 67 listener-approved passages (66 explicit IPA and one original-spelling selection). Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Six complete SSML batches and two partial batch 7 choices contain 69 listener-approved passages (66 explicit IPA and three original-spelling selections). Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -12,4 +12,4 @@ Batch 5: bade /beɪd/ selected over /bæd/; blessed, blessedness, bough(s), bow,
 
 Batch 6 complete: breeches original spelling (no IPA override), chastisement /tʃæˈstaɪzmənt/, and all 14 remaining samples approved. Chapiter and chapiters have explicitly documented non-rhotic adaptation; archaic inflections without independent IPA are derived. Keep alternate pronunciations in separate per-word SSML comparison groups.
 
-Next: Batch 7 includes user-requested Levi and scourgeth. They are pending, not approved.
+Batch 7 partial: Levi and Leviticus use original spelling without any IPA override; retain Levites unchanged pending further contextual review. Scourge family remains pending until the listener compares British and American readings.

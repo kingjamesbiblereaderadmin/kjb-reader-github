@@ -10,7 +10,7 @@
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
   "current_batch": 7,
-  "approved_sample_count": 67,
+  "approved_sample_count": 69,
   "batches": [
     {
       "id": 1,
@@ -788,6 +788,51 @@
           "approved_on": "2026-12-19"
         }
       ]
+    },
+    {
+      "id": 7,
+      "title": "Levi and scourge families",
+      "status": "partial-approval",
+      "entries": [
+        {
+          "word": "levi",
+          "reference": "Genesis 29:34",
+          "text": "Therefore was his name called Levi.",
+          "context": "biblical personal name",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/Levi",
+          "ipa_note": "Wiktionary RP /ˈliː.vaɪ/ matches the p10 pin; the listener selected original spelling after comparing it with the exact Wiktionary IPA. Do not infer acoustic IPA from this approval.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "leviticus",
+          "reference": "Leviticus book title",
+          "text": "The third book of Moses, called Leviticus.",
+          "context": "book title",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/Leviticus",
+          "ipa_note": "Wiktionary /ləˈvɪtɪkəs/; the listener explicitly selected original spelling.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [
+        "Levite",
+        "Levites",
+        "scourge",
+        "scourged",
+        "scourges",
+        "scourgeth",
+        "scourging",
+        "scourgings"
+      ],
+      "notes": [
+        "Levites retained unchanged; user requested more Levi-family context.",
+        "Scourge approval paused pending explicit comparison of RP and American readings."
+      ]
     }
   ],
   "approved_entries": [
@@ -1525,6 +1570,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "levi",
+      "reference": "Genesis 29:34",
+      "text": "Therefore was his name called Levi.",
+      "context": "biblical personal name",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/Levi",
+      "ipa_note": "Wiktionary RP /ˈliː.vaɪ/ matches the p10 pin; the listener selected original spelling after comparing it with the exact Wiktionary IPA. Do not infer acoustic IPA from this approval.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "leviticus",
+      "reference": "Leviticus book title",
+      "text": "The third book of Moses, called Leviticus.",
+      "context": "book title",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/Leviticus",
+      "ipa_note": "Wiktionary /ləˈvɪtɪkəs/; the listener explicitly selected original spelling.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -1549,9 +1618,15 @@
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization."
   },
   "approved_ipa_sample_count": 66,
-  "approved_original_sample_count": 1,
+  "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "Levi",
-    "scourgeth"
+    "Levite",
+    "Levites",
+    "scourge",
+    "scourged",
+    "scourges",
+    "scourgeth",
+    "scourging",
+    "scourgings"
   ]
 }
