@@ -517,33 +517,15 @@ export const APPROVED_IPA_RULES = [
     "ipa": "ˈpɜːɪzaɪt",
     "before": "",
     "after": ""
-  },
-  {
-    "word": "clave",
-    "ipa": "kleɪv",
-    "before": "",
-    "after": ""
-  },
-  {
-    "word": "cleave",
-    "ipa": "ˈkliːv",
-    "before": "",
-    "after": ""
-  },
-  {
-    "word": "cleaveth",
-    "ipa": "ˈkliːvɪθ",
-    "before": "",
-    "after": ""
   }
 ] as const;
-const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus', 'hadst', 'doth']);
+const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus', 'hadst', 'doth', 'clave', 'cleave', 'cleaveth', 'cloven']);
 export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase());
 export function approvedIpaFor(word: string, before: string, after: string): string | undefined {
   return APPROVED_IPA_RULES.find(rule => rule.word === word.toLowerCase()
     && (!rule.before || new RegExp(rule.before, 'i').test(before))
     && (!rule.after || new RegExp(rule.after, 'i').test(after)))?.ipa;
 }
-export const APPROVED_CONTEXT_REVISION = 'p38';
+export const APPROVED_CONTEXT_REVISION = 'p39';
 export const needsApprovedContextRecording = (text: string) =>
   /\b(?:wound|tear|tears)\b|\btheir\s+deserts?\b/i.test(text);

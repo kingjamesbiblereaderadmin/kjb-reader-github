@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty-two complete SSML batches contain 115 distinct listener-approved word/context samples (108 explicit IPA and seven original-spelling selections); batch 23 cloven comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty-three complete SSML batches contain 117 distinct listener-approved word/context samples (102 explicit IPA and fifteen original-spelling selections); batch 24 hoof comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -38,10 +38,12 @@ Batch 18 complete, latest selection supersedes original spelling: Dinah /ˈdaɪn
 
 Batch 19 complete, latest selection supersedes original spelling: singular Perizzite /ˈpɜːɪzaɪt/ uses exact p10 at explicit listener request. No English IPA found on Wiktionary; this is legacy p10, not source-verified.
 
-Batch 20 complete: clave. User superseded original-spelling selection with exact p10 /kleɪv/ for both tested senses, matching Wiktionary.
+Batch 20 complete, latest selection: clave original spelling in both senses. User superseded the prior p10 selection; historical p10 /kleɪv/ remains unchanged.
 
-Batch 21 complete: cleave. Listener approved exact Wiktionary /ˈkliːv/ in cut and adhere contexts. User clarified that unqualified "approved" means Wiktionary IPA; explicit original or p10 selection overrides this default, and multiple IPA candidates require a selected option.
+Batch 21 complete, latest selection: cleave original spelling in both senses, superseding the prior Wiktionary IPA. User clarified that unqualified "approved" means Wiktionary IPA; explicit original or p10 selection overrides this default, and multiple IPA candidates require a selected option.
 
-Batch 22 complete: cleaveth. Listener chose /ˈkliːvɪθ/ derived from Wiktionary approved root and -eth /ɪθ/ in both senses. Override legacy cleave-eth and retain p10.
+Batch 22 complete, latest selection: cleaveth original spelling in both senses. Supersede previous derived IPA and bypass legacy cleave-eth; retain p10.
 
-Batch 23 pending: cloven. Wiktionary English section has rhyme labels -əʊvən and -uːvən, but no direct English whole-word IPA. Reconstructed candidates are explicitly labeled, not verbatim dictionary IPA. No direct p10 pin.
+Batch 23 complete: cloven original spelling in both contexts. No direct English whole-word IPA in Wiktionary, no new IPA or respell. Dinah and both Perizzite forms remain on explicitly selected exact p10.
+
+Batch 24 pending: hoof, requested by listener. Wiktionary English pronunciation line labels /huːf/ and /hʊf/ US; present as comparison options, not separately verified RP. Cometh queued afterward (exact Wiktionary /ˈkʌm.əθ/).

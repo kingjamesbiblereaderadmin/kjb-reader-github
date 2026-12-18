@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 22,
+  "batch": 23,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 115,
+  "approved_sample_count": 117,
   "entries": [
     {
       "word": "a",
@@ -1261,78 +1261,108 @@
       "reference": "Genesis 22:3",
       "text": "And clave the wood for the burnt offering.",
       "context": "split wood",
-      "ipa": "kleɪv",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/clave",
-      "ipa_note": "User first selected original spelling, then explicitly superseded that choice with p10. Exact p10 /kleɪv/ matches Wiktionary archaic past of cleave in both senses.",
-      "method": "ssml-ipa",
+      "ipa_note": "User explicitly superseded previous IPA choice (kleɪv) with original spelling. No explicit IPA or respelling for this word; p10 remains immutable. Do not infer an acoustic IPA from original spelling.",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: original spelling, supersedes previous IPA."
     },
     {
       "word": "clave",
       "reference": "Ruth 1:14",
       "text": "And Orpah kissed her mother in law; but Ruth clave unto her.",
       "context": "clung or adhered to",
-      "ipa": "kleɪv",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/clave",
-      "ipa_note": "User first selected original spelling, then explicitly superseded that choice with p10. Exact p10 /kleɪv/ matches Wiktionary archaic past of cleave in both senses.",
-      "method": "ssml-ipa",
+      "ipa_note": "User explicitly superseded previous IPA choice (kleɪv) with original spelling. No explicit IPA or respelling for this word; p10 remains immutable. Do not infer an acoustic IPA from original spelling.",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: original spelling, supersedes previous IPA."
     },
     {
       "word": "cleave",
       "reference": "Leviticus 1:17",
       "text": "And he shall cleave it with the wings thereof.",
       "context": "split or cut",
-      "ipa": "ˈkliːv",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/cleave",
-      "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
-      "method": "ssml-ipa",
+      "ipa_note": "User explicitly superseded previous IPA choice (ˈkliːv) with original spelling. No explicit IPA or respelling for this word; p10 remains immutable. Do not infer an acoustic IPA from original spelling.",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: original spelling, supersedes previous IPA."
     },
     {
       "word": "cleave",
       "reference": "Genesis 2:24",
       "text": "And shall cleave unto his wife.",
       "context": "adhere or cling",
-      "ipa": "ˈkliːv",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/cleave",
-      "ipa_note": "Exact Wiktionary English IPA /ˈkliːv/ explicitly approved in both senses. No direct p10 pin.",
-      "method": "ssml-ipa",
+      "ipa_note": "User explicitly superseded previous IPA choice (ˈkliːv) with original spelling. No explicit IPA or respelling for this word; p10 remains immutable. Do not infer an acoustic IPA from original spelling.",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: original spelling, supersedes previous IPA."
     },
     {
       "word": "cleaveth",
       "reference": "Psalms 119:25",
       "text": "My soul cleaveth unto the dust.",
       "context": "adhere or cling",
-      "ipa": "ˈkliːvɪθ",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/cleaveth",
       "component_sources": [
         "https://en.wiktionary.org/wiki/cleave",
         "https://en.wiktionary.org/wiki/-eth"
       ],
-      "ipa_note": "Inflected word has no direct Wiktionary IPA; derived from exact approved cleave /ˈkliːv/ and Wiktionary -eth /ɪθ/. Listener selected option 2 in both contexts, not /əθ/ or original. Bypass legacy cleave-eth fallback, p10 unchanged.",
-      "method": "ssml-ipa",
+      "ipa_note": "User explicitly superseded previous IPA choice (ˈkliːvɪθ) with original spelling. No explicit IPA or respelling for this word; p10 remains immutable. Do not infer an acoustic IPA from original spelling.",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: original spelling, supersedes previous IPA."
     },
     {
       "word": "cleaveth",
       "reference": "Deuteronomy 14:6",
       "text": "And cleaveth the cleft into two claws.",
       "context": "split or divide",
-      "ipa": "ˈkliːvɪθ",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/cleaveth",
       "component_sources": [
         "https://en.wiktionary.org/wiki/cleave",
         "https://en.wiktionary.org/wiki/-eth"
       ],
-      "ipa_note": "Inflected word has no direct Wiktionary IPA; derived from exact approved cleave /ˈkliːv/ and Wiktionary -eth /ɪθ/. Listener selected option 2 in both contexts, not /əθ/ or original. Bypass legacy cleave-eth fallback, p10 unchanged.",
-      "method": "ssml-ipa",
+      "ipa_note": "User explicitly superseded previous IPA choice (ˈkliːvɪθ) with original spelling. No explicit IPA or respelling for this word; p10 remains immutable. Do not infer an acoustic IPA from original spelling.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: original spelling, supersedes previous IPA."
+    },
+    {
+      "word": "cloven",
+      "reference": "Acts 2:3",
+      "text": "And there appeared unto them cloven tongues like as of fire.",
+      "context": "divided tongues",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/cloven",
+      "ipa_note": "Listener selected original spelling instead of either candidate reconstructed from Wiktionary rhyme labels. No direct English whole-word IPA found on Wiktionary. No new IPA or respelling inferred.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "cloven",
+      "reference": "Deuteronomy 14:7",
+      "text": "Or of them that divide the cloven hoof.",
+      "context": "divided hoof",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/cloven",
+      "ipa_note": "Listener selected original spelling instead of either candidate reconstructed from Wiktionary rhyme labels. No direct English whole-word IPA found on Wiktionary. No new IPA or respelling inferred.",
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
     }
@@ -1355,27 +1385,37 @@
         "John 3:21"
       ]
     },
-    "cloven": {
+    "hoof": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/cloven",
+      "source": "https://en.wiktionary.org/wiki/hoof",
       "candidates": [
         null,
-        "ˈkləʊvən",
-        "ˈkluːvən"
+        "huːf",
+        "hʊf"
       ],
-      "note": "English entry contains rhyme labels -əʊvən and -uːvən but no direct whole-word English IPA; these candidates are reconstructed from the rhyme labels and /kl/ onset, not verbatim dictionary pronunciation entries. Middle English IPA not used. No direct p10 pin."
+      "note": "English entry lists both IPA forms on the US-labelled line; no separately labelled British transcription. Compare both by listening without claiming RP verification. No direct p10 pin."
+    },
+    "cometh": {
+      "status": "queued",
+      "source": "https://en.wiktionary.org/wiki/cometh",
+      "candidates": [
+        null,
+        "ˈkʌm.əθ"
+      ],
+      "note": "Exact Wiktionary English IPA and Southern England audio; queued after user-requested hoof check."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 108,
-  "approved_original_sample_count": 7,
+  "approved_ipa_sample_count": 102,
+  "approved_original_sample_count": 15,
   "pending_next_batch": [
-    "cloven (original vs /ˈkləʊvən/ and /ˈkluːvən/ reconstructed from Wiktionary English rhyme labels; no direct English IPA)"
+    "hoof (original vs Wiktionary /huːf/ and /hʊf/; entries labeled US, no separate UK transcription)",
+    "cometh queued after hoof (original vs exact Wiktionary /ˈkʌm.əθ/)"
   ],
-  "partial_batch": 23,
+  "partial_batch": 24,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },
