@@ -81,12 +81,17 @@ if (process.env.KJB_CHECK_BIBLE === '1') test('only affected Genesis verses rece
   assert.equal(rows.find(row => row.ref === 'GEN:12:5')?.expected, 'GEN:12:5:p6');
 });
 test('live adjective has explicit Wiktionary IPA without changing p10 tables or the verb', () => {
-  for (const phrase of ['live ox', 'live goat', 'live coal']) {
-    assert.match(speechText(phrase).text, /\blyve\b/i);
-    assert.ok(speak(phrase).includes(phoneme('lyve', 'laɪv')), phrase);
+  for (const phrase of [
+    "And if one man's ox hurt another's, that he die; then they shall sell the live ox, and divide the money of it; and the dead [ox] also they shall divide.",
+    "And when he hath made an end of reconciling the holy [place], and the tabernacle of the congregation, and the altar, he shall bring the live goat:",
+    "And Aaron shall lay both his hands upon the head of the live goat, and confess over him all the iniquities of the children of Israel, and all their transgressions in all their sins, putting them upon the head of the goat, and shall send [him] away by the hand of a fit man into the wilderness:",
+    "Then flew one of the seraphims unto me, having a live coal in his hand, [which] he had taken with the tongs from off the altar:"
+  ]) {
+    assert.match(speechText(phrase).text, /\blighve\b/i);
+    assert.ok(speak(phrase).includes(phoneme('lighve', 'laɪv')), phrase);
     assert.ok(pinnedIn(phrase), phrase);
   }
   assert.match(speechText('we shall live').text, /\bliv\b/i);
   assert.doesNotMatch(speak('we shall live'), /ph="laɪv"/);
-  assert.equal(IPA_NAMES.lyve, undefined);
+  assert.equal(IPA_NAMES.lighve, undefined);
 });

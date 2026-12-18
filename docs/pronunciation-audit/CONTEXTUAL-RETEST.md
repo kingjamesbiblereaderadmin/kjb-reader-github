@@ -24,3 +24,6 @@ No audio generation authorized. Preserve printed PCE. Listener approval, occurre
 - Execute source-only regression checks for every affected occurrence before any future recording. Audible tests pending; no paid requests.
 
 Latest listener test: tears, entrance, abode, accord, read (both), sow (both) original approved; aged ay-jid approved. Shared heteronym rules updated for aged, read and sow. Downstream and occurrence execution verification pending. No generation.
+
+
+Listener-approved Edge Ryan test: adjective **live** → `lighve` (rhymes with five; Wiktionary /laɪv/). Applies only to Exodus 21:35, Leviticus 16:20–21 and Isaiah 6:6. Verb `live` and approved `use` are unchanged. The p10 snapshot and production audio remain unchanged; direct Azure SSML listening is still pending.

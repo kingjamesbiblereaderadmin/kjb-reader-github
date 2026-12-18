@@ -12,7 +12,7 @@
 
 import { readSense, learnedSense, blessedSense, cursedSense } from './speechSenseRepairs.ts';
 import { SENSE_WORD_IPA } from './senseReadings.ts';
-import { isLiveAdjectiveNext, needsLiveAdjectiveRepair } from './liveAdjectiveRepair.ts';
+import { isLiveAdjectiveNext, needsLiveAdjectiveRepair, LIVE_ADJECTIVE_SPOKEN } from './liveAdjectiveRepair.ts';
 
 const WORD = /\b(?:lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|read|readeth|readest|reading|live|wound|wounds|blessed|blessedness|learned|naked|cursed|aged|crooked|beloved|present|record|rebel|uses|use|increase|perfect|close|torment|excuse|separate|object|refuse)\b/gi;
 
@@ -88,9 +88,9 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     case 'readest':
     case 'reading':
       return `reed${word.slice(4)}`;
-    // ── live: the verb is liv, the adjective in "a live coal" is lyve ──
+    // ── live: the verb is liv, the adjective in "a live coal" is lighve ──
     case 'live':
-      return isLiveAdjectiveNext(next) ? 'lyve' : 'liv';
+      return isLiveAdjectiveNext(next) ? LIVE_ADJECTIVE_SPOKEN : 'liv';
     // ── lead: the metal is led, the verb is leed ──
     case 'lead':
       if (/\b(?:gold|silver|brass|iron|tin|pen|weight|talent)\b[^.!?;:]{0,90}$/i.test(before)) return 'led';
