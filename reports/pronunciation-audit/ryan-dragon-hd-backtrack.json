@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "cycle": "ryan_dragon_hd_backtrack_2026-12-18",
+  "started": "2026-12-18",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "method": "Manual Foundry listening of original PCE verse excerpts. Separate from Edge Ryan, standard Azure Ryan and automated IPA/source tests. Only Wiktionary for linguistic evidence.",
+  "baseline": "reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json",
+  "prior_approvals": "reports/pronunciation-audit/contextual-listener-approvals.json",
+  "status": "in_progress",
+  "production_audio_regeneration": "paused; no production audio generation authorized",
+  "approval_rule": "Only user-confirmed results apply to this model; no historical approvals silently carried over. Verify each distinct PCE contextual reading and preserve printed spelling.",
+  "observations": [
+    {
+      "word": "live",
+      "context": "adjective; live coal",
+      "reference": "Isaiah 6:6",
+      "reading": "original",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural",
+      "status": "listener_reported_correct_single_example",
+      "note": "User confirmed Foundry Dragon HD reads the original correctly; Edge Ryan required approved lighve. Keep existing source correction and p10 backup until a model-specific migration is authorized."
+    }
+  ],
+  "current_batch": 1,
+  "batches": [
+    {
+      "id": 1,
+      "status": "awaiting_listener_review",
+      "entries": [
+        {
+          "word": "a",
+          "context": "unstressed indefinite article",
+          "reference": "Genesis 2:7",
+          "text": "And man became a living soul.",
+          "ipa": [
+            "ə"
+          ],
+          "source": "https://en.wiktionary.org/wiki/a",
+          "status": "pending"
+        },
+        {
+          "word": "absent",
+          "count": 11,
+          "context": "adjective",
+          "reference": "Genesis 31:49",
+          "text": "The LORD watch between me and thee, when we are absent one from another.",
+          "ipa": [
+            "ˈæb.sn̩t"
+          ],
+          "source": "https://en.wiktionary.org/wiki/absent",
+          "status": "pending"
+        },
+        {
+          "word": "abuse",
+          "count": 3,
+          "context": "verb",
+          "reference": "1 Corinthians 9:18",
+          "text": "That I abuse not my power in the gospel.",
+          "ipa": [
+            "əˈbjuːz"
+          ],
+          "source": "https://en.wiktionary.org/wiki/abuse",
+          "status": "pending"
+        },
+        {
+          "word": "advocate",
+          "count": 1,
+          "context": "noun",
+          "reference": "1 John 2:1",
+          "text": "And if any man sin, we have an advocate with the Father, Jesus Christ the righteous:",
+          "ipa": [
+            "ˈæd.və.kət"
+          ],
+          "source": "https://en.wiktionary.org/wiki/advocate",
+          "status": "pending"
+        },
+        {
+          "word": "aged",
+          "count": 9,
+          "context": "elderly, adjective or noun",
+          "reference": "Titus 2:2",
+          "text": "That the aged men be sober, grave, temperate, sound in faith, in charity, in patience.",
+          "ipa": [
+            "ˈeɪ.dʒɪd"
+          ],
+          "source": "https://en.wiktionary.org/wiki/aged",
+          "status": "pending"
+        },
+        {
+          "word": "associate",
+          "count": 1,
+          "context": "verb",
+          "reference": "Isaiah 8:9",
+          "text": "Associate yourselves, O ye people, and ye shall be broken in pieces;",
+          "ipa": [
+            "əˈsəʊʃieɪt",
+            "əˈsəʊsieɪt"
+          ],
+          "source": "https://en.wiktionary.org/wiki/associate",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "approved_entries": []
+}
