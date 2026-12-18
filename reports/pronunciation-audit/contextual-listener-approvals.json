@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 6,
+  "batch": 7,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 83,
+  "approved_sample_count": 85,
   "entries": [
     {
       "word": "a",
@@ -940,27 +940,63 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithing",
+      "reference": "Deuteronomy 26:12",
+      "text": "When thou hast made an end of tithing all the tithes of thine increase the third year, which is the year of tithing, and hast given it unto the Levite, the stranger, the fatherless, and the widow, that they may eat within thy gates, and be filled;",
+      "context": "verbal noun; two occurrences in this verse",
+      "ipa": "taɪðɪŋ",
+      "source": "https://en.wiktionary.org/wiki/tithing",
+      "ipa_note": "Wiktionary /ˈtaɪðɪŋ/; listener selected same phonemes without the stress marker, and confirmed both occurrences in the full verse.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "tithes",
+      "reference": "Deuteronomy 26:12",
+      "text": "When thou hast made an end of tithing all the tithes of thine increase the third year, which is the year of tithing, and hast given it unto the Levite, the stranger, the fatherless, and the widow, that they may eat within thy gates, and be filled;",
+      "context": "plural noun",
+      "ipa": "taɪðz",
+      "source": "https://en.wiktionary.org/wiki/tithe",
+      "ipa_note": "Derived from Wiktionary /taɪð/ plus voiced plural /z/; listener confirmed the full verse.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
-  "occurrence_review": {},
+  "occurrence_review": {
+    "Deuteronomy 26:12": {
+      "status": "listener-approved-for-target-words",
+      "tithing": 2,
+      "tithes": 1,
+      "note": "Full contextual recording approved by user for tithing/tithes; user specifically requested checking hast next. Native playback still unverified."
+    }
+  },
   "backtrack_approvals": {},
   "pending_retests": {
-    "Deuteronomy 26:12": {
-      "status": "full-context-listening-pending",
-      "note": "Isolated tithing approved without primary stress marker; check both tithing occurrences and tithes together. Levite p10 unchanged.",
-      "text": "When thou hast made an end of tithing all the tithes of thine increase the third year, which is the year of tithing, and hast given it unto the Levite, the stranger, the fatherless, and the widow, that they may eat within thy gates, and be filled;"
+    "hast": {
+      "status": "listener-comparison-pending",
+      "source": "https://en.wiktionary.org/wiki/hast",
+      "candidates": [
+        null,
+        "hæst",
+        "həst"
+      ],
+      "note": "Wiktionary stressed and unstressed English forms. No direct p10 IPA or plain override. User requested check after approving mixed verse."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 80,
+  "approved_ipa_sample_count": 82,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "Deuteronomy 26:12 (full verse listening confirmation: two tithing tokens and tithes)"
+    "hast (original spelling vs /hæst/ stressed and /həst/ unstressed; Wiktionary)"
   ],
-  "partial_batch": 7,
+  "partial_batch": 8,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }
