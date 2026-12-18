@@ -20,11 +20,11 @@
       "note": "User confirmed Foundry Dragon HD reads the original correctly; Edge Ryan required approved lighve. Keep existing source correction and p10 backup until a model-specific migration is authorized."
     }
   ],
-  "current_batch": 1,
+  "current_batch": 2,
   "batches": [
     {
       "id": 1,
-      "status": "awaiting_listener_review",
+      "status": "listener-approved",
       "entries": [
         {
           "word": "a",
@@ -35,7 +35,10 @@
             "ə"
           ],
           "source": "https://en.wiktionary.org/wiki/a",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "absent",
@@ -47,7 +50,10 @@
             "ˈæb.sn̩t"
           ],
           "source": "https://en.wiktionary.org/wiki/absent",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "abuse",
@@ -59,7 +65,10 @@
             "əˈbjuːz"
           ],
           "source": "https://en.wiktionary.org/wiki/abuse",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "advocate",
@@ -71,7 +80,10 @@
             "ˈæd.və.kət"
           ],
           "source": "https://en.wiktionary.org/wiki/advocate",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "aged",
@@ -83,7 +95,10 @@
             "ˈeɪ.dʒɪd"
           ],
           "source": "https://en.wiktionary.org/wiki/aged",
-          "status": "pending"
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
         },
         {
           "word": "associate",
@@ -96,10 +111,275 @@
             "əˈsəʊsieɪt"
           ],
           "source": "https://en.wiktionary.org/wiki/associate",
+          "status": "listener-approved",
+          "reading": "original",
+          "approved_on": "2026-12-18",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Backtrack this chat: calve family, live family, present, use",
+      "status": "awaiting_listener_review",
+      "entries": [
+        {
+          "word": "calf",
+          "reference": "Genesis 18:7",
+          "text": "And Abraham ran unto the herd, and fetcht a calf tender and good.",
+          "ipa": [
+            "kɑːf"
+          ],
+          "source": "https://en.wiktionary.org/wiki/calf",
+          "status": "pending"
+        },
+        {
+          "word": "calves",
+          "reference": "1 Samuel 6:7",
+          "text": "And bring their calves home from them.",
+          "ipa": [
+            "kɑːvz"
+          ],
+          "source": "https://en.wiktionary.org/wiki/calves",
+          "status": "pending"
+        },
+        {
+          "word": "calve",
+          "reference": "Psalms 29:9",
+          "text": "The voice of the LORD maketh the hinds to calve.",
+          "ipa": [
+            "kɑːv"
+          ],
+          "source": "https://en.wiktionary.org/wiki/calve",
+          "status": "pending"
+        },
+        {
+          "word": "calve",
+          "reference": "Job 39:1",
+          "text": "Canst thou mark when the hinds do calve?",
+          "ipa": [
+            "kɑːv"
+          ],
+          "source": "https://en.wiktionary.org/wiki/calve",
+          "status": "pending"
+        },
+        {
+          "word": "calved",
+          "reference": "Jeremiah 14:5",
+          "text": "Yea, the hind also calved in the field.",
+          "ipa": [
+            "kɑːvd"
+          ],
+          "source": "https://en.wiktionary.org/wiki/calved",
+          "status": "pending",
+          "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA"
+        },
+        {
+          "word": "calveth",
+          "reference": "Job 21:10",
+          "text": "Their bull gendereth, and faileth not; their cow calveth, and casteth not her calf.",
+          "ipa": [
+            "ˈkɑːvɪθ"
+          ],
+          "source": "https://en.wiktionary.org/wiki/calveth",
+          "status": "pending",
+          "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA"
+        },
+        {
+          "word": "live",
+          "reference": "Isaiah 6:6",
+          "text": "Then flew one of the seraphims unto me, having a live coal in his hand.",
+          "ipa": [
+            "laɪv"
+          ],
+          "source": "https://en.wiktionary.org/wiki/live",
+          "status": "pending"
+        },
+        {
+          "word": "live",
+          "reference": "Romans 1:17",
+          "text": "The just shall live by faith.",
+          "ipa": [
+            "lɪv"
+          ],
+          "source": "https://en.wiktionary.org/wiki/live",
+          "status": "pending"
+        },
+        {
+          "word": "lives",
+          "reference": "Joshua 9:24",
+          "text": "Therefore we were sore afraid of our lives because of you.",
+          "ipa": [
+            "laɪvz"
+          ],
+          "source": "https://en.wiktionary.org/wiki/lives",
+          "status": "pending"
+        },
+        {
+          "word": "life",
+          "reference": "John 10:10",
+          "text": "I am come that they might have life, and that they might have it more abundantly.",
+          "ipa": [
+            "laɪf"
+          ],
+          "source": "https://en.wiktionary.org/wiki/life",
+          "status": "pending"
+        },
+        {
+          "word": "give",
+          "reference": "Matthew 6:11",
+          "text": "Give us this day our daily bread.",
+          "ipa": [
+            "ɡɪv"
+          ],
+          "source": "https://en.wiktionary.org/wiki/give",
+          "status": "pending"
+        },
+        {
+          "word": "present",
+          "reference": "Genesis 32:13",
+          "text": "And took of that which came to his hand a present for Esau his brother.",
+          "ipa": [
+            "ˈprɛzənt"
+          ],
+          "source": "https://en.wiktionary.org/wiki/present",
+          "status": "pending"
+        },
+        {
+          "word": "present",
+          "reference": "Romans 12:1",
+          "text": "That ye present your bodies a living sacrifice, holy, acceptable unto God.",
+          "ipa": [
+            "prɪˈzɛnt"
+          ],
+          "source": "https://en.wiktionary.org/wiki/present",
+          "status": "pending"
+        },
+        {
+          "word": "present",
+          "reference": "1 Corinthians 5:3",
+          "text": "For I verily, as absent in body, but present in spirit.",
+          "ipa": [
+            "ˈprɛzənt"
+          ],
+          "source": "https://en.wiktionary.org/wiki/present",
+          "status": "pending"
+        },
+        {
+          "word": "use",
+          "reference": "2 Timothy 2:21",
+          "text": "Sanctified, and meet for the master's use.",
+          "ipa": [
+            "juːs"
+          ],
+          "source": "https://en.wiktionary.org/wiki/use",
+          "status": "pending"
+        },
+        {
+          "word": "use",
+          "reference": "Matthew 6:7",
+          "text": "But when ye pray, use not vain repetitions.",
+          "ipa": [
+            "juːz"
+          ],
+          "source": "https://en.wiktionary.org/wiki/use",
           "status": "pending"
         }
       ]
     }
   ],
-  "approved_entries": []
+  "approved_entries": [
+    {
+      "word": "a",
+      "context": "unstressed indefinite article",
+      "reference": "Genesis 2:7",
+      "text": "And man became a living soul.",
+      "ipa": [
+        "ə"
+      ],
+      "source": "https://en.wiktionary.org/wiki/a",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "absent",
+      "count": 11,
+      "context": "adjective",
+      "reference": "Genesis 31:49",
+      "text": "The LORD watch between me and thee, when we are absent one from another.",
+      "ipa": [
+        "ˈæb.sn̩t"
+      ],
+      "source": "https://en.wiktionary.org/wiki/absent",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "abuse",
+      "count": 3,
+      "context": "verb",
+      "reference": "1 Corinthians 9:18",
+      "text": "That I abuse not my power in the gospel.",
+      "ipa": [
+        "əˈbjuːz"
+      ],
+      "source": "https://en.wiktionary.org/wiki/abuse",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "advocate",
+      "count": 1,
+      "context": "noun",
+      "reference": "1 John 2:1",
+      "text": "And if any man sin, we have an advocate with the Father, Jesus Christ the righteous:",
+      "ipa": [
+        "ˈæd.və.kət"
+      ],
+      "source": "https://en.wiktionary.org/wiki/advocate",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "aged",
+      "count": 9,
+      "context": "elderly, adjective or noun",
+      "reference": "Titus 2:2",
+      "text": "That the aged men be sober, grave, temperate, sound in faith, in charity, in patience.",
+      "ipa": [
+        "ˈeɪ.dʒɪd"
+      ],
+      "source": "https://en.wiktionary.org/wiki/aged",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "associate",
+      "count": 1,
+      "context": "verb",
+      "reference": "Isaiah 8:9",
+      "text": "Associate yourselves, O ye people, and ye shall be broken in pieces;",
+      "ipa": [
+        "əˈsəʊʃieɪt",
+        "əˈsəʊsieɪt"
+      ],
+      "source": "https://en.wiktionary.org/wiki/associate",
+      "status": "listener-approved",
+      "reading": "original",
+      "approved_on": "2026-12-18",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    }
+  ],
+  "next_scope": "Recheck previously tested words in this chat, then resume earlier approved contextual readings. Preserve all audio and p10 snapshot.",
+  "updated": "2026-12-18"
 }
