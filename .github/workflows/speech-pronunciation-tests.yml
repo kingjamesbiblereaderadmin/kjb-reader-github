@@ -1,55 +1,29 @@
 name: Speech pronunciation regression tests
-
 on:
   pull_request:
     paths:
-      - 'base44/shared/pdfSpeechCorrections.ts'
-      - 'base44/shared/speechText.ts'
-      - 'base44/shared/normalizeSpeechText.ts'
-      - 'base44/shared/heteronyms.ts'
-      - 'base44/shared/senseReadings.ts'
-      - 'base44/shared/speechSenseRepairs.ts'
-      - 'base44/shared/speechSourceInventory.ts'
-      - 'ios/App/App/bible/pce-bible.txt'
-      - 'ios/Watch/KJBWatch/bible/*.json'
-      - 'base44/shared/rpEvidenceMigration.ts'
-      - 'base44/shared/nativePronunciation.ts'
-      - 'base44/shared/pinTargets.ts'
-      - 'base44/shared/verbEndings.ts'
-      - 'base44/shared/speechPronunciation.test.ts'
-      - 'scripts/reconcile-contextual-rp.py'
-      - 'ios/App/App/bible/pronunciation.json'
+      - 'base44/shared/**'
+      - 'scripts/check-p10-baseline.mjs'
+      - 'scripts/build-pronunciation-bundle.py'
+      - 'ios/**/pronunciation.json'
       - 'ios/Watch/KJBWatch/Pronunciation.swift'
+      - 'reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json'
       - '.github/workflows/speech-pronunciation-tests.yml'
   push:
-    branches: ['**']
+    branches: [main]
     paths:
-      - 'base44/shared/pdfSpeechCorrections.ts'
-      - 'base44/shared/speechText.ts'
-      - 'base44/shared/normalizeSpeechText.ts'
-      - 'base44/shared/heteronyms.ts'
-      - 'base44/shared/senseReadings.ts'
-      - 'base44/shared/speechSenseRepairs.ts'
-      - 'base44/shared/speechSourceInventory.ts'
-      - 'ios/App/App/bible/pce-bible.txt'
-      - 'ios/Watch/KJBWatch/bible/*.json'
-      - 'base44/shared/rpEvidenceMigration.ts'
-      - 'base44/shared/nativePronunciation.ts'
-      - 'base44/shared/verbEndings.ts'
-      - 'base44/shared/pinTargets.ts'
-      - 'base44/shared/speechPronunciation.test.ts'
-      - 'scripts/reconcile-contextual-rp.py'
-      - 'ios/App/App/bible/pronunciation.json'
+      - 'base44/shared/**'
+      - 'scripts/check-p10-baseline.mjs'
+      - 'scripts/build-pronunciation-bundle.py'
+      - 'ios/**/pronunciation.json'
       - 'ios/Watch/KJBWatch/Pronunciation.swift'
+      - 'reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json'
       - '.github/workflows/speech-pronunciation-tests.yml'
-
 concurrency:
   group: speech-pronunciation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 permissions:
   contents: read
-
 jobs:
   pronunciation:
     runs-on: ubuntu-latest
@@ -58,31 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Run speech pronunciation and audit regression tests
-        env:
-          PCE_SPEECH_REPORT: full-pce-speech-coverage.json
-        run: npx --yes tsx --test base44/shared/speechPronunciation.test.ts base44/shared/speechAuditChecks.test.ts
-
-      - name: Check out independent saved Wiktionary evidence
-        uses: actions/checkout@v4
-        with:
-          ref: wiktionary-rp-evidence-results
-          path: .rp-evidence
-          sparse-checkout: reports/pronunciation-audit/wiktionary-rp-evidence.json
-          sparse-checkout-cone-mode: false
-
-      - name: Reconcile actual contextual phonemes with independent source evidence
-        run: |
-          python3 scripts/reconcile-contextual-rp.py full-pce-speech-coverage.json .rp-evidence/reports/pronunciation-audit/wiktionary-rp-evidence.json full-pce-rp-reconciliation.json
-
-      - name: Upload complete source coverage report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: full-pce-speech-coverage
-          path: |
-            full-pce-speech-coverage.json
-            full-pce-rp-reconciliation.json
-          if-no-files-found: warn
+      - name: Check pinned build source
+        run: node scripts/check-p10-baseline.mjs
+      - name: Verify exact p10 source and historical regression tests
+        run: node --experimental-strip-types --test base44/shared/p10Baseline.test.ts base44/shared/speechPronunciation.test.ts base44/shared/speechNoSpelling.test.ts base44/shared/respellToIpa.test.ts base44/shared/stanzaPronunciation.test.ts base44/shared/speechAuditChecks.test.ts

@@ -446,8 +446,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // fragment at a verse boundary (the short "sh/zh" sound).
             // Replace it with whitespace so adjacent words remain separated;
             // the verse punctuation below supplies the audible paragraph pause.
-            // Natural keeps the context and explicit respelling pass, but
-            // avoids synthetic suffix breaks and per-word phonetic overrides.
+            // All native targets use the same p10 preparation and pin the
+            // prepared ranges once when constructing the utterance.
             let corrected = Pronunciation.narrationText(trimmed)
                 .replacingOccurrences(of: "\u{00B6}", with: " ")
                 .split(whereSeparator: { $0.isWhitespace })
@@ -455,7 +455,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             #elseif os(watchOS)
             let corrected = Pronunciation.narrationText(trimmed)
             #else
-            let corrected = Pronunciation.matched(trimmed).string
+            let corrected = Pronunciation.narrationText(trimmed)
             #endif
             guard !corrected.isEmpty else { return }
             #if os(tvOS)

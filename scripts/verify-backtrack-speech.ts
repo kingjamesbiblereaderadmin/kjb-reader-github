@@ -1,27 +1,12 @@
-import { speechSourceInventory } from '../base44/shared/speechSourceInventory.ts';
-import { speechText, APPROVED_ORIGINAL_SPELLINGS, hasIpa } from '../base44/shared/speechText.ts';
-const expected = new Map([...APPROVED_ORIGINAL_SPELLINGS].map(w => [w,w]));
-for (const [w,v] of Object.entries({cometh:'comethh',doeth:'dooeth',acre:'aeyker',acres:'aeykers'})) expected.set(w,v);
-const inventory = await speechSourceInventory();
-const counts: Record<string,number> = {};
-const failures = [];
-const rows = [];
-for (const unit of inventory.items) {
-  const input = unit.text;
-  const output = speechText(input).text;
-  for (const [word,reading] of expected) {
-    const count = (input.match(new RegExp('\\b'+word+'\\b','gi'))||[]).length;
-    if (!count) continue;
-    const actual = (output.match(new RegExp('\\b'+reading+'\\b','gi'))||[]).length;
-    counts[word]=(counts[word]||0)+count;
-    const pass=actual===count && !hasIpa(word);
-    const row={ref:unit.ref,word,reading,count,actual,pass,input,output};
-    rows.push(row);
-    if(!pass) failures.push(row);
-  }
+// The owner restored p10; the later approval verifications remain in the pre-p10 backup.
+import { nativePronunciationTables } from '../base44/shared/nativePronunciation.ts';
+import assert from 'node:assert/strict';
+
+const snapshot = JSON.parse(await Deno.readTextFile('reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json'));
+assert.deepEqual(nativePronunciationTables(), snapshot);
+for (const path of ['ios/Watch/KJBWatch/bible/pronunciation.json', 'ios/App/App/bible/pronunciation.json']) {
+  assert.deepEqual(JSON.parse(await Deno.readTextFile(path)), snapshot);
 }
-for(const word of expected.keys()) if(!counts[word]) failures.push({word,error:'No source occurrences'});
-await Deno.mkdir('audit-output',{recursive:true});
-await Deno.writeTextFile('audit-output/backtrack-speech.json',JSON.stringify({counts,failures,rows,verses:inventory.verses,scope:'Shared speechText output, not final Azure SSML or audio'},null,2));
-console.log(JSON.stringify({counts,failures:failures.length,rows:rows.length},null,2));
-if(failures.length) Deno.exit(1);
+await Deno.mkdir('audit-output', {recursive: true});
+await Deno.writeTextFile('audit-output/backtrack-speech.json', JSON.stringify({revision: snapshot.revision, ipa: Object.keys(snapshot.ipa).length, exactSnapshot: true, scope: 'p10 source and native data equality; no listening certification'}, null, 2));
+console.log('p10 source and native table equality verified');

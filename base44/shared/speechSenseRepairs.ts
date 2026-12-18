@@ -1,7 +1,6 @@
 // Context rules for the fixed English Bible source. These select grammatical
 // senses, not dictionary pronunciations; IPA pins are applied afterwards.
 export function readSense(before, after) {
-  if (/\bdid\s+ye\s+never\s*$/i.test(before)) return 'reed';
   if (/\b(?:shall|shalt|will|wilt|would|wouldst|may|mayest|might|must|can|canst|could|couldest|should|shouldst|to|let|do|doth|dost|did|didst)\s+(?:not\s+)?$/i.test(before)) return 'reed';
   if (/\b(?:heard him|when ye|what ye|ye likewise)\s*$/i.test(before)) return 'reed';
   if (/\bsaying,\s*$/i.test(before) && /^\s*this\b/i.test(after)) return 'reed';

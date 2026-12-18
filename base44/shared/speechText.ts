@@ -1,5 +1,3 @@
-import { RP_EVIDENCE_MIGRATION } from './rpEvidenceMigration.ts';
-import { LISTENER_OVERRIDES } from './listenerOverrides.ts';
 // The text the speech engine hears, for one verse or note.
 //
 // It lived inside ttsBulk until a second caller needed it (the Discloud runner,
@@ -20,14 +18,13 @@ import { BIBLE_NAME_READINGS_REST } from './bibleNameReadingsRest.ts';
 import { BIBLE_NAME_READINGS_REST2 } from './bibleNameReadingsRest2.ts';
 import { RARE_WORD_READINGS } from './rareWordReadings.ts';
 import { BIBLE_NAME_READINGS_REST3 } from './bibleNameReadingsRest3.ts';
-import { JOINED_WORD_READINGS, JOINED_ENGLISH_READINGS } from './joinedWordReadings.ts';
+import { JOINED_WORD_READINGS } from './joinedWordReadings.ts';
 import { SPOKEN_NAME_IPA } from './spokenNameCorrections.ts';
 import { COMMON_NAME_IPA } from './commonNameReadings.ts';
 import { splitPossessive, possessiveRespelling } from './speechPossessives.ts';
 import { respellToIpa } from './respellToIpa.ts';
 import { SPEECH_READING_FIX_IPA } from './speechReadingFixes.ts';
 import { SENSE_IPA, SENSE_WORD_IPA } from './senseReadings.ts';
-import { PDF_PRONUNCIATION_OVERRIDES } from './pdfSpeechCorrections.ts';
 
 // A neural voice reads what is spelled. King James spellings it has never met
 // come out wrong - "asswaged" as ass-waged, "Hezekiah" with a flat first
@@ -38,11 +35,15 @@ export const PRONOUNCE: Record<string, string> = {
   gomorrah: 'gu-mor-uh',
   saith: 'seth',
   doth: 'duth',
-  doeth: 'dooeth',
+  moveth: 'moo-vith',
   // The -eth split left "rule-ith", which the voice read with a short u —
   // "rawleth" instead of "roo-leth" (Proverbs 22:7). The long u is written in.
   ruleth: 'roo-lith',
   elizabeth: 'ee-liz-uh-beth',
+  // Enos is "EE-nos", like Enoch: the voice read the letters and said "EN-nas"
+  // (the alignment pass wrote "Ennas"/"Ennis"), so the long first syllable is
+  // written in.
+  enos: 'EE-nos',
   sojourneth: 'sodj-ern-eth',
   sojournings: 'sodj-er-nings',
   sojourning: 'sodj-er-ning',
@@ -247,6 +248,7 @@ export const PRONOUNCE: Record<string, string> = {
   dagon: 'DAY-gon',
   baalim: 'BAY-uh-lim',
   baal: 'BAY-ul',
+  musick: 'MYOO-zik',
   publick: 'PUB-lik',
   publickly: 'PUB-lik-lee',
   rasor: 'RAY-zer',
@@ -338,15 +340,15 @@ const PRONOUNCE_RE = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
 // word at the stem ("tak-eth"), and a hyphen closes that syllable, so the engine
 // says "tack-eth" instead of "tayk-eth". These keep the e: "take-eth".
 export const ETH_SILENT_E: Record<string, string> = {
-  'advantageth': 'advantage-eth',
+  'abideth': 'abide-eth', 'accuseth': 'accuse-eth', 'acknowledgeth': 'acknowledge-eth', 'advantageth': 'advantage-eth',
   'agreeth': 'agree-eth', 'appeaseth': 'appease-eth', 'approveth': 'approve-eth', 'ariseth': 'arise-eth',
   'avengeth': 'avenge-eth', 'awaketh': 'awake-eth', 'backbiteth': 'backbite-eth',
   'becometh': 'become-eth', 'behaveth': 'behave-eth', 'believeth': 'believe-eth', 'bereaveth': 'bereave-eth',
-  'biteth': 'bite-eth', 'blasphemeth': 'blaspheme-eth', 'breatheth': 'breathe-eth',
+  'biteth': 'bite-eth', 'blasphemeth': 'blaspheme-eth', 'breatheth': 'breathe-eth', 'calveth': 'calve-eth',
   'careth': 'care-eth', 'carrieth': 'carry-eth', 'causeth': 'cause-eth', 'ceaseth': 'cease-eth',
   'challengeth': 'challenge-eth', 'chanceth': 'chance-eth', 'changeth': 'change-eth', 'chaseth': 'chase-eth',
   'chastiseth': 'chastise-eth', 'chooseth': 'choose-eth', 'cleanseth': 'cleanse-eth', 'cleaveth': 'cleave-eth',
-  'consumeth': 'consume-eth', 'continueth': 'continue-eth', 'convinceth': 'convince-eth',
+  'cometh': 'come-eth', 'consumeth': 'consume-eth', 'continueth': 'continue-eth', 'convinceth': 'convince-eth',
   'createth': 'create-eth', 'curseth': 'curse-eth', 'deceiveth': 'deceive-eth', 'declineth': 'decline-eth',
   'defileth': 'defile-eth', 'describeth': 'describe-eth', 'deserveth': 'deserve-eth', 'desireth': 'desire-eth',
   'despiseth': 'despise-eth', 'deviseth': 'devise-eth', 'disguiseth': 'disguise-eth', 'dissembleth': 'dissemble-eth',
@@ -442,56 +444,6 @@ export const IPA_NAMES: Record<string, string> = {
   // Last of all, the words a listener reported sounding wrong, written as
   // phonemes so no conversion can mangle them again (speechReadingFixes.ts).
   ...SPEECH_READING_FIX_IPA,
-  ahava: 'ˈeɪheɪvə',
-  ahavas: 'ˈeɪheɪvəz',
-  // Listener-approved name readings, shared by recorder and native bundles.
-  akkub: 'ache kub',
-  akkubs: 'ache kubs',
-  ahithophel: 'a high thoh fell',
-  ahithophels: 'a high thoh fells',
-  ahitub: 'a high tub',
-  ahitubs: 'a high tubs',
-  ahishar: 'a high shah',
-  ahishars: 'a high shahs',
-  ahisamach: 'uh high sa mack',
-  ahisamachs: 'uh high sa macks',
-  ahio: 'əˈhaɪəʊ',
-  ahios: 'əˈhaɪəʊz',
-  ahihud: 'əˈhaɪhʊd',
-  ahihuds: 'əˈhaɪhʊdz',
-  adrammelech: 'əˈdræməlɛtʃ',
-  adrammelechs: 'əˈdræməlɛtʃɪz',
-  adria: 'ˈeɪdriːə',
-  adrias: 'ˈeɪdriːəz',
-  achan: 'ˈeɪkən',
-  achans: 'ˈeɪkənz',
-  abiud: 'əˈbaɪjuːd',
-  abiuds: 'əˈbaɪjuːdz',
-  achim: 'ˈeɪkɪm',
-  achims: 'ˈeɪkɪmz',
-  // User-approved Wiktionary English IPA (revision 95938668).
-  abimelech: 'əˈbɪm.əˌlɛk',
-  abitubs: 'əˈbɪtəbz',
-  abitub: 'əˈbɪtəb',
-  abishurs: 'əˈbɪʃəz',
-  abishur: 'əˈbɪʃə',
-  abimelechs: 'əˈbɪməlɛks',
-  abida: 'ɑːˈbaɪdə',
-  abidas: 'ɑːˈbaɪdəz',
-  abidan: 'ɑːˈbaɪdæn',
-  abidans: 'ɑːˈbaɪdænz',
-  abiasaph: 'əˈbaɪəsæf',
-  abiasaphs: 'əˈbaɪəsæfs',
-  abinadab: 'əˈbɪnədæb',
-  abinadabs: 'əˈbɪnədæbz',
-  achbor: 'ˈeɪbɔː',
-  achbors: 'ˈeɪbɔːz',
-  admatha: 'ædˈmæθə',
-  admathas: 'ædˈmæθəz',
-  adonijah: 'ədəʊnɪˈdʒɑː',
-  adonijahs: 'ədəʊnɪˈdʒɑːz',
-  adonikam: 'ədəʊnɪˈkæm',
-  adonikams: 'ədəʊnɪˈkæmz',
 };
 // A plural name ("Hittites", "Jebusites") is the same name with an English
 // plural ending, so it is not listed twice: the ending follows the sound it
@@ -509,42 +461,14 @@ export const DERIVED_IPA: Record<string, string> = {};
 for (const [word, reading] of Object.entries(PRONOUNCE)) {
   if (!reading.includes('-')) continue;
   if (Object.prototype.hasOwnProperty.call(IPA_NAMES, word)) continue;
-  // "fellow-disciples" and "master-builder" are English compound parts,
-  // not phonetic syllables. Converting them invented vowels and lost stress.
-  if (Object.prototype.hasOwnProperty.call(JOINED_ENGLISH_READINGS, word)) continue;
   DERIVED_IPA[word] = respellToIpa(reading);
 }
 Object.assign(IPA_NAMES, DERIVED_IPA);
-// Explicit readings transcribed from the listener's correction PDF are the final
-// authority for this correction set; preserve all newer main-branch entries above.
-Object.assign(IPA_NAMES, PDF_PRONUNCIATION_OVERRIDES);
-const LISTENER_IPA_OVERRIDES = Object.fromEntries(Object.entries(LISTENER_OVERRIDES).filter(([, entry]) => Boolean(entry.ipa)).map(([word, entry]) => [word, entry.ipa!]));
-export const LISTENER_RESPELL_OVERRIDES = Object.fromEntries(Object.entries(LISTENER_OVERRIDES).filter(([, entry]) => Boolean(entry.respell)).map(([word, entry]) => [word, entry.respell!]));
-Object.assign(IPA_NAMES, LISTENER_IPA_OVERRIDES);
-// A listener-approved respelling supersedes any older dictionary IPA for the same headword.
-for (const word of Object.keys(LISTENER_RESPELL_OVERRIDES)) delete IPA_NAMES[word];
-for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA, ...PDF_PRONUNCIATION_OVERRIDES })) {
-  // Do not regenerate IPA from a superseded listener-approved respelling root.
-  if (Object.prototype.hasOwnProperty.call(LISTENER_RESPELL_OVERRIDES, word)) continue;
+for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA })) {
   // A derived ending must never overwrite an explicitly sourced whole word.
   if (!Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}s`)) IPA_NAMES[`${word}s`] = withPlural(ipa);
   if (/s$/.test(word) && !Object.prototype.hasOwnProperty.call(IPA_NAMES, `${word}es`)) IPA_NAMES[`${word}es`] = withPlural(ipa);
 }
-// Listener-approved original spellings must bypass automatic speech transformations.
-export const APPROVED_ORIGINAL_SPELLINGS = new Set(['sojourn', 'sojourneth', 'sojourned', 'sojourners', 'sojourning', 'swear', 'musick', 'moveth', 'saith', 'doth', 'ruleth', 'sojourner', 'sware', 'baken', 'abideth', 'acceptation', 'acre', 'acres', 'ado', 'cometh', 'assurance', 'assure', 'arrogancy', 'arrow', 'arrows', 'art', 'artificer', 'artificers', 'artillery', 'arts', 'as', 'asa', 'asahel', 'asaph', 'ascend', 'ascended', 'ascendeth', 'ascending', 'ascent', 'ascribe', 'ascribed', 'ash', 'ashamed', 'ashes', 'asia', 'aside', 'ask', 'asked', 'askest', 'asketh', 'asking', 'asleep', 'aprons', 'apt', 'arabia', 'arabian', 'arabians', 'archangel', 'archer', 'archers', 'arches', 'are', 'arguing', 'arguments', 'aright', 'arise', 'ariseth', 'arising', 'arm', 'armed', 'armenia', 'armholes', 'armies', 'armour', 'armourbearer', 'armoury', 'arms', 'army', 'arose', 'array', 'arrayed', 'arrived', 'appearances', 'appeared', 'appeareth', 'appearing', 'appease', 'appeased', 'appeaseth', 'appertain', 'appertained', 'appertaineth', 'appetite', 'apple', 'apples', 'applied', 'apply', 'appoint', 'appointed', 'appointeth', 'appointment', 'apprehend', 'apprehended', 'approach', 'approached', 'approacheth', 'approaching', 'approve', 'approved', 'approvest', 'approveth', 'approving', 'apace', 'apes', 'apiece', 'apostle', 'apostles', 'apostleship', 'apothecaries', 'apothecary', 'apparel', 'apparelled', 'apparently', 'appeal', 'appealed', 'appear', 'appearance', 'anoint', 'anointing', 'another', 'answer', 'answered', 'answerest', 'answereth', 'answering', 'ant', 'antichrist', 'antichrists', 'ants', 'any', 'apart', 'ancients', 'angel', 'angels', 'anger', 'angry', 'anguish', 'anointed', 'amen', 'amend', 'amends', 'amidst', 'among', 'amongst', 'ancient', 'always', 'am', 'amazed', 'amazement', 'ambassador', 'ambassadors', 'ambush', 'along', 'aloud', 'already', 'also', 'altar', 'altars', 'altogether', 'almighty', 'almond', 'almonds', 'almost', 'alms', 'aloes', 'alone', 'alive', 'all', 'allege', 'alleging', 'allow', 'allowed', 'allowance', 'agree', 'agreed', 'agreement', 'alabaster', 'alarm', 'alien', 'aliens', 'aged', 'afraid', 'afterward', 'afterwards', 'again', 'against', 'agony', 'afflicted', 'affliction', 'afflictions', 'afford', 'affrighted', 'afore', 'aforetime', 'advice', 'advise', 'advised', 'advocate', 'affect', 'affection', 'affections', 'advance', 'advanced', 'advantage', 'adversaries', 'adversary', 'adversity', 'adulterer', 'adulterers', 'adulteress', 'adulteries', 'adulterous', 'adultery', 'adoption', 'adorn', 'adorned', 'adorning', 'admiration', 'admired', 'admonish', 'admonished', 'admonition', 'adjure', 'adjured', 'administration', 'administrations', 'adamant', 'added', 'adders', 'addeth', 'acquitteth', 'abase', 'accursed', 'accusers', 'accuseth', 'accustomed', 'acknowledged', 'acknowledgeth', 'acknowledging', 'acknowledge', 'acknowledgement', 'acquaintance', 'acquainted', 'acquainting', 'act', 'activity', 'acts', 'abased', 'abasing', 'abated', 'abhor', 'abhorred', 'abhorrest', 'abhorreth', 'abhorring', 'abide', 'abiding', 'ability', 'abjects', 'able', 'aboard', 'abode', 'abodest', 'abolish', 'abolished', 'abominable', 'abominably', 'abomination', 'abominations', 'abound', 'abounded', 'aboundeth', 'abounding', 'about', 'above', 'abroad', 'absence', 'abstain', 'abstinence', 'abundance', 'abundant', 'abundantly', 'abused', 'abusers', 'abusing', 'accept', 'acceptable', 'acceptably', 'acceptance', 'accepted', 'acceptest', 'accepteth', 'accepting', 'access', 'accompanied', 'accompany', 'accompanying', 'accomplish', 'accomplished', 'accomplishing', 'accomplishment', 'accord', 'according', 'accordingly', 'account', 'accounted', 'accounting', 'accounts', 'accusation', 'accuse', 'accused', 'accuser']);
-const APPROVED_SPEECH_REPLACEMENTS: Record<string, string> = { doeth: 'dooeth', asswaged: 'assuaged', shew: 'show', shewed: 'showed', shewing: 'showing', sheweth: 'showeth', shewn: 'shown', shewbread: 'showbread' };
-for (const word of [...APPROVED_ORIGINAL_SPELLINGS, ...Object.keys(APPROVED_SPEECH_REPLACEMENTS)]) delete IPA_NAMES[word];
-// Explicit British evidence supersedes older single-word approvals; contextual words are excluded from the migration table.
-for (const [word, ipa] of Object.entries(RP_EVIDENCE_MIGRATION)) {
-  IPA_NAMES[word] = ipa;
-  APPROVED_ORIGINAL_SPELLINGS.delete(word);
-  delete LISTENER_RESPELL_OVERRIDES[word];
-}
-// Every PCE aged occurrence means old; keep the approved two-syllable contextual reading.
-APPROVED_ORIGINAL_SPELLINGS.delete('aged');
-delete IPA_NAMES.aged;
-// The approved spoken alias for Enos must not inherit the obsolete derived plural pin.
-delete IPA_NAMES.enoss;
 export const hasIpa = (word: string) => Object.prototype.hasOwnProperty.call(IPA_NAMES, word.toLowerCase());
 
 // The respellings are written with capitals on the stressed syllable because
@@ -556,11 +480,8 @@ export function respell(text: string) {
     PRONOUNCE_RE,
     (word) => {
       const { root, suffix } = splitPossessive(word);
-      if (APPROVED_ORIGINAL_SPELLINGS.has(root.toLowerCase())) return word;
-      const listenerReading = LISTENER_RESPELL_OVERRIDES[root.toLowerCase()];
-      if (listenerReading) return possessiveRespelling(listenerReading.toLowerCase(), suffix);
       if (hasIpa(word) || hasIpa(root)) return word;
-      const reading = APPROVED_SPEECH_REPLACEMENTS[root.toLowerCase()] ?? PRONOUNCE[root.toLowerCase()];
+      const reading = PRONOUNCE[root.toLowerCase()];
       if (reading) return possessiveRespelling(reading.toLowerCase(), suffix);
       // Earlier context rules can already have respelled a possessive, such as
       // beloved's -> be-lov-ed's. Its ending must stay attached too.
@@ -580,8 +501,7 @@ export function splitEth(text: string) {
 // voice can split it as "please" + "s" + "eth"; with the break written in it
 // reads the word the way the Authorised Version is read aloud: "pleas-eth".
 export function speechText(raw: string) {
-  const british = respell(applyHeteronyms(normalizeSpeechText(raw), word => APPROVED_ORIGINAL_SPELLINGS.has(word.toLowerCase()) || hasIpa(word)).text);
-  const preserveApproved = (word: string) => APPROVED_ORIGINAL_SPELLINGS.has(word.toLowerCase()) || hasIpa(word);
-  const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitVerbEndings(british, ETH_SILENT_E, preserveApproved), preserveApproved), preserveApproved));
-  return { text: plain.replace(/\bdo(?:-ith|-eth|eth)\b/gi, 'dooeth'), changed: false, revision: '' };
+  const british = respell(applyHeteronyms(normalizeSpeechText(raw), hasIpa).text);
+  const plain = splitEndingVowel(splitEstVerbs(splitPastSt(splitEth(british), hasIpa), hasIpa));
+  return { text: plain, changed: false, revision: '' };
 }

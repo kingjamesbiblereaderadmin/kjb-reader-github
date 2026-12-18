@@ -49,7 +49,6 @@ export const RESPELL: Record<string, string> = {
   // Unambiguous tokens also carry IPA through both direct Azure and the proxy.
   maketh: 'maykith',
   imputeth: 'impyootith',
-  doeth: 'dooeth',
 };
 
 // Plain mode: no pinned IPA. Azure reads the printed text as it is.
@@ -90,10 +89,9 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `reed${word.slice(4)}`;
     // ── live: the verb is liv, the adjective in "a live coal" is lyve ──
     case 'live':
-      return /^(?:coal|coals|ox|goat)$/.test(next) ? 'lyve' : 'liv';
+      return /^(?:coal|coals)$/.test(next) ? 'lyve' : 'liv';
     // ── lead: the metal is led, the verb is leed ──
     case 'lead':
-      if (next === 'captive') return 'leed';
       if (/\b(?:gold|silver|brass|iron|tin|pen|weight|talent)\b[^.!?;:]{0,90}$/i.test(before)) return 'led';
       if (prev === 'the' || /\biron pen and\s*$/i.test(before)) return 'led';
       if (/^(?:as|like|of|with|than|from|upon)$/.test(prev)) return 'led';
@@ -106,7 +104,6 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `leed${word.slice(4)}`;
     // ── bow: bending is bough, the weapon and the rainbow are boh ──
     case 'bow':
-      if (/\b(?:bent|bendeth|draw)\s+(?:their|his|the)\s*$/i.test(before) || prev === 'by') return 'boh';
       // Weapon nouns may be followed by 'at' (1 Kings 22:34). A bare
       // 'bow and arrows' is also a weapon (2 Kings 13:15), not bending.
       if (/^\s+and\s+(?:arrows|spear|shield)\b/i.test(after)) return 'boh';
@@ -122,13 +119,13 @@ function say(word: string, prev: string, next: string, next2: string, before = '
       return `bough${word.slice(3)}`;
     // ── sow: scattering seed is soh, the pig is sau ──
     case 'sow':
-      return prev === 'the' && next === 'that' ? 'sau' : 'soh';
+      return /^(?:a|the|that)$/.test(prev) ? 'sau' : 'soh';
     case 'sowed': return 'sohd';
     case 'soweth':
     case 'sowest':
       return `soh${word.slice(3)}`;
     // ── tear: weeping is teer, rending is tair ──
-    case 'tears': return 'teerz';
+    case 'tears': return 'teers';
     case 'tear': return 'tair';
     // ── wound: an injury is woond, "wound about" is the past of wind ──
     case 'wound': return /^\s*(?:(?:it|him|them)\s+)?(?:about|round|roundabout|up|in\s+linen)\b/i.test(after) ? 'wownd' : 'woond';
@@ -140,17 +137,14 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // (1 Samuel 13:15). The verb takes a reflexive or a person as its object,
     // or follows a modal; a gift follows an article or a possessive.
     case 'present':
-      // PCE verb objects: reflexives, persons, the man/beast, and supplications/bodies.
-      // "shall the present be brought" and "the time then present" are not verbs.
-      if (/^(?:thyself|yourselves|yourself|himself|herself|themselves|them|him|her|thee|me|you|us|it)$/.test(next)) return 'pre-sent';
-      if (next === 'the' && /^(?:man|beast)$/.test(next2)) return 'pre-sent';
-      if (/^(?:their|your|our)$/.test(next) && /^(?:supplication|supplications|bodies)$/.test(next2)) return 'pre-sent';
-      if (next === 'every' && next2 === 'man') return 'pre-sent';
+      if (/^(?:thyself|yourselves|yourself|himself|herself|themselves|them|him|her|thee|me|you|us)$/.test(next)) return 'pre-sent';
+      if (/^(?:shall|shalt|will|wilt|would|may|might|must|can|could|should|to|then|and|do|doth|did|didst)$/.test(prev)
+        && !/^(?:with|here|there|at|in|among)$/.test(next)) return 'pre-sent';
       return word;
-    // ── record: the infinitive and "I record my name" (Exodus 20:24).
+    // ── record: only the infinitive is the verb ("to record", re-CORD).
     // "bare record", "the record that God gave" are the noun (REK-ord). ──
     case 'record':
-      return /^(?:to|i)$/.test(prev) ? 're-cord' : word;
+      return prev === 'to' ? 're-cord' : word;
     // ── rebel: every one in the AV is the verb ("that ye might rebel",
     // re-BEL). The noun is printed "rebels" and keeps its own reading. ──
     case 'rebel':
@@ -159,7 +153,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // "by reason of use"), the verb the buzz ("use hospitality"). ──
     case 'use':
       if (/^(?:the|a|an|any|no|other|unclean|natural|master's|necessary|every|of|its|their|his|her|thy|my|our|your)$/.test(prev)) return 'yoos';
-      return 'yooz';
+      return word;
     case 'uses': return 'yoos-es';
     // ── increase: the noun keeps the stress on the first syllable — the crop
     // ("the increase of thy kine") and the interest taken on a loan ("usury and
@@ -167,11 +161,9 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // price", "if riches increase"). ──
     case 'increase':
       if (/\busury\b/i.test(before)) return word;
-      if (prev === 'that' && next === 'vanity') return 'in-crease';
       if (/^(?:the|a|an|her|his|its|their|thy|my|our|your|thine|mine|of|much|any|no|all|such|this|that|every|great|for|with)$/.test(prev)) return word;
-      if (/^(?:shall|shalt|will|would|may|might|must|should|didst|not|greatly|riches|field|they|righteous|goods|that|ye|and|to)$/.test(prev)) return 'in-crease';
-      if (/^(?:thine|our)$/.test(next) && /^(?:army|faith)$/.test(next2)) return 'in-crease';
-      return word;
+      if (/^(?:of|in|unto|for|from|with|thereof)$/.test(next)) return word;
+      return 'in-crease';
     // ── perfect: "the LORD will perfect that which concerneth me" and "might
     // perfect that which is lacking" are the verb (per-FECT); every other one
     // is the adjective (PER-fect). ──
@@ -190,13 +182,13 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // ── excuse: "began to make excuse" is the noun (the hiss); "we excuse
     // ourselves unto you" is the verb and keeps the printed word. ──
     case 'excuse':
-      return /^(?:make|made|without)$/.test(prev) ? 'ex-kyoos' : word;
+      return /^(?:make|made)$/.test(prev) ? 'ex-kyoos' : word;
     // ── separate: "the separate place", "the separate cities" and "be ye
     // separate" are the adjective (SEP-uh-rut); "separate thyself", "shall
     // separate us" are the verb and keep the printed word. ──
     case 'separate':
       if (/^(?:place|places|cities|city)$/.test(next)) return 'sep-rat';
-      if (prev === 'undefiled' || /\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$/i.test(before)) return 'sep-rat';
+      if (/\b(?:be|is|are|was|were|am|being)\s+(?:ye\s+)?$/i.test(before)) return 'sep-rat';
       return word;
     // ── object: "and object, if they had ought against me" is the verb
     // (ob-JECT); the noun keeps the printed word. ──
@@ -207,7 +199,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // cup"). Only the noun is followed by "of" or "in"; every verb use takes
     // "to" ("refuse to let him go"). ──
     case 'refuse':
-      return /\b(?:vile and|offscouring and)\s*$/i.test(before) || /^\s+of the wheat\b/i.test(after) ? 'reffyooss' : word;
+      return /^(?:of|in)$/.test(next) ? 'ref-use' : word;
     // ── -ed words the AV gives a syllable of their own ──
     case 'blessed':
       return blessedSense(before, after);
@@ -219,7 +211,7 @@ function say(word: string, prev: string, next: string, next2: string, before = '
     // "cursed be Canaan" and "cursed is the ground" carry their own syllable;
     // "he cursed the LORD's anointed" is the plain past and does not.
     case 'cursed': return cursedSense(before, after);
-    case 'aged': return 'ay-jid';
+    case 'aged': return 'ay-jed';
     case 'crooked': return 'crook-ed';
     case 'beloved': return 'be-lov-ed';
     default: return word;
@@ -275,7 +267,7 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   const sowUpdated = /\b(?:soweth|sowest|sowed|sower|sowers|sowing)\b/i.test(text);
   // Verses printing "heretick" were voiced from the unpinned letters.
   const heretickUpdated = /\bhereticks?\b/i.test(text);
-  const updated = /\bmarketh\b|\btheir\s+deserts?\b|\bbow\s+down\b/i.test(text);
+  const updated = /\bmarketh\b|\btheir\s+desert\b|\bbow\s+down\b/i.test(text);
   // The Authorised Version hyphenates compound names ("Beth-lehem", "Beth-el",
   // "En-gedi", "Kirjath-jearim"). A hyphen makes the voice read two words, so
   // the printed hyphen is dropped and the name is spoken as one word — which is
@@ -292,13 +284,12 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // deserts"), not the wilderness. The plural was missed before, so Ezekiel
   // 7:27 said "their DEZ-erts".
   const source = joined
-    .replace(/\b(their\s+)deserts\b/gi, '$1desserts')
-    .replace(/\b(their\s+)desert\b/gi, '$1dessert')
-    .replace(/\bdesert(s?)\b/gi, 'dezert$1');
+    .replace(/\b(their\s+)deserts\b/gi, '$1dih-zurts')
+    .replace(/\b(their\s+)desert\b/gi, '$1dih-zurt');
   if (source !== text) changed = true;
   const fixed = source.replace(RESPELL_RE, (word: string) => {
     // An explicit dictionary pin must survive this earlier legacy respeller.
-    if (word.toLowerCase() !== 'doeth' && preserveWord(word)) return word;
+    if (preserveWord(word)) return word;
     const replacement = RESPELL[word.toLowerCase()];
     if (!replacement) return word;
     changed = true;
@@ -340,14 +331,14 @@ export function applyHeteronyms(text: string, preserveWord = (_word: string) => 
   // is voiced again under ONE revision — so each affected verse is recorded
   // once, not once per word.
   const contextUpdated = /\b(?:read|readeth|readest|reading|lead|leadeth|leadest|leading|leads|bow|bows|bowed|boweth|bowing|sow|soweth|sowest|sowed|tear|tears|wound|wounds|learned|prophesy|prophesied|prophesieth|prophesying|prophesyings|prophesyest|prophecy|incense|shew|shewed|shewedst|shewest|sheweth|shewing|shewn|shewbread|shewbreads|victuals|blessedness)\b/i.test(text)
-    || /\blive\s+(?:coals?|ox|goat)\b/i.test(text);
+    || /\blive\s+coals?\b/i.test(text);
   // The words whose part of speech the verse settles, beyond the list above
   // (present, record, rebel, use, increase, perfect, close, torment), plus the
   // single-sense words pinned as printed (content, increased, clave, drave).
   // Only a verse whose reading actually changed is filed under the newer key:
   // a gift ("a present for Esau") or a whole heart ("with a perfect heart")
   // already plays correctly and is not voiced again.
-  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|yooz|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|desserts?|dezerts?|reffyooss|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
+  const senseUpdated = /\b(?:pre-sent|re-cord|re-bel|yoos|yoos-es|in-crease|per-fect|cloze|tor-ment|dih-zurt|dih-zurts|ex-kyoos|sep-rat|ob-ject|ref-use)\b/i.test(out)
     || (() => {
       for (const match of text.matchAll(/[A-Za-z']+/g)) {
         if (Object.prototype.hasOwnProperty.call(SENSE_WORD_IPA, match[0].toLowerCase())) return true;

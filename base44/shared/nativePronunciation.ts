@@ -9,13 +9,12 @@
 // Pronunciation.swift reads the result as pronunciation.json in the app bundle.
 
 import { RESPELL } from './heteronyms.ts';
-import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES, LISTENER_RESPELL_OVERRIDES } from './speechText.ts';
-import { possessiveRespelling } from './speechPossessives.ts';
+import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES } from './speechText.ts';
 import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p53';
+const REVISION = 'p10';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -26,12 +25,6 @@ export function nativePronunciationTables() {
     if (IPA_NAMES[word.toLowerCase()]) continue;
     plain[word.toLowerCase()] = String(reading).toLowerCase();
   }
-  // "naked" for the device voices only: Pronunciation.swift leaves the word as
-  // printed, and no table carried a reading for it. A respelling rather than an
-  // IPA pin, because the watch hands the engine plain text and drops IPA. Kept
-  // out of the shared tables so the recorded library's speech input, and so its
-  // recordings, do not change. Reading: Wiktionary, naked /ˈneɪkɪd/.
-  if (!IPA_NAMES.naked && !plain.naked) plain.naked = 'nay-kid';
   const eth: Record<string, string> = {};
   for (const [word, reading] of Object.entries(ETH_SILENT_E)) {
     if (IPA_NAMES[word.toLowerCase()]) continue;
@@ -46,14 +39,6 @@ export function nativePronunciationTables() {
   for (const [word, reading] of Object.entries(RESPELL)) {
     if (IPA_NAMES[word.toLowerCase()]) continue;
     respelled[word.toLowerCase()] = String(reading).toLowerCase();
-  }
-
-  // Retain active listener-approved names in the same native speech-only table.
-  for (const [word, reading] of Object.entries(LISTENER_RESPELL_OVERRIDES)) {
-    const spoken = reading.toLowerCase();
-    respelled[word] = spoken;
-    respelled[`${word}'s`] = possessiveRespelling(spoken, "'s");
-    if (word.endsWith('s')) respelled[`${word}'`] = spoken;
   }
 
   return {

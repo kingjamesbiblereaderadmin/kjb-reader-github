@@ -64,6 +64,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Verify pinned p10 pronunciation bundles
+        run: python3 scripts/build-pronunciation-bundle.py --check
+
       - name: Select Xcode 27.0 (GM)
         # App Store Connect refuses a tvOS/visionOS build made with an older SDK:
         # "This app was built with the tvOS 18.5 SDK. tvOS apps must be built with

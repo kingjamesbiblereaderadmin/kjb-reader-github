@@ -14,46 +14,6 @@
 
 // Keyed by the token the spoken text carries, never by the printed word.
 export const SENSE_IPA: Record<string, string> = {
-  // Actual speech aliases selected by TypeScript and Swift; Wiktionary RP desert/deserts (syllable dots omitted).
-  'dezert': 'ˈdɛzət',
-  'dezerts': 'ˈdɛzəts',
-  'dessert': 'dɪˈzɜːt',
-  'desserts': 'dɪˈzɜːts',
-  // Regular inflections derived from their RP verb roots; not direct dictionary attestations.
-  'reedeth': 'ˈriːdɪθ',
-  'reedest': 'ˈriːdɪst',
-  'reeding': 'ˈriːdɪŋ',
-  'soheth': 'ˈsəʊɪθ',
-  'sohest': 'ˈsəʊɪst',
-  'sohd': 'səʊd',
-  'liveth': 'ˈlɪvɪθ',
-  'livest': 'ˈlɪvɪst',
-  'leedeth': 'ˈliːdɪθ',
-  'leedest': 'ˈliːdɪst',
-  'leeding': 'ˈliːdɪŋ',
-  'leeds': 'liːdz',
-  'leed': 'liːd',
-  'led': 'lɛd',
-  // Bow noun and bending verb: distinct whole-word phonemes; inflections follow their roots.
-  'boh': 'bəʊ',
-  'bohz': 'bəʊz',
-  'boughd': 'baʊd',
-  'bougheth': 'ˈbaʊɪθ',
-  'bough-ith': 'ˈbaʊɪθ',
-  'boughing': 'ˈbaʊɪŋ',
-  'ay-jid': 'ˈeɪdʒɪd',
-  'teerz': 'tɪəz',
-  'tair': 'tɛə',
-  // Context-selected British readings, rechecked against Wiktionary read, sow, wound and live.
-  'reed': 'riːd',
-  'red': 'rɛd',
-  'soh': 'səʊ',
-  'sau': 'saʊ',
-  'woond': 'wuːnd',
-  'wownd': 'waʊnd',
-  'woondz': 'wuːndz',
-  'liv': 'lɪv',
-  'lyve': 'laɪv',
   // present: the verb, "present thyself before the LORD" (pre-ZENT). The gift
   // and the adjective ("a present for Esau", "were all present") keep the
   // printed word and its first-syllable stress.
@@ -67,8 +27,7 @@ export const SENSE_IPA: Record<string, string> = {
   // use: the noun, "the use of the bow", "the natural use" (the hiss of "juice").
   // The verb, "use hospitality", keeps the printed word and its buzz.
   'yoos': 'juːs',
-  'yoos-es': 'ˈjuːsɪz',
-  'yooz': 'juːz',
+  'yoos-es': 'juːsɪz',
   // increase: the verb, "thou shalt increase the price" (in-CREASE). The noun
   // ("the increase of thy kine") keeps the printed word.
   'in-crease': 'ɪnˈkriːs',
@@ -96,10 +55,6 @@ export const SENSE_IPA: Record<string, string> = {
   // offscouring and refuse" (Lamentations 3:45) — REF-yoos. The verb, "if they
   // refuse to take the cup", keeps the printed word and its buzz.
   'ref-use': 'ˈrɛfjuːs',
-  'reffyooss': 'ˈrɛfjuːs',
-  'blest': 'blɛst',
-  'curst': 'kɜːst',
-  'learnd': 'lɜːnd',
 };
 
 // Words whose AV sense never changes, so no context rule is needed: the printed

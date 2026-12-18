@@ -173,6 +173,9 @@ jobs:
           PB=/usr/libexec/PlistBuddy
           "$PB" -c "Set :KJBBuildDate $D" ios/App/App/Info.plist 2>/dev/null || "$PB" -c "Add :KJBBuildDate string $D" ios/App/App/Info.plist
           echo "Stamped KJBBuildDate=$D"
+      - name: Verify pinned p10 pronunciation bundles
+        run: python3 scripts/build-pronunciation-bundle.py --check
+
       - name: Build web + sync
         run: npm run build && npx cap sync ios
       - name: Prepare iOS offline bundle
@@ -680,6 +683,9 @@ jobs:
           PB=/usr/libexec/PlistBuddy
           "$PB" -c "Set :KJBBuildDate $D" ios/App/App/Info.plist 2>/dev/null || "$PB" -c "Add :KJBBuildDate string $D" ios/App/App/Info.plist
           echo "Stamped KJBBuildDate=$D"
+      - name: Verify pinned p10 pronunciation bundles
+        run: python3 scripts/build-pronunciation-bundle.py --check
+
       - name: Build web app and sync Capacitor
         run: npm run build && npx cap sync ios
 

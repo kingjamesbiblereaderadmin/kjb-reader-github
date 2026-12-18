@@ -476,7 +476,7 @@ export const BIBLE_NAME_READINGS: Record<string, string> = {
   ahiah: 'uh-HY-uh',
   ahiman: 'uh-HY-man',
   altaschith: 'al-TAS-kith',
-  arah: 'AH-rah',
+  arah: 'AY-ruh',
   arimathaea: 'air-uh-muh-THEE-uh',
   arpad: 'AR-pad',
   ashan: 'AY-shan',
@@ -501,7 +501,7 @@ export const BIBLE_NAME_READINGS: Record<string, string> = {
   enrogel: 'en-ROH-gel',
   epher: 'EE-fer',
   etham: 'EE-tham',
-  eziongeber: 'ee-zee-on-GEE-ber',
+  eziongeber: 'ee-zy-on-GEE-ber',
   gaash: 'GAY-ash',
   gathrimmon: 'gath-RIM-on',
   giddel: 'GID-el',
@@ -587,7 +587,7 @@ export const BIBLE_NAME_READINGS: Record<string, string> = {
   // ── The A names ─────────────────────────────────────────────────────────
   // The 1,919 names the dictionaries do not cover are being written in
   // alphabetical blocks. This is the A block.
-  aaronites: 'Aaronites',
+  aaronites: 'AIR-un-ites',
   abana: 'AB-uh-nuh',
   abda: 'AB-duh',
   abdeel: 'AB-dee-el',

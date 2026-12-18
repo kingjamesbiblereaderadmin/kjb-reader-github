@@ -1,8 +1,7 @@
 import { repairVerbStem } from './verbStemRepairs.ts';
 
-// The -eth helper must not rewrite place names, people, ordinal numbers, or
-// words with an explicit whole-word speech respelling (doeth → dooeth).
-const NON_VERBS = /^(?:doeth|dooeth|aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|moresheth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zareth|zereth|zoheleth|zoheth|bosheth|ishbosheth|teeth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
+// The -eth helper must not rewrite place names, people or ordinal numbers.
+const NON_VERBS = /^(?:aijeleth|alameth|alemeth|azmaveth|chinnereth|dabbasheth|elisabeth|gennesareth|hammoleketh|hareth|harosheth|haraseth|hareseth|hazarmaveth|japheth|jerubbesheth|jetheth|mephibosheth|meshullemeth|mispereth|moresheth|nazareth|peleth|beseth|pochereth|remeth|shallecheth|shibboleth|sibboleth|sophereth|tanhumeth|tebeth|topheth|zareth|zereth|zoheleth|zoheth|bosheth|ishbosheth|teeth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/i;
 // The same words as a plain list, so the native apps' pronunciation table can
 // carry them without parsing the pattern above.
 export const NON_VERB_WORDS = NON_VERBS.source
@@ -101,7 +100,7 @@ export const EST_VERBS: Record<string, string> = {
   // The silent-e stems this table was missing, from the same sweep of the text:
   // without them "writest" was split "writ-est" (short i) and "risest"
   // "riz-est", the same closing of the vowel that made "ruleth" say "rawleth".
-  'abodest': 'abode-est', 'approvest': 'approve-est', 'baptizest': 'baptize-est',
+  'abodest': 'abide-est', 'approvest': 'approve-est', 'baptizest': 'baptize-est',
   'barest': 'bare-est', 'becamest': 'became-est', 'blasphemest': 'blaspheme-est',
   'despisest': 'despise-est', 'hirest': 'hire-est', 'inquirest': 'inquire-est',
   'opposest': 'oppose-est', 'persecutest': 'persecute-est', 'requirest': 'require-est',
@@ -119,9 +118,9 @@ export const EST_VERBS: Record<string, string> = {
 // verb form can never be mistaken for one of them. Archaic verbs that happen to
 // appear in that word list (carest, diddest, leftest) are deliberately left out:
 // they are two syllables and are split below.
-const MODERN_EST = new Set(`basest best chest chiefest choicest detest dishonest
+const MODERN_EST = new Set(`barest basest best chest chiefest choicest closest detest dishonest
   earnest eldest faintest fairest fastest fattest fewest finest forest goodliest greatest guest
-  harvest highest holiest honest hottest interest lest lightest lowest manifest mightiest
+  harvest highest holiest honest hottest interest lest lightest lowest manifest meanest mightiest
   modest nest pest poorest priest protest request rest smallest stillest straitest strongest
   tempest test trimmest valiantest vest vilest west wrest youngest`.split(/\s+/));
 
@@ -144,7 +143,6 @@ function splitOneEst(word: string) {
 export function splitEstVerbs(text, hasIpa) {
   return text.replace(/\b([A-Za-z]{2,}est)\b/g, (word) => {
     if (hasIpa(word)) return word;
-    if (MODERN_EST.has(word.toLowerCase())) return word;
     const listed = EST_VERBS[word.toLowerCase()];
     return listed ? listed.replace(/^(.+)-est$/, (_all, stem) => `${repairVerbStem(stem)}-est`) : splitOneEst(word);
   });

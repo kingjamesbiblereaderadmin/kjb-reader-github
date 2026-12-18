@@ -25,6 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Verify pinned p10 pronunciation bundles
+        run: python3 scripts/build-pronunciation-bundle.py --check
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

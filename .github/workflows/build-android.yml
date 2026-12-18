@@ -39,6 +39,9 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Verify pinned p10 pronunciation bundles
+        run: python3 scripts/build-pronunciation-bundle.py --check
       - name: Stamp build date (shown in Settings -> Last Updated)
         run: echo "KJB_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
       - name: Set automatic version from GitHub run number
