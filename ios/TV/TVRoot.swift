@@ -37,6 +37,22 @@ enum TVPage: Hashable {
     }
 }
 
+/// Scale player and header symbols with the adjoining text.
+private struct TVSymbolFont: ViewModifier {
+    @Environment(\.readerScale) private var scale
+    let size: CGFloat
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size * scale, weight: .semibold))
+    }
+}
+
+private extension View {
+    func tvSymbolFont(_ size: CGFloat) -> some View {
+        modifier(TVSymbolFont(size: size))
+    }
+}
+
 /// Consistent fixed header shared by the Apple TV information pages.
 private struct TVSidePageHeader: View {
     let title: String
@@ -54,9 +70,10 @@ private struct TVSidePageHeader: View {
                 if let mark {
                     Text(mark).kjbFont(25, bold: true).accessibilityHidden(true)
                 } else if !icon.isEmpty {
-                    Image(systemName: icon).font(.system(size: 21, weight: .semibold))
+                    Image(systemName: icon).tvSymbolFont(21)
                 }
-                Text(title).kjbFont(20, bold: true).lineLimit(1).minimumScaleFactor(0.75)
+                Text(title).kjbFont(20, bold: true)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(.primary)
         }
@@ -73,6 +90,7 @@ private struct TVSidePageHeader: View {
 /// and the chapter itself with its book name centred above the words.
 struct TVRoot: View {
     @EnvironmentObject var store: BibleStore
+    @Environment(\.readerScale) private var readerScale
     @State private var book: BookInfo?
     @State private var selectedChapter = 1
     // The explicit Main Menu command is different from moving left out of
@@ -181,7 +199,7 @@ struct TVRoot: View {
                             focus = .chapter(selectedChapter)
                         }
                     }
-                    .frame(width: 540)
+                    .frame(width: 540 * max(1, min(readerScale, 1.18)))
                     .focusSection()
 
                     if let sidePage {
@@ -382,8 +400,7 @@ private struct TVBookList: View {
                                 .foregroundStyle(isActive ? Color.black : Color.primary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, rowVerticalInset)
-                                .frame(maxWidth: .infinity, minHeight: rowHeight,
-                                       maxHeight: rowHeight, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
                                 .background {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                                         .fill(isActive ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
@@ -511,8 +528,7 @@ private struct TVBookList: View {
                 .foregroundStyle(isFocused ? Color.black : Color.primary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, verticalInset)
-                .frame(maxWidth: .infinity, minHeight: rowHeight,
-                       maxHeight: rowHeight, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
                 .background {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(isFocused ? Color.white : (selectedPage == .testament(key) ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
@@ -550,8 +566,7 @@ private struct TVBookList: View {
                     .background(Circle().fill(colour(b)))
                 Text(b.name)
                     .kjbFont(18)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if selected == b.abbr {
                     Image(systemName: "chevron.right")
@@ -561,8 +576,7 @@ private struct TVBookList: View {
             .foregroundStyle(isFocused ? Color.black : Color.primary)
             .padding(.horizontal, 8)
             .padding(.vertical, verticalInset)
-            .frame(maxWidth: .infinity, minHeight: rowHeight,
-                   maxHeight: rowHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isFocused ? Color.white : (selected == b.abbr ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
@@ -583,6 +597,7 @@ private struct TVBookList: View {
 }
 
 private struct TVChapterPicker: View {
+    @Environment(\.readerScale) private var readerScale
     let book: BookInfo
     var focus: FocusState<TVFocus?>.Binding
     let showMenu: () -> Void
@@ -595,10 +610,10 @@ private struct TVChapterPicker: View {
             ZStack {
                 Text(book.fullName)
                     .kjbFont(22, bold: true)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.horizontal, 150)
+                    .padding(.horizontal, 150 * max(1, readerScale))
 
                 HStack {
                     Button {
@@ -611,7 +626,7 @@ private struct TVChapterPicker: View {
                     Spacer(minLength: 0)
                 }
             }
-            .frame(minHeight: 42)
+            .frame(minHeight: 42 * max(1, readerScale))
 
             Text("CHOOSE A CHAPTER")
                 .kjbFont(16, bold: true)
@@ -620,14 +635,14 @@ private struct TVChapterPicker: View {
                 .frame(maxWidth: .infinity, alignment: .center)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 88 * max(1, readerScale)), spacing: 10)], spacing: 10) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button {
                             open(Place(abbr: book.abbr, chapter: chapter))
                         } label: {
                             Text("\(chapter)")
                                 .kjbFont(18)
-                                .frame(width: 44, height: 44)
+                                .frame(width: 44 * max(1, readerScale), height: 44 * max(1, readerScale))
                                 .contentShape(Circle())
                                 .padding(6)
                         }
@@ -747,6 +762,7 @@ private struct TVSpokenVerse: View {
 }
 
 private struct TVReader: View {
+    @Environment(\.readerScale) private var readerScale
     @EnvironmentObject private var store: BibleStore
     @EnvironmentObject private var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
@@ -1414,14 +1430,14 @@ private struct TVReader: View {
                     .focused($focusedControl, equals: "listen-continue")
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
-                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                            Image(systemName: "minus").tvSymbolFont(17)
                         }
                         .focused($focusedControl, equals: "listen-slower")
                         .disabled(speed <= 1)
                         Text(["Slow", "Normal", "Fast", "Faster"][min(4, max(1, speed)) - 1])
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
-                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                            Image(systemName: "plus").tvSymbolFont(17)
                         }
                         .focused($focusedControl, equals: "listen-faster")
                         .disabled(speed >= 4)
@@ -1432,7 +1448,7 @@ private struct TVReader: View {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
-                                .font(.system(size: 17, weight: .semibold))
+                                .tvSymbolFont(17)
                         }
                         .focused($focusedControl, equals: "text-smaller")
                         .disabled(fontStep <= -2)
@@ -1442,7 +1458,7 @@ private struct TVReader: View {
                             .foregroundStyle(.primary)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
-                                .font(.system(size: 17, weight: .semibold))
+                                .tvSymbolFont(17)
                         }
                         .focused($focusedControl, equals: "text-larger")
                         .disabled(fontStep >= 6)
@@ -1466,7 +1482,7 @@ private struct TVReader: View {
         // its labels are not cramped and the chapter keeps the room.
         // Owner 2026-12-04: a narrower column leaves the words more of the
         // width of the screen.
-        .frame(width: 300, alignment: .leading)
+        .frame(width: 300 * max(1, readerScale), alignment: .leading)
         .padding(.leading, 10)
         .padding(.top, 20)
         // Set the initial target on the whole controls focus section, not just
@@ -1563,7 +1579,7 @@ private struct TVReader: View {
 
     /// Owner 2026-12-04: the size the reader last chose is honoured here too,
     /// through the same multiplier the rest of the app uses.
-    private var textSize: CGFloat { 30 * ReaderType.scale(fontStep) }
+    private var textSize: CGFloat { 30 * readerScale }
 
     private func verseText(_ verse: Verse) -> Text {
         let words = AttributedString.numberedVerseText(verse, size: textSize,
@@ -1795,6 +1811,7 @@ ScrollView {
 
 /// The same "How to be saved" text the phone and watch show.
 private struct TVGospelView: View {
+    @Environment(\.readerScale) private var readerScale
     @EnvironmentObject var store: BibleStore
     let close: () -> Void
     /// Owner 2026-12-04: the page holds focus on its first block as it opens, so
@@ -1804,7 +1821,7 @@ private struct TVGospelView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
 
     private var gospelFace: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private var gospelSize: CGFloat { 22 * ReaderType.scale(fontStep) }
+    private var gospelSize: CGFloat { 22 * readerScale }
 
     /// Owner 2026-12-04: the two addresses the phone shows as links, listed here
     /// as a title and the address to type on another device.
@@ -1896,6 +1913,7 @@ ScrollView {
 /// Owner 2026-12-04: the text size and typeface for the whole app, so a reader
 /// who needs larger words or an accessibility face sets it once, here.
 private struct TVTextSettingsView: View {
+    @Environment(\.readerScale) private var readerScale
     let close: () -> Void
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -1913,7 +1931,7 @@ private struct TVTextSettingsView: View {
          ("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
     }
 
-    private var sampleSize: CGFloat { 22 * ReaderType.scale(fontStep) }
+    private var sampleSize: CGFloat { 22 * readerScale }
 
     var body: some View {
         // Owner 2026-12-05: Main Menu sits above the page in its own space, so
@@ -1957,8 +1975,8 @@ ScrollView {
                                 changeSize(-1)
                             } label: {
                                 Image(systemName: "textformat.size.smaller")
-                                    .font(.system(size: 22, weight: .semibold))
-                                    .frame(width: 44, height: 40)
+                                    .tvSymbolFont(22)
+                                    .frame(width: 44 * max(1, readerScale), height: 40 * max(1, readerScale))
                                     .contentShape(Rectangle())
                             }
                             .disabled(fontStep <= -2)
@@ -1973,8 +1991,8 @@ ScrollView {
                                 changeSize(1)
                             } label: {
                                 Image(systemName: "textformat.size.larger")
-                                    .font(.system(size: 22, weight: .semibold))
-                                    .frame(width: 44, height: 40)
+                                    .tvSymbolFont(22)
+                                    .frame(width: 44 * max(1, readerScale), height: 40 * max(1, readerScale))
                                     .contentShape(Rectangle())
                             }
                             .disabled(fontStep >= 6)
@@ -1995,11 +2013,10 @@ ScrollView {
                                 VStack(alignment: .leading, spacing: 7) {
                                     HStack(spacing: 7) {
                                         Image(systemName: option == face ? "checkmark.circle.fill" : "circle")
-                                            .font(.system(size: 17, weight: .semibold))
+                                            .tvSymbolFont(17)
                                         Text(option.label)
-                                            .font(option.font(19 * ReaderType.scale(fontStep), bold: true))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.8)
+                                            .font(option.font(19 * readerScale, bold: true))
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
                                     Text(option.note)
                                         .kjbFont(14)
@@ -2009,7 +2026,7 @@ ScrollView {
                                 }
                                 .padding(.vertical, 10)
                                 .padding(.horizontal, 10)
-                                .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+                                .frame(maxWidth: .infinity, minHeight: 76 * max(1, readerScale), alignment: .topLeading)
                                 .background {
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .fill(isFocused ? Color.white : Color.white.opacity(0.055))
@@ -2046,6 +2063,7 @@ ScrollView {
 /// The testament title page the phone prints before Genesis and before
 /// Matthew, in the same words the front matter carries.
 private struct TVTestamentPageView: View {
+    @Environment(\.readerScale) private var readerScale
     /// Owner 2026-12-05: set while the page hands the reading to the chapter it
     /// opens, so the page leaving does not stop what it just started.
     @State private var handedOver = false
@@ -2183,7 +2201,7 @@ private struct TVTestamentPageView: View {
 
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
-                            Image(systemName: "minus").font(.system(size: 17, weight: .semibold))
+                            Image(systemName: "minus").tvSymbolFont(17)
                         }
                         .focused($focus, equals: "listen-slower")
                         .focusEffectDisabled()
@@ -2191,7 +2209,7 @@ private struct TVTestamentPageView: View {
                         Text(["Slow", "Normal", "Fast", "Faster"][min(4, max(1, speed)) - 1])
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
-                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                            Image(systemName: "plus").tvSymbolFont(17)
                         }
                         .focused($focus, equals: "listen-faster")
                         .focusEffectDisabled()
@@ -2203,7 +2221,7 @@ private struct TVTestamentPageView: View {
                     HStack(spacing: 14) {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
-                                .font(.system(size: 17, weight: .semibold))
+                                .tvSymbolFont(17)
                         }
                         .focused($focus, equals: "text-smaller")
                         .focusEffectDisabled()
@@ -2214,7 +2232,7 @@ private struct TVTestamentPageView: View {
                             .foregroundStyle(.primary)
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
-                                .font(.system(size: 17, weight: .semibold))
+                                .tvSymbolFont(17)
                         }
                         .focused($focus, equals: "text-larger")
                         .focusEffectDisabled()
@@ -2235,7 +2253,7 @@ private struct TVTestamentPageView: View {
         .scrollIndicators(.visible)
         // Owner 2026-12-04: a narrower column leaves the words more of the
         // width of the screen.
-        .frame(width: 300, alignment: .leading)
+        .frame(width: 300 * max(1, readerScale), alignment: .leading)
         .padding(.leading, 10)
         .padding(.top, 20)
     }
@@ -2258,7 +2276,6 @@ private struct TVTestamentPageView: View {
                     // wording stays regular, like a traditionally printed title page.
                     .kjbFont(titleSize(for: line) * fit, bold: isMainTitle(index))
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     // Keep the speaking wash on the printed line itself, not the
@@ -2296,13 +2313,10 @@ private struct TVTestamentPageView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// The size a title line is set at, capped so the whole page always fits.
-    /// Owner 2026-12-04: the lines are set larger than before, so the page
-    /// reaches out to the sides instead of sitting in a narrow column.
+    /// Fit the baseline title design; the shared font multiplier is applied
+    /// by kjbFont afterwards. Larger sizes can scroll rather than being capped.
     private func titleSize(for line: String) -> CGFloat {
-        let base: CGFloat = line.count <= 6 ? 104 : (line.count <= 16 ? 72 : 44)
-        let scale = max(1, ReaderType.scale(fontStep))
-        return base * min(1.25, scale) / scale
+        line.count <= 6 ? 104 : (line.count <= 16 ? 72 : 44)
     }
 
     /// How far the page's type has to shrink for the whole page to fit the
@@ -2404,6 +2418,28 @@ private struct TVSearchChipStyle: ButtonStyle {
 /// Keeps UIKit's tvOS focus transition from repainting the native search field
 /// with the system's bright focused-field background. The text field remains
 /// genuinely focusable, so the Siri Remote and native keyboard keep working.
+private enum TVSearchTypography {
+    static let prompt = "Search the King James Bible"
+
+    static func font(face: ReaderFont, scale: CGFloat) -> UIFont {
+        let size = 44 * scale
+        switch face {
+        case .serif:
+            return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
+        case .sans:
+            return .systemFont(ofSize: size)
+        case .dyslexic:
+            return UIFont(name: "OpenDyslexic-Regular", size: size) ?? .systemFont(ofSize: size)
+        case .legible:
+            return UIFont(name: "AtkinsonHyperlegible-Regular", size: size) ?? .systemFont(ofSize: size)
+        }
+    }
+
+    static func height(face: ReaderFont, scale: CGFloat) -> CGFloat {
+        max(54, ceil(font(face: face, scale: scale).lineHeight) + 20)
+    }
+}
+
 private final class TVBlackSearchTextField: UITextField {
     // The SwiftUI wrapper is the remote-focus target. Keeping the UIKit text
     // field out of the focus engine prevents tvOS from adding its white platter;
@@ -2411,6 +2447,33 @@ private final class TVBlackSearchTextField: UITextField {
     override var canBecomeFocused: Bool { false }
 
     private let searchSurface = UIColor.black
+    private var preferredSearchFont: UIFont?
+
+    func configureSearchFont(_ preferred: UIFont) {
+        preferredSearchFont = preferred
+        if font != preferred { font = preferred }
+        textColor = .white
+        defaultTextAttributes = [.font: preferred, .foregroundColor: UIColor.white]
+        typingAttributes = [.font: preferred, .foregroundColor: UIColor.white]
+        refreshPlaceholder()
+    }
+
+    // The text field is one line. Keep the entire prompt visible even if the
+    // largest typeface is wider than the space remaining after the search icon.
+    // Typed queries keep their configured size and scroll horizontally.
+    private func refreshPlaceholder() {
+        guard let preferred = preferredSearchFont else { return }
+        let prompt = TVSearchTypography.prompt
+        let measured = (prompt as NSString).size(withAttributes: [.font: preferred]).width
+        let available = placeholderRect(forBounds: bounds).width - 4
+        let factor = available > 0 && measured > 0 ? min(1, available / measured) : 1
+        let fitted = preferred.withSize(max(1, preferred.pointSize * factor))
+        let placeholder = NSAttributedString(string: prompt,
+            attributes: [.foregroundColor: UIColor.white, .font: fitted])
+        if attributedPlaceholder?.isEqual(to: placeholder) != true {
+            attributedPlaceholder = placeholder
+        }
+    }
 
     private func applySearchAppearance() {
         backgroundColor = searchSurface
@@ -2432,6 +2495,7 @@ private final class TVBlackSearchTextField: UITextField {
     override func layoutSubviews() {
         super.layoutSubviews()
         applySearchAppearance()
+        refreshPlaceholder()
     }
 }
 
@@ -2444,20 +2508,7 @@ private struct TVSearchInput: UIViewRepresentable {
     let onSubmit: () -> Void
 
     private var inputFont: UIFont {
-        // The native tvOS text-entry surface renders smaller than ordinary
-        // SwiftUI text at the same point size. Keep a genuinely readable floor
-        // while still respecting larger app-wide font settings.
-        let size = max(40, 44 * readerScale)
-        switch readerFace {
-        case .serif:
-            return UIFont(name: "Georgia", size: size) ?? .systemFont(ofSize: size)
-        case .sans:
-            return .systemFont(ofSize: size)
-        case .dyslexic:
-            return UIFont(name: "OpenDyslexic-Regular", size: size) ?? .systemFont(ofSize: size)
-        case .legible:
-            return UIFont(name: "AtkinsonHyperlegible-Regular", size: size) ?? .systemFont(ofSize: size)
-        }
+        TVSearchTypography.font(face: readerFace, scale: readerScale)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -2506,10 +2557,7 @@ private struct TVSearchInput: UIViewRepresentable {
             .foregroundColor: UIColor.white
         ]
         field.backgroundColor = searchSurface
-        field.attributedPlaceholder = NSAttributedString(
-            string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white, .font: inputFont]
-        )
+        field.configureSearchFont(inputFont)
         field.autocorrectionType = .no
         field.autocapitalizationType = .none
         field.returnKeyType = .search
@@ -2521,11 +2569,7 @@ private struct TVSearchInput: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
-        field.font = inputFont
-        field.attributedPlaceholder = NSAttributedString(
-            string: "Search the King James Bible",
-            attributes: [.foregroundColor: UIColor.white, .font: inputFont]
-        )
+        (field as? TVBlackSearchTextField)?.configureSearchFont(inputFont)
         if field.text != text { field.text = text }
         if activate && !field.isFirstResponder {
             DispatchQueue.main.async {
@@ -2550,22 +2594,7 @@ private struct TVSearchInput: UIViewRepresentable {
 
         func textFieldDidBeginEditing(_ textField: UITextField) {
             parent.isFocused = true
-            // Reassert high-contrast text after tvOS applies its focus transition.
-            textField.textColor = .white
-            textField.defaultTextAttributes = [
-                .font: parent.inputFont,
-                .foregroundColor: UIColor.white
-            ]
-            textField.typingAttributes = [
-                .font: parent.inputFont,
-                .foregroundColor: UIColor.white
-            ]
-            if textField.text?.isEmpty != false {
-                textField.attributedPlaceholder = NSAttributedString(
-                    string: "Search the King James Bible",
-                    attributes: [.foregroundColor: UIColor.white, .font: parent.inputFont]
-                )
-            }
+            (textField as? TVBlackSearchTextField)?.configureSearchFont(parent.inputFont)
         }
 
         func textFieldDidEndEditing(_ textField: UITextField) {
@@ -2586,6 +2615,8 @@ private struct TVSearchInput: UIViewRepresentable {
 /// Owner 2026-12-04: search on the television. The remote's keyboard types, the
 /// words are marked in each result, and choosing one opens the reader at it.
 private struct TVSearchView: View {
+    @Environment(\.readerScale) private var readerScale
+    @Environment(\.readerFace) private var readerFace
     @EnvironmentObject private var store: BibleStore
     @StateObject private var search = BibleSearch()
     @State private var query = ""
@@ -2614,7 +2645,7 @@ private struct TVSearchView: View {
                                   activate: $activateSearchInput, onSubmit: run)
                         .padding(.horizontal, 18)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 54)
+                        .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
                         .background {
                             RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
                         }
@@ -2631,7 +2662,8 @@ private struct TVSearchView: View {
                 .focusEffectDisabled()
                 .accessibilityLabel("Search the King James Bible")
 
-                HStack(spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 205 * max(1, readerScale)), spacing: 10)],
+                          alignment: .leading, spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
                         Button {
                             scope = option
@@ -2653,13 +2685,11 @@ private struct TVSearchView: View {
                     }
                     .buttonStyle(.bordered)
 
-                    Spacer(minLength: 0)
                     if search.searched && !search.hits.isEmpty {
                         Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
                             .kjbFont(16, bold: true)
                             .foregroundStyle(Color.white)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
@@ -2891,6 +2921,8 @@ private struct TVWelcome: View {
     ]
 
     var body: some View {
+        GeometryReader { geometry in
+        ScrollView {
         VStack(spacing: 34) {
             Text("KJB Reader")
                 .kjbFont(64, bold: true)
@@ -2927,7 +2959,10 @@ private struct TVWelcome: View {
             .defaultFocus($ready, true)
         }
         .padding(70)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+        }
+        .scrollIndicators(.visible)
+        }
         .background(Color.black)
         // Owner 2026-12-04: Get Started takes the focus as the screen arrives.
         .onAppear { DispatchQueue.main.async { ready = true } }
