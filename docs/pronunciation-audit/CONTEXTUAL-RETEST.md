@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Eight complete SSML batches contain 89 distinct listener-approved word/context samples (86 explicit IPA and three original-spelling selections); batch 9 hath comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Nine complete SSML batches contain 91 distinct listener-approved word/context samples (88 explicit IPA and three original-spelling selections); batch 10 hadst comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -16,4 +16,6 @@ Batch 7 complete: Levi and Leviticus use original spelling without any IPA overr
 
 Batch 8 complete: hast (no direct p10 pin). Listener selected Wiktionary stressed /hæst/ rather than original spelling across four paired contexts (five target occurrences), so apply this exact IPA in shared and Apple rules.
 
-Batch 9 pending: hath (no direct p10 pin). Compare original spelling and Wiktionary stressed /hæθ/ and unstressed /həθ/; do not apply a rule until listener approval.
+Batch 9 complete: hath (no direct p10 pin). Listener selected Wiktionary stressed /hæθ/ over original spelling and unstressed /həθ/ in both tested contexts; apply exact IPA, preserving the voiceless /θ/.
+
+Batch 10 pending: hadst (no direct p10 pin). Wiktionary lists stressed /hædst/, /hætst/ and unstressed /hədst/, /hətst/. Compare original and stressed variants first; no rule before approval.

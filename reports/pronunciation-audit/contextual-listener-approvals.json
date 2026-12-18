@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 8,
+  "batch": 9,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 89,
+  "approved_sample_count": 91,
   "entries": [
     {
       "word": "a",
@@ -1012,6 +1012,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hath",
+      "reference": "Psalms 126:3",
+      "text": "The LORD hath done great things for us; whereof we are glad.",
+      "context": "declarative auxiliary",
+      "ipa": "hæθ",
+      "source": "https://en.wiktionary.org/wiki/hath",
+      "ipa_note": "Exact Wiktionary stressed form selected as option 2 in both groups, rather than original spelling or unstressed /həθ/. Keep the ending /θ/ voiceless. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hath",
+      "reference": "Numbers 23:23",
+      "text": "What hath God wrought!",
+      "context": "exclamative auxiliary",
+      "ipa": "hæθ",
+      "source": "https://en.wiktionary.org/wiki/hath",
+      "ipa_note": "Exact Wiktionary stressed form selected as option 2 in both groups, rather than original spelling or unstressed /həθ/. Keep the ending /θ/ voiceless. No direct p10 pin.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1024,27 +1048,31 @@
   },
   "backtrack_approvals": {},
   "pending_retests": {
-    "hath": {
+    "hadst": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/hath",
+      "source": "https://en.wiktionary.org/wiki/hadst",
       "candidates": [
         null,
-        "hæθ",
-        "həθ"
+        "hædst",
+        "hætst"
       ],
-      "note": "Wiktionary stressed and unstressed forms for the archaic third-person singular present verb have. No direct p10 pin."
+      "additional_dictionary_variants": [
+        "hədst",
+        "hətst"
+      ],
+      "note": "Compare the two stressed variants first, as the listener selected stressed forms for hast/hath; no direct p10 pin. Weak forms only if needed."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 86,
+  "approved_ipa_sample_count": 88,
   "approved_original_sample_count": 3,
   "pending_next_batch": [
-    "hath (original spelling vs Wiktionary /hæθ/ stressed and /həθ/ unstressed)"
+    "hadst (original spelling vs Wiktionary stressed /hædst/ and /hætst/; weak variants /hədst/ and /hətst/ available for follow-up)"
   ],
-  "partial_batch": 9,
+  "partial_batch": 10,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }
