@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Thirteen complete SSML batches contain 98 distinct listener-approved word/context samples (91 explicit IPA and seven original-spelling selections); batch 14 dost comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Fourteen complete SSML batches contain 100 distinct listener-approved word/context samples (93 explicit IPA and seven original-spelling selections); batch 15 didst comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -26,4 +26,6 @@ Batch 12 complete: doest. After requesting context, listener corrected the selec
 
 Batch 13 complete: doth. Listener selected original spelling over Wiktionary /dʌθ/ (the existing p10 IPA) in both contexts. Explicitly bypass the pin in current Web/native rules; preserve the p10 backup unchanged.
 
-Batch 14 pending: dost. Wiktionary RP /dʌst/ and Northern English /dʊst/; compare original spelling with RP /dʌst/ as requested. No direct p10 pin.
+Batch 14 complete: dost. Listener selected exact Wiktionary RP /dʌst/ in both contexts; Northern English /dʊst/ was not tested. No direct p10 pin.
+
+Batch 15 pending: didst. Compare original spelling with Wiktionary /dɪdst/ and /dɪtst/. No direct p10 pin.
