@@ -116,6 +116,10 @@ test('approved SSML register: all 102 IPA samples use their original word and ex
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,102);
+  for (const sample of ["And the coney, because he cheweth the cud.", "As the camel, and the hare, and the coney."]) {
+    assert.match(speechText(sample).text, /\bconey\b/i);
+    assert.doesNotMatch(speak(sample), />coney<\/phoneme>/i);
+  }
   for (const sample of ["Whence comest thou?", "I have need to be baptized of thee, and comest thou to me?"]) {
     assert.match(speechText(sample).text, /\bcomest\b/i);
     assert.doesNotMatch(speak(sample), />comest<\/phoneme>/i);

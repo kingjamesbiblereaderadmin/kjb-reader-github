@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 27,
+  "batch": 28,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 123,
+  "approved_sample_count": 124,
   "entries": [
     {
       "word": "a",
@@ -1437,6 +1437,21 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "coney",
+      "reference": "Leviticus 11:5",
+      "text": "And the coney, because he cheweth the cud.",
+      "context": "animal noun",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/coney",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/cony"
+      ],
+      "ipa_note": "Listener selected original spelling over both modern and historical Wiktionary IPA. No guessed respelling or historical dating inferred. Original-spelling rule applies to all occurrences; Deuteronomy 14:7 not counted independently.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1457,18 +1472,19 @@
         "John 3:21"
       ]
     },
-    "coney": {
+    "conies": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/coney",
+      "source": "https://en.wiktionary.org/wiki/conies",
       "component_sources": [
-        "https://en.wiktionary.org/wiki/cony"
+        "https://en.wiktionary.org/wiki/cony",
+        "https://en.wiktionary.org/wiki/-s"
       ],
       "candidates": [
         null,
-        "ˈkəʊ.ni",
-        "ˈkʌni"
+        "ˈkəʊniz",
+        "ˈkʌniz"
       ],
-      "note": "Coney entry identifies Biblical animal sense as an alternative spelling of cony. Cony lists UK /ˈkəʊ.ni/ as current standard and /ˈkʌni/ as historical. Test both; no direct p10 pin."
+      "note": "Plural IPA derived from Wiktionary singular pronunciations and voiced plural suffix /z/. Wiktionary does not date the historical pronunciation to 1611. No direct plural IPA or direct p10 pin."
     }
   },
   "scope_classification": {
@@ -1476,11 +1492,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 102,
-  "approved_original_sample_count": 21,
+  "approved_original_sample_count": 22,
   "pending_next_batch": [
-    "coney (original vs Wiktionary cony UK /ˈkəʊ.ni/ and historical /ˈkʌni/)"
+    "conies (original vs modern and historical Wiktionary-derived IPA)"
   ],
-  "partial_batch": 28,
+  "partial_batch": 29,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },
