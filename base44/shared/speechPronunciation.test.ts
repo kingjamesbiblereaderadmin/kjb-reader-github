@@ -116,6 +116,11 @@ test('approved SSML register: all 91 IPA samples use their original word and exp
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,91);
+  assert.equal(IPA_NAMES.doth, 'dʌθ');
+  for (const sample of ["Doth God pervert judgment?", "Doth a fountain send forth at the same place sweet water and bitter?", "And doth he speak?"]) {
+    assert.match(speechText(sample).text, /\bdoth\b/i);
+    assert.doesNotMatch(speak(sample), />doth<\/phoneme>/i);
+  }
   const doestDoeth = speak("But when thou doest alms, let not thy left hand know what thy right hand doeth.");
   assert.ok(doestDoeth.includes(phoneme("doest","ˈduːəst")));
   assert.ok(doestDoeth.includes(phoneme("doeth","ˈduːɪθ")));

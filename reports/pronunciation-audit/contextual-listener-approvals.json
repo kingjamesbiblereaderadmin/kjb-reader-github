@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 12,
+  "batch": 13,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 96,
+  "approved_sample_count": 98,
   "entries": [
     {
       "word": "a",
@@ -1096,6 +1096,30 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "doth",
+      "reference": "Job 8:3",
+      "text": "Doth God pervert judgment?",
+      "context": "interrogative auxiliary",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/doth",
+      "ipa_note": "Listener selected original spelling as option 1 rather than explicit Wiktionary /dʌθ/ (also the p10 pin). Bypass explicit IPA for this word in active speech; leave p10 snapshot untouched. Do not infer acoustic IPA from original spelling.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "doth",
+      "reference": "James 3:11",
+      "text": "Doth a fountain send forth at the same place sweet water and bitter?",
+      "context": "interrogative auxiliary",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/doth",
+      "ipa_note": "Listener selected original spelling as option 1 rather than explicit Wiktionary /dʌθ/ (also the p10 pin). Bypass explicit IPA for this word in active speech; leave p10 snapshot untouched. Do not infer acoustic IPA from original spelling.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1116,14 +1140,14 @@
         "John 3:21"
       ]
     },
-    "doth": {
+    "dost": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/doth",
+      "source": "https://en.wiktionary.org/wiki/dost",
       "candidates": [
         null,
-        "dʌθ"
+        "dʌst"
       ],
-      "note": "Wiktionary lists /dʌθ/; p10 already pins the same IPA. Compare original and existing pin in context."
+      "note": "Wiktionary Received Pronunciation /dʌst/; Northern England /dʊst/ not used in RP comparison. No direct p10 pin."
     }
   },
   "scope_classification": {
@@ -1131,11 +1155,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 91,
-  "approved_original_sample_count": 5,
+  "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "doth (original spelling vs Wiktionary /dʌθ/; matches p10 explicit pin)"
+    "dost (original spelling vs Wiktionary RP /dʌst/; Northern English /dʊst/ not selected for RP review)"
   ],
-  "partial_batch": 13,
+  "partial_batch": 14,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }
