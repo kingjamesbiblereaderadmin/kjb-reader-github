@@ -530,8 +530,15 @@ export const APPROVED_IPA_RULES = [
     "before": "",
     "after": ""
   }
+,
+  {"word":"timbrel","ipa":"ˈtɪmbrəl","before":"","after":""},
+  {"word":"timbrels","ipa":"ˈtɪmbrəlz","before":"","after":""},
+  {"word":"couch","ipa":"kaʊtʃ","before":"","after":""},
+  {"word":"couched","ipa":"kaʊtʃt","before":"","after":""},
+  {"word":"couches","ipa":"ˈkaʊtʃɪz","before":"","after":""},
+  {"word":"crowneth","ipa":"ˈkraʊnɪθ","before":"","after":""}
 ] as const;
-const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus', 'hadst', 'doth', 'clave', 'cleave', 'cleaveth', 'cloven', 'hoof', 'hoofs', 'cometh', 'comest', 'contemn', 'contemned', 'contemneth', 'contrite']);
+const approvedWords = new Set<string>([...APPROVED_IPA_RULES.map(rule => rule.word), 'breeches', 'levi', 'leviticus', 'hadst', 'doth', 'clave', 'cleave', 'cleaveth', 'cloven', 'hoof', 'hoofs', 'cometh', 'comest', 'contemn', 'contemned', 'contemneth', 'contrite', 'cornet', 'cornets', 'cote', 'cotes', 'sheepcotes', 'counsellor', 'counsellors', 'countenance', 'countenances', 'covet', 'coveted', 'covetous', 'covetousness', 'covert', 'craved', 'craveth', 'creep', 'crept', 'crowned', 'crowns', 'mercies', 'crucify', 'crucified', 'cumbered', 'cumbereth', 'cumbrance', 'curse', 'cursed', 'curseth', 'cursing', 'cut', 'cutteth', 'cutting', 'dainty', 'dainties', 'damned', 'damnation', 'damnable', 'dare', 'durst', 'dearth', 'deceit', 'deceive', 'deceiveth', 'deceivers', 'deceived', 'decree', 'decrees', 'defile', 'defileth', 'defiled']);
 export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase());
 export function approvedIpaFor(word: string, before: string, after: string): string | undefined {
   return APPROVED_IPA_RULES.find(rule => rule.word === word.toLowerCase()

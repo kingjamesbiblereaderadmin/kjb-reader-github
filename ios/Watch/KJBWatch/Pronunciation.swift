@@ -144,9 +144,15 @@ enum Pronunciation {
         ("perizzites", "ˈpɜːɪzzaɪtɪs", "", ""),
         ("perizzite", "ˈpɜːɪzaɪt", "", ""),
         ("coney", "ˈkʌni", "", ""),
-        ("conies", "ˈkʌniz", "", "")
+        ("conies", "ˈkʌniz", "", ""),
+        ("timbrel", "ˈtɪmbrəl", "", ""),
+        ("timbrels", "ˈtɪmbrəlz", "", ""),
+        ("couch", "kaʊtʃ", "", ""),
+        ("couched", "kaʊtʃt", "", ""),
+        ("couches", "ˈkaʊtʃɪz", "", ""),
+        ("crowneth", "ˈkraʊnɪθ", "", "")
     ]
-    private static let approvedWords = Set(approvedRules.map { $0.word } + ["breeches", "levi", "leviticus", "hadst", "doth", "clave", "cleave", "cleaveth", "cloven", "hoof", "hoofs", "cometh", "comest", "contemn", "contemned", "contemneth", "contrite"])
+    private static let approvedWords = Set(approvedRules.map { $0.word } + ["breeches", "levi", "leviticus", "hadst", "doth", "clave", "cleave", "cleaveth", "cloven", "hoof", "hoofs", "cometh", "comest", "contemn", "contemned", "contemneth", "contrite", "cornet", "cornets", "cote", "cotes", "sheepcotes", "counsellor", "counsellors", "countenance", "countenances", "covet", "coveted", "covetous", "covetousness", "covert", "craved", "craveth", "creep", "crept", "crowned", "crowns", "mercies", "crucify", "crucified", "cumbered", "cumbereth", "cumbrance", "curse", "cursed", "curseth", "cursing", "cut", "cutteth", "cutting", "dainty", "dainties", "damned", "damnation", "damnable", "dare", "durst", "dearth", "deceit", "deceive", "deceiveth", "deceivers", "deceived", "decree", "decrees", "defile", "defileth", "defiled"])
     private static func approvedIPA(_ word: String, _ before: String, _ after: String) -> String? {
         approvedRules.first { rule in
             rule.word == word && (rule.before.isEmpty || before.range(of: rule.before, options: [.regularExpression, .caseInsensitive]) != nil)
