@@ -17,7 +17,7 @@ export default function RecordedVersePlayer({ player }) {
           <label className="text-xs text-muted-foreground">
             Speed <select value={rate} onChange={e => changeRate(Number(e.target.value))}
               className="rounded border border-border bg-background p-1 text-foreground">
-              {[0.75, 0.9, 1, 1.15, 1.3].map(v => <option key={v} value={v}>{v}×</option>)}
+              {[0.5, 0.6, 0.65, 0.75, 0.9, 1, 1.15, 1.3].map(v => <option key={v} value={v}>{v}×</option>)}
             </select>
           </label>
           {queue?.active && queue.index + 1 < queue.total && <button type="button" onClick={next}
