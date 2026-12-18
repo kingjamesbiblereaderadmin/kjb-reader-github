@@ -190,7 +190,10 @@ struct ReaderView: View {
                     if testamentPage == nil { heading }
                     playerBar
                 }
-                .padding(.bottom, 2)
+                // Reclaim a little of the space below the system clock without
+                // making the controls overlap the reading area.
+                .padding(.top, -4)
+                .padding(.bottom, 1)
                 .background(.ultraThinMaterial)
                 reading
                     .frame(maxHeight: .infinity)
@@ -360,11 +363,12 @@ struct ReaderView: View {
     /// above the words so it stays in view while the chapter scrolls.
     private var heading: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 2) {
+            HStack(alignment: .top, spacing: 2) {
                 Button { dismiss() } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 14, weight: .semibold))
                         .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back")
@@ -461,11 +465,11 @@ struct ReaderView: View {
               let height = rowHeights[verse], height > 0 else {
             return true
         }
-        // Keep roughly one and a half lines of breathing room at the bottom.
-        let margin = max(12, size * 1.5)
+        // A fully visible verse can be read right down to the bottom edge.
+        // Do not move it merely because it is close to that edge.
+        // Geometry is quantised to four points; allow two points of tolerance.
         let bottom = top + height
-        return bottom <= 0 || top >= screenHeight ||
-               top < -margin || bottom > screenHeight - margin
+        return top < -2 || bottom > screenHeight + 2
     }
 
     private func updateTopVerse(frames: [Int: CGRect]) {
@@ -982,7 +986,7 @@ struct ReaderView: View {
                     } else if currentHeight > screenHeight, screenHeight > 0 {
                         let lineHeight = size * 1.25
                         // Keep the spoken line at its current reading position.
-                        let index = max(0, floor(CGFloat(speech.meter.value) * currentHeight / lineHeight))
+                        let index = max(0, floor(CGFloat(speech.scrollMeter.value) * currentHeight / lineHeight))
                         let anchor = index * lineHeight / (currentHeight - screenHeight)
                         withTransaction(transaction) {
                             proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
@@ -1012,7 +1016,7 @@ struct ReaderView: View {
                             }
                         } else if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
-                            let index = max(0, floor(CGFloat(speech.meter.value) * laidOutHeight / lineHeight))
+                            let index = max(0, floor(CGFloat(speech.scrollMeter.value) * laidOutHeight / lineHeight))
                             let anchor = index * lineHeight / (laidOutHeight - screenHeight)
                             withTransaction(transaction) {
                                 proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
@@ -1117,24 +1121,8 @@ struct ReaderView: View {
                 // off-screen row has no preference value; treating its missing
                 // position as zero made verse 1 look visible after a fresh Play,
                 // so the watch stayed at the reader's old scroll position.
-                // Psalm 119 is arranged in eight-verse alphabetic stanzas.
-                // On the small Watch viewport, Beth's consecutive verses can
-                // remain inside the measured frame long enough that the normal
-                // "already visible" shortcut leaves the page apparently still
-                // while narration advances. Keep this chapter moving one verse
-                // at a time so the words being spoken continue through the stanza.
-                if place.abbr == "PSA", place.chapter == 119 {
-                    // Psalm 119 keeps its lightweight stanza-aware path, but
-                    // does not jump on every verse. Let the highlight advance
-                    // in place until the verse is out of view or near the bottom.
-                    guard needsNarrationFollow(verse) else { return }
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        proxy.scrollTo(verse, anchor: .center)
-                    }
-                    return
-                }
+                // Psalm 119 uses the same viewport rules; its heading-to-verse
+                // transition is handled separately by the spoken observer.
                 guard let top = rowTops[verse],
                       let height = rowHeights[verse], height > 0 else {
                     // An unmeasured row must still be brought into view. The
@@ -1147,35 +1135,53 @@ struct ReaderView: View {
                     }
                     return
                 }
-                // Keep the page still while the next verse remains comfortably
-                // readable. Only follow when it is clipped well above, off-screen,
-                // or approaching the bottom edge of the reading area.
+                // This callback is completion-driven: the previous utterance has
+                // finished before the incoming verse is positioned. A verse that
+                // fits stays still, including at the bottom of the viewport.
                 guard needsNarrationFollow(verse) else { return }
+                let anchor: UnitPoint
+                if height > screenHeight || top < -2 {
+                    anchor = .top
+                } else if top < screenHeight {
+                    // Reveal only the clipped tail, retaining the preceding text.
+                    anchor = .bottom
+                } else {
+                    anchor = .top
+                }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    proxy.scrollTo(verse, anchor: height > screenHeight ? .top : .center)
+                    proxy.scrollTo(verse, anchor: anchor)
                 }
             }
             // Owner 2026-12-04: a verse taller than the screen used to sit stuck
             // on its top half while the voice read on. The screen now follows the
             // voice down the verse, a step at a time.
             .onReceive(speech.scrollMeter.$value) { value in
-                guard speech.active, let verse = speech.current else { return }
+                guard speech.active, speech.playing,
+                      case .verse(let verse)? = speech.spoken,
+                      speech.current == verse,
+                      let top = rowTops[verse] else { return }
                 let height = rowHeights[verse] ?? 0
-                guard height > screenHeight, screenHeight > 0 else { return }
-                // Once a line is finished and the voice is on the next, the
-                // text moves up one line, keeping the lit line at the top.
+                guard height > screenHeight, screenHeight > 0, value > 0 else { return }
+                // The scroll meter reports the actual spoken word, not the
+                // one-word-ahead highlight. Keep the page still until the
+                // estimated current line needs more room at the bottom.
                 let lineHeight = size * 1.25
-                // Scroll only after the voice has moved on to the next line.
                 let index = max(0, floor(CGFloat(value) * height / lineHeight))
-                guard Double(index) != followed else { return }
+                let lineBottom = min(height, (index + 1) * lineHeight)
+                guard top + lineBottom > screenHeight + 2 else { return }
+                guard Double(index) > followed else { return }
+                // Reveal only as much of this verse as necessary. Never scroll
+                // beyond its bottom or expose the next verse as a target.
+                let overflow = height - screenHeight
+                let offset = min(overflow, max(0, ceil((lineBottom - screenHeight) / lineHeight) * lineHeight))
+                let anchor = offset / overflow
                 followed = Double(index)
-                let anchor = index * lineHeight / (height - screenHeight)
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: min(1, max(0, anchor))))
+                    proxy.scrollTo(verse, anchor: UnitPoint(x: 0.5, y: anchor))
                 }
             }
             // Owner 2026-12-05: the colophon and the closing marker are followed
@@ -1196,8 +1202,6 @@ struct ReaderView: View {
                 }
             }
         }
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $picked) { verse in
             VerseActions(place: place, verse: verse) { start in
                 picked = nil

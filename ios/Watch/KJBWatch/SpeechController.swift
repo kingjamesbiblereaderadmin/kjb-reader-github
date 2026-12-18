@@ -1061,9 +1061,18 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.characterOffset = displayOffset
         let progress = min(1, max(0,
             Double(displayOffset) / Double(max(1, cue.displayLength))))
-        // Keep the word-position feed current so line transitions do not lag.
+        // Highlighting may lead by one word on Watch, but scrolling must not.
+        // Use the actual spoken word for viewport movement so the preceding
+        // line is not pulled away while it is still being read.
         meter.value = progress
+        #if os(watchOS)
+        let spokenOffset = cue.displayWords.isEmpty ? 0
+            : cue.displayWords[min(word, cue.displayWords.count - 1)]
+        scrollMeter.value = min(1, max(0,
+            Double(spokenOffset) / Double(max(1, cue.displayLength))))
+        #else
         scrollMeter.value = progress
+        #endif
         #endif
     }
 
