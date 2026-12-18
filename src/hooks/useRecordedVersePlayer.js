@@ -50,8 +50,11 @@ export default function useRecordedVersePlayer() {
       }
       const audio = audioRef.current;
       if (!audio) return;
+      audio.defaultPlaybackRate = rateRef.current;
       audio.src = recording.url;
       audio.playbackRate = rateRef.current;
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
+      else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
       setState({ phase: 'ready', row, recording, message: '' });
       try { await audio.play(); }
       catch (error) {
@@ -101,7 +104,10 @@ export default function useRecordedVersePlayer() {
   const changeRate = next => {
     rateRef.current = next;
     setRate(next);
-    if (audioRef.current) audioRef.current.playbackRate = next;
+    if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = next;
+      audioRef.current.playbackRate = next;
+    }
   };
   const mediaError = () => {
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
