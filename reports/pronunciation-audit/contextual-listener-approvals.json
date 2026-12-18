@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 31,
+  "batch": 32,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 127,
+  "approved_sample_count": 128,
   "entries": [
     {
       "word": "a",
@@ -1496,6 +1496,22 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "contemneth",
+      "reference": "Ezekiel 21:10",
+      "text": "It contemneth the rod of my son, as every tree.",
+      "context": "third-person singular present verb",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/contemneth",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/contemn",
+        "https://en.wiktionary.org/wiki/-eth"
+      ],
+      "ipa_note": "Listener chose original spelling rather than both Wiktionary-derived suffix alternatives. No explicit IPA or respelling for contemneth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1516,19 +1532,15 @@
         "John 3:21"
       ]
     },
-    "contemneth": {
+    "contrite": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/contemneth",
-      "component_sources": [
-        "https://en.wiktionary.org/wiki/contemn",
-        "https://en.wiktionary.org/wiki/-eth"
-      ],
+      "source": "https://en.wiktionary.org/wiki/contrite",
       "candidates": [
         null,
-        "kənˈtɛmɪθ",
-        "kənˈtɛməθ"
+        "kənˈtɹaɪt",
+        "ˈkɒnˌtɹaɪt"
       ],
-      "note": "No direct IPA; candidates combine the Wiktionary root with the two listed modern English archaic suffix pronunciations. Silent n in root retained in derived candidates. Test Ezekiel 21:10."
+      "note": "Both RP IPA variants listed directly. Test Psalms 51:17. No direct p10 pin."
     }
   },
   "scope_classification": {
@@ -1536,11 +1548,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 104,
-  "approved_original_sample_count": 23,
+  "approved_original_sample_count": 24,
   "pending_next_batch": [
-    "contemneth (original spelling vs Wiktionary-derived /kənˈtɛmɪθ/ and /kənˈtɛməθ/)"
+    "contrite (original spelling vs Wiktionary RP /kənˈtɹaɪt/ and /ˈkɒnˌtɹaɪt/)"
   ],
-  "partial_batch": 32,
+  "partial_batch": 33,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },

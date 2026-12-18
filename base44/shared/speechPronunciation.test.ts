@@ -116,6 +116,8 @@ test('approved SSML register: all 104 IPA samples use their original word and ex
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,104);
+  assert.match(speechText("It contemneth the rod of my son, as every tree.").text, /\bcontemneth\b/i);
+  assert.doesNotMatch(speak("It contemneth the rod of my son, as every tree."), />contemneth<\/phoneme>/i);
   assert.match(speechText("Because they rebelled against the words of God, and contemned the counsel of the most High.").text, /\bcontemned\b/i);
   assert.doesNotMatch(speak("Because they rebelled against the words of God, and contemned the counsel of the most High."), />contemned<\/phoneme>/i);
   assert.match(speechText("Wherefore doth the wicked contemn God?").text, /\bcontemn\b/i);

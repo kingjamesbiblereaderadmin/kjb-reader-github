@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Thirty-one complete SSML batches contain 127 distinct listener-approved word/context samples (104 explicit IPA and twenty-three original-spelling selections); batch 32 contemneth comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Thirty-two complete SSML batches contain 128 distinct listener-approved word/context samples (104 explicit IPA and twenty-four original-spelling selections); batch 33 contrite comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -62,4 +62,6 @@ Batch 30 complete: contemn original spelling selected over Wiktionary /kənˈtɛ
 
 Batch 31 complete: contemned original spelling selected over Wiktionary-derived /kənˈtɛmd/. Preserve p10.
 
-Batch 32 pending: contemneth original versus Wiktionary-derived /kənˈtɛmɪθ/ and /kənˈtɛməθ/ (contemn + archaic suffix). No direct IPA listed.
+Batch 32 complete: contemneth original spelling selected over both Wiktionary-derived suffix variants. Preserve p10.
+
+Batch 33 pending: contrite original versus two direct Wiktionary RP IPA variants /kənˈtɹaɪt/ and /ˈkɒnˌtɹaɪt/.
