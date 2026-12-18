@@ -79,6 +79,8 @@ struct TVRoot: View {
     @State private var sidePage: TVPage?
     @State private var searchPlace: Place?
     @State private var searchTerm = ""
+    // Changing the session identity discards the query, results and selected row.
+    @State private var searchSession = 0
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
@@ -98,6 +100,16 @@ struct TVRoot: View {
         // Restore focus once, immediately. Re-applying it after a delay made
         // the first directional press feel unresponsive on the home screen.
         focus = target ?? .page(.gospel)
+    }
+
+    private func selectSidePage(_ item: TVPage?) {
+        if (sidePage == .search) != (item == .search) {
+            searchSession &+= 1
+            searchTerm = ""
+            // Remove the old persistent keyword from earlier TV builds.
+            UserDefaults.standard.removeObject(forKey: Pref.search)
+        }
+        sidePage = item
     }
 
     var body: some View {
@@ -123,19 +135,20 @@ struct TVRoot: View {
                     TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, open: { item in
                         lastPage = item
                         if case .testament = item {
+                            if sidePage == .search { selectSidePage(nil) }
                             page = item
                         } else {
                             // Release the home-menu focus before presenting a
                             // side page. The destination page establishes its
                             // own focus target when it appears.
                             focus = nil
-                            sidePage = item
+                            selectSidePage(item)
                         }
                     }) { picked in
                         // Selecting a book from the contents must dismiss any
                         // open side page (Gospel, Resources, Font, etc.) so the
                         // chapter picker replaces it in the right-hand column.
-                        sidePage = nil
+                        selectSidePage(nil)
                         book = picked
                         // Owner 2026-12-03: picking a book used to leave focus on
                         // the book, so the chapters could only be reached by
@@ -150,10 +163,11 @@ struct TVRoot: View {
                             switch sidePage {
                             case .gospel: TVGospelView(close: { self.sidePage = nil })
                             case .search:
-                                TVSearchView(goHome: { self.sidePage = nil }) { hit, term in
+                                TVSearchView(goHome: { selectSidePage(nil) }) { hit, term in
                                     searchTerm = term
                                     searchPlace = hit
                                 }
+                                .id(searchSession)
                             case .text: TVTextSettingsView(close: { self.sidePage = nil })
                             case .resources: TVResourcesView(close: { self.sidePage = nil })
                             case .about: TVAboutView(close: { self.sidePage = nil })
@@ -192,12 +206,13 @@ struct TVRoot: View {
                 TVReader(place: result, highlightVerse: result.verse, markTerm: searchTerm,
                          onMainMenu: {
                              searchPlace = nil
-                             sidePage = nil
+                             selectSidePage(nil)
                              book = nil
                              lastPage = .search
                              land(.page(.search))
                          }, onSearchResults: {
-                             sidePage = .search
+                             // Return to the existing session and result row,
+                             // rather than treating Back to Search as a fresh visit.
                              searchPlace = nil
                          })
             }
@@ -2518,7 +2533,6 @@ private struct TVSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @StateObject private var search = BibleSearch()
     @State private var query = ""
-    @AppStorage(Pref.search) private var lastSearch = ""
     @State private var typing = false
     @State private var activateSearchInput = false
     @FocusState private var searchFieldFocused: Bool
@@ -2661,10 +2675,13 @@ private struct TVSearchView: View {
             .padding(.top, 12)
             .navigationTitle("")
             .defaultFocus($searchFieldFocused, true)
+            .onExitCommand {
+                // The system keyboard owns Back while editing. Otherwise the
+                // remote's Back command exits Search just like Main Menu.
+                guard !typing, !activateSearchInput else { return }
+                goHome()
+            }
             .onAppear {
-                // Restore the last submitted keyword instead of reopening with
-                // an empty field. Keep the saved value when leaving this page.
-                if query.isEmpty, !lastSearch.isEmpty { query = lastSearch }
                 // Land the Siri Remote on the search field as soon as this
                 // page opens instead of relying on inferred focus order.
                 if let reference = selectedReference, search.hits.contains(where: { $0.reference == reference }) {
@@ -2680,7 +2697,6 @@ private struct TVSearchView: View {
 
     private func run() {
         selectedReference = nil
-        lastSearch = query
         search.run(query, books: store.books, front: store.front,
                    wholeWords: wholeWords, scope: scope)
     }
