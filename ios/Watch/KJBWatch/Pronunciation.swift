@@ -65,6 +65,14 @@ enum Pronunciation {
         out = out.replacingOccurrences(of: "’", with: "'")
             .replacingOccurrences(of: "‘", with: "'")
             .replacingOccurrences(of: "ʼ", with: "'")
+        // Selah in Psalms and Habakkuk is the punctuated interjection, not
+        // the place name in 2 Kings 14:7. Use a single speech-only word to
+        // avoid the system voice's incorrect reading of the pinned IPA.
+        out = out.replacingOccurrences(of: "\\bSelah(?=\\s*[.:])", with: "seeluh",
+                                       options: [.regularExpression, .caseInsensitive])
+        // British favour is FAY-vuh; alternate spelling avoids a split -our.
+        out = out.replacingOccurrences(of: "\\bfavour(s?)\\b", with: "favor$1",
+                                       options: [.regularExpression, .caseInsensitive])
         // The Authorised Version hyphenates compound names ("Beth-lehem",
         // "En-gedi"). A hyphen makes the voice read two words, so it is dropped
         // and the name is spoken as one, which is what lets its pinned form

@@ -1454,3 +1454,19 @@ test('alphabetical RP batch 002 shares the same whole-word pins across bundles',
   }
   for (const [phrase, word] of [['as not abusing it', 'abusing'], ['neither acceptest thou', 'acceptest'], ['that accepteth not the persons', 'accepteth'], ['accomplishing the service', 'accomplishing'], ['that accuseth you', 'accuseth'], ['he that acknowledgeth the Son', 'acknowledgeth'], ['Joshua adjured them', 'adjured']]) assert.ok(speak(phrase).includes(phoneme(word, expected[word])), phrase);
 });
+
+
+test('Selah interjections use the approved SEE-luh alias, not the place name', () => {
+  assert.equal(normalizeSpeechText('Selah.'), 'seeluh.');
+  assert.equal(normalizeSpeechText('Selah: then'), 'seeluh: then');
+  assert.equal(speechText('Selah.').text, 'seeluh.');
+  assert.equal(normalizeSpeechText('and took Selah by war'), 'and took Selah by war');
+  assert.equal(normalizeSpeechText('Methuselah.'), 'Methuselah.');
+});
+
+test('favour and favours remain whole, without changing other inflections', () => {
+  assert.equal(normalizeSpeechText('Favour and favours.'), 'favor and favors.');
+  assert.equal(speechText('favour').text, 'favor');
+  assert.equal(speechText('favours').text, 'favors');
+  assert.equal(normalizeSpeechText('favoured favourest favourable'), 'favoured favourest favourable');
+});

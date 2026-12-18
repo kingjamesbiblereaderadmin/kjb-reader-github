@@ -33,6 +33,10 @@ export function normalizeSpeechText(raw) {
   // "Seen"; the ordinary noun is always printed lower case, so only the
   // capitalised form is the name and only it is respelled.
   s = s.replace(/\bSin\b/g, 'Seen');
+  // Speech only: the 74 punctuated Selah interjections, not the place name.
+  s = s.replace(/\bSelah(?=\s*[.:])/gi, 'seeluh');
+  // Keep favour/favours whole; the British voice reads the alternate spelling.
+  s = s.replace(/\bfavour(s?)\b/gi, 'favor$1');
   const whole = s.replace(/\s+/g, ' ').trim();
   // A stanza name stands alone as its own line, so it is matched only when it
   // is the entire line: "HE", "PE" and "JOD" are otherwise ordinary words and
