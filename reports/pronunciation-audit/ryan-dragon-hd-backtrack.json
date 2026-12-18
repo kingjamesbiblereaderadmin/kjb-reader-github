@@ -133,7 +133,7 @@
           "source": "https://en.wiktionary.org/wiki/calf",
           "status": "needs_retest",
           "candidate": "carf",
-          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
+          "note": "Calve family initially flagged by listener. Psalm 29:9 explicit /kɑːv/ sample matches Wiktionary Southern England recording according to listener. This form/context still needs listening verification; do not apply candidate respell automatically."
         },
         {
           "word": "calves",
@@ -145,7 +145,7 @@
           "source": "https://en.wiktionary.org/wiki/calves",
           "status": "needs_retest",
           "candidate": "carves",
-          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
+          "note": "Calve family initially flagged by listener. Psalm 29:9 explicit /kɑːv/ sample matches Wiktionary Southern England recording according to listener. This form/context still needs listening verification; do not apply candidate respell automatically."
         },
         {
           "word": "calve",
@@ -155,9 +155,11 @@
             "kɑːv"
           ],
           "source": "https://en.wiktionary.org/wiki/calve",
-          "status": "needs_retest",
-          "candidate": "carve",
-          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
+          "status": "listener-approved-ipa",
+          "note": "Listener reported perceived L/R despite respell and exact Dragon HD IPA test, then confirmed it sounded the same as the Southern England audio on Wiktionary. This verifies the compared IPA sample only; plain-text result and other forms remain to be checked.",
+          "reading": "explicit IPA kɑːv",
+          "voice": "en-GB-Ryan:DragonHDLatestNeural",
+          "approved_on": "2026-12-18"
         },
         {
           "word": "calve",
@@ -169,7 +171,7 @@
           "source": "https://en.wiktionary.org/wiki/calve",
           "status": "needs_retest",
           "candidate": "carve",
-          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
+          "note": "Calve family initially flagged by listener. Psalm 29:9 explicit /kɑːv/ sample matches Wiktionary Southern England recording according to listener. This form/context still needs listening verification; do not apply candidate respell automatically."
         },
         {
           "word": "calved",
@@ -182,7 +184,7 @@
           "status": "needs_retest",
           "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
           "candidate": "carved",
-          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
+          "note": "Calve family initially flagged by listener. Psalm 29:9 explicit /kɑːv/ sample matches Wiktionary Southern England recording according to listener. This form/context still needs listening verification; do not apply candidate respell automatically."
         },
         {
           "word": "calveth",
@@ -195,7 +197,7 @@
           "status": "needs_retest",
           "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
           "candidate": "carveth",
-          "note": "Listener reports the calve-family group is broken in Dragon HD; individual forms not yet confirmed. Candidate is speech-only, not approved."
+          "note": "Calve family initially flagged by listener. Psalm 29:9 explicit /kɑːv/ sample matches Wiktionary Southern England recording according to listener. This form/context still needs listening verification; do not apply candidate respell automatically."
         },
         {
           "word": "live",
@@ -486,6 +488,20 @@
       "reading": "original",
       "approved_on": "2026-12-18",
       "voice": "en-GB-Ryan:DragonHDLatestNeural"
+    },
+    {
+      "word": "calve",
+      "reference": "Psalms 29:9",
+      "text": "The voice of the LORD maketh the hinds to calve.",
+      "ipa": [
+        "kɑːv"
+      ],
+      "source": "https://en.wiktionary.org/wiki/calve",
+      "status": "listener-approved-ipa",
+      "note": "Listener reported perceived L/R despite respell and exact Dragon HD IPA test, then confirmed it sounded the same as the Southern England audio on Wiktionary. This verifies the compared IPA sample only; plain-text result and other forms remain to be checked.",
+      "reading": "explicit IPA kɑːv",
+      "voice": "en-GB-Ryan:DragonHDLatestNeural",
+      "approved_on": "2026-12-18"
     }
   ],
   "next_scope": "Recheck previously tested words in this chat, then resume earlier approved contextual readings. Preserve all audio and p10 snapshot.",
