@@ -10,6 +10,7 @@ import DevToolErrorBoundary from '@/components/dev/DevToolErrorBoundary';
 import DevToolsSignIn from '@/components/dev/DevToolsSignIn';
 import AndroidPromptTool from '@/components/dev/AndroidPromptTool';
 import BibleNamePronunciationTester from '@/components/dev/BibleNamePronunciationTester';
+import RecordedVerseTester from '@/components/dev/RecordedVerseTester';
 
 // NOTE: The page is protected by admin authentication (base44.auth.me() +
 // role === 'admin'). Backend saves also require a real admin session.
@@ -20,6 +21,7 @@ const TABS = [
   { id: 'images', label: 'Extension Images', icon: Puzzle },
   { id: 'prompts', label: 'Android Prompt', icon: Terminal },
   { id: 'pronunciation', label: 'Pronunciation Tester', icon: Volume2 },
+  { id: 'recorded-verses', label: 'Recorded Verse Tester', icon: Volume2 },
 ];
 
 export default function DevToolsPage() {
@@ -112,6 +114,7 @@ export default function DevToolsPage() {
         {tab === 'images' && <ExtensionImagesEditor />}
         {tab === 'prompts' && <AndroidPromptTool />}
         {tab === 'pronunciation' && <BibleNamePronunciationTester />}
+        {tab === 'recorded-verses' && <RecordedVerseTester />}
       </DevToolErrorBoundary>
     </div>
   );

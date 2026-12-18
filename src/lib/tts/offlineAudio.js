@@ -62,7 +62,7 @@ function indexUrl() {
   return `/api/apps/${appParams.appId}/functions/audioIndex?app_id=${appParams.appId}`;
 }
 
-function clipUrl(ref) {
+export function clipUrl(ref) {
   const host = (typeof window !== 'undefined' && window.location.hostname) || '';
   const isCustom = host.indexOf('base44.app') === -1 && host.indexOf('localhost') === -1;
   const query = `?ref=${encodeURIComponent(ref)}`;
