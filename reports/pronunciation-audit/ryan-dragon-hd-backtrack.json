@@ -9,8 +9,8 @@
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "production_audio_regeneration": "paused; no production audio generation authorized",
   "approval_rule": "Only new user-confirmed SSML tests count. All prior respelling approvals retired. An approved target pronunciation does not establish identical acoustic output on every device, or semantic classification of every occurrence.",
-  "current_batch": 24,
-  "approved_sample_count": 117,
+  "current_batch": 25,
+  "approved_sample_count": 118,
   "batches": [
     {
       "id": 1,
@@ -1615,11 +1615,34 @@
     {
       "id": 24,
       "title": "Hoof contextual check",
+      "status": "listener-approved",
+      "entries": [
+        {
+          "word": "hoof",
+          "reference": "Deuteronomy 14:7",
+          "text": "Or of them that divide the cloven hoof.",
+          "context": "animal hoof singular",
+          "ipa": null,
+          "source": "https://en.wiktionary.org/wiki/hoof",
+          "ipa_note": "Listener selected original spelling over /huːf/ and /hʊf/ (Wiktionary US-labelled line, no separate UK transcription). No new IPA or respelling inferred; no direct p10 pin.",
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ],
+      "pending_words": [],
+      "notes": [
+        "Listener selected original spelling for hoof in Deuteronomy 14:7."
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Hoofs contextual check",
       "status": "listener-comparison-pending",
       "entries": [],
       "pending_words": [
-        "hoof (original vs Wiktionary /huːf/ and /hʊf/; entries labeled US, no separate UK transcription)",
-        "cometh queued after hoof (original vs exact Wiktionary /ˈkʌm.əθ/)"
+        "hoofs (original vs Wiktionary-derived /huːfs/ and /hʊfs/; US-labelled IPA and rhyme labels)",
+        "cometh queued after hoofs (original vs exact Wiktionary /ˈkʌm.əθ/)"
       ]
     }
   ],
@@ -2982,6 +3005,18 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hoof",
+      "reference": "Deuteronomy 14:7",
+      "text": "Or of them that divide the cloven hoof.",
+      "context": "animal hoof singular",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/hoof",
+      "ipa_note": "Listener selected original spelling over /huːf/ and /hʊf/ (Wiktionary US-labelled line, no separate UK transcription). No new IPA or respelling inferred; no direct p10 pin.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "deferred_recording": {
@@ -3007,10 +3042,10 @@
     "note": "Retest all affected occurrences before future recording; no production audio generation. Batch 5: compare existing recordings first, particularly Psalms 62:3; no new re-recording authorization. Compare existing Levites clips against new consistent IPA before future recording; prioritize Nehemiah 10:38. Tithes pending test. Tithing approved in excerpt; test full Deuteronomy 26:12 before recording. Full Deuteronomy 26:12 confirmed for tithing/tithes; recording remains paused."
   },
   "approved_ipa_sample_count": 102,
-  "approved_original_sample_count": 15,
+  "approved_original_sample_count": 16,
   "pending_next_batch": [
-    "hoof (original vs Wiktionary /huːf/ and /hʊf/; entries labeled US, no separate UK transcription)",
-    "cometh queued after hoof (original vs exact Wiktionary /ˈkʌm.əθ/)"
+    "hoofs (original vs Wiktionary-derived /huːfs/ and /hʊfs/; US-labelled IPA and rhyme labels)",
+    "cometh queued after hoofs (original vs exact Wiktionary /ˈkʌm.əθ/)"
   ],
   "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default."
 }

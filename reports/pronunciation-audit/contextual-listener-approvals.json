@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 23,
+  "batch": 24,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 117,
+  "approved_sample_count": 118,
   "entries": [
     {
       "word": "a",
@@ -1365,6 +1365,18 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "hoof",
+      "reference": "Deuteronomy 14:7",
+      "text": "Or of them that divide the cloven hoof.",
+      "context": "animal hoof singular",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/hoof",
+      "ipa_note": "Listener selected original spelling over /huːf/ and /hʊf/ (Wiktionary US-labelled line, no separate UK transcription). No new IPA or respelling inferred; no direct p10 pin.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1385,16 +1397,6 @@
         "John 3:21"
       ]
     },
-    "hoof": {
-      "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/hoof",
-      "candidates": [
-        null,
-        "huːf",
-        "hʊf"
-      ],
-      "note": "English entry lists both IPA forms on the US-labelled line; no separately labelled British transcription. Compare both by listening without claiming RP verification. No direct p10 pin."
-    },
     "cometh": {
       "status": "queued",
       "source": "https://en.wiktionary.org/wiki/cometh",
@@ -1403,6 +1405,19 @@
         "ˈkʌm.əθ"
       ],
       "note": "Exact Wiktionary English IPA and Southern England audio; queued after user-requested hoof check."
+    },
+    "hoofs": {
+      "status": "listener-comparison-pending",
+      "source": "https://en.wiktionary.org/wiki/hoofs",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/hoof"
+      ],
+      "candidates": [
+        null,
+        "huːfs",
+        "hʊfs"
+      ],
+      "note": "Wiktionary US-labelled /hufs/, /hʊfs/ plus English rhymes -uːfs/-ʊfs. Long vowel is rendered /uː/ as in Wiktionary hoof and rhyme label. Compare plural separately; no separate UK verification."
     }
   },
   "scope_classification": {
@@ -1410,12 +1425,12 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 102,
-  "approved_original_sample_count": 15,
+  "approved_original_sample_count": 16,
   "pending_next_batch": [
-    "hoof (original vs Wiktionary /huːf/ and /hʊf/; entries labeled US, no separate UK transcription)",
-    "cometh queued after hoof (original vs exact Wiktionary /ˈkʌm.əθ/)"
+    "hoofs (original vs Wiktionary-derived /huːfs/ and /hʊfs/; US-labelled IPA and rhyme labels)",
+    "cometh queued after hoofs (original vs exact Wiktionary /ˈkʌm.əθ/)"
   ],
-  "partial_batch": 24,
+  "partial_batch": 25,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },

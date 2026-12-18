@@ -116,6 +116,8 @@ test('approved SSML register: all 102 IPA samples use their original word and ex
     assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + text + ' => ' + ssml);
   }
   assert.equal(report.length,102);
+  assert.match(speechText('Or of them that divide the cloven hoof.').text, /\bhoof\b/);
+  assert.doesNotMatch(speak('Or of them that divide the cloven hoof.'), />hoof<\/phoneme>/i);
   for (const {word,text} of [{"word":"clave","text":"And clave the wood for the burnt offering."},{"word":"clave","text":"And Orpah kissed her mother in law; but Ruth clave unto her."},{"word":"cleave","text":"And he shall cleave it with the wings thereof."},{"word":"cleave","text":"And shall cleave unto his wife."},{"word":"cleaveth","text":"My soul cleaveth unto the dust."},{"word":"cleaveth","text":"And cleaveth the cleft into two claws."},{"word":"cloven","text":"And there appeared unto them cloven tongues like as of fire."},{"word":"cloven","text":"Or of them that divide the cloven hoof."}]) {
     const preserved = new RegExp("\\b" + word + "\\b", "i");
     assert.match(speechText(text).text, preserved);
