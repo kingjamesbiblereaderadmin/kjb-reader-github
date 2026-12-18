@@ -1,3 +1,520 @@
 {
-  "auth": "oauth"
+  "auth": "oauth",
+  "tools": {
+    "functions": [
+      {
+        "name": "get_audio_clip",
+        "title": "Get audio clip",
+        "description": "Look up the stored MP3 URL for one Bible recording reference (e.g. JHN:3:16). GET-only endpoint with a ref query param.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "ref": { "type": "string", "description": "Recording reference like JHN:3:16, MAT:1:chapter, or MAT:0:book-full" }
+          },
+          "required": ["ref"]
+        },
+        "handler": "audioClip",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_audio_index",
+        "title": "Get audio library index",
+        "description": "Return the full index of recorded audio clips grouped by book, or just the library version when version=1.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "version": { "type": "string", "description": "Pass '1' to only fetch the library version string" }
+          }
+        },
+        "handler": "audioIndex",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "align_audio_batch",
+        "title": "Align audio word timings",
+        "description": "Align stored clips to word timings for the Listen player. Admin/bulk-token protected. Use statusOnly for progress.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "chapterKey": { "type": "string", "description": "Optional chapter like JHN:3 to limit alignment" },
+            "clipId": { "type": "string", "description": "Optional single clip record id" },
+            "backfill": { "type": "boolean", "description": "Run a backfill pass" },
+            "statusOnly": { "type": "boolean", "description": "Return progress only" }
+          }
+        },
+        "handler": "alignAudioBatch",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "record_book_announcements",
+        "title": "Record book announcements",
+        "description": "Record book title, chapter and heading announcements. Admin/bulk-token protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "statusOnly": { "type": "boolean" },
+            "backfill": { "type": "boolean" }
+          }
+        },
+        "handler": "recordBookAnnouncements",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "refresh_audio_bundles",
+        "title": "Refresh offline audio bundles",
+        "description": "Rebuild the downloadable offline audio bundles after new clips are recorded. Admin protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "maxBooks": { "type": "number", "description": "Maximum books to refresh this call (default 6)" },
+            "statusOnly": { "type": "boolean" }
+          }
+        },
+        "handler": "refreshAudioBundles",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "restore_audio_cache",
+        "title": "Restore audio cache",
+        "description": "Re-upload cached clips missing from storage for a book (or all books). Admin protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "book": { "type": "string", "description": "Book code, e.g. GEN. Omit for all books" },
+            "maxClips": { "type": "number", "description": "Maximum clips to restore (default 200)" },
+            "statusOnly": { "type": "boolean" },
+            "includeMissing": { "type": "boolean" }
+          }
+        },
+        "handler": "restoreAudioCache",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "repair_pronunciation_batch",
+        "title": "Repair pronunciation batch",
+        "description": "Re-voice verses whose pronunciations changed under a given revision. Admin/bulk-token protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "revision": { "type": "string", "description": "Pronunciation revision id to repair" },
+            "statusOnly": { "type": "boolean" },
+            "plain": { "type": "boolean" },
+            "all": { "type": "boolean" },
+            "backfill": { "type": "boolean" }
+          }
+        },
+        "handler": "repairPronunciationBatch",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "voice_to_github",
+        "title": "Voice verses to GitHub",
+        "description": "Record pending verse clips and upload them to the GitHub audio releases. Admin/bulk-token protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "statusOnly": { "type": "boolean" },
+            "limit": { "type": "number", "description": "Maximum clips to record this run" },
+            "namesOnly": { "type": "boolean" }
+          }
+        },
+        "handler": "voiceToGithub",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "tts_bulk",
+        "title": "Bulk speech",
+        "description": "Owner-only bulk speech endpoint: purge clips, store pre-made clips, or list pending items. Admin/bulk-token protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "voice": { "type": "string" },
+            "purge": { "type": "array", "items": { "type": "string" }, "description": "References to purge" },
+            "store": { "type": "array", "items": { "type": "object" }, "description": "Pre-made clip records to store" },
+            "items": { "type": "array", "items": { "type": "object" }, "description": "Items to synthesize" },
+            "fresh": { "type": "boolean" }
+          }
+        },
+        "handler": "ttsBulk",
+        "annotations": { "read_only_hint": false, "destructive_hint": true, "idempotent_hint": false }
+      },
+      {
+        "name": "pending_recordings",
+        "title": "List pending recordings",
+        "description": "Owner-only list of pending verse recordings with their spoken text and SSML. Token protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "countsOnly": { "type": "boolean" }
+          }
+        },
+        "handler": "pendingRecordings",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "start_revoice_pass",
+        "title": "Start re-voice pass",
+        "description": "Admin-only: start or resume the corrected recording pass. Use statusOnly or preflightOnly for checks.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "statusOnly": { "type": "boolean" },
+            "preflightOnly": { "type": "boolean" },
+            "resumeNow": { "type": "boolean" },
+            "published_at": { "type": "string" }
+          }
+        },
+        "handler": "startRevoicePass",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": false }
+      },
+      {
+        "name": "finish_and_push",
+        "title": "Finish audio and push release",
+        "description": "Admin-only: when the recording pass is complete, trigger the build/push of audio packs to stores. statusOnly returns state.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "statusOnly": { "type": "boolean" },
+            "force": { "type": "boolean" }
+          }
+        },
+        "handler": "finishAndPush",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "backfill_notes",
+        "title": "Backfill note recordings",
+        "description": "Backfill recordings for titles, colophons, subscripts and book names. Admin protected.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "statusOnly": { "type": "boolean" },
+            "stanzaCuesOnly": { "type": "boolean" },
+            "backfill": { "type": "boolean" }
+          }
+        },
+        "handler": "backfillNotes",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "audit_name_pronunciations",
+        "title": "Audit name pronunciations",
+        "description": "Admin-only pronunciation audit: inventory, Wiktionary, speech-input or audio-release checks. Never changes data.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["inventory", "wiktionary", "speech-input", "release"], "description": "Audit mode" },
+            "sampleRefs": { "type": "array", "items": { "type": "string" } },
+            "offset": { "type": "number" },
+            "limit": { "type": "number" },
+            "knownOnly": { "type": "boolean" },
+            "sourceKind": { "type": "string" }
+          }
+        },
+        "handler": "auditNamePronunciations",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "save_pronunciation",
+        "title": "Save pronunciation approval",
+        "description": "Approve a word pronunciation and commit it to the pronunciation data on GitHub.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "ipa": { "type": "string" }
+          },
+          "required": ["word", "ipa"]
+        },
+        "handler": "savePronunciation",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "test_pronunciation",
+        "title": "Test pronunciation",
+        "description": "Admin-only: synthesize test speech for word/reading items using the Azure voice.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "items": { "type": "array", "items": { "type": "object" }, "description": "Test items to voice" },
+            "rate": { "type": "number", "description": "Speech rate (default 0.85)" }
+          },
+          "required": ["items"]
+        },
+        "handler": "testPronunciation",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_pronunciation_bundle",
+        "title": "Get pronunciation bundle",
+        "description": "Return the shared pronunciation tables used by the native Apple apps.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "pronunciationBundle",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_verse",
+        "title": "Get verse text",
+        "description": "Fetch one verse (or a range) from the verified-clean Pure Cambridge Edition source.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "book": { "type": "string" },
+            "chapter": { "type": "number" },
+            "verse": { "type": "number" },
+            "endVerse": { "type": "number" }
+          },
+          "required": ["book", "chapter"]
+        },
+        "handler": "getVerse",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "bible_api",
+        "title": "Bible data API",
+        "description": "Query the Bible source: getChapter, getVerse, getVerseCount, getAllColophons, random_verse, daily_verse, daily_schedule, resolve_refs, find_by_length, search, getDailyVerse.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "action": { "type": "string", "enum": ["getChapter", "getVerse", "getVerseCount", "getAllColophons", "random_verse", "daily_verse", "daily_schedule", "resolve_refs", "find_by_length", "search", "getDailyVerse"] },
+            "book": { "type": "string" },
+            "chapter": { "type": "number" },
+            "verse": { "type": "number" },
+            "query": { "type": "string" },
+            "refs": { "type": "array", "items": { "type": "string" } },
+            "dates": { "type": "array", "items": { "type": "string" } },
+            "testament": { "type": "string", "description": "all, old or new" },
+            "limit": { "type": "number" },
+            "offset": { "type": "number" },
+            "caseSensitive": { "type": "boolean" },
+            "wholeWord": { "type": "boolean" },
+            "wildcard": { "type": "boolean" }
+          },
+          "required": ["action"]
+        },
+        "handler": "bibleApi",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "search_bible",
+        "title": "Search Bible text",
+        "description": "Search the verified-clean PCE text with optional filters.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string" },
+            "whole_word": { "type": "boolean" },
+            "case_sensitive": { "type": "boolean" },
+            "wildcard": { "type": "boolean" },
+            "testament": { "type": "string" },
+            "book": { "type": "string" },
+            "limit": { "type": "number" },
+            "offset": { "type": "number" }
+          },
+          "required": ["query"]
+        },
+        "handler": "searchBible",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "count_word_occurrences",
+        "title": "Count word occurrences",
+        "description": "Count substring and whole-word occurrences of a word across the Bible text.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" }
+          },
+          "required": ["word"]
+        },
+        "handler": "countWordOccurrences",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "export_bible_text",
+        "title": "Export Bible text",
+        "description": "Download the whole Bible as plain text (Book Chapter:Verse Text per line). GET endpoint.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "exportBibleText",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "save_bible_text_override",
+        "title": "Save Bible text correction",
+        "description": "Admin-only: store a corrected verse text override.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "book": { "type": "string" },
+            "chapter": { "type": "number" },
+            "verse": { "type": "number" },
+            "text": { "type": "string" },
+            "note": { "type": "string" }
+          },
+          "required": ["book", "chapter", "verse", "text"]
+        },
+        "handler": "saveBibleTextOverride",
+        "annotations": { "read_only_hint": false, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "save_extension_config",
+        "title": "Save extension config",
+        "description": "Admin-only: update the browser extension download links and settings shown on /extension.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "chrome": { "type": "string" },
+            "edge": { "type": "string" },
+            "firefox": { "type": "string" },
+            "opera": { "type": "string" },
+            "version": { "type": "string" },
+            "show_instructions": { "type": "boolean" },
+            "hero_icon": { "type": "string" },
+            "mockups": { "type": "array", "items": { "type": "object" } },
+            "revert": { "type": "boolean" }
+          }
+        },
+        "handler": "saveExtensionConfig",
+        "annotations": { "read_only_hint": false, "destructive_hint": true, "idempotent_hint": true }
+      },
+      {
+        "name": "save_manifest_config",
+        "title": "Save manifest config",
+        "description": "Admin-only: update the PWA manifest icons and screenshots.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "icons": { "type": "array", "items": { "type": "object" } },
+            "screenshots": { "type": "array", "items": { "type": "object" } },
+            "revert": { "type": "boolean" }
+          }
+        },
+        "handler": "saveManifestConfig",
+        "annotations": { "read_only_hint": false, "destructive_hint": true, "idempotent_hint": true }
+      },
+      {
+        "name": "share_card",
+        "title": "Render verse share card",
+        "description": "Render a verse card image (SVG/PNG) for a reference or the daily verse. GET or POST.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "ref": { "type": "string" },
+            "book": { "type": "string" },
+            "chapter": { "type": "number" },
+            "verse": { "type": "number" },
+            "format": { "type": "string", "description": "svg or png" },
+            "download": { "type": "boolean" }
+          }
+        },
+        "handler": "shareCard",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "wiki_article",
+        "title": "Look up Wikimedia article",
+        "description": "Signed-in users only: fetch a Wikimedia Enterprise article summary by title.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "Article title, e.g. 'Gospel of John'" },
+            "project": { "type": "string", "description": "Wiki project (default enwiki)" }
+          },
+          "required": ["name"]
+        },
+        "handler": "wikiArticle",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "delete_user_account",
+        "title": "Delete my account",
+        "description": "Delete the signed-in user's account and their saved verses, settings and reading progress.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "deleteUserAccount",
+        "annotations": { "read_only_hint": false, "destructive_hint": true, "idempotent_hint": true }
+      },
+      {
+        "name": "get_pwa_manifest",
+        "title": "Get PWA manifest",
+        "description": "Return the live PWA manifest JSON with icon overrides and current version. GET endpoint.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "manifest",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_pwa_icon",
+        "title": "Get PWA icon",
+        "description": "Same-origin PWA icon proxy (size 192, 512, maskable, sig, sig2). GET endpoint.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "size": { "type": "string" }
+          }
+        },
+        "handler": "pwaIcon",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_service_worker",
+        "title": "Get service worker script",
+        "description": "Serve the PWA service worker script. GET endpoint.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "getSw",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_font",
+        "title": "Get OpenDyslexic font",
+        "description": "Serve an OpenDyslexic font file (regular, bold, italic). GET endpoint.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "font": { "type": "string" }
+          }
+        },
+        "handler": "getFont",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "fetch_logo_base64",
+        "title": "Fetch logo as base64",
+        "description": "Return the app logo image as a base64 data URL. GET endpoint.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "fetchLogoBase64",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_legacy_reader",
+        "title": "Legacy reader",
+        "description": "Serve the legacy Bible reader page and exports (GET query params: book, chapter, format, download).",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "book": { "type": "string" },
+            "chapter": { "type": "number" },
+            "format": { "type": "string" },
+            "download": { "type": "string" }
+          }
+        },
+        "handler": "legacy",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "get_legacy_data",
+        "title": "Legacy Bible data",
+        "description": "Return the legacy Bible reader data constants (book abbreviations, names, chapter counts).",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "legacy-data",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      },
+      {
+        "name": "discord_guild_join",
+        "title": "Discord bot install landing",
+        "description": "Branded welcome page shown after adding the Discord bot. GET endpoint.",
+        "input_schema": { "type": "object", "properties": {} },
+        "handler": "discordGuildJoin",
+        "annotations": { "read_only_hint": true, "destructive_hint": false, "idempotent_hint": true }
+      }
+    ]
+  }
 }
