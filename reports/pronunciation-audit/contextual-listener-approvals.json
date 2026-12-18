@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 19,
+  "batch": 20,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 109,
+  "approved_sample_count": 111,
   "entries": [
     {
       "word": "a",
@@ -1222,34 +1222,61 @@
       "reference": "Genesis 34:1",
       "text": "And Dinah the daughter of Leah, which she bare unto Jacob.",
       "context": "Biblical proper name",
-      "ipa": null,
+      "ipa": "ˈdaɪnə",
       "source": "https://en.wiktionary.org/wiki/Dinah",
-      "ipa_note": "Wiktionary /ˈdaɪnə/ matches p10; listener confirmed original spelling for both Dinah and Perizzites after explicit clarification. Bypass active IPA; preserve p10. No acoustic IPA inferred.",
-      "method": "original-spelling",
+      "ipa_note": "User expressly superseded the original-spelling selection with exact legacy p10 /ˈdaɪnə/. This agrees with Wiktionary for Dinah.",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval."
     },
     {
       "word": "perizzites",
       "reference": "Genesis 34:30",
       "text": "Among the Canaanites and the Perizzites.",
       "context": "plural Biblical people name",
-      "ipa": null,
+      "ipa": "ˈpɜːɪzzaɪtɪs",
       "source": "https://en.wiktionary.org/wiki/Perizzite",
-      "ipa_note": "No English IPA found on Wiktionary. Listener confirmed original spelling instead of exact legacy p10 /ˈpɜːɪzzaɪtɪs/. Bypass active IPA, preserve p10; singular requires separate comparison. No new IPA inferred.",
-      "method": "original-spelling",
+      "ipa_note": "User expressly superseded the original-spelling selection with exact legacy p10 /ˈpɜːɪzzaɪtɪs/. No English IPA was found on Wiktionary; this is an explicitly user-selected legacy p10 reading, not Wiktionary-verified.",
+      "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval."
     },
     {
       "word": "perizzite",
       "reference": "Genesis 13:7",
       "text": "And the Canaanite and the Perizzite dwelled then in the land.",
       "context": "singular Biblical people name",
-      "ipa": null,
+      "ipa": "ˈpɜːɪzaɪt",
       "source": "https://en.wiktionary.org/wiki/Perizzite",
-      "ipa_note": "No English IPA found on Wiktionary. Listener selected original spelling instead of exact legacy p10 /ˈpɜːɪzaɪt/. Bypass active IPA and preserve p10; singular and plural now both original by separate approvals.",
-      "method": "original-spelling",
+      "ipa_note": "User expressly superseded the original-spelling selection with exact legacy p10 /ˈpɜːɪzaɪt/. No English IPA was found on Wiktionary; this is an explicitly user-selected legacy p10 reading, not Wiktionary-verified.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval."
+    },
+    {
+      "word": "clave",
+      "reference": "Genesis 22:3",
+      "text": "And clave the wood for the burnt offering.",
+      "context": "split wood",
+      "ipa": "kleɪv",
+      "source": "https://en.wiktionary.org/wiki/clave",
+      "ipa_note": "User first selected original spelling, then explicitly superseded that choice with p10. Exact p10 /kleɪv/ matches Wiktionary archaic past of cleave in both senses.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "clave",
+      "reference": "Ruth 1:14",
+      "text": "And Orpah kissed her mother in law; but Ruth clave unto her.",
+      "context": "clung or adhered to",
+      "ipa": "kleɪv",
+      "source": "https://en.wiktionary.org/wiki/clave",
+      "ipa_note": "User first selected original spelling, then explicitly superseded that choice with p10. Exact p10 /kleɪv/ matches Wiktionary archaic past of cleave in both senses.",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
     }
@@ -1272,26 +1299,26 @@
         "John 3:21"
       ]
     },
-    "clave": {
+    "cleave": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/clave",
+      "source": "https://en.wiktionary.org/wiki/cleave",
       "candidates": [
         null,
-        "kleɪv"
+        "ˈkliːv"
       ],
-      "note": "Wiktionary archaic past of cleave /kleɪv/ includes Genesis 22:3 and Ruth 1:14. Matches p10. Compare split and adhere contexts."
+      "note": "Wiktionary English IPA shared by both cut and adhere senses. No direct p10 pin."
     }
   },
   "scope_classification": {
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 99,
-  "approved_original_sample_count": 10,
+  "approved_ipa_sample_count": 104,
+  "approved_original_sample_count": 7,
   "pending_next_batch": [
-    "clave (original vs Wiktionary /kleɪv/; matches p10; test split wood and clung to person separately)"
+    "cleave (original vs Wiktionary /ˈkliːv/ in cut and adhere contexts)"
   ],
-  "partial_batch": 20,
+  "partial_batch": 21,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   }

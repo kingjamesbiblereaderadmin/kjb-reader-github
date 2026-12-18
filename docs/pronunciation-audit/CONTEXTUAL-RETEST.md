@@ -2,7 +2,7 @@
 
 2026-12-19: user reset the permanent approval list and retired all old respelling approvals. The historical list remains available in Git at 77b616a1175013d2889346aa1ced73cd0c5b16e8; it is not active. The p10 snapshot and bundled baseline remain byte-for-byte unchanged.
 
-Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Nineteen complete SSML batches contain 109 distinct listener-approved word/context samples (99 explicit IPA and ten original-spelling selections); batch 20 clave comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
+Canonical approval register: `reports/pronunciation-audit/contextual-listener-approvals.json`. Twenty complete SSML batches contain 111 distinct listener-approved word/context samples (104 explicit IPA and seven original-spelling selections); batch 21 cleave comparison pending. Use only Wiktionary pronunciation evidence, explicitly distinguish derived inflections, and add future approvals only after listening to actual SSML with original spelling. No new guessed respellings. Azure Ryan Dragon HD listening approval is not native-device listening approval.
 
 Azure wraps original words with IPA phoneme tags. Apple Watch, TV and Vision use the equivalent AVSpeechSynthesisIPANotationAttribute on the original word using the same rule list; the device voice remains offline. Unreviewed p10 readings stay a legacy runtime fallback, not approved entries. Do not remove the immutable baseline or existing clips. Ambiguous senses without a matching rule need additional occurrence review.
 
@@ -34,8 +34,10 @@ Batch 16 complete: shalt. Listener selected exact Wiktionary /ʃælt/ in both co
 
 Batch 17 complete: wilt. Listener selected exact Wiktionary /wɪlt/ in both contexts. No direct p10 pin.
 
-Batch 18 complete: listener explicitly confirmed original spelling for both Dinah and Perizzites, bypassing the active p10 pins while preserving the baseline. Dinah Wiktionary /ˈdaɪnə/ matches p10; Perizzites has no English IPA found on Wiktionary, and the existing legacy p10 /ˈpɜːɪzzaɪtɪs/ is not newly approved.
+Batch 18 complete, latest selection supersedes original spelling: Dinah /ˈdaɪnə/ and Perizzites /ˈpɜːɪzzaɪtɪs/ use exact p10 IPA by explicit listener request. Dinah matches Wiktionary. No English IPA found for Perizzites on Wiktionary; record as user-selected legacy p10, not source-verified.
 
-Batch 19 complete: singular Perizzite original spelling selected instead of legacy p10 /ˈpɜːɪzaɪt/. Singular and plural independently approved. Keep both p10 entries in immutable backup.
+Batch 19 complete, latest selection supersedes original spelling: singular Perizzite /ˈpɜːɪzaɪt/ uses exact p10 at explicit listener request. No English IPA found on Wiktionary; this is legacy p10, not source-verified.
 
-Batch 20 pending: clave. Wiktionary archaic past of cleave /kleɪv/ matches p10. Test Genesis 22:3 (split wood) and Ruth 1:14 (clung to).
+Batch 20 complete: clave. User superseded original-spelling selection with exact p10 /kleɪv/ for both tested senses, matching Wiktionary.
+
+Batch 21 pending: cleave. Compare original and Wiktionary /ˈkliːv/ in cut and adhere contexts.
