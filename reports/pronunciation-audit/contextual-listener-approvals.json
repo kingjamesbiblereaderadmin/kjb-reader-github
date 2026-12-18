@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "batch": 30,
+  "batch": 31,
   "source_verified": false,
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 126,
+  "approved_sample_count": 127,
   "entries": [
     {
       "word": "a",
@@ -1480,6 +1480,22 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "contemned",
+      "reference": "Psalms 107:11",
+      "text": "Because they rebelled against the words of God, and contemned the counsel of the most High.",
+      "context": "past tense verb, regard with contempt",
+      "ipa": null,
+      "source": "https://en.wiktionary.org/wiki/contemned",
+      "component_sources": [
+        "https://en.wiktionary.org/wiki/contemn",
+        "https://en.wiktionary.org/wiki/-ed"
+      ],
+      "ipa_note": "Listener chose original spelling rather than Wiktionary-derived /kənˈtɛmd/. No explicit IPA or respelling for contemned.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -1500,18 +1516,19 @@
         "John 3:21"
       ]
     },
-    "contemned": {
+    "contemneth": {
       "status": "listener-comparison-pending",
-      "source": "https://en.wiktionary.org/wiki/contemned",
+      "source": "https://en.wiktionary.org/wiki/contemneth",
       "component_sources": [
         "https://en.wiktionary.org/wiki/contemn",
-        "https://en.wiktionary.org/wiki/-ed"
+        "https://en.wiktionary.org/wiki/-eth"
       ],
       "candidates": [
         null,
-        "kənˈtɛmd"
+        "kənˈtɛmɪθ",
+        "kənˈtɛməθ"
       ],
-      "note": "Past participle derived from Wiktionary root /kənˈtɛm/ + voiced past-tense /d/. No direct IPA listed; test Psalms 107:11."
+      "note": "No direct IPA; candidates combine the Wiktionary root with the two listed modern English archaic suffix pronunciations. Silent n in root retained in derived candidates. Test Ezekiel 21:10."
     }
   },
   "scope_classification": {
@@ -1519,11 +1536,11 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 104,
-  "approved_original_sample_count": 22,
+  "approved_original_sample_count": 23,
   "pending_next_batch": [
-    "contemned (original spelling vs Wiktionary-derived /kənˈtɛmd/)"
+    "contemneth (original spelling vs Wiktionary-derived /kənˈtɛmɪθ/ and /kənˈtɛməθ/)"
   ],
-  "partial_batch": 31,
+  "partial_batch": 32,
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },
