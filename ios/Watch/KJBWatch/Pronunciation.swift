@@ -87,7 +87,26 @@ enum Pronunciation {
         ("deserts", "dɪˈzɜːts", "\\btheir\\s+$", ""),
         ("desert", "ˈdɛzət", "", ""),
         ("tear", "tɛə", "", ""),
-        ("tears", "tɪəz", "", "")
+        ("tears", "tɪəz", "", ""),
+        ("bade", "beɪd", "", ""),
+        ("blessed", "blɛst", "\\b(?:have|hast|has|hath|had|having)\\s+(?:(?:not|already|also|thus)\\s+)?$", ""),
+        ("blessed", "ˈblɛsɪd", "\\b(?:a|an|the|most|thy|my|his|her|our|your|be|am|is|are|art|was|were|being)\\s*$", ""),
+        ("blessed", "ˈblɛsɪd", "", "^\\s*(?:be|is|are|art|shall|shalt|of|above|for|in|with)\\b"),
+        ("blessed", "ˈblɛsɪd", "\\bcall(?:ed)?\\s+(?:me|us|them|him|her|you|thee)\\s*$", ""),
+        ("blessed", "blɛst", "", ""),
+        ("blessedness", "ˈblɛsɪdnɪs", "", ""),
+        ("bough", "baʊ", "", ""),
+        ("boughs", "baʊz", "", ""),
+        ("bow", "baʊ", "", "^\\s+(?:down|myself|yourselves|yourself|thyself|himself|themselves|thine ear|thy heavens|(?:my|the) knees?)\\b"),
+        ("bow", "bəʊ", "", "^\\s+and\\s+(?:arrows|spear|shield|lance)\\b"),
+        ("bow", "bəʊ", "\\b(?:bent|battle|deceitful|my|his|her|their|thy|our|your|the|a|this|that|with|whose|by|on)\\s+$", ""),
+        ("bow", "baʊ", "", "^\\s+(?:unto|to|before)\\b"),
+        ("bow", "baʊ", "", ""),
+        ("bowed", "baʊd", "", ""),
+        ("boweth", "ˈbaʊɪθ", "", ""),
+        ("bowing", "ˈbəʊɪŋ", "", "^\\s+wall\\b"),
+        ("bowing", "ˈbaʊɪŋ", "", ""),
+        ("bows", "bəʊz", "", "")
     ]
     private static let approvedWords = Set(approvedRules.map { $0.word })
     private static func approvedIPA(_ word: String, _ before: String, _ after: String) -> String? {

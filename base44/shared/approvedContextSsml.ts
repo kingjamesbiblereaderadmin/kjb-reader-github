@@ -187,6 +187,120 @@ export const APPROVED_IPA_RULES = [
     "ipa": "tɪəz",
     "before": "",
     "after": ""
+  },
+  {
+    "word": "bade",
+    "ipa": "beɪd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "blessed",
+    "ipa": "blɛst",
+    "before": "\\b(?:have|hast|has|hath|had|having)\\s+(?:(?:not|already|also|thus)\\s+)?$",
+    "after": ""
+  },
+  {
+    "word": "blessed",
+    "ipa": "ˈblɛsɪd",
+    "before": "\\b(?:a|an|the|most|thy|my|his|her|our|your|be|am|is|are|art|was|were|being)\\s*$",
+    "after": ""
+  },
+  {
+    "word": "blessed",
+    "ipa": "ˈblɛsɪd",
+    "before": "",
+    "after": "^\\s*(?:be|is|are|art|shall|shalt|of|above|for|in|with)\\b"
+  },
+  {
+    "word": "blessed",
+    "ipa": "ˈblɛsɪd",
+    "before": "\\bcall(?:ed)?\\s+(?:me|us|them|him|her|you|thee)\\s*$",
+    "after": ""
+  },
+  {
+    "word": "blessed",
+    "ipa": "blɛst",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "blessedness",
+    "ipa": "ˈblɛsɪdnɪs",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "bough",
+    "ipa": "baʊ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "boughs",
+    "ipa": "baʊz",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "bow",
+    "ipa": "baʊ",
+    "before": "",
+    "after": "^\\s+(?:down|myself|yourselves|yourself|thyself|himself|themselves|thine ear|thy heavens|(?:my|the) knees?)\\b"
+  },
+  {
+    "word": "bow",
+    "ipa": "bəʊ",
+    "before": "",
+    "after": "^\\s+and\\s+(?:arrows|spear|shield|lance)\\b"
+  },
+  {
+    "word": "bow",
+    "ipa": "bəʊ",
+    "before": "\\b(?:bent|battle|deceitful|my|his|her|their|thy|our|your|the|a|this|that|with|whose|by|on)\\s+$",
+    "after": ""
+  },
+  {
+    "word": "bow",
+    "ipa": "baʊ",
+    "before": "",
+    "after": "^\\s+(?:unto|to|before)\\b"
+  },
+  {
+    "word": "bow",
+    "ipa": "baʊ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "bowed",
+    "ipa": "baʊd",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "boweth",
+    "ipa": "ˈbaʊɪθ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "bowing",
+    "ipa": "ˈbəʊɪŋ",
+    "before": "",
+    "after": "^\\s+wall\\b"
+  },
+  {
+    "word": "bowing",
+    "ipa": "ˈbaʊɪŋ",
+    "before": "",
+    "after": ""
+  },
+  {
+    "word": "bows",
+    "ipa": "bəʊz",
+    "before": "",
+    "after": ""
   }
 ] as const;
 const approvedWords = new Set<string>(APPROVED_IPA_RULES.map(rule => rule.word));
