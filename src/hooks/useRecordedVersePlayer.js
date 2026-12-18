@@ -9,6 +9,8 @@ export default function useRecordedVersePlayer() {
   const [state, setState] = useState({ phase: 'idle' });
   const [rate, setRate] = useState(1);
   const rateRef = useRef(1);
+  const sequence = useRef(null);
+  const [queue, setQueue] = useState(null);
   const clear = useCallback(() => {
     generation.current++;
     pending.current?.abort();
@@ -19,17 +21,20 @@ export default function useRecordedVersePlayer() {
   useEffect(() => {
     const audio = audioRef.current;
     return () => {
+      sequence.current = null;
       clear();
       if (audio && audio !== audioRef.current) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
     };
   }, [clear]);
 
   const stop = useCallback(() => {
+    sequence.current = null;
+    setQueue(null);
     clear();
     setState({ phase: 'idle' });
   }, [clear]);
 
-  const play = async row => {
+  const playRecording = async row => {
     clear();
     const id = generation.current;
     const request = new AbortController();
@@ -62,6 +67,37 @@ export default function useRecordedVersePlayer() {
     }
   };
 
+  const play = row => {
+    sequence.current = null;
+    setQueue(null);
+    return playRecording(row);
+  };
+
+  const playAll = rows => {
+    if (!rows.length) return;
+    sequence.current = { rows: [...rows], index: 0 };
+    setQueue({ index: 0, total: rows.length, active: true });
+    return playRecording(rows[0]);
+  };
+
+  const advance = () => {
+    const current = sequence.current;
+    if (!current) return;
+    const index = current.index + 1;
+    if (index >= current.rows.length) {
+      sequence.current = null;
+      setQueue({ index: current.index, total: current.rows.length, active: false });
+      return;
+    }
+    current.index = index;
+    setQueue({ index, total: current.rows.length, active: true });
+    return playRecording(current.rows[index]);
+  };
+
+  const ended = () => {
+    if (audioRef.current?.ended) advance();
+  };
+
   const changeRate = next => {
     rateRef.current = next;
     setRate(next);
@@ -71,5 +107,5 @@ export default function useRecordedVersePlayer() {
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
       ? { ...current, message: 'The saved audio could not be played. Try looking it up again.' } : current);
   };
-  return { audioRef, state, rate, play, stop, changeRate, mediaError };
+  return { audioRef, state, rate, play, playAll, queue, next: advance, ended, stop, changeRate, mediaError };
 }
