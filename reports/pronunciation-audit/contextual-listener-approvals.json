@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1804,
+  "approved_sample_count": 1833,
   "entries": [
     {
       "word": "a",
@@ -18525,6 +18525,238 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "candle",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "candles",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "candlestick",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "candlesticks",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "cane",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "canker",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "cankered",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "cankerworm",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "cannot",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "canst",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "captain",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "captains",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "captive",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "captives",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "captivity",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carbuncle",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carbuncles",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carcase",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "care",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "cared",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "careful",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carefully",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carefulness",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "careless",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carelessly",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "cares",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "caring",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carnal",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 2 contextual approval"
     }
   ],
   "occurrence_review": {
@@ -18563,8 +18795,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 161,
-  "approved_original_sample_count": 1474,
+  "approved_ipa_sample_count": 166,
+  "approved_original_sample_count": 1667,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],

@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-19",
+  "status": "listener-approved",
+  "method": "Contextual pronunciation only. Two chapters per chat.",
+  "chapters": [
+    {
+      "chapter": 27,
+      "range": "1–46",
+      "decisions": [
+        [
+          "1",
+          "Ryan → Thomas Isaac → Ryan → Thomas Esau",
+          "Frail call and attentive response"
+        ],
+        [
+          "2–4",
+          "Ryan → Thomas Isaac",
+          "Solemn request"
+        ],
+        [
+          "5",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "6–10",
+          "Ryan → Sonia Rebekah",
+          "Urgent instructions. Sonia retains Isaac’s quoted words in verse 7."
+        ],
+        [
+          "11–12",
+          "Ryan → Thomas Jacob",
+          "Apprehensive"
+        ],
+        [
+          "13",
+          "Ryan → Sonia Rebekah",
+          "Resolute"
+        ],
+        [
+          "14–17",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "18",
+          "Ryan → Thomas Jacob → Ryan → Thomas Isaac",
+          "Call and questioning reply"
+        ],
+        [
+          "19",
+          "Ryan → Thomas Jacob",
+          "Insistent"
+        ],
+        [
+          "20",
+          "Ryan → Thomas Isaac → Ryan → Thomas Jacob",
+          "Suspicion and explanation"
+        ],
+        [
+          "21–22",
+          "Ryan → Thomas Isaac in each verse",
+          "Testing and doubtful"
+        ],
+        [
+          "23",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "24",
+          "Ryan → Thomas Isaac → Ryan → Thomas Jacob",
+          "Question and answer"
+        ],
+        [
+          "25",
+          "Ryan → Thomas Isaac → Ryan",
+          "Request then narration"
+        ],
+        [
+          "26–27",
+          "Ryan → Thomas Isaac in each verse",
+          "Tender then solemn"
+        ],
+        [
+          "28–29",
+          "Thomas Isaac",
+          "Formal blessing"
+        ],
+        [
+          "30–31",
+          "Ryan → Thomas Esau in 31",
+          "Return and expectant request"
+        ],
+        [
+          "32",
+          "Ryan → Thomas Isaac → Ryan → Thomas Esau",
+          "Question and identification"
+        ],
+        [
+          "33",
+          "Ryan → Thomas Isaac",
+          "Trembling"
+        ],
+        [
+          "34",
+          "Ryan → Thomas Esau",
+          "Distressed plea"
+        ],
+        [
+          "35",
+          "Ryan → Thomas Isaac",
+          "Grave"
+        ],
+        [
+          "36",
+          "Ryan → Thomas Esau → Ryan → Thomas Esau",
+          "Bitter then pleading"
+        ],
+        [
+          "37",
+          "Ryan → Thomas Isaac",
+          "Sorrowful"
+        ],
+        [
+          "38",
+          "Ryan → Thomas Esau → Ryan",
+          "Pleading then weeping"
+        ],
+        [
+          "39–40",
+          "Ryan → Thomas Isaac",
+          "Solemn pronouncement"
+        ],
+        [
+          "41",
+          "Ryan → Thomas Esau",
+          "Internal threat"
+        ],
+        [
+          "42–45",
+          "Ryan → Sonia Rebekah",
+          "Urgent warning"
+        ],
+        [
+          "46",
+          "Ryan → Sonia Rebekah",
+          "Distressed appeal"
+        ]
+      ]
+    },
+    {
+      "chapter": 28,
+      "range": "1–22",
+      "decisions": [
+        [
+          "1–4",
+          "Ryan → Thomas Isaac",
+          "Charge then blessing"
+        ],
+        [
+          "5–9",
+          "Ryan",
+          "Reported speech stays with Ryan in verse 6"
+        ],
+        [
+          "10–12",
+          "Ryan",
+          "Journey then vision"
+        ],
+        [
+          "13–15",
+          "Ryan → Elliot LORD",
+          "Solemn promise and reassurance"
+        ],
+        [
+          "16",
+          "Ryan → Thomas Jacob",
+          "Wonder"
+        ],
+        [
+          "17",
+          "Ryan → Thomas Jacob",
+          "Fear and awe"
+        ],
+        [
+          "18–19",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "20–22",
+          "Ryan → Thomas Jacob",
+          "Solemn vow"
+        ]
+      ]
+    }
+  ],
+  "pending": [
+    "Genesis 25:1–11 explicit approval",
+    "Genesis 26:7 hypothetical quote specific speaker decision"
+  ],
+  "runtime_integration": false,
+  "production_revoicing": false,
+  "pce_independently_verified": false
+}
