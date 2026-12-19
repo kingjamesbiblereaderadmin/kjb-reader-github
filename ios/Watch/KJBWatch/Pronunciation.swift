@@ -80,6 +80,7 @@ enum Pronunciation {
         ("wound", "wuːnd", "", ""),
         ("desert", "dɪˈzɜːt", "\\btheir\\s+$", ""),
         ("deserts", "dɪˈzɜːts", "\\btheir\\s+$", ""),
+        ("deserts", "ˈdɛzəts", "", ""),
         ("desert", "ˈdɛzət", "", ""),
         ("tear", "tɛə", "", ""),
         ("tears", "tɪəz", "", ""),
