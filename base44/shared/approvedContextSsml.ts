@@ -2,6 +2,12 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"cloth","ipa":"klɒθ","before":"","after":""},
+  {"word":"clothe","ipa":"kləʊð","before":"","after":""},
+  {"word":"clothed","ipa":"kləʊðd","before":"","after":""},
+  {"word":"clothes","ipa":"kləʊðz","before":"","after":""},
+  {"word":"clothing","ipa":"ˈkləʊðɪŋ","before":"","after":""},
+  {"word":"cloths","ipa":"klɒθs","before":"","after":""},
   {"word":"blessed","ipa":"blɛst","before":"\\b(?:all families of the earth|all the nations of the earth)\\s+(?:shall\\s+)?be\\s+$","after":""},
   {"word":"beloved","ipa":"bɪˈlʌvɪd","before":"\\band her\\s+$","after":"^,\\s+which was not beloved\\b"},
   {"word":"beloved","ipa":"bɪˈlʌvɪd","before":"\\band her beloved,\\s+which was not\\s+$","after":""},
