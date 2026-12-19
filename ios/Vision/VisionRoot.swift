@@ -409,7 +409,6 @@ private struct VisionSearchField: View {
                 .textFieldStyle(.roundedBorder)
                 .visionAppFont(17)
                 .focused($focused)
-                .onTapGesture { focused = true }
                 .submitLabel(.search)
                 .onSubmit { focused = false; submit() }
             Button("Search") {
@@ -420,7 +419,6 @@ private struct VisionSearchField: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .defaultFocus($focused, false)
         .onChange(of: draft.dismissRequest) { _ in focused = false }
         .onDisappear { focused = false }
     }
