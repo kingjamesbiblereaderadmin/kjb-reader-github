@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1610,
+  "approved_sample_count": 1616,
   "entries": [
     {
       "word": "a",
@@ -16492,6 +16492,60 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "All 27 PCE occurrences in 26 verses classified: fastening clothing or weapons, preparing oneself, literal or figurative; same pronunciation."
+    },
+    {
+      "word": "girded",
+      "reference": null,
+      "ipa": "ˈɡɜːdɪd",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA approved; 33 PCE occurrences classified."
+    },
+    {
+      "word": "girdedst",
+      "reference": null,
+      "ipa": "ˈɡɜːdɪdst",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA approved; 1 PCE occurrences classified."
+    },
+    {
+      "word": "girdeth",
+      "reference": null,
+      "ipa": "ˈɡɜːdɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA approved; 4 PCE occurrences classified."
+    },
+    {
+      "word": "girding",
+      "reference": null,
+      "ipa": "ˈɡɜːdɪŋ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA approved; 2 PCE occurrences classified."
+    },
+    {
+      "word": "girdle",
+      "reference": null,
+      "ipa": "ˈɡɜːdəl",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA approved; 38 PCE occurrences classified."
+    },
+    {
+      "word": "girdles",
+      "reference": null,
+      "ipa": "ˈɡɜːdəlz",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA approved; 6 PCE occurrences classified."
     }
   ],
   "occurrence_review": {
@@ -16530,7 +16584,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 162,
+  "approved_ipa_sample_count": 168,
   "approved_original_sample_count": 1448,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
