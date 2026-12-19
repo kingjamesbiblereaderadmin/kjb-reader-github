@@ -634,7 +634,17 @@
       "source": "https://en.wiktionary.org/wiki/chamois",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ],
+      "tested_variants": [
+        "original",
+        "ˈʃæmwɑː",
+        "ˈʃæmi"
+      ],
+      "approval_note": "Fast batch 2 retest: selected IPA; supersedes earlier respelling where applicable."
     },
     {
       "word": "chapiter",
@@ -646,7 +656,18 @@
       "ipa_note": "British non-rhotic adaptation of the Wiktionary rhotic entry /ˈtʃæpɪtɚ/; not an independently listed RP IPA.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa",
+        "respelling"
+      ],
+      "tested_variants": [
+        "original",
+        "ˈtʃæpɪtə",
+        "Chappiter"
+      ],
+      "approval_note": "Fast batch 2 retest: selected IPA; supersedes earlier respelling where applicable."
     },
     {
       "word": "chapiters",
@@ -658,7 +679,18 @@
       "ipa_note": "Derived plural of the non-rhotic chapiter adaptation.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa",
+        "respelling"
+      ],
+      "tested_variants": [
+        "original",
+        "ˈtʃæpɪtəz",
+        "Chappiters"
+      ],
+      "approval_note": "Fast batch 2 retest: selected IPA; supersedes earlier respelling where applicable."
     },
     {
       "word": "chaste",
