@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 663,
+  "approved_sample_count": 664,
   "entries": [
     {
       "word": "a",
@@ -6971,6 +6971,16 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "First Dragon HD contextual IPA candidate approved."
+    },
+    {
+      "word": "heaviness",
+      "reference": "Proverbs 10:1",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD contextual original preferred."
     }
   ],
   "occurrence_review": {
@@ -7010,7 +7020,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 532,
+  "approved_original_sample_count": 533,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
