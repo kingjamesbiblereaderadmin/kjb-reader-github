@@ -1,0 +1,9 @@
+{
+  "word": "sheweth",
+  "ipa": "ˈʃəʊəθ",
+  "reference": "Psalm 147:19",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "listenerApproved": true,
+  "supersedes": "showeth alias",
+  "scope": "all occurrences intended; runtime verification pending"
+}
