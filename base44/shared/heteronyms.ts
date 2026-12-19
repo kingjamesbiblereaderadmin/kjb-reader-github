@@ -49,7 +49,6 @@ export const RESPELL: Record<string, string> = {
   // Keep the "mark" stem distinct from "make", including through the proxy.
   marketh: 'mahr-keth',
   // Unambiguous tokens also carry IPA through both direct Azure and the proxy.
-  maketh: 'maykith',
   imputeth: 'impyootith',
 };
 

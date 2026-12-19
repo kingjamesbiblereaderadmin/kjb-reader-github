@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 641,
+  "approved_sample_count": 643,
   "entries": [
     {
       "word": "a",
@@ -813,7 +813,7 @@
       "source": "https://en.wiktionary.org/wiki/scourge",
       "ipa_note": "Derived from RP scourge plus -eth; no separate IPA.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
       "approved_on": "2026-12-19"
     },
@@ -974,7 +974,7 @@
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19"
     },
     {
@@ -986,7 +986,7 @@
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19"
     },
     {
@@ -998,7 +998,7 @@
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19"
     },
     {
@@ -1010,7 +1010,7 @@
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19"
     },
     {
@@ -1070,7 +1070,7 @@
       "source": "https://en.wiktionary.org/wiki/doeth",
       "ipa_note": "Exact Wiktionary IPA, chosen as option 2 in isolated-word test over original spelling and /ˈduːəθ/. Prior verse samples were not separately listener-approved; only isolated pronunciation approved. Use exact IPA on original word, bypass legacy do-ith respell.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19"
     },
     {
@@ -4641,7 +4641,7 @@
       "reference": "Psalm 23:2",
       "ipa": "ˈmeɪkɪθ",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "source": null
     },
@@ -4650,7 +4650,7 @@
       "reference": "Proverbs 10:4",
       "ipa": "ˈmeɪkɪθ",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "source": null
     },
@@ -6671,6 +6671,106 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Correct in contextual Dragon HD SSML per listener; isolated reading not preferred."
+    },
+    {
+      "word": "scourgeth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "doeth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "hast",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "taketh",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "maketh",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "fast",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "fell",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "fat",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "fats",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "finer",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
     }
   ],
   "occurrence_review": {
@@ -6710,7 +6810,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 505,
+  "approved_original_sample_count": 515,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
