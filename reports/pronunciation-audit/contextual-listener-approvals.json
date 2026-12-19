@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1623,
+  "approved_sample_count": 1624,
   "entries": [
     {
       "word": "a",
@@ -372,7 +372,9 @@
       "source": "https://en.wiktionary.org/wiki/desert",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "desert",
@@ -383,7 +385,9 @@
       "source": "https://en.wiktionary.org/wiki/desert",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "deserts",
@@ -394,7 +398,9 @@
       "source": "https://en.wiktionary.org/wiki/desert",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "tear",
@@ -1207,7 +1213,9 @@
       "ipa_note": "Exact Wiktionary IPA selected as option 3 in both contextual comparisons; user explicitly corrected the earlier selection of option 2 before commit. Doeth /ˈduːɪθ/ remains separately approved (different unstressed vowel); no unapproved change to doeth. Replaces legacy do-est runtime fallback; p10 unchanged.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "doest",
@@ -1219,7 +1227,9 @@
       "ipa_note": "Exact Wiktionary IPA selected as option 3 in both contextual comparisons; user explicitly corrected the earlier selection of option 2 before commit. Doeth /ˈduːɪθ/ remains separately approved (different unstressed vowel); no unapproved change to doeth. Replaces legacy do-est runtime fallback; p10 unchanged.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "doth",
@@ -1255,7 +1265,9 @@
       "ipa_note": "Exact Wiktionary Received Pronunciation /dʌst/, selected as option 2 rather than original spelling in both verse comparisons; Northern English /dʊst/ was not tested. No direct p10 IPA pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "dost",
@@ -1267,7 +1279,9 @@
       "ipa_note": "Exact Wiktionary Received Pronunciation /dʌst/, selected as option 2 rather than original spelling in both verse comparisons; Northern English /dʊst/ was not tested. No direct p10 IPA pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "didst",
@@ -1279,7 +1293,9 @@
       "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "didst",
@@ -1291,7 +1307,9 @@
       "ipa_note": "Exact Wiktionary /dɪdst/ chosen as preferred option 2 (listener: I think second) rather than original or /dɪtst/. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "shalt",
@@ -1352,7 +1370,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval."
+      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval.",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "perizzites",
@@ -4727,7 +4747,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "ephah",
@@ -4736,7 +4758,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "marketh",
@@ -4842,7 +4866,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending.",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "erred",
@@ -4852,7 +4878,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending.",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "ye",
@@ -4882,7 +4910,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending.",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "eschewed",
@@ -4892,7 +4922,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending.",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "escheweth",
@@ -4902,7 +4934,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending.",
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "ensign",
@@ -4911,7 +4945,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "ensigns",
@@ -4920,7 +4956,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 4 IPA retained after listener approval.",
+      "last_retest_on": "2026-12-19"
     },
     {
       "word": "endeavour",
@@ -16734,6 +16772,16 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "December 19 listening approval; full contextual review pending."
+    },
+    {
+      "word": "deserts",
+      "reference": "Isaiah 48:21",
+      "context": "wilderness plural; five occurrences",
+      "ipa": "ˈdɛzəts",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
     }
   ],
   "occurrence_review": {
@@ -16772,7 +16820,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 153,
+  "approved_ipa_sample_count": 154,
   "approved_original_sample_count": 1470,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
