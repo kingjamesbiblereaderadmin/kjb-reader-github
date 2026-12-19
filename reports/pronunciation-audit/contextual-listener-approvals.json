@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2519,
+  "approved_sample_count": 2527,
   "entries": [
     {
       "word": "a",
@@ -24909,6 +24909,78 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "abode",
+      "reference": "Genesis 29:14",
+      "text": "And he abode with him the space of a month.",
+      "context": "past verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "abode",
+      "reference": "2 Kings 19:27",
+      "text": "But I know thy abode, and thy going out, and thy coming in.",
+      "context": "noun",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "abodest",
+      "reference": "Judges 5:16",
+      "text": "Why abodest thou among the sheepfolds, to hear the bleatings of the flocks?",
+      "context": "past verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "accord",
+      "reference": "Acts 2:1",
+      "text": "They were all with one accord in one place.",
+      "context": "noun",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "according",
+      "reference": "Isaiah 59:18",
+      "text": "According to their deeds, accordingly he will repay.",
+      "context": "preposition",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "accordingly",
+      "reference": "Isaiah 59:18",
+      "text": "According to their deeds, accordingly he will repay.",
+      "context": "adverb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "affection",
+      "reference": "Colossians 3:2",
+      "text": "Set your affection on things above.",
+      "context": "noun",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "affections",
+      "reference": "Galatians 5:24",
+      "text": "And they that are Christ's have crucified the flesh with the affections and lusts.",
+      "context": "noun",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -24948,7 +25020,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2241,
+  "approved_original_sample_count": 2249,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
