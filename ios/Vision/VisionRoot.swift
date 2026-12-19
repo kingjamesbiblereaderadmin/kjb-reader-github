@@ -25,10 +25,17 @@ struct VisionRoot: View {
     @State private var openingBook: String?
 
     private func openMenu(_ item: VisionPage) {
-        openingPage = item
-        pauseForMenu()
-        withAnimation(.easeInOut(duration: 0.35)) { page = item }
+        guard page != item else { return }
+        let wasReading = page == nil
+        page = item
         openingPage = nil
+        if wasReading {
+            Task { @MainActor in
+                await Task.yield()
+                guard page != nil else { return }
+                pauseForMenu()
+            }
+        }
     }
 
     private func chooseBook(_ selected: BookInfo) {
@@ -129,6 +136,7 @@ struct VisionRoot: View {
                 .frame(width: 280)
                 Divider()
                 ZStack {
+                    if page == nil {
                     Group {
                     if let book, openingBook == book.abbr {
                         VisionLoading(message: "Loading \(book.name) chapters…")
@@ -181,15 +189,12 @@ struct VisionRoot: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(.easeInOut(duration: 0.25), value: book?.abbr)
                 .animation(.easeInOut(duration: 0.25), value: testament)
-                    .opacity(page == nil ? 1 : 0)
-                    .allowsHitTesting(page == nil)
-                    .accessibilityHidden(page != nil)
-
-                    if let item = page {
+                    .transition(.identity)
+                    } else if let item = page {
                         Group {
                             switch item {
                             case .search: VisionSearchView { picked in
-                                withAnimation(.easeInOut(duration: 0.35)) {
+                                withAnimation(.easeOut(duration: 0.15)) {
                                     page = nil
                                     book = nil
                                     testament = nil
@@ -203,7 +208,7 @@ struct VisionRoot: View {
                             }
                         }
                         .environment(\.visionPanelClose, {
-                            withAnimation(.easeInOut(duration: 0.35)) { page = nil }
+                            withAnimation(.easeOut(duration: 0.15)) { page = nil }
                         })
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .id(item)
@@ -212,7 +217,7 @@ struct VisionRoot: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-                .animation(.easeInOut(duration: 0.35), value: page)
+                .animation(.easeOut(duration: 0.15), value: page)
 
             }
             .navigationTitle("KJB Reader")
@@ -1223,7 +1228,7 @@ struct VisionReader: View {
                 if speech.active && !speech.playing {
                     guard resumeTask == nil else { return }
                     let key = chapterKey
-                    withAnimation(.easeInOut(duration: 0.35)) {
+                    withAnimation(.easeOut(duration: 0.15)) {
                         switch speech.spoken {
                         case .verse(let n), .heading(let n):
                             if isPsalm119 { visibleStanza = ((n - 1) / 8) * 8 + 1 }
