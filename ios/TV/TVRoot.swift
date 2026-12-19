@@ -979,7 +979,6 @@ private struct TVReader: View {
             // chapters such as Psalm 119 to steal the remote from Play.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 focusedControl = "listen-play"
-                if let chosen = highlightVerse { focusedVerse = chosen }
             }
             // Owner 2026-12-04: coming from a title page with Continue on, the
             // chapter speaks by itself rather than waiting for Play. Only once:
@@ -1008,17 +1007,18 @@ private struct TVReader: View {
             readVerse = nil
             manualVerse = nil
             focusedControl = "listen-play"
+            let landing = place
+            DispatchQueue.main.async {
+                guard place == landing else { return }
+                focusedControl = "listen-play"
+            }
         }
         .onAppear {
             laidOut = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { laidOut = true }
             // Owner 2026-12-04: focus is taken again once the page is shown, so
             // the first press is never swallowed while the page is being laid out.
-            // Explicit default focus on the Play button handles the initial
-            // landing; only search results need to move focus to a chosen verse.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                if let chosen = highlightVerse { focusedVerse = chosen }
-            }
+            // Search scrolling is independent of remote focus.
         }
         .opacity(laidOut ? 1 : 0)
         .onChange(of: laidOut) { ready in
@@ -1034,12 +1034,7 @@ private struct TVReader: View {
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
-        .onChange(of: speech.active) { active in
-            if active && focusedControl == nil {
-                focusedControl = "listen-play"
-            }
-        }
-        .onDisappear { speech.stop() }
+         .onDisappear { speech.stop() }
     }
 
     private var chapter: some View {
