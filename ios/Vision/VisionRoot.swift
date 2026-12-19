@@ -173,6 +173,10 @@ struct VisionRoot: View {
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
+        .opacity(page == nil ? 1 : 0)
+        .allowsHitTesting(page == nil)
+        .accessibilityHidden(page != nil)
+        .transaction { $0.animation = nil }
         .sheet(item: $page, onDismiss: { openingPage = nil }) { item in
             Group {
                 switch item {
@@ -375,6 +379,7 @@ private struct VisionSearchField: View {
                 .textFieldStyle(.roundedBorder)
                 .visionAppFont(17)
                 .focused($focused)
+                .onTapGesture { focused = true }
                 .submitLabel(.search)
                 .onSubmit { focused = false; submit() }
             Button("Search") {
@@ -385,6 +390,12 @@ private struct VisionSearchField: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
+        .task {
+            // Wait for the native sheet to attach before requesting keyboard focus.
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !Task.isCancelled else { return }
+            focused = true
+        }
         .onChange(of: draft.dismissRequest) { _ in focused = false }
         .onDisappear { focused = false }
     }
