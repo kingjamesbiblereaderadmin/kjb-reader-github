@@ -15999,7 +15999,8 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "approval_note": "December 19 retest: IPA retained; all five PCE occurrences in five verses classified as venomous snake noun, literal or figurative."
     },
     {
       "word": "asps",
@@ -16008,7 +16009,8 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "approval_note": "December 19 retest: IPA retained; all five PCE occurrences in five verses classified as venomous snake noun, literal or figurative."
     },
     {
       "word": "antichrist",
