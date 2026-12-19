@@ -87,7 +87,8 @@
       "source": "https://en.wiktionary.org/wiki/calf",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "calves",
@@ -97,7 +98,8 @@
       "source": "https://en.wiktionary.org/wiki/calves",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "calve",
@@ -119,7 +121,7 @@
         "kahv",
         "carve"
       ],
-      "approval_note": "Fast batch 2: IPA approved for both PCE occurrences."
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "calve",
@@ -141,7 +143,7 @@
         "kahv",
         "carve"
       ],
-      "approval_note": "Fast batch 2: IPA approved for both PCE occurrences."
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "calved",
@@ -152,7 +154,8 @@
       "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "calveth",
@@ -163,7 +166,8 @@
       "ipa_note": "derived from Wiktionary calve; inflected entry has no independent IPA",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "live",
@@ -1221,7 +1225,8 @@
       "ipa_note": "Exact Wiktionary stressed form selected as option 2 in both groups, rather than original spelling or unstressed /həθ/. Keep the ending /θ/ voiceless. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "hath",
@@ -1233,7 +1238,8 @@
       "ipa_note": "Exact Wiktionary stressed form selected as option 2 in both groups, rather than original spelling or unstressed /həθ/. Keep the ending /θ/ voiceless. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit December 19 conflict retest: IPA approved, supersedes historical original or respelling."
     },
     {
       "word": "hadst",
