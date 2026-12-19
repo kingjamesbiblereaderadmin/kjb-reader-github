@@ -37,7 +37,6 @@ struct VisionRoot: View {
                 ProgressView().controlSize(.small).accessibilityLabel("Loading")
             }
         }
-        .visionTap()
     }
 
     /// Owner 2026-12-05: a testament title page opens in the reading column
@@ -64,45 +63,55 @@ struct VisionRoot: View {
                             Button { openMenu(.gospel) } label: {
                                 navigationLabel("Gospel", loading: openingPage == .gospel)
                             }
-                                .keyboardShortcut("g", modifiers: .command)
+                            .listRowInsets(EdgeInsets())
+                            .keyboardShortcut("g", modifiers: .command)
                             Button { openMenu(.resources) } label: {
                                 navigationLabel("Resources", loading: openingPage == .resources)
                             }
-                                .keyboardShortcut("r", modifiers: .command)
+                            .listRowInsets(EdgeInsets())
+                            .keyboardShortcut("r", modifiers: .command)
                             Button { openMenu(.search) } label: {
                                 navigationLabel("Search", loading: openingPage == .search)
                             }
-                                .keyboardShortcut("f", modifiers: .command)
+                            .listRowInsets(EdgeInsets())
+                            .keyboardShortcut("f", modifiers: .command)
                             Button { openMenu(.about) } label: {
                                 navigationLabel("About", loading: openingPage == .about)
                             }
-                                .keyboardShortcut("i", modifiers: .command)
+                            .listRowInsets(EdgeInsets())
+                            .keyboardShortcut("i", modifiers: .command)
                             Button { openMenu(.text) } label: {
                                 navigationLabel("Font Settings", loading: openingPage == .text)
                             }
-                                .keyboardShortcut(",", modifiers: .command)
+                            .listRowInsets(EdgeInsets())
+                            .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
                             Button { openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
-                                Text("Title Page").visionTap()
+                                Text("Title Page")
                             }
+                            .listRowInsets(EdgeInsets())
                             ForEach(store.books.filter { $0.ot }) { b in
                                 Button { chooseBook(b) } label: {
                                     navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
+                                .listRowInsets(EdgeInsets())
                             }
                         }
                         Section("New Testament") {
                             Button { openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
-                                Text("Title Page").visionTap()
+                                Text("Title Page")
                             }
+                            .listRowInsets(EdgeInsets())
                             ForEach(store.books.filter { !$0.ot }) { b in
                                 Button { chooseBook(b) } label: {
                                     navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
+                                .listRowInsets(EdgeInsets())
                             }
                         }
                     }
+                    .buttonStyle(VisionSidebarButtonStyle())
                     .scrollIndicators(.visible)
                 }
                 .frame(width: 280)
@@ -180,6 +189,20 @@ struct VisionRoot: View {
     }
 }
 
+/// One shape covers the complete row for gaze, pinch and pressed feedback.
+private struct VisionSidebarButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return configuration.label
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .background(configuration.isPressed ? Color.primary.opacity(0.20) : Color.clear, in: shape)
+            .contentShape(shape)
+            .contentShape(.hoverEffect, shape)
+            .hoverEffect(.highlight)
+    }
+}
+
 private struct VisionLoading: View {
     let message: String
 
@@ -204,7 +227,7 @@ struct VisionTextView: View {
     @AppStorage(Pref.speed) private var speed = 1
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private let sample = "In the beginning God created the heaven and the earth."
+    private let sample = "Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;"
 
     var body: some View {
         ScrollView {
@@ -293,8 +316,10 @@ struct VisionTextView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Preview").visionAppFont(20, bold: true)
-                    Text(sample)
-                        .font(face.font(20 * ReaderType.scale(fontStep)))
+                    Text("Romans 3:25")
+                        .visionAppFont(16, bold: true)
+                        .foregroundStyle(.secondary)
+                    Text(AttributedString.verse(sample, size: 20 * ReaderType.scale(fontStep), face: face))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
