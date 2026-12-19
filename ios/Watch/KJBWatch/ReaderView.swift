@@ -1111,6 +1111,14 @@ struct ReaderView: View {
                         proxy.scrollTo("stanza-\(verse)", anchor: .center)
                     }
                 case .verse(let verse):
+                    // Move the first verse to the top when the announcement ends.
+                    if verse == 1, verses.first(where: { $0.n == verse })?.h == nil {
+                        followed = 0
+                        withTransaction(Transaction(animation: nil)) {
+                            proxy.scrollTo(verse, anchor: .top)
+                        }
+                        return
+                    }
                     guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                     followed = 0
                     // Do not wait for the scrolling preferences to catch up.
@@ -1143,6 +1151,8 @@ struct ReaderView: View {
                 // The .spoken observer first reveals and highlights the printed
                 // heading, then moves the verse text only when narration begins.
                 guard !speech.onHeading else { return }
+                // The spoken-part observer owns the first-verse alignment.
+                guard verse != 1 else { return }
                 followed = 0
                 // Owner 2026-12-05: the screen only moves within the verse being
                 // read. A verse already whole on the screen is read where it
