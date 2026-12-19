@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 662,
+  "approved_sample_count": 663,
   "entries": [
     {
       "word": "a",
@@ -6961,6 +6961,16 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "dealeth",
+      "ipa": "ˈdiːlɪθ",
+      "reference": "Proverbs 14:17",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "First Dragon HD contextual IPA candidate approved."
     }
   ],
   "occurrence_review": {
