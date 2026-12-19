@@ -174,7 +174,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.match(speechText("If thou doest well").text, /\bdoest\b/);
   for (const sample of ["for he doeth whatsoever pleaseth him", "But he that doeth truth cometh to the light"]) {
     assert.match(speechText(sample).text, /\bdoeth\b/);
-    assert.ok(speak(sample).includes(phoneme("doeth","ˈduːɪθ")));
+    assert.doesNotMatch(speak(sample), />doeth<\/phoneme>/i);
   }
   for (const text of ["Lord, if thou hadst been here, my brother had not died.", "If thou hadst known, even thou, at least in this thy day."]) {
     assert.match(speechText(text).text, /\bhadst\b/i);
@@ -182,7 +182,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   }
   assert.equal(IPA_NAMES.hath, undefined);
   assert.ok(speak("Hath God said").includes(phoneme("Hath","hæθ")));
-  assert.equal(speak("Thomas, because thou hast seen me, thou hast believed.").split(phoneme("hast","hæst")).length - 1, 2);
+  assert.doesNotMatch(speak("Thomas, because thou hast seen me, thou hast believed."), />hast<\/phoneme>/i);
   assert.equal(IPA_NAMES.hast, undefined);
   assert.ok(speak("Hast thou eaten").includes(phoneme("Hast","hæst")));
   assert.match(speechText('an end of tithing').text, /\btithing\b/);
@@ -194,7 +194,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.equal(IPA_NAMES.tithing,'ˈtaɪðɪŋ');
   assert.equal(speak('with the Levites, when the Levites take tithes').split(phoneme('Levites','ˈliː.vaɪts')).length - 1, 2);
   assert.equal(IPA_NAMES.levites,'ˈliːvaɪtɪs');
-  assert.ok(speak('and scourgeth every son').includes(phoneme('scourgeth','ˈskɜːdʒɪθ')));
+  assert.doesNotMatch(speak('and scourgeth every son'), />scourgeth<\/phoneme>/i);
   assert.match(speechText('his name called Levi').text, /\bLevi\b/);
   assert.doesNotMatch(speak('his name called Levi'), />Levi<\/phoneme>/);
   assert.match(speechText('called Leviticus').text, /\bLeviticus\b/);
