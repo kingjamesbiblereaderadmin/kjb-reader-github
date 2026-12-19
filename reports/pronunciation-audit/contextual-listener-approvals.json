@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1968,
+  "approved_sample_count": 1980,
   "entries": [
     {
       "word": "a",
@@ -19868,6 +19868,126 @@
       "approved_on": "2026-12-19",
       "approval_note": "C group 6 dual reading retest, second occurrence",
       "occurrence": 2
+    },
+    {
+      "word": "cry",
+      "ipa": "kraɪ",
+      "reference": "Exodus 2:23",
+      "text": "And it came to pass in process of time, that the king of Egypt died: and the children of Israel sighed by reason of the bondage, and they cried, and their cry came up unto God by reason of the bondage.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "cried",
+      "ipa": "kraɪd",
+      "reference": "Exodus 2:23",
+      "text": "And it came to pass in process of time, that the king of Egypt died: and the children of Israel sighed by reason of the bondage, and they cried, and their cry came up unto God by reason of the bondage.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "criest",
+      "ipa": "ˈkraɪɪst",
+      "reference": "Exodus 14:15",
+      "text": "And the LORD said unto Moses, Wherefore criest thou unto me? speak unto the children of Israel, that they go forward:",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "crieth",
+      "ipa": "ˈkraɪɪθ",
+      "reference": "Exodus 22:27",
+      "text": "For that is his covering only, it is his raiment for his skin: wherein shall he sleep? and it shall come to pass, when he crieth unto me, that I will hear; for I am gracious.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "crown",
+      "ipa": "kraʊn",
+      "reference": "Exodus 25:11",
+      "text": "And thou shalt overlay it with pure gold, within and without shalt thou overlay it, and shalt make upon it a crown of gold round about.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "cruel",
+      "ipa": "ˈkruːəl",
+      "reference": "Exodus 6:9",
+      "text": "And Moses spake so unto the children of Israel: but they hearkened not unto Moses for anguish of spirit, and for cruel bondage.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "cubit",
+      "ipa": "ˈkjuːbɪt",
+      "reference": "Exodus 25:10",
+      "text": "And they shall make an ark of shittim wood: two cubits and a half shall be the length thereof, and a cubit and a half the breadth thereof, and a cubit and a half the height thereof.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "cubits",
+      "ipa": "ˈkjuːbɪts",
+      "reference": "Exodus 25:10",
+      "text": "And they shall make an ark of shittim wood: two cubits and a half shall be the length thereof, and a cubit and a half the breadth thereof, and a cubit and a half the height thereof.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "cunning",
+      "ipa": "ˈkʌnɪŋ",
+      "reference": "Exodus 26:1",
+      "text": "MOREOVER thou shalt make the tabernacle with ten curtains of fine twined linen, and blue, and purple, and scarlet: with cherubims of cunning work shalt thou make them.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "curious",
+      "ipa": "ˈkjʊəriəs",
+      "reference": "Exodus 28:8",
+      "text": "And the curious girdle of the ephod, which is upon it, shall be of the same, according to the work thereof; even of gold, of blue, and purple, and scarlet, and fine twined linen.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "curtain",
+      "ipa": "ˈkɜːtən",
+      "reference": "Exodus 26:2",
+      "text": "The length of one curtain shall be eight and twenty cubits, and the breadth of one curtain four cubits: and every one of the curtains shall have one measure.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "curtains",
+      "ipa": "ˈkɜːtənz",
+      "reference": "Exodus 26:2",
+      "text": "The length of one curtain shall be eight and twenty cubits, and the breadth of one curtain four cubits: and every one of the curtains shall have one measure.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "CR–CU contextual listening batch; independent source verification pending"
     }
   ],
   "occurrence_review": {
@@ -19906,8 +20026,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 171,
-  "approved_original_sample_count": 1797,
+  "approved_ipa_sample_count": 189,
+  "approved_original_sample_count": 1791,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
