@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 
 /// Keep the shared tables intact. On Watch, TV and Vision the device reads
-/// original spelling unless a listener rule or a sense distinction applies.
+/// original spelling without pronunciation overrides.
 enum Pronunciation {
     #if os(watchOS) || os(tvOS) || os(visionOS)
     private static let naturalDeviceSpeech = true
@@ -94,7 +94,7 @@ enum Pronunciation {
 
     /// The verse as the voice should say it.
     static func spoken(_ text: String) -> String {
-        guard !text.isEmpty else { return text }
+        guard !naturalDeviceSpeech, !text.isEmpty else { return text }
         var out = text
         // The Authorised Version hyphenates compound names ("Beth-lehem",
         // "En-gedi"). A hyphen makes the voice read two words, so it is dropped
@@ -159,7 +159,7 @@ enum Pronunciation {
 
     /// Bypass historical respellings and automatic -eth/-est splits on device.
     static func narrationText(_ text: String) -> String {
-        if naturalDeviceSpeech { return spoken(text) }
+        if naturalDeviceSpeech { return text }
         let nonVerbs = Set(tables.nonVerbs ?? [])
         return tokenise(spoken(text)).map { token -> String in
             guard token.word else { return token.text }
@@ -183,6 +183,7 @@ enum Pronunciation {
     /// The possessive handling matches the shared p10 recorder.
     static func pinPrepared(_ text: String, includeLegacyIPA: Bool = true) -> NSAttributedString {
         let attributed = NSMutableAttributedString(string: text)
+        guard !naturalDeviceSpeech else { return attributed }
         let ns = text as NSString
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
