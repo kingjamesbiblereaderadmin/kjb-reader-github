@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-19",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "scope": "manual listening approval; production changes and revoicing deferred",
+  "entries": [
+    {
+      "word": "cometh",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "fillet",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "fillets",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "filleted",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    }
+  ]
+}
