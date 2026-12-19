@@ -109,12 +109,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let entry = "\(stamp)  \(message)"
         print("[KJB AUDIO DIAGNOSTICS] \(entry)")
         #if os(visionOS)
-        return // Avoid publishing and persisting diagnostic logs during narration.
-        #endif
+        // Avoid publishing and persisting diagnostic logs during narration.
+        #else
         let prior = UserDefaults.standard.string(forKey: "voice.tvDiagnosticLog") ?? ""
         let lines = (prior.split(separator: "\n").map(String.init) + [entry]).suffix(40)
         diagnosticLog = lines.joined(separator: "\n")
         UserDefaults.standard.set(diagnosticLog, forKey: "voice.tvDiagnosticLog")
+        #endif
     }
 
     #if os(tvOS)
@@ -156,7 +157,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let femaleRanges: [NSRange]
     }
 
-    nonisolated(unsafe) private let callbackMailbox = SpeechCallbackMailbox()
+    private let callbackMailbox = SpeechCallbackMailbox()
     private let synthesizer = AVSpeechSynthesizer()
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
@@ -1570,11 +1571,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // thread. Off-main callbacks use a single pending slot: enqueuing one
         // main-queue task per word lets SwiftUI layout/scroll work build a
         // backlog, making the highlight trail the spoken audio.
+        let id = ObjectIdentifier(utterance)
         if Thread.isMainThread {
             MainActor.assumeIsolated {
-                guard self.owns(utterance), self.active else { return }
+                guard self.utteranceBases[id] != nil, self.active else { return }
                 self.apply(characterRange,
-                           base: self.utteranceBases[ObjectIdentifier(utterance)] ?? 0)
+                           base: self.utteranceBases[id] ?? 0)
             }
             return
         }
@@ -1605,7 +1607,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.diagnostic("DELEGATE DID START")
-                guard self.owns(utterance) else { return }
+                guard self.utteranceBases[id] != nil else { return }
                 #if os(visionOS)
                 if let started = self.visionStartUptime {
                     self.visionStartUptime = nil
@@ -1627,9 +1629,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didPause utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.owns(utterance) else { return }
+                guard let self, self.utteranceBases[id] != nil else { return }
                 self.note("SYNTH DID PAUSE; cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH PAUSE: \(self.audioSnapshot())")
@@ -1640,9 +1643,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didContinue utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.owns(utterance) else { return }
+                guard let self, self.utteranceBases[id] != nil else { return }
                 self.note("SYNTH DID CONTINUE; cueIndex=\(self.litCue); isSpeaking=\(self.synthesizer.isSpeaking); isPaused=\(self.synthesizer.isPaused)")
                 #if os(tvOS)
                 self.diagnostic("AUDIO AT SYNTH CONTINUE: \(self.audioSnapshot())")
@@ -1661,7 +1665,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.diagnostic("DELEGATE DID CANCEL")
                 #if os(tvOS)
                 #endif
-                guard self.owns(utterance) else {
+                guard self.utteranceBases[id] != nil else {
                     self.diagnostic("CANCEL CALLBACK IS STALE/UNOWNED")
                     return
                 }
@@ -1685,9 +1689,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 #endif
                 #if os(tvOS) || os(watchOS)
                 guard self.active, self.sections.indices.contains(self.sectionIndex),
-                      self.sections[self.sectionIndex].utterance === utterance else { return }
+                      ObjectIdentifier(self.sections[self.sectionIndex].utterance) == id else { return }
                 if self.sectionIndex + 1 < self.sections.count {
-                    self.utteranceBases.removeValue(forKey: ObjectIdentifier(utterance))
+                    self.utteranceBases.removeValue(forKey: id)
                     let next = self.sectionIndex + 1
                     if self.sectionDelays[next] == 0 {
                         self.presentSection(next, request: self.generation)
@@ -1705,12 +1709,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.sectionDelays.removeAll()
                 #endif
                 #if os(visionOS)
-                if self.active, let index = self.visionSegments.firstIndex(where: { $0 === utterance }),
+                if self.active, let index = self.visionSegments.firstIndex(where: { ObjectIdentifier($0) == id }),
                    index + 1 < self.visionSegments.count {
                     let next = self.visionSegments[index + 1]
                     guard let base = self.utteranceBases[ObjectIdentifier(next)],
                           let cue = self.cues.firstIndex(where: { NSLocationInRange(base, $0.range) }) else { return }
-                    self.utteranceBases.removeValue(forKey: ObjectIdentifier(utterance))
+                    self.utteranceBases.removeValue(forKey: id)
                     let sameVerse = self.cues[cue].range.location != base
                     if !sameVerse {
                         self.litCue = cue
@@ -1722,7 +1726,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     return
                 }
                 #endif
-                guard self.utteranceID == ObjectIdentifier(utterance),
+                guard self.utteranceID == id,
                       self.active else { return }
 
                 let finished = self.completion
