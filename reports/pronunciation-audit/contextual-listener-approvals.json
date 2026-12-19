@@ -19847,19 +19847,6 @@
       "word": "blessed",
       "reference": "Genesis 14:19",
       "text": "And he blessed him, and said, Blessed be Abram of the most high God, possessor of heaven and earth:",
-      "context": "adjectival; two syllables",
-      "ipa": "ˈblɛsɪd",
-      "source": "https://en.wiktionary.org/wiki/blessed",
-      "method": "ssml-ipa",
-      "status": "listener-approved",
-      "approved_on": "2026-12-19",
-      "approval_note": "C group 6 dual reading retest, second occurrence",
-      "occurrence": 1
-    },
-    {
-      "word": "blessed",
-      "reference": "Genesis 14:19",
-      "text": "And he blessed him, and said, Blessed be Abram of the most high God, possessor of heaven and earth:",
       "context": "past-tense verb; one syllable",
       "ipa": "blɛst",
       "source": "https://en.wiktionary.org/wiki/blessed",
@@ -19867,6 +19854,19 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "C group 6 dual reading retest, first occurrence",
+      "occurrence": 1
+    },
+    {
+      "word": "blessed",
+      "reference": "Genesis 14:19",
+      "text": "And he blessed him, and said, Blessed be Abram of the most high God, possessor of heaven and earth:",
+      "context": "adjectival; two syllables",
+      "ipa": "ˈblɛsɪd",
+      "source": "https://en.wiktionary.org/wiki/blessed",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 dual reading retest, second occurrence",
       "occurrence": 2
     }
   ],
