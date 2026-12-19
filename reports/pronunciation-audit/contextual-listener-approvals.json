@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1683,
+  "approved_sample_count": 1705,
   "entries": [
     {
       "word": "a",
@@ -17557,6 +17557,182 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group contextual listening approval; latest explicit IPA decision for bason family."
+    },
+    {
+      "word": "bear",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "beard",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "beards",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bearers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bearest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "beareth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bearing",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bears",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "befall",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "befallen",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "befalleth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "befell",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "behemoth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "behoved",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "belong",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "belonged",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "belongest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "belongeth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "belonging",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "beloved",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bereave",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bereaved",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
     }
   ],
   "occurrence_review": {
