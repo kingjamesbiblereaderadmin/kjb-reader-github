@@ -352,3 +352,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Sabaoth IPA ˈsæbeɪɒθ approved by interpretation of last batch instruction; two contexts, source verification pending. Jubile ˈdʒuːbɪliː verified canonical/shared/Swift. Regression pending.
 
 - CORRECTION: user explicitly says Sabaoth original, group 3 IPA approved, group 4 IPA not yet tested. Supersedes preceding Sabaoth IPA entry. Do not infer group 4 approval; reconcile group numbering before advancing. Gomorrah regression 50447921897 failed, investigation pending.
+
+- I–P mixed group explicitly approved, 12 words retained, provisional listening progress 104/130. Next prophecy/scourge families, Selah, Shalt. Full contextual and historical reconciliation outstanding.
