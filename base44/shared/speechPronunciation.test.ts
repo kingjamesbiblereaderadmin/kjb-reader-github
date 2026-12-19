@@ -66,7 +66,7 @@ test('unpinned respellings attach endings without exposing their syllables', () 
   assert.equal(speechText("king's house and don't fear").text, "king's house and don't fear");
   // "beloved" is already respelled with its own syllables, so the possessive
   // ending simply follows the last one ("ed's" is read /ɪdz/).
-  assert.equal(speechText("my beloved's voice").text, "my be-lov-ed's voice");
+  assert.equal(speechText("my beloved's voice").text, "my beloved's voice");
   assert.ok(speak("'Haran' here").includes(phoneme('Haran', IPA_NAMES.haran)));
 });
 
