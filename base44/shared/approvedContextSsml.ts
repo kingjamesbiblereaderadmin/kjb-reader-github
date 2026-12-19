@@ -2,6 +2,7 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"defileth","ipa":"dɪˈfaɪlɪθ","before":"\\bthat which cometh out of the man,? that\\s*$","after":"^\\s+the man\\b"},
   {"word":"awaketh","ipa":"əˈweɪkəθ","before":"","after":""},
   {"word":"calleth","ipa":"ˈkɔːləθ","before":"","after":""},
   {"word":"ceaseth","ipa":"ˈsiːsəθ","before":"","after":""},
