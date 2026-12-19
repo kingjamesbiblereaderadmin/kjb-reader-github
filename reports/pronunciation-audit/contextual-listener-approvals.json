@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2077,
+  "approved_sample_count": 2086,
   "entries": [
     {
       "word": "a",
@@ -20930,6 +20930,87 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "espy",
+      "reference": "Joshua 14:7",
+      "text": "Forty years old was I when Moses the servant of the LORD sent me from Kadesh-barnea to espy out the land; and I brought him word again as it was in mine heart.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "estimate",
+      "reference": "Leviticus 27:14",
+      "text": "And when a man shall sanctify his house to be holy unto the LORD, then the priest shall estimate it, whether it be good or bad: as the priest shall estimate it, so shall it stand.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "estimations",
+      "reference": "Leviticus 27:25",
+      "text": "And all thy estimations shall be according to the shekel of the sanctuary: twenty gerahs shall be the shekel.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "evermore",
+      "reference": "Deuteronomy 28:29",
+      "text": "And thou shalt grope at noonday, as the blind gropeth in darkness, and thou shalt not prosper in thy ways: and thou shalt be only oppressed and spoiled evermore, and no man shall save thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "evilfavouredness",
+      "reference": "Deuteronomy 17:1",
+      "text": "THOU shalt not sacrifice unto the LORD thy God any bullock, or sheep, wherein is blemish, or any evilfavouredness: for that is an abomination unto the LORD thy God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "extreme",
+      "reference": "Deuteronomy 28:22",
+      "text": "The LORD shall smite thee with a consumption, and with a fever, and with an inflammation, and with an extreme burning, and with the sword, and with blasting, and with mildew; and they shall pursue thee until thou perish.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "executedst",
+      "reference": "1 Samuel 28:18",
+      "text": "Because thou obeyedst not the voice of the LORD, nor executedst his fierce wrath upon Amalek, therefore hath the LORD done this thing unto thee this day.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "expressed",
+      "reference": "Numbers 1:17",
+      "text": "And Moses and Aaron took these men which are expressed by their names:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "eyed",
+      "reference": "Genesis 29:17",
+      "text": "Leah was tender eyed; but Rachel was beautiful and well favoured.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original spelling approved in E batch; estimate verb context only."
     }
   ],
   "occurrence_review": {
@@ -20969,7 +21050,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 276,
-  "approved_original_sample_count": 1801,
+  "approved_original_sample_count": 1810,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
