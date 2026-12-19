@@ -132,6 +132,7 @@ struct VisionRoot: View {
                             self.book = nil
                         }, close: { openingBook = nil; self.book = nil })
                         .id(book.abbr)
+                        .transition(.opacity)
                     } else if let key = testament {
                         VisionTestamentView(key: key,
                                             menuOpen: page != nil,
@@ -144,6 +145,7 @@ struct VisionRoot: View {
                                                 place = picked
                                                 carryOnOpen = autoplay
                                             })
+                        .transition(.opacity)
                     } else {
                         VisionReader(place: place,
                                      menuOpen: page != nil,
@@ -160,9 +162,12 @@ struct VisionRoot: View {
                                      carryOn: carryOnOpen,
                                      carryDone: { carryOnOpen = false })
                             .id(place.abbr + "-" + String(place.chapter))
+                            .transition(.identity)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(.easeInOut(duration: 0.6), value: book?.abbr)
+                .animation(.easeInOut(duration: 0.6), value: testament)
             }
             .navigationTitle("KJB Reader")
         }
@@ -1014,6 +1019,7 @@ struct VisionReader: View {
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
+                .animation(.easeInOut(duration: 0.6), value: loadedChapterKey)
                 .id(chapterKey)
             }
             .coordinateSpace(name: "page")
@@ -1074,12 +1080,14 @@ struct VisionReader: View {
             .overlay {
                 if isLoadingChapter || loadedChapterKey != chapterKey {
                     VisionLoading(message: "Loading \(store.reference(place.abbr, place.chapter))…")
+                        .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 1))))
                 } else if verses.isEmpty {
                     Text("Chapter text could not be loaded.")
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
+            .animation(.easeOut(duration: 1), value: isLoadingChapter)
             .onChange(of: speech.spoken) { _ in followSpeech(proxy) }
             .onChange(of: speech.playing) { playing in
                 // Resume can keep the same spoken cue after a manual scroll.
