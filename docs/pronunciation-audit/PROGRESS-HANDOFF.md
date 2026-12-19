@@ -356,3 +356,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - I–P mixed group explicitly approved, 12 words retained, provisional listening progress 104/130. Next prophecy/scourge families, Selah, Shalt. Full contextual and historical reconciliation outstanding.
 
 - P–S mixed and additional Scourgeth IPA explicitly approved. Provisional 118/130 initial words. Next T–Y. Full occurrence and historical reconciliation pending.
+
+- Ye IPA explicitly approved all positions; canonical conflict resolved. Bade (18 occurrences) and tithe/tithes/tithing (14/24/2) flagged for retest. Do not infer approval of remaining T–Y words.
