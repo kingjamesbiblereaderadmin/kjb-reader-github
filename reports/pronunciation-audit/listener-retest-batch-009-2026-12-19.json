@@ -1,0 +1,31 @@
+{
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "scope": "sampled forms only; exhaustive occurrence and runtime reconciliation pending",
+  "approvedFamilies": [
+    "deacon",
+    "dead",
+    "debt",
+    "decay",
+    "decease",
+    "deceit",
+    "deceive",
+    "deck",
+    "declare",
+    "decline",
+    "dedicate",
+    "deep",
+    "defend",
+    "defer",
+    "defy",
+    "defile",
+    "delay",
+    "delight",
+    "deliver"
+  ],
+  "defame": {
+    "status": "partial approval; defaming pending retest",
+    "reference": "Jeremiah 20:10",
+    "candidateIPA": "dɪˈfeɪmɪŋ"
+  },
+  "productionActivation": false
+}
