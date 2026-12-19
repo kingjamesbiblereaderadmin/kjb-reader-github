@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1576,
+  "approved_sample_count": 1578,
   "entries": [
     {
       "word": "a",
@@ -16113,6 +16113,28 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Context only: I John followed by who or saw; not book titles."
+    },
+    {
+      "word": "i",
+      "reference": "Daniel 7:15",
+      "text": "I Daniel was grieved in my spirit in the midst of my body.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Context only; retain I John IPA in Revelation."
+    },
+    {
+      "word": "i",
+      "reference": "Daniel 12:5",
+      "text": "Then I Daniel looked, and, behold, there stood other two.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Context only; retain I John IPA in Revelation."
     }
   ],
   "occurrence_review": {
@@ -16152,7 +16174,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 1437,
+  "approved_original_sample_count": 1439,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
