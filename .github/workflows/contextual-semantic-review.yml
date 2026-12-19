@@ -83,6 +83,12 @@ jobs:
                           sense='noun'
                       if w=='sowing':
                           sense='planting seed'
+                      if w=='separate':
+                          sense='adjective' if ref in ('GEN:49:26','JOS:16:9','EZK:41:12','EZK:41:13','EZK:41:14','EZK:41:15','EZK:42:1','EZK:42:10','EZK:42:13','2CO:6:17','HEB:7:26') else 'verb'
+                      if w=='subject':
+                          sense='adjective'
+                      if w in ('rebel','recompense','reprove','reserve'):
+                          sense='verb'
                       status='proposed-context' if sense else 'unresolved'
                       counts[status]+=1
                       words[w]+=1
