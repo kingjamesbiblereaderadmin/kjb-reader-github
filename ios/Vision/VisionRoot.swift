@@ -1703,7 +1703,7 @@ private struct VisionLineRenderer: TextRenderer {
         }
         for (index, line) in layout.enumerated() {
             if index == active {
-                let rect = line.typographicBounds.rect.insetBy(dx: -2, dy: -1)
+                let rect = line.typographicBounds.rect.insetBy(dx: -5, dy: -2)
                 context.fill(Path(roundedRect: rect, cornerRadius: 4),
                              with: .color(Color.accentColor.opacity(0.28)))
             }
