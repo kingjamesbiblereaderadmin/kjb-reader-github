@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1980,
+  "approved_sample_count": 2001,
   "entries": [
     {
       "word": "a",
@@ -19988,6 +19988,216 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "CR–CU contextual listening batch; independent source verification pending"
+    },
+    {
+      "word": "dam",
+      "ipa": "dæm",
+      "reference": "Exodus 22:30",
+      "text": "Likewise shalt thou do with thine oxen, and with thy sheep: seven days it shall be with his dam; on the eighth day thou shalt give it me.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "dances",
+      "ipa": "ˈdɑːnsɪz",
+      "reference": "Exodus 15:20",
+      "text": "And Miriam the prophetess, the sister of Aaron, took a timbrel in her hand; and all the women went out after her with timbrels and with dances.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "dancing",
+      "ipa": "ˈdɑːnsɪŋ",
+      "reference": "Exodus 32:19",
+      "text": "And it came to pass, as soon as he came nigh unto the camp, that he saw the calf, and the dancing: and Moses' anger waxed hot, and he cast the tables out of his hands, and brake them beneath the mount.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "darkened",
+      "ipa": "ˈdɑːkənd",
+      "reference": "Exodus 10:15",
+      "text": "For they covered the face of the whole earth, so that the land was darkened; and they did eat every herb of the land, and all the fruit of the trees which the hail had left: and there remained not any green thing in the trees, or in the herbs of the field, through all the land of Egypt.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "darkness",
+      "ipa": "ˈdɑːknəs",
+      "reference": "Exodus 10:21",
+      "text": "And the LORD said unto Moses, Stretch out thine hand toward heaven, that there may be darkness over the land of Egypt, even darkness which may be felt.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "dashed",
+      "ipa": "dæʃt",
+      "reference": "Exodus 15:6",
+      "text": "Thy right hand, O LORD, is become glorious in power: thy right hand, O LORD, hath dashed in pieces the enemy.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "daubed",
+      "ipa": "dɔːbd",
+      "reference": "Exodus 2:3",
+      "text": "And when she could not longer hide him, she took for him an ark of bulrushes, and daubed it with slime and with pitch, and put the child therein; and she laid it in the flags by the river's brink.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "daughter",
+      "ipa": "ˈdɔːtə",
+      "reference": "Exodus 1:16",
+      "text": "And he said, When ye do the office of a midwife to the Hebrew women, and see them upon the stools; if it be a son, then ye shall kill him: but if it be a daughter, then she shall live.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "daughters",
+      "ipa": "ˈdɔːtəz",
+      "reference": "Exodus 2:16",
+      "text": "Now the priest of Midian had seven daughters: and they came and drew water, and filled the troughs to water their father's flock.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "deaf",
+      "ipa": "dɛf",
+      "reference": "Exodus 4:11",
+      "text": "And the LORD said unto him, Who hath made man's mouth? or who maketh the dumb, or deaf, or the seeing, or the blind? have not I the LORD?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "deal",
+      "ipa": "diːl",
+      "reference": "Exodus 1:10",
+      "text": "Come on, let us deal wisely with them; lest they multiply, and it come to pass, that, when there falleth out any war, they join also unto our enemies, and fight against us, and so get them up out of the land.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "dealest",
+      "ipa": "ˈdiːlɪst",
+      "reference": "Exodus 5:15",
+      "text": "Then the officers of the children of Israel came and cried unto Pharaoh, saying, Wherefore dealest thou thus with thy servants?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "dealt",
+      "ipa": "dɛlt",
+      "reference": "Exodus 1:20",
+      "text": "Therefore God dealt well with the midwives: and the people multiplied, and waxed very mighty.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "deceitfully",
+      "ipa": "dɪˈsiːtfəli",
+      "reference": "Exodus 8:29",
+      "text": "And Moses said, Behold, I go out from thee, and I will intreat the LORD that the swarms of flies may depart from Pharaoh, from his servants, and from his people, to morrow: but let not Pharaoh deal deceitfully any more in not letting the people go to sacrifice to the LORD.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "declared",
+      "ipa": "dɪˈkleəd",
+      "reference": "Exodus 9:16",
+      "text": "And in very deed for this cause have I raised thee up, for to shew in thee my power; and that my name may be declared throughout all the earth.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "decline",
+      "ipa": "dɪˈklaɪn",
+      "reference": "Exodus 23:2",
+      "text": "Thou shalt not follow a multitude to do evil; neither shalt thou speak in a cause to decline after many to wrest judgment:",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "deed",
+      "ipa": "diːd",
+      "reference": "Exodus 9:16",
+      "text": "And in very deed for this cause have I raised thee up, for to shew in thee my power; and that my name may be declared throughout all the earth.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "delay",
+      "ipa": "dɪˈleɪ",
+      "reference": "Exodus 22:29",
+      "text": "Thou shalt not delay to offer the first of thy ripe fruits, and of thy liquors: the firstborn of thy sons shalt thou give unto me.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "delayed",
+      "ipa": "dɪˈleɪd",
+      "reference": "Exodus 32:1",
+      "text": "AND when the people saw that Moses delayed to come down out of the mount, the people gathered themselves together unto Aaron, and said unto him, Up, make us gods, which shall go before us; for as for this Moses, the man that brought us up out of the land of Egypt, we wot not what is become of him.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "deliver",
+      "ipa": "dɪˈlɪvə",
+      "reference": "Exodus 3:8",
+      "text": "And I am come down to deliver them out of the hand of the Egyptians, and to bring them up out of that land unto a good land and a large, unto a land flowing with milk and honey; unto the place of the Canaanites, and the Hittites, and the Amorites, and the Perizzites, and the Hivites, and the Jebusites.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "demanded",
+      "ipa": "dɪˈmɑːndɪd",
+      "reference": "Exodus 5:14",
+      "text": "And the officers of the children of Israel, which Pharaoh's taskmasters had set over them, were beaten, and demanded, Wherefore have ye not fulfilled your task in making brick both yesterday and to day, as heretofore?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
     }
   ],
   "occurrence_review": {
@@ -20026,7 +20236,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 189,
+  "approved_ipa_sample_count": 210,
   "approved_original_sample_count": 1791,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
