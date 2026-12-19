@@ -3721,9 +3721,10 @@
       },
       {
         "word": "affrighted",
-        "method": "original-spelling",
+        "method": "ssml-ipa",
         "status": "chat-approved",
-        "inventory_verified": false
+        "inventory_verified": false,
+        "ipa": "əˈfraɪtɪd"
       },
       {
         "word": "afoot",
@@ -5058,6 +5059,19 @@
         "status": "chat-approved",
         "supersedes": "qorbān",
         "evidence": "Later user approval 2026-12-18T23:42:10Z"
+      },
+      {
+        "word": "affrighted",
+        "method": "ssml-ipa",
+        "ipa": "əˈfraɪtɪd",
+        "status": "chat-approved",
+        "supersedes": "original-spelling"
+      },
+      {
+        "word": "fare",
+        "method": "original-spelling",
+        "ipa": null,
+        "status": "chat-approved"
       }
     ],
     "recovered_group_counts": [
