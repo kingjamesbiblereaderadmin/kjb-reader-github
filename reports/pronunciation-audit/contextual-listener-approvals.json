@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2019,
+  "approved_sample_count": 2077,
   "entries": [
     {
       "word": "a",
@@ -20350,6 +20350,586 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "dine",
+      "ipa": "daɪn",
+      "reference": "Genesis 43:16",
+      "text": "And when Joseph saw Benjamin with them, he said to the ruler of his house, Bring these men home, and slay, and make ready; for these men shall dine with me at noon.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dipped",
+      "ipa": "dɪpt",
+      "reference": "Genesis 37:31",
+      "text": "And they took Joseph's coat, and killed a kid of the goats, and dipped the coat in the blood;",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "direct",
+      "ipa": "dɪˈrekt",
+      "reference": "Genesis 46:28",
+      "text": "And he sent Judah before him unto Joseph, to direct his face unto Goshen; and they came into the land of Goshen.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "direction",
+      "ipa": "dɪˈrekʃən",
+      "reference": "Numbers 21:18",
+      "text": "The princes digged the well, the nobles of the people digged it, by the direction of the lawgiver, with their staves. And from the wilderness they went to Mattanah:",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "directly",
+      "ipa": "dɪˈrektli",
+      "reference": "Numbers 19:4",
+      "text": "And Eleazar the priest shall take of her blood with his finger, and sprinkle of her blood directly before the tabernacle of the congregation seven times:",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "disallow",
+      "ipa": "ˌdɪsəˈlaʊ",
+      "reference": "Numbers 30:5",
+      "text": "But if her father disallow her in the day that he heareth; not any of her vows, or of her bonds wherewith she hath bound her soul, shall stand: and the LORD shall forgive her, because her father disallowed her.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "disallowed",
+      "ipa": "ˌdɪsəˈlaʊd",
+      "reference": "Numbers 30:5",
+      "text": "But if her father disallow her in the day that he heareth; not any of her vows, or of her bonds wherewith she hath bound her soul, shall stand: and the LORD shall forgive her, because her father disallowed her.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "discerned",
+      "ipa": "dɪˈsɜːnd",
+      "reference": "Genesis 27:23",
+      "text": "And he discerned him not, because his hands were hairy, as his brother Esau's hands: so he blessed him.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "discourage",
+      "ipa": "dɪsˈkʌrɪdʒ",
+      "reference": "Numbers 32:7",
+      "text": "And wherefore discourage ye the heart of the children of Israel from going over into the land which the LORD hath given them?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "discouraged",
+      "ipa": "dɪsˈkʌrɪdʒd",
+      "reference": "Numbers 21:4",
+      "text": "And they journeyed from mount Hor by the way of the Red sea, to compass the land of Edom: and the soul of the people was much discouraged because of the way.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "discover",
+      "ipa": "dɪˈskʌvə",
+      "reference": "Deuteronomy 22:30",
+      "text": "A man shall not take his father's wife, nor discover his father's skirt.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "discovered",
+      "ipa": "dɪˈskʌvəd",
+      "reference": "Exodus 20:26",
+      "text": "Neither shalt thou go up by steps unto mine altar, that thy nakedness be not discovered thereon.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "discreet",
+      "ipa": "dɪˈskriːt",
+      "reference": "Genesis 41:33",
+      "text": "Now therefore let Pharaoh look out a man discreet and wise, and set him over the land of Egypt.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "disinherit",
+      "ipa": "ˌdɪsɪnˈherɪt",
+      "reference": "Numbers 14:12",
+      "text": "I will smite them with the pestilence, and disinherit them, and will make of thee a greater nation and mightier than they.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dismayed",
+      "ipa": "dɪsˈmeɪd",
+      "reference": "Deuteronomy 31:8",
+      "text": "And the LORD, he it is that doth go before thee; he will be with thee, he will not fail thee, neither forsake thee: fear not, neither be dismayed.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "displease",
+      "ipa": "dɪsˈpliːz",
+      "reference": "Genesis 31:35",
+      "text": "And she said to her father, Let it not displease my lord that I cannot rise up before thee; for the custom of women is upon me. And he searched, but found not the images.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dispossess",
+      "ipa": "ˌdɪspəˈzes",
+      "reference": "Numbers 33:53",
+      "text": "And ye shall dispossess the inhabitants of the land, and dwell therein: for I have given you the land to possess it.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dispossessed",
+      "ipa": "ˌdɪspəˈzest",
+      "reference": "Numbers 32:39",
+      "text": "And the children of Machir the son of Manasseh went to Gilead, and took it, and dispossessed the Amorite which was in it.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "distant",
+      "ipa": "ˈdɪstənt",
+      "reference": "Exodus 36:22",
+      "text": "One board had two tenons, equally distant one from another: thus did he make for all the boards of the tabernacle.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "divineth",
+      "ipa": "dɪˈvaɪnɪθ",
+      "reference": "Genesis 44:5",
+      "text": "Is not this it in which my lord drinketh, and whereby indeed he divineth? ye have done evil in so doing.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "divorcement",
+      "ipa": "dɪˈvɔːsmənt",
+      "reference": "Deuteronomy 24:1",
+      "text": "WHEN a man hath taken a wife, and married her, and it come to pass that she find no favour in his eyes, because he hath found some uncleanness in her: then let him write her a bill of divorcement, and give it in her hand, and send her out of his house.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "doer",
+      "ipa": "ˈduːə",
+      "reference": "Genesis 39:22",
+      "text": "And the keeper of the prison committed to Joseph's hand all the prisoners that were in the prison; and whatsoever they did there, he was the doer of it.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "doing",
+      "ipa": "ˈduːɪŋ",
+      "reference": "Genesis 31:28",
+      "text": "And hast not suffered me to kiss my sons and my daughters? thou hast now done foolishly in so doing.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "doings",
+      "ipa": "ˈduːɪŋz",
+      "reference": "Leviticus 18:3",
+      "text": "After the doings of the land of Egypt, wherein ye dwelt, shall ye not do: and after the doings of the land of Canaan, whither I bring you, shall ye not do: neither shall ye walk in their ordinances.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dough",
+      "ipa": "dəʊ",
+      "reference": "Exodus 12:34",
+      "text": "And the people took their dough before it was leavened, their kneadingtroughs being bound up in their clothes upon their shoulders.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "drave",
+      "ipa": "dreɪv",
+      "reference": "Exodus 14:25",
+      "text": "And took off their chariot wheels, that they drave them heavily: so that the Egyptians said, Let us flee from the face of Israel; for the LORD fighteth for them against the Egyptians.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "drawer",
+      "ipa": "ˈdrɔːə",
+      "reference": "Deuteronomy 29:11",
+      "text": "Your little ones, your wives, and thy stranger that is in thy camp, from the hewer of thy wood unto the drawer of thy water:",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dresseth",
+      "ipa": "ˈdresɪθ",
+      "reference": "Exodus 30:7",
+      "text": "And Aaron shall burn thereon sweet incense every morning: when he dresseth the lamps, he shall burn incense upon it.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dried",
+      "ipa": "draɪd",
+      "reference": "Genesis 8:7",
+      "text": "And he sent forth a raven, which went forth to and fro, until the waters were dried up from off the earth.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "droves",
+      "ipa": "drəʊvz",
+      "reference": "Genesis 32:19",
+      "text": "And so commanded he the second, and the third, and all that followed the droves, saying, On this manner shall ye speak unto Esau, when ye find him.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dwarf",
+      "ipa": "dwɔːf",
+      "reference": "Leviticus 21:20",
+      "text": "Or crookbackt, or a dwarf, or that hath a blemish in his eye, or be scurvy, or scabbed, or hath his stones broken;",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dwelled",
+      "ipa": "dweld",
+      "reference": "Genesis 13:7",
+      "text": "And there was a strife between the herdmen of Abram's cattle and the herdmen of Lot's cattle: and the Canaanite and the Perizzite dwelled then in the land.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dwellingplace",
+      "ipa": "ˈdwelɪŋpleɪs",
+      "reference": "Numbers 24:21",
+      "text": "And he looked on the Kenites, and took up his parable, and said, Strong is thy dwellingplace, and thou puttest thy nest in a rock.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dyed",
+      "ipa": "daɪd",
+      "reference": "Exodus 25:5",
+      "text": "And rams' skins dyed red, and badgers' skins, and shittim wood,",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "dying",
+      "ipa": "ˈdaɪɪŋ",
+      "reference": "Numbers 17:13",
+      "text": "Whosoever cometh any thing near unto the tabernacle of the LORD shall die: shall we be consumed with dying?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "earing",
+      "ipa": "ˈɪərɪŋ",
+      "reference": "Genesis 45:6",
+      "text": "For these two years hath the famine been in the land: and yet there are five years, in the which there shall neither be earing nor harvest.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "earring",
+      "ipa": "ˈɪərɪŋ",
+      "reference": "Genesis 24:22",
+      "text": "And it came to pass, as the camels had done drinking, that the man took a golden earring of half a shekel weight, and two bracelets for her hands of ten shekels weight of gold;",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "earrings",
+      "ipa": "ˈɪərɪŋz",
+      "reference": "Genesis 35:4",
+      "text": "And they gave unto Jacob all the strange gods which were in their hand, and all their earrings which were in their ears; and Jacob hid them under the oak which was by Shechem.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "easier",
+      "ipa": "ˈiːziə",
+      "reference": "Exodus 18:22",
+      "text": "And let them judge the people at all seasons: and it shall be, that every great matter they shall bring unto thee, but every small matter they shall judge: so shall it be easier for thyself, and they shall bear the burden with thee.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "eatest",
+      "ipa": "ˈiːtɪst",
+      "reference": "Genesis 2:17",
+      "text": "But of the tree of the knowledge of good and evil, thou shalt not eat of it: for in the day that thou eatest thereof thou shalt surely die.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "edges",
+      "ipa": "ˈedʒɪz",
+      "reference": "Exodus 28:7",
+      "text": "It shall have the two shoulderpieces thereof joined at the two edges thereof; and so it shall be joined together.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "embroider",
+      "ipa": "ɪmˈbrɔɪdə",
+      "reference": "Exodus 28:39",
+      "text": "And thou shalt embroider the coat of fine linen, and thou shalt make the mitre of fine linen, and thou shalt make the girdle of needlework.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "embroiderer",
+      "ipa": "ɪmˈbrɔɪdərə",
+      "reference": "Exodus 35:35",
+      "text": "Them hath he filled with wisdom of heart, to work all manner of work, of the engraver, and of the cunning workman, and of the embroiderer, in blue, and in purple, in scarlet, and in fine linen, and of the weaver, even of them that do any work, and of those that devise cunning work.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "employ",
+      "ipa": "ɪmˈplɔɪ",
+      "reference": "Deuteronomy 20:19",
+      "text": "When thou shalt besiege a city a long time, in making war against it to take it, thou shalt not destroy the trees thereof by forcing an axe against them: for thou mayest eat of them, and thou shalt not cut them down (for the tree of the field is man's life) to employ them in the siege:",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "enchanter",
+      "ipa": "ɪnˈtʃɑːntə",
+      "reference": "Deuteronomy 18:10",
+      "text": "There shall not be found among you any one that maketh his son or his daughter to pass through the fire, or that useth divination, or an observer of times, or an enchanter, or a witch,",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "enchantment",
+      "ipa": "ɪnˈtʃɑːntmənt",
+      "reference": "Leviticus 19:26",
+      "text": "Ye shall not eat any thing with the blood: neither shall ye use enchantment, nor observe times.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "encourage",
+      "ipa": "ɪnˈkʌrɪdʒ",
+      "reference": "Deuteronomy 1:38",
+      "text": "But Joshua the son of Nun, which standeth before thee, he shall go in thither: encourage him: for he shall cause Israel to inherit it.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "endow",
+      "ipa": "ɪnˈdaʊ",
+      "reference": "Exodus 22:16",
+      "text": "And if a man entice a maid that is not betrothed, and lie with her, he shall surely endow her to be his wife.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "ends",
+      "ipa": "endz",
+      "reference": "Exodus 25:18",
+      "text": "And thou shalt make two cherubims of gold, of beaten work shalt thou make them, in the two ends of the mercy seat.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "endued",
+      "ipa": "ɪnˈdjuːd",
+      "reference": "Genesis 30:20",
+      "text": "And Leah said, God hath endued me with a good dowry; now will my husband dwell with me, because I have born him six sons: and she called his name Zebulun.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "engraver",
+      "ipa": "ɪnˈɡreɪvə",
+      "reference": "Exodus 28:11",
+      "text": "With the work of an engraver in stone, like the engravings of a signet, shalt thou engrave the two stones with the names of the children of Israel: thou shalt make them to be set in ouches of gold.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "engravings",
+      "ipa": "ɪnˈɡreɪvɪŋz",
+      "reference": "Exodus 28:11",
+      "text": "With the work of an engraver in stone, like the engravings of a signet, shalt thou engrave the two stones with the names of the children of Israel: thou shalt make them to be set in ouches of gold.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "engrave",
+      "ipa": "ɪnˈɡreɪv",
+      "reference": "Exodus 28:11",
+      "text": "With the work of an engraver in stone, like the engravings of a signet, shalt thou engrave the two stones with the names of the children of Israel: thou shalt make them to be set in ouches of gold.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "enjoy",
+      "ipa": "ɪnˈdʒɔɪ",
+      "reference": "Leviticus 26:34",
+      "text": "Then shall the land enjoy her sabbaths, as long as it lieth desolate, and ye be in your enemies' land; even then shall the land rest, and enjoy her sabbaths.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "enlargeth",
+      "ipa": "ɪnˈlɑːdʒɪθ",
+      "reference": "Deuteronomy 33:20",
+      "text": "And of Gad he said, Blessed be he that enlargeth Gad: he dwelleth as a lion, and teareth the arm with the crown of the head.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "envied",
+      "ipa": "ˈenvid",
+      "reference": "Genesis 26:14",
+      "text": "For he had possession of flocks, and possession of herds, and great store of servants: and the Philistines envied him.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "errand",
+      "ipa": "ˈerənd",
+      "reference": "Genesis 24:33",
+      "text": "And there was set meat before him to eat: but he said, I will not eat, until I have told mine errand. And he said, Speak on.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
+    },
+    {
+      "word": "emerods",
+      "ipa": "ˈemərɒdz",
+      "reference": "Deuteronomy 28:27",
+      "text": "The LORD will smite thee with the botch of Egypt, and with the emerods, and with the scab, and with the itch, whereof thou canst not be healed.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "D–E listening approval; independent RP evidence pending."
     }
   ],
   "occurrence_review": {
@@ -20388,7 +20968,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 218,
+  "approved_ipa_sample_count": 276,
   "approved_original_sample_count": 1801,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
