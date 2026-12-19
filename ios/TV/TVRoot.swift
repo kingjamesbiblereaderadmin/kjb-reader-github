@@ -778,7 +778,7 @@ private struct TVReader: View {
     @State private var transitionEdge: Edge = .trailing
 
     private var pageTransition: AnyTransition {
-        .opacity
+        reduceMotion ? .identity : .opacity
     }
     /// Owner 2026-12-04: true while the reader is landing on a chapter that will
     /// start speaking by itself, so verse 1 never flashes as selected.
@@ -898,11 +898,11 @@ private struct TVReader: View {
         // the whole screen in place of the chapter, so the verses never show
         // through it, and the chapter it hands over to is read once the page is
         // off the screen.
-        Group {
+        ZStack {
             if testamentPage {
                 TVTestamentPageView(key: testamentPageKey, autoPlay: testamentPageAutoPlay) { next, play in
                     transitionEdge = .trailing
-                    withAnimation(.easeInOut(duration: 0.35)) {
+                    withAnimation(.easeInOut(duration: 0.6)) {
                         place = next
                         resumeAfterPage = play
                         testamentPageAutoPlay = false
@@ -929,8 +929,10 @@ private struct TVReader: View {
                 }
                 // Clip the moving reader to the television reader's bounds.
                 .clipped()
+                .transition(pageTransition)
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: testamentPage)
         .navigationTitle("")
         // Owner 2026-12-04: left and right are left to the focus engine, which
         // moves between the controls and the words by position. Catching them
@@ -1308,7 +1310,7 @@ private struct TVReader: View {
                             testamentPageAutoPlay = false
                             resumeAfterPage = false
                             transitionEdge = .leading
-                            withAnimation(.easeInOut(duration: 0.35)) {
+                            withAnimation(.easeInOut(duration: 0.6)) {
                                 testamentPage = true
                             }
                         } label: {
@@ -1620,7 +1622,7 @@ private struct TVReader: View {
                 testamentPageKey = "new"
                 testamentPageAutoPlay = true
                 transitionEdge = .trailing
-                withAnimation(.easeInOut(duration: 0.35)) {
+                withAnimation(.easeInOut(duration: 0.6)) {
                     testamentPage = true
                 }
                 return
@@ -2630,7 +2632,7 @@ private struct TVSearchView: View {
                 .focusEffectDisabled()
                 .accessibilityLabel("Search the King James Bible")
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 205 * max(1, readerScale)), spacing: 10)],
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                           alignment: .leading, spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
                         Button {
@@ -2640,6 +2642,9 @@ private struct TVSearchView: View {
                             Label(option.title,
                                   systemImage: scope == option ? "largecircle.fill.circle" : "circle")
                                 .kjbFont(16)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
+                                .frame(maxWidth: .infinity, minHeight: 44 * max(1, readerScale), alignment: .leading)
                         }
                         .buttonStyle(.bordered)
                     }
@@ -2650,6 +2655,9 @@ private struct TVSearchView: View {
                         Label("Whole words",
                               systemImage: wholeWords ? "checkmark.square.fill" : "square")
                             .kjbFont(16)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
+                                .frame(maxWidth: .infinity, minHeight: 44 * max(1, readerScale), alignment: .leading)
                     }
                     .buttonStyle(.bordered)
 
