@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1656,
+  "approved_sample_count": 1659,
   "entries": [
     {
       "word": "a",
@@ -17162,6 +17162,33 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Explicit contextual listening approval of option 2."
+    },
+    {
+      "word": "abba",
+      "text": "Abba, Father.",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit listening approval of capitalised A exceptions."
+    },
+    {
+      "word": "almighty",
+      "text": "The Almighty.",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit listening approval of capitalised A exceptions."
+    },
+    {
+      "word": "anathema",
+      "text": "Let him be Anathema Maranatha.",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit listening approval of capitalised A exceptions."
     }
   ],
   "occurrence_review": {
