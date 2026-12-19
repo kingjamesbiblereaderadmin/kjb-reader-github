@@ -142,7 +142,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   }
   for (const sample of ["Behold, this dreamer cometh.", "He that cometh to me shall never hunger."]) {
     assert.match(speechText(sample).text, /\bcometh\b/i);
-    assert.doesNotMatch(speak(sample), />cometh<\/phoneme>/i);
+    assert.ok(speak(sample).includes(phoneme('cometh', 'ˈkʌmɪθ')));
   }
   assert.match(speechText('With the hoofs of his horses').text, /\bhoofs\b/);
   assert.doesNotMatch(speak('With the hoofs of his horses'), />hoofs<\/phoneme>/i);
