@@ -469,6 +469,7 @@ export const APPROVED_IPA_RULES = [
   {"word":"ephah","ipa":"ˈiːfə","before":"","after":""},
 {"word":"marketh","ipa":"ˈmɑːkɪθ","before":"","after":""},
 {"word":"imputeth","ipa":"ɪmˈpjuːtɪθ","before":"","after":""},
+{"word":"sabaoth","ipa":"ˈsæbeɪɒθ","before":"","after":""},
 {"word":"jubile","ipa":"ˈdʒuːbɪliː","before":"","after":""},
 {"word":"hallowed","ipa":"ˈhæləʊd","before":"","after":""},
 {"word":"ewe","ipa":"juː","before":"","after":""},
