@@ -2409,8 +2409,10 @@ private enum TVSearchTypography {
 }
 
 private final class TVBlackSearchTextField: UITextField {
-    // Let UIKit own remote focus and native keyboard editing directly.
-    override var canBecomeFocused: Bool { super.canBecomeFocused }
+    // The SwiftUI wrapper is the remote-focus target. Keeping the UIKit text
+    // field out of the focus engine prevents tvOS from adding its white platter;
+    // becomeFirstResponder() still presents the native text-entry keyboard.
+    override var canBecomeFocused: Bool { false }
 
     private let searchSurface = UIColor.black
     private var preferredSearchFont: UIFont?
@@ -2535,10 +2537,8 @@ private struct TVSearchInput: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
-        if !field.isFirstResponder {
-            (field as? TVBlackSearchTextField)?.configureSearchFont(inputFont)
-            if field.text != text { field.text = text }
-        }
+        (field as? TVBlackSearchTextField)?.configureSearchFont(inputFont)
+        if field.text != text { field.text = text }
         if activate && !field.isFirstResponder {
             DispatchQueue.main.async {
                 guard field.window != nil else { return }
@@ -2603,24 +2603,32 @@ private struct TVSearchView: View {
             VStack(alignment: .leading, spacing: 14) {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
-                TVSearchInput(text: $query, isFocused: $typing,
-                              activate: $activateSearchInput, onSubmit: run)
-                    .padding(.horizontal, 18)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
-                    .background {
-                        RoundedRectangle(cornerRadius: 8).fill(Color.black)
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8).stroke(
-                            searchFieldFocused || typing ? Color.yellow : Color.white.opacity(0.35),
-                            lineWidth: searchFieldFocused || typing ? 3 : 1
-                        )
-                        .allowsHitTesting(false)
-                    }
-                    .focused($searchFieldFocused)
-                    .focusEffectDisabled()
-                    .accessibilityLabel("Search the King James Bible")
+                Button {
+                    // The SwiftUI button is the actual Siri Remote focus target.
+                    // Selecting it activates the embedded non-focusable text field,
+                    // which opens the native tvOS keyboard without the white platter.
+                    activateSearchInput = true
+                } label: {
+                    TVSearchInput(text: $query, isFocused: $typing,
+                                  activate: $activateSearchInput, onSubmit: run)
+                        .padding(.horizontal, 18)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
+                        .background {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
+                                searchFieldFocused ? Color.yellow : Color.white.opacity(0.35),
+                                lineWidth: searchFieldFocused ? 3 : 1
+                            )
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(TVMenuRowStyle())
+                .focused($searchFieldFocused)
+                .focusEffectDisabled()
+                .accessibilityLabel("Search the King James Bible")
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                           alignment: .leading, spacing: 10) {
