@@ -419,12 +419,7 @@ private struct VisionSearchField: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .task {
-            // Wait for the native sheet to attach before requesting keyboard focus.
-            try? await Task.sleep(nanoseconds: 350_000_000)
-            guard !Task.isCancelled else { return }
-            focused = true
-        }
+        .defaultFocus($focused, false)
         .onChange(of: draft.dismissRequest) { _ in focused = false }
         .onDisappear { focused = false }
     }
