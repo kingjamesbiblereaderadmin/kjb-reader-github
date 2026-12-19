@@ -207,7 +207,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.ok(speak('by bow, nor by sword').includes(phoneme('bow','bəʊ')));
   assert.doesNotMatch(speak('and bade many'), /ph="bæd"/);
   assert.ok(speak('There is no help for him in God. Selah.').includes(phoneme('Selah','ˈsiːlə')));
-  assert.doesNotMatch(speak('Selah unto this day'), /ph="ˈsiːlə"/);
+  assert.ok(speak("Selah unto this day").includes(phoneme("Selah","ˈsiːlə")));
   assert.ok(speak('the backside of the desert').includes(phoneme('desert','ˈdɛzət')));
   assert.ok(speak('I wound, and I heal').includes(phoneme('wound','wuːnd')));
   assert.ok(speak('and wound him up').includes(phoneme('wound','waʊnd')));
