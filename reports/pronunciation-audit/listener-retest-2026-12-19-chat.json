@@ -5,10 +5,10 @@
   "entries": [
     {
       "word": "cometh",
-      "method": "original-spelling",
-      "ipa": null,
+      "method": "ssml-ipa",
+      "ipa": "ˈkʌmɪθ",
       "status": "listener-approved",
-      "supersedes": "earlier IPA choice"
+      "supersedes": "earlier original; user delegated IPA choice"
     },
     {
       "word": "fillet",
