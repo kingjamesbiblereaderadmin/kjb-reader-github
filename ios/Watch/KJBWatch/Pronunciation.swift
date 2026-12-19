@@ -147,6 +147,8 @@ enum Pronunciation {
         ("bade", "beɪd", "", ""),
         ("doeth", "ˈduːɪθ", "", ""),
         ("cometh", "ˈkʌmɪθ", "", ""),
+        ("tabret", "ˈtæbrɪt", "", ""),
+        ("tabrets", "ˈtæbrɪts", "", ""),
         ("jubile", "ˈdʒuːbɪliː", "", ""),
         ("hallowed", "ˈhæləʊd", "", ""),
         ("ewe", "juː", "", ""),
