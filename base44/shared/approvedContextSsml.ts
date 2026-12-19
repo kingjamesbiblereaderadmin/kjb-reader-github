@@ -2,6 +2,16 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"dam","ipa":"dæm","before":"","after":""},
+  {"word":"dances","ipa":"ˈdɑːnsɪz","before":"","after":""},
+  {"word":"dancing","ipa":"ˈdɑːnsɪŋ","before":"","after":""},
+  {"word":"darkened","ipa":"ˈdɑːkənd","before":"","after":""},
+  {"word":"darkness","ipa":"ˈdɑːknəs","before":"","after":""},
+  {"word":"dashed","ipa":"dæʃt","before":"","after":""},
+  {"word":"daubed","ipa":"dɔːbd","before":"","after":""},
+  {"word":"daughter","ipa":"ˈdɔːtə","before":"","after":""},
+  {"word":"daughters","ipa":"ˈdɔːtəz","before":"","after":""},
+  {"word":"deaf","ipa":"dɛf","before":"","after":""},
   {"word":"deal","ipa":"diːl","before":"","after":""},
   {"word":"dealest","ipa":"ˈdiːlɪst","before":"","after":""},
   {"word":"dealt","ipa":"dɛlt","before":"","after":""},
