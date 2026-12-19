@@ -18,7 +18,7 @@ private struct RowHeight: PreferenceKey {
 }
 
 /// Measures the printed stanza label itself, not its containing verse row.
-private struct StanzaTop: PreferenceKey {
+private struct StanzaBottom: PreferenceKey {
     static var defaultValue: [Int: CGFloat] = [:]
     static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
         value.merge(nextValue()) { _, new in new }
@@ -129,8 +129,8 @@ struct ReaderView: View {
     /// Owner 2026-12-05: where each verse row sits, so the screen can tell
     /// whether the verse being read is already in view.
     @State private var rowTops: [Int: CGFloat] = [:]
-    /// Position of each printed stanza label in the scrolling text viewport.
-    @State private var stanzaTops: [Int: CGFloat] = [:]
+    /// Bottom edge of each printed stanza label in the scrolling text viewport.
+    @State private var stanzaBottoms: [Int: CGFloat] = [:]
     /// Owner 2026-12-04: how far the tall verse on screen has been followed.
     @State private var followed: Double = 0
     /// Throttle the Watch's final-marker follow; speech progress can arrive several times per word.
@@ -523,10 +523,12 @@ struct ReaderView: View {
         // heading was the stanza selected by the top verse but its row is no
         // longer being reported, it has scrolled away and the strip must keep
         // showing it rather than treating missing geometry as visible.
-        guard let y = stanzaTops[headingVerse.n] else {
+        guard let y = stanzaBottoms[headingVerse.n] else {
             return topVerse == nil || topVerse! < headingVerse.n
         }
-        return y > -18
+        // Heading height varies with the typeface. Once the last pixel
+        // clears the viewport, move the label below the chapter number.
+        return y > 0
     }
 
     /// The testament title page: read it, or carry on into its first chapter.
@@ -817,13 +819,12 @@ struct ReaderView: View {
                 // change when the reader is already at the top, which previously
                 // left Play waiting forever for a callback that never arrived.
             }
-            .onPreferenceChange(StanzaTop.self) { tops in
-                // Stanza labels move with every scroll pixel. Quantise their
-                // positions so the fixed strip does not invalidate the reader
-                // body for imperceptible geometry changes.
-                let measured = tops.mapValues { ($0 / 4).rounded() * 4 }
-                if stanzaTops != measured {
-                    stanzaTops = measured
+            .onPreferenceChange(StanzaBottom.self) { bottoms in
+                // Preserve the zero crossing even when rounding scroll positions
+                // to four-point buckets. A partly visible label stays in the text.
+                let measured = bottoms.mapValues { max(0, ($0 / 4).rounded(.up) * 4) }
+                if stanzaBottoms != measured {
+                    stanzaBottoms = measured
                 }
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
@@ -1239,8 +1240,8 @@ struct ReaderView: View {
                     .background(
                         GeometryReader { g in
                             Color.clear.preference(
-                                key: StanzaTop.self,
-                                value: [verse.n: g.frame(in: .named("kjbScroll")).minY]
+                                key: StanzaBottom.self,
+                                value: [verse.n: g.frame(in: .named("kjbScroll")).maxY]
                             )
                         }
                     )
@@ -1248,7 +1249,8 @@ struct ReaderView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
             }
-            Group {
+            // Keep the scroll target alive when highlighting swaps Text for SpokenVerse.
+            VStack(alignment: .leading, spacing: 0) {
                 if speaking || prewarmFirstVerse {
                     SpokenVerse(text: verseText(verse),
                                 verseNumber: verse.n,
@@ -1409,7 +1411,7 @@ struct ReaderView: View {
         topVerse = nil
         rowTops.removeAll()
         rowHeights.removeAll()
-        stanzaTops.removeAll()
+        stanzaBottoms.removeAll()
         followed = 0
         resumeAfterFollow = false
         startAfterFollow = false
