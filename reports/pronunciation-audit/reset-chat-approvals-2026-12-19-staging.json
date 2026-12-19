@@ -1,0 +1,1598 @@
+{
+  "date": "2026-12-19",
+  "scope": "Reset-only chat approval evidence; staging record, not runtime overrides. PCE membership and prior register conflicts require verification. Do not restore old approvals or retest names. Preserve p10. No revoicing.",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "groups": {
+    "A4": "Addicted Adding Addition Adder Adders Adjure Adjured Administer Administered Administration Administrations Admiration Admired Admonish Admonished Admonition Admonitions Adoption Adorn Adorned Adorning Adulterer Adulterers Adulteress Adulteries",
+    "A5A6": "Adultery Advantage Adversaries Adversary Adversity Advertise Advice Advise Advised Advisement Afar Affection Affections Affinity Afflict Afflicted Affliction Afflictions Affright Affrighted Afoot Afore Aforehand Aforetime Afraid Afterward Against Age Ages Agone Agree Agreed Agreement Alabaster Alien Alienated Aliens Alive",
+    "A7": "All Alleging Alleluia Allow Allowed Alloweth Allowance Almost Alone Along Aloof Aloud Already Also Altar Altars Alter Altered Altereth Altogether Always Am Amaze Amazed Amazement",
+    "A8": "Ambassador Ambassadors Ambassage Ambush Ambushes Ambushment Ambushments Amen Amend Amends Amidst Among Amongst Amount Ancient Ancients Anchor Anchors Angel Angels Anger Angered Angry Anguish Ankle",
+    "A9": "Announce Anoint Anointed Anointest Anointing Anon Another Answer Answerable Answered Answerest Answereth Answering Answers Ant Antichrists Ants Anvil Any Anything Apart Ape Apes Apparel Apparelled",
+    "A10": "Apparent Apparently Appeach Appeal Appealed Appear Appearance Appeared Appeareth Appearing Appease Appeased Appertaining Appetite Apple Apples Apply Applied Applying Appoint Appointed Appointment Apprehend Apprehended Approach",
+    "A11": "Approached Approacheth Approaching Approve Approved Approvest Approving Aprons Archangel Archer Archers Arise Ariseth Arising Ark Arm Armed Armour Armourbearer Armourbearers Armoury Arms Army Armies Arose",
+    "A12": "Array Arrayed Arrow Arrows Art Artificer Artificers Artillery Ascend Ascended Ascendeth Ascending Ascent Ascribe Ash Ashamed Ashes Aside Ask Asked Askest Asketh Asking Asleep Asunder",
+    "A13": "At Atonement Atonements Attain Attained Attaineth Attend Attendance Attended Attent Attentive Attire Attired Audience Augment Author Authority Avail Availeth Avenge Avenged Avenger Avengers Avoid Avoided",
+    "A14": "Await Awake Awaked Awaketh Away Awe Awoke Axe Axletrees",
+    "AR1": "Abode Abodest Accord According Accordingly Appointeth Approveth"
+  },
+  "entries": [
+    {
+      "word": "abode",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "abodest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "accord",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "according",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "accordingly",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adder",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adders",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "addicted",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adding",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "addition",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adjure",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adjured",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "administer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "administered",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "administration",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "administrations",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admiration",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admired",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admonish",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admonished",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admonition",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admonitions",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adoption",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adorn",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adorned",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adorning",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adulterer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adulterers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adulteress",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adulteries",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adultery",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "advantage",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adversaries",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adversary",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "adversity",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "advertise",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "advice",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "advise",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "advised",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "advisement",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afar",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affection",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affections",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affinity",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afflict",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afflicted",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affliction",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afflictions",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affright",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affrighted",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afoot",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afore",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aforehand",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aforetime",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afraid",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "afterward",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "against",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "age",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ages",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "agone",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "agree",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "agreed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "agreement",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alabaster",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alien",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alienated",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aliens",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alive",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "all",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alleging",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alleluia",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "allow",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "allowance",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "allowed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alloweth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "almost",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alone",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "along",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aloof",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aloud",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "already",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "also",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "altar",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "altars",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alter",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "altered",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "altereth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "altogether",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "always",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "am",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amaze",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amazed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amazement",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambassador",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambassadors",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambassage",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambush",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambushes",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambushment",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ambushments",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amen",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amend",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amends",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amidst",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "among",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amongst",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amount",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anchor",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anchors",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ancient",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ancients",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "angel",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "angels",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anger",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "angered",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "angry",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anguish",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ankle",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "announce",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anoint",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anointed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anointest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anointing",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anon",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "another",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answerable",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answered",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answerest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answereth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answering",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "answers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ant",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "antichrists",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ants",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anvil",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "any",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anything",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apart",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ape",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apes",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apparel",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apparelled",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apparent",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apparently",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appeach",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appeal",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appealed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appear",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appearance",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appeared",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appeareth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appearing",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appease",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appeased",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appertaining",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appetite",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apple",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apples",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "applied",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apply",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "applying",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appoint",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appointed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appointeth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appointment",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apprehend",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apprehended",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approach",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approached",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approacheth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approaching",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approve",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approved",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approvest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approveth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "approving",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aprons",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "archangel",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "archer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "archers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arise",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ariseth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arising",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ark",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arm",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armies",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armour",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armourbearer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armourbearers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armoury",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arms",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "army",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arose",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "array",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arrayed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arrow",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "arrows",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "art",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "artificer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "artificers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "artillery",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ascend",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ascended",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ascendeth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ascending",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ascent",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ascribe",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ash",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ashamed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ashes",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "aside",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ask",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "asked",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "askest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "asketh",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "asking",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "asleep",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "asunder",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "at",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "atonement",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "atonements",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attain",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attained",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attaineth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attend",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attendance",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attended",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attent",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attentive",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attire",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attired",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "audience",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "augment",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "author",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "authority",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avail",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "availeth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avenge",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avenged",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avenger",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avengers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avoid",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avoided",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "await",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awake",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awaked",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awaketh",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "away",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awe",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awoke",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "axe",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "axletrees",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    }
+  ],
+  "context_approved_original": [
+    "arm",
+    "arms",
+    "ark",
+    "arose",
+    "array",
+    "arrayed",
+    "art",
+    "ash",
+    "ashes",
+    "asleep",
+    "attend",
+    "attendance",
+    "authority",
+    "avoid",
+    "avoided",
+    "awake",
+    "awaked",
+    "axe"
+  ],
+  "context_pending": [
+    "advertise",
+    "affection",
+    "affinity",
+    "age",
+    "ages",
+    "alien",
+    "aliens",
+    "alive",
+    "abode",
+    "accord",
+    "approveth"
+  ],
+  "other_approvals": [
+    {
+      "word": "bull",
+      "method": "original-spelling"
+    },
+    {
+      "word": "bulls",
+      "method": "original-spelling"
+    },
+    {
+      "word": "bullock",
+      "method": "ssml-ipa",
+      "ipa": "ˈbʊlək"
+    },
+    {
+      "word": "bullocks",
+      "method": "ssml-ipa",
+      "ipa": "ˈbʊləks"
+    }
+  ],
+  "unresolved": "A1–A3 exact lists, earlier B–F approvals, source verification, merge into active register, regression."
+}
