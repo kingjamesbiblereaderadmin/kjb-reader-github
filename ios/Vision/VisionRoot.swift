@@ -76,11 +76,9 @@ struct VisionRoot: View {
         NavigationStack {
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) {
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 2, pinnedViews: []) {
+                    List {
                         // Keep menu actions above the books so they are found first.
-                        Section { 
-                            Text("Menu").font(.headline).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
+                        Section("Menu") {
                             Button { openMenu(.gospel) } label: {
                                 navigationLabel("Gospel", loading: openingPage == .gospel)
                             }
@@ -102,8 +100,7 @@ struct VisionRoot: View {
                             }
                             .keyboardShortcut(",", modifiers: .command)
                         }
-                        Section { 
-                            Text("Old Testament").font(.headline).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
+                        Section("Old Testament") {
                             Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page")
                             }
@@ -113,8 +110,7 @@ struct VisionRoot: View {
                                 }
                             }
                         }
-                        Section { 
-                            Text("New Testament").font(.headline).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
+                        Section("New Testament") {
                             Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page")
                             }
@@ -125,8 +121,6 @@ struct VisionRoot: View {
                             }
                         }
                     }
-                        }
-                    .buttonStyle(VisionSidebarButtonStyle())
                     .scrollIndicators(.visible)
                 }
                 .frame(width: 280)
@@ -221,21 +215,6 @@ struct VisionRoot: View {
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
 
-    }
-}
-
-/// One shape covers the complete row for gaze, pinch and pressed feedback.
-private struct VisionSidebarButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        return configuration.label
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .background(configuration.isPressed ? Color.primary.opacity(0.28) : Color.clear, in: shape)
-            .contentShape(shape)
-            .contentShape(.hoverEffect, shape)
-            .hoverEffect(.highlight)
-            .animation(nil, value: configuration.isPressed)
     }
 }
 
