@@ -796,5 +796,84 @@
     "A1–A3 and B–F exact group membership",
     "runtime integration and regression"
   ],
-  "production_changes": false
+  "production_changes": false,
+  "unmatched_inventory_verification": {
+    "source": "reports/pronunciation-audit/unique-words.json",
+    "inventory_size": 12577,
+    "results": [
+      {
+        "word": "adding",
+        "present": false
+      },
+      {
+        "word": "administer",
+        "present": false
+      },
+      {
+        "word": "admonitions",
+        "present": false
+      },
+      {
+        "word": "amaze",
+        "present": false
+      },
+      {
+        "word": "amidst",
+        "present": false
+      },
+      {
+        "word": "amount",
+        "present": false
+      },
+      {
+        "word": "ankle",
+        "present": false
+      },
+      {
+        "word": "announce",
+        "present": false
+      },
+      {
+        "word": "anything",
+        "present": false
+      },
+      {
+        "word": "ape",
+        "present": false
+      },
+      {
+        "word": "apparent",
+        "present": false
+      },
+      {
+        "word": "appeach",
+        "present": false
+      },
+      {
+        "word": "appertaining",
+        "present": false
+      },
+      {
+        "word": "applying",
+        "present": false
+      },
+      {
+        "word": "armourbearers",
+        "present": false
+      },
+      {
+        "word": "attaineth",
+        "present": false
+      },
+      {
+        "word": "avail",
+        "present": false
+      },
+      {
+        "word": "avengers",
+        "present": false
+      }
+    ],
+    "policy": "Absent exact keys excluded from runtime approval migration; no inference about alternate spellings or independent PCE source."
+  }
 }
