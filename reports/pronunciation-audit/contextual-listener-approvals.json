@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1729,
+  "approved_sample_count": 1759,
   "entries": [
     {
       "word": "a",
@@ -17925,6 +17925,246 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "breathing",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "brimstone",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "broided",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bruit",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bulrush",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bulrushes",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bulwarks",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bunch",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bunches",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bundle",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bundles",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burden",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burdened",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burdens",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burdensome",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burial",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "buried",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "buriers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burn",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burned",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burneth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burning",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burnings",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burnished",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burnt",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burst",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bursting",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bury",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "burying",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "buryingplace",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 4 contextual backtrack approval"
     }
   ],
   "occurrence_review": {
