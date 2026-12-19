@@ -43,7 +43,7 @@ jobs:
                           sense='bending or leaning'
                       if w=='excuse' and ref in ('LUK:14:18','ROM:1:20','2CO:12:19'):
                           sense='verb' if ref=='2CO:12:19' else 'noun'
-                      if w=='lead' and ref=='EXO:15:10':
+                      if w=='lead' and ref in ('EXO:15:10','NUM:31:22','JOB:19:24'):
                           sense='metal'
                       if w=='refuse':
                           sense='waste or worthless material' if ref in ('1SA:15:9','LAM:3:45','AMO:8:6') else 'reject or decline'
@@ -51,6 +51,10 @@ jobs:
                           sense='recompense' if ref in ('PSA:28:4','EZK:7:27') else 'wilderness'
                       if w in ('tear','tears'):
                           sense='rip or rend' if w=='tear' else 'fluid from crying'
+                      if w=='read' and ref in ('EXO:24:7','JOS:8:34','JOS:8:35','2KI:5:7','2KI:19:14','2KI:22:8','2KI:22:10','2KI:22:16','2KI:23:2','2CH:34:18','2CH:34:24','2CH:34:30','EZR:4:18','EZR:4:23','NEH:8:3','NEH:8:8','NEH:8:18','NEH:9:3','NEH:13:1','EST:6:1'):
+                          sense='past or past participle'
+                      if w=='read' and ref in ('DEU:17:19','DEU:31:11'):
+                          sense='infinitive'
                       status='proposed-context' if sense else 'unresolved'
                       counts[status]+=1
                       words[w]+=1
