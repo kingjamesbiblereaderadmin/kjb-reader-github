@@ -1,0 +1,117 @@
+# A01 pronunciation retest
+
+**Open · A02 blocked**  
+20 groups, 40 forms. All 40 have historical original-spelling approvals in contextual-listener-approvals.json. Fresh listener decisions recorded for 0 of 20 groups. Preserve historical decisions until explicitly superseded.
+
+## Completion rule for every batch
+
+Use the latest explicit approval for each form and sense first. Compare runtime output if different and the original if distinct. Keep names separate. Use complete SSML without timed breaks. Record both approvals and exceptions by form, sense and reference. Keep every issue in its batch until resolved. Never count silence, a source match or a passing build as listener approval.
+
+Before opening the next batch, close every applicable item with evidence.
+
+- [x] Match the 40 target forms against historical listener records and locate PCE examples.
+- [ ] Reconcile later decisions, all occurrences, contextual exceptions and other approved pronunciations in the samples with shared runtime output.
+- [ ] Record fresh listening results for every group. Resolve flagged items and retest corrections.
+- [ ] Reconcile the permanent approval register, shared rules and native bundles. Preserve the PCE source and P10 backup.
+- [ ] Record regression results, platform checks, device playback and any required revoice follow-up. Do not regenerate production audio.
+- [ ] Confirm zero open items and record closure evidence before advancing.
+
+## Listening register
+
+Each row uses original spelling. Check the article in running text and a heading in group 1, the ending and spacing of abideth in group 6, and abode as both verb and noun in group 11. Group 10 corrects the previous reference to Acts 21:2.
+
+| Group | Forms | References in playback order | Retest |
+|---|---|---|---|
+| 1 | a | Genesis 2:7, Psalm 3 heading | Pending |
+| 2 | abase, abased, abasing | Job 40:11, Luke 14:11, 2 Corinthians 11:7 | Pending |
+| 3 | abated | Genesis 8:8 | Pending |
+| 4 | abba | Galatians 4:6 | Pending |
+| 5 | abhor, abhorred, abhorrest, abhorreth, abhorring | Psalms 119:163, Psalms 78:59, Romans 2:22, Job 33:20, Isaiah 66:24 | Pending |
+| 6 | abide, abideth, abiding | Acts 15:34, Proverbs 15:31, John 5:38 | Pending |
+| 7 | ability | Acts 11:29 | Pending |
+| 8 | abjects | Psalms 35:15 | Pending |
+| 9 | able | Luke 14:30 | Pending |
+| 10 | aboard | Acts 21:2 | Pending |
+| 11 | abode, abodest | Genesis 29:14, 2 Kings 19:27, Judges 5:16 | Pending |
+| 12 | abolish, abolished | Isaiah 2:18, 2 Corinthians 3:13 | Pending |
+| 13 | abominable, abominably, abomination, abominations | Deuteronomy 14:3, 1 Kings 21:26, Leviticus 18:22, Ezekiel 16:2 | Pending |
+| 14 | abound, abounded, aboundeth, abounding | Matthew 24:12, Ephesians 1:8, Proverbs 29:22, Proverbs 8:24 | Pending |
+| 15 | about | Acts 19:7 | Pending |
+| 16 | above | Luke 3:20 | Pending |
+| 17 | abroad | Matthew 9:26 | Pending |
+| 18 | absence, absent | Luke 22:6, Genesis 31:49 | Pending |
+| 19 | abstain, abstinence | 1 Thessalonians 5:22, Acts 27:21 | Pending |
+| 20 | abundance, abundant, abundantly | Job 36:31, Philippians 1:26, Job 36:28 | Pending |
+
+## Original spelling listening pass
+
+Source is public/pce-bible.txt at blob 7ba3bc40fcc9ff8f16801fd6f9b34058a9f2c28c. Editorial brackets and verse numbers are omitted for speech. This pass does not certify runtime output.
+
+```xml
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
+<voice name="en-GB-Ryan:DragonHDLatestNeural">
+  <!-- 1 -->
+  And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life; and man became a living soul.
+  A Psalm of David, when he fled from Absalom his son.
+  <!-- 2 -->
+  Cast abroad the rage of thy wrath: and behold every one that is proud, and abase him.
+  For whosoever exalteth himself shall be abased; and he that humbleth himself shall be exalted.
+  Have I committed an offence in abasing myself that ye might be exalted, because I have preached to you the gospel of God freely?
+  <!-- 3 -->
+  Also he sent forth a dove from him, to see if the waters were abated from off the face of the ground;
+  <!-- 4 -->
+  And because ye are sons, God hath sent forth the Spirit of his Son into your hearts, crying, Abba, Father.
+  <!-- 5 -->
+  I hate and abhor lying: but thy law do I love.
+  When God heard this, he was wroth, and greatly abhorred Israel:
+  Thou that sayest a man should not commit adultery, dost thou commit adultery? thou that abhorrest idols, dost thou commit sacrilege?
+  So that his life abhorreth bread, and his soul dainty meat.
+  And they shall go forth, and look upon the carcases of the men that have transgressed against me: for their worm shall not die, neither shall their fire be quenched; and they shall be an abhorring unto all flesh.
+  <!-- 6 -->
+  Notwithstanding it pleased Silas to abide there still.
+  The ear that heareth the reproof of life abideth among the wise.
+  And ye have not his word abiding in you: for whom he hath sent, him ye believe not.
+  <!-- 7 -->
+  Then the disciples, every man according to his ability, determined to send relief unto the brethren which dwelt in Judæa:
+  <!-- 8 -->
+  But in mine adversity they rejoiced, and gathered themselves together: yea, the abjects gathered themselves together against me, and I knew it not; they did tear me, and ceased not:
+  <!-- 9 -->
+  Saying, This man began to build, and was not able to finish.
+  <!-- 10 -->
+  And finding a ship sailing over unto Phenicia, we went aboard, and set forth.
+  <!-- 11 -->
+  And Laban said to him, Surely thou art my bone and my flesh. And he abode with him the space of a month.
+  But I know thy abode, and thy going out, and thy coming in, and thy rage against me.
+  Why abodest thou among the sheepfolds, to hear the bleatings of the flocks? For the divisions of Reuben there were great searchings of heart.
+  <!-- 12 -->
+  And the idols he shall utterly abolish.
+  And not as Moses, which put a vail over his face, that the children of Israel could not stedfastly look to the end of that which is abolished:
+  <!-- 13 -->
+  Thou shalt not eat any abominable thing.
+  And he did very abominably in following idols, according to all things as did the Amorites, whom the LORD cast out before the children of Israel.
+  Thou shalt not lie with mankind, as with womankind: it is abomination.
+  Son of man, cause Jerusalem to know her abominations,
+  <!-- 14 -->
+  And because iniquity shall abound, the love of many shall wax cold.
+  Wherein he hath abounded toward us in all wisdom and prudence;
+  An angry man stirreth up strife, and a furious man aboundeth in transgression.
+  When there were no depths, I was brought forth; when there were no fountains abounding with water.
+  <!-- 15 -->
+  And all the men were about twelve.
+  <!-- 16 -->
+  Added yet this above all, that he shut up John in prison.
+  <!-- 17 -->
+  And the fame hereof went abroad into all that land.
+  <!-- 18 -->
+  And he promised, and sought opportunity to betray him unto them in the absence of the multitude.
+  And Mizpah; for he said, The LORD watch between me and thee, when we are absent one from another.
+  <!-- 19 -->
+  Abstain from all appearance of evil.
+  But after long abstinence Paul stood forth in the midst of them, and said, Sirs, ye should have hearkened unto me, and not have loosed from Crete, and to have gained this harm and loss.
+  <!-- 20 -->
+  For by them judgeth he the people; he giveth meat in abundance.
+  That your rejoicing may be more abundant in Jesus Christ for me by my coming to you again.
+  Which the clouds do drop and distil upon man abundantly.
+</voice>
+</speak>
+```
