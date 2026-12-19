@@ -13,6 +13,6 @@ Pair each two-chapter narration review with the next alphabetical pronunciation 
 
 - Check speaker review progress with each batch. Distinguish completed automated scans from individual review, flagged issues and listener approvals.
 
-## Checkpoint after C group 5
+## Checkpoint after C group 6
 
-Both contextual tests are approved through chapt. Excuse uses the approved noun IPA in Luke 14:18 and Romans 1:20 and the verb IPA in 2 Corinthians 12:19. The first speaker backtrack covered Genesis 1–32 and Acts 9, 22 and 26. Resume at Genesis 33:1. Keep flagged passages open until resolved.
+Approved 34 original readings from charge through cheeses and both readings of blessed in Genesis 14:19. Chapter remains pending as a spoken heading. Keep heading samples separate from verse vocabulary. Check all occurrences, including repeated words in a single verse, using the surrounding text. Run `node scripts/check-blessed.mjs` for the two blessed readings.

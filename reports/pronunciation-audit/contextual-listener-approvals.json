@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1932,
+  "approved_sample_count": 1968,
   "entries": [
     {
       "word": "a",
@@ -19570,6 +19570,302 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "C group 5 contextual IPA retest"
+    },
+    {
+      "word": "charge",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chargeable",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charged",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chargedst",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charger",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chargers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charges",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chargest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charging",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chariot",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chariots",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charitably",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charity",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charmed",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charmer",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charmers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "charming",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test A contextual approval"
+    },
+    {
+      "word": "chase",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "chased",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "chaseth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "chasing",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "chastenest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "chatter",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "check",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "checker",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheek",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheeks",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheer",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheereth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheerful",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheerfully",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheerfulness",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheese",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "cheeses",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 test B contextual approval"
+    },
+    {
+      "word": "blessed",
+      "reference": "Genesis 14:19",
+      "text": "And he blessed him, and said, Blessed be Abram of the most high God, possessor of heaven and earth:",
+      "context": "adjectival; two syllables",
+      "ipa": "ˈblɛsɪd",
+      "source": "https://en.wiktionary.org/wiki/blessed",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 dual reading retest, second occurrence"
+    },
+    {
+      "word": "blessed",
+      "reference": "Genesis 14:19",
+      "text": "And he blessed him, and said, Blessed be Abram of the most high God, possessor of heaven and earth:",
+      "context": "past-tense verb; one syllable",
+      "ipa": "blɛst",
+      "source": "https://en.wiktionary.org/wiki/blessed",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 6 dual reading retest, first occurrence"
     }
   ],
   "occurrence_review": {
@@ -19608,8 +19904,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 169,
-  "approved_original_sample_count": 1763,
+  "approved_ipa_sample_count": 171,
+  "approved_original_sample_count": 1797,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
