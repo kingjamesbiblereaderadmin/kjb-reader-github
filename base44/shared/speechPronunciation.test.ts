@@ -170,7 +170,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   }
   const doestDoeth = speak("But when thou doest alms, let not thy left hand know what thy right hand doeth.");
   assert.ok(doestDoeth.includes(phoneme("doest","ˈduːəst")));
-  assert.ok(doestDoeth.includes(phoneme("doeth","ˈduːɪθ")));
+  assert.doesNotMatch(doestDoeth, />doeth<\/phoneme>/i);
   assert.match(speechText("If thou doest well").text, /\bdoest\b/);
   for (const sample of ["for he doeth whatsoever pleaseth him", "But he that doeth truth cometh to the light"]) {
     assert.match(speechText(sample).text, /\bdoeth\b/);
