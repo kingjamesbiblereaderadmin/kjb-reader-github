@@ -43,6 +43,86 @@ Each row uses original spelling. Check the article in running text and a heading
 | 19 | abstain, abstinence | 1 Thessalonians 5:22, Acts 27:21 | Pending |
 | 20 | abundance, abundant, abundantly | Job 36:31, Philippians 1:26, Job 36:28 | Pending |
 
+## Verified checks on 19 December 2026
+
+- Both check-p10-baseline.mjs and verify-backtrack-speech.ts passed locally at listener-2026-12-19-r1. All 2,549 listener samples passed. The P10 backup and both native bundle copies matched.
+- All 40 forms occur in approvedWords with no competing native IPA, respelling or contextual entries. Across 7,557 PCE lines, speechText and buildSsml preserved all 9,985 target tokens in sequence without IPA on the targets. The scan used Latin-1 decoding and treated ligatures as letters, so the final letter of Judæa does not count as an article.
+- Of 69 instances of abode, 66 are verbs and three are nouns (2 Kings 19:27, Isaiah 37:28 and John 14:23). Both readings use original spelling.
+- The checks establish text and markup behaviour. Listening, device tests, final reconciliation and any follow-up corrections remain open.
+
+## Listen to this first
+
+The 42 examples below use shared speech output, including approved pronunciations on surrounding words. Each numbered XML comment starts a group. Check for unnatural gaps in surrounding words such as humbleth, sayest, stirreth and judgeth as well as the targets. There are no timed breaks.
+
+```xml
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
+<voice name="en-GB-Ryan:DragonHDLatestNeural">
+  <!-- 1 -->
+  And the Lord God formed man of the dust of the ground, and <phoneme alphabet="ipa" ph="briːðd">breathed</phoneme> into his nostrils the <phoneme alphabet="ipa" ph="brɛθ">breath</phoneme> of <phoneme alphabet="ipa" ph="laɪf">life</phoneme>; and man became a living soul.
+  A Psalm of <phoneme alphabet="ipa" ph="ˈdeɪvɪd">David</phoneme>, when he fled from <phoneme alphabet="ipa" ph="ˈæbsələm">Absalom</phoneme> his son.
+  <!-- 2 -->
+  Cast abroad the rage of thy wrath: and behold every one that is proud, and abase him.
+  For whosoever exalteth himself shall be abased; and he that humble-ith himself shall be exalted.
+  Have I committed an offence in abasing myself that <phoneme alphabet="ipa" ph="jiː">ye</phoneme> might be exalted, because I have preached to you the gospel of God freely?
+  <!-- 3 -->
+  Also he sent forth a dove from him, to see if the waters were abated from off the face of the ground;
+  <!-- 4 -->
+  And because <phoneme alphabet="ipa" ph="jiː">ye</phoneme> are sons, God <phoneme alphabet="ipa" ph="hæθ">hath</phoneme> sent forth the Spirit of his Son into your hearts, crying, Abba, Father.
+  <!-- 5 -->
+  I hate and abhor lying: but thy law do I love.
+  When God heard this, he was wroth, and greatly abhorred <phoneme alphabet="ipa" ph="ˈɪzreɪəl">Israel</phoneme>:
+  Thou that say-ist a man should not commit adultery, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit adultery? thou that abhorrest idols, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit <phoneme alphabet="ipa" ph="ˈsækrɪlɪdʒ">sacrilege</phoneme>?
+  So that his <phoneme alphabet="ipa" ph="laɪf">life</phoneme> abhorreth bread, and his soul dainty meat.
+  And they shall go forth, and look upon the carcases of the men that have transgressed against me: for their worm shall not die, neither shall their fire be quenched; and they shall be an abhorring unto all flesh.
+  <!-- 6 -->
+  Notwithstanding it pleased <phoneme alphabet="ipa" ph="ˈsaɪ.ləs">Silas</phoneme> to abide there still.
+  The ear that heareth the <phoneme alphabet="ipa" ph="rɪˈpruːf">reproof</phoneme> of <phoneme alphabet="ipa" ph="laɪf">life</phoneme> abideth among the wise.
+  And <phoneme alphabet="ipa" ph="jiː">ye</phoneme> have not his word abiding in you: for whom he <phoneme alphabet="ipa" ph="hæθ">hath</phoneme> sent, him <phoneme alphabet="ipa" ph="jiː">ye</phoneme> believe not.
+  <!-- 7 -->
+  Then the disciples, every man according to his ability, determined to send relief unto the brethren which dwelt in <phoneme alphabet="ipa" ph="dʒuˈdiːə">Judaea</phoneme>:
+  <!-- 8 -->
+  But in mine adversity they rejoiced, and gathered themselves together: <phoneme alphabet="ipa" ph="jeɪ">yea</phoneme>, the abjects gathered themselves together against me, and I knew it not; they did <phoneme alphabet="ipa" ph="tɛə">tear</phoneme> me, and ceased not:
+  <!-- 9 -->
+  Saying, This man began to build, and was not able to finish.
+  <!-- 10 -->
+  And finding a ship sailing over unto <phoneme alphabet="ipa" ph="fəˈnɪʃiə">Phenicia</phoneme>, we went aboard, and set forth.
+  <!-- 11 -->
+  And <phoneme alphabet="ipa" ph="ˈlɑːbən">Laban</phoneme> said to him, Surely thou art my bone and my flesh. And he abode with him the space of a month.
+  But I know thy abode, and thy going out, and thy coming in, and thy rage against me.
+  Why abodest thou among the sheepfolds, to hear the bleatings of the flocks? For the divisions of <phoneme alphabet="ipa" ph="ˈruːbən">Reuben</phoneme> there were great searchings of heart.
+  <!-- 12 -->
+  And the idols he shall utterly abolish.
+  And not as <phoneme alphabet="ipa" ph="ˈməʊzɪz">Moses</phoneme>, which put a vail over his face, that the children of <phoneme alphabet="ipa" ph="ˈɪzreɪəl">Israel</phoneme> could not stedfastly look to the end of that which is abolished:
+  <!-- 13 -->
+  Thou <phoneme alphabet="ipa" ph="ʃælt">shalt</phoneme> not eat any abominable thing.
+  And he did very abominably in following idols, according to all things as did the <phoneme alphabet="ipa" ph="ˈæməraɪtɪs">Amorites</phoneme>, whom the Lord cast out before the children of <phoneme alphabet="ipa" ph="ˈɪzreɪəl">Israel</phoneme>.
+  Thou <phoneme alphabet="ipa" ph="ʃælt">shalt</phoneme> not lie with mankind, as with womankind: it is abomination.
+  Son of man, cause <phoneme alphabet="ipa" ph="dʒəˈruːsələm">Jerusalem</phoneme> to know her abominations,
+  <!-- 14 -->
+  And because iniquity shall abound, the love of many shall wax cold.
+  Wherein he <phoneme alphabet="ipa" ph="hæθ">hath</phoneme> abounded toward us in all wisdom and <phoneme alphabet="ipa" ph="ˈpruːdənts">prudence</phoneme>;
+  An angry man stir-ith up strife, and a furious man aboundeth in transgression.
+  When there were no <phoneme alphabet="ipa" ph="dɛpθs">depths</phoneme>, I was brought forth; when there were no fountains abounding with water.
+  <!-- 15 -->
+  And all the men were about twelve.
+  <!-- 16 -->
+  Added yet this above all, that he shut up <phoneme alphabet="ipa" ph="dʒɒn">John</phoneme> in prison.
+  <!-- 17 -->
+  And the fame <phoneme alphabet="ipa" ph="hɪəˈrɒv">hereof</phoneme> went abroad into all that land.
+  <!-- 18 -->
+  And he promised, and sought opportunity to betray him unto them in the absence of the multitude.
+  And <phoneme alphabet="ipa" ph="ˈmɪzpɑː">Mizpah</phoneme>; for he said, The Lord watch between me and thee, when we are absent one from another.
+  <!-- 19 -->
+  Abstain from all appearance of evil.
+  But after long abstinence <phoneme alphabet="ipa" ph="pɔːl">Paul</phoneme> stood forth in the midst of them, and said, Sirs, <phoneme alphabet="ipa" ph="jiː">ye</phoneme> should have hearkened unto me, and not have loosed from <phoneme alphabet="ipa" ph="ˈkriːt">Crete</phoneme>, and to have gained this harm and loss.
+  <!-- 20 -->
+  For by them judge-ith he the people; he giveth meat in abundance.
+  That your rejoicing may be more abundant in <phoneme alphabet="ipa" ph="ˈdʒiːzəs">Jesus</phoneme> <phoneme alphabet="ipa" ph="kraɪst">Christ</phoneme> for me by my coming to you again.
+  Which the clouds do drop and distil upon man abundantly.
+</voice>
+</speak>
+```
+
 ## Original spelling listening pass
 
 Source is public/pce-bible.txt at blob 7ba3bc40fcc9ff8f16801fd6f9b34058a9f2c28c. Editorial brackets and verse numbers are omitted for speech. This pass does not certify runtime output.
