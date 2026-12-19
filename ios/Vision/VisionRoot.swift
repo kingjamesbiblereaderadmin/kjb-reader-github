@@ -907,17 +907,19 @@ struct VisionReader: View {
             Text(store.book(place.abbr)?.fullName ?? place.abbr)
                 .visionAppFont(30, bold: true)
                 .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(speech.active && speech.spoken == .announcement
+                              ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
             Text("Chapter \(place.chapter)")
                 .visionAppFont(18, bold: false)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(speech.active && speech.spoken == .announcement
-                      ? Color.accentColor.opacity(0.30) : Color.clear)
-        )
         .padding(.bottom, 6)
     }
 
