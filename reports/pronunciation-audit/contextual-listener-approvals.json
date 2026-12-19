@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 434,
+  "approved_sample_count": 438,
   "entries": [
     {
       "word": "a",
@@ -4577,6 +4577,46 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null
+    },
+    {
+      "word": "marketh",
+      "reference": null,
+      "ipa": "ˈmɑːkɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+    },
+    {
+      "word": "imputeth",
+      "reference": null,
+      "ipa": "ɪmˈpjuːtɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+    },
+    {
+      "word": "jubile",
+      "reference": null,
+      "ipa": "ˈdʒuːbɪliː",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+    },
+    {
+      "word": "selah",
+      "reference": null,
+      "ipa": "ˈsiːlə",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
     }
   ],
   "occurrence_review": {
