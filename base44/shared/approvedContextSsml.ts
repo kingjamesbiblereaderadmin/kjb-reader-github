@@ -2,6 +2,14 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"depths","ipa":"dɛpθs","before":"","after":""},
+  {"word":"descended","ipa":"dɪˈsɛndɪd","before":"","after":""},
+  {"word":"desire","ipa":"dɪˈzaɪə","before":"","after":""},
+  {"word":"destroy","ipa":"dɪˈstrɔɪ","before":"","after":""},
+  {"word":"destroyed","ipa":"dɪˈstrɔɪd","before":"","after":""},
+  {"word":"destroyer","ipa":"dɪˈstrɔɪə","before":"","after":""},
+  {"word":"determine","ipa":"dɪˈtɜːmɪn","before":"","after":""},
+  {"word":"devise","ipa":"dɪˈvaɪz","before":"","after":""},
   {"word":"dam","ipa":"dæm","before":"","after":""},
   {"word":"dances","ipa":"ˈdɑːnsɪz","before":"","after":""},
   {"word":"dancing","ipa":"ˈdɑːnsɪŋ","before":"","after":""},
