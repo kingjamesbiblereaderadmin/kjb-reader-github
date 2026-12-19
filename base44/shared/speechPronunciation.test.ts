@@ -184,7 +184,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.ok(speak("Hath God said").includes(phoneme("Hath","hæθ")));
   assert.doesNotMatch(speak("Thomas, because thou hast seen me, thou hast believed."), />hast<\/phoneme>/i);
   assert.equal(IPA_NAMES.hast, undefined);
-  assert.ok(speak("Hast thou eaten").includes(phoneme("Hast","hæst")));
+  assert.doesNotMatch(speak("Hast thou eaten"), />hast<\/phoneme>/i);
   assert.match(speechText('an end of tithing').text, /\btithing\b/);
   assert.ok(speak('an end of tithing').includes(phoneme('tithing','taɪðɪŋ')));
   const fullTithingVerse = "When thou hast made an end of tithing all the tithes of thine increase the third year, which is the year of tithing, and hast given it unto the Levite, the stranger, the fatherless, and the widow, that they may eat within thy gates, and be filled;";
