@@ -167,6 +167,7 @@ enum Pronunciation {
         ("floweth", "ˈfləʊɪθ", "", ""),
         ("dealeth", "ˈdiːlɪθ", "", ""),
         ("ye", "jiː", "", ""),
+        ("gird", "ɡɜːd", "", ""),
         ("arches", "ˈɑːtʃɪz", "", ""),
         ("asp", "æsp", "", ""),
         ("asps", "æsps", "", ""),
