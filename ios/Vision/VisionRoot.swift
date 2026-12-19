@@ -379,6 +379,34 @@ struct VisionSearchView: View {
     }
 }
 
+private extension View {
+    func visionPlayerStyle() -> some View {
+        self
+            .buttonStyle(.automatic)
+            .visionAppFont(17)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 7)
+            .background(.ultraThinMaterial, in: Capsule())
+            .padding(.top, 10)
+            .padding(.bottom, 4)
+    }
+
+    /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
+    /// disc, so the pinch lands on the button it is aimed at.
+    private func barText(_ label: String) -> some View {
+        Text(label).visionAppFont(17, bold: true)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
+    private func barIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .visionAppFont(17, bold: true)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+}
+
 
 /// The testament title page: the front matter printed before Genesis and before
 /// Matthew, read aloud line by line and followed as it is read.
@@ -467,49 +495,45 @@ struct VisionTestamentView: View {
 
     private var titleControls: some View {
         HStack(spacing: 10) {
-            Button { speech.stop(); close() } label: { titleIcon("list.bullet") }
-                .help("Menu")
-            Divider().frame(height: 16)
             Button {
                 speech.stop()
                 open(Place(abbr: "MAL", chapter: 4), false)
-            } label: { titleIcon("chevron.left") }
+            } label: { barIcon("chevron.left") }
                 .disabled(key == "old")
                 .help("Previous chapter")
-            Button { read() } label: { titleIcon(speech.playing ? "pause.fill" : "play.fill") }
+            Button { read() } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .help(speech.playing ? "Pause" : "Play")
-            Button { speech.stop() } label: { titleIcon("stop.fill") }
+            Button { speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
-            Button { speech.stop(); open(first, false) } label: { titleIcon("chevron.right") }
+            Button { speech.stop(); open(first, false) } label: { barIcon("chevron.right") }
                 .help("Next chapter")
             Divider().frame(height: 16)
-            Button { fontStep = max(-2, fontStep - 1) } label: { Text("A−").frame(width: 44, height: 44) }
+            Button { fontStep = max(-2, fontStep - 1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
-            Button { fontStep = min(6, fontStep + 1) } label: { Text("A+").frame(width: 44, height: 44) }
+            Button { fontStep = min(6, fontStep + 1) } label: { barText("A+") }
                 .disabled(fontStep >= 6)
             Button {
                 let all = ReaderFont.allCases
                 if let at = all.firstIndex(of: face) { faceRaw = all[(at + 1) % all.count].rawValue }
-            } label: { titleIcon("textformat") }
+            } label: { barIcon("textformat") }
             Button { speed = speed >= 4 ? 1 : speed + 1 } label: {
-                Label("\(speed)", systemImage: "speedometer").frame(minWidth: 64, minHeight: 44)
+                Label("\(speed)", systemImage: "speedometer")
+                    .visionAppFont(15, bold: true)
+                    .frame(minWidth: 64, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .help("Speed: \(speed) of 4")
+            Divider().frame(height: 16)
             Button { continueOn.toggle() } label: {
-                Text(continueOn ? "Continue ON" : "Continue OFF").frame(minHeight: 44)
+                barIcon(continueOn ? "play.rectangle.fill" : "play.rectangle")
             }
+            .help(continueOn ? "Continue ON" : "Continue OFF")
+            .accessibilityLabel("Continue to first chapter")
+            .accessibilityValue(continueOn ? "On" : "Off")
+            .accessibilityAddTraits(continueOn ? .isSelected : [])
         }
-        .buttonStyle(.automatic)
-        .visionAppFont(17)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 7)
-        .background(.ultraThinMaterial, in: Capsule())
-        .padding(.top, 10)
-        .padding(.bottom, 4)
-    }
-
-    private func titleIcon(_ name: String) -> some View {
-        Image(systemName: name).frame(width: 44, height: 44).contentShape(Rectangle())
+        .visionPlayerStyle()
     }
 
     private func read() {
@@ -1010,28 +1034,7 @@ struct VisionReader: View {
         // we painted ourselves was lighting the controls while the pinch went
         // nowhere, because on visionOS the hovered view is the one that gets
         // pressed, and ours was not the button.
-        .buttonStyle(.automatic)
-        .visionAppFont(17)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 7)
-        .background(.ultraThinMaterial, in: Capsule())
-        .padding(.top, 10)
-        .padding(.bottom, 4)
-    }
-
-    /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
-    /// disc, so the pinch lands on the button it is aimed at.
-    private func barText(_ label: String) -> some View {
-        Text(label).visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
-    }
-
-    private func barIcon(_ name: String) -> some View {
-        Image(systemName: name)
-            .visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
+        .visionPlayerStyle()
     }
 
     /// Match Apple Watch: every printed colophon line is its own speech and highlight unit.
