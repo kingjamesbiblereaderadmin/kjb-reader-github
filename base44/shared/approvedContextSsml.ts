@@ -513,6 +513,7 @@ export const APPROVED_IPA_RULES = [
 {"word":"floweth","ipa":"ˈfləʊɪθ","before":"","after":""},
 {"word":"dealeth","ipa":"ˈdiːlɪθ","before":"","after":""},
 {"word":"ye","ipa":"jiː","before":"","after":""},
+{"word":"gird","ipa":"ɡɜːd","before":"","after":""},
 {"word":"arches","ipa":"ˈɑːtʃɪz","before":"","after":""},
 {"word":"asp","ipa":"æsp","before":"","after":""},
 {"word":"asps","ipa":"æsps","before":"","after":""},
