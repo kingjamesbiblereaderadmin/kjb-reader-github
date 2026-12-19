@@ -2,6 +2,17 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"deal","ipa":"diːl","before":"","after":""},
+  {"word":"dealest","ipa":"ˈdiːlɪst","before":"","after":""},
+  {"word":"dealt","ipa":"dɛlt","before":"","after":""},
+  {"word":"deceitfully","ipa":"dɪˈsiːtfəli","before":"","after":""},
+  {"word":"declared","ipa":"dɪˈkleəd","before":"","after":""},
+  {"word":"decline","ipa":"dɪˈklaɪn","before":"","after":""},
+  {"word":"deed","ipa":"diːd","before":"","after":""},
+  {"word":"delay","ipa":"dɪˈleɪ","before":"","after":""},
+  {"word":"delayed","ipa":"dɪˈleɪd","before":"","after":""},
+  {"word":"deliver","ipa":"dɪˈlɪvə","before":"","after":""},
+  {"word":"demanded","ipa":"dɪˈmɑːndɪd","before":"","after":""},
   {"word":"ephod","ipa":"ˈiːfɒd","before":"","after":""},
   {"word":"cry","ipa":"kraɪ","before":"","after":""},
   {"word":"cried","ipa":"kraɪd","before":"","after":""},
