@@ -4,6 +4,7 @@ import AVFoundation
 /// Keep the shared tables intact. On Watch, TV and Vision the device reads
 /// original spelling without pronunciation overrides.
 enum Pronunciation {
+    // Keep native device speech unmodified on Watch, TV and Vision until pronunciation review is approved.
     #if os(watchOS) || os(tvOS) || os(visionOS)
     private static let naturalDeviceSpeech = true
     #else
