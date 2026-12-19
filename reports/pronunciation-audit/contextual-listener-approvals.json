@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1759,
+  "approved_sample_count": 1779,
   "entries": [
     {
       "word": "a",
@@ -18165,6 +18165,166 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 4 contextual backtrack approval"
+    },
+    {
+      "word": "bush",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "bushel",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "bushes",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "bushy",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "busied",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "business",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "busy",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "busybodies",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "busybody",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "butler",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "butlers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "butlership",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "butter",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "buttocks",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "buy",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "buyer",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "buyest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "buyeth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "byways",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "byword",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 5 contextual backtrack approval"
     }
   ],
   "occurrence_review": {
