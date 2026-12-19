@@ -5048,8 +5048,31 @@
     "unresolved_recovery": [
       "A1–A3 exact membership",
       "B–F exact membership",
-      "I John exact synthesis form",
-      "Corban final synthesis form"
+      "I John exact synthesis form"
+    ],
+    "recovered_decisions": [
+      {
+        "word": "corban",
+        "method": "original-spelling",
+        "ipa": null,
+        "status": "chat-approved",
+        "supersedes": "qorbān",
+        "evidence": "Later user approval 2026-12-18T23:42:10Z"
+      }
+    ],
+    "recovered_group_counts": [
+      {
+        "group": "A1",
+        "count": 22
+      },
+      {
+        "group": "A2",
+        "count": 21
+      },
+      {
+        "group": "A3",
+        "count": 29
+      }
     ]
   }
 }
