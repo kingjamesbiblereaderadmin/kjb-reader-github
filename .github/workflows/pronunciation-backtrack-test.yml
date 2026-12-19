@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/pronunciation-backtrack-test.yml'
       - 'base44/shared/speechText.ts'
+      - 'reports/pronunciation-audit/ryan-dragon-hd-backtrack.json'
+      - 'reports/pronunciation-audit/reset-chat-approvals-*.json'
+      - 'reports/pronunciation-audit/listener-retest-*.json'
 jobs:
   verify:
     runs-on: ubuntu-latest
