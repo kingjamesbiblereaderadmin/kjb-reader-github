@@ -2,6 +2,12 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"blessed","ipa":"blɛst","before":"\\b(?:and|he|they|God|LORD)\\s+$","after":"^\\s+(?:him|her|them|Rebekah|his son Isaac|the LORD God)\\b"},
+  {"word":"comfort","ipa":"ˈkʌmfət","before":"","after":""},
+  {"word":"comforted","ipa":"ˈkʌmfətɪd","before":"","after":""},
+  {"word":"comforteth","ipa":"ˈkʌmfətɪθ","before":"","after":""},
+  {"word":"comforter","ipa":"ˈkʌmfətə","before":"","after":""},
+  {"word":"comfortless","ipa":"ˈkʌmfətləs","before":"","after":""},
   {"word":"cloth","ipa":"klɒθ","before":"","after":""},
   {"word":"clothe","ipa":"kləʊð","before":"","after":""},
   {"word":"clothed","ipa":"kləʊðd","before":"","after":""},
