@@ -2,6 +2,7 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"grate","ipa":"ɡreɪt","before":"","after":""},
   {"word":"ye","ipa":"jiː","before":"","after":""},
   {"word":"dine","ipa":"daɪn","before":"","after":""},
   {"word":"dipped","ipa":"dɪpt","before":"","after":""},
