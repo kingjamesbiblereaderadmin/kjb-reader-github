@@ -1,0 +1,800 @@
+{
+  "date": "2026-12-19",
+  "status": "reconciled evidence inventory; not runtime activation",
+  "sources": [
+    "reports/pronunciation-audit/contextual-listener-approvals.json",
+    "reports/pronunciation-audit/ryan-dragon-hd-backtrack.json",
+    "reports/pronunciation-audit/listener-retest-2026-12-19-chat.json"
+  ],
+  "counts": {
+    "dated_samples": 1634,
+    "distinct_contextual_words": 1567,
+    "overlap": 207,
+    "additional": 33
+  },
+  "additional_inventory_matched": [
+    {
+      "word": "abode",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "abodest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "accord",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "according",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "accordingly",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affection",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "affections",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "alleluia",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amen",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amend",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amends",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ancient",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ancients",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anoint",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anointed",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anointest",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anointing",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attentive",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avenge",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avenged",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avenger",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avoid",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avoided",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "await",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awake",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awaked",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awaketh",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "awoke",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "axe",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "bull",
+      "method": "original-spelling"
+    },
+    {
+      "word": "bulls",
+      "method": "original-spelling"
+    },
+    {
+      "word": "bullock",
+      "method": "ssml-ipa",
+      "ipa": "ˈbʊlək"
+    },
+    {
+      "word": "bullocks",
+      "method": "ssml-ipa",
+      "ipa": "ˈbʊləks"
+    }
+  ],
+  "overlap_conflicts": [
+    {
+      "word": "affrighted",
+      "chat": {
+        "word": "affrighted",
+        "method": "ssml-ipa",
+        "status": "chat-approved",
+        "inventory_verified": false,
+        "ipa": "əˈfraɪtɪd"
+      },
+      "contextual": [
+        {
+          "word": "affrighted",
+          "reference": null,
+          "ipa": null,
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "source": null,
+          "approval_note": "A–B batch original listening approval; contextual occurrence verification pending."
+        }
+      ]
+    }
+  ],
+  "context_specific_forms": [
+    {
+      "word": "live",
+      "entries": [
+        {
+          "word": "live",
+          "reference": "Isaiah 6:6",
+          "text": "Then flew one of the seraphims unto me, having a live coal in his hand.",
+          "ipa": "laɪv",
+          "source": "https://en.wiktionary.org/wiki/live",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "live",
+          "reference": "Romans 1:17",
+          "text": "The just shall live by faith.",
+          "ipa": "lɪv",
+          "source": "https://en.wiktionary.org/wiki/live",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "live",
+          "reference": "Exodus 21:35",
+          "text": "Then they shall sell the live ox.",
+          "context": "adjective",
+          "ipa": "laɪv",
+          "source": "https://en.wiktionary.org/wiki/live",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "live",
+          "reference": "Leviticus 16:20",
+          "text": "He shall bring the live goat.",
+          "context": "adjective",
+          "ipa": "laɪv",
+          "source": "https://en.wiktionary.org/wiki/live",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "live",
+          "reference": "Leviticus 16:21",
+          "text": "And Aaron shall lay both his hands upon the head of the live goat.",
+          "context": "adjective",
+          "ipa": "laɪv",
+          "source": "https://en.wiktionary.org/wiki/live",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        }
+      ]
+    },
+    {
+      "word": "present",
+      "entries": [
+        {
+          "word": "present",
+          "reference": "Genesis 32:13",
+          "text": "And took of that which came to his hand a present for Esau his brother.",
+          "ipa": "ˈprɛzənt",
+          "source": "https://en.wiktionary.org/wiki/present",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "present",
+          "reference": "Romans 12:1",
+          "text": "That ye present your bodies a living sacrifice, holy, acceptable unto God.",
+          "ipa": "prɪˈzɛnt",
+          "source": "https://en.wiktionary.org/wiki/present",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "present",
+          "reference": "1 Corinthians 5:3",
+          "text": "For I verily, as absent in body, but present in spirit.",
+          "ipa": "ˈprɛzənt",
+          "source": "https://en.wiktionary.org/wiki/present",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        }
+      ]
+    },
+    {
+      "word": "use",
+      "entries": [
+        {
+          "word": "use",
+          "reference": "2 Timothy 2:21",
+          "text": "Sanctified, and meet for the master's use.",
+          "ipa": "juːs",
+          "source": "https://en.wiktionary.org/wiki/use",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
+        },
+        {
+          "word": "use",
+          "reference": "Matthew 6:7",
+          "text": "But when ye pray, use not vain repetitions.",
+          "ipa": "juːz",
+          "source": "https://en.wiktionary.org/wiki/use",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
+        }
+      ]
+    },
+    {
+      "word": "wound",
+      "entries": [
+        {
+          "word": "wound",
+          "reference": "Deuteronomy 32:39",
+          "text": "I wound, and I heal.",
+          "context": "injure",
+          "ipa": "wuːnd",
+          "source": "https://en.wiktionary.org/wiki/wound",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
+        },
+        {
+          "word": "wound",
+          "reference": "John 19:40",
+          "text": "Then took they the body of Jesus, and wound it in linen clothes with the spices.",
+          "context": "wrapped",
+          "ipa": "waʊnd",
+          "source": "https://en.wiktionary.org/wiki/wound",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
+        },
+        {
+          "word": "wound",
+          "reference": "Acts 5:6",
+          "text": "And the young men arose, wound him up, and carried him out, and buried him.",
+          "context": "wrapped; past tense of wind",
+          "ipa": "waʊnd",
+          "source": "https://en.wiktionary.org/wiki/wound",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
+        }
+      ]
+    },
+    {
+      "word": "desert",
+      "entries": [
+        {
+          "word": "desert",
+          "reference": "Exodus 3:1",
+          "text": "And he led the flock to the backside of the desert.",
+          "context": "wilderness",
+          "ipa": "ˈdɛzət",
+          "source": "https://en.wiktionary.org/wiki/desert",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "retest_note": "Fast batch 4 IPA retained after listener approval.",
+          "last_retest_on": "2026-12-19"
+        },
+        {
+          "word": "desert",
+          "reference": "Psalms 28:4",
+          "text": "Give them after the work of their hands; render to them their desert.",
+          "context": "recompense",
+          "ipa": "dɪˈzɜːt",
+          "source": "https://en.wiktionary.org/wiki/desert",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "retest_note": "Fast batch 4 IPA retained after listener approval.",
+          "last_retest_on": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "word": "deserts",
+      "entries": [
+        {
+          "word": "deserts",
+          "reference": "Ezekiel 7:27",
+          "text": "And according to their deserts will I judge them.",
+          "context": "recompense, plural",
+          "ipa": "dɪˈzɜːts",
+          "source": "https://en.wiktionary.org/wiki/desert",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "retest_note": "Fast batch 4 IPA retained after listener approval.",
+          "last_retest_on": "2026-12-19"
+        },
+        {
+          "word": "deserts",
+          "reference": "Isaiah 48:21",
+          "context": "wilderness plural; five occurrences",
+          "ipa": "ˈdɛzəts",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "source": null
+        }
+      ]
+    },
+    {
+      "word": "blessed",
+      "entries": [
+        {
+          "word": "blessed",
+          "reference": "Psalms 1:1",
+          "text": "Blessed is the man that walketh not in the counsel of the ungodly.",
+          "context": "adjectival; two syllables",
+          "ipa": "ˈblɛsɪd",
+          "source": "https://en.wiktionary.org/wiki/blessed",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "blessed",
+          "reference": "Genesis 1:22",
+          "text": "And God blessed them, saying, Be fruitful, and multiply.",
+          "context": "past-tense verb; one syllable",
+          "ipa": "blɛst",
+          "source": "https://en.wiktionary.org/wiki/blessed",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "word": "bow",
+      "entries": [
+        {
+          "word": "bow",
+          "reference": "1 Kings 22:34",
+          "text": "And a certain man drew a bow at a venture.",
+          "context": "weapon",
+          "ipa": "bəʊ",
+          "source": "https://en.wiktionary.org/wiki/bow_and_arrow",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "bow",
+          "reference": "Psalms 95:6",
+          "text": "O come, let us worship and bow down.",
+          "context": "bend down",
+          "ipa": "baʊ",
+          "source": "https://en.wiktionary.org/wiki/bough",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "bow",
+          "reference": "Genesis 9:13",
+          "text": "I do set my bow in the cloud.",
+          "context": "rainbow",
+          "ipa": "bəʊ",
+          "source": "https://en.wiktionary.org/wiki/bow_and_arrow",
+          "ipa_note": "UK long-o bow reading also used for rainbow in this context.",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "word": "bowing",
+      "entries": [
+        {
+          "word": "bowing",
+          "reference": "Mark 15:19",
+          "text": "And bowing their knees worshipped him.",
+          "context": "bending at the knees",
+          "ipa": "ˈbaʊɪŋ",
+          "source": "https://en.wiktionary.org/wiki/bowing",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        },
+        {
+          "word": "bowing",
+          "reference": "Psalms 62:3",
+          "text": "As a bowing wall shall ye be, and as a tottering fence.",
+          "context": "wall becoming bent; listener approved this interpretation",
+          "ipa": "ˈbəʊɪŋ",
+          "source": "https://en.wiktionary.org/wiki/bowing",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "word": "i",
+      "entries": [
+        {
+          "word": "i",
+          "reference": "Revelation 1:9",
+          "text": "I John, who also am your brother, and companion in tribulation.",
+          "ipa": "aɪ",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "source": null,
+          "approval_note": "Context only: I John followed by who or saw; not book titles.",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "i",
+          "reference": "Revelation 22:8",
+          "text": "And I John saw these things, and heard them.",
+          "ipa": "aɪ",
+          "method": "ssml-ipa",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "source": null,
+          "approval_note": "Context only: I John followed by who or saw; not book titles.",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "i",
+          "reference": "Daniel 7:15",
+          "text": "I Daniel was grieved in my spirit in the midst of my body.",
+          "ipa": null,
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "source": null,
+          "approval_note": "Context only; retain I John IPA in Revelation.",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        },
+        {
+          "word": "i",
+          "reference": "Daniel 12:5",
+          "text": "Then I Daniel looked, and, behold, there stood other two.",
+          "ipa": null,
+          "method": "original-spelling",
+          "status": "listener-approved",
+          "approved_on": "2026-12-19",
+          "source": null,
+          "approval_note": "Context only; retain I John IPA in Revelation.",
+          "last_retest_on": "2026-12-19",
+          "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+        }
+      ]
+    }
+  ],
+  "explicit_retests": [
+    {
+      "word": "cometh",
+      "method": "ssml-ipa",
+      "ipa": "ˈkʌmɪθ",
+      "status": "listener-approved",
+      "supersedes": "earlier original; user delegated IPA choice"
+    },
+    {
+      "word": "fillet",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "fillets",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "filleted",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "calleth",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "careth",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "carcases",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "supersedes": "earlier IPA choice"
+    },
+    {
+      "word": "ceaseth",
+      "method": "ssml-ipa",
+      "ipa": "ˈsiːsɪθ",
+      "status": "listener-approved",
+      "supersedes": "earlier original approval; Isaiah 24:8 IPA retest approved"
+    }
+  ],
+  "unmatched": [
+    {
+      "word": "adding",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "administer",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "admonitions",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amaze",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amidst",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "amount",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ankle",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "announce",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "anything",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "ape",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "apparent",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appeach",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "appertaining",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "applying",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "armourbearers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "attaineth",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avail",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    },
+    {
+      "word": "avengers",
+      "method": "original-spelling",
+      "status": "chat-approved",
+      "inventory_verified": false
+    }
+  ],
+  "unresolved": [
+    "Affrighted and Athirst conflicting records require chronological evidence",
+    "A1–A3 and B–F exact group membership",
+    "runtime integration and regression"
+  ],
+  "production_changes": false
+}
