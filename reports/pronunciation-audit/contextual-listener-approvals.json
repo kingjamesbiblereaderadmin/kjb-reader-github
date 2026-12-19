@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1638,
+  "approved_sample_count": 1637,
   "entries": [
     {
       "word": "a",
@@ -987,7 +987,7 @@
       "source": "https://en.wiktionary.org/wiki/scourge",
       "ipa_note": "Derived from RP scourge plus -eth; no separate IPA.",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approval_note": "Additional IPA explicitly approved; dictionary verification pending.",
       "approved_on": "2026-12-19"
     },
@@ -6978,7 +6978,7 @@
       "reference": "Hebrews 12:6",
       "ipa": "ˈskɜːdʒɪθ",
       "method": "ssml-ipa",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Additional IPA explicitly approved; dictionary verification pending."
@@ -16989,6 +16989,15 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Latest explicit original spelling approval after contextual Ryan Dragon HD SSML comparison."
+    },
+    {
+      "word": "scourgeth",
+      "reference": "Hebrews 12:6",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Latest explicit original spelling approval after three-way contextual SSML retest; supersedes previous IPA."
     }
   ],
   "occurrence_review": {
