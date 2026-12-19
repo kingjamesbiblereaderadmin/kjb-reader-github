@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2146,
+  "approved_sample_count": 2211,
   "entries": [
     {
       "word": "a",
@@ -21551,6 +21551,591 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fifties",
+      "reference": "Exodus 18:21",
+      "text": "Moreover thou shalt provide out of all the people able men, such as fear God, men of truth, hating covetousness; and place such over them, to be rulers of thousands, and rulers of hundreds, rulers of fifties, and rulers of tens:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fiftieth",
+      "reference": "Leviticus 25:10",
+      "text": "And ye shall hallow the fiftieth year, and proclaim liberty throughout all the land unto all the inhabitants thereof: it shall be a jubile unto you; and ye shall return every man unto his possession, and ye shall return every man unto his family.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fifty",
+      "reference": "Genesis 6:15",
+      "text": "And this is the fashion which thou shalt make it of: The length of the ark shall be three hundred cubits, the breadth of it fifty cubits, and the height of it thirty cubits.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fight",
+      "reference": "Exodus 1:10",
+      "text": "Come on, let us deal wisely with them; lest they multiply, and it come to pass, that, when there falleth out any war, they join also unto our enemies, and fight against us, and so get them up out of the land.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fighteth",
+      "reference": "Exodus 14:25",
+      "text": "And took off their chariot wheels, that they drave them heavily: so that the Egyptians said, Let us flee from the face of Israel; for the LORD fighteth for them against the Egyptians.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fighting",
+      "reference": "1 Samuel 17:19",
+      "text": "Now Saul, and they, and all the men of Israel, were in the valley of Elah, fighting with the Philistines.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "figs",
+      "reference": "Numbers 13:23",
+      "text": "And they came unto the brook of Eshcol, and cut down from thence a branch with one cluster of grapes, and they bare it between two upon a staff; and they brought of the pomegranates, and of the figs.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "figure",
+      "reference": "Deuteronomy 4:16",
+      "text": "Lest ye corrupt yourselves, and make you a graven image, the similitude of any figure, the likeness of male or female,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "file",
+      "reference": "1 Samuel 13:21",
+      "text": "Yet they had a file for the mattocks, and for the coulters, and for the forks, and for the axes, and to sharpen the goads.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fill",
+      "reference": "Genesis 1:22",
+      "text": "And God blessed them, saying, Be fruitful, and multiply, and fill the waters in the seas, and let fowl multiply in the earth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "filled",
+      "reference": "Genesis 6:11",
+      "text": "The earth also was corrupt before God, and the earth was filled with violence.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "filledst",
+      "reference": "Deuteronomy 6:11",
+      "text": "And houses full of all good things, which thou filledst not, and wells digged, which thou diggedst not, vineyards and olive trees, which thou plantedst not; when thou shalt have eaten and be full;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "find",
+      "reference": "Genesis 18:26",
+      "text": "And the LORD said, If I find in Sodom fifty righteous within the city, then I will spare all the place for their sakes.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "findest",
+      "reference": "Genesis 31:32",
+      "text": "With whomsoever thou findest thy gods, let him not live: before our brethren discern thou what is thine with me, and take it to thee. For Jacob knew not that Rachel had stolen them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "findeth",
+      "reference": "Genesis 4:14",
+      "text": "Behold, thou hast driven me out this day from the face of the earth; and from thy face shall I be hid; and I shall be a fugitive and a vagabond in the earth; and it shall come to pass, that every one that findeth me shall slay me.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "finding",
+      "reference": "Genesis 4:15",
+      "text": "And the LORD said unto him, Therefore whosoever slayeth Cain, vengeance shall be taken on him sevenfold. And the LORD set a mark upon Cain, lest any finding him should kill him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fine",
+      "reference": "Genesis 18:6",
+      "text": "And Abraham hastened into the tent unto Sarah, and said, Make ready quickly three measures of fine meal, knead it, and make cakes upon the hearth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "finger",
+      "reference": "Exodus 8:19",
+      "text": "Then the magicians said unto Pharaoh, This is the finger of God: and Pharaoh's heart was hardened, and he hearkened not unto them; as the LORD had said.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "finish",
+      "reference": "Genesis 6:16",
+      "text": "A window shalt thou make to the ark, and in a cubit shalt thou finish it above; and the door of the ark shalt thou set in the side thereof; with lower, second, and third stories shalt thou make it.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "finished",
+      "reference": "Genesis 2:1",
+      "text": "THUS the heavens and the earth were finished, and all the host of them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fins",
+      "reference": "Leviticus 11:9",
+      "text": "These shall ye eat of all that are in the waters: whatsoever hath fins and scales in the waters, in the seas, and in the rivers, them shall ye eat.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fire",
+      "reference": "Genesis 19:24",
+      "text": "Then the LORD rained upon Sodom and upon Gomorrah brimstone and fire from the LORD out of heaven;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firebrand",
+      "reference": "Judges 15:4",
+      "text": "And Samson went and caught three hundred foxes, and took firebrands, and turned tail to tail, and put a firebrand in the midst between two tails.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firebrands",
+      "reference": "Judges 15:4",
+      "text": "And Samson went and caught three hundred foxes, and took firebrands, and turned tail to tail, and put a firebrand in the midst between two tails.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firepans",
+      "reference": "Exodus 27:3",
+      "text": "And thou shalt make his pans to receive his ashes, and his shovels, and his basons, and his fleshhooks, and his firepans: all the vessels thereof thou shalt make of brass.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firm",
+      "reference": "Joshua 3:17",
+      "text": "And the priests that bare the ark of the covenant of the LORD stood firm on dry ground in the midst of Jordan, and all the Israelites passed over on dry ground, until all the people were passed clean over Jordan.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firmament",
+      "reference": "Genesis 1:6",
+      "text": "And God said, Let there be a firmament in the midst of the waters, and let it divide the waters from the waters.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "first",
+      "reference": "Genesis 1:5",
+      "text": "And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firstborn",
+      "reference": "Genesis 10:15",
+      "text": "And Canaan begat Sidon his firstborn, and Heth,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firstfruit",
+      "reference": "Deuteronomy 18:4",
+      "text": "The firstfruit also of thy corn, of thy wine, and of thine oil, and the first of the fleece of thy sheep, shalt thou give him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firstfruits",
+      "reference": "Exodus 23:16",
+      "text": "And the feast of harvest, the firstfruits of thy labours, which thou hast sown in the field: and the feast of ingathering, which is in the end of the year, when thou hast gathered in thy labours out of the field.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firstling",
+      "reference": "Exodus 13:12",
+      "text": "That thou shalt set apart unto the LORD all that openeth the matrix, and every firstling that cometh of a beast which thou hast; the males shall be the LORD's.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firstlings",
+      "reference": "Genesis 4:4",
+      "text": "And Abel, he also brought of the firstlings of his flock and of the fat thereof. And the LORD had respect unto Abel and to his offering:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "firstripe",
+      "reference": "Numbers 13:20",
+      "text": "And what the land is, whether it be fat or lean, whether there be wood therein, or not. And be ye of good courage, and bring of the fruit of the land. Now the time was the time of the firstripe grapes.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fish",
+      "reference": "Genesis 1:26",
+      "text": "And God said, Let us make man in our image, after our likeness: and let them have dominion over the fish of the sea, and over the fowl of the air, and over the cattle, and over all the earth, and over every creeping thing that creepeth upon the earth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fishes",
+      "reference": "Genesis 9:2",
+      "text": "And the fear of you and the dread of you shall be upon every beast of the earth, and upon every fowl of the air, upon all that moveth upon the earth, and upon all the fishes of the sea; into your hand are they delivered.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fist",
+      "reference": "Exodus 21:18",
+      "text": "And if men strive together, and one smite another with a stone, or with his fist, and he die not, but keepeth his bed:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "five",
+      "reference": "Genesis 5:6",
+      "text": "And Seth lived an hundred and five years, and begat Enos:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flags",
+      "reference": "Exodus 2:3",
+      "text": "And when she could not longer hide him, she took for him an ark of bulrushes, and daubed it with slime and with pitch, and put the child therein; and she laid it in the flags by the river's brink.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flame",
+      "reference": "Exodus 3:2",
+      "text": "And the angel of the LORD appeared unto him in a flame of fire out of the midst of a bush: and he looked, and, behold, the bush burned with fire, and the bush was not consumed.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flaming",
+      "reference": "Genesis 3:24",
+      "text": "So he drove out the man; and he placed at the east of the garden of Eden Cherubims, and a flaming sword which turned every way, to keep the way of the tree of life.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flanks",
+      "reference": "Leviticus 3:4",
+      "text": "And the two kidneys, and the fat that is on them, which is by the flanks, and the caul above the liver, with the kidneys, it shall he take away.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flat",
+      "reference": "Leviticus 21:18",
+      "text": "For whatsoever man he be that hath a blemish, he shall not approach: a blind man, or a lame, or he that hath a flat nose, or any thing superfluous,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flax",
+      "reference": "Exodus 9:31",
+      "text": "And the flax and the barley was smitten: for the barley was in the ear, and the flax was bolled.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flay",
+      "reference": "Leviticus 1:6",
+      "text": "And he shall flay the burnt offering, and cut it into his pieces.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flea",
+      "reference": "1 Samuel 24:14",
+      "text": "After whom is the king of Israel come out? after whom dost thou pursue? after a dead dog, after a flea.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fled",
+      "reference": "Genesis 14:10",
+      "text": "And the vale of Siddim was full of slimepits; and the kings of Sodom and Gomorrah fled, and fell there; and they that remained fled to the mountain.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fleddest",
+      "reference": "Genesis 35:1",
+      "text": "AND God said unto Jacob, Arise, go up to Beth-el, and dwell there: and make there an altar unto God, that appeared unto thee when thou fleddest from the face of Esau thy brother.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flee",
+      "reference": "Genesis 16:8",
+      "text": "And he said, Hagar, Sarai's maid, whence camest thou? and whither wilt thou go? And she said, I flee from the face of my mistress Sarai.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fleece",
+      "reference": "Deuteronomy 18:4",
+      "text": "The firstfruit also of thy corn, of thy wine, and of thine oil, and the first of the fleece of thy sheep, shalt thou give him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fleeing",
+      "reference": "Leviticus 26:36",
+      "text": "And upon them that are left alive of you I will send a faintness into their hearts in the lands of their enemies; and the sound of a shaken leaf shall chase them; and they shall flee, as fleeing from a sword; and they shall fall when none pursueth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flesh",
+      "reference": "Genesis 2:21",
+      "text": "And the LORD God caused a deep sleep to fall upon Adam, and he slept: and he took one of his ribs, and closed up the flesh instead thereof;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fleshhook",
+      "reference": "1 Samuel 2:13",
+      "text": "And the priests' custom with the people was, that, when any man offered sacrifice, the priest's servant came, while the flesh was in seething, with a fleshhook of three teeth in his hand;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "fleshhooks",
+      "reference": "Exodus 27:3",
+      "text": "And thou shalt make his pans to receive his ashes, and his shovels, and his basons, and his fleshhooks, and his firepans: all the vessels thereof thou shalt make of brass.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flew",
+      "reference": "1 Samuel 14:32",
+      "text": "And the people flew upon the spoil, and took sheep, and oxen, and calves, and slew them on the ground: and the people did eat them with the blood.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flies",
+      "reference": "Exodus 8:21",
+      "text": "Else, if thou wilt not let my people go, behold, I will send swarms of flies upon thee, and upon thy servants, and upon thy people, and into thy houses: and the houses of the Egyptians shall be full of swarms of flies, and also the ground whereon they are.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flieth",
+      "reference": "Deuteronomy 4:17",
+      "text": "The likeness of any beast that is on the earth, the likeness of any winged fowl that flieth in the air,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flight",
+      "reference": "Leviticus 26:8",
+      "text": "And five of you shall chase an hundred, and an hundred of you shall put ten thousand to flight: and your enemies shall fall before you by the sword.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flint",
+      "reference": "Deuteronomy 8:15",
+      "text": "Who led thee through that great and terrible wilderness, wherein were fiery serpents, and scorpions, and drought, where there was no water; who brought thee forth water out of the rock of flint;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flinty",
+      "reference": "Deuteronomy 32:13",
+      "text": "He made him ride on the high places of the earth, that he might eat the increase of the fields; and he made him to suck honey out of the rock, and oil out of the flinty rock;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flock",
+      "reference": "Genesis 4:4",
+      "text": "And Abel, he also brought of the firstlings of his flock and of the fat thereof. And the LORD had respect unto Abel and to his offering:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flocks",
+      "reference": "Genesis 13:5",
+      "text": "And Lot also, which went with Abram, had flocks, and herds, and tents.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "flood",
+      "reference": "Genesis 6:17",
+      "text": "And, behold, I, even I, do bring a flood of waters upon the earth, to destroy all flesh, wherein is the breath of life, from under heaven; and every thing that is in the earth shall die.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "floods",
+      "reference": "Exodus 15:8",
+      "text": "And with the blast of thy nostrils the waters were gathered together, the floods stood upright as an heap, and the depths were congealed in the heart of the sea.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
+    },
+    {
+      "word": "floor",
+      "reference": "Genesis 50:11",
+      "text": "And when the inhabitants of the land, the Canaanites, saw the mourning in the floor of Atad, they said, This is a grievous mourning to the Egyptians: wherefore the name of it was called Abel-mizraim, which is beyond Jordan.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "FI–FL batch original spelling approved."
     }
   ],
   "occurrence_review": {
@@ -21590,7 +22175,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 276,
-  "approved_original_sample_count": 1870,
+  "approved_original_sample_count": 1935,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
