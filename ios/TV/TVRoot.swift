@@ -941,6 +941,16 @@ private struct TVReader: View {
         // Owner 2026-12-04: the page's own stop runs as it leaves, so the
         // chapter waits for it to go before it starts speaking; otherwise the
         // stop cut Matthew off a moment after it began.
+        .onChange(of: speech.playing) { playing in
+            guard playing, !testamentPage else { return }
+            focusedVerse = nil
+            focusedBlock = nil
+            focusedControl = "listen-play"
+            DispatchQueue.main.async {
+                guard speech.playing, !testamentPage else { return }
+                focusedControl = "listen-play"
+            }
+        }
         .onChange(of: testamentPage) { showing in
             guard !showing, resumeAfterPage else { return }
             resumeAfterPage = false
@@ -2092,7 +2102,7 @@ private struct TVTestamentPageView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
         .onChange(of: speech.active) { active in
-            if active && focus == nil {
+            if active {
                 focus = "listen-play"
             }
         }
