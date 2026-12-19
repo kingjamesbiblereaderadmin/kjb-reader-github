@@ -1,7 +1,7 @@
 # A01 pronunciation retest
 
-**Open · A02 blocked**  
-20 groups, 40 forms. All 40 have historical original-spelling approvals in contextual-listener-approvals.json. Fresh listener decisions recorded for 0 of 20 groups. Preserve historical decisions until explicitly superseded.
+**Listening approved · Device verification pending · A02 blocked**  
+20 groups, 40 forms. All 40 have historical original-spelling approvals in contextual-listener-approvals.json. All 20 groups and four follow-up verbs approved on 19 December 2026. Preserve historical decisions until explicitly superseded.
 
 ## Completion rule for every batch
 
@@ -10,9 +10,9 @@ Use the latest explicit approval for each form and sense first. Compare runtime 
 Before opening the next batch, close every applicable item with evidence.
 
 - [x] Match the 40 target forms against historical listener records and locate PCE examples.
-- [ ] Reconcile later decisions, all occurrences, contextual exceptions and other approved pronunciations in the samples with shared runtime output.
-- [ ] Record fresh listening results for every group. Resolve flagged items and retest corrections.
-- [ ] Reconcile the permanent approval register, shared rules and native bundles. Preserve the PCE source and P10 backup.
+- [x] Reconcile later decisions, all occurrences, contextual exceptions and other approved pronunciations in the samples with shared runtime output.
+- [x] Record fresh listening results for every group. Resolve flagged items and retest corrections.
+- [x] Reconcile the permanent approval register, shared rules and native bundles. Preserve the PCE source and P10 backup.
 - [ ] Record regression results, platform checks, device playback and any required revoice follow-up. Do not regenerate production audio.
 - [ ] Confirm zero open items and record closure evidence before advancing.
 
@@ -22,37 +22,37 @@ Each row uses original spelling. Check the article in running text and a heading
 
 | Group | Forms | References in playback order | Retest |
 |---|---|---|---|
-| 1 | a | Genesis 2:7, Psalm 3 heading | Pending |
-| 2 | abase, abased, abasing | Job 40:11, Luke 14:11, 2 Corinthians 11:7 | Pending |
-| 3 | abated | Genesis 8:8 | Pending |
-| 4 | abba | Galatians 4:6 | Pending |
-| 5 | abhor, abhorred, abhorrest, abhorreth, abhorring | Psalms 119:163, Psalms 78:59, Romans 2:22, Job 33:20, Isaiah 66:24 | Pending |
-| 6 | abide, abideth, abiding | Acts 15:34, Proverbs 15:31, John 5:38 | Pending |
-| 7 | ability | Acts 11:29 | Pending |
-| 8 | abjects | Psalms 35:15 | Pending |
-| 9 | able | Luke 14:30 | Pending |
-| 10 | aboard | Acts 21:2 | Pending |
-| 11 | abode, abodest | Genesis 29:14, 2 Kings 19:27, Judges 5:16 | Pending |
-| 12 | abolish, abolished | Isaiah 2:18, 2 Corinthians 3:13 | Pending |
-| 13 | abominable, abominably, abomination, abominations | Deuteronomy 14:3, 1 Kings 21:26, Leviticus 18:22, Ezekiel 16:2 | Pending |
-| 14 | abound, abounded, aboundeth, abounding | Matthew 24:12, Ephesians 1:8, Proverbs 29:22, Proverbs 8:24 | Pending |
-| 15 | about | Acts 19:7 | Pending |
-| 16 | above | Luke 3:20 | Pending |
-| 17 | abroad | Matthew 9:26 | Pending |
-| 18 | absence, absent | Luke 22:6, Genesis 31:49 | Pending |
-| 19 | abstain, abstinence | 1 Thessalonians 5:22, Acts 27:21 | Pending |
-| 20 | abundance, abundant, abundantly | Job 36:31, Philippians 1:26, Job 36:28 | Pending |
+| 1 | a | Genesis 2:7, Psalm 3 heading | Approved original |
+| 2 | abase, abased, abasing | Job 40:11, Luke 14:11, 2 Corinthians 11:7 | Approved original |
+| 3 | abated | Genesis 8:8 | Approved original |
+| 4 | abba | Galatians 4:6 | Approved original |
+| 5 | abhor, abhorred, abhorrest, abhorreth, abhorring | Psalms 119:163, Psalms 78:59, Romans 2:22, Job 33:20, Isaiah 66:24 | Approved original |
+| 6 | abide, abideth, abiding | Acts 15:34, Proverbs 15:31, John 5:38 | Approved original |
+| 7 | ability | Acts 11:29 | Approved original |
+| 8 | abjects | Psalms 35:15 | Approved original |
+| 9 | able | Luke 14:30 | Approved original |
+| 10 | aboard | Acts 21:2 | Approved original |
+| 11 | abode, abodest | Genesis 29:14, 2 Kings 19:27, Judges 5:16 | Approved original |
+| 12 | abolish, abolished | Isaiah 2:18, 2 Corinthians 3:13 | Approved original |
+| 13 | abominable, abominably, abomination, abominations | Deuteronomy 14:3, 1 Kings 21:26, Leviticus 18:22, Ezekiel 16:2 | Approved original |
+| 14 | abound, abounded, aboundeth, abounding | Matthew 24:12, Ephesians 1:8, Proverbs 29:22, Proverbs 8:24 | Approved original |
+| 15 | about | Acts 19:7 | Approved original |
+| 16 | above | Luke 3:20 | Approved original |
+| 17 | abroad | Matthew 9:26 | Approved original |
+| 18 | absence, absent | Luke 22:6, Genesis 31:49 | Approved original |
+| 19 | abstain, abstinence | 1 Thessalonians 5:22, Acts 27:21 | Approved original |
+| 20 | abundance, abundant, abundantly | Job 36:31, Philippians 1:26, Job 36:28 | Approved original |
 
-## Open A01 follow-up for automatic verb endings
+## Approved A01 follow-up for automatic verb endings
 
-Test original spelling first. Use IPA only for words that still sound wrong. These four additional words are pending listener decisions and are outside the initial 40 forms. Check all 72 matches after decisions and before closing A01. No fallback has been changed by this test.
+Original spelling approved for all 72 occurrences. The four decisions supersede the automatic spellings shown in the table.
 
-| Word | Current speech input | Reference | PCE matches | Decision |
+| Word | Previous speech input | Reference | PCE matches | Decision |
 |---|---|---|---:|---|
-| judgeth | judge-ith | Job 36:31 | 17 | Pending |
-| humbleth | humble-ith | Luke 14:11 | 7 | Pending |
-| sayest | say-ist | Romans 2:22 | 40 | Pending |
-| stirreth | stir-ith | Proverbs 29:22 | 8 | Pending |
+| judgeth | judge-ith | Job 36:31 | 17 | Approved original |
+| humbleth | humble-ith | Luke 14:11 | 7 | Approved original |
+| sayest | say-ist | Romans 2:22 | 40 | Approved original |
+| stirreth | stir-ith | Proverbs 29:22 | 8 | Approved original |
 
 ```xml
 <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
@@ -69,14 +69,18 @@ Test original spelling first. Use IPA only for words that still sound wrong. The
 </speak>
 ```
 
-## Verified checks on 19 December 2026
+## Post-approval verification on 19 December 2026
+
+Revision listener-2026-12-19-r2 preserves all 44 original spellings. The shared speech scan covered 10,057 matches across 7,610 source lines with zero mismatches. Both native bundles carry all 44 protected forms. All 2,553 registered samples and the pinned baseline passed locally. No production audio was regenerated. Native build results and device playback remain separate checks.
+
+## Before approval on 19 December 2026
 
 - Both check-p10-baseline.mjs and verify-backtrack-speech.ts passed locally at listener-2026-12-19-r1. All 2,549 listener samples passed. The P10 backup and both native bundle copies matched.
 - All 40 forms occur in approvedWords with no competing native IPA, respelling or contextual entries. Across 7,557 PCE lines, speechText and buildSsml preserved all 9,985 target tokens in sequence without IPA on the targets. The scan used Latin-1 decoding and treated ligatures as letters, so the final letter of Judæa does not count as an article.
 - Of 69 instances of abode, 66 are verbs and three are nouns (2 Kings 19:27, Isaiah 37:28 and John 14:23). Both readings use original spelling.
 - The checks establish text and markup behaviour. Listening, device tests, final reconciliation and any follow-up corrections remain open.
 
-## Listen to this first
+## Approved listening pass with four corrections applied
 
 The 42 examples below use shared speech output, including approved pronunciations on surrounding words. Each numbered XML comment starts a group. Check for unnatural gaps in surrounding words such as humbleth, sayest, stirreth and judgeth as well as the targets. There are no timed breaks.
 
@@ -88,7 +92,7 @@ The 42 examples below use shared speech output, including approved pronunciation
   A Psalm of <phoneme alphabet="ipa" ph="ˈdeɪvɪd">David</phoneme>, when he fled from <phoneme alphabet="ipa" ph="ˈæbsələm">Absalom</phoneme> his son.
   <!-- 2 -->
   Cast abroad the rage of thy wrath: and behold every one that is proud, and abase him.
-  For whosoever exalteth himself shall be abased; and he that humble-ith himself shall be exalted.
+  For whosoever exalteth himself shall be abased; and he that humbleth himself shall be exalted.
   Have I committed an offence in abasing myself that <phoneme alphabet="ipa" ph="jiː">ye</phoneme> might be exalted, because I have preached to you the gospel of God freely?
   <!-- 3 -->
   Also he sent forth a dove from him, to see if the waters were abated from off the face of the ground;
@@ -97,7 +101,7 @@ The 42 examples below use shared speech output, including approved pronunciation
   <!-- 5 -->
   I hate and abhor lying: but thy law do I love.
   When God heard this, he was wroth, and greatly abhorred <phoneme alphabet="ipa" ph="ˈɪzreɪəl">Israel</phoneme>:
-  Thou that say-ist a man should not commit adultery, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit adultery? thou that abhorrest idols, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit <phoneme alphabet="ipa" ph="ˈsækrɪlɪdʒ">sacrilege</phoneme>?
+  Thou that sayest a man should not commit adultery, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit adultery? thou that abhorrest idols, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit <phoneme alphabet="ipa" ph="ˈsækrɪlɪdʒ">sacrilege</phoneme>?
   So that his <phoneme alphabet="ipa" ph="laɪf">life</phoneme> abhorreth bread, and his soul dainty meat.
   And they shall go forth, and look upon the carcases of the men that have transgressed against me: for their worm shall not die, neither shall their fire be quenched; and they shall be an abhorring unto all flesh.
   <!-- 6 -->
@@ -127,7 +131,7 @@ The 42 examples below use shared speech output, including approved pronunciation
   <!-- 14 -->
   And because iniquity shall abound, the love of many shall wax cold.
   Wherein he <phoneme alphabet="ipa" ph="hæθ">hath</phoneme> abounded toward us in all wisdom and <phoneme alphabet="ipa" ph="ˈpruːdənts">prudence</phoneme>;
-  An angry man stir-ith up strife, and a furious man aboundeth in transgression.
+  An angry man stirreth up strife, and a furious man aboundeth in transgression.
   When there were no <phoneme alphabet="ipa" ph="dɛpθs">depths</phoneme>, I was brought forth; when there were no fountains abounding with water.
   <!-- 15 -->
   And all the men were about twelve.
@@ -142,7 +146,7 @@ The 42 examples below use shared speech output, including approved pronunciation
   Abstain from all appearance of evil.
   But after long abstinence <phoneme alphabet="ipa" ph="pɔːl">Paul</phoneme> stood forth in the midst of them, and said, Sirs, <phoneme alphabet="ipa" ph="jiː">ye</phoneme> should have hearkened unto me, and not have loosed from <phoneme alphabet="ipa" ph="ˈkriːt">Crete</phoneme>, and to have gained this harm and loss.
   <!-- 20 -->
-  For by them judge-ith he the people; he giveth meat in abundance.
+  For by them judgeth he the people; he giveth meat in abundance.
   That your rejoicing may be more abundant in <phoneme alphabet="ipa" ph="ˈdʒiːzəs">Jesus</phoneme> <phoneme alphabet="ipa" ph="kraɪst">Christ</phoneme> for me by my coming to you again.
   Which the clouds do drop and distil upon man abundantly.
 </voice>

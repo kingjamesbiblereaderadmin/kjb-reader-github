@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2549,
+  "approved_sample_count": 2553,
   "entries": [
     {
       "word": "a",
@@ -25157,6 +25157,46 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "judgeth",
+      "reference": "Job 36:31",
+      "text": "For by them judgeth he the people; he giveth meat in abundance.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "A01 follow-up. Use original spelling for every occurrence, overriding automatic suffix splitting."
+    },
+    {
+      "word": "humbleth",
+      "reference": "Luke 14:11",
+      "text": "For whosoever exalteth himself shall be abased; and he that humbleth himself shall be exalted.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "A01 follow-up. Use original spelling for every occurrence, overriding automatic suffix splitting."
+    },
+    {
+      "word": "sayest",
+      "reference": "Romans 2:22",
+      "text": "Thou that sayest a man should not commit adultery, dost thou commit adultery? thou that abhorrest idols, dost thou commit sacrilege?",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "A01 follow-up. Use original spelling for every occurrence, overriding automatic suffix splitting."
+    },
+    {
+      "word": "stirreth",
+      "reference": "Proverbs 29:22",
+      "text": "An angry man stirreth up strife, and a furious man aboundeth in transgression.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "A01 follow-up. Use original spelling for every occurrence, overriding automatic suffix splitting."
     }
   ],
   "occurrence_review": {
@@ -25167,7 +25207,61 @@
       "note": "Full contextual recording approved by user for tithing/tithes; user specifically requested checking hast next. Native playback still unverified."
     }
   },
-  "backtrack_approvals": {},
+  "backtrack_approvals": {
+    "A01": {
+      "approved_on": "2026-12-19",
+      "status": "listener-approved",
+      "method": "original-spelling",
+      "words": [
+        "a",
+        "abase",
+        "abased",
+        "abasing",
+        "abated",
+        "abba",
+        "abhor",
+        "abhorred",
+        "abhorrest",
+        "abhorreth",
+        "abhorring",
+        "abide",
+        "abideth",
+        "abiding",
+        "ability",
+        "abjects",
+        "able",
+        "aboard",
+        "abode",
+        "abodest",
+        "abolish",
+        "abolished",
+        "abominable",
+        "abominably",
+        "abomination",
+        "abominations",
+        "abound",
+        "abounded",
+        "aboundeth",
+        "abounding",
+        "about",
+        "above",
+        "abroad",
+        "absence",
+        "absent",
+        "abstain",
+        "abstinence",
+        "abundance",
+        "abundant",
+        "abundantly",
+        "judgeth",
+        "humbleth",
+        "sayest",
+        "stirreth"
+      ],
+      "register": "A01-listening-register.md",
+      "scope": "All 20 groups and four follow-up verbs. The follow-up supersedes the four split endings in the initial listening pass."
+    }
+  },
   "pending_retests": {
     "doeth-context": {
       "status": "context-listening-pending",
@@ -25196,7 +25290,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2271,
+  "approved_original_sample_count": 2275,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
