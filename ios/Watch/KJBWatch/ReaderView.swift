@@ -1,5 +1,21 @@
 import SwiftUI
 
+/// Animate only the label. Button keeps its normal action and full touch area.
+private struct ReaderPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = enabled && configuration.isPressed
+        return configuration.label
+            .scaleEffect(pressed && !reduceMotion ? 0.93 : 1)
+            .opacity(enabled ? (pressed ? 0.72 : 1) : 0.4)
+            .animation(reduceMotion ? nil : .easeOut(duration: pressed ? 0.06 : 0.10),
+                       value: pressed)
+            .contentShape(Rectangle())
+    }
+}
+
 /// Reports each visible verse's complete frame in one preference update.
 /// Keeping top and bottom together prevents a scroll tick from combining a
 /// fresh top edge with a stale bottom edge and selecting the wrong stanza.
@@ -283,7 +299,7 @@ struct ReaderView: View {
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ReaderPressStyle())
                 .accessibilityLabel("More reader actions")
                 .accessibilityHint("Opens the full-screen Reader Actions panel")
             }
@@ -372,7 +388,7 @@ struct ReaderView: View {
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ReaderPressStyle())
                 .accessibilityLabel("Back")
                 Text(store.book(place.abbr)?.fullName ?? place.abbr)
                     .kjbFont(16, bold: true)
@@ -1312,7 +1328,7 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReaderPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
     }
@@ -1330,7 +1346,7 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReaderPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
         .accessibilityHint(hint ?? "")
@@ -1348,7 +1364,7 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReaderPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
     }
@@ -1579,7 +1595,7 @@ struct VerseActions: View {
                                 .overlay(Circle().stroke(Color.white, lineWidth: current == mark ? 2 : 0))
                                 .overlay(Circle().stroke(Color.primary.opacity(current == mark ? 0 : 0.35), lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(ReaderPressStyle())
                         .accessibilityLabel("Save with \(mark.rawValue) highlight")
                         .accessibilityAddTraits(current == mark ? .isSelected : [])
                     }
