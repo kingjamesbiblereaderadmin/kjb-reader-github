@@ -153,3 +153,13 @@ Everything needed to re-cut or re-letter the store art outside this repo:
 
 To edit: open the PNG in Photoshop, Affinity, Figma or GIMP at its own size. To
 rebuild: `python3 capture/frame.py --canvas 1920x1080 --shot raw/new-screenshots/gospel.png --out framed.png`.
+
+## The browser extension's store art
+
+The extension's own images are not here: they live with the extension, in
+`kingjamesbiblereaderadmin/kjb-reader-extension` under `store-assets/` - the
+per-browser headers at 3840x1646, the Chrome, Edge, Firefox, Opera and AMO install
+banners, the 2560x1600 master promos and the icons, all as plain files rather than
+Git LFS pointers, so they open on GitHub and can be edited. Its App Store
+screenshots stay here in `asc/sidepanel/` and `promos/sidepanel/`, because the
+extension app ships alongside the main app.
