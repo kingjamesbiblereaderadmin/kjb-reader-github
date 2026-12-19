@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-19",
+  "status": "listener-approved",
+  "book": "Genesis",
+  "chapter": 25,
+  "verses": [
+    {
+      "verse": 12,
+      "speaker": "Ryan",
+      "tone": "Measured genealogical narration"
+    },
+    {
+      "verse": 13,
+      "speaker": "Ryan",
+      "tone": "Measured genealogical narration"
+    },
+    {
+      "verse": 14,
+      "speaker": "Ryan",
+      "tone": "Measured genealogical narration"
+    },
+    {
+      "verse": 15,
+      "speaker": "Ryan",
+      "tone": "Measured genealogical narration"
+    },
+    {
+      "verse": 16,
+      "speaker": "Ryan",
+      "tone": "Measured genealogical narration"
+    },
+    {
+      "verse": 17,
+      "speaker": "Ryan",
+      "tone": "Solemn, respectful"
+    },
+    {
+      "verse": 18,
+      "speaker": "Ryan",
+      "tone": "Factual, geographical narration"
+    }
+  ],
+  "speaker_changes": 0,
+  "tone_changes": 2,
+  "runtime_integration": false,
+  "production_revoicing": false,
+  "pce_independently_verified": false
+}
