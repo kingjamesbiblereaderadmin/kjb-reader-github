@@ -2585,8 +2585,8 @@ private struct TVSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @StateObject private var search = BibleSearch()
     @State private var query = ""
-    @State private var keyboardVisible = false
-    @FocusState private var focusedKey: String?
+    @State private var typing = false
+    @State private var activateSearchInput = false
     @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
@@ -2601,57 +2601,33 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 Button {
-                    keyboardVisible = true
+                    // The SwiftUI button is the actual Siri Remote focus target.
+                    // Selecting it activates the embedded non-focusable text field,
+                    // which opens the native tvOS keyboard without the white platter.
+                    activateSearchInput = true
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass")
-                        Text(query.isEmpty ? TVSearchTypography.prompt : query)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        Spacer(minLength: 0)
-                    }
-                    .kjbFont(22)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 18)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
-                    .background(Color.black, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8).stroke(
-                            searchFieldFocused ? Color.yellow : Color.white.opacity(0.35),
-                            lineWidth: searchFieldFocused ? 3 : 1)
-                    }
+                    TVSearchInput(text: $query, isFocused: $typing,
+                                  activate: $activateSearchInput)
+                        .padding(.horizontal, 18)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
+                        .background {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
+                                searchFieldFocused ? Color.yellow : Color.white.opacity(0.35),
+                                lineWidth: searchFieldFocused ? 3 : 1
+                            )
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(TVMenuRowStyle())
                 .focused($searchFieldFocused)
                 .focusEffectDisabled()
                 .accessibilityLabel("Search the King James Bible")
 
-                if keyboardVisible {
-                    VStack(spacing: 6) {
-                        ForEach(["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], id: \.self) { row in
-                            HStack(spacing: 6) {
-                                ForEach(Array(row), id: \.self) { letter in
-                                    Button(String(letter)) {
-                                        query.append(contentsOf: String(letter).lowercased())
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .focused($focusedKey, equals: String(letter))
-                                }
-                            }
-                        }
-                        HStack {
-                            Button("-") { query.append("-") }
-                            Button("'") { query.append("'") }
-                            Button("Space") { query.append(" ") }
-                            Button("Delete") { if !query.isEmpty { query.removeLast() } }
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .onAppear { focusedKey = "Q" }
-                }
-
-                Button("Search") { keyboardVisible = false; run() }
+                Button("Search") { run() }
                     .buttonStyle(.bordered)
                     .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
@@ -2761,7 +2737,7 @@ private struct TVSearchView: View {
             .onExitCommand {
                 // The system keyboard owns Back while editing. Otherwise the
                 // remote's Back command exits Search just like Main Menu.
-                if keyboardVisible { keyboardVisible = false; searchFieldFocused = true; return }
+                guard !typing, !activateSearchInput else { return }
                 goHome()
             }
             .onAppear {
