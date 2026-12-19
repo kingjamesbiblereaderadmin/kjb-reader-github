@@ -7,7 +7,7 @@ import SwiftUI
 /// the same way the phone draws them.
 struct VisionRoot: View {
     @EnvironmentObject var store: BibleStore
-    @EnvironmentObject private var speech: SpeechController
+    @Environment(\.visionMenuPause) private var pauseForMenu
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
@@ -32,43 +32,43 @@ struct VisionRoot: View {
                     List {
                         // Keep menu actions above the books so they are found first.
                         Section("Menu") {
-                            Button { speech.pauseForVisionMenu(); page = .gospel } label: {
+                            Button { pauseForMenu(); page = .gospel } label: {
                                 Text("Gospel").visionTap()
                             }
                                 .keyboardShortcut("g", modifiers: .command)
-                            Button { speech.pauseForVisionMenu(); page = .resources } label: {
+                            Button { pauseForMenu(); page = .resources } label: {
                                 Text("Resources").visionTap()
                             }
                                 .keyboardShortcut("r", modifiers: .command)
-                            Button { speech.pauseForVisionMenu(); page = .search } label: {
+                            Button { pauseForMenu(); page = .search } label: {
                                 Text("Search").visionTap()
                             }
                                 .keyboardShortcut("f", modifiers: .command)
-                            Button { speech.pauseForVisionMenu(); page = .about } label: {
+                            Button { pauseForMenu(); page = .about } label: {
                                 Text("About").visionTap()
                             }
                                 .keyboardShortcut("i", modifiers: .command)
-                            Button { speech.pauseForVisionMenu(); page = .text } label: {
+                            Button { pauseForMenu(); page = .text } label: {
                                 Text("Font Settings").visionTap()
                             }
                                 .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
-                            Button { speech.pauseForVisionMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                            Button { pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page").visionTap()
                             }
                             ForEach(store.books.filter { $0.ot }) { b in
-                                Button { speech.pauseForVisionMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
+                                Button { pauseForMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
                                     Text(b.name).lineLimit(1).visionTap()
                                 }
                             }
                         }
                         Section("New Testament") {
-                            Button { speech.pauseForVisionMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                            Button { pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page").visionTap()
                             }
                             ForEach(store.books.filter { !$0.ot }) { b in
-                                Button { speech.pauseForVisionMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
+                                Button { pauseForMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
                                     Text(b.name).lineLimit(1).visionTap()
                                 }
                             }
@@ -103,7 +103,7 @@ struct VisionRoot: View {
                         VisionReader(place: place,
                                      menuOpen: page != nil,
                                      chapters: {
-                            speech.pauseForVisionMenu()
+                            pauseForMenu()
                             self.book = store.book(place.abbr)
                         },
                                      openTestament: { key in
@@ -263,6 +263,7 @@ struct VisionSearchView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var search = BibleSearch()
     @State private var query = ""
+    @State private var submittedQuery = ""
     @FocusState private var searchFocused: Bool
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
@@ -321,7 +322,7 @@ struct VisionSearchView: View {
                             }
                             // Owner 2026-12-04: a long verse is shown from around the word
                             // searched for, with an ellipsis either side.
-                            Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+                            Text(AttributedString.marked(SearchText.snippet(hit.text, submittedQuery), submittedQuery))
                                 .visionAppFont(15)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -338,7 +339,7 @@ struct VisionSearchView: View {
             .navigationTitle("Search")
             // Owner 2026-12-04: the term goes with the results, so returning to
             // a chapter later finds it plain.
-            .onDisappear { lastSearch = "" }
+            .onDisappear { searchFocused = false; lastSearch = "" }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { searchFocused = false; dismiss() }
@@ -351,6 +352,7 @@ struct VisionSearchView: View {
     }
 
     private func run() {
+        submittedQuery = query
         lastSearch = query
         search.run(query, books: store.books, front: store.front,
                    wholeWords: wholeWords, scope: scope)
