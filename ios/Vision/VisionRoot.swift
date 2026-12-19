@@ -180,25 +180,38 @@ struct VisionTextView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Typeface").visionAppFont(20, bold: true)
                     ForEach(ReaderFont.allCases) { option in
+                        let selected = option == face
                         Button { faceRaw = option.rawValue } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(option.label)
-                                        .font(option.font(23, bold: true))
+                                    HStack(spacing: 10) {
+                                        Text(option.label)
+                                            .font(option.font(23, bold: true))
+                                        if selected {
+                                            Label("Selected", systemImage: "checkmark.circle.fill")
+                                                .labelStyle(.titleAndIcon)
+                                                .font(.system(size: 15, weight: .semibold))
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 5)
+                                                .background(Color.primary.opacity(0.14), in: Capsule())
+                                                .accessibilityHidden(true)
+                                        }
+                                    }
                                     Text(option.note)
                                         .font(option.font(15))
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer(minLength: 0)
-                                if option == face {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(Color.accentColor)
-                                }
                             }
+                            .padding(.horizontal, 14)
                             .padding(.vertical, 8)
+                            .background(selected ? Color.accentColor.opacity(0.24) : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 14))
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .visionTap()
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
 
