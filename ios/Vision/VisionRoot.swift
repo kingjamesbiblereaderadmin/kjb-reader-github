@@ -416,7 +416,7 @@ private struct VisionSearchField: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .onChange(of: draft.dismissRequest) { _ in focused = false }
+        .onChange(of: draft.dismissRequest) { focused = false }
         .onDisappear { focused = false }
     }
 }
@@ -497,11 +497,11 @@ struct VisionSearchView: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(minHeight: 44)
-                    .onChange(of: scope) { _ in rerun() }
+                    .onChange(of: scope) { rerun() }
                     Toggle("Whole words", isOn: $wholeWords)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
-                        .onChange(of: wholeWords) { _ in rerun() }
+                        .onChange(of: wholeWords) { rerun() }
                     VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
                 .scrollIndicators(.visible)
@@ -624,11 +624,11 @@ struct VisionTestamentView: View {
                 .padding(.top, 6)
             }
             .scrollIndicators(.visible)
-            .onChange(of: speech.spoken) { spoken in
+            .onChange(of: speech.spoken) { _, spoken in
                 guard case .frontLine(let index) = spoken else { return }
                 proxy.scrollTo(index)
             }
-            .onChange(of: speech.playing) { playing in
+            .onChange(of: speech.playing) { _, playing in
                 if playing, case .frontLine(let index) = speech.spoken { proxy.scrollTo(index) }
             }
         }
@@ -643,7 +643,7 @@ struct VisionTestamentView: View {
                 if !speech.active { read() }
             }
         }
-        .onChange(of: menuOpen) { opened in
+        .onChange(of: menuOpen) { _, opened in
 
             if opened { speech.pauseForVisionMenu() }
 
@@ -1081,7 +1081,7 @@ struct VisionReader: View {
                 GeometryReader { g in
                     Color.clear
                         .onAppear { pageHeight = g.size.height }
-                        .onChange(of: g.size.height) { pageHeight = $0 }
+                        .onChange(of: g.size.height) { _, height in pageHeight = height }
                 }
             )
             }
@@ -1142,8 +1142,8 @@ struct VisionReader: View {
                 }
             }
             .animation(.easeOut(duration: 0.25), value: isLoadingChapter)
-            .onChange(of: speech.spoken) { _ in followSpeech(proxy) }
-            .onChange(of: speech.playing) { playing in
+            .onChange(of: speech.spoken) { followSpeech(proxy) }
+            .onChange(of: speech.playing) { _, playing in
                 // Resume can keep the same spoken cue after a manual scroll.
                 if playing {
                     followSpeech(proxy)
@@ -1154,9 +1154,9 @@ struct VisionReader: View {
                     }
                 }
             }
-            .onChange(of: fontStep) { _ in textCache.values.removeAll() }
-            .onChange(of: faceRaw) { _ in textCache.values.removeAll() }
-            .onChange(of: menuOpen) { opened in
+            .onChange(of: fontStep) { textCache.values.removeAll() }
+            .onChange(of: faceRaw) { textCache.values.removeAll() }
+            .onChange(of: menuOpen) { _, opened in
 
                 if opened { speech.pauseForVisionMenu() }
 
