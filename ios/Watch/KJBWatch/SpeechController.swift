@@ -412,6 +412,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         andthewomansaiduntotheserpentwemayeatofthefruitofthetreesofthegarden 19 7 19
         butofthefruitofthetreewhichisinthemidstofthegardengodhathsaidyeshallnoteatofitneithershallyetouchitlestyedie 32 0 32
         andthelordgodsaiduntothewomanwhatisthisthatthouhastdoneandthewomansaidtheserpentbeguiledmeandidideat 27 19 27
+        andadamknewevehiswifeandsheconceivedandbarecainandsaidihavegottenamanfromthelord 22 14 22
+        andadamknewhiswifeagainandshebareasonandcalledhisnamesethforgodsaidshehathappointedmeanotherseedinsteadofabelwhomcainslew 31 16 18 20 31
         andsaraisaiduntoabrambeholdnowthelordhathrestrainedmefrombearingipraytheegoinuntomymaiditmaybethatimayobtainchildrenbyherandabramhearkenedtothevoiceofsarai 40 5 32
         andsaraisaiduntoabrammywrongbeupontheeihavegivenmymaidintothybosomandwhenshesawthatshehadconceivediwasdespisedinhereyesthelordjudgebetweenmeandthee 39 5 39
         andhesaidhagarsaraismaidwhencecamestthouandwhitherwiltthougoandshesaidifleefromthefaceofmymistresssarai 26 17 26

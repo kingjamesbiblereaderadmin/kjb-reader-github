@@ -1,17 +1,17 @@
 {
   "books": 66,
   "verses": 31102,
-  "adjusted": 10380,
+  "adjusted": 10381,
   "questions": 2540,
   "exclamations": 275,
   "multipleSentences": 3370,
   "roles": {
     "divine": 910,
-    "dialogue": 2408,
-    "woman": 413
+    "dialogue": 2407,
+    "woman": 415
   },
   "cues": {
-    "direct speech": 2884,
+    "direct speech": 2885,
     "call or command": 1269,
     "contrast": 3871,
     "declaration": 1050,
@@ -23,8 +23,8 @@
   },
   "review": {
     "possible continuation": 5218,
-    "possible speech change": 1806,
-    "check female speaker or addressee": 669,
+    "possible speech change": 1805,
+    "check female speaker or addressee": 667,
     "multiple questions or exclamations": 689,
     "check surrounding dialogue": 465,
     "emotion needs context": 1101
@@ -32,7 +32,7 @@
   "perBook": {
     "GEN": {
       "verses": 1533,
-      "adjusted": 536
+      "adjusted": 537
     },
     "EXO": {
       "verses": 1213,

@@ -8,6 +8,7 @@ import {buildSsml} from '../base44/shared/speechSsml.ts';
 import {verseTone,TONE_VOICE,DIVINE_OPENINGS} from '../base44/shared/verseTone.ts';
 import {normalizeSpeechText} from '../base44/shared/normalizeSpeechText.ts';
 const csv=process.argv.includes('--csv');
+const review=process.argv.includes('--review');
 const row=(...values)=>console.log(values.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(','));
 if(csv) row('Reference','Delivery cues','Review flags','Verse');
 const summary={books:0,verses:0,adjusted:0,questions:0,exclamations:0,multipleSentences:0,roles:{},cues:{},review:{},perBook:{}};
@@ -64,10 +65,12 @@ for(const book of BOOK_CODES){
         flags.push('check surrounding dialogue');
     }
     for(const flag of flags)summary.review[flag]=(summary.review[flag]||0)+1;
+    // Include every verse, even with zero cues, so listeners can find omissions.
+    if(review) console.log(JSON.stringify({ref,text:t,spoken,spans,flags,ssml}));
     if(csv)row(ref,spans.map(s=>[s.start,s.end,s.role,s.cue].join(' ')).join(' / ')||'Natural',flags.join(' / '),t);
 
   }));
 }
 assert.deepEqual(DIVINE_OPENINGS,openings);
 assert.equal(summary.books,66);assert.equal(summary.verses,31102);
-if(!csv)console.log(JSON.stringify(summary,null,2));
+if(!csv && !review)console.log(JSON.stringify(summary,null,2));

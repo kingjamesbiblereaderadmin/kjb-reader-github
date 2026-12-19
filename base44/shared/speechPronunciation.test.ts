@@ -115,7 +115,6 @@ test('approved SSML register: active listener decisions supersede historical sam
   const report = register.entries.filter(e => e.status === 'listener-approved');
   assert.equal(report.length, register.approved_sample_count);
   for (const {word,text,ipa,method} of report) {
-    if (!text && method !== 'original-spelling') continue;
     const sample = text || word;
     const ssml = speak(sample);
     const printed = sample.match(new RegExp('\\b' + word + '\\b', 'i'))?.[0];
@@ -335,5 +334,19 @@ test('Song of Solomon listening review preserves all 22 speaker decisions', () =
         [role==='female' ? 'Sonia' : 'Ryan'],ref);
       if (role==='split') assert.equal(voices[1][2].replace(/<[^>]+>/g,'').trim(),'What will ye see in the Shulamite?');
     }
+  }
+});
+
+test('Eve speaks only her words, returning to the narrator for said she', () => {
+  const chapter = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/GEN.json', import.meta.url),'utf8'))[3];
+  for (const n of [1,25]) {
+    const text = speechText(chapter[n-1].t).text;
+    const ssml = buildSsml(text,'en-GB-RyanNeural',IPA_NAMES,'GEN:4:'+n);
+    const parts = [...ssml.matchAll(/<voice name='en-GB-(\w+)Neural'>(.*?)<\/voice>/gs)];
+    assert.deepEqual(parts.map(m=>m[1]),n===1 ? ['Ryan','Sonia'] : ['Ryan','Sonia','Ryan','Sonia']);
+    assert.deepEqual(parts.slice(1).map(m=>m[2].replace(/<[^>]+>/g,'').trim()),n===1 ?
+      ['I have gotten a man from the Lord.'] :
+      ['For God,','said she,','hath appointed me another seed instead of Abel, whom Cain slew.']);
+    assert.doesNotMatch(ssml,/<break/);
   }
 });
