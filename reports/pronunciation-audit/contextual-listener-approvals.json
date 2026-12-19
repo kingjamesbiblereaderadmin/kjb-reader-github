@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1898,
+  "approved_sample_count": 1932,
   "entries": [
     {
       "word": "a",
@@ -6908,10 +6908,11 @@
       "reference": null,
       "ipa": null,
       "method": "original-spelling",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Original preferred in contextual listening; occurrence verification pending."
+      "approval_note": "Original preferred in contextual listening; occurrence verification pending.",
+      "superseded_by": "2026-12-19 contextual IPA retest"
     },
     {
       "word": "execute",
@@ -19277,6 +19278,298 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "chafed",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chaff",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chain",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chains",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chalcedony",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chalkstones",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "challengeth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chamber",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chambering",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chamberlain",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chamberlains",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chambers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chameleon",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "champaign",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "champion",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chance",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test A contextual approval"
+    },
+    {
+      "word": "chancellor",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "chanceth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "change",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changeable",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changed",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changes",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changeth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "changing",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "channel",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "channels",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "chant",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "chapel",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "chapmen",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "chapt",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 test B contextual approval"
+    },
+    {
+      "word": "excuse",
+      "reference": "Luke 14:18",
+      "context": "noun",
+      "ipa": "ɪkˈskjuːs",
+      "text": "And they all with one consent began to make excuse.",
+      "source": "https://en.wiktionary.org/wiki/excuse",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 contextual IPA retest"
+    },
+    {
+      "word": "excuse",
+      "reference": "Romans 1:20",
+      "context": "noun",
+      "ipa": "ɪkˈskjuːs",
+      "text": "so that they are without excuse:",
+      "source": "https://en.wiktionary.org/wiki/excuse",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 contextual IPA retest"
+    },
+    {
+      "word": "excuse",
+      "reference": "2 Corinthians 12:19",
+      "context": "verb",
+      "ipa": "ɪkˈskjuːz",
+      "text": "Again, think ye that we excuse ourselves unto you? we speak before God in Christ: but we do all things, dearly beloved, for your edifying.",
+      "source": "https://en.wiktionary.org/wiki/excuse",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 5 contextual IPA retest"
     }
   ],
   "occurrence_review": {
@@ -19315,8 +19608,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 166,
-  "approved_original_sample_count": 1732,
+  "approved_ipa_sample_count": 169,
+  "approved_original_sample_count": 1763,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],

@@ -11,6 +11,8 @@ Pair each two-chapter narration review with the next alphabetical pronunciation 
 - Identify the speaker, the addressee and the quoted source separately. Preserve original capitalisation. Inspect the exact start and end of every speech, especially nested quotations, "Thus saith the LORD", human masters, and returns to narration. Do not assign an entire verse to Jesus based on a title. Acts 9 records direct speech. Acts 22 and 26 record Paul quoting Jesus.
 - Backtrack previous approvals for words that change sound with meaning, stress or grammatical use. Present contrasting verse samples for unresolved readings in each batch. Keep prior approvals unless explicitly revised.
 
-## Checkpoint after C group 4
+- Check speaker review progress with each batch. Distinguish completed automated scans from individual review, flagged issues and listener approvals.
 
-Approved 33 original readings from caught through certify. C group 5 starts at chafed. Retest excuse in Luke 14:18, Romans 1:20 and 2 Corinthians 12:19. Genesis 31–32 speaker review remains separate from word approval. Hosea 12:4 calls the wrestler an angel. Voice assignment is pending.
+## Checkpoint after C group 5
+
+Both contextual tests are approved through chapt. Excuse uses the approved noun IPA in Luke 14:18 and Romans 1:20 and the verb IPA in 2 Corinthians 12:19. The first speaker backtrack covered Genesis 1–32 and Acts 9, 22 and 26. Resume at Genesis 33:1. Keep flagged passages open until resolved.
