@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2276,
+  "approved_sample_count": 2425,
   "entries": [
     {
       "word": "a",
@@ -22721,6 +22721,1347 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "FL–FR batch original spelling approved."
+    },
+    {
+      "word": "fretting",
+      "reference": "Leviticus 13:51",
+      "text": "And he shall look on the plague on the seventh day: if the plague be spread in the garment, either in the warp, or in the woof, or in a skin, or in any work that is made of skin; the plague is a fretting leprosy; it is unclean.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fried",
+      "reference": "Leviticus 7:12",
+      "text": "If he offer it for a thanksgiving, then he shall offer with the sacrifice of thanksgiving unleavened cakes mingled with oil, and unleavened wafers anointed with oil, and cakes mingled with oil, of fine flour, fried.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "friend",
+      "reference": "Genesis 38:12",
+      "text": "And in process of time the daughter of Shuah Judah's wife died; and Judah was comforted, and went up unto his sheepshearers to Timnath, he and his friend Hirah the Adullamite.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "friendly",
+      "reference": "Judges 19:3",
+      "text": "And her husband arose, and went after her, to speak friendly unto her, and to bring her again, having his servant with him, and a couple of asses: and she brought him into her father's house: and when the father of the damsel saw him, he rejoiced to meet him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "friends",
+      "reference": "Genesis 26:26",
+      "text": "Then Abimelech went to him from Gerar, and Ahuzzath one of his friends, and Phichol the chief captain of his army.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fringe",
+      "reference": "Numbers 15:38",
+      "text": "Speak unto the children of Israel, and bid them that they make them fringes in the borders of their garments throughout their generations, and that they put upon the fringe of the borders a ribband of blue:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fringes",
+      "reference": "Numbers 15:38",
+      "text": "Speak unto the children of Israel, and bid them that they make them fringes in the borders of their garments throughout their generations, and that they put upon the fringe of the borders a ribband of blue:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "frogs",
+      "reference": "Exodus 8:2",
+      "text": "And if thou refuse to let them go, behold, I will smite all thy borders with frogs:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "frontlets",
+      "reference": "Exodus 13:16",
+      "text": "And it shall be for a token upon thine hand, and for frontlets between thine eyes: for by strength of hand the LORD brought us forth out of Egypt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "frost",
+      "reference": "Genesis 31:40",
+      "text": "Thus I was; in the day the drought consumed me, and the frost by night; and my sleep departed from mine eyes.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "froward",
+      "reference": "Deuteronomy 32:20",
+      "text": "And he said, I will hide my face from them, I will see what their end shall be: for they are a very froward generation, children in whom is no faith.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fruit",
+      "reference": "Genesis 1:11",
+      "text": "And God said, Let the earth bring forth grass, the herb yielding seed, and the fruit tree yielding fruit after his kind, whose seed is in itself, upon the earth: and it was so.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fruitful",
+      "reference": "Genesis 1:22",
+      "text": "And God blessed them, saying, Be fruitful, and multiply, and fill the waters in the seas, and let fowl multiply in the earth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fruits",
+      "reference": "Genesis 43:11",
+      "text": "And their father Israel said unto them, If it must be so now, do this; take of the best fruits in the land in your vessels, and carry down the man a present, a little balm, and a little honey, spices, and myrrh, nuts, and almonds:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fryingpan",
+      "reference": "Leviticus 2:7",
+      "text": "And if thy oblation be a meat offering baken in the fryingpan, it shall be made of fine flour with oil.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fugitive",
+      "reference": "Genesis 4:12",
+      "text": "When thou tillest the ground, it shall not henceforth yield unto thee her strength; a fugitive and a vagabond shalt thou be in the earth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fugitives",
+      "reference": "Judges 12:4",
+      "text": "Then Jephthah gathered together all the men of Gilead, and fought with Ephraim: and the men of Gilead smote Ephraim, because they said, Ye Gileadites are fugitives of Ephraim among the Ephraimites, and among the Manassites.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fulfil",
+      "reference": "Genesis 29:27",
+      "text": "Fulfil her week, and we will give thee this also for the service which thou shalt serve with me yet seven other years.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fulfilled",
+      "reference": "Genesis 25:24",
+      "text": "And when her days to be delivered were fulfilled, behold, there were twins in her womb.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "full",
+      "reference": "Genesis 14:10",
+      "text": "And the vale of Siddim was full of slimepits; and the kings of Sodom and Gomorrah fled, and fell there; and they that remained fled to the mountain.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fully",
+      "reference": "Numbers 7:1",
+      "text": "AND it came to pass on the day that Moses had fully set up the tabernacle, and had anointed it, and sanctified it, and all the instruments thereof, both the altar and all the vessels thereof, and had anointed them, and sanctified them;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fulness",
+      "reference": "Numbers 18:27",
+      "text": "And this your heave offering shall be reckoned unto you, as though it were the corn of the threshingfloor, and as the fulness of the winepress.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "furnace",
+      "reference": "Genesis 15:17",
+      "text": "And it came to pass, that, when the sun went down, and it was dark, behold a smoking furnace, and a burning lamp that passed between those pieces.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "furnish",
+      "reference": "Deuteronomy 15:14",
+      "text": "Thou shalt furnish him liberally out of thy flock, and out of thy floor, and out of thy winepress: of that wherewith the LORD thy God hath blessed thee thou shalt give unto him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "furniture",
+      "reference": "Genesis 31:34",
+      "text": "Now Rachel had taken the images, and put them in the camel's furniture, and sat upon them. And Laban searched all the tent, but found them not.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "further",
+      "reference": "Numbers 22:26",
+      "text": "And the angel of the LORD went further, and stood in a narrow place, where was no way to turn either to the right hand or to the left.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "furthermore",
+      "reference": "Exodus 4:6",
+      "text": "And the LORD said furthermore unto him, Put now thine hand into thy bosom. And he put his hand into his bosom: and when he took it out, behold, his hand was leprous as snow.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "fury",
+      "reference": "Genesis 27:44",
+      "text": "And tarry with him a few days, until thy brother's fury turn away;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gain",
+      "reference": "Judges 5:19",
+      "text": "The kings came and fought, then fought the kings of Canaan in Taanach by the waters of Megiddo; they took no gain of money.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "galbanum",
+      "reference": "Exodus 30:34",
+      "text": "And the LORD said unto Moses, Take unto thee sweet spices, stacte, and onycha, and galbanum; these sweet spices with pure frankincense: of each shall there be a like weight:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gall",
+      "reference": "Deuteronomy 29:18",
+      "text": "Lest there should be among you man, or woman, or family, or tribe, whose heart turneth away this day from the LORD our God, to go and serve the gods of these nations; lest there should be among you a root that beareth gall and wormwood;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "garden",
+      "reference": "Genesis 2:8",
+      "text": "And the LORD God planted a garden eastward in Eden; and there he put the man whom he had formed.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gardens",
+      "reference": "Numbers 24:6",
+      "text": "As the valleys are they spread forth, as gardens by the river's side, as the trees of lign aloes which the LORD hath planted, and as cedar trees beside the waters.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "garlick",
+      "reference": "Numbers 11:5",
+      "text": "We remember the fish, which we did eat in Egypt freely; the cucumbers, and the melons, and the leeks, and the onions, and the garlick:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "garment",
+      "reference": "Genesis 9:23",
+      "text": "And Shem and Japheth took a garment, and laid it upon both their shoulders, and went backward, and covered the nakedness of their father; and their faces were backward, and they saw not their father's nakedness.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "garments",
+      "reference": "Genesis 35:2",
+      "text": "Then Jacob said unto his household, and to all that were with him, Put away the strange gods that are among you, and be clean, and change your garments:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "garrison",
+      "reference": "1 Samuel 10:5",
+      "text": "After that thou shalt come to the hill of God, where is the garrison of the Philistines: and it shall come to pass, when thou art come thither to the city, that thou shalt meet a company of prophets coming down from the high place with a psaltery, and a tabret, and a pipe, and a harp, before them; and they shall prophesy:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gate",
+      "reference": "Genesis 19:1",
+      "text": "AND there came two angels to Sodom at even; and Lot sat in the gate of Sodom: and Lot seeing them rose up to meet them; and he bowed himself with his face toward the ground;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gates",
+      "reference": "Exodus 20:10",
+      "text": "But the seventh day is the sabbath of the LORD thy God: in it thou shalt not do any work, thou, nor thy son, nor thy daughter, thy manservant, nor thy maidservant, nor thy cattle, nor thy stranger that is within thy gates:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gather",
+      "reference": "Genesis 6:21",
+      "text": "And take thou unto thee of all food that is eaten, and thou shalt gather it to thee; and it shall be for food for thee, and for them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gathered",
+      "reference": "Genesis 1:9",
+      "text": "And God said, Let the waters under the heaven be gathered together unto one place, and let the dry land appear: and it was so.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gatherest",
+      "reference": "Deuteronomy 24:21",
+      "text": "When thou gatherest the grapes of thy vineyard, thou shalt not glean it afterward: it shall be for the stranger, for the fatherless, and for the widow.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gathereth",
+      "reference": "Numbers 19:10",
+      "text": "And he that gathereth the ashes of the heifer shall wash his clothes, and be unclean until the even: and it shall be unto the children of Israel, and unto the stranger that sojourneth among them, for a statute for ever.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gathering",
+      "reference": "Genesis 1:10",
+      "text": "And God called the dry land Earth; and the gathering together of the waters called he Seas: and God saw that it was good.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gave",
+      "reference": "Genesis 2:20",
+      "text": "And Adam gave names to all cattle, and to the fowl of the air, and to every beast of the field; but for Adam there was not found an help meet for him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gavest",
+      "reference": "Genesis 3:12",
+      "text": "And the man said, The woman whom thou gavest to be with me, she gave me of the tree, and I did eat.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gaze",
+      "reference": "Exodus 19:21",
+      "text": "And the LORD said unto Moses, Go down, charge the people, lest they break through unto the LORD to gaze, and many of them perish.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gender",
+      "reference": "Leviticus 19:19",
+      "text": "Ye shall keep my statutes. Thou shalt not let thy cattle gender with a diverse kind: thou shalt not sow thy field with mingled seed: neither shall a garment mingled of linen and woollen come upon thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "generation",
+      "reference": "Genesis 7:1",
+      "text": "AND the LORD said unto Noah, Come thou and all thy house into the ark; for thee have I seen righteous before me in this generation.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "generations",
+      "reference": "Genesis 2:4",
+      "text": "These are the generations of the heavens and of the earth when they were created, in the day that the LORD God made the earth and the heavens,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gerahs",
+      "reference": "Exodus 30:13",
+      "text": "This they shall give, every one that passeth among them that are numbered, half a shekel after the shekel of the sanctuary: (a shekel is twenty gerahs:) an half shekel shall be the offering of the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "getting",
+      "reference": "Genesis 31:18",
+      "text": "And he carried away all his cattle, and all his goods which he had gotten, the cattle of his getting, which he had gotten in Padan-aram, for to go to Isaac his father in the land of Canaan.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "ghost",
+      "reference": "Genesis 25:8",
+      "text": "Then Abraham gave up the ghost, and died in a good old age, an old man, and full of years; and was gathered to his people.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "giants",
+      "reference": "Genesis 6:4",
+      "text": "There were giants in the earth in those days; and also after that, when the sons of God came in unto the daughters of men, and they bare children to them, the same became mighty men which were of old, men of renown.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gier",
+      "reference": "Leviticus 11:18",
+      "text": "And the swan, and the pelican, and the gier eagle,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gift",
+      "reference": "Genesis 34:12",
+      "text": "Ask me never so much dowry and gift, and I will give according as ye shall say unto me: but give me the damsel to wife.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gifts",
+      "reference": "Genesis 25:6",
+      "text": "But unto the sons of the concubines, which Abraham had, Abraham gave gifts, and sent them away from Isaac his son, while he yet lived, eastward, unto the east country.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "given",
+      "reference": "Genesis 1:29",
+      "text": "And God said, Behold, I have given you every herb bearing seed, which is upon the face of all the earth, and every tree, in the which is the fruit of a tree yielding seed; to you it shall be for meat.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "givest",
+      "reference": "Deuteronomy 15:9",
+      "text": "Beware that there be not a thought in thy wicked heart, saying, The seventh year, the year of release, is at hand; and thine eye be evil against thy poor brother, and thou givest him nought; and he cry unto the LORD against thee, and it be sin unto thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "giveth",
+      "reference": "Genesis 49:21",
+      "text": "Naphtali is a hind let loose: he giveth goodly words.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "giving",
+      "reference": "Genesis 24:19",
+      "text": "And when she had done giving him drink, she said, I will draw water for thy camels also, until they have done drinking.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glad",
+      "reference": "Exodus 4:14",
+      "text": "And the anger of the LORD was kindled against Moses, and he said, Is not Aaron the Levite thy brother? I know that he can speak well. And also, behold, he cometh forth to meet thee: and when he seeth thee, he will be glad in his heart.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gladness",
+      "reference": "Numbers 10:10",
+      "text": "Also in the day of your gladness, and in your solemn days, and in the beginnings of your months, ye shall blow with the trumpets over your burnt offerings, and over the sacrifices of your peace offerings; that they may be to you for a memorial before your God: I am the LORD your God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glean",
+      "reference": "Leviticus 19:10",
+      "text": "And thou shalt not glean thy vineyard, neither shalt thou gather every grape of thy vineyard; thou shalt leave them for the poor and stranger: I am the LORD your God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gleaned",
+      "reference": "Judges 20:45",
+      "text": "And they turned and fled toward the wilderness unto the rock of Rimmon: and they gleaned of them in the highways five thousand men; and pursued hard after them unto Gidom, and slew two thousand men of them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gleaning",
+      "reference": "Leviticus 23:22",
+      "text": "And when ye reap the harvest of your land, thou shalt not make clean riddance of the corners of thy field when thou reapest, neither shalt thou gather any gleaning of thy harvest: thou shalt leave them unto the poor, and to the stranger: I am the LORD your God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gleanings",
+      "reference": "Leviticus 19:9",
+      "text": "And when ye reap the harvest of your land, thou shalt not wholly reap the corners of thy field, neither shalt thou gather the gleanings of thy harvest.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glede",
+      "reference": "Deuteronomy 14:13",
+      "text": "And the glede, and the kite, and the vulture after his kind,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glittering",
+      "reference": "Deuteronomy 32:41",
+      "text": "If I whet my glittering sword, and mine hand take hold on judgment; I will render vengeance to mine enemies, and will reward them that hate me.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glorified",
+      "reference": "Leviticus 10:3",
+      "text": "Then Moses said unto Aaron, This is it that the LORD spake, saying, I will be sanctified in them that come nigh me, and before all the people I will be glorified. And Aaron held his peace.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glorious",
+      "reference": "Exodus 15:6",
+      "text": "Thy right hand, O LORD, is become glorious in power: thy right hand, O LORD, hath dashed in pieces the enemy.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gloriously",
+      "reference": "Exodus 15:1",
+      "text": "THEN sang Moses and the children of Israel this song unto the LORD, and spake, saying, I will sing unto the LORD, for he hath triumphed gloriously: the horse and his rider hath he thrown into the sea.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glory",
+      "reference": "Genesis 31:1",
+      "text": "AND he heard the words of Laban's sons, saying, Jacob hath taken away all that was our father's; and of that which was our father's hath he gotten all this glory.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "glutton",
+      "reference": "Deuteronomy 21:20",
+      "text": "And they shall say unto the elders of his city, This our son is stubborn and rebellious, he will not obey our voice; he is a glutton, and a drunkard.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goad",
+      "reference": "Judges 3:31",
+      "text": "And after him was Shamgar the son of Anath, which slew of the Philistines six hundred men with an ox goad: and he also delivered Israel.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goads",
+      "reference": "1 Samuel 13:21",
+      "text": "Yet they had a file for the mattocks, and for the coulters, and for the forks, and for the axes, and to sharpen the goads.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goat",
+      "reference": "Genesis 15:9",
+      "text": "And he said unto him, Take me an heifer of three years old, and a she goat of three years old, and a ram of three years old, and a turtledove, and a young pigeon.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goats",
+      "reference": "Genesis 27:9",
+      "text": "Go now to the flock, and fetch me from thence two good kids of the goats; and I will make them savoury meat for thy father, such as he loveth:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gods",
+      "reference": "Genesis 3:5",
+      "text": "For God doth know that in the day ye eat thereof, then your eyes shall be opened, and ye shall be as gods, knowing good and evil.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goest",
+      "reference": "Genesis 10:19",
+      "text": "And the border of the Canaanites was from Sidon, as thou comest to Gerar, unto Gaza; as thou goest, unto Sodom, and Gomorrah, and Admah, and Zeboim, even unto Lasha.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goeth",
+      "reference": "Genesis 2:14",
+      "text": "And the name of the third river is Hiddekel: that is it which goeth toward the east of Assyria. And the fourth river is Euphrates.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "going",
+      "reference": "Genesis 12:9",
+      "text": "And Abram journeyed, going on still toward the south.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goings",
+      "reference": "Numbers 33:2",
+      "text": "And Moses wrote their goings out according to their journeys by the commandment of the LORD: and these are their journeys according to their goings out.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gold",
+      "reference": "Genesis 2:11",
+      "text": "The name of the first is Pison: that is it which compasseth the whole land of Havilah, where there is gold;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "golden",
+      "reference": "Genesis 24:22",
+      "text": "And it came to pass, as the camels had done drinking, that the man took a golden earring of half a shekel weight, and two bracelets for her hands of ten shekels weight of gold;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gone",
+      "reference": "Genesis 27:30",
+      "text": "And it came to pass, as soon as Isaac had made an end of blessing Jacob, and Jacob was yet scarce gone out from the presence of Isaac his father, that Esau his brother came in from his hunting.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "good",
+      "reference": "Genesis 1:4",
+      "text": "And God saw the light, that it was good: and God divided the light from the darkness.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goodlier",
+      "reference": "1 Samuel 9:2",
+      "text": "And he had a son, whose name was Saul, a choice young man, and a goodly: and there was not among the children of Israel a goodlier person than he: from his shoulders and upward he was higher than any of the people.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goodliest",
+      "reference": "1 Samuel 8:16",
+      "text": "And he will take your menservants, and your maidservants, and your goodliest young men, and your asses, and put them to his work.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goodly",
+      "reference": "Genesis 27:15",
+      "text": "And Rebekah took goodly raiment of her eldest son Esau, which were with her in the house, and put them upon Jacob her younger son:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goodness",
+      "reference": "Exodus 18:9",
+      "text": "And Jethro rejoiced for all the goodness which the LORD had done to Israel, whom he had delivered out of the hand of the Egyptians.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "goods",
+      "reference": "Genesis 14:11",
+      "text": "And they took all the goods of Sodom and Gomorrah, and all their victuals, and went their way.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gopher",
+      "reference": "Genesis 6:14",
+      "text": "Make thee an ark of gopher wood; rooms shalt thou make in the ark, and shalt pitch it within and without with pitch.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gore",
+      "reference": "Exodus 21:28",
+      "text": "If an ox gore a man or a woman, that they die: then the ox shall be surely stoned, and his flesh shall not be eaten; but the owner of the ox shall be quit.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gored",
+      "reference": "Exodus 21:31",
+      "text": "Whether he have gored a son, or have gored a daughter, according to this judgment shall it be done unto him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gotten",
+      "reference": "Genesis 4:1",
+      "text": "AND Adam knew Eve his wife; and she conceived, and bare Cain, and said, I have gotten a man from the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "governor",
+      "reference": "Genesis 42:6",
+      "text": "And Joseph was the governor over the land, and he it was that sold to all the people of the land: and Joseph's brethren came, and bowed down themselves before him with their faces to the earth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "governors",
+      "reference": "Judges 5:9",
+      "text": "My heart is toward the governors of Israel, that offered themselves willingly among the people. Bless ye the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grace",
+      "reference": "Genesis 6:8",
+      "text": "But Noah found grace in the eyes of the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gracious",
+      "reference": "Genesis 43:29",
+      "text": "And he lifted up his eyes, and saw his brother Benjamin, his mother's son, and said, Is this your younger brother, of whom ye spake unto me? And he said, God be gracious unto thee, my son.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "graciously",
+      "reference": "Genesis 33:5",
+      "text": "And he lifted up his eyes, and saw the women and the children; and said, Who are those with thee? And he said, The children which God hath graciously given thy servant.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grant",
+      "reference": "Leviticus 25:24",
+      "text": "And in all the land of your possession ye shall grant a redemption for the land.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grape",
+      "reference": "Leviticus 19:10",
+      "text": "And thou shalt not glean thy vineyard, neither shalt thou gather every grape of thy vineyard; thou shalt leave them for the poor and stranger: I am the LORD your God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grapes",
+      "reference": "Genesis 40:10",
+      "text": "And in the vine were three branches: and it was as though it budded, and her blossoms shot forth; and the clusters thereof brought forth ripe grapes:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grass",
+      "reference": "Genesis 1:11",
+      "text": "And God said, Let the earth bring forth grass, the herb yielding seed, and the fruit tree yielding fruit after his kind, whose seed is in itself, upon the earth: and it was so.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grasshopper",
+      "reference": "Leviticus 11:22",
+      "text": "Even these of them ye may eat; the locust after his kind, and the bald locust after his kind, and the beetle after his kind, and the grasshopper after his kind.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grasshoppers",
+      "reference": "Numbers 13:33",
+      "text": "And there we saw the giants, the sons of Anak, which come of the giants: and we were in our own sight as grasshoppers, and so we were in their sight.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grave",
+      "reference": "Genesis 35:20",
+      "text": "And Jacob set a pillar upon her grave: that is the pillar of Rachel's grave unto this day.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "graven",
+      "reference": "Exodus 20:4",
+      "text": "Thou shalt not make unto thee any graven image, or any likeness of any thing that is in heaven above, or that is in the earth beneath, or that is in the water under the earth:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "graves",
+      "reference": "Exodus 14:11",
+      "text": "And they said unto Moses, Because there were no graves in Egypt, hast thou taken us away to die in the wilderness? wherefore hast thou dealt thus with us, to carry us forth out of Egypt?",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "graving",
+      "reference": "Exodus 32:4",
+      "text": "And he received them at their hand, and fashioned it with a graving tool, after he had made it a molten calf: and they said, These be thy gods, O Israel, which brought thee up out of the land of Egypt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gray",
+      "reference": "Genesis 42:38",
+      "text": "And he said, My son shall not go down with you; for his brother is dead, and he is left alone: if mischief befall him by the way in the which ye go, then shall ye bring down my gray hairs with sorrow to the grave.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grayheaded",
+      "reference": "1 Samuel 12:2",
+      "text": "And now, behold, the king walketh before you: and I am old and grayheaded; and, behold, my sons are with you: and I have walked before you from my childhood unto this day.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "great",
+      "reference": "Genesis 1:16",
+      "text": "And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "greater",
+      "reference": "Genesis 1:16",
+      "text": "And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "greatly",
+      "reference": "Genesis 3:16",
+      "text": "Unto the woman he said, I will greatly multiply thy sorrow and thy conception; in sorrow thou shalt bring forth children; and thy desire shall be to thy husband, and he shall rule over thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "greatness",
+      "reference": "Exodus 15:7",
+      "text": "And in the greatness of thine excellency thou hast overthrown them that rose up against thee: thou sentest forth thy wrath, which consumed them as stubble.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "greaves",
+      "reference": "1 Samuel 17:6",
+      "text": "And he had greaves of brass upon his legs, and a target of brass between his shoulders.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "green",
+      "reference": "Genesis 1:30",
+      "text": "And to every beast of the earth, and to every fowl of the air, and to every thing that creepeth upon the earth, wherein there is life, I have given every green herb for meat: and it was so.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "greenish",
+      "reference": "Leviticus 13:49",
+      "text": "And if the plague be greenish or reddish in the garment, or in the skin, either in the warp, or in the woof, or in any thing of skin; it is a plague of leprosy, and shall be shewed unto the priest:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "greet",
+      "reference": "1 Samuel 25:5",
+      "text": "And David sent out ten young men, and David said unto the young men, Get you up to Carmel, and go to Nabal, and greet him in my name:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grew",
+      "reference": "Genesis 2:5",
+      "text": "And every plant of the field before it was in the earth, and every herb of the field before it grew: for the LORD God had not caused it to rain upon the earth, and there was not a man to till the ground.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grief",
+      "reference": "Genesis 26:35",
+      "text": "Which were a grief of mind unto Isaac and to Rebekah.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grieve",
+      "reference": "1 Samuel 2:33",
+      "text": "And the man of thine, whom I shall not cut off from mine altar, shall be to consume thine eyes, and to grieve thine heart: and all the increase of thine house shall die in the flower of their age.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grieved",
+      "reference": "Genesis 6:6",
+      "text": "And it repented the LORD that he had made man on the earth, and it grieved him at his heart.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grieveth",
+      "reference": "Ruth 1:13",
+      "text": "Would ye tarry for them till they were grown? would ye stay for them from having husbands? nay, my daughters; for it grieveth me much for your sakes that the hand of the LORD is gone out against me.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grievous",
+      "reference": "Genesis 12:10",
+      "text": "And there was a famine in the land: and Abram went down into Egypt to sojourn there; for the famine was grievous in the land.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grind",
+      "reference": "Judges 16:21",
+      "text": "But the Philistines took him, and put out his eyes, and brought him down to Gaza, and bound him with fetters of brass; and he did grind in the prison house.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grisled",
+      "reference": "Genesis 31:10",
+      "text": "And it came to pass at the time that the cattle conceived, that I lifted up mine eyes, and saw in a dream, and, behold, the rams which leaped upon the cattle were ringstraked, speckled, and grisled.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "groaning",
+      "reference": "Exodus 2:24",
+      "text": "And God heard their groaning, and God remembered his covenant with Abraham, with Isaac, and with Jacob.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "groanings",
+      "reference": "Judges 2:18",
+      "text": "And when the LORD raised them up judges, then the LORD was with the judge, and delivered them out of the hand of their enemies all the days of the judge: for it repented the LORD because of their groanings by reason of them that oppressed them and vexed them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grope",
+      "reference": "Deuteronomy 28:29",
+      "text": "And thou shalt grope at noonday, as the blind gropeth in darkness, and thou shalt not prosper in thy ways: and thou shalt be only oppressed and spoiled evermore, and no man shall save thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gropeth",
+      "reference": "Deuteronomy 28:29",
+      "text": "And thou shalt grope at noonday, as the blind gropeth in darkness, and thou shalt not prosper in thy ways: and thou shalt be only oppressed and spoiled evermore, and no man shall save thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "ground",
+      "reference": "Genesis 2:5",
+      "text": "And every plant of the field before it was in the earth, and every herb of the field before it grew: for the LORD God had not caused it to rain upon the earth, and there was not a man to till the ground.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grove",
+      "reference": "Genesis 21:33",
+      "text": "And Abraham planted a grove in Beer-sheba, and called there on the name of the LORD, the everlasting God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "groves",
+      "reference": "Exodus 34:13",
+      "text": "But ye shall destroy their altars, break their images, and cut down their groves:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grow",
+      "reference": "Genesis 2:9",
+      "text": "And out of the ground made the LORD God to grow every tree that is pleasant to the sight, and good for food; the tree of life also in the midst of the garden, and the tree of knowledge of good and evil.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "groweth",
+      "reference": "Exodus 10:5",
+      "text": "And they shall cover the face of the earth, that one cannot be able to see the earth: and they shall eat the residue of that which is escaped, which remaineth unto you from the hail, and shall eat every tree which groweth for you out of the field:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grown",
+      "reference": "Genesis 38:11",
+      "text": "Then said Judah to Tamar his daughter in law, Remain a widow at thy father's house, till Shelah my son be grown: for he said, Lest peradventure he die also, as his brethren did. And Tamar went and dwelt in her father's house.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "grudge",
+      "reference": "Leviticus 19:18",
+      "text": "Thou shalt not avenge, nor bear any grudge against the children of thy people, but thou shalt love thy neighbour as thyself: I am the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guard",
+      "reference": "Genesis 37:36",
+      "text": "And the Midianites sold him into Egypt unto Potiphar, an officer of Pharaoh's, and captain of the guard.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guided",
+      "reference": "Exodus 15:13",
+      "text": "Thou in thy mercy hast led forth the people which thou hast redeemed: thou hast guided them in thy strength unto thy holy habitation.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guiding",
+      "reference": "Genesis 48:14",
+      "text": "And Israel stretched out his right hand, and laid it upon Ephraim's head, who was the younger, and his left hand upon Manasseh's head, guiding his hands wittingly; for Manasseh was the firstborn.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guile",
+      "reference": "Exodus 21:14",
+      "text": "But if a man come presumptuously upon his neighbour, to slay him with guile; thou shalt take him from mine altar, that he may die.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guilt",
+      "reference": "Deuteronomy 19:13",
+      "text": "Thine eye shall not pity him, but thou shalt put away the guilt of innocent blood from Israel, that it may go well with thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guiltiness",
+      "reference": "Genesis 26:10",
+      "text": "And Abimelech said, What is this thou hast done unto us? one of the people might lightly have lien with thy wife, and thou shouldest have brought guiltiness upon us.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guiltless",
+      "reference": "Exodus 20:7",
+      "text": "Thou shalt not take the name of the LORD thy God in vain; for the LORD will not hold him guiltless that taketh his name in vain.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "guilty",
+      "reference": "Genesis 42:21",
+      "text": "And they said one to another, We are verily guilty concerning our brother, in that we saw the anguish of his soul, when he besought us, and we would not hear; therefore is this distress come upon us.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
+    },
+    {
+      "word": "gutters",
+      "reference": "Genesis 30:38",
+      "text": "And he set the rods which he had pilled before the flocks in the gutters in the watering troughs when the flocks came to drink, that they should conceive when they came to drink.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Reconciled explicit listener approval."
     }
   ],
   "occurrence_review": {
@@ -22760,7 +24101,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 276,
-  "approved_original_sample_count": 2000,
+  "approved_original_sample_count": 2149,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
