@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 634,
+  "approved_sample_count": 639,
   "entries": [
     {
       "word": "a",
@@ -6601,6 +6601,56 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "excuse",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "execute",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "express",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "fain",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in contextual listening; occurrence verification pending."
+    },
+    {
+      "word": "fallow",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Original preferred in contextual listening; occurrence verification pending."
     }
   ],
   "occurrence_review": {
@@ -6640,7 +6690,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 498,
+  "approved_original_sample_count": 503,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
