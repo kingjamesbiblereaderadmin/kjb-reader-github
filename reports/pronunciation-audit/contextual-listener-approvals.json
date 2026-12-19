@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2009,
+  "approved_sample_count": 2019,
   "entries": [
     {
       "word": "a",
@@ -20270,6 +20270,86 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "devouring",
+      "reference": "Exodus 24:17",
+      "text": "And the sight of the glory of the LORD was like devouring fire on the top of the mount in the eyes of the children of Israel.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "dew",
+      "reference": "Exodus 16:13",
+      "text": "And it came to pass, that at even the quails came up, and covered the camp: and in the morning the dew lay round about the host.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "diamond",
+      "reference": "Exodus 28:18",
+      "text": "And the second row shall be an emerald, a sapphire, and a diamond.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "die",
+      "reference": "Exodus 7:18",
+      "text": "And the fish that is in the river shall die, and the river shall stink; and the Egyptians shall lothe to drink of the water of the river.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "died",
+      "reference": "Exodus 1:6",
+      "text": "And Joseph died, and all his brethren, and all that generation.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "difference",
+      "reference": "Exodus 11:7",
+      "text": "But against any of the children of Israel shall not a dog move his tongue, against man or beast: that ye may know how that the LORD doth put a difference between the Egyptians and Israel.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "dig",
+      "reference": "Exodus 21:33",
+      "text": "And if a man shall open a pit, or if a man shall dig a pit, and not cover it, and an ox or an ass fall therein;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "digged",
+      "reference": "Exodus 7:24",
+      "text": "And all the Egyptians digged round about the river for water to drink; for they could not drink of the water of the river.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "diminish",
+      "reference": "Exodus 5:8",
+      "text": "And the tale of the bricks, which they did make heretofore, ye shall lay upon them; ye shall not diminish ought thereof: for they be idle; therefore they cry, saying, Let us go and sacrifice to our God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "diminished",
+      "reference": "Exodus 5:11",
+      "text": "Go ye, get you straw where ye can find it: yet not ought of your work shall be diminished.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -20309,7 +20389,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 218,
-  "approved_original_sample_count": 1791,
+  "approved_original_sample_count": 1801,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
