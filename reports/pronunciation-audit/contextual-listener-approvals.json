@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1574,
+  "approved_sample_count": 1576,
   "entries": [
     {
       "word": "a",
@@ -16091,6 +16091,28 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null
+    },
+    {
+      "word": "i",
+      "reference": "Revelation 1:9",
+      "text": "I John, who also am your brother, and companion in tribulation.",
+      "ipa": "aɪ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Context only: I John followed by who or saw; not book titles."
+    },
+    {
+      "word": "i",
+      "reference": "Revelation 22:8",
+      "text": "And I John saw these things, and heard them.",
+      "ipa": "aɪ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Context only: I John followed by who or saw; not book titles."
     }
   ],
   "occurrence_review": {
