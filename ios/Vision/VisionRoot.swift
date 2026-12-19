@@ -76,60 +76,56 @@ struct VisionRoot: View {
         NavigationStack {
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) {
-                    List {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 2, pinnedViews: []) {
                         // Keep menu actions above the books so they are found first.
-                        Section("Menu") {
+                        Section { 
+                            Text("Menu").font(.headline).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
                             Button { openMenu(.gospel) } label: {
                                 navigationLabel("Gospel", loading: openingPage == .gospel)
                             }
-                            .listRowInsets(EdgeInsets())
                             .keyboardShortcut("g", modifiers: .command)
                             Button { openMenu(.resources) } label: {
                                 navigationLabel("Resources", loading: openingPage == .resources)
                             }
-                            .listRowInsets(EdgeInsets())
                             .keyboardShortcut("r", modifiers: .command)
                             Button { openMenu(.search) } label: {
                                 navigationLabel("Search", loading: openingPage == .search)
                             }
-                            .listRowInsets(EdgeInsets())
                             .keyboardShortcut("f", modifiers: .command)
                             Button { openMenu(.about) } label: {
                                 navigationLabel("About", loading: openingPage == .about)
                             }
-                            .listRowInsets(EdgeInsets())
                             .keyboardShortcut("i", modifiers: .command)
                             Button { openMenu(.text) } label: {
                                 navigationLabel("Font Settings", loading: openingPage == .text)
                             }
-                            .listRowInsets(EdgeInsets())
                             .keyboardShortcut(",", modifiers: .command)
                         }
-                        Section("Old Testament") {
+                        Section { 
+                            Text("Old Testament").font(.headline).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
                             Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page")
                             }
-                            .listRowInsets(EdgeInsets())
                             ForEach(store.books.filter { $0.ot }) { b in
                                 Button { chooseBook(b) } label: {
                                     navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
-                                .listRowInsets(EdgeInsets())
                             }
                         }
-                        Section("New Testament") {
+                        Section { 
+                            Text("New Testament").font(.headline).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
                             Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page")
                             }
-                            .listRowInsets(EdgeInsets())
                             ForEach(store.books.filter { !$0.ot }) { b in
                                 Button { chooseBook(b) } label: {
                                     navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
-                                .listRowInsets(EdgeInsets())
                             }
                         }
                     }
+                        }
                     .buttonStyle(VisionSidebarButtonStyle())
                     .scrollIndicators(.visible)
                 }
@@ -235,10 +231,11 @@ private struct VisionSidebarButtonStyle: ButtonStyle {
         return configuration.label
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .background(configuration.isPressed ? Color.primary.opacity(0.20) : Color.clear, in: shape)
+            .background(configuration.isPressed ? Color.primary.opacity(0.28) : Color.clear, in: shape)
             .contentShape(shape)
             .contentShape(.hoverEffect, shape)
             .hoverEffect(.highlight)
+            .animation(nil, value: configuration.isPressed)
     }
 }
 
