@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2503,
+  "approved_sample_count": 2509,
   "entries": [
     {
       "word": "a",
@@ -24765,6 +24765,60 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "absent",
+      "reference": "1 Corinthians 5:3",
+      "text": "For I verily, as absent in body, but present in spirit.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "absent",
+      "reference": "2 Corinthians 5:8",
+      "text": "We are confident, I say, and willing rather to be absent from the body, and to be present with the Lord.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "present",
+      "reference": "2 Corinthians 5:8",
+      "text": "and to be present with the Lord.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "exceed",
+      "reference": "2 Corinthians 3:9",
+      "text": "Much more doth the ministration of righteousness exceed in glory.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "increase",
+      "reference": "John 3:30",
+      "text": "He must increase, but I must decrease.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "decrease",
+      "reference": "John 3:30",
+      "text": "He must increase, but I must decrease.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -24804,7 +24858,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2225,
+  "approved_original_sample_count": 2231,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
