@@ -19853,7 +19853,8 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "approval_note": "C group 6 dual reading retest, second occurrence"
+      "approval_note": "C group 6 dual reading retest, second occurrence",
+      "occurrence": 1
     },
     {
       "word": "blessed",
@@ -19865,7 +19866,8 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "approval_note": "C group 6 dual reading retest, first occurrence"
+      "approval_note": "C group 6 dual reading retest, first occurrence",
+      "occurrence": 2
     }
   ],
   "occurrence_review": {

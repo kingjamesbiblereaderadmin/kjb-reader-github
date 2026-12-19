@@ -114,9 +114,17 @@ test('approved SSML register: active listener decisions supersede historical sam
   const register = JSON.parse(readFileSync(new URL('../../reports/pronunciation-audit/contextual-listener-approvals.json', import.meta.url), 'utf8'));
   const report = register.entries.filter(e => e.status === 'listener-approved');
   assert.equal(report.length, register.approved_sample_count);
-  for (const {word,text,ipa,method} of report) {
+  for (const {word,text,ipa,method,occurrence} of report) {
     const sample = text || word;
     const ssml = speak(sample);
+    if (occurrence != null) {
+      const printed = sample.match(new RegExp('\\b' + word + '\\b','gi')) ?? [];
+      const tags = ssml.match(new RegExp('<phoneme alphabet="ipa" ph="[^"]+">' + word + '</phoneme>', 'gi')) ?? [];
+      assert.equal(tags.length, printed.length, ssml);
+      assert.ok(occurrence >= 1 && occurrence <= printed.length, ssml);
+      assert.equal(tags[occurrence-1],phoneme(printed[occurrence-1],ipa),ssml);
+      continue;
+    }
     const printed = sample.match(new RegExp('\\b' + word + '\\b', 'i'))?.[0];
     if (method === 'ssml-ipa') assert.ok(printed && ssml.includes(phoneme(printed,ipa)), word + ': ' + ssml);
     if (method === 'original-spelling') {
