@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1605,
+  "approved_sample_count": 1609,
   "entries": [
     {
       "word": "a",
@@ -16432,6 +16432,46 @@
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophesy",
       "approval_note": "Approved inflection derived from the British root."
+    },
+    {
+      "word": "calleth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Latest DragonHD manual retest: original preferred; supersedes earlier IPA. Occurrence verification pending."
+    },
+    {
+      "word": "careth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Latest DragonHD manual retest: original preferred; supersedes earlier IPA. Occurrence verification pending."
+    },
+    {
+      "word": "carcases",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Latest DragonHD manual retest: original preferred; supersedes earlier IPA. Occurrence verification pending."
+    },
+    {
+      "word": "ceaseth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Latest DragonHD manual retest: original preferred; supersedes earlier IPA. Occurrence verification pending."
     }
   ],
   "occurrence_review": {
@@ -16471,7 +16511,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 166,
-  "approved_original_sample_count": 1439,
+  "approved_original_sample_count": 1443,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
