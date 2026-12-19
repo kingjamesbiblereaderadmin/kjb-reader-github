@@ -16991,5 +16991,16 @@
   "unchanged_readings": {
     "levite": "Listener confirmed Levite is not the problem. Existing p10 reading unchanged; no new override needed."
   },
-  "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default."
+  "listener_default": "Unqualified approved means the Wiktionary IPA rather than original or p10; if multiple IPA candidates are offered, identify the selected one before saving. Explicit original or p10 selection supersedes the default.",
+  "active_approval_policy": {
+    "effective_date": "2026-12-19",
+    "date_field": "approved_on",
+    "required_status": "listener-approved",
+    "precedence": "Latest explicitly confirmed decision on effective date supersedes earlier decisions for the same word and context; unresolved ordering or conflicts require review.",
+    "historical": "Preserve earlier and undated evidence without automatic activation.",
+    "original_spelling": "Explicit original approval supersedes earlier IPA or respelling for matching context.",
+    "ipa": "Preserve exact approved IPA and context.",
+    "exceptions": "Preserve biblical name decisions and pinned p10 backup separately.",
+    "runtime_activation": "Deferred until conflicts, occurrence scope and regression checks are resolved."
+  }
 }
