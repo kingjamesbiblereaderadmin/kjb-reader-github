@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1833,
+  "approved_sample_count": 1865,
   "entries": [
     {
       "word": "a",
@@ -18757,6 +18757,262 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "C group 2 contextual approval"
+    },
+    {
+      "word": "carnally",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carpenter",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carpenter's",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carpenters",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carriage",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carriages",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carried",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carriest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carrieth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carry",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carrying",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "cart",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carved",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carving",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "carvings",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "cattle",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "case",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "casement",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "cases",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "cassia",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "cast",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "castaway",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "castedst",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "castest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "casteth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "casting",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "castle",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "castles",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "catch",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "catcheth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "caterpiller",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "caterpillers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 3 contextual approval"
     }
   ],
   "occurrence_review": {
@@ -18796,7 +19052,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 166,
-  "approved_original_sample_count": 1667,
+  "approved_original_sample_count": 1699,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],

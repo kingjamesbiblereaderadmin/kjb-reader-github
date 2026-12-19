@@ -1,0 +1,1014 @@
+{
+  "date": "2026-12-19",
+  "status": "listener-approved",
+  "review_policy": "Automatically check each verse and independently review speaker changes. Present only unresolved attributions to the listener.",
+  "legend": {
+    "🎙️": "Ryan",
+    "👨": "Thomas",
+    "👧": "Sonia",
+    "🟡": "Elliot",
+    "🐍": "Oliver"
+  },
+  "voices": {
+    "Narrator": "Ryan",
+    "Jacob": "Thomas",
+    "Shepherds": "Thomas",
+    "Laban": "Thomas",
+    "Rachel": "Sonia",
+    "Leah": "Sonia"
+  },
+  "source": "ios/Watch/KJBWatch/bible/GEN.json",
+  "format": "Each span gives a zero-based UTF-16 offset in the unmodified verse t field and the speaker until the next span or verse end.",
+  "chapters": [
+    {
+      "chapter": 29,
+      "verses": [
+        {
+          "n": 1,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 2,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 3,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 4,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              26,
+              "Jacob"
+            ],
+            [
+              55,
+              "Narrator"
+            ],
+            [
+              70,
+              "Shepherds"
+            ]
+          ],
+          "tone": "Friendly inquiry / reply"
+        },
+        {
+          "n": 5,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              23,
+              "Jacob"
+            ],
+            [
+              55,
+              "Narrator"
+            ],
+            [
+              70,
+              "Shepherds"
+            ]
+          ],
+          "tone": "Inquiry / reply"
+        },
+        {
+          "n": 6,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              23,
+              "Jacob"
+            ],
+            [
+              37,
+              "Narrator"
+            ],
+            [
+              52,
+              "Shepherds"
+            ]
+          ],
+          "tone": "Concern / reassurance"
+        },
+        {
+          "n": 7,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              13,
+              "Jacob"
+            ]
+          ],
+          "tone": "Instructive"
+        },
+        {
+          "n": 8,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              15,
+              "Shepherds"
+            ]
+          ],
+          "tone": "Explanatory"
+        },
+        {
+          "n": 9,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 10,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 11,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ],
+          "tone": "Emotional"
+        },
+        {
+          "n": 12,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 13,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ],
+          "tone": "Warm"
+        },
+        {
+          "n": 14,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              23,
+              "Laban"
+            ],
+            [
+              63,
+              "Narrator"
+            ]
+          ],
+          "tone": "Welcoming"
+        },
+        {
+          "n": 15,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              29,
+              "Laban"
+            ]
+          ],
+          "tone": "Questioning"
+        },
+        {
+          "n": 16,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 17,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 18,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              34,
+              "Jacob"
+            ]
+          ],
+          "tone": "Earnest"
+        },
+        {
+          "n": 19,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              16,
+              "Laban"
+            ]
+          ],
+          "tone": "Agreeable"
+        },
+        {
+          "n": 20,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ],
+          "tone": "Reflective"
+        },
+        {
+          "n": 21,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              29,
+              "Jacob"
+            ]
+          ],
+          "tone": "Expectant"
+        },
+        {
+          "n": 22,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 23,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 24,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 25,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              87,
+              "Jacob"
+            ]
+          ],
+          "tone": "Surprise / indignation"
+        },
+        {
+          "n": 26,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              16,
+              "Laban"
+            ]
+          ],
+          "tone": "Matter-of-fact"
+        },
+        {
+          "n": 27,
+          "spans": [
+            [
+              0,
+              "Laban"
+            ]
+          ],
+          "tone": "Negotiating"
+        },
+        {
+          "n": 28,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 29,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 30,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 31,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ],
+          "tone": "Compassionate"
+        },
+        {
+          "n": 32,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              82,
+              "Leah"
+            ]
+          ],
+          "tone": "Hopeful"
+        },
+        {
+          "n": 33,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              51,
+              "Leah"
+            ],
+            [
+              143,
+              "Narrator"
+            ]
+          ],
+          "tone": "Grateful"
+        },
+        {
+          "n": 34,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              51,
+              "Leah"
+            ],
+            [
+              136,
+              "Narrator"
+            ]
+          ],
+          "tone": "Longing"
+        },
+        {
+          "n": 35,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              55,
+              "Leah"
+            ],
+            [
+              83,
+              "Narrator"
+            ]
+          ],
+          "tone": "Joyful"
+        }
+      ]
+    },
+    {
+      "chapter": 30,
+      "verses": [
+        {
+          "n": 1,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              100,
+              "Rachel"
+            ]
+          ],
+          "tone": "Desperate"
+        },
+        {
+          "n": 2,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              59,
+              "Jacob"
+            ]
+          ],
+          "tone": "Angry"
+        },
+        {
+          "n": 3,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              14,
+              "Rachel"
+            ]
+          ],
+          "tone": "Determined"
+        },
+        {
+          "n": 4,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 5,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 6,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              17,
+              "Rachel"
+            ],
+            [
+              92,
+              "Narrator"
+            ]
+          ],
+          "tone": "Vindicated"
+        },
+        {
+          "n": 7,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 8,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              17,
+              "Rachel"
+            ],
+            [
+              93,
+              "Narrator"
+            ]
+          ],
+          "tone": "Triumphant"
+        },
+        {
+          "n": 9,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 10,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 11,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              15,
+              "Leah"
+            ],
+            [
+              31,
+              "Narrator"
+            ]
+          ],
+          "tone": "Delighted"
+        },
+        {
+          "n": 12,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 13,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              15,
+              "Leah"
+            ],
+            [
+              67,
+              "Narrator"
+            ]
+          ],
+          "tone": "Joyful"
+        },
+        {
+          "n": 14,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              147,
+              "Rachel"
+            ]
+          ],
+          "tone": "Requesting"
+        },
+        {
+          "n": 15,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              23,
+              "Leah"
+            ],
+            [
+              134,
+              "Narrator"
+            ],
+            [
+              151,
+              "Rachel"
+            ]
+          ],
+          "tone": "Resentful / bargaining"
+        },
+        {
+          "n": 16,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              89,
+              "Leah"
+            ],
+            [
+              170,
+              "Narrator"
+            ]
+          ],
+          "tone": "Assertive"
+        },
+        {
+          "n": 17,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 18,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              15,
+              "Leah"
+            ],
+            [
+              88,
+              "Narrator"
+            ]
+          ],
+          "tone": "Satisfied"
+        },
+        {
+          "n": 19,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 20,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              15,
+              "Leah"
+            ],
+            [
+              124,
+              "Narrator"
+            ]
+          ],
+          "tone": "Thankful"
+        },
+        {
+          "n": 21,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 22,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ],
+          "tone": "Gentle"
+        },
+        {
+          "n": 23,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              45,
+              "Rachel"
+            ]
+          ],
+          "tone": "Relieved"
+        },
+        {
+          "n": 24,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              42,
+              "Rachel"
+            ]
+          ],
+          "tone": "Hopeful"
+        },
+        {
+          "n": 25,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              80,
+              "Jacob"
+            ]
+          ],
+          "tone": "Earnest"
+        },
+        {
+          "n": 26,
+          "spans": [
+            [
+              0,
+              "Jacob"
+            ]
+          ],
+          "tone": "Earnest"
+        },
+        {
+          "n": 27,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              25,
+              "Laban"
+            ]
+          ],
+          "tone": "Persuasive"
+        },
+        {
+          "n": 28,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              13,
+              "Laban"
+            ]
+          ],
+          "tone": "Inviting"
+        },
+        {
+          "n": 29,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              22,
+              "Jacob"
+            ]
+          ],
+          "tone": "Explanatory"
+        },
+        {
+          "n": 30,
+          "spans": [
+            [
+              0,
+              "Jacob"
+            ]
+          ],
+          "tone": "Earnest"
+        },
+        {
+          "n": 31,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              13,
+              "Laban"
+            ],
+            [
+              37,
+              "Narrator"
+            ],
+            [
+              53,
+              "Jacob"
+            ]
+          ],
+          "tone": "Questioning / negotiating"
+        },
+        {
+          "n": 32,
+          "spans": [
+            [
+              0,
+              "Jacob"
+            ]
+          ],
+          "tone": "Explaining terms"
+        },
+        {
+          "n": 33,
+          "spans": [
+            [
+              0,
+              "Jacob"
+            ]
+          ],
+          "tone": "Confident"
+        },
+        {
+          "n": 34,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ],
+            [
+              16,
+              "Laban"
+            ]
+          ],
+          "tone": "Agreeable"
+        },
+        {
+          "n": 35,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 36,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 37,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 38,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 39,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 40,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 41,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 42,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ]
+        },
+        {
+          "n": 43,
+          "spans": [
+            [
+              0,
+              "Narrator"
+            ]
+          ],
+          "tone": "Measured"
+        }
+      ]
+    }
+  ],
+  "runtime_integration": false,
+  "production_revoicing": false,
+  "pce_independently_verified": false
+}
