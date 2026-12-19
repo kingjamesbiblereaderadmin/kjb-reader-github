@@ -24698,10 +24698,10 @@
       "reference": "2 Peter 2:22",
       "text": "the sow that was washed to her wallowing in the mire",
       "context": "female pig",
-      "ipa": null,
-      "method": "original",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval; female pig; retain original input"
     }
   ],
   "occurrence_review": {
@@ -24741,7 +24741,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2217,
+  "approved_original_sample_count": 2218,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
