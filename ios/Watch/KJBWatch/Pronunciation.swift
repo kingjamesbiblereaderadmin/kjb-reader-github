@@ -146,6 +146,7 @@ enum Pronunciation {
         ("scourgeth", "ˈskɜːdʒɪθ", "", ""),
         ("bade", "beɪd", "", ""),
         ("doeth", "ˈduːɪθ", "", ""),
+        ("cometh", "ˈkʌmɪθ", "", ""),
         ("jubile", "ˈdʒuːbɪliː", "", ""),
         ("hallowed", "ˈhæləʊd", "", ""),
         ("ewe", "juː", "", ""),
