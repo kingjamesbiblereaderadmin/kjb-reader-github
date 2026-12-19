@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 432,
+  "approved_sample_count": 434,
   "entries": [
     {
       "word": "a",
@@ -4556,6 +4556,24 @@
       "reference": null,
       "ipa": null,
       "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
+    },
+    {
+      "word": "ephah",
+      "reference": "Genesis 25:4",
+      "ipa": "ˈiːfə",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
+    },
+    {
+      "word": "ephah",
+      "reference": "Ruth 2:17",
+      "ipa": "ˈiːfə",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null
