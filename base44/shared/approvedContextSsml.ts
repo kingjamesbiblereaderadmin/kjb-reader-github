@@ -1,6 +1,6 @@
 // New approval cycle: original spelling plus explicit IPA, no respelling aliases.
 // Context rules target tested senses; unresolved senses are left to the voice.
-// Keep the Swift rule table in Pronunciation.swift synchronized.
+// Native apps consume these same ordered rules from the generated bundle.
 export const APPROVED_IPA_RULES = [
   {"word":"shewbread","ipa":"ˈʃəʊbred","before":"","after":""},
   {"word":"shewedst","ipa":"ˈʃəʊdɪst","before":"","after":""},
@@ -9,9 +9,8 @@ export const APPROVED_IPA_RULES = [
   {"word":"shewed","ipa":"ʃəʊd","before":"","after":""},
   {"word":"shewing","ipa":"ˈʃəʊɪŋ","before":"","after":""},
   {"word":"defileth","ipa":"dɪˈfaɪlɪθ","before":"\\bthat which cometh out of the man,? that\\s*$","after":"^\\s+the man\\b"},
-  {"word":"awaketh","ipa":"əˈweɪkəθ","before":"","after":""},
-  {"word":"calleth","ipa":"ˈkɔːləθ","before":"","after":""},
-  {"word":"ceaseth","ipa":"ˈsiːsəθ","before":"","after":""},
+  {"word":"cometh","ipa":"ˈkʌmɪθ","before":"","after":""},
+  {"word":"ceaseth","ipa":"ˈsiːsɪθ","before":"","after":""},
   {"word":"chargeth","ipa":"ˈtʃɑːdʒəθ","before":"","after":""},
   {"word":"chooseth","ipa":"ˈtʃuːzəθ","before":"","after":""},
   {"word":"cleanseth","ipa":"ˈklenzəθ","before":"","after":""},
@@ -689,11 +688,18 @@ for (const word of ["fretting","fried","friend","friendly","friends","fringe","f
 for (const word of ["goad","goads","goat","goats","gods","goest","goeth","going","goings","gold","golden","gone","good","goodlier","goodliest","goodly","goodness","goods","gopher","gore","gored","gotten","governor","governors","grace","gracious","graciously","grant","grape","grapes","grass","grasshopper","grasshoppers","grave","graven","graves","graving","gray","grayheaded","great","greater","greatly","greatness","greaves","green","greenish","greet","grew","grief","grieve","grieved","grieveth","grievous","grind","grisled","groaning","groanings","grope","gropeth","ground","grove","groves","grow","groweth","grown","grudge","guard","guided","guiding","guile","guilt","guiltiness","guiltless","guilty","gutters"]) approvedWords.add(word);
 for (const word of ["habergeon","habitation","habitations","haft","hail","hailstones","hair","hairs","hairy","half","hallow","halted","hammer","hand","handbreadth","handful","handfuls","handle","handmaid","handmaidens","handmaids","hands","hang","hanged","hanging","hangings","haply","happen","happened","hard","harden","hardened","hardly","hare","harlot","harm","harnessed","harp","hart","harvest","haste","hasted","hastened","hastily","hate","hated","hating","hatred","haunt","having","hawk","hazel","head","heads","heal","healed","healeth","health","heap","heaps","hear","heard","heardest","hearest","heareth","hearing","hearken","hearkened"]) approvedWords.add(word);
 for (const word of ['sow','separate','subject','decrease','convert','increase','produce','recount']) approvedWords.add(word);
+export const APPROVED_WORDS = [...approvedWords].sort();
 export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase());
+const rulesByWord = new Map<string, Array<{ipa: string; before: RegExp | null; after: RegExp | null}>>();
+for (const rule of APPROVED_IPA_RULES) {
+  const rules = rulesByWord.get(rule.word) ?? [];
+  rules.push({ipa: rule.ipa, before: rule.before ? new RegExp(rule.before, 'i') : null,
+    after: rule.after ? new RegExp(rule.after, 'i') : null});
+  rulesByWord.set(rule.word, rules);
+}
 export function approvedIpaFor(word: string, before: string, after: string): string | undefined {
-  return APPROVED_IPA_RULES.find(rule => rule.word === word.toLowerCase()
-    && (!rule.before || new RegExp(rule.before, 'i').test(before))
-    && (!rule.after || new RegExp(rule.after, 'i').test(after)))?.ipa;
+  return rulesByWord.get(word.toLowerCase())?.find(rule =>
+    (!rule.before || rule.before.test(before)) && (!rule.after || rule.after.test(after)))?.ipa;
 }
 export const APPROVED_CONTEXT_REVISION = 'p61';
 export const needsGomorrahOrPoureth = (text: string) => /\b(?:gomorrah|gomorrha|poureth)\b/i.test(text);

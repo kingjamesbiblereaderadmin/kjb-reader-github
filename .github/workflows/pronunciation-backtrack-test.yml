@@ -4,7 +4,10 @@ on:
   push:
     paths:
       - '.github/workflows/pronunciation-backtrack-test.yml'
-      - 'base44/shared/speechText.ts'
+      - 'base44/shared/**'
+      - 'ios/**/pronunciation.json'
+      - 'scripts/verify-backtrack-speech.ts'
+      - 'reports/pronunciation-audit/contextual-listener-approvals.json'
       - 'reports/pronunciation-audit/ryan-dragon-hd-backtrack.json'
       - 'reports/pronunciation-audit/reset-chat-approvals-*.json'
       - 'reports/pronunciation-audit/listener-retest-*.json'
@@ -13,12 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
+      - uses: actions/setup-node@v4
         with:
-          deno-version: v2.x
-      - name: Verify actual shared speech text across Bible
-        run: |
-          deno run --allow-read --allow-write=audit-output --allow-net=base44.app scripts/verify-backtrack-speech.ts
+          node-version: 22
+      - name: Verify emitted SSML for every active listener sample and exact native bundle parity
+        run: node --experimental-strip-types scripts/verify-backtrack-speech.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

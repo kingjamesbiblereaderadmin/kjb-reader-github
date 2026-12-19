@@ -362,3 +362,40 @@ test('Eve speaks only her words, returning to the narrator for said she', () => 
     assert.doesNotMatch(ssml,/<break/);
   }
 });
+
+test('explicit verb retests apply across the checked-in PCE corpus', () => {
+  const expected = {cometh: 'ˈkʌmɪθ', ceaseth: 'ˈsiːsɪθ', calleth: null, awaketh: null};
+  const counts = {cometh: 0, ceaseth: 0, calleth: 0, awaketh: 0};
+  const books = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/books.json', import.meta.url), 'utf8'));
+  for (const book of books) {
+    const chapters = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/' + book.abbr + '.json', import.meta.url), 'utf8'));
+    for (const [chapterIndex, chapter] of chapters.entries()) for (const verse of chapter) {
+      const raw = verse.t;
+      const hits = [...raw.matchAll(/\b(cometh|ceaseth|calleth|awaketh)\b/gi)].map(m => m[0]);
+      if (!hits.length) continue;
+      const plain = speechText(raw).text;
+      const markup = speak(raw);
+      for (const word of new Set(hits.map(w => w.toLowerCase()))) {
+        const label = `${book.abbr} ${chapterIndex + 1}:${verse.n} ${word}`;
+        const n = hits.filter(w => w.toLowerCase() === word).length;
+        counts[word] += n;
+        assert.equal([...plain.matchAll(new RegExp('\\b' + word + '\\b', 'gi'))].length, n, label);
+        const tags = [...markup.matchAll(new RegExp('<phoneme alphabet="ipa" ph="([^"]+)">' + word + '</phoneme>', 'gi'))];
+        assert.deepEqual(tags.map(tag => tag[1]), expected[word] === null ? [] : Array(n).fill(expected[word]), label);
+      }
+    }
+  }
+  assert.deepEqual(counts, {cometh: 282, ceaseth: 10, calleth: 30, awaketh: 3});
+});
+
+test('overlapping approvals retain IPA only within the approved senses', () => {
+  const defileth = 'That which cometh out of the man, that defileth the man.';
+  assert.ok(speak(defileth).includes(phoneme('defileth', 'dɪˈfaɪlɪθ')));
+  assert.doesNotMatch(speak('If any man defileth himself.'), />defileth<\/phoneme>/i);
+  assert.equal(speak('And her beloved, which was not beloved.').split(phoneme('beloved', 'bɪˈlʌvɪd')).length - 1, 2);
+  assert.doesNotMatch(speak('Dearly beloved, avenge not yourselves.'), />beloved<\/phoneme>/i);
+  assert.ok(speak('A sower went out to sow his seed.').includes(phoneme('sow', 'səʊ')));
+  assert.doesNotMatch(speak('The sow that was washed to her wallowing in the mire.'), />sow<\/phoneme>/i);
+  assert.ok(speak('That ye present your bodies').includes(phoneme('present', 'prɪˈzɛnt')));
+  assert.doesNotMatch(speak('and to be present with the Lord.'), />present<\/phoneme>/i);
+});

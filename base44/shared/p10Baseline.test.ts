@@ -11,7 +11,7 @@ test('active tables preserve historical p10 entries except explicit approvals', 
   assert.equal(expected.revision, 'p10');
   assert.equal(Object.keys(expected.ipa).length, 9158);
   const active = nativePronunciationTables();
-  assert.equal(active.revision, 'p12');
+  assert.equal(active.revision, 'listener-2026-12-19-r1');
   for (const key of ['ipa', 'plain', 'eth', 'est', 'respelled'] as const) {
     for (const [word, reading] of Object.entries(expected[key])) {
       if (!isApprovedWord(word)) assert.equal(active[key][word], reading, key + ':' + word);
@@ -25,8 +25,9 @@ test('active tables preserve historical p10 entries except explicit approvals', 
   }
   assert.equal(active.ipa.ye, 'jiː');
 });
-test('Apple bundle copies are byte-identical to the approved p10 snapshot', () => {
+test('native bundle copies are byte-identical to a fresh export of the canonical source', () => {
+  const generated = Buffer.from(JSON.stringify(nativePronunciationTables()) + '\n');
   for (const path of ['ios/Watch/KJBWatch/bible/pronunciation.json', 'ios/App/App/bible/pronunciation.json']) {
-    assert.deepEqual(readFileSync(new URL(path, root)), snapshot, path);
+    assert.deepEqual(readFileSync(new URL(path, root)), generated, path);
   }
 });

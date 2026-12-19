@@ -8,14 +8,14 @@
 //
 // Pronunciation.swift reads the result as pronunciation.json in the app bundle.
 
-import { isApprovedWord, APPROVED_IPA_RULES } from './approvedContextSsml.ts';
+import { isApprovedWord, APPROVED_IPA_RULES, APPROVED_WORDS } from './approvedContextSsml.ts';
 import { RESPELL } from './heteronyms.ts';
 import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES } from './speechText.ts';
 import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p12';
+const REVISION = 'listener-2026-12-19-r1';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -60,5 +60,7 @@ export function nativePronunciationTables() {
     eth,
     est,
     nonVerbs: NON_VERB_WORDS,
+    approvedWords: APPROVED_WORDS,
+    approvedRules: APPROVED_IPA_RULES,
   };
 }

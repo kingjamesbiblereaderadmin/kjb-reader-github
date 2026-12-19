@@ -6,16 +6,18 @@ on:
       - 'base44/shared/**'
       - 'scripts/check-p10-baseline.mjs'
       - 'scripts/build-pronunciation-bundle.py'
+      - 'scripts/generate-pronunciation-bundle.ts'
       - 'ios/**/pronunciation.json'
       - 'ios/Watch/KJBWatch/Pronunciation.swift'
       - 'reports/pronunciation-audit/**'
       - '.github/workflows/speech-pronunciation-tests.yml'
   push:
-    branches: [main]
+    branches: [main, 'audit/pronunciation-repair-*']
     paths:
       - 'base44/shared/**'
       - 'scripts/check-p10-baseline.mjs'
       - 'scripts/build-pronunciation-bundle.py'
+      - 'scripts/generate-pronunciation-bundle.ts'
       - 'ios/**/pronunciation.json'
       - 'ios/Watch/KJBWatch/Pronunciation.swift'
       - 'reports/pronunciation-audit/**'
@@ -34,6 +36,8 @@ jobs:
         with:
           node-version: 22
       - name: Check pinned build source
-        run: node scripts/check-p10-baseline.mjs
-      - name: Verify exact p10 source and historical regression tests
+        run: |
+          node scripts/check-p10-baseline.mjs
+          python3 scripts/build-pronunciation-bundle.py --check
+      - name: Verify canonical output and preserved historical pronunciation decisions
         run: node --experimental-strip-types --test base44/shared/p10Baseline.test.ts base44/shared/speechPronunciation.test.ts base44/shared/speechNoSpelling.test.ts base44/shared/respellToIpa.test.ts base44/shared/stanzaPronunciation.test.ts base44/shared/speechAuditChecks.test.ts
