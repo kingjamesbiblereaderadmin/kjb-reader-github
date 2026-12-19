@@ -1173,21 +1173,22 @@ private struct TVReader: View {
             // top of the reading area, not just the first verse of a stanza.
             // This prevents tvOS focus scrolling from pulling later verses back
             // toward the centre after the stanza has already been brought up.
-            .onChange(of: focusedVerse) { verse in
+            .onChange(of: focusedVerse) { oldVerse, verse in
                 guard let verse else { return }
                 // In a chapter with stanza headings, keep the active stanza's
                 // opening verse anchored at the top as focus moves through its
                 // following verses. This prevents tvOS focus scrolling from
                 // revealing the previous stanza again after the first jump.
                 if let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n {
-                    // Remote-driven focus must respond immediately; animation
-                    // here competes with the next directional press.
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        proxy.scrollTo(stanzaStart, anchor: .top)
+                    let previousStanza = oldVerse.flatMap { old in
+                        verses.last(where: { $0.n <= old && $0.h != nil })?.n
                     }
-                    return
+                    if previousStanza != stanzaStart {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo(stanzaStart, anchor: .top)
+                        }
+                        return
+                    }
                 }
                 // Chapters without stanza headings scroll naturally: leave a
                 // visible verse in place and only bring it in when needed.
