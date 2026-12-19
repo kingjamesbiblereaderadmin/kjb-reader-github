@@ -5,51 +5,55 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1609,
+  "approved_sample_count": 1622,
   "entries": [
     {
       "word": "a",
       "reference": "Genesis 2:7",
       "text": "And man became a living soul.",
       "context": "unstressed indefinite article",
-      "ipa": "ə",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/a",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: original spelling approved; supersedes IPA."
     },
     {
       "word": "absent",
       "reference": "Genesis 31:49",
       "text": "The LORD watch between me and thee, when we are absent one from another.",
       "context": "adjective",
-      "ipa": "ˈæb.sn̩t",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/absent",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: original spelling approved; supersedes IPA."
     },
     {
       "word": "abuse",
       "reference": "1 Corinthians 9:18",
       "text": "That I abuse not my power in the gospel.",
       "context": "verb",
-      "ipa": "əˈbjuːz",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/abuse",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: original spelling approved; supersedes IPA."
     },
     {
       "word": "advocate",
       "reference": "1 John 2:1",
       "text": "And if any man sin, we have an advocate with the Father, Jesus Christ the righteous:",
       "context": "noun",
-      "ipa": "ˈædvəkət",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/advocate",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: original spelling approved; supersedes IPA."
     },
     {
       "word": "aged",
@@ -16510,8 +16514,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 166,
-  "approved_original_sample_count": 1443,
+  "approved_ipa_sample_count": 171,
+  "approved_original_sample_count": 1451,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
