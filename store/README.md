@@ -146,7 +146,7 @@ Everything needed to re-cut or re-letter the store art outside this repo:
 
 | Folder | What it is |
 | --- | --- |
-| `headers/` | The wide App Store header (`header-3840x1646.png`) and the search image (`search-3840x2560.png`), at full size, unflattened to nothing - open them in any editor |
+| `headers/` | The main app's wide header (`header-3840x1646.png`) and its search image (`search-3840x2560.png`), the app's own art with no browser chrome, at full size - open them in any editor |
 | `frames/` | The reusable frame canvases: `tv-1920x1080.png` and `watch-416x496.png`, the gradient canvas with the copy already placed, ready for a shot to be dropped in |
 | `raw/` | The raw captures the headers were built from (`raw/new-screenshots/`), at their device sizes, so a frame can be re-composed rather than re-captured |
 | `capture/fonts/` | `LiberationSerif-Regular.ttf`, the serif used for every headline, with its licence. `frame.py` now takes it from here first, so the lettering is identical wherever the script runs |
