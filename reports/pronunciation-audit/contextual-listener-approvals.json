@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2509,
+  "approved_sample_count": 2513,
   "entries": [
     {
       "word": "a",
@@ -24819,6 +24819,42 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "desolate",
+      "reference": "Leviticus 26:33",
+      "text": "And your land shall be desolate, and your cities waste.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "desolate",
+      "reference": "Job 16:7",
+      "text": "But now he hath made me weary: thou hast made desolate all my company.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "estimate",
+      "reference": "Leviticus 27:14",
+      "text": "Then the priest shall estimate it, whether it be good or bad: as the priest shall estimate it, so shall it stand.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "dispute",
+      "reference": "Job 23:7",
+      "text": "There the righteous might dispute with him; so should I be delivered for ever from my judge.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -24858,7 +24894,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2231,
+  "approved_original_sample_count": 2235,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
