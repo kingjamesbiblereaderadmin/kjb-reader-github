@@ -1,15 +1,29 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { APPROVED_IPA_RULES, isApprovedWord } from './approvedContextSsml.ts';
 import { nativePronunciationTables } from './nativePronunciation.ts';
 
 const root = new URL('../../', import.meta.url);
 const snapshot = readFileSync(new URL('reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json', root));
-test('historical p10 speech tables match the approved snapshot exactly', () => {
+test('active tables preserve historical p10 entries except explicit approvals', () => {
   const expected = JSON.parse(snapshot.toString('utf8'));
   assert.equal(expected.revision, 'p10');
   assert.equal(Object.keys(expected.ipa).length, 9158);
-  assert.deepEqual(nativePronunciationTables(), expected);
+  const active = nativePronunciationTables();
+  assert.equal(active.revision, 'p12');
+  for (const key of ['ipa', 'plain', 'eth', 'est', 'respelled'] as const) {
+    for (const [word, reading] of Object.entries(expected[key])) {
+      if (!isApprovedWord(word)) assert.equal(active[key][word], reading, key + ':' + word);
+    }
+    for (const word of Object.keys(active[key])) {
+      if (key !== 'ipa') assert.ok(!isApprovedWord(word), key + ':' + word);
+    }
+  }
+  for (const rule of APPROVED_IPA_RULES) {
+    if (!rule.before && !rule.after && !APPROVED_IPA_RULES.some(other => other.word === rule.word && (other.before || other.after))) assert.equal(active.ipa[rule.word], rule.ipa);
+  }
+  assert.equal(active.ipa.ye, undefined);
 });
 test('Apple bundle copies are byte-identical to the approved p10 snapshot', () => {
   for (const path of ['ios/Watch/KJBWatch/bible/pronunciation.json', 'ios/App/App/bible/pronunciation.json']) {
