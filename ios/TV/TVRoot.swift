@@ -836,9 +836,14 @@ private struct TVReader: View {
         // Match Watch: the verse crossing the top of the reading viewport owns
         // the stanza label. Narration scrolls this viewport as it advances, and
         // remote navigation changes it immediately in either direction.
-        let n = topVerse ?? (speech.playing
-            ? (speech.current ?? readVerse)
-            : (manualVerse ?? focusedVerse ?? readVerse))
+        let n: Int?
+        if speech.playing {
+            if case .heading(let verse) = speech.spoken { n = verse }
+            else if case .verse(let verse) = speech.spoken { n = verse }
+            else { n = speech.current ?? readVerse ?? topVerse }
+        } else {
+            n = topVerse ?? manualVerse ?? focusedVerse ?? readVerse
+        }
         return verses.last { $0.n <= (n ?? 1) && $0.h != nil }
     }
 
@@ -1183,8 +1188,13 @@ private struct TVReader: View {
             // begin. Follow the spoken-part transition explicitly so the
             // opening verse, not the previous stanza, lands at the top.
             .onChange(of: speech.spoken) { spoken in
-                guard speech.active, case .verse(let verse) = spoken,
-                      verses.first(where: { $0.n == verse })?.h != nil else { return }
+                guard speech.active else { return }
+                let verse: Int
+                switch spoken {
+                case .heading(let number), .verse(let number): verse = number
+                default: return
+                }
+                guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                 // Keep the printed heading in the Bible text. The docked
                 // label follows the viewport and appears only when it scrolls away.
                 readVerse = verse
