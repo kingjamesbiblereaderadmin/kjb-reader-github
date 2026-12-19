@@ -18,7 +18,7 @@ const files = {
   "base44/shared/mobyIpa.ts": "1940dee893ebc1654f6ebea38b579adda400fbfc",
   "base44/shared/mobyIpaNames.ts": "1e864f2da3c11ab12dd62d3c288c8b8c9655f48a",
   "base44/shared/nativePronunciation.ts": "0cea9a615c874957fd305e498789fe7bbbe60771",
-  "base44/shared/normalizeSpeechText.ts": "36129f2d971d90d11dcd935ff6e7e44aaf3bdfa5",
+  "base44/shared/normalizeSpeechText.ts": "28dbda77373ea58edcd05fb06cc686c692564ae8",
   "base44/shared/pinTargets.ts": "8b67cfb8e9d60d1ce938d0db120684472524e1ae",
   "base44/shared/rareWordReadings.ts": "d7993685bbe3bae6ca3b3b9555c3126f293ac268",
   "base44/shared/respellToIpa.ts": "8758648ff6cf761690fb230ad6af65a967d6fa22",
