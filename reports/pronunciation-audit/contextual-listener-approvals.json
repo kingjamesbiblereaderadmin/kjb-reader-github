@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2513,
+  "approved_sample_count": 2516,
   "entries": [
     {
       "word": "a",
@@ -24855,6 +24855,33 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "produce",
+      "reference": "Isaiah 41:21",
+      "text": "Produce your cause, saith the LORD; bring forth your strong reasons, saith the King of Jacob.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "recount",
+      "reference": "Nahum 2:5",
+      "text": "He shall recount his worthies: they shall stumble in their walk.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "desolate",
+      "reference": "Daniel 11:31",
+      "text": "And they shall place the abomination that maketh desolate.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -24894,7 +24921,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2235,
+  "approved_original_sample_count": 2238,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
