@@ -43,7 +43,7 @@ jobs:
                           sense='bending or leaning'
                       if w=='excuse' and ref in ('LUK:14:18','ROM:1:20','2CO:12:19'):
                           sense='verb' if ref=='2CO:12:19' else 'noun'
-                      if w=='lead' and ref in ('EXO:15:10','NUM:31:22','JOB:19:24','JER:6:29','EZK:22:18','EZK:22:20','EZK:27:12'):
+                      if w=='lead' and ref in ('EXO:15:10','NUM:31:22','JOB:19:24','JER:6:29','EZK:22:18','EZK:22:20','EZK:27:12','ZEC:5:7','ZEC:5:8'):
                           sense='metal'
                       if w=='refuse':
                           sense='waste or worthless material' if ref in ('1SA:15:9','LAM:3:45','AMO:8:6') else 'reject or decline'
@@ -61,6 +61,14 @@ jobs:
                           sense='verb'
                       if w=='use' and ref in ('JER:23:31','JER:31:23','JER:46:11','EZK:12:23','EZK:16:44','EZK:18:2','EZK:18:3','EZK:21:21'):
                           sense='verb'
+                      if w=='read' and ref in ('MAT:12:3','MAT:12:5','MAT:19:4','MAT:21:16','MAT:22:31','MRK:2:25','MRK:12:10','MRK:12:26','LUK:6:3','JHN:19:20','ACT:8:28','ACT:8:32','ACT:13:27','ACT:15:21','ACT:15:31','ACT:23:34','2CO:3:2','2CO:3:15','1TH:5:27'):
+                          sense='past or past participle'
+                      if w=='read' and ref in ('MAT:21:42','LUK:4:16','ACT:8:30','2CO:1:13','EPH:3:4','REV:5:4'):
+                          sense='present or infinitive'
+                      if w=='present' and ref in ('LUK:2:22','ROM:12:1','2CO:4:14','2CO:11:2','EPH:5:27','COL:1:22','COL:1:28','JDE:1:24'):
+                          sense='verb'
+                      if w=='use' and ref in ('ROM:1:26','ROM:1:27','EPH:4:29','2TI:2:21','HEB:5:14'):
+                          sense='noun'
                       status='proposed-context' if sense else 'unresolved'
                       counts[status]+=1
                       words[w]+=1
