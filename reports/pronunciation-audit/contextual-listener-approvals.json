@@ -16792,13 +16792,13 @@
     },
     {
       "word": "sabaoth",
-      "ipa": "ˈsæbeɪɒθ",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "reference": "Romans 9:29; James 5:4",
       "source": null,
-      "approval_note": "Contextual listening approval; independent Wiktionary verification pending."
+      "approval_note": "User explicitly corrected previous misinterpreted approval: Sabaoth original; group 3 IPA approved, group 4 untested."
     }
   ],
   "occurrence_review": {
@@ -16837,8 +16837,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 150,
-  "approved_original_sample_count": 1479,
+  "approved_ipa_sample_count": 149,
+  "approved_original_sample_count": 1480,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
