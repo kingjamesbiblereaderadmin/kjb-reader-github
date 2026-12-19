@@ -35,11 +35,17 @@ jobs:
                       sense=None
                       if w=='sow':
                           sense='female pig' if ref=='2PE:2:22' else None
-                      if w=='wound' and ref in ('JHN:19:40','ACT:5:6'):
-                          sense='past tense of wind (wrap)'
+                      if w=='wound':
+                          sense='past tense of wind (wrap)' if ref in ('JHN:19:40','ACT:5:6') else 'injury or inflict injury'
+                      if w in ('haven','havens'):
+                          sense='harbour'
+                      if w=='bowing':
+                          sense='bending or leaning'
+                      if w=='excuse' and ref in ('LUK:14:18','ROM:1:20','2CO:12:19'):
+                          sense='verb' if ref=='2CO:12:19' else 'noun'
                       if w=='lead' and ref=='EXO:15:10':
                           sense='metal'
-                      if w=='refuse' and ref in ('LAM:3:45','AMO:8:6'):
+                      if w=='refuse' and ref in ('1SA:15:9','LAM:3:45','AMO:8:6'):
                           sense='waste noun'
                       status='proposed-context' if sense else 'unresolved'
                       counts[status]+=1
