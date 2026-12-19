@@ -149,6 +149,7 @@ enum Pronunciation {
         ("cometh", "ˈkʌmɪθ", "", ""),
         ("tabret", "ˈtæbrɪt", "", ""),
         ("tabrets", "ˈtæbrɪts", "", ""),
+        ("ceaseth", "ˈsiːsɪθ", "", ""),
         ("jubile", "ˈdʒuːbɪliː", "", ""),
         ("hallowed", "ˈhæləʊd", "", ""),
         ("ewe", "juː", "", ""),
