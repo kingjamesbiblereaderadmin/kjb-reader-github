@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1629,
+  "approved_sample_count": 1630,
   "entries": [
     {
       "word": "a",
@@ -327,7 +327,9 @@
       "source": "https://en.wiktionary.org/wiki/selah",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "selah",
@@ -338,7 +340,9 @@
       "source": "https://en.wiktionary.org/wiki/selah",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "favour",
@@ -922,7 +926,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "scourged",
@@ -935,7 +941,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "scourges",
@@ -948,7 +956,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "scourgeth",
@@ -959,8 +969,8 @@
       "source": "https://en.wiktionary.org/wiki/scourge",
       "ipa_note": "Derived from RP scourge plus -eth; no separate IPA.",
       "method": "ssml-ipa",
-      "status": "superseded",
-      "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
+      "status": "listener-approved",
+      "approval_note": "Additional IPA explicitly approved; dictionary verification pending.",
       "approved_on": "2026-12-19"
     },
     {
@@ -974,7 +984,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "scourgings",
@@ -987,7 +999,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "British RP selected for the previously presented scourge-family batch; inflections use the same approved root.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "levites",
@@ -1347,7 +1361,9 @@
       "ipa_note": "Exact Wiktionary English /ʃælt/ selected as option 2 in both contextual comparisons, instead of original. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "shalt",
@@ -1359,7 +1375,9 @@
       "ipa_note": "Exact Wiktionary English /ʃælt/ selected as option 2 in both contextual comparisons, instead of original. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "wilt",
@@ -4836,7 +4854,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "hallowed",
@@ -6908,13 +6928,13 @@
     },
     {
       "word": "scourgeth",
-      "reference": null,
-      "ipa": null,
-      "method": "original-spelling",
+      "reference": "Hebrews 12:6",
+      "ipa": "ˈskɜːdʒɪθ",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+      "approval_note": "Additional IPA explicitly approved; dictionary verification pending."
     },
     {
       "word": "doeth",
@@ -16619,7 +16639,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophecy",
-      "approval_note": "Approved British root pronunciation."
+      "approval_note": "Approved British root pronunciation.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "prophecies",
@@ -16630,7 +16652,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophecy",
-      "approval_note": "Approved inflection derived from the British root."
+      "approval_note": "Approved inflection derived from the British root.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "prophesy",
@@ -16641,7 +16665,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophesy",
-      "approval_note": "Approved British root pronunciation."
+      "approval_note": "Approved British root pronunciation.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "prophesied",
@@ -16652,7 +16678,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophesy",
-      "approval_note": "Approved inflection derived from the British root."
+      "approval_note": "Approved inflection derived from the British root.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "prophesieth",
@@ -16663,7 +16691,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophesy",
-      "approval_note": "Approved inflection derived from the British root."
+      "approval_note": "Approved inflection derived from the British root.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "prophesying",
@@ -16674,7 +16704,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophesy",
-      "approval_note": "Approved inflection derived from the British root."
+      "approval_note": "Approved inflection derived from the British root.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "prophesyings",
@@ -16685,7 +16717,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": "https://en.wiktionary.org/wiki/prophesy",
-      "approval_note": "Approved inflection derived from the British root."
+      "approval_note": "Approved inflection derived from the British root.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved."
     },
     {
       "word": "calleth",
@@ -16883,8 +16917,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 149,
-  "approved_original_sample_count": 1480,
+  "approved_ipa_sample_count": 151,
+  "approved_original_sample_count": 1479,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
