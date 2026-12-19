@@ -58,18 +58,25 @@ struct KJBVisionApp: App {
 /// to render before the reader's data is ready.
 private struct VisionStartupScreen: View {
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 24) {
             Image("LoadingAppIcon")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 112, height: 112)
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-            Text("KJB Reader")
-                .font(.system(size: 34, weight: .semibold))
+                .frame(width: 168, height: 168)
+                .clipShape(RoundedRectangle(cornerRadius: 36))
+            VStack(spacing: 6) {
+                Text("KJB Reader")
+                    .font(.system(size: 51, weight: .semibold))
+                Text("for visionOS")
+                    .font(.system(size: 25))
+                    .foregroundStyle(.secondary)
+            }
             ProgressView()
                 .controlSize(.large)
+                .scaleEffect(1.4)
+                .padding(8)
             Text("Loading…")
-                .font(.system(size: 17))
+                .font(.system(size: 26))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
