@@ -9186,12 +9186,12 @@
     {
       "word": "affrighted",
       "reference": null,
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "əˈfraɪtɪd",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "A–B batch original listening approval; contextual occurrence verification pending."
+      "approval_note": "Latest explicit December 19 listening approval supersedes original; full occurrence verification pending."
     },
     {
       "word": "afoot",
@@ -16396,12 +16396,12 @@
       "word": "athirst",
       "reference": "Revelation 22:17",
       "text": "And let him that is athirst come.",
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "ə.ˈθɜːst",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "December 19 retest: original approved in all five PCE verses; supersedes IPA."
+      "approval_note": "Latest explicit December 19 listening approval supersedes original; full occurrence verification pending."
     },
     {
       "word": "i",
