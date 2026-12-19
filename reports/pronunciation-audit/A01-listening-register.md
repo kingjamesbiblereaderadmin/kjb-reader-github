@@ -43,6 +43,32 @@ Each row uses original spelling. Check the article in running text and a heading
 | 19 | abstain, abstinence | 1 Thessalonians 5:22, Acts 27:21 | Pending |
 | 20 | abundance, abundant, abundantly | Job 36:31, Philippians 1:26, Job 36:28 | Pending |
 
+## Open A01 follow-up for automatic verb endings
+
+Test original spelling first. Use IPA only for words that still sound wrong. These four additional words are pending listener decisions and are outside the initial 40 forms. Check all 72 matches after decisions and before closing A01. No fallback has been changed by this test.
+
+| Word | Current speech input | Reference | PCE matches | Decision |
+|---|---|---|---:|---|
+| judgeth | judge-ith | Job 36:31 | 17 | Pending |
+| humbleth | humble-ith | Luke 14:11 | 7 | Pending |
+| sayest | say-ist | Romans 2:22 | 40 | Pending |
+| stirreth | stir-ith | Proverbs 29:22 | 8 | Pending |
+
+```xml
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
+<voice name="en-GB-Ryan:DragonHDLatestNeural">
+  <!-- Job 36:31 -->
+  For by them judgeth he the people; he giveth meat in abundance.
+  <!-- Luke 14:11 -->
+  For whosoever exalteth himself shall be abased; and he that humbleth himself shall be exalted.
+  <!-- Romans 2:22 -->
+  Thou that sayest a man should not commit adultery, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit adultery? thou that abhorrest idols, <phoneme alphabet="ipa" ph="dʌst">dost</phoneme> thou commit <phoneme alphabet="ipa" ph="ˈsækrɪlɪdʒ">sacrilege</phoneme>?
+  <!-- Proverbs 29:22 -->
+  An angry man stirreth up strife, and a furious man aboundeth in transgression.
+</voice>
+</speak>
+```
+
 ## Verified checks on 19 December 2026
 
 - Both check-p10-baseline.mjs and verify-backtrack-speech.ts passed locally at listener-2026-12-19-r1. All 2,549 listener samples passed. The P10 backup and both native bundle copies matched.
