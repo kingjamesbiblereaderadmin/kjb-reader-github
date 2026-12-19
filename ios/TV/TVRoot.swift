@@ -473,35 +473,11 @@ private struct TVBookList: View {
                     proxy.scrollTo(TVFocus.book(selected), anchor: .center)
                 }
             }
-            // Only handle up/down while the contents column owns focus.
-            // A chapter focus must never fall back to the first/last menu row.
-            .onMoveCommand { direction in
-                guard direction == .up || direction == .down else { return }
-                let rows = order
-                guard let current = focus.wrappedValue,
-                      let index = rows.firstIndex(of: current) else { return }
-                let nextIndex = index + (direction == .down ? 1 : -1)
-                guard rows.indices.contains(nextIndex) else { return }
-                let next = rows[nextIndex]
-                focus.wrappedValue = next
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    proxy.scrollTo(next, anchor: .center)
-                }
-            }
+            // Let the native tvOS focus engine handle directional input once.
+
         }
         .frame(maxHeight: .infinity)
         }
-    }
-
-    /// Remote navigation order for the complete contents column.
-    private var order: [TVFocus] {
-        var rows: [TVFocus] = [.page(.gospel), .page(.search), .page(.text),
-                               .page(.about), .page(.resources)]
-        rows.append(.page(.testament("old")))
-        rows += store.books.filter { $0.ot }.map { .book($0.abbr) }
-        rows.append(.page(.testament("new")))
-        rows += store.books.filter { !$0.ot }.map { .book($0.abbr) }
-        return rows
     }
 
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
