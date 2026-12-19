@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2001,
+  "approved_sample_count": 2009,
   "entries": [
     {
       "word": "a",
@@ -20198,6 +20198,78 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "D groups 1–2 contextual listening approval; independent source verification pending"
+    },
+    {
+      "word": "depths",
+      "ipa": "dɛpθs",
+      "reference": "Exodus 15:5",
+      "text": "The depths have covered them: they sank into the bottom as a stone.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "descended",
+      "ipa": "dɪˈsɛndɪd",
+      "reference": "Exodus 19:18",
+      "text": "And mount Sinai was altogether on a smoke, because the LORD descended upon it in fire: and the smoke thereof ascended as the smoke of a furnace, and the whole mount quaked greatly.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "desire",
+      "ipa": "dɪˈzaɪə",
+      "reference": "Exodus 10:11",
+      "text": "Not so: go now ye that are men, and serve the LORD; for that ye did desire. And they were driven out from Pharaoh's presence.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "destroy",
+      "ipa": "dɪˈstrɔɪ",
+      "reference": "Exodus 8:9",
+      "text": "And Moses said unto Pharaoh, Glory over me: when shall I intreat for thee, and for thy servants, and for thy people, to destroy the frogs from thee and thy houses, that they may remain in the river only?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "destroyed",
+      "ipa": "dɪˈstrɔɪd",
+      "reference": "Exodus 10:7",
+      "text": "And Pharaoh's servants said unto him, How long shall this man be a snare unto us? let the men go, that they may serve the LORD their God: knowest thou not yet that Egypt is destroyed?",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "destroyer",
+      "ipa": "dɪˈstrɔɪə",
+      "reference": "Exodus 12:23",
+      "text": "For the LORD will pass through to smite the Egyptians; and when he seeth the blood upon the lintel, and on the two side posts, the LORD will pass over the door, and will not suffer the destroyer to come in unto your houses to smite you.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "determine",
+      "ipa": "dɪˈtɜːmɪn",
+      "reference": "Exodus 21:22",
+      "text": "If men strive, and hurt a woman with child, so that her fruit depart from her, and yet no mischief follow: he shall be surely punished, according as the woman's husband will lay upon him; and he shall pay as the judges determine.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "devise",
+      "ipa": "dɪˈvaɪz",
+      "reference": "Exodus 31:4",
+      "text": "To devise cunning works, to work in gold, and in silver, and in brass,",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -20236,7 +20308,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 210,
+  "approved_ipa_sample_count": 218,
   "approved_original_sample_count": 1791,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
