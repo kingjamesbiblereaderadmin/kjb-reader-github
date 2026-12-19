@@ -613,7 +613,13 @@
       "ipa_note": "User selected last option; first two Wiktionary variants not selected.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "brasen",
@@ -725,7 +731,13 @@
       "source": "https://en.wiktionary.org/wiki/chaste",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chasten",
@@ -736,7 +748,13 @@
       "source": "https://en.wiktionary.org/wiki/chasten",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chastened",
@@ -747,7 +765,13 @@
       "source": "https://en.wiktionary.org/wiki/chastened",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chasteneth",
@@ -759,7 +783,13 @@
       "ipa_note": "Derived from Wiktionary root and -eth suffix.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chastening",
@@ -771,7 +801,13 @@
       "ipa_note": "Derived from root chasten; no standalone IPA.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chastise",
@@ -782,7 +818,13 @@
       "source": "https://en.wiktionary.org/wiki/chastise",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chastised",
@@ -794,7 +836,13 @@
       "ipa_note": "Derived voiced -ed ending.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "chastiseth",
@@ -806,7 +854,13 @@
       "ipa_note": "Derived from root and -eth suffix.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "levi",
@@ -1521,7 +1575,13 @@
       "ipa_note": "Listener superseded the original-spelling approval in p44 and chose the historical pronunciation listed for cony. Source does not date it specifically to 1611. Applies to all biblical animal occurrences.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "conies",
@@ -1537,7 +1597,13 @@
       "ipa_note": "Listener chose historical pronunciation; derived from /ˈkʌni/ plus voiced plural /z/, not a directly listed separate plural IPA. Applies to all biblical animal occurrences.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "contemn",
@@ -2187,7 +2253,13 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "couched",
@@ -2198,7 +2270,13 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "couches",
@@ -2209,7 +2287,13 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "crowneth",
@@ -2220,7 +2304,13 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "corban",
@@ -7040,7 +7130,13 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "First Dragon HD contextual IPA candidate approved."
+      "approval_note": "First Dragon HD contextual IPA candidate approved.",
+      "retest_note": "Fast batch 3: previous IPA retained by listener approval.",
+      "last_retest_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa"
+      ]
     },
     {
       "word": "heaviness",
