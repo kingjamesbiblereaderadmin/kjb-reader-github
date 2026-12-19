@@ -107,7 +107,19 @@
       "source": "https://en.wiktionary.org/wiki/calve",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa",
+        "respelling"
+      ],
+      "tested_variants": [
+        "original",
+        "kɑːv",
+        "kahv",
+        "carve"
+      ],
+      "approval_note": "Fast batch 2: IPA approved for both PCE occurrences."
     },
     {
       "word": "calve",
@@ -117,7 +129,19 @@
       "source": "https://en.wiktionary.org/wiki/calve",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "tested_methods": [
+        "original-spelling",
+        "ssml-ipa",
+        "respelling"
+      ],
+      "tested_variants": [
+        "original",
+        "kɑːv",
+        "kahv",
+        "carve"
+      ],
+      "approval_note": "Fast batch 2: IPA approved for both PCE occurrences."
     },
     {
       "word": "calved",
