@@ -2,6 +2,10 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"blessed","ipa":"blɛst","before":"\\bhe whom thou blessest is\\s+$","after":"^,"},
+  {"word":"blessed","ipa":"blɛst","before":"\\bfor they are\\s+$","after":"^\\."},
+  {"word":"blessed","ipa":"blɛst","before":"\\bthou shalt be\\s+$","after":"^\\s+above all people\\b"},
+  {"word":"blessed","ipa":"blɛst","before":"\\bAsher be\\s+$","after":"^\\s+with children\\b"},
   {"word":"blessed","ipa":"blɛst","before":"\\bhe shall be\\s+$","after":"^\\s*\\."},
   {"word":"confound","ipa":"kənˈfaʊnd","before":"","after":""},
   {"word":"confounded","ipa":"kənˈfaʊndɪd","before":"","after":""},
