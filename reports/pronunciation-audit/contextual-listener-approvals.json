@@ -2431,7 +2431,7 @@
       "text": null,
       "ipa": null,
       "method": "original-spelling",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "approval_note": "Latest user choice supersedes historical respelling; use original spelling."
     },
@@ -16971,6 +16971,15 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Latest explicit user approval: original spelling."
+    },
+    {
+      "word": "corban",
+      "reference": "Mark 7:11",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit latest user selection of original spelling after three-way contextual SSML comparison; supersedes historical alternatives."
     }
   ],
   "occurrence_review": {
