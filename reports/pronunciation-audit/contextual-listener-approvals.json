@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2496,
+  "approved_sample_count": 2499,
   "entries": [
     {
       "word": "a",
@@ -24702,6 +24702,33 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Ryan Dragon HD listener approval; female pig; retain original input"
+    },
+    {
+      "word": "separate",
+      "reference": "Romans 8:35",
+      "text": "Who shall separate us from the love of Christ?",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "separate",
+      "reference": "2 Corinthians 6:17",
+      "text": "Wherefore come out from among them, and be ye separate, saith the Lord.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "subject",
+      "reference": "Romans 13:1",
+      "text": "Let every soul be subject unto the higher powers.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -24741,7 +24768,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2218,
+  "approved_original_sample_count": 2221,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
