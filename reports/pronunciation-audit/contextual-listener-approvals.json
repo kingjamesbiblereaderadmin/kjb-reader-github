@@ -5833,12 +5833,12 @@
     {
       "word": "esteemeth",
       "reference": null,
-      "ipa": "ɪˈstiːmɪθ",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Supersedes original spelling; contextual listening approved."
+      "approval_note": "Original approved after full four occurrence test: Job 41:27; Romans 14:5 twice; Romans 14:14. Supersedes IPA."
     },
     {
       "word": "esteeming",
@@ -16820,8 +16820,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 154,
-  "approved_original_sample_count": 1470,
+  "approved_ipa_sample_count": 153,
+  "approved_original_sample_count": 1471,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
