@@ -280,7 +280,7 @@ export default function DownloadPage() {
             </li>
             <li className="py-1.5">
               IOS is a trademark or registered trademark of Cisco in the U.S. and other countries
-              and is used under license.
+              and is used under licence.
             </li>
             <li className="py-1.5">Chrome and the Chrome logo are trademarks of Google LLC.</li>
             <li className="py-1.5">
