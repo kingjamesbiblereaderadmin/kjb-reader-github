@@ -2,6 +2,14 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"blessed","ipa":"blɛst","before":"\\bhe shall be\\s+$","after":"^\\s*\\."},
+  {"word":"confound","ipa":"kənˈfaʊnd","before":"","after":""},
+  {"word":"confounded","ipa":"kənˈfaʊndɪd","before":"","after":""},
+  {"word":"conscience","ipa":"ˈkɒnʃəns","before":"","after":""},
+  {"word":"consciences","ipa":"ˈkɒnʃənsɪz","before":"","after":""},
+  {"word":"consecrate","ipa":"ˈkɒnsɪkreɪt","before":"","after":""},
+  {"word":"consecrated","ipa":"ˈkɒnsɪkreɪtɪd","before":"","after":""},
+  {"word":"consecration","ipa":"ˌkɒnsɪˈkreɪʃən","before":"","after":""},
   {"word":"blessed","ipa":"blɛst","before":"\\b(?:and|he|they|God|LORD)\\s+$","after":"^\\s+(?:him|her|them|Rebekah|his son Isaac|the LORD God)\\b"},
   {"word":"comfort","ipa":"ˈkʌmfət","before":"","after":""},
   {"word":"comforted","ipa":"ˈkʌmfətɪd","before":"","after":""},
