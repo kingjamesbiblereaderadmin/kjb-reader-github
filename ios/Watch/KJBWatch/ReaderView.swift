@@ -118,6 +118,8 @@ struct ReaderView: View {
     @State private var playingPlace: Place?
     /// The verse at the top of the screen, used to name the stanza in the strip.
     @State private var topVerse: Int?
+    // Only bridge the heading-to-verse scroll. Once aligned, the Crown owns the strip.
+    @State private var promotingStanza: Int?
     @State private var verses: [Verse] = []
     @State private var picked: Verse?
     @State private var jump: Int?
@@ -402,12 +404,9 @@ struct ReaderView: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
                 )
-            // The printed heading is the only visible stanza label while it
-            // remains in the reading area. Once it has scrolled past the top,
-            // the fixed strip takes over as the position indicator. This avoids
-            // showing the same stanza in both places during narration.
-            if let stanza = currentStanza,
-               !currentStanzaHeadingVisible {
+            // Narration hands the name to the strip as the first verse begins.
+            // Manual reading uses the actual bottom edge of the printed label.
+            if let stanza = stripStanza {
                 Text(AttributedString.verse(stanza.uppercased(), size: 12, face: face))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
@@ -510,8 +509,17 @@ struct ReaderView: View {
         return verses.last { $0.n <= n && $0.h != nil }
     }
 
-    private var currentStanza: String? {
-        currentStanzaVerse?.h
+    private var stripStanza: String? {
+        if speech.playing, let n = promotingStanza {
+            return verses.first { $0.n == n }?.h
+        }
+        return currentStanzaHeadingVisible ? nil : currentStanzaVerse?.h
+    }
+
+    private func finishStanzaPromotion() {
+        guard let n = promotingStanza, topVerse == n,
+              let bottom = stanzaBottoms[n], bottom <= 0 else { return }
+        promotingStanza = nil
     }
 
     /// True while the current stanza's printed heading is still on screen.
@@ -813,6 +821,7 @@ struct ReaderView: View {
             }
             .onPreferenceChange(RowFrames.self) { frames in
                 updateTopVerse(frames: frames)
+                finishStanzaPromotion()
 
                 // Fresh playback is started by the explicit request task below,
                 // not by this preference callback. A preference value may not
@@ -825,6 +834,7 @@ struct ReaderView: View {
                 let measured = bottoms.mapValues { max(0, ($0 / 4).rounded(.up) * 4) }
                 if stanzaBottoms != measured {
                     stanzaBottoms = measured
+                    finishStanzaPromotion()
                 }
             }
             .task(id: "\(place.abbr)-\(place.chapter)") {
@@ -1065,6 +1075,7 @@ struct ReaderView: View {
                 // A new spoken part starts a fresh follow interval. In particular,
                 // the final marker must not inherit the previous part's throttle bucket.
                 if spoken != .end { endFollowedBucket = -1 }
+                promotingStanza = nil
                 guard speech.active else { return }
                 switch spoken {
                 case .heading(let verse):
@@ -1079,11 +1090,9 @@ struct ReaderView: View {
                 case .verse(let verse):
                     guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                     followed = 0
-                    // The heading has finished. Align the verse text to the
-                    // top edge so the printed Hebrew stanza label is fully
-                    // above the viewport rather than remaining visible above
-                    // verse 1. The strip takes over only after that heading
-                    // has actually left the reading area.
+                    // Do not wait for the scrolling preferences to catch up.
+                    promotingStanza = verse
+                    finishStanzaPromotion()
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
@@ -1236,6 +1245,9 @@ struct ReaderView: View {
                         RoundedRectangle(cornerRadius: 3)
                             .fill(namingThis ? Color.accentColor.opacity(0.30) : Color.clear)
                     )
+                    // Keep its layout until scrolling settles, without a duplicate label.
+                    .opacity(speech.playing && promotingStanza == verse.n ? 0 : 1)
+                    .accessibilityHidden(speech.playing && promotingStanza == verse.n)
                     .id("stanza-\(verse.n)")
                     .background(
                         GeometryReader { g in
@@ -1408,6 +1420,7 @@ struct ReaderView: View {
     /// changes chapter or leaves the reader. Pause/resume deliberately does
     /// not call this, so the current stanza remains stable while paused.
     private func resetStanzaTracking() {
+        promotingStanza = nil
         topVerse = nil
         rowTops.removeAll()
         rowHeights.removeAll()
