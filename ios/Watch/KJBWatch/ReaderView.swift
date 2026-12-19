@@ -726,15 +726,17 @@ struct ReaderView: View {
                     // centred, exactly where the phone puts it.
                     // Owner 2026-12-04: the hint is at the head of the chapter,
                     // where it is seen, not at the foot below everything else.
-                    Text("Hold a verse, or tap the bookmark, to save it with a highlight colour or listen from it.")
-                        // The head of the chapter, so a new chapter can be
-                        // scrolled to its very top.
-                        .id(0)
-                        .font(.system(size: 8))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 2)
+                    Color.clear.frame(height: 0).id(0)
+                    if !speech.active {
+                        Text("Hold a verse, or tap the bookmark, to save it with a highlight colour or listen from it.")
+                            // The head of the chapter, so a new chapter can be
+                            // scrolled to its very top.
+                            .font(.system(size: 8))
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, 2)
+                    }
                     ForEach(verses) { verse in
                         verseRow(verse)
                             // Owner 2026-12-04: the paragraph gap sits above a
