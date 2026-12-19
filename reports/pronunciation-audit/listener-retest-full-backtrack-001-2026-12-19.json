@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-19",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "supersedes": "all earlier decisions for these four forms",
+  "entries": [
+    {
+      "word": "cometh",
+      "ipa": "ˈkʌməθ",
+      "reference": "John 6:35"
+    },
+    {
+      "word": "ceaseth",
+      "method": "original",
+      "reference": "Psalm 12:1"
+    },
+    {
+      "word": "calleth",
+      "ipa": "ˈkɔːləθ",
+      "reference": "John 10:3"
+    },
+    {
+      "word": "awaketh",
+      "ipa": "əˈweɪkəθ",
+      "reference": "Psalm 73:20"
+    }
+  ],
+  "listenerApproved": true,
+  "scope": "all occurrences intended; runtime reconciliation pending",
+  "next": "Alphabetical full register and corpus inventory backtrack starting A, including missed forms"
+}
