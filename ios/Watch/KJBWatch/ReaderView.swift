@@ -173,6 +173,7 @@ struct ReaderView: View {
     @State private var startAfterFollow = false
     /// The testament title page standing over the reader: "new" after Malachi 4.
     @State private var testamentPage: String?
+    @State private var automaticPageHandoff = false
     /// Owner 2026-12-05: set when the page took the screen by itself, so the page
     /// starts its own reading from onAppear instead of a timer fired behind it.
     @State private var pageCarry = false
@@ -678,6 +679,7 @@ struct ReaderView: View {
     private func openPrevious(_ previous: Place) {
         narrationGeneration &+= 1
         speech.stop()
+        automaticPageHandoff = false
         testamentPage = nil
         place = previous
         load()
@@ -687,6 +689,7 @@ struct ReaderView: View {
         let next = Place(abbr: key == "old" ? "GEN" : "MAT", chapter: 1)
         narrationGeneration &+= 1
         let request = narrationGeneration
+        automaticPageHandoff = autoRead
         speech.stop()
         withAnimation(.easeInOut(duration: 0.35)) {
             testamentPage = nil
@@ -709,6 +712,7 @@ struct ReaderView: View {
                   place.chapter == next.chapter,
                   !speech.active else { return }
             listen(from: nil)
+            automaticPageHandoff = false
         }
     }
 
@@ -785,7 +789,7 @@ struct ReaderView: View {
                     // Chapter navigation belongs at the foot of the reading
                     // page on both sides. Hide the pair during narration so
                     // neither control intrudes beneath the final verses.
-                    if !speech.active {
+                    if !speech.active && testamentPage == nil && !automaticPageHandoff {
                         HStack(spacing: 12) {
                             if canMovePrevious {
                                 Button {
@@ -1550,6 +1554,7 @@ struct ReaderView: View {
                 // Let the New Testament page turn fully onto the display before
                 // starting its narration. Force prevents stale synthesizer state
                 // from Malachi being treated as a Pause action.
+                automaticPageHandoff = true
                 withAnimation(.easeInOut(duration: 0.30)) {
                     testamentPage = "new"
                 }
