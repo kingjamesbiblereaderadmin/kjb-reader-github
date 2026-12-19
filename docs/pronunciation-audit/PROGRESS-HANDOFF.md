@@ -348,3 +348,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Always include a separate combined approved SSML block whenever a batch mixes original spelling, IPA or respelling. Use extended full PCE verse context for flagged words. Gomorrah/Gomorrha extended retest pending.
 
 - Latest: Gomorrah and Gomorrha original approved, 24 occurrences. Batch 5 listening complete (92/130 provisional); Sabaoth flagged for contextual retest. Latest regression pending.
+
+- Sabaoth IPA ˈsæbeɪɒθ approved by interpretation of last batch instruction; two contexts, source verification pending. Jubile ˈdʒuːbɪliː verified canonical/shared/Swift. Regression pending.
