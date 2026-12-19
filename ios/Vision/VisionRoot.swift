@@ -7,6 +7,7 @@ import SwiftUI
 /// the same way the phone draws them.
 struct VisionRoot: View {
     @EnvironmentObject var store: BibleStore
+    @EnvironmentObject private var speech: SpeechController
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
@@ -31,23 +32,23 @@ struct VisionRoot: View {
                     List {
                         // Keep menu actions above the books so they are found first.
                         Section("Menu") {
-                            Button { page = .gospel } label: {
+                            Button { if speech.playing { speech.toggle() }; page = .gospel } label: {
                                 Text("Gospel").visionTap()
                             }
                                 .keyboardShortcut("g", modifiers: .command)
-                            Button { page = .resources } label: {
+                            Button { if speech.playing { speech.toggle() }; page = .resources } label: {
                                 Text("Resources").visionTap()
                             }
                                 .keyboardShortcut("r", modifiers: .command)
-                            Button { page = .search } label: {
+                            Button { if speech.playing { speech.toggle() }; page = .search } label: {
                                 Text("Search").visionTap()
                             }
                                 .keyboardShortcut("f", modifiers: .command)
-                            Button { page = .about } label: {
+                            Button { if speech.playing { speech.toggle() }; page = .about } label: {
                                 Text("About").visionTap()
                             }
                                 .keyboardShortcut("i", modifiers: .command)
-                            Button { page = .text } label: {
+                            Button { if speech.playing { speech.toggle() }; page = .text } label: {
                                 Text("Font Settings").visionTap()
                             }
                                 .keyboardShortcut(",", modifiers: .command)
@@ -259,6 +260,7 @@ struct VisionSearchView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var search = BibleSearch()
     @State private var query = ""
+    @FocusState private var searchFocused: Bool
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
@@ -271,9 +273,16 @@ struct VisionSearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                TextField("Search the Bible", text: $query)
-                    .visionAppFont(17)
-                    .onSubmit { run() }
+                HStack {
+                    TextField("Search the Bible", text: $query)
+                        .visionAppFont(17)
+                        .focused($searchFocused)
+                        .submitLabel(.search)
+                        .onSubmit { searchFocused = false; run() }
+                    Button("Hide Keyboard") { searchFocused = false }
+                        .buttonStyle(.bordered)
+                        .disabled(!searchFocused)
+                }
                 // Owner 2026-12-04: All, the Old Testament or the New, and
                 // whole words on their own rather than inside longer ones.
                 Picker("Testament", selection: $scope) {
@@ -329,10 +338,10 @@ struct VisionSearchView: View {
             .onDisappear { lastSearch = "" }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done") { searchFocused = false; dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Search") { run() }
+                    Button("Search") { searchFocused = false; run() }
                 }
             }
         }
