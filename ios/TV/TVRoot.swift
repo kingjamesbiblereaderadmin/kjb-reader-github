@@ -1450,7 +1450,8 @@ private struct TVReader: View {
         // its labels are not cramped and the chapter keeps the room.
         // Owner 2026-12-04: a narrower column leaves the words more of the
         // width of the screen.
-        .frame(width: 300 * max(1, readerScale), alignment: .leading)
+        .environment(\.readerScale, 1)
+        .frame(width: 300, alignment: .leading)
         .padding(.leading, 10)
         .padding(.top, 20)
         // Set the initial target on the whole controls focus section, not just
@@ -2203,7 +2204,8 @@ private struct TVTestamentPageView: View {
         .scrollIndicators(.visible)
         // Owner 2026-12-04: a narrower column leaves the words more of the
         // width of the screen.
-        .frame(width: 300 * max(1, readerScale), alignment: .leading)
+        .environment(\.readerScale, 1)
+        .frame(width: 300, alignment: .leading)
         .padding(.leading, 10)
         .padding(.top, 20)
     }
