@@ -78,7 +78,7 @@ enum Pronunciation {
         ("present", "ˈprɛzənt", "", "^\\s+in spirit\\b"),
         ("use", "juːs", "\\b(?:the|a|an|any|no|other|unclean|natural|master's|necessary|every|of|its|their|his|her|thy|my|our|your)\\s+$", ""),
         ("use", "juːz", "", "^\\s+not vain\\b"),
-        ("selah", "ˈsiːlə", "", "^\\s*(?:[.,;:!?]|$)"),
+        ("selah", "ˈsiːlə", "", ""),
         ("favour", "ˈfeɪvə", "", ""),
         ("favourest", "ˈfeɪvərɪst", "", ""),
         ("wound", "waʊnd", "", "^\\s*(?:(?:it|him|them)\\s+)?(?:about|round|roundabout|up|in\\s+linen)\\b"),

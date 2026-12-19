@@ -132,7 +132,7 @@ export const APPROVED_IPA_RULES = [
     "word": "selah",
     "ipa": "ˈsiːlə",
     "before": "",
-    "after": "^\\s*(?:[.,;:!?]|$)"
+    "after": ""
   },
   {
     "word": "favour",
@@ -548,6 +548,6 @@ export function approvedIpaFor(word: string, before: string, after: string): str
     && (!rule.before || new RegExp(rule.before, 'i').test(before))
     && (!rule.after || new RegExp(rule.after, 'i').test(after)))?.ipa;
 }
-export const APPROVED_CONTEXT_REVISION = 'p49';
+export const APPROVED_CONTEXT_REVISION = 'p50';
 export const needsApprovedContextRecording = (text: string) =>
-  /\b(?:wound|tear|tears)\b|\btheir\s+deserts?\b/i.test(text);
+  /\b(?:wound|tear|tears|scourgeth|doeth|hast|cometh|taketh|maketh|fadeth|fillet|fillets|filleted|selah|jubile|marketh|imputeth|hallowed|ephah|ewe|ewes|err|erred|ye|yea|eschew|eschewed|escheweth|ensign|ensigns|esteem|esteemed|esteemeth|esteeming|estimation)\b|\btheir\s+deserts?\b/i.test(text);

@@ -8,13 +8,14 @@
 //
 // Pronunciation.swift reads the result as pronunciation.json in the app bundle.
 
+import { isApprovedWord, approvedIpaFor } from './approvedContextSsml.ts';
 import { RESPELL } from './heteronyms.ts';
 import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES } from './speechText.ts';
 import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p10';
+const REVISION = 'p11';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -22,31 +23,36 @@ export function nativePronunciationTables() {
   // recorder is.
   const plain: Record<string, string> = {};
   for (const [word, reading] of Object.entries(PRONOUNCE)) {
-    if (IPA_NAMES[word.toLowerCase()]) continue;
+    if (isApprovedWord(word) || IPA_NAMES[word.toLowerCase()]) continue;
     plain[word.toLowerCase()] = String(reading).toLowerCase();
   }
   const eth: Record<string, string> = {};
   for (const [word, reading] of Object.entries(ETH_SILENT_E)) {
-    if (IPA_NAMES[word.toLowerCase()]) continue;
+    if (isApprovedWord(word) || IPA_NAMES[word.toLowerCase()]) continue;
     eth[word.toLowerCase()] = String(reading).toLowerCase();
   }
   const est: Record<string, string> = {};
   for (const [word, reading] of Object.entries(EST_VERBS)) {
-    if (IPA_NAMES[word.toLowerCase()]) continue;
+    if (isApprovedWord(word) || IPA_NAMES[word.toLowerCase()]) continue;
     est[word.toLowerCase()] = String(reading).toLowerCase();
   }
   const respelled: Record<string, string> = {};
   for (const [word, reading] of Object.entries(RESPELL)) {
-    if (IPA_NAMES[word.toLowerCase()]) continue;
+    if (isApprovedWord(word) || IPA_NAMES[word.toLowerCase()]) continue;
     respelled[word.toLowerCase()] = String(reading).toLowerCase();
   }
 
+  const ipa = Object.fromEntries(Object.entries(IPA_NAMES).filter(([word]) => !isApprovedWord(word)));
+  for (const word of ['selah', 'jubile', 'marketh', 'imputeth', 'hallowed']) {
+    const reading = approvedIpaFor(word, '', '');
+    if (reading) ipa[word] = reading;
+  }
   return {
     revision: REVISION,
     // Words the sentence decides: "whoso readeth" against "have ye not read".
     respelled,
     // The pinned IPA: names and archaic words the voice would otherwise guess.
-    ipa: IPA_NAMES,
+    ipa,
     // The app's own readings for the words no dictionary transcribes.
     plain,
     eth,
