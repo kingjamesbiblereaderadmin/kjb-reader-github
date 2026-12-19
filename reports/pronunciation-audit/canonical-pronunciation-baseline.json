@@ -41,7 +41,7 @@
     "base44/shared/wiktionaryGreekNames.ts": "3381dab884d7eaa0103661d96d9ec38895de06c5",
     "base44/shared/wiktionaryIpa.ts": "84de75eae61b6b16907dbcfbf5127e3fe3b4b641",
     "base44/shared/wiktionaryReviewedNames.ts": "8b0495dec17db7ef9611ea4d03b29f838b69b432",
-    "ios/Watch/KJBWatch/Pronunciation.swift": "580c866f1f24e94871d60d17c44ba8b981cf7a5b",
+    "ios/Watch/KJBWatch/Pronunciation.swift": "b60da0a2752a536c1c9113a2d9ba52d24767bcd6",
     "scripts/build-pronunciation-bundle.py": "4c5bcd2f511cb707e14a12a4207262ad4f4d850c",
     "scripts/generate-pronunciation-bundle.ts": "79ddd93af5c00ef1299a5dee44b0dcd0175b67aa"
   }
