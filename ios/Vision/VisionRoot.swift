@@ -27,7 +27,7 @@ struct VisionRoot: View {
     private func openMenu(_ item: VisionPage) {
         openingPage = item
         pauseForMenu()
-        withAnimation(.easeInOut(duration: 0.25)) { page = item }
+        withAnimation(.easeInOut(duration: 0.35)) { page = item }
         openingPage = nil
     }
 
@@ -128,7 +128,8 @@ struct VisionRoot: View {
                 }
                 .frame(width: 280)
                 Divider()
-                Group {
+                ZStack {
+                    Group {
                     if let book, openingBook == book.abbr {
                         VisionLoading(message: "Loading \(book.name) chapters…")
                             .task(id: book.abbr) {
@@ -180,34 +181,39 @@ struct VisionRoot: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(.easeInOut(duration: 0.25), value: book?.abbr)
                 .animation(.easeInOut(duration: 0.25), value: testament)
-                .allowsHitTesting(page == nil)
-                .accessibilityHidden(page != nil)
-                .overlay {
+                    .opacity(page == nil ? 1 : 0)
+                    .allowsHitTesting(page == nil)
+                    .accessibilityHidden(page != nil)
+
                     if let item = page {
-                        ZStack {
-                            Color.gray.opacity(0.55)
-                            Group {
-                                switch item {
-                                case .search: VisionSearchView { picked in
+                        Group {
+                            switch item {
+                            case .search: VisionSearchView { picked in
+                                withAnimation(.easeInOut(duration: 0.35)) {
                                     page = nil
                                     book = nil
                                     testament = nil
                                     place = picked
                                 }
-                                case .gospel: VisionGospelView()
-                                case .resources: VisionResourcesView()
-                                case .about: VisionAboutView()
-                                case .text: VisionTextView()
-                                }
                             }
-                            .environment(\.visionPanelClose, { withAnimation(.easeInOut(duration: 0.25)) { page = nil } })
-                            .padding(20)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
-                            .padding(20)
+                            case .gospel: VisionGospelView()
+                            case .resources: VisionResourcesView()
+                            case .about: VisionAboutView()
+                            case .text: VisionTextView()
+                            }
                         }
+                        .environment(\.visionPanelClose, {
+                            withAnimation(.easeInOut(duration: 0.35)) { page = nil }
+                        })
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .id(item)
                         .transition(.opacity)
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+                .animation(.easeInOut(duration: 0.35), value: page)
+
             }
             .navigationTitle("KJB Reader")
         }
