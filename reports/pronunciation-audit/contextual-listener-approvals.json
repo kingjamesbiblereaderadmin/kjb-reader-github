@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1661,
+  "approved_sample_count": 1683,
   "entries": [
     {
       "word": "a",
@@ -17205,6 +17205,182 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Explicit approval after contextual Ryan Dragon HD retest."
+    },
+    {
+      "word": "backslidings",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "bald",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baldness",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "banquet",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "banqueting",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "banquetings",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptism",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptisms",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptize",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptized",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptizest",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptizeth",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "baptizing",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "bare",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "barefoot",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "barest",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "barn",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "barnfloor",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "barns",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "bason",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "basons",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
+    },
+    {
+      "word": "bdellium",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit current Ryan Dragon HD contextual batch approval; original Bason confirmed."
     }
   ],
   "occurrence_review": {
