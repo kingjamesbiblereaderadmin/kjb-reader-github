@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2527,
+  "approved_sample_count": 2537,
   "entries": [
     {
       "word": "a",
@@ -24981,6 +24981,86 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "amend",
+      "reference": "John 4:52",
+      "text": "Then inquired he of them the hour when he began to amend.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "amends",
+      "reference": "Leviticus 5:16",
+      "text": "And he shall make amends for the harm that he hath done.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "ancient",
+      "reference": "Job 12:12",
+      "text": "With the ancient is wisdom.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "ancients",
+      "reference": "Psalm 119:100",
+      "text": "I understand more than the ancients.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "anoint",
+      "reference": "Exodus 40:9",
+      "text": "And thou shalt anoint the tabernacle.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "anointed",
+      "reference": "Psalm 105:15",
+      "text": "Touch not mine anointed.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "anointest",
+      "reference": "Psalm 23:5",
+      "text": "Thou anointest my head with oil.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "anointing",
+      "reference": "1 John 2:27",
+      "text": "But the anointing which ye have received of him abideth in you.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "attentive",
+      "reference": "Nehemiah 1:6",
+      "text": "Let thine ear now be attentive.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "avenge",
+      "reference": "Romans 12:19",
+      "text": "Dearly beloved, avenge not yourselves.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -25020,7 +25100,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2249,
+  "approved_original_sample_count": 2259,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
