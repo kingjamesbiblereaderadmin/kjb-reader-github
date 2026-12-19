@@ -346,3 +346,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Latest: Esteem, Esteemed, Estimation explicitly original, conflicting canonical IPA superseded; shared/Swift/baseline updated. Gomorrha approval still needs confirmation. Regression pending.
 
 - Always include a separate combined approved SSML block whenever a batch mixes original spelling, IPA or respelling. Use extended full PCE verse context for flagged words. Gomorrah/Gomorrha extended retest pending.
+
+- Latest: Gomorrah and Gomorrha original approved, 24 occurrences. Batch 5 listening complete (92/130 provisional); Sabaoth flagged for contextual retest. Latest regression pending.
