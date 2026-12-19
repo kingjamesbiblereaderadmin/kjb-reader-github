@@ -404,7 +404,8 @@ private struct VisionSearchField: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TextField("Search the Bible", text: $draft.query)
+            TextField("Search the Bible", text: $draft.query,
+                      prompt: Text("Search the Bible").foregroundStyle(Color.white))
                 .textFieldStyle(.roundedBorder)
                 .visionAppFont(17)
                 .focused($focused)
