@@ -1,0 +1,957 @@
+{
+  "scope": "exact textual table keys only; not runtime or source verification",
+  "rows": [
+    {
+      "word": "adiel",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adiel: 'ˈeɪdiəl',"
+        }
+      ]
+    },
+    {
+      "word": "adin",
+      "occurrences": 4,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adin: 'ˈeɪdɪn',"
+        }
+      ]
+    },
+    {
+      "word": "adina",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adina: 'əˈdaɪnə',"
+        }
+      ]
+    },
+    {
+      "word": "adino",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adino: 'ˌædɪˈnəʊ',"
+        }
+      ]
+    },
+    {
+      "word": "adithaim",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adithaim: 'ad-ih-THAY-im',"
+        }
+      ]
+    },
+    {
+      "word": "adlai",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adlai: 'ˈædlaɪ',"
+        }
+      ]
+    },
+    {
+      "word": "admah",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "admah: 'AD-muh',"
+        }
+      ]
+    },
+    {
+      "word": "admatha",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "admatha: 'AD-muh-thuh',"
+        }
+      ]
+    },
+    {
+      "word": "adna",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adna: 'AD-nuh',"
+        }
+      ]
+    },
+    {
+      "word": "adnah",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "adnah: 'AD-nuh',"
+        }
+      ]
+    },
+    {
+      "word": "adoni-bezek",
+      "occurrences": 3,
+      "matches": []
+    },
+    {
+      "word": "adoni-zedek",
+      "occurrences": 2,
+      "matches": []
+    },
+    {
+      "word": "adonijah",
+      "occurrences": 26,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adonijah: 'ad-uh-NY-juh',"
+        }
+      ]
+    },
+    {
+      "word": "adonikam",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adonikam: 'ad-oh-NY-kam',"
+        }
+      ]
+    },
+    {
+      "word": "adoniram",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adoniram: 'ˌædəˈnaɪrəm',"
+        }
+      ]
+    },
+    {
+      "word": "adoraim",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adoraim: 'ad-oh-RAY-im',"
+        }
+      ]
+    },
+    {
+      "word": "adoram",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adoram: 'uh-DOR-am',"
+        }
+      ]
+    },
+    {
+      "word": "adrammelech",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adrammelech: 'əˈdræməlɛk',"
+        }
+      ]
+    },
+    {
+      "word": "adramyttium",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adramyttium: 'ad-ruh-MIT-ee-um',"
+        }
+      ]
+    },
+    {
+      "word": "adria",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adria: 'AY-dree-uh',"
+        }
+      ]
+    },
+    {
+      "word": "adriel",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adriel: 'AY-dree-el',"
+        }
+      ]
+    },
+    {
+      "word": "adullam",
+      "occurrences": 8,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adullam: 'əˈdʌləm',"
+        }
+      ]
+    },
+    {
+      "word": "adullamite",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adullamite: 'əˈdʌləmaɪt',"
+        }
+      ]
+    },
+    {
+      "word": "adummim",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adummim: 'uh-DUM-im',"
+        }
+      ]
+    },
+    {
+      "word": "affection",
+      "occurrences": 6,
+      "matches": []
+    },
+    {
+      "word": "affections",
+      "occurrences": 2,
+      "matches": []
+    },
+    {
+      "word": "agabus",
+      "occurrences": 2,
+      "matches": []
+    },
+    {
+      "word": "agag",
+      "occurrences": 8,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "agag: 'ˈeɪɡæɡ',"
+        }
+      ]
+    },
+    {
+      "word": "agagite",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "agagite: 'AG-uh-gite',"
+        }
+      ]
+    },
+    {
+      "word": "agar",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "agar: 'ˈeɪɡɑː',"
+        }
+      ]
+    },
+    {
+      "word": "agee",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "agee: 'ˈæɡi',"
+        }
+      ]
+    },
+    {
+      "word": "agrippa",
+      "occurrences": 12,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "agrippa: 'uh-GRIP-uh',"
+        },
+        {
+          "table": "wiktionaryReviewedNames",
+          "entry": "agrippa|Agrippa|91918787|əˈɡrɪpə|English"
+        },
+        {
+          "table": "wiktionaryGreekNames",
+          "entry": "agrippa|Agrippa|91918787|əˈɡrɪpə|English"
+        }
+      ]
+    },
+    {
+      "word": "agur",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "agur: 'AY-ger',"
+        }
+      ]
+    },
+    {
+      "word": "ahab",
+      "occurrences": 92,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "ahab: 'ˈeɪhæb',"
+        }
+      ]
+    },
+    {
+      "word": "ahab's",
+      "occurrences": 2,
+      "matches": []
+    },
+    {
+      "word": "aharah",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aharah: 'uh-HAIR-uh',"
+        }
+      ]
+    },
+    {
+      "word": "aharhel",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aharhel: 'uh-HAR-hel',"
+        }
+      ]
+    },
+    {
+      "word": "ahasai",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahasai: 'uh-HAY-sy',"
+        }
+      ]
+    },
+    {
+      "word": "ahasbai",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahasbai: 'uh-HAZ-by',"
+        }
+      ]
+    },
+    {
+      "word": "ahasuerus",
+      "occurrences": 31,
+      "matches": [
+        {
+          "table": "wiktionaryReviewedNames",
+          "entry": "ahasuerus|Ahasuerus|93542406|əˈhæz.wə.rəs|English"
+        }
+      ]
+    },
+    {
+      "word": "ahava",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahava: 'uh-HAY-vuh',"
+        }
+      ]
+    },
+    {
+      "word": "ahaz",
+      "occurrences": 42,
+      "matches": []
+    },
+    {
+      "word": "ahaziah",
+      "occurrences": 37,
+      "matches": []
+    },
+    {
+      "word": "ahban",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahban: 'AH-ban',"
+        }
+      ]
+    },
+    {
+      "word": "aher",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aher: 'AY-her',"
+        }
+      ]
+    },
+    {
+      "word": "ahi",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "ahi: 'ˈeɪhaɪ',"
+        }
+      ]
+    },
+    {
+      "word": "ahiah",
+      "occurrences": 4,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahiah: 'uh-HY-uh',"
+        }
+      ]
+    },
+    {
+      "word": "ahiam",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahiam: 'uh-HY-am',"
+        }
+      ]
+    },
+    {
+      "word": "ahian",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahian: 'uh-HY-an',"
+        }
+      ]
+    },
+    {
+      "word": "ahiezer",
+      "occurrences": 6,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "ahiezer: 'uh-hy-EE-zer',"
+        }
+      ]
+    },
+    {
+      "word": "ahihud",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahihud: 'uh-HY-hud',"
+        }
+      ]
+    },
+    {
+      "word": "ahijah",
+      "occurrences": 20,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahijah: 'uh-HY-juh',"
+        }
+      ]
+    },
+    {
+      "word": "ahikam",
+      "occurrences": 20,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahikam: 'uh-HY-kam',"
+        }
+      ]
+    },
+    {
+      "word": "ahilud",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahilud: 'uh-HY-lud',"
+        }
+      ]
+    },
+    {
+      "word": "ahimaaz",
+      "occurrences": 15,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "ahimaaz: 'uh-HIM-ay-az',"
+        }
+      ]
+    },
+    {
+      "word": "ahiman",
+      "occurrences": 4,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahiman: 'uh-HY-man',"
+        }
+      ]
+    },
+    {
+      "word": "ahimelech",
+      "occurrences": 16,
+      "matches": []
+    },
+    {
+      "word": "ahimelech's",
+      "occurrences": 1,
+      "matches": []
+    },
+    {
+      "word": "ahimoth",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahimoth: 'uh-HY-moth',"
+        }
+      ]
+    },
+    {
+      "word": "ahinadab",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahinadab: 'uh-HIN-uh-dab',"
+        }
+      ]
+    },
+    {
+      "word": "ahinoam",
+      "occurrences": 7,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahinoam: 'uh-HIN-oh-am',"
+        }
+      ]
+    },
+    {
+      "word": "ahio",
+      "occurrences": 6,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahio: 'uh-HY-oh',"
+        }
+      ]
+    },
+    {
+      "word": "ahira",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "ahira: 'uh-HY-ruh',"
+        }
+      ]
+    },
+    {
+      "word": "ahiram",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "ahiram: 'əˈhaɪræm',"
+        }
+      ]
+    },
+    {
+      "word": "ahiramites",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahiramites: 'uh-HY-ram-ites',"
+        }
+      ]
+    },
+    {
+      "word": "ahisamach",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahisamach: 'uh-HISS-uh-mak',"
+        }
+      ]
+    },
+    {
+      "word": "ahishahar",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahishahar: 'uh-HISH-uh-har',"
+        }
+      ]
+    },
+    {
+      "word": "ahishar",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "ahishar: 'uh-HY-shar',"
+        }
+      ]
+    },
+    {
+      "word": "ahithophel",
+      "occurrences": 20,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "ahithophel: 'uh-HITH-oh-fel',"
+        }
+      ]
+    },
+    {
+      "word": "ahitub",
+      "occurrences": 15,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahitub: 'uh-HY-tub',"
+        }
+      ]
+    },
+    {
+      "word": "ahlab",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahlab: 'AH-lab',"
+        }
+      ]
+    },
+    {
+      "word": "ahlai",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahlai: 'AH-lye',"
+        }
+      ]
+    },
+    {
+      "word": "ahoah",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahoah: 'uh-HOH-uh',"
+        }
+      ]
+    },
+    {
+      "word": "ahohite",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahohite: 'uh-HOH-hite',"
+        }
+      ]
+    },
+    {
+      "word": "aholah",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aholah: 'uh-HOH-luh',"
+        }
+      ]
+    },
+    {
+      "word": "aholiab",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aholiab: 'uh-HOH-lih-ab',"
+        }
+      ]
+    },
+    {
+      "word": "aholibah",
+      "occurrences": 6,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aholibah: 'uh-HOH-lih-buh',"
+        }
+      ]
+    },
+    {
+      "word": "aholibamah",
+      "occurrences": 8,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aholibamah: 'uh-hoh-lih-BAY-muh',"
+        }
+      ]
+    },
+    {
+      "word": "ahumai",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahumai: 'uh-HOO-my',"
+        }
+      ]
+    },
+    {
+      "word": "ahuzam",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ahuzam: 'uh-HOO-zam',"
+        }
+      ]
+    },
+    {
+      "word": "ahuzzath",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "ahuzzath: 'uh-HUZ-ath',"
+        }
+      ]
+    },
+    {
+      "word": "ai",
+      "occurrences": 36,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "ai: 'ˈeɪaɪ',"
+        }
+      ]
+    },
+    {
+      "word": "aiah",
+      "occurrences": 5,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aiah: 'AY-yuh',"
+        }
+      ]
+    },
+    {
+      "word": "aiath",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aiath: 'AY-yath',"
+        }
+      ]
+    },
+    {
+      "word": "aija",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aija: 'AY-juh',"
+        }
+      ]
+    },
+    {
+      "word": "aijalon",
+      "occurrences": 7,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aijalon: 'AY-juh-lon',"
+        }
+      ]
+    },
+    {
+      "word": "aijeleth",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "aijeleth: 'ˈeɪdʒəlɛθ',"
+        }
+      ]
+    },
+    {
+      "word": "ain",
+      "occurrences": 6,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "ain: 'eɪn',"
+        }
+      ]
+    },
+    {
+      "word": "ajah",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ajah: 'AY-juh',"
+        }
+      ]
+    },
+    {
+      "word": "ajalon",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ajalon: 'AJ-uh-lon',"
+        }
+      ]
+    },
+    {
+      "word": "akan",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "akan: 'ˈeɪkæn',"
+        }
+      ]
+    },
+    {
+      "word": "akkub",
+      "occurrences": 8,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "akkub: 'AK-ub',"
+        }
+      ]
+    },
+    {
+      "word": "akrabbim",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "akrabbim: 'uh-KRAB-im',"
+        }
+      ]
+    },
+    {
+      "word": "al-taschith",
+      "occurrences": 4,
+      "matches": []
+    },
+    {
+      "word": "alameth",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "alameth: 'əˈleɪmeθ',"
+        }
+      ]
+    },
+    {
+      "word": "alammelech",
+      "occurrences": 1,
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "alammelech: 'uh-LAM-uh-lek',"
+        }
+      ]
+    },
+    {
+      "word": "alamoth",
+      "occurrences": 2,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "alamoth: 'ˈæləmɒθ',"
+        }
+      ]
+    },
+    {
+      "word": "alemeth",
+      "occurrences": 3,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "alemeth: 'ˈælɪmeθ',"
+        }
+      ]
+    },
+    {
+      "word": "aleph",
+      "occurrences": 1,
+      "matches": []
+    },
+    {
+      "word": "alexander",
+      "occurrences": 6,
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "alexander: 'ˌælɪɡˈzɑːndə',"
+        },
+        {
+          "table": "wiktionaryGreekNames",
+          "entry": "alexander|Alexander|95856643|ˌalɪɡˈzɑːndə|British/RP"
+        }
+      ]
+    }
+  ]
+}
