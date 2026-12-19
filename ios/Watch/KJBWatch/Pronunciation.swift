@@ -143,6 +143,7 @@ enum Pronunciation {
         ("ephah", "ˈiːfə", "", ""),
         ("marketh", "ˈmɑːkɪθ", "", ""),
         ("imputeth", "ɪmˈpjuːtɪθ", "", ""),
+        ("scourgeth", "ˈskɜːdʒɪθ", "", ""),
         ("jubile", "ˈdʒuːbɪliː", "", ""),
         ("hallowed", "ˈhæləʊd", "", ""),
         ("ewe", "juː", "", ""),
