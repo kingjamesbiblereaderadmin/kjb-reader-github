@@ -45,7 +45,7 @@ export default function LandingPage() {
           <p className="notranslate font-sans text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed" translate="no">
             KJB Reader is a free, installable Bible reading app featuring the King James Bible
             (Pure Cambridge Edition). Enjoy offline reading, search, bookmarks,
-            and customizable typography — all with privacy at the forefront.
+            and customisable typography — all with privacy at the forefront.
           </p>
           <div className="mt-4 w-16 h-px bg-accent mx-auto" />
         </div>
