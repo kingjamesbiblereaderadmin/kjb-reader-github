@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1609,
+  "approved_sample_count": 1610,
   "entries": [
     {
       "word": "a",
@@ -76,7 +76,8 @@
       "source": "https://en.wiktionary.org/wiki/associate",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "December 19 retest: IPA retained; sole PCE occurrence Isaiah 8:9."
     },
     {
       "word": "calf",
@@ -16480,6 +16481,17 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Latest DragonHD manual retest: original preferred; supersedes earlier IPA. Occurrence verification pending."
+    },
+    {
+      "word": "gird",
+      "reference": "Isaiah 8:9",
+      "text": "gird yourselves, and ye shall be broken in pieces;",
+      "ipa": "ɡɜːd",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "All 27 PCE occurrences in 26 verses classified: fastening clothing or weapons, preparing oneself, literal or figurative; same pronunciation."
     }
   ],
   "occurrence_review": {
@@ -16518,7 +16530,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 161,
+  "approved_ipa_sample_count": 162,
   "approved_original_sample_count": 1448,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
