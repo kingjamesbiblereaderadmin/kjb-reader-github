@@ -135,7 +135,7 @@ struct VisionRoot: View {
                 }
                 .frame(width: 280)
                 Divider()
-                ZStack {
+                Group {
                     if page == nil {
                     Group {
                     if let book, openingBook == book.abbr {
@@ -153,7 +153,7 @@ struct VisionRoot: View {
                             self.book = nil
                         }, close: { openingBook = nil; self.book = nil })
                         .id(book.abbr)
-                        .transition(.opacity)
+                        .transition(.identity)
                     } else if let key = testament {
                         VisionTestamentView(key: key,
                                             menuOpen: page != nil,
@@ -166,7 +166,7 @@ struct VisionRoot: View {
                                                 place = picked
                                                 carryOnOpen = autoplay
                                             })
-                        .transition(.opacity)
+                        .transition(.identity)
                     } else {
                         VisionReader(place: place,
                                      menuOpen: page != nil,
@@ -194,7 +194,7 @@ struct VisionRoot: View {
                         Group {
                             switch item {
                             case .search: VisionSearchView { picked in
-                                withAnimation(.easeOut(duration: 0.15)) {
+                                withTransaction(Transaction(animation: nil)) {
                                     page = nil
                                     book = nil
                                     testament = nil
@@ -208,16 +208,16 @@ struct VisionRoot: View {
                             }
                         }
                         .environment(\.visionPanelClose, {
-                            withAnimation(.easeOut(duration: 0.15)) { page = nil }
+                            withTransaction(Transaction(animation: nil)) { page = nil }
                         })
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .id(item)
-                        .transition(.opacity)
+                        .transition(.identity)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-                .animation(.easeOut(duration: 0.15), value: page)
+                .animation(nil, value: page)
 
             }
             .navigationTitle("KJB Reader")
