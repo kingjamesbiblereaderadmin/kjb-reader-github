@@ -1,6 +1,8 @@
 // Keep all offsets in the spoken source. A cue changes delivery only, never words.
 // Apply pitch contours to long sentences. Short clauses use a small pitch/rate shift.
 export const TONE_REVISION = 'p65';
+export const WOMAN_VOICE = 'en-GB-SoniaNeural';
+export const WOMAN_REVISION = 'p66';
 export const TONE_VOICE = 'en-GB-RyanNeural';
 type Role = 'divine' | 'woman' | 'dialogue' | '';
 // Verses immediately following an explicit divine introduction ending in "saying,".
@@ -35,12 +37,122 @@ const divineLead = matches(divine);
 const womanLead = matches(woman);
 function speaker(lead: string): Role {
   if (divineLead.test(lead) || /^(?:(?:for|and) )?thus saith the Lord(?: God)?(?: of hosts)?[,;:]$/i.test(lead)) return 'divine';
-  if (womanLead.test(lead)) return 'woman';
+  if (womanLead.test(lead) || /^and Hannah prayed, and said,$/i.test(lead)) return 'woman';
   return /\b(?:said|saith|saying|answered|cried)[,:]$/i.test(lead) ? 'dialogue' : '';
+}
+
+// Contextual readings from the bundled KJB. Verse numbers may span a whole
+// reply. After "=" are zero-based, half-open word ranges (omitted end =
+// through the last word). Word offsets survive the spoken respellings.
+// Song 2:10 and 5:2 switch to the quoted beloved. The daughters' replies
+// in 5:9 and 6:1 are included. Leave disputed exchanges for review.
+const contextual = new Map<string, number[][]>();
+for (const line of `
+SNG:1 2-7 12-14 16
+SNG:2 1 3-9 10=0-7 16-17
+SNG:3 1-5
+SNG:4 16
+SNG:5 2=0-16 3-16
+SNG:6 1-3
+SNG:7 10-13
+SNG:8 1-4 6-7 10 12 14
+GEN:16 2=5-32 5=5 13=12-16,19
+GEN:18 12=6 15=4-7
+GEN:19 31=7 32 34=15
+GEN:21 7=3 10=5
+GEN:24 19=10 25=5 65=7-19
+GEN:27 8-10 42=25 43-45
+GEN:29 32=16 33=10-27 34=10-27
+GEN:30 15=5-25,28 16=19-35 23=9 24=8
+GEN:31 14=9 15-16
+GEN:35 17=17
+GEN:38 25=13-23,26
+GEN:39 12=8-11 14=14 15 18
+EXO:1 19=6
+EXO:2 6=23 7=7 8=6-7 9=6-22
+EXO:4 25=22
+EXO:15 21=4
+NUM:27 3-4
+JOS:2 4=13 5 10-13
+JDG:4 18=11-21 22=16-27
+JDG:5 28=14 30
+JDG:13 6=9 7=0-5 23=6
+JDG:14 16=8-35
+JDG:16 6=5 10=5 12=13-19 13=5-21 15=5
+JDG:17 3=17
+RUT:1 9=0-18 10=5 12-13 21
+RUT:2 2=7-28,33 10=16 19=8-27,41 21=5-10
+RUT:3 1=9 2-4 16=11-16 17=3-16
+RUT:4 14=6 15 17=10-17
+1SA:1 11=7 16 22=11 27 28=0-21
+1SA:4 20=16-24 21=7-13
+1SA:18 7=11
+1SA:19 11=24 14=10 17=24-28
+1SA:25 24=7 25-31 41=14
+1SA:28 21=17 22
+2SA:6 20=20
+2SA:13 12=4 13
+2SA:14 4=23 6 7=0-13,40 9=9 14-17 20
+2SA:20 16=9 17=11-14,25-31 19
+1KI:1 18-21 31=17
+1KI:3 17=5 18-21 22=5-18,21-34 26=22-36,40
+1KI:10 7-9
+1KI:17 18=5
+1KI:21 5=11 7=7 9=7 10=0-15,22 15=20
+2KI:4 1=18 6=16-21 10 22=8 24=10 28=3 30=7-21
+2KI:6 26=19 29
+2KI:9 31=10
+2KI:11 14=43
+2KI:22 15=5-12
+2CH:9 6-8
+2CH:23 13=57
+2CH:34 23=4-11
+EST:4 11 16
+EST:5 8
+EST:7 3=7 4
+EST:8 5=2 6
+JOB:2 9=6
+PRO:31 2-9
+MAT:9 21=5
+MAT:15 22=17 25=7
+MAT:25 8=7 9=5 11=7
+MAT:26 69=14 71=20
+MAT:27 19=15
+MRK:5 28=3
+MRK:6 24=9-13,16 25=13
+MRK:14 67=13 69=15
+MRK:16 3=5
+LUK:1 25 42=10 43-45
+LUK:2 48=14
+LUK:11 27=24
+LUK:18 3=14
+LUK:22 56=19
+JHN:2 3=12
+JHN:4 29
+JHN:11 22 28=17 32=20 39=18
+JHN:18 17=10-19
+JHN:20 2=20 15=21 16=12-13
+ACT:16 15=12-30 17=9
+`.trim().split('\n')) {
+  const [chapter,...entries] = line.split(' ');
+  for (const entry of entries) {
+    const [verses,words='0'] = entry.split('=');
+    const [first,last=first] = verses.split('-').map(Number);
+    const ranges = words.split(',').map(pair=>pair.split('-').map(Number));
+    for (let v=first; v<=last; v++) contextual.set(chapter+':'+v,ranges);
+  }
+}
+
+function contextualRanges(text: string, ref: string) {
+  const entry = contextual.get(ref.split(':').slice(0,3).join(':'));
+  if (!entry) return;
+  const words = [...text.matchAll(/[^\s¶]+/g)];
+  return entry.map(([from,to=words.length])=>[words[from]?.index ?? text.length,words[to]?.index ?? text.length]);
 }
 
 export function verseTone(text: string, ref = '') {
   const spans: {start:number, end:number, cue:string, role:Role, attributes:string}[] = [];
+  const assigned = contextualRanges(text,ref);
   let prior: Role = '';
   for (const m of text.matchAll(/[^.!?]+[.!?]*|[.!?]+/g)) {
     const sentence = m[0].trim();
@@ -51,30 +163,44 @@ export function verseTone(text: string, ref = '') {
     const boundaries = new Map<number,Role>();
     // Carry a reply into a following first-person sentence or follow-up
     // question, but reset on narration and new speaker introductions.
-    const followUp = /^(?:(?:and|but|for) )?(?:I |my |we |our |why |how |what |who |art thou |hast thou )/i.test(sentence);
+    const followUp = (prior === 'woman' && /^(?:are there yet|for thou art Saul|for he would recover|for the king doth speak|this breach be upon thee)\b/i.test(sentence)) || /^(?:(?:and|but|for) )?(?:I |my |we |our |why |how |what |who |art thou |hast thou )/i.test(sentence);
     boundaries.set(0,continuation(ref) || (followUp ? prior : ''));
     for (const sep of sentence.matchAll(/[,;:]\s+/g)) {
       const next = sep.index! + sep[0].length;
       const lead = sentence.slice(0,next).trimEnd();
       const rest = sentence.slice(next);
       const role = speaker(lead);
+      if (role === 'woman' && /^(?:saying|and said), /i.test(rest)) {
+        boundaries.set(next + rest.indexOf(',') + 2, role);
+        continue;
+      }
       if (role) {
         // Quoting another person within a reply does not hand the floor back.
         if (role !== 'dialogue' || ![...boundaries.values()].at(-1)) boundaries.set(next,role);
       }
-      else if (/^(?:and there was light|and it was so|and it came to pass|and the Lord said|and Jesus said)\b/i.test(rest))
+      else if (/^(?:and she (?:hasted|called his name)|therefore (?:she called|called she|his name was called)|so she came|and I put the earring|and there was light|and it was so|and it came to pass|and the Lord said|and Jesus said)\b/i.test(rest))
         boundaries.set(next,'');
       else if (/^(?:but|yet|nevertheless|howbeit|therefore|behold|fear not|verily|woe|alas|hear ye|thus saith)\b/i.test(rest) ||
         (/^[;:]/.test(sep[0]) && /^(?:from whence|why|who|what|how|hast thou|art thou|is it)\b/i.test(rest)))
         boundaries.set(next,[...boundaries.values()].at(-1) || '');
     }
     prior = [...boundaries.values()].at(-1) || '';
-    const starts = [...boundaries.keys()];
+    for (const pair of assigned ?? []) {
+      for (const cut of pair) {
+        const index = cut - offset;
+        if (index > 0 && index < sentence.length && !boundaries.has(index)) boundaries.set(index,'');
+      }
+    }
+    const starts = [...boundaries.keys()].sort((a,b)=>a-b);
     for (let i=0; i<starts.length; i++) {
       const start = starts[i];
       const part = sentence.slice(start,starts[i+1]).trimEnd();
       const from = start + part.length;
-      const role = boundaries.get(start) || '';
+      let role = boundaries.get(start) || '';
+      if (assigned) {
+        if (assigned.some(([a,b])=>offset+start>=a && offset+start<b)) role = 'woman';
+        else if (role === 'woman') role = '';
+      }
       const question = /\?[!?]*$/.test(part);
       const line = part.replace(/^[\s"'(]+/, '');
       const long = line.split(/\s+/).length >= 8;
@@ -112,6 +238,12 @@ export function verseTone(text: string, ref = '') {
         if (!attributes) attributes = role === 'divine' ? 'pitch="-0.5st"' : 'pitch="+0.5st"';
         if (!attributes.includes('rate=') && role !== 'dialogue')
           attributes += role === 'divine' ? ' rate="-4%"' : ' rate="-2%"';
+      }
+      if (role === 'woman') {
+        // Sonia already has the desired pitch. Retain emphasis, not Ryan's simulation.
+        if (question && long) attributes = 'contour="(0%,+0st) (70%,+0st) (90%,+1st) (100%,+2st)"';
+        else if (cue === 'direct speech' || cue === 'contrast' || cue === 'call or command') attributes = '';
+        else attributes = attributes.replace(' rate="-2%"', '');
       }
       if (cue) spans.push({start:offset+start, end:offset+from, cue, role, attributes});
     }

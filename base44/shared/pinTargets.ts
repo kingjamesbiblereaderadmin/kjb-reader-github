@@ -38,7 +38,7 @@ import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION, NA
 import { needsSenseRecording, SENSE_RECORDING_REVISION } from './senseRecordingRevision.ts';
 import { needsLiveAdjectiveRepair, LIVE_ADJECTIVE_REVISION } from './liveAdjectiveRepair.ts';
 import { needsCalveOriginalRecording, CALVE_ORIGINAL_REVISION } from './calveFamilyOriginal.ts';
-import { verseTone, TONE_REVISION } from './verseTone.ts';
+import { verseTone, TONE_REVISION, WOMAN_REVISION } from './verseTone.ts';
 import { needsProphecyRecording, needsBFamilyRecording, needsGomorrahOrPoureth, needsApprovedContextRecording, APPROVED_CONTEXT_REVISION } from './approvedContextSsml.ts';
 
 export const PIN_REVISION = 'p5';
@@ -287,7 +287,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 const PROPHECY_REVISION = 'p64';
 const B_FAMILY_REVISION = 'p63';
 const GOMORRAH_POURETH_REVISION = 'p62';
-const candidateKey = (bookCode: string) => `${TONE_REVISION}:${PROPHECY_REVISION}:${B_FAMILY_REVISION}:${GOMORRAH_POURETH_REVISION}:${APPROVED_CONTEXT_REVISION}:${CALVE_ORIGINAL_REVISION}:${LIVE_ADJECTIVE_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${WOMAN_REVISION}:${TONE_REVISION}:${PROPHECY_REVISION}:${B_FAMILY_REVISION}:${GOMORRAH_POURETH_REVISION}:${APPROVED_CONTEXT_REVISION}:${CALVE_ORIGINAL_REVISION}:${LIVE_ADJECTIVE_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -307,7 +307,10 @@ export async function pinCandidatesForBook(bookCode: string) {
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = verseTone(normalized, ref).length
+      const delivery = verseTone(normalized, ref);
+      const revision = delivery.some(span => span.role === 'woman')
+        ? WOMAN_REVISION
+        : delivery.length
         ? TONE_REVISION
         : needsProphecyRecording(normalized)
         ? PROPHECY_REVISION

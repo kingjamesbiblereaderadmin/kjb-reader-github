@@ -1,5 +1,5 @@
 // Pure SSML construction, shared by synthesis and the no-spend name audit.
-import { verseTone, TONE_VOICE } from './verseTone.ts';
+import { verseTone, TONE_VOICE, WOMAN_VOICE } from './verseTone.ts';
 import { splitPossessive, possessiveIpa, POSSESSIVE_ROOT_IPA } from './speechPossessives.ts';
 import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { LIVE_ADJECTIVE_IPA, LIVE_ADJECTIVE_SPOKEN } from './liveAdjectiveRepair.ts';
@@ -41,14 +41,28 @@ export function buildSsml(text: string, voice: string, ipa: Record<string, strin
   const pins = reading ? { ...ipa, [key]: reading.replace(/\u0361/g, '').replace(/ɹ/g, 'r') } : ipa;
   // Resolve IPA against the complete verse even when a tone boundary falls
   // between a word and the context used by its pronunciation rule.
-  let body = '', cursor = 0;
+  let body = '', cursor = 0, current = '';
   const render = (start: number, end: number) => ssmlBody(clean.slice(start, end), pins, clean, start);
+  function append(name: string, markup: string) {
+    if (!markup) return;
+    if (current !== name && markup.trim()) {
+      if (current) body += '</voice>';
+      const opening = `<voice name='${xmlEscape(name)}'>`;
+      body = current ? body + opening : opening + body;
+      current = name;
+    }
+    body += markup;
+  }
   if (voice === TONE_VOICE) {
-    for (const {start, end, attributes} of verseTone(clean, ref)) {
-      body += render(cursor, start) + '<prosody ' + attributes + '>' + render(start, end) + '</prosody>';
+    for (const {start, end, attributes, role} of verseTone(clean, ref)) {
+      append(voice, render(cursor, start));
+      const words = render(start, end);
+      append(role === 'woman' ? WOMAN_VOICE : voice,
+        attributes ? '<prosody ' + attributes + '>' + words + '</prosody>' : words);
       cursor = end;
     }
   }
-  body += render(cursor, clean.length);
-  return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${body}</voice></speak>`;
+  append(voice, render(cursor, clean.length));
+  if (!current) return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${body}</voice></speak>`;
+  return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'>${body}</voice></speak>`;
 }

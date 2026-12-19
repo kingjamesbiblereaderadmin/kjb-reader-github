@@ -268,9 +268,51 @@ test('questions, exclamations and statements have independent boundaries', () =>
   const spans = verseTone(text);
   assert.deepEqual(spans.map(s=>s.cue),['open question','open question','exclamation']);
   assert.equal(spans[0].role,'woman');
-  assert.match(spans[0].attributes,/contour=.*rate=/);
+  assert.match(spans[0].attributes,/contour=.*100%,\+2st/);
   assert.equal(text.slice(spans[2].end),' And he went away.');
   assert.equal(verseTone('And my spirit hath rejoiced in God my Saviour.', 'LUK:1:47:p65')[0].role,'woman');
   assert.equal(verseTone('Thou shalt not kill.', 'EXO:20:13:p65')[0].role,'divine');
   assert.equal(verseTone('And it came to pass.', 'EXO:20:18').length,0);
+});
+
+test('British voices change only on the spoken words and add no pauses', () => {
+  const read = (book, chapter, verse) => {
+    const bible = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book+'.json', import.meta.url),'utf8'));
+    const text = speechText(bible[chapter-1].find(v=>v.n===verse).t).text;
+    const ssml = buildSsml(text,'en-GB-RyanNeural',IPA_NAMES,[book,chapter,verse,'p66'].join(':'));
+    assert.doesNotMatch(ssml,/<break/);
+    return [...ssml.matchAll(/<voice name='en-GB-(\w+)Neural'>(.*?)<\/voice>/gs)]
+      .map(([,name,body])=>[name,body.replace(/<[^>]*>/g,'').trim(),body]);
+  };
+  const reply = read('JHN',4,17);
+  assert.deepEqual(reply.map(r=>r[0]),['Ryan','Sonia','Ryan']);
+  assert.equal(reply[1][1],'I have no husband.');
+  assert.match(reply[2][1],/^Jesus said unto her,/);
+  assert.match(read('JHN',4,9)[1][2],/100%,\+2st/);
+  assert.deepEqual(read('JHN',4,15).map(r=>r[0]),['Ryan','Sonia']);
+  assert.deepEqual(read('JHN',4,16).map(r=>r[0]),['Ryan']);
+  assert.equal(read('GEN',24,18)[1][1],'Drink, my lord:');
+  assert.equal(read('RUT',1,11)[1][1].split('?').length,3);
+  assert.deepEqual(read('LUK',1,46).map(r=>r[0]),['Ryan','Sonia']);
+  for (const v of [47,48]) assert.deepEqual(read('LUK',1,v).map(r=>r[0]),['Sonia']);
+});
+
+test('implied speakers, quoted replies and narrative returns use the verse context', () => {
+  const lines = (book,chapter,verse) => {
+    const bible = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book+'.json', import.meta.url),'utf8'));
+    const text = speechText(bible[chapter-1].find(v=>v.n===verse).t).text;
+    const ref = [book,chapter,verse,'p66'].join(':');
+    return verseTone(text,ref).filter(s=>s.role==='woman').map(s=>text.slice(s.start,s.end)).join(' ');
+  };
+  assert.match(lines('SNG',2,10),/said unto me,$/);
+  assert.match(lines('SNG',5,2),/saying,$/);
+  assert.equal(lines('SNG',2,11),'');
+  assert.match(lines('SNG',5,9),/charge us\?$/);
+  assert.equal(lines('SNG',8,13),'');
+  assert.match(lines('SNG',8,14),/^Make haste/);
+  assert.match(lines('RUT',1,9),/her husband\.$/);
+  assert.match(lines('JHN',4,29),/^Come, see a man/);
+  assert.equal(lines('JHN',20,16),'Rabboni;');
+  assert.equal(lines('1KI',3,23),'');
+  assert.doesNotMatch(lines('1KI',3,26),/the other said/);
 });
