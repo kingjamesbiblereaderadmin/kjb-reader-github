@@ -492,9 +492,6 @@ struct VisionSearchView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { draft.dismissRequest &+= 1; dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Search") { draft.dismissRequest &+= 1; run() }
-                }
             }
         }
     }
@@ -834,7 +831,7 @@ struct VisionReader: View {
     }
 
     private func followSpeech(_ proxy: ScrollViewProxy) {
-        guard speech.active, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
+        guard speech.playing, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
         if isPsalm119 {
             switch speech.spoken {
             case .heading(let n), .verse(let n):
@@ -943,7 +940,7 @@ struct VisionReader: View {
                             .background(RoundedRectangle(cornerRadius: 6)
                                 .fill(speech.active && speech.spoken == .heading(stanza.n)
                                       ? Color.accentColor.opacity(0.30) : Color.clear))
-                            .id(visibleStanza)
+                            .id("pinned-stanza-\(visibleStanza)")
                             .transition(.opacity)
                     }
                 }
@@ -1039,7 +1036,7 @@ struct VisionReader: View {
             .onPreferenceChange(PageRows.self) { rows in
                 viewport.rows = rows
                 guard isPsalm119, !speech.playing, resumeTask == nil,
-                      let first = rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < pageHeight })
+                      let first = rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) })
                         .min(by: { $0.value.minY < $1.value.minY })?.key else { return }
                 let stanza = ((first - 1) / 8) * 8 + 1
                 if stanza != visibleStanza {
@@ -1114,7 +1111,14 @@ struct VisionReader: View {
             .onChange(of: speech.spoken) { _ in followSpeech(proxy) }
             .onChange(of: speech.playing) { playing in
                 // Resume can keep the same spoken cue after a manual scroll.
-                if playing { followSpeech(proxy) }
+                if playing {
+                    followSpeech(proxy)
+                } else if isPsalm119, resumeTask == nil,
+                          let first = viewport.rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) }).min(by: { $0.value.minY < $1.value.minY })?.key {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        visibleStanza = ((first - 1) / 8) * 8 + 1
+                    }
+                }
             }
             .onChange(of: fontStep) { _ in textCache.values.removeAll() }
             .onChange(of: faceRaw) { _ in textCache.values.removeAll() }
