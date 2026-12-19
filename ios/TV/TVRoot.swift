@@ -839,8 +839,7 @@ private struct TVReader: View {
         let n = topVerse ?? (speech.playing
             ? (speech.current ?? readVerse)
             : (manualVerse ?? focusedVerse ?? readVerse))
-        guard let n else { return nil }
-        return verses.last { $0.n <= n && $0.h != nil }
+        return verses.last { $0.n <= (n ?? 1) && $0.h != nil }
     }
 
     /// One stanza line's height, so the head does not change as stanzas change.
@@ -860,20 +859,6 @@ private struct TVReader: View {
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
-    }
-
-    /// The strip must never repeat a printed heading that is still on screen.
-    /// Treat missing geometry as visible until the first complete layout arrives.
-    private var currentStanzaHeadingVisible: Bool {
-        guard let start = activeStanzaStart, pageHeight > 0,
-              let frame = rows[start.n] else { return true }
-        return frame.maxY > 0 && frame.minY < pageHeight
-    }
-
-    private var shouldShowStanzaInStrip: Bool {
-        // Manual scrolling and narration use the same viewport rule:
-        // show the docked label only after its printed heading leaves the page.
-        !currentStanzaHeadingVisible
     }
 
     /// Derive stanza position from the actual scroll viewport, not speech.current
@@ -1044,13 +1029,14 @@ private struct TVReader: View {
                 // never shown twice at once.
                 if verses.contains(where: { $0.h != nil }) {
                     ZStack {
-                        if let stanza = currentStanza, !namingNow, shouldShowStanzaInStrip {
+                        if let stanza = currentStanza {
                             Text(AttributedString.verse(stanza.uppercased(), size: textSize * 0.85, face: face))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                                 .padding(.horizontal, 8)
+                                .modifier(SpeakingGlow(on: namingNow))
                         }
                     }
                     // Keep the docked stanza slot at a constant height while
@@ -1503,27 +1489,7 @@ private struct TVReader: View {
         // above the stanza the reading has reached, so a second line there read
         // as a double rule with an empty band between them.
         return VStack(alignment: .leading, spacing: verse.h == nil ? 6 : 12) {
-            // Keep every stanza heading in the Bible text, including the
-            // active stanza. The docked strip is a live position indicator,
-            // not a replacement for the printed heading; otherwise Beth (and
-            // every later stanza) disappears as soon as it becomes current.
-            // Keep the printed stanza heading in the chapter, just as on
-            // Watch. The strip is a position indicator, not a replacement for
-            // the Bible text; it only appears when the heading is out of view
-            // or narration has advanced beyond speaking the heading.
-            if let heading = verse.h {
-                Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 5)
-                    .padding(.bottom, 7)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(speech.spoken == .heading(verse.n)
-                                  ? Color.accentColor.opacity(0.30) : Color.clear)
-                    )
-            }
+            // The docked strip owns stanza headings; do not duplicate them in the scrolling verses.
             if speaking {
                 let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                                numberSize: textSize * 0.66, face: face)
