@@ -420,13 +420,14 @@ struct ReaderView: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
                 )
+                .padding(.top, 2)
             // Narration hands the name to the strip as the first verse begins.
             // Manual reading uses the actual bottom edge of the printed label.
             if let stanza = stripStanza {
                 Text(AttributedString.verse(stanza.uppercased(), size: 12, face: face))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 1)
+                    .padding(.top, 5)
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
@@ -444,11 +445,11 @@ struct ReaderView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 3)
+                    .padding(.top, 5)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 1)
+        .padding(.bottom, 3)
     }
 
     /// Owner 2026-12-05: the voice is on the book name and chapter, so the strip
