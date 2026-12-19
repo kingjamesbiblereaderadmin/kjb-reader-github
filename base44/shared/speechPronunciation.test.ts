@@ -214,11 +214,13 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.ok(speak('we shall live').includes(phoneme('live','lɪv')));
 });
 
-test('Gomorrah variants and poureth preserve printed tokens with British IPA', () => {
-  for (const [word, ipa] of Object.entries({ Gomorrah: 'ɡəˈmɔːɹə', Gomorrha: 'ɡəˈmɔːɹə', poureth: 'ˈpɔːrɪθ' })) {
-    assert.ok(speak(word).includes(phoneme(word, ipa)), word);
-    assert.ok(pinnedIn(word), word);
+test('Gomorrah variants and Sabaoth preserve approved original spelling; poureth retains IPA', () => {
+  for (const word of ['Gomorrah', 'Gomorrha', 'Sabaoth']) {
+    assert.ok(speak(word).includes(word), word);
+    assert.ok(!speak(word).includes('>' + word + '</phoneme>'), word);
   }
+  assert.ok(speak('poureth').includes(phoneme('poureth', 'ˈpɔːrɪθ')));
+  assert.ok(pinnedIn('poureth'));
 });
 
 test('only the Revelation introductions take the first-person IPA', () => {
