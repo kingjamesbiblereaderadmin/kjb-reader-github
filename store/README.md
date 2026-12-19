@@ -139,3 +139,17 @@ wash. The dock icon and the tvOS App Store icon stay the plain main app icon.
 ## TV and Watch promos
 
 `promos/apple-tv-3840x2160/` (11) and `promos/apple-watch-416x496/` + `promos/apple-watch-422x514/` (10 each) are the ASC-ready TV and Watch screenshots. The manual workflow `.github/workflows/asc-tv-watch-screenshots.yml` uploads them with fastlane deliver. Re-check the ASC sizes at upload time.
+
+## headers/, frames/, raw/ - the editable sources
+
+Everything needed to re-cut or re-letter the store art outside this repo:
+
+| Folder | What it is |
+| --- | --- |
+| `headers/` | The wide App Store header (`header-3840x1646.png`) and the search image (`search-3840x2560.png`), at full size, unflattened to nothing - open them in any editor |
+| `frames/` | The reusable frame canvases: `tv-1920x1080.png` and `watch-416x496.png`, the gradient canvas with the copy already placed, ready for a shot to be dropped in |
+| `raw/` | The raw captures the headers were built from (`raw/new-screenshots/`), at their device sizes, so a frame can be re-composed rather than re-captured |
+| `capture/fonts/` | `LiberationSerif-Regular.ttf`, the serif used for every headline, with its licence. `frame.py` now takes it from here first, so the lettering is identical wherever the script runs |
+
+To edit: open the PNG in Photoshop, Affinity, Figma or GIMP at its own size. To
+rebuild: `python3 capture/frame.py --canvas 1920x1080 --shot raw/new-screenshots/gospel.png --out framed.png`.

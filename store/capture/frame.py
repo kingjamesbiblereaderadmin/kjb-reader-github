@@ -29,7 +29,12 @@ BG_TOP = (31, 12, 19)      # #1F0C13
 BG_BOTTOM = (94, 32, 43)   # #5E202B
 CREAM = (244, 239, 230)
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
 SERIF_CANDIDATES = [
+    # Owner 2026-12-19: the face ships with the repo, so a frame rebuilt anywhere
+    # carries the same lettering and never silently falls back to a system font.
+    os.path.join(HERE, "fonts", "LiberationSerif-Regular.ttf"),
     "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
     "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
