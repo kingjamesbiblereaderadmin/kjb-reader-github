@@ -368,3 +368,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Historical reconciliation scan: 2671 archive entries, 994 overlap canonical by case-insensitive word, 1677 historical-only (60 respelling entries); 13 older backtrack samples differ from current methods (including repeated Hast); all 8 separate retest ledger entries match. Preserve historical records; do not promote historical-only approvals automatically. Doeth legacy respelling versus canonical original requires runtime precedence review. Latest regression 50449319434 passed; shared/Swift 129 word-IPA pairs match. Next historical-only names and runtime precedence.
 
 - Doeth IPA ˈduːɪθ explicitly reapproved; Cometh flagged for targeted retest. No revoice. Regression pending.
+
+- Cometh group 2 IPA selected under user delegation; independent Wiktionary and CI pending. No revoice.
