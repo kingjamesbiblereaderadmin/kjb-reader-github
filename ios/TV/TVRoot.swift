@@ -2473,7 +2473,6 @@ private struct TVSearchInput: UIViewRepresentable {
     @Binding var activate: Bool
     @Environment(\.readerFace) private var readerFace
     @Environment(\.readerScale) private var readerScale
-    let onSubmit: () -> Void
 
     private var inputFont: UIFont {
         TVSearchTypography.font(face: readerFace, scale: readerScale)
@@ -2528,7 +2527,7 @@ private struct TVSearchInput: UIViewRepresentable {
         field.configureSearchFont(inputFont)
         field.autocorrectionType = .no
         field.autocapitalizationType = .none
-        field.returnKeyType = .search
+        field.returnKeyType = .done
         field.delegate = context.coordinator
         field.addTarget(context.coordinator, action: #selector(Coordinator.textChanged(_:)),
                         for: .editingChanged)
@@ -2570,10 +2569,8 @@ private struct TVSearchInput: UIViewRepresentable {
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-            // Capture the final typed value before submitting, then dismiss the
-            // keyboard explicitly. This keeps the bound query visible after Enter.
+            // Return finishes editing only. Search requires the separate button.
             parent.text = textField.text ?? parent.text
-            parent.onSubmit()
             textField.resignFirstResponder()
             return false
         }
@@ -2610,7 +2607,7 @@ private struct TVSearchView: View {
                     activateSearchInput = true
                 } label: {
                     TVSearchInput(text: $query, isFocused: $typing,
-                                  activate: $activateSearchInput, onSubmit: run)
+                                  activate: $activateSearchInput)
                         .padding(.horizontal, 18)
                         .frame(maxWidth: .infinity)
                         .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
@@ -2630,12 +2627,15 @@ private struct TVSearchView: View {
                 .focusEffectDisabled()
                 .accessibilityLabel("Search the King James Bible")
 
+                Button("Search") { run() }
+                    .buttonStyle(.bordered)
+                    .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                           alignment: .leading, spacing: 10) {
                     ForEach(TestamentScope.allCases) { option in
                         Button {
                             scope = option
-                            rerun()
                         } label: {
                             Label(option.title,
                                   systemImage: scope == option ? "largecircle.fill.circle" : "circle")
@@ -2648,7 +2648,6 @@ private struct TVSearchView: View {
                     }
                     Button {
                         wholeWords.toggle()
-                        rerun()
                     } label: {
                         Label("Whole words",
                               systemImage: wholeWords ? "checkmark.square.fill" : "square")
@@ -2761,10 +2760,6 @@ private struct TVSearchView: View {
                    wholeWords: wholeWords, scope: scope)
     }
 
-    private func rerun() {
-        guard !query.isEmpty else { return }
-        run()
-    }
 }
 
 /// The phone's Resources list, shown as text: a television cannot open a browser,
