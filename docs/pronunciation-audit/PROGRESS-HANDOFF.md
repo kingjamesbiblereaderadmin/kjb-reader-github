@@ -364,3 +364,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Bade IPA beɪd explicitly approved, 18 occurrences, supersedes original. Initial progress 122/130, remaining eight T–Y words pending confirmation. Regression pending.
 
 - Final eight T–Y IPA readings explicitly approved. Initial listening backtrack 130/130 provisional, not full audit completion. Next reconcile historical approvals, active rules, contextual occurrences and regression. No revoice.
+
+- Historical reconciliation scan: 2671 archive entries, 994 overlap canonical by case-insensitive word, 1677 historical-only (60 respelling entries); 13 older backtrack samples differ from current methods (including repeated Hast); all 8 separate retest ledger entries match. Preserve historical records; do not promote historical-only approvals automatically. Doeth legacy respelling versus canonical original requires runtime precedence review. Latest regression 50449319434 passed; shared/Swift 129 word-IPA pairs match. Next historical-only names and runtime precedence.
