@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2086,
+  "approved_sample_count": 2146,
   "entries": [
     {
       "word": "a",
@@ -21011,6 +21011,546 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Original spelling approved in E batch; estimate verb context only."
+    },
+    {
+      "word": "familiar",
+      "reference": "Leviticus 19:31",
+      "text": "Regard not them that have familiar spirits, neither seek after wizards, to be defiled by them: I am the LORD your God.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "families",
+      "reference": "Genesis 10:5",
+      "text": "By these were the isles of the Gentiles divided in their lands; every one after his tongue, after their families, in their nations.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "family",
+      "reference": "Leviticus 20:5",
+      "text": "Then I will set my face against that man, and against his family, and will cut him off, and all that go a whoring after him, to commit whoredom with Molech, from among their people.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "famine",
+      "reference": "Genesis 12:10",
+      "text": "And there was a famine in the land: and Abram went down into Egypt to sojourn there; for the famine was grievous in the land.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "famished",
+      "reference": "Genesis 41:55",
+      "text": "And when all the land of Egypt was famished, the people cried to Pharaoh for bread: and Pharaoh said unto all the Egyptians, Go unto Joseph; what he saith to you, do.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "famous",
+      "reference": "Numbers 16:2",
+      "text": "And they rose up before Moses, with certain of the children of Israel, two hundred and fifty princes of the assembly, famous in the congregation, men of renown:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fashion",
+      "reference": "Genesis 6:15",
+      "text": "And this is the fashion which thou shalt make it of: The length of the ark shall be three hundred cubits, the breadth of it fifty cubits, and the height of it thirty cubits.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fashioned",
+      "reference": "Exodus 32:4",
+      "text": "And he received them at their hand, and fashioned it with a graving tool, after he had made it a molten calf: and they said, These be thy gods, O Israel, which brought thee up out of the land of Egypt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fasted",
+      "reference": "Judges 20:26",
+      "text": "Then all the children of Israel, and all the people, went up, and came unto the house of God, and wept, and sat there before the LORD, and fasted that day until even, and offered burnt offerings and peace offerings before the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fasten",
+      "reference": "Exodus 28:14",
+      "text": "And two chains of pure gold at the ends; of wreathen work shalt thou make them, and fasten the wreathen chains to the ouches.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fastened",
+      "reference": "Exodus 39:18",
+      "text": "And the two ends of the two wreathen chains they fastened in the two ouches, and put them on the shoulderpieces of the ephod, before it.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fatfleshed",
+      "reference": "Genesis 41:2",
+      "text": "And, behold, there came up out of the river seven well favoured kine and fatfleshed; and they fed in a meadow.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "father",
+      "reference": "Genesis 2:24",
+      "text": "Therefore shall a man leave his father and his mother, and shall cleave unto his wife: and they shall be one flesh.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fatherless",
+      "reference": "Exodus 22:22",
+      "text": "Ye shall not afflict any widow, or fatherless child.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fathers",
+      "reference": "Genesis 15:15",
+      "text": "And thou shalt go to thy fathers in peace; thou shalt be buried in a good old age.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fatlings",
+      "reference": "1 Samuel 15:9",
+      "text": "But Saul and the people spared Agag, and the best of the sheep, and of the oxen, and of the fatlings, and the lambs, and all that was good, and would not utterly destroy them: but every thing that was vile and refuse, that they destroyed utterly.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fatness",
+      "reference": "Genesis 27:28",
+      "text": "Therefore God give thee of the dew of heaven, and the fatness of the earth, and plenty of corn and wine:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fault",
+      "reference": "Exodus 5:16",
+      "text": "There is no straw given unto thy servants, and they say to us, Make brick: and, behold, thy servants are beaten; but the fault is in thine own people.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "faults",
+      "reference": "Genesis 41:9",
+      "text": "Then spake the chief butler unto Pharaoh, saying, I do remember my faults this day:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "favourable",
+      "reference": "Judges 21:22",
+      "text": "And it shall be, when their fathers or their brethren come unto us to complain, that we will say unto them, Be favourable unto them for our sakes: because we reserved not to each man his wife in the war: for ye did not give unto them at this time, that ye should be guilty.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "favoured",
+      "reference": "Genesis 29:17",
+      "text": "Leah was tender eyed; but Rachel was beautiful and well favoured.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fear",
+      "reference": "Genesis 9:2",
+      "text": "And the fear of you and the dread of you shall be upon every beast of the earth, and upon every fowl of the air, upon all that moveth upon the earth, and upon all the fishes of the sea; into your hand are they delivered.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feared",
+      "reference": "Genesis 19:30",
+      "text": "And Lot went up out of Zoar, and dwelt in the mountain, and his two daughters with him; for he feared to dwell in Zoar: and he dwelt in a cave, he and his two daughters.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fearest",
+      "reference": "Genesis 22:12",
+      "text": "And he said, Lay not thine hand upon the lad, neither do thou any thing unto him: for now I know that thou fearest God, seeing thou hast not withheld thy son, thine only son from me.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fearful",
+      "reference": "Exodus 15:11",
+      "text": "Who is like unto thee, O LORD, among the gods? who is like thee, glorious in holiness, fearful in praises, doing wonders?",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fearing",
+      "reference": "Joshua 22:25",
+      "text": "For the LORD hath made Jordan a border between us and you, ye children of Reuben and children of Gad; ye have no part in the LORD: so shall your children make our children cease from fearing the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feast",
+      "reference": "Genesis 19:3",
+      "text": "And he pressed upon them greatly; and they turned in unto him, and entered into his house; and he made them a feast, and did bake unleavened bread, and they did eat.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feasts",
+      "reference": "Leviticus 23:2",
+      "text": "Speak unto the children of Israel, and say unto them, Concerning the feasts of the LORD, which ye shall proclaim to be holy convocations, even these are my feasts.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feathers",
+      "reference": "Leviticus 1:16",
+      "text": "And he shall pluck away his crop with his feathers, and cast it beside the altar on the east part, by the place of the ashes:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feeble",
+      "reference": "Genesis 30:42",
+      "text": "But when the cattle were feeble, he put them not in: so the feebler were Laban's, and the stronger Jacob's.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feebler",
+      "reference": "Genesis 30:42",
+      "text": "But when the cattle were feeble, he put them not in: so the feebler were Laban's, and the stronger Jacob's.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feed",
+      "reference": "Genesis 25:30",
+      "text": "And Esau said to Jacob, Feed me, I pray thee, with that same red pottage; for I am faint: therefore was his name called Edom.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feeding",
+      "reference": "Genesis 37:2",
+      "text": "These are the generations of Jacob. Joseph, being seventeen years old, was feeding the flock with his brethren; and the lad was with the sons of Bilhah, and with the sons of Zilpah, his father's wives: and Joseph brought unto his father their evil report.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feel",
+      "reference": "Genesis 27:12",
+      "text": "My father peradventure will feel me, and I shall seem to him as a deceiver; and I shall bring a curse upon me, and not a blessing.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feet",
+      "reference": "Genesis 18:4",
+      "text": "Let a little water, I pray you, be fetched, and wash your feet, and rest yourselves under the tree:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "feigned",
+      "reference": "1 Samuel 21:13",
+      "text": "And he changed his behaviour before them, and feigned himself mad in their hands, and scrabbled on the doors of the gate, and let his spittle fall down upon his beard.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fellow",
+      "reference": "Genesis 19:9",
+      "text": "And they said, Stand back. And they said again, This one fellow came in to sojourn, and he will needs be a judge: now will we deal worse with thee, than with them. And they pressed sore upon the man, even Lot, and came near to break the door.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fellows",
+      "reference": "Judges 11:37",
+      "text": "And she said unto her father, Let this thing be done for me: let me alone two months, that I may go up and down upon the mountains, and bewail my virginity, I and my fellows.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fellowship",
+      "reference": "Leviticus 6:2",
+      "text": "If a soul sin, and commit a trespass against the LORD, and lie unto his neighbour in that which was delivered him to keep, or in fellowship, or in a thing taken away by violence, or hath deceived his neighbour;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "felt",
+      "reference": "Genesis 27:22",
+      "text": "And Jacob went near unto Isaac his father; and he felt him, and said, The voice is Jacob's voice, but the hands are the hands of Esau.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "female",
+      "reference": "Genesis 1:27",
+      "text": "So God created man in his own image, in the image of God created he him; male and female created he them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fenced",
+      "reference": "Numbers 32:17",
+      "text": "But we ourselves will go ready armed before the children of Israel, until we have brought them unto their place: and our little ones shall dwell in the fenced cities because of the inhabitants of the land.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "ferret",
+      "reference": "Leviticus 11:30",
+      "text": "And the ferret, and the chameleon, and the lizard, and the snail, and the mole.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fetch",
+      "reference": "Genesis 18:5",
+      "text": "And I will fetch a morsel of bread, and comfort ye your hearts; after that ye shall pass on: for therefore are ye come to your servant. And they said, So do, as thou hast said.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fetched",
+      "reference": "Genesis 18:4",
+      "text": "Let a little water, I pray you, be fetched, and wash your feet, and rest yourselves under the tree:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fetcheth",
+      "reference": "Deuteronomy 19:5",
+      "text": "As when a man goeth into the wood with his neighbour to hew wood, and his hand fetcheth a stroke with the axe to cut down the tree, and the head slippeth from the helve, and lighteth upon his neighbour, that he die; he shall flee unto one of those cities, and live:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fetcht",
+      "reference": "Genesis 18:7",
+      "text": "And Abraham ran unto the herd, and fetcht a calf tender and good, and gave it unto a young man; and he hasted to dress it.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fetters",
+      "reference": "Judges 16:21",
+      "text": "But the Philistines took him, and put out his eyes, and brought him down to Gaza, and bound him with fetters of brass; and he did grind in the prison house.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fever",
+      "reference": "Deuteronomy 28:22",
+      "text": "The LORD shall smite thee with a consumption, and with a fever, and with an inflammation, and with an extreme burning, and with the sword, and with blasting, and with mildew; and they shall pursue thee until thou perish.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fewer",
+      "reference": "Numbers 33:54",
+      "text": "And ye shall divide the land by lot for an inheritance among your families: and to the more ye shall give the more inheritance, and to the fewer ye shall give the less inheritance: every man's inheritance shall be in the place where his lot falleth; according to the tribes of your fathers ye shall inherit.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fewest",
+      "reference": "Deuteronomy 7:7",
+      "text": "The LORD did not set his love upon you, nor choose you, because ye were more in number than any people; for ye were the fewest of all people:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fewness",
+      "reference": "Leviticus 25:16",
+      "text": "According to the multitude of years thou shalt increase the price thereof, and according to the fewness of years thou shalt diminish the price of it: for according to the number of the years of the fruits doth he sell unto thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "field",
+      "reference": "Genesis 2:5",
+      "text": "And every plant of the field before it was in the earth, and every herb of the field before it grew: for the LORD God had not caused it to rain upon the earth, and there was not a man to till the ground.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fields",
+      "reference": "Exodus 8:13",
+      "text": "And the LORD did according to the word of Moses; and the frogs died out of the houses, out of the villages, and out of the fields.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fierce",
+      "reference": "Genesis 49:7",
+      "text": "Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob, and scatter them in Israel.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fierceness",
+      "reference": "Deuteronomy 13:17",
+      "text": "And there shall cleave nought of the cursed thing to thine hand: that the LORD may turn from the fierceness of his anger, and shew thee mercy, and have compassion upon thee, and multiply thee, as he hath sworn unto thy fathers;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fiery",
+      "reference": "Numbers 21:6",
+      "text": "And the LORD sent fiery serpents among the people, and they bit the people; and much people of Israel died.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fifteen",
+      "reference": "Genesis 5:10",
+      "text": "And Enos lived after he begat Cainan eight hundred and fifteen years, and begat sons and daughters:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fifteenth",
+      "reference": "Exodus 16:1",
+      "text": "AND they took their journey from Elim, and all the congregation of the children of Israel came unto the wilderness of Sin, which is between Elim and Sinai, on the fifteenth day of the second month after their departing out of the land of Egypt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
+    },
+    {
+      "word": "fifth",
+      "reference": "Genesis 1:23",
+      "text": "And the evening and the morning were the fifth day.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "F batch original spelling approved."
     }
   ],
   "occurrence_review": {
@@ -21050,7 +21590,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 276,
-  "approved_original_sample_count": 1810,
+  "approved_original_sample_count": 1870,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
