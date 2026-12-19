@@ -802,11 +802,7 @@ private struct TVReader: View {
     @State private var transitionEdge: Edge = .trailing
 
     private var pageTransition: AnyTransition {
-        let exitEdge: Edge = transitionEdge == .trailing ? .leading : .trailing
-        return .asymmetric(
-            insertion: .move(edge: transitionEdge).combined(with: .opacity),
-            removal: .move(edge: exitEdge).combined(with: .opacity)
-        )
+        .opacity
     }
     /// Owner 2026-12-04: true while the reader is landing on a chapter that will
     /// start speaking by itself, so verse 1 never flashes as selected.
@@ -930,7 +926,7 @@ private struct TVReader: View {
             if testamentPage {
                 TVTestamentPageView(key: testamentPageKey, autoPlay: testamentPageAutoPlay) { next, play in
                     transitionEdge = .trailing
-                    withAnimation(.easeInOut(duration: 0.38)) {
+                    withAnimation(.easeInOut(duration: 0.35)) {
                         place = next
                         resumeAfterPage = play
                         testamentPageAutoPlay = false
@@ -949,9 +945,7 @@ private struct TVReader: View {
                     ZStack {
                         chapter
                             .id("\(place.abbr)-\(place.chapter)")
-                            .transition(reduceMotion ? .opacity : .asymmetric(
-                                insertion: .offset(x: transitionEdge == .trailing ? 44 : -44, y: 0).combined(with: .opacity),
-                                removal: .opacity))
+                            .transition(.opacity)
                     }
                     .clipped()
                     .zIndex(1)
@@ -1342,7 +1336,7 @@ private struct TVReader: View {
                             testamentPageAutoPlay = false
                             resumeAfterPage = false
                             transitionEdge = .leading
-                            withAnimation(.easeInOut(duration: 0.38)) {
+                            withAnimation(.easeInOut(duration: 0.35)) {
                                 testamentPage = true
                             }
                         } label: {
@@ -1364,13 +1358,13 @@ private struct TVReader: View {
                                 testamentPageAutoPlay = false
                                 resumeAfterPage = false
                                 transitionEdge = .leading
-                                withAnimation(.easeInOut(duration: 0.38)) {
+                                withAnimation(.easeInOut(duration: 0.35)) {
                                     testamentPage = true
                                 }
                                 return
                             }
                             transitionEdge = .leading
-                            withAnimation(.easeInOut(duration: 0.34)) {
+                            withAnimation(.easeInOut(duration: 0.35)) {
                                 place = previous
                                 focusedVerse = nil
                             }
@@ -1387,7 +1381,7 @@ private struct TVReader: View {
                             autoPlayUsed = true
                             speech.stop()
                             transitionEdge = .trailing
-                            withAnimation(.easeInOut(duration: 0.34)) {
+                            withAnimation(.easeInOut(duration: 0.35)) {
                                 place = next
                                 focusedVerse = nil
                             }
@@ -1652,7 +1646,7 @@ private struct TVReader: View {
                 testamentPageKey = "new"
                 testamentPageAutoPlay = true
                 transitionEdge = .trailing
-                withAnimation(.easeInOut(duration: 0.38)) {
+                withAnimation(.easeInOut(duration: 0.35)) {
                     testamentPage = true
                 }
                 return
@@ -1660,7 +1654,7 @@ private struct TVReader: View {
             guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
             transitionEdge = .trailing
-            withAnimation(.easeInOut(duration: sameBook ? 0.36 : 0.55)) {
+            withAnimation(.easeInOut(duration: 0.35)) {
                 place = next
             }
             listen(from: nil, announceBook: !sameBook)
