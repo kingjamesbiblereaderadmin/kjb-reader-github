@@ -7408,7 +7408,8 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": "https://en.wiktionary.org/wiki/arches#English",
+      "approval_note": "December 19 retest: IPA retained; all 15 occurrences across 12 Ezekiel 40 verses classified as architectural plural noun."
     },
     {
       "word": "bestir",
