@@ -45,8 +45,12 @@ jobs:
                           sense='verb' if ref=='2CO:12:19' else 'noun'
                       if w=='lead' and ref=='EXO:15:10':
                           sense='metal'
-                      if w=='refuse' and ref in ('1SA:15:9','LAM:3:45','AMO:8:6'):
-                          sense='waste noun'
+                      if w=='refuse':
+                          sense='waste or worthless material' if ref in ('1SA:15:9','LAM:3:45','AMO:8:6') else 'reject or decline'
+                      if w in ('desert','deserts'):
+                          sense='recompense' if ref in ('PSA:28:4','EZK:7:27') else 'wilderness'
+                      if w in ('tear','tears'):
+                          sense='rip or rend' if w=='tear' else 'fluid from crying'
                       status='proposed-context' if sense else 'unresolved'
                       counts[status]+=1
                       words[w]+=1
