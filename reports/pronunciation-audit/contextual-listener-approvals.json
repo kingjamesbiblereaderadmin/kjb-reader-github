@@ -464,14 +464,14 @@
       "reference": "Luke 14:16",
       "text": "A certain man made a great supper, and bade many.",
       "context": "past tense of bid; listener selected modern first option",
-      "ipa": null,
+      "ipa": "beɪd",
       "source": "https://en.wiktionary.org/wiki/bade",
       "rejected_alternative": "bæd",
       "ipa_note": "Both listed by Wiktionary; user selected beɪd only.",
-      "method": "original-spelling",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "approval_note": "Fast batch 1 original approved; supersedes IPA."
+      "approval_note": "Explicit IPA retest approval; supersedes original."
     },
     {
       "word": "blessed",
@@ -16931,8 +16931,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 153,
-  "approved_original_sample_count": 1479,
+  "approved_ipa_sample_count": 154,
+  "approved_original_sample_count": 1478,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
