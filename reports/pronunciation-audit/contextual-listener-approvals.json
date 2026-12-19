@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1865,
+  "approved_sample_count": 1898,
   "entries": [
     {
       "word": "a",
@@ -19013,6 +19013,270 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "C group 3 contextual approval"
+    },
+    {
+      "word": "caught",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "caul",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cauls",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cause",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "caused",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "causeless",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "causes",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "causest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "causeth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "causeway",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "causing",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cave",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cave's",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "caves",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cease",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "ceased",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "ceasing",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cedar",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cedars",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "celebrate",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "celestial",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "cellars",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "censer",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "censers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "centurion",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "centurion's",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "centurions",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "ceremonies",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "certain",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "certainly",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "certainty",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "certified",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
+    },
+    {
+      "word": "certify",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 4 contextual approval"
     }
   ],
   "occurrence_review": {
@@ -19052,7 +19316,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 166,
-  "approved_original_sample_count": 1699,
+  "approved_original_sample_count": 1732,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],

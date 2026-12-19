@@ -35,8 +35,24 @@ const woman = '(?:the woman(?: of Samaria)?|she|Mary(?: Magdalene)?|Martha|Ruth|
 const matches = (subject: string) => new RegExp('(?:^|[;:.]\\s+)(?:(?:and|then|but|so|now) )?(?:'+subject+' '+verb+'|'+verb+' '+subject+')(?: (?:unto|to|with|in|out of) [^,;:]{1,65})?[,;:]$','i');
 const divineLead = matches(divine);
 const womanLead = matches(woman);
-function speaker(lead: string): Role {
-  if (divineLead.test(lead) || /^(?:(?:for|and) )?thus saith the Lord(?: God)?(?: of hosts)?[,;:]$/i.test(lead)) return 'divine';
+// Identify the immediate speaker separately from the source of a message.
+// A prophet quoting a formula or a participant retelling an encounter keeps
+// the floor. A human master in a parable is not a divine introduction.
+export function lordSpeechKind(lead: string, ref = ''): 'reported' | 'human' | 'direct' | '' {
+  const key = ref.split(':').slice(0,3).join(':');
+  if (/\bthus saith the Lord\b[^,;:]*[,;:]$/i.test(lead)) return 'reported';
+  if (/\b(?:the lord (?:answered|said|saith|spake|cried)|(?:answered|said|saith|spake|cried) the lord)\b/.test(lead)
+      || (['LUK:14:23','LUK:20:13'].includes(key) && /\bthe lord\b/i.test(lead))) return 'human';
+  if (/\bthe Lord said (?:unto|to) (?:me|us)[,;:]$/i.test(lead)
+      || (key === 'GEN:31:29' && /\bsaying,$/i.test(lead))
+      || (key === 'GEN:32:9' && /\bsaidst unto me,$/i.test(lead))
+      || (key === 'GEN:32:12' && /\bthou saidst,$/i.test(lead))) return 'reported';
+  return divineLead.test(lead) ? 'direct' : '';
+}
+function speaker(lead: string, ref: string): Role {
+  const kind = lordSpeechKind(lead, ref);
+  if (kind === 'direct') return 'divine';
+  if (kind === 'reported' || kind === 'human') return 'dialogue';
   if (womanLead.test(lead) || /^and Hannah prayed, and said,$/i.test(lead)) return 'woman';
   return /\b(?:said|saith|saying|answered|cried)[,:]$/i.test(lead) ? 'dialogue' : '';
 }
@@ -104,10 +120,10 @@ RUT:4 14=6 15 17=10-17
 2KI:6 26=19 29
 2KI:9 31=10
 2KI:11 14=43
-2KI:22 15=5-12
+2KI:22 15=5 16-19 20=0-35
 2CH:9 6-8
 2CH:23 13=57
-2CH:34 23=4-11
+2CH:34 23=4 24-27 28=0-40
 EST:4 11 16
 EST:5 8
 EST:7 3=7 4
@@ -151,8 +167,62 @@ function contextualRanges(text: string, ref: string) {
   return entry.map(([from,to=words.length])=>[words[from]?.index ?? text.length,words[to]?.index ?? text.length]);
 }
 
+// Zero-based starts in the complete verse, excluding pilcrows. The first
+// number is the expected word count. Never apply verse offsets to fragments.
+// JesusQuoted identifies Jesus as the source while Paul is recounting events.
+type SpeakerName = 'narrator' | 'God' | 'Jesus' | 'JesusQuoted' | 'Paul' | 'Saul' | 'Ananias';
+const reviewed: Record<string, [number, ...[number, SpeakerName][]]> = {
+  'ACT:9:4': [19, [0, 'narrator'], [13, 'Jesus']],
+  'ACT:9:5': [27, [0, 'narrator'], [3, 'Saul'], [7, 'narrator'], [11, 'Jesus']],
+  'ACT:9:6': [36, [0, 'narrator'], [6, 'Saul'], [14, 'narrator'], [20, 'Jesus']],
+  'ACT:9:10': [28, [0, 'narrator'], [19, 'Jesus'], [20, 'narrator'], [23, 'Ananias']],
+  'ACT:9:11': [33, [0, 'narrator'], [6, 'Jesus']],
+  'ACT:9:12': [24, [0, 'Jesus']],
+  'ACT:9:13': [23, [0, 'narrator'], [3, 'Ananias']],
+  'ACT:9:14': [17, [0, 'Ananias']],
+  'ACT:9:15': [31, [0, 'narrator'], [6, 'Jesus']],
+  'ACT:9:16': [15, [0, 'Jesus']],
+  'ACT:22:7': [19, [0, 'Paul'], [13, 'JesusQuoted']],
+  'ACT:22:8': [20, [0, 'Paul'], [12, 'JesusQuoted']],
+  'ACT:22:10': [36, [0, 'Paul'], [14, 'JesusQuoted']],
+  'ACT:22:18': [24, [0, 'Paul'], [6, 'JesusQuoted']],
+  'ACT:22:21': [16, [0, 'Paul'], [5, 'JesusQuoted']],
+  'ACT:26:14': [38, [0, 'Paul'], [22, 'JesusQuoted']],
+  'ACT:26:15': [16, [0, 'Paul'], [10, 'JesusQuoted']],
+  'ACT:26:16': [44, [0, 'JesusQuoted']],
+  'ACT:26:17': [15, [0, 'JesusQuoted']],
+  'ACT:26:18': [40, [0, 'JesusQuoted']],
+  'GEN:2:16': [18, [0, 'narrator'], [8, 'God']],
+  'GEN:3:9': [14, [0, 'narrator'], [11, 'God']],
+  'GEN:12:1': [30, [0, 'narrator'], [7, 'God']],
+  'GEN:12:7': [29, [0, 'narrator'], [8, 'God'], [16, 'narrator']],
+  'GEN:13:14': [33, [0, 'narrator'], [13, 'God']],
+  'GEN:15:1': [27, [0, 'narrator'], [15, 'God']],
+  'GEN:15:4': [32, [0, 'narrator'], [11, 'God']],
+  'GEN:15:18': [32, [0, 'narrator'], [12, 'God']],
+  'GEN:17:1': [30, [0, 'narrator'], [18, 'God']],
+  'GEN:26:2': [23, [0, 'narrator'], [8, 'God']],
+  'GEN:26:24': [39, [0, 'narrator'], [11, 'God']],
+  'GEN:28:13': [38, [0, 'narrator'], [9, 'God']],
+  'GEN:31:24': [28, [0, 'narrator'], [16, 'God']],
+};
+export function reviewedSpeech(text: string, ref: string) {
+  const record = reviewed[ref.split(':').slice(0,3).join(':')];
+  if (!record) return [];
+  const [count,...starts] = record;
+  const words = [...text.matchAll(/[^\s¶]+/g)];
+  if (words.length !== count) return [];
+  return starts.map(([index, name], i) => ({
+    start: words[index].index!,
+    end: words[starts[i+1]?.[0]]?.index ?? text.length,
+    speaker: name === 'JesusQuoted' ? 'Jesus' : name,
+    delivery: name === 'JesusQuoted' ? 'Paul' : name,
+  }));
+}
+
 export function verseTone(text: string, ref = '') {
   const spans: {start:number, end:number, cue:string, role:Role, attributes:string}[] = [];
+  const speakers = reviewedSpeech(text, ref);
   const assigned = contextualRanges(text,ref);
   let prior: Role = '';
   for (const m of text.matchAll(/[^.!?]+[.!?]*|[.!?]+/g)) {
@@ -170,7 +240,7 @@ export function verseTone(text: string, ref = '') {
       const next = sep.index! + sep[0].length;
       const lead = sentence.slice(0,next).trimEnd();
       const rest = sentence.slice(next);
-      const role = speaker(lead);
+      const role = speaker(lead, ref);
       if (role === 'woman' && /^(?:saying|and said), /i.test(rest)) {
         boundaries.set(next + rest.indexOf(',') + 2, role);
         continue;
@@ -186,6 +256,10 @@ export function verseTone(text: string, ref = '') {
         boundaries.set(next,[...boundaries.values()].at(-1) || '');
     }
     prior = [...boundaries.values()].at(-1) || '';
+    for (const span of speakers) {
+      const cut = span.start - offset;
+      if (cut > 0 && cut < sentence.length) boundaries.set(cut, '');
+    }
     for (const pair of assigned ?? []) {
       for (const cut of pair) {
         const index = cut - offset;
@@ -201,6 +275,11 @@ export function verseTone(text: string, ref = '') {
       if (assigned) {
         if (assigned.some(([a,b])=>offset+start>=a && offset+start<b)) role = 'woman';
         else if (role === 'woman') role = '';
+      }
+      const speakerSpan = speakers.find(s => s.start <= offset+start && offset+start < s.end);
+      if (speakerSpan) {
+        const by = speakerSpan.delivery;
+        role = by === 'narrator' ? '' : by === 'Jesus' || by === 'God' ? 'divine' : 'dialogue';
       }
       const question = /\?[!?]*$/.test(part);
       const line = part.replace(/^[\s"'(]+/, '');
@@ -251,3 +330,4 @@ export function verseTone(text: string, ref = '') {
   }
   return spans;
 }
+
