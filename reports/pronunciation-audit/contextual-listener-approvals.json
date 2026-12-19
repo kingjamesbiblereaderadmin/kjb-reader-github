@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1779,
+  "approved_sample_count": 1804,
   "entries": [
     {
       "word": "a",
@@ -18325,6 +18325,206 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 5 contextual backtrack approval"
+    },
+    {
+      "word": "cab",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "cabins",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "cage",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "cake",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "cakes",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calamities",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calamity",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calamus",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "caldron",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "caldrons",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calkers",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "call",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "called",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calledst",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "callest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calling",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "calm",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "came",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camel",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camels",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camp",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camped",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camphire",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
+    },
+    {
+      "word": "camps",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "C group 1 contextual backtrack approval"
     }
   ],
   "occurrence_review": {
