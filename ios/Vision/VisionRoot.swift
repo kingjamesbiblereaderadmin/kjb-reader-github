@@ -922,6 +922,10 @@ struct VisionReader: View {
             // rather than floating over it, so no verse ever passes under it.
             VStack(spacing: 0) {
                 controls
+                    .transaction { transaction in
+                        transaction.animation = nil
+                        transaction.disablesAnimations = true
+                    }
                 // Keep the Psalm 119 title outside the scrolling area. Each
                 // printed stanza now lands directly beneath the chapter number.
                 if isPsalm119 { chapterHeading }
