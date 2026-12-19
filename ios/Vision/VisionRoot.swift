@@ -7,6 +7,7 @@ import SwiftUI
 /// the same way the phone draws them.
 struct VisionRoot: View {
     @EnvironmentObject var store: BibleStore
+    @EnvironmentObject private var speech: SpeechController
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
@@ -31,43 +32,43 @@ struct VisionRoot: View {
                     List {
                         // Keep menu actions above the books so they are found first.
                         Section("Menu") {
-                            Button { page = .gospel } label: {
+                            Button { speech.pauseForVisionMenu(); page = .gospel } label: {
                                 Text("Gospel").visionTap()
                             }
                                 .keyboardShortcut("g", modifiers: .command)
-                            Button { page = .resources } label: {
+                            Button { speech.pauseForVisionMenu(); page = .resources } label: {
                                 Text("Resources").visionTap()
                             }
                                 .keyboardShortcut("r", modifiers: .command)
-                            Button { page = .search } label: {
+                            Button { speech.pauseForVisionMenu(); page = .search } label: {
                                 Text("Search").visionTap()
                             }
                                 .keyboardShortcut("f", modifiers: .command)
-                            Button { page = .about } label: {
+                            Button { speech.pauseForVisionMenu(); page = .about } label: {
                                 Text("About").visionTap()
                             }
                                 .keyboardShortcut("i", modifiers: .command)
-                            Button { page = .text } label: {
+                            Button { speech.pauseForVisionMenu(); page = .text } label: {
                                 Text("Font Settings").visionTap()
                             }
                                 .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
-                            Button { book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                            Button { speech.pauseForVisionMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page").visionTap()
                             }
                             ForEach(store.books.filter { $0.ot }) { b in
-                                Button { testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
+                                Button { speech.pauseForVisionMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
                                     Text(b.name).lineLimit(1).visionTap()
                                 }
                             }
                         }
                         Section("New Testament") {
-                            Button { book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                            Button { speech.pauseForVisionMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page").visionTap()
                             }
                             ForEach(store.books.filter { !$0.ot }) { b in
-                                Button { testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
+                                Button { speech.pauseForVisionMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
                                     Text(b.name).lineLimit(1).visionTap()
                                 }
                             }
@@ -102,6 +103,7 @@ struct VisionRoot: View {
                         VisionReader(place: place,
                                      menuOpen: page != nil,
                                      chapters: {
+                            speech.pauseForVisionMenu()
                             self.book = store.book(place.abbr)
                         },
                                      openTestament: { key in
@@ -441,7 +443,7 @@ struct VisionTestamentView: View {
         }
         .onChange(of: menuOpen) { opened in
 
-            if opened && speech.playing { speech.toggle() }
+            if opened { speech.pauseForVisionMenu() }
 
         }
 
@@ -862,7 +864,7 @@ struct VisionReader: View {
             .onChange(of: faceRaw) { _ in textCache.values.removeAll() }
             .onChange(of: menuOpen) { opened in
 
-                if opened && speech.playing { speech.toggle() }
+                if opened { speech.pauseForVisionMenu() }
 
             }
 
