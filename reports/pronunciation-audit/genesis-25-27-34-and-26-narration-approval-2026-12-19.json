@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-19",
+  "status": "listener-approved",
+  "method": "Contextual pronunciation tests only going forward; two chapter narration review target",
+  "chapters": [
+    {
+      "chapter": 25,
+      "range": "27–34",
+      "decisions": [
+        [
+          "27–28",
+          "Ryan",
+          "Descriptive, contrasting"
+        ],
+        [
+          "29",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "30",
+          "Ryan → Thomas Esau → Ryan",
+          "Weary, pleading"
+        ],
+        [
+          "31",
+          "Ryan → Thomas Jacob",
+          "Deliberate, bargaining"
+        ],
+        [
+          "32",
+          "Ryan → Thomas Esau",
+          "Desperate, dismissive"
+        ],
+        [
+          "33",
+          "Ryan → Thomas Jacob → Ryan",
+          "Firm, insistent"
+        ],
+        [
+          "34",
+          "Ryan",
+          "Narrative, solemn"
+        ]
+      ]
+    },
+    {
+      "chapter": 26,
+      "range": "1–35",
+      "decisions": [
+        [
+          "1",
+          "Ryan",
+          "Historical"
+        ],
+        [
+          "2",
+          "Ryan → Elliot",
+          "Authoritative"
+        ],
+        [
+          "3–5",
+          "Elliot",
+          "Reassuring"
+        ],
+        [
+          "6",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "7",
+          "Ryan → Thomas → Ryan → Thomas → Ryan → Thomas",
+          "Guarded, fearful; hypothetical quote She is my wife unresolved"
+        ],
+        [
+          "8",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "9",
+          "Ryan → Thomas Abimelech → Ryan → Thomas Isaac",
+          "Reproachful, defensive"
+        ],
+        [
+          "10",
+          "Ryan → Thomas Abimelech",
+          "Reproachful"
+        ],
+        [
+          "11",
+          "Ryan → Thomas Abimelech",
+          "Commanding"
+        ],
+        [
+          "12–15",
+          "Ryan",
+          "Prosperity followed by envy"
+        ],
+        [
+          "16",
+          "Ryan → Thomas Abimelech",
+          "Firm, dismissive"
+        ],
+        [
+          "17–19",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "20",
+          "Ryan → Thomas herdmen → Ryan",
+          "Contentious"
+        ],
+        [
+          "21",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "22",
+          "Ryan → Thomas Isaac",
+          "Relieved, thankful"
+        ],
+        [
+          "23",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "24",
+          "Ryan → Elliot",
+          "Reassuring, solemn"
+        ],
+        [
+          "25",
+          "Ryan",
+          "Reverent"
+        ],
+        [
+          "26",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "27",
+          "Ryan → Thomas Isaac",
+          "Questioning, reproachful"
+        ],
+        [
+          "28",
+          "Ryan → Thomas",
+          "Diplomatic"
+        ],
+        [
+          "29",
+          "Thomas",
+          "Conciliatory"
+        ],
+        [
+          "30–31",
+          "Ryan",
+          "Warm, reconciliatory"
+        ],
+        [
+          "32",
+          "Ryan → Thomas servants",
+          "Pleased, reporting"
+        ],
+        [
+          "33",
+          "Ryan",
+          "Narrative"
+        ],
+        [
+          "34–35",
+          "Ryan",
+          "Factual then sorrowful"
+        ]
+      ]
+    }
+  ],
+  "pending": [
+    "Genesis 25:1–11 explicit approval",
+    "Genesis 26:7 hypothetical quote specific speaker decision"
+  ],
+  "runtime_integration": false,
+  "production_revoicing": false,
+  "pce_independently_verified": false
+}
