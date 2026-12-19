@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2499,
+  "approved_sample_count": 2503,
   "entries": [
     {
       "word": "a",
@@ -24729,6 +24729,42 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "decrease",
+      "reference": "Psalm 107:38",
+      "text": "And suffereth not their cattle to decrease.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "convert",
+      "reference": "Isaiah 6:10",
+      "text": "And understand with their heart, and convert, and be healed.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "confound",
+      "reference": "Jeremiah 1:17",
+      "text": "Be not dismayed at their faces, lest I confound thee before them.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "afflict",
+      "reference": "Lamentations 3:33",
+      "text": "For he doth not afflict willingly nor grieve the children of men.",
+      "context": "verb",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -24768,7 +24804,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2221,
+  "approved_original_sample_count": 2225,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
