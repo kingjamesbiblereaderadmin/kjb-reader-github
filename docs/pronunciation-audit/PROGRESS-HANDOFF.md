@@ -362,3 +362,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Tithe family group 3 voiced TH explicitly approved (40 occurrences). Bade IPA retest pending; remaining T–Y approvals not inferred.
 
 - Bade IPA beɪd explicitly approved, 18 occurrences, supersedes original. Initial progress 122/130, remaining eight T–Y words pending confirmation. Regression pending.
+
+- Final eight T–Y IPA readings explicitly approved. Initial listening backtrack 130/130 provisional, not full audit completion. Next reconcile historical approvals, active rules, contextual occurrences and regression. No revoice.
