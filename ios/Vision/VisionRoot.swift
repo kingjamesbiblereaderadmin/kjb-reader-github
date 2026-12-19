@@ -7,7 +7,6 @@ import SwiftUI
 /// the same way the phone draws them.
 struct VisionRoot: View {
     @EnvironmentObject var store: BibleStore
-    @EnvironmentObject private var speech: SpeechController
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
@@ -32,23 +31,23 @@ struct VisionRoot: View {
                     List {
                         // Keep menu actions above the books so they are found first.
                         Section("Menu") {
-                            Button { if speech.playing { speech.toggle() }; page = .gospel } label: {
+                            Button { page = .gospel } label: {
                                 Text("Gospel").visionTap()
                             }
                                 .keyboardShortcut("g", modifiers: .command)
-                            Button { if speech.playing { speech.toggle() }; page = .resources } label: {
+                            Button { page = .resources } label: {
                                 Text("Resources").visionTap()
                             }
                                 .keyboardShortcut("r", modifiers: .command)
-                            Button { if speech.playing { speech.toggle() }; page = .search } label: {
+                            Button { page = .search } label: {
                                 Text("Search").visionTap()
                             }
                                 .keyboardShortcut("f", modifiers: .command)
-                            Button { if speech.playing { speech.toggle() }; page = .about } label: {
+                            Button { page = .about } label: {
                                 Text("About").visionTap()
                             }
                                 .keyboardShortcut("i", modifiers: .command)
-                            Button { if speech.playing { speech.toggle() }; page = .text } label: {
+                            Button { page = .text } label: {
                                 Text("Font Settings").visionTap()
                             }
                                 .keyboardShortcut(",", modifiers: .command)
@@ -89,6 +88,7 @@ struct VisionRoot: View {
                         }, close: { self.book = nil })
                     } else if let key = testament {
                         VisionTestamentView(key: key,
+                                            menuOpen: page != nil,
                                             carryOn: testamentCarry,
                                             carryDone: { testamentCarry = false },
                                             close: { testament = nil },
@@ -100,6 +100,7 @@ struct VisionRoot: View {
                                             })
                     } else {
                         VisionReader(place: place,
+                                     menuOpen: page != nil,
                                      chapters: {
                             self.book = store.book(place.abbr)
                         },
@@ -366,6 +367,7 @@ struct VisionSearchView: View {
 /// Matthew, read aloud line by line and followed as it is read.
 struct VisionTestamentView: View {
     let key: String
+    var menuOpen = false
     /// Owner 2026-12-05: whether the reading was handed to this page.
     var carryOn: Bool = false
     var carryDone: () -> Void = {}
@@ -437,6 +439,12 @@ struct VisionTestamentView: View {
                 if !speech.active { read() }
             }
         }
+        .onChange(of: menuOpen) { opened in
+
+            if opened && speech.playing { speech.toggle() }
+
+        }
+
         .onDisappear { speech.stop() }
     }
 
@@ -554,6 +562,7 @@ struct VisionReader: View {
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject var speech: SpeechController
     @State var place: Place
+    var menuOpen = false
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -851,6 +860,12 @@ struct VisionReader: View {
             }
             .onChange(of: fontStep) { _ in textCache.values.removeAll() }
             .onChange(of: faceRaw) { _ in textCache.values.removeAll() }
+            .onChange(of: menuOpen) { opened in
+
+                if opened && speech.playing { speech.toggle() }
+
+            }
+
             .onDisappear { speech.stop() }
             .onAppear { speed = min(4, max(1, speed)) }
             .toolbar {
@@ -1357,8 +1372,9 @@ private struct VisionTap: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: 44)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
+            .hoverEffect(.highlight)
     }
 }
 
