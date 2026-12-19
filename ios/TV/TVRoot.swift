@@ -714,7 +714,7 @@ private struct TVLineWash: TextRenderer {
             if !lit, position < Double(before) || index == lines.count - 1 {
                 lit = true
                 context.fill(
-                    Path(roundedRect: line.typographicBounds.rect, cornerRadius: 5),
+                    Path(roundedRect: line.typographicBounds.rect.insetBy(dx: -5, dy: -2), cornerRadius: 5),
                     with: .color(Color.accentColor.opacity(0.35))
                 )
             }
@@ -1095,7 +1095,7 @@ private struct TVReader: View {
                                 RoundedRectangle(cornerRadius: 8)
                                     .fill(focusedBlock == "end" ? Color.white.opacity(0.12) : Color.clear)
                             )
-                            .focusable(true)
+                            .focusable(!speech.playing)
                             .focused($focusedBlock, equals: "end")
                             .modifier(SpeakingGlow(on: speech.spoken == .endLine(0)))
                             // Owner 2026-12-05: the page can find the closing
@@ -1113,7 +1113,7 @@ private struct TVReader: View {
                                 RoundedRectangle(cornerRadius: 8)
                                     .fill(focusedBlock == "marker" ? Color.white.opacity(0.12) : Color.clear)
                             )
-                            .focusable(true)
+                            .focusable(!speech.playing)
                             .focused($focusedBlock, equals: "marker")
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
                             // Owner 2026-12-05: the page can find the closing
@@ -1380,7 +1380,11 @@ private struct TVReader: View {
 
                 playerPanel("Listen") {
                     Button {
-                        if speech.active { speech.toggle() } else { listen(from: focusedVerse) }
+                        let startVerse = focusedVerse
+                        focusedVerse = nil
+                        focusedBlock = nil
+                        focusedControl = "listen-play"
+                        if speech.active { speech.toggle() } else { listen(from: startVerse) }
                     } label: {
                         Label(speech.playing ? "Pause" : "Play",
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
@@ -1543,7 +1547,7 @@ private struct TVReader: View {
         // above it. It is applied outside the highlight, so the wash covers the
         // words and never the empty space above a paragraph.
         .padding(.top, verse.startsParagraph ? 20 : 0)
-        .focusable(true)
+        .focusable(!speech.playing)
         .focused($focusedVerse, equals: verse.n)
         // Owner 2026-12-05: the row reports where it sits on the page, so the
         // reader knows whether the verse being read is already in view.
