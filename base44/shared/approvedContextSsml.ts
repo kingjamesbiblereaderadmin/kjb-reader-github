@@ -473,6 +473,8 @@ export const APPROVED_IPA_RULES = [
 {"word":"bade","ipa":"beɪd","before":"","after":""},
 {"word":"doeth","ipa":"ˈduːɪθ","before":"","after":""},
 {"word":"cometh","ipa":"ˈkʌmɪθ","before":"","after":""},
+  {"word":"tabret","ipa":"ˈtæbrɪt","before":"","after":""},
+  {"word":"tabrets","ipa":"ˈtæbrɪts","before":"","after":""},
 {"word":"jubile","ipa":"ˈdʒuːbɪliː","before":"","after":""},
 {"word":"hallowed","ipa":"ˈhæləʊd","before":"","after":""},
 {"word":"ewe","ipa":"juː","before":"","after":""},
