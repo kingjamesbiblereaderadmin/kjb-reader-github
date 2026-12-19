@@ -761,13 +761,10 @@ struct VisionReader: View {
                 proxy.scrollTo("chapter-top")
             case .front:
                 proxy.scrollTo("chapter-subscript")
-            case .heading(let number), .verse(let number):
-                if let frame = viewport.rows[number], pageHeight > 0 {
-                    if frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-                    if frame.height > pageHeight, frame.minY <= 1, frame.maxY > 0,
-                       speech.spoken == .verse(number) { return }
-                }
-                proxy.scrollTo(number, anchor: .top)
+            case .heading(let number):
+                reveal(number, frame: viewport.rows[-number], proxy: proxy)
+            case .verse(let number):
+                reveal(number, frame: viewport.rows[number], proxy: proxy)
             case .endLine(let index):
                 proxy.scrollTo("colophon-\(index)")
             case .end:
@@ -775,6 +772,22 @@ struct VisionReader: View {
             default: break
             }
         }
+    }
+
+    private func reveal(_ number: Int, frame: CGRect?, proxy: ScrollViewProxy) {
+        if let frame, pageHeight > 0 {
+            // Ignore paragraph spacing and the stanza above the verse. Neither
+            // should move a line that is already visible in the reading area.
+            if frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
+            if frame.height > pageHeight {
+                if frame.minY < pageHeight, frame.maxY > 0 { return }
+                proxy.scrollTo(number, anchor: .top)
+                return
+            }
+        }
+        // A lazy row may not have published its frame yet. Let ScrollView
+        // reveal the minimum needed instead of forcing a jump to the top.
+        proxy.scrollTo(number)
     }
 
     private var isPsalm119: Bool { place.abbr == "PSA" && place.chapter == 119 }
@@ -849,12 +862,6 @@ struct VisionReader: View {
                         .padding(.top, verse.startsParagraph ? 14 : 0)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .id(verse.n)
-                        .background(
-                            GeometryReader { g in
-                                Color.clear.preference(key: PageRows.self,
-                                                       value: [verse.n: g.frame(in: .named("page"))])
-                            }
-                        )
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
@@ -1566,17 +1573,32 @@ private struct VisionVerseRow: View, Equatable {
                     .frame(maxWidth: .infinity)
                     .background(RoundedRectangle(cornerRadius: 6)
                         .fill(headingActive ? Color.accentColor.opacity(0.30) : Color.clear))
+                    .background(measure(-number))
             }
-            if verseActive {
-                if #available(visionOS 2.0, *) {
-                    VisionSpokenVerse(text: text, meter: meter,
-                                      prefixCount: String(number).count + 1)
-                } else {
-                    Text(text).background(Color.accentColor.opacity(0.28))
+            // Keep the same layout and accessibility text across speech cues.
+            // The highlight renderer draws over that footprint without sizing the row.
+            Text(text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .opacity(verseActive ? 0 : 1)
+                .overlay(alignment: .topLeading) {
+                    if verseActive {
+                        if #available(visionOS 2.0, *) {
+                            VisionSpokenVerse(text: text, meter: meter,
+                                              prefixCount: String(number).count + 1)
+                        } else {
+                            Text(text).background(Color.accentColor.opacity(0.28))
+                        }
+                    }
                 }
-            } else {
-                Text(text)
-            }
+                .background(measure(number))
+        }
+    }
+
+    // Verse numbers are positive. Negative keys identify the matching heading.
+    private func measure(_ key: Int) -> some View {
+        GeometryReader { g in
+            Color.clear.preference(key: PageRows.self,
+                                   value: [key: g.frame(in: .named("page"))])
         }
     }
 }
