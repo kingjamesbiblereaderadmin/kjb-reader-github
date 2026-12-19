@@ -340,3 +340,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Scan all occurrences and classify contextual pronunciation distinctions; show representative contexts and all distinct readings. Track listening progress separately from runtime and source verification.
 - Current: batch 4 approved, wilderness plural deserts IPA added, latest commit 874b80ec23e77928618b5543016a2153c3b754b8; regression pending at last report. Batch 5 esteemeth needs correction; esteem/esteemed/estimation conflicting approvals, Gomorrha missing canonical approval. Other batch 5 readings user said next, retain prior methods. Batch 2 reconciliation and legacy calve bypass conflict remain outstanding. Listening count previously 76/130, provisional until batch 5 resolved. No revoicing.
 - Update this handoff after each batch and before switching conversations; record pending tests, exact approvals, commit IDs and regression results.
+
+- Latest: Esteemeth original approved for all four occurrences, shared/Swift/baseline/canonical updated; regression pending. Batch 4 regression 50447110296 passed. Batch 5 conflicting approvals remain to resolve.
