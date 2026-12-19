@@ -183,12 +183,26 @@ enum Pronunciation {
     /// Apply approved phonemes first, preserving cue ranges.
     /// The possessive handling matches the shared p10 recorder.
     static func pinPrepared(_ text: String, includeLegacyIPA: Bool = true) -> NSAttributedString {
-        guard !naturalDeviceSpeech else { return NSAttributedString(string: text) }
         let attributed = NSMutableAttributedString(string: text)
         let ns = text as NSString
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
+            if naturalDeviceSpeech {
+                guard word == "trieth" || word == "bow" else { continue }
+                let before = ns.substring(to: match.range.location)
+                let after = ns.substring(from: NSMaxRange(match.range))
+                let reading = word == "trieth" ? "ˈtraɪəθ" :
+                    rulesByWord[word]?.first { rule in
+                        (!rule.before.isEmpty || !rule.after.isEmpty)
+                        && (rule.before.isEmpty || before.range(of: rule.before, options: [.regularExpression, .caseInsensitive]) != nil)
+                        && (rule.after.isEmpty || after.range(of: rule.after, options: [.regularExpression, .caseInsensitive]) != nil)
+                    }?.ipa
+                if let reading {
+                    attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute), value: reading, range: match.range)
+                }
+                continue
+            }
             if approvedWords.contains(word) {
                 let before = ns.substring(to: match.range.location)
                 let after = ns.substring(from: NSMaxRange(match.range))
