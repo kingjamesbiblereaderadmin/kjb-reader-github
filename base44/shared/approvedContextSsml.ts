@@ -2,6 +2,18 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"cry","ipa":"kraɪ","before":"","after":""},
+  {"word":"cried","ipa":"kraɪd","before":"","after":""},
+  {"word":"criest","ipa":"ˈkraɪɪst","before":"","after":""},
+  {"word":"crieth","ipa":"ˈkraɪɪθ","before":"","after":""},
+  {"word":"crown","ipa":"kraʊn","before":"","after":""},
+  {"word":"cruel","ipa":"ˈkruːəl","before":"","after":""},
+  {"word":"cubit","ipa":"ˈkjuːbɪt","before":"","after":""},
+  {"word":"cubits","ipa":"ˈkjuːbɪts","before":"","after":""},
+  {"word":"cunning","ipa":"ˈkʌnɪŋ","before":"","after":""},
+  {"word":"curious","ipa":"ˈkjʊəriəs","before":"","after":""},
+  {"word":"curtain","ipa":"ˈkɜːtən","before":"","after":""},
+  {"word":"curtains","ipa":"ˈkɜːtənz","before":"","after":""},
   {"word":"blessed","ipa":"blɛst","before":"\\bhe whom thou blessest is\\s+$","after":"^,"},
   {"word":"blessed","ipa":"blɛst","before":"\\bfor they are\\s+$","after":"^\\."},
   {"word":"blessed","ipa":"blɛst","before":"\\bthou shalt be\\s+$","after":"^\\s+above all people\\b"},
