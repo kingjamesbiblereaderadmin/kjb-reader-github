@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const gitBlob = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 const files = {
-  "base44/shared/verseTone.ts": "4aa79d82e49ff780e0f1e96c438e175cb3d3380d",
+  "base44/shared/verseTone.ts": "ec1f2978a93bd62bc0ded1500075720770b56359",
   "base44/shared/approvedContextSsml.ts": "61b36aed442730a00b9aced468e8a6547a85c92c",
   "base44/shared/calveFamilyOriginal.ts": "0347c9ad1993643199586ae456e7792581c2b091",
   "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
