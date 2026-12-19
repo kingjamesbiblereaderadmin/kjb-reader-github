@@ -699,7 +699,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         abundleofmyrrhismywellbeloveduntomeheshalllieallnightbetwixtmybreasts 17 0 17
         mybelovedisuntomeasaclusterofcamphireinthevineyardsofengedi 15 0 15
         beholdthouartfairmybelovedyeapleasantalsoourbedisgreen 13 0 13
-        iamtheroseofsharonandthelilyofthevalleys 12 0 12
+        thebeamsofourhousearecedarandourraftersoffir 12 0 12
         astheappletreeamongthetreesofthewoodsoismybelovedamongthesonsisatdownunderhisshadowwithgreatdelightandhisfruitwassweettomytaste 34 0 34
         hebroughtmetothebanquetinghouseandhisbannerovermewaslove 14 0 14
         staymewithflagonscomfortmewithapplesforiamsickoflove 14 0 14
@@ -714,6 +714,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         iwillrisenowandgoaboutthecityinthestreetsandinthebroadwaysiwillseekhimwhommysoullovethisoughthimbutifoundhimnot 33 0 33
         thewatchmenthatgoaboutthecityfoundmetowhomisaidsawyehimwhommysoulloveth 20 0 20
         itwasbutalittlethatipassedfromthembutifoundhimwhommysoullovethiheldhimandwouldnotlethimgountilihadbroughthimintomymothershouseandintothechamberofherthatconceivedme 45 0 45
+        whoisthisthatcomethoutofthewildernesslikepillarsofsmokeperfumedwithmyrrhandfrankincensewithallpowdersofthemerchant 24 0 24
+        beholdhisbedwhichissolomonsthreescorevaliantmenareaboutitofthevaliantofisrael 17 0 17
+        theyallholdswordsbeingexpertinwareverymanhathhissworduponhisthighbecauseoffearinthenight 22 0 22
+        kingsolomonmadehimselfachariotofthewoodoflebanon 11 0 11
+        hemadethepillarsthereofofsilverthebottomthereofofgoldthecoveringofitofpurplethemidstthereofbeingpavedwithloveforthedaughtersofjerusalem 30 0 30
+        goforthoyedaughtersofzionandbeholdkingsolomonwiththecrownwherewithhismothercrownedhiminthedayofhisespousalsandinthedayofthegladnessofhisheart 35 0 35
         awakeonorthwindandcomethousouthblowuponmygardenthatthespicesthereofmayflowoutletmybelovedcomeintohisgardenandeathispleasantfruits 31 0 31
         isleepbutmyheartwakethitisthevoiceofmybelovedthatknockethsayingopentomemysistermylovemydovemyundefiledformyheadisfilledwithdewandmylockswiththedropsofthenight 43 0 16
         ihaveputoffmycoathowshalliputitonihavewashedmyfeethowshallidefilethem 22 0 22
@@ -733,6 +739,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         whitheristhybelovedgoneothoufairestamongwomenwhitheristhybelovedturnedasidethatwemayseekhimwiththee 23 0 23
         mybelovedisgonedownintohisgardentothebedsofspicestofeedinthegardensandtogatherlilies 22 0 22
         iammybelovedsandmybelovedisminehefeedethamongthelilies 14 0 14
+        returnreturnoshulamitereturnreturnthatwemaylookupontheewhatwillyeseeintheshulamiteasitwerethecompanyoftwoarmies 27 12 19
         iammybelovedsandhisdesireistowardme 10 0 10
         comemybelovedletusgoforthintothefieldletuslodgeinthevillages 16 0 16
         letusgetupearlytothevineyardsletusseeifthevineflourishwhetherthetendergrapeappearandthepomegranatesbudforththerewilligivetheemyloves 32 0 32
@@ -744,6 +751,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         setmeasasealuponthineheartasasealuponthinearmforloveisstrongasdeathjealousyiscruelasthegravethecoalsthereofarecoalsoffirewhichhathamostvehementflame 39 0 39
         manywaterscannotquenchloveneithercanthefloodsdrownitifamanwouldgiveallthesubstanceofhishouseforloveitwouldutterlybecontemned 29 0 29
         iamawallandmybreastsliketowersthenwasiinhiseyesasonethatfoundfavour 20 0 20
+        solomonhadavineyardatbaalhamonheletoutthevineyarduntokeeperseveryoneforthefruitthereofwastobringathousandpiecesofsilver 27 0 27
         myvineyardwhichismineisbeforemethouosolomonmusthaveathousandandthosethatkeepthefruitthereoftwohundred 24 0 24
         makehastemybelovedandbethouliketoaroeortoayounghartuponthemountainsofspices 21 0 21
         forshesaidwithinherselfifimaybuttouchhisgarmentishallbewhole 16 5 16

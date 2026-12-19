@@ -316,3 +316,24 @@ test('implied speakers, quoted replies and narrative returns use the verse conte
   assert.equal(lines('1KI',3,23),'');
   assert.doesNotMatch(lines('1KI',3,26),/the other said/);
 });
+
+test('Song of Solomon listening review preserves all 22 speaker decisions', () => {
+  const song = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/SNG.json', import.meta.url),'utf8'));
+  const decisions = {
+    female: '1:4 1:17 3:6 3:7 3:8 3:9 3:10 3:11 8:6 8:7 8:11 8:12',
+    male: '1:8 1:11 2:1 2:15 6:10 6:11 6:12 7:9',
+    narrator: '8:5',
+    split: '6:13',
+  };
+  for (const [role,refs] of Object.entries(decisions)) {
+    for (const ref of refs.split(' ')) {
+      const [chapter,verse] = ref.split(':').map(Number);
+      const text = speechText(song[chapter-1].find(v=>v.n===verse).t).text;
+      const ssml = buildSsml(text,'en-GB-RyanNeural',IPA_NAMES,'SNG:'+ref+':p66');
+      const voices = [...ssml.matchAll(/<voice name='en-GB-(\w+)Neural'>(.*?)<\/voice>/gs)];
+      assert.deepEqual(voices.map(v=>v[1]),role==='split' ? ['Ryan','Sonia','Ryan'] :
+        [role==='female' ? 'Sonia' : 'Ryan'],ref);
+      if (role==='split') assert.equal(voices[1][2].replace(/<[^>]+>/g,'').trim(),'What will ye see in the Shulamite?');
+    }
+  }
+});

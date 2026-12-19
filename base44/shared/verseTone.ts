@@ -45,17 +45,17 @@ function speaker(lead: string): Role {
 // reply. After "=" are zero-based, half-open word ranges (omitted end =
 // through the last word). Word offsets survive the spoken respellings.
 // Song 2:10 and 5:2 switch to the quoted beloved. The daughters' replies
-// in 5:9 and 6:1 are included. Leave disputed exchanges for review.
+// in 5:9 and 6:1 are included. In 6:13 only the middle question switches voices.
 const contextual = new Map<string, number[][]>();
 for (const line of `
-SNG:1 2-7 12-14 16
-SNG:2 1 3-9 10=0-7 16-17
-SNG:3 1-5
+SNG:1 2-7 12-14 16-17
+SNG:2 3-9 10=0-7 16-17
+SNG:3 1-11
 SNG:4 16
 SNG:5 2=0-16 3-16
-SNG:6 1-3
+SNG:6 1-3 13=12-19
 SNG:7 10-13
-SNG:8 1-4 6-7 10 12 14
+SNG:8 1-4 6-7 10-12 14
 GEN:16 2=5-32 5=5 13=12-16,19
 GEN:18 12=6 15=4-7
 GEN:19 31=7 32 34=15

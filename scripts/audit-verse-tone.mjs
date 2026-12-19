@@ -17,7 +17,6 @@ const openings = new Set();
 const woman = /\b(?:she|her|women|woman|mother|daughter|wife|maid|sister|queen|wives|daughters|damsel|widow|handmaid|mistress|prophetess|Mary|Martha|Rachel|Sarah|Rebekah|Ruth|Naomi|Deborah|Leah|Hannah|Esther|Elisabeth|Jezebel|Abigail|Delilah|Bathsheba|Tamar|Rahab|Miriam|Hagar|Sarai|Zeresh|Michal|Huldah|Zipporah|Athaliah|Lydia|Sapphira)\b/i;
 const speech = /\b(?:saith|said|spake|answered|saying|cried|sang|speaketh|prayed|say|called)\b/i;
 const firstPerson = /\b(?:I|my|mine|we|our|me|us)\b/i;
-const uncertainSong = new Set('1:4 1:8 1:11 1:17 2:1 2:15 3:6 3:7 3:8 3:9 3:10 3:11 6:10 6:11 6:12 6:13 7:9 8:5 8:6 8:7 8:11 8:12'.split(' '));
 
 for(const book of BOOK_CODES){
   const chapters=JSON.parse(readFileSync('ios/Watch/KJBWatch/bible/'+(book==='JUD'?'JDE':book)+'.json','utf8'));
@@ -59,7 +58,6 @@ for(const book of BOOK_CODES){
     if(/[;:,]\]?\s*$/.test(t)&&chapter.at(-1).n!==n)flags.push('possible continuation');
     if(/\b(?:weep|wept|rejoice|mourn|lament|sorrow|joy|anger|wrath|praise)\b/i.test(t))flags.push('emotion needs context');
     for(const cue of cues)summary.cues[cue]=(summary.cues[cue]||0)+1;
-    if(book==='SNG' && uncertainSong.has([i+1,n].join(':'))) flags.push('interpretive speaker boundary');
     if(!spans.some(s=>s.role==='woman')) {
       if(woman.test(t) && speech.test(t)) flags.push('check female speaker or addressee');
       if(firstPerson.test(t) && [previous,next].some(line=>woman.test(line) && speech.test(line)))
