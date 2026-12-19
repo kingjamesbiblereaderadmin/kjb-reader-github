@@ -11,5 +11,10 @@
   "missing_web_literal": [],
   "original_with_ipa_rules": [],
   "ipa_not_found_in_web_rules": [],
-  "limitations": "Static comparison only; word literal presence does not establish runtime coverage. Context and native rule parity require further review."
+  "limitations": "Static comparison only; word literal presence does not establish runtime coverage. Context and native rule parity require further review.",
+  "native_static_comparison": {
+    "parsed_rules": 137,
+    "web_rules_missing_in_native": [],
+    "approved_word_literals_missing": []
+  }
 }
