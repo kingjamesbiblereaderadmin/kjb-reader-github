@@ -396,7 +396,7 @@ private struct VisionSearchResults: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(hit.reference)
                             .visionAppFont(15, bold: true)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(.primary)
                         // Owner 2026-12-04: a superscription or a colophon
                         // is named as such, so a result with no verse
                         // number is not read as a verse.
