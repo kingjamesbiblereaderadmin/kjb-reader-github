@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2426,
+  "approved_sample_count": 2494,
   "entries": [
     {
       "word": "a",
@@ -24071,6 +24071,618 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "habergeon",
+      "reference": "Exodus 28:32",
+      "text": "And there shall be an hole in the top of it, in the midst thereof: it shall have a binding of woven work round about the hole of it, as it were the hole of an habergeon, that it be not rent.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "habitation",
+      "reference": "Exodus 15:2",
+      "text": "The LORD is my strength and song, and he is become my salvation: he is my God, and I will prepare him an habitation; my father's God, and I will exalt him.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "habitations",
+      "reference": "Genesis 36:43",
+      "text": "Duke Magdiel, duke Iram: these be the dukes of Edom, according to their habitations in the land of their possession: he is Esau the father of the Edomites.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "haft",
+      "reference": "Judges 3:22",
+      "text": "And the haft also went in after the blade; and the fat closed upon the blade, so that he could not draw the dagger out of his belly; and the dirt came out.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hail",
+      "reference": "Exodus 9:18",
+      "text": "Behold, to morrow about this time I will cause it to rain a very grievous hail, such as hath not been in Egypt since the foundation thereof even until now.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hailstones",
+      "reference": "Joshua 10:11",
+      "text": "And it came to pass, as they fled from before Israel, and were in the going down to Beth-horon, that the LORD cast down great stones from heaven upon them unto Azekah, and they died: they were more which died with hailstones than they whom the children of Israel slew with the sword.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hair",
+      "reference": "Exodus 25:4",
+      "text": "And blue, and purple, and scarlet, and fine linen, and goats' hair,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hairs",
+      "reference": "Genesis 42:38",
+      "text": "And he said, My son shall not go down with you; for his brother is dead, and he is left alone: if mischief befall him by the way in the which ye go, then shall ye bring down my gray hairs with sorrow to the grave.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hairy",
+      "reference": "Genesis 25:25",
+      "text": "And the first came out red, all over like an hairy garment; and they called his name Esau.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "half",
+      "reference": "Genesis 24:22",
+      "text": "And it came to pass, as the camels had done drinking, that the man took a golden earring of half a shekel weight, and two bracelets for her hands of ten shekels weight of gold;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hallow",
+      "reference": "Exodus 28:38",
+      "text": "And it shall be upon Aaron's forehead, that Aaron may bear the iniquity of the holy things, which the children of Israel shall hallow in all their holy gifts; and it shall be always upon his forehead, that they may be accepted before the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "halted",
+      "reference": "Genesis 32:31",
+      "text": "And as he passed over Penuel the sun rose upon him, and he halted upon his thigh.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hammer",
+      "reference": "Judges 4:21",
+      "text": "Then Jael Heber's wife took a nail of the tent, and took an hammer in her hand, and went softly unto him, and smote the nail into his temples, and fastened it into the ground: for he was fast asleep and weary. So he died.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hand",
+      "reference": "Genesis 3:22",
+      "text": "And the LORD God said, Behold, the man is become as one of us, to know good and evil: and now, lest he put forth his hand, and take also of the tree of life, and eat, and live for ever:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handbreadth",
+      "reference": "Exodus 37:12",
+      "text": "Also he made thereunto a border of an handbreadth round about; and made a crown of gold for the border thereof round about.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handful",
+      "reference": "Leviticus 2:2",
+      "text": "And he shall bring it to Aaron's sons the priests: and he shall take thereout his handful of the flour thereof, and of the oil thereof, with all the frankincense thereof; and the priest shall burn the memorial of it upon the altar, to be an offering made by fire, of a sweet savour unto the LORD:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handfuls",
+      "reference": "Genesis 41:47",
+      "text": "And in the seven plenteous years the earth brought forth by handfuls.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handle",
+      "reference": "Genesis 4:21",
+      "text": "And his brother's name was Jubal: he was the father of all such as handle the harp and organ.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handmaid",
+      "reference": "Genesis 16:1",
+      "text": "NOW Sarai Abram's wife bare him no children: and she had an handmaid, an Egyptian, whose name was Hagar.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handmaidens",
+      "reference": "Genesis 33:6",
+      "text": "Then the handmaidens came near, they and their children, and they bowed themselves.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "handmaids",
+      "reference": "Genesis 33:1",
+      "text": "AND Jacob lifted up his eyes, and looked, and, behold, Esau came, and with him four hundred men. And he divided the children unto Leah, and unto Rachel, and unto the two handmaids.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hands",
+      "reference": "Genesis 5:29",
+      "text": "And he called his name Noah, saying, This same shall comfort us concerning our work and toil of our hands, because of the ground which the LORD hath cursed.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hang",
+      "reference": "Genesis 40:19",
+      "text": "Yet within three days shall Pharaoh lift up thy head from off thee, and shall hang thee on a tree; and the birds shall eat thy flesh from off thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hanged",
+      "reference": "Genesis 40:22",
+      "text": "But he hanged the chief baker: as Joseph had interpreted to them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hanging",
+      "reference": "Exodus 26:36",
+      "text": "And thou shalt make an hanging for the door of the tent, of blue, and purple, and scarlet, and fine twined linen, wrought with needlework.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hangings",
+      "reference": "Exodus 27:9",
+      "text": "And thou shalt make the court of the tabernacle: for the south side southward there shall be hangings for the court of fine twined linen of an hundred cubits long for one side:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "haply",
+      "reference": "1 Samuel 14:30",
+      "text": "How much more, if haply the people had eaten freely to day of the spoil of their enemies which they found? for had there not been now a much greater slaughter among the Philistines?",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "happen",
+      "reference": "1 Samuel 28:10",
+      "text": "And Saul sware to her by the LORD, saying, As the LORD liveth, there shall no punishment happen to thee for this thing.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "happened",
+      "reference": "1 Samuel 6:9",
+      "text": "And see, if it goeth up by the way of his own coast to Beth-shemesh, then he hath done us this great evil: but if not, then we shall know that it is not his hand that smote us; it was a chance that happened to us.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hard",
+      "reference": "Genesis 18:14",
+      "text": "Is any thing too hard for the LORD? At the time appointed I will return unto thee, according to the time of life, and Sarah shall have a son.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "harden",
+      "reference": "Exodus 4:21",
+      "text": "And the LORD said unto Moses, When thou goest to return into Egypt, see that thou do all those wonders before Pharaoh, which I have put in thine hand: but I will harden his heart, that he shall not let the people go.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hardened",
+      "reference": "Exodus 7:13",
+      "text": "And he hardened Pharaoh's heart, that he hearkened not unto them; as the LORD had said.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hardly",
+      "reference": "Genesis 16:6",
+      "text": "But Abram said unto Sarai, Behold, thy maid is in thy hand; do to her as it pleaseth thee. And when Sarai dealt hardly with her, she fled from her face.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hare",
+      "reference": "Leviticus 11:6",
+      "text": "And the hare, because he cheweth the cud, but divideth not the hoof; he is unclean unto you.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "harlot",
+      "reference": "Genesis 34:31",
+      "text": "And they said, Should he deal with our sister as with an harlot?",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "harm",
+      "reference": "Genesis 31:52",
+      "text": "This heap be witness, and this pillar be witness, that I will not pass over this heap to thee, and that thou shalt not pass over this heap and this pillar unto me, for harm.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "harnessed",
+      "reference": "Exodus 13:18",
+      "text": "But God led the people about, through the way of the wilderness of the Red sea: and the children of Israel went up harnessed out of the land of Egypt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "harp",
+      "reference": "Genesis 4:21",
+      "text": "And his brother's name was Jubal: he was the father of all such as handle the harp and organ.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hart",
+      "reference": "Deuteronomy 12:15",
+      "text": "Notwithstanding thou mayest kill and eat flesh in all thy gates, whatsoever thy soul lusteth after, according to the blessing of the LORD thy God which he hath given thee: the unclean and the clean may eat thereof, as of the roebuck, and as of the hart.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "harvest",
+      "reference": "Genesis 8:22",
+      "text": "While the earth remaineth, seedtime and harvest, and cold and heat, and summer and winter, and day and night shall not cease.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "haste",
+      "reference": "Genesis 19:22",
+      "text": "Haste thee, escape thither; for I cannot do any thing till thou be come thither. Therefore the name of the city was called Zoar.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hasted",
+      "reference": "Genesis 18:7",
+      "text": "And Abraham ran unto the herd, and fetcht a calf tender and good, and gave it unto a young man; and he hasted to dress it.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hastened",
+      "reference": "Genesis 18:6",
+      "text": "And Abraham hastened into the tent unto Sarah, and said, Make ready quickly three measures of fine meal, knead it, and make cakes upon the hearth.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hastily",
+      "reference": "Genesis 41:14",
+      "text": "Then Pharaoh sent and called Joseph, and they brought him hastily out of the dungeon: and he shaved himself, and changed his raiment, and came in unto Pharaoh.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hate",
+      "reference": "Genesis 24:60",
+      "text": "And they blessed Rebekah, and said unto her, Thou art our sister, be thou the mother of thousands of millions, and let thy seed possess the gate of those which hate them.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hated",
+      "reference": "Genesis 27:41",
+      "text": "And Esau hated Jacob because of the blessing wherewith his father blessed him: and Esau said in his heart, The days of mourning for my father are at hand; then will I slay my brother Jacob.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hating",
+      "reference": "Exodus 18:21",
+      "text": "Moreover thou shalt provide out of all the people able men, such as fear God, men of truth, hating covetousness; and place such over them, to be rulers of thousands, and rulers of hundreds, rulers of fifties, and rulers of tens:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hatred",
+      "reference": "Numbers 35:20",
+      "text": "But if he thrust him of hatred, or hurl at him by laying of wait, that he die;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "haunt",
+      "reference": "1 Samuel 23:22",
+      "text": "Go, I pray you, prepare yet, and know and see his place where his haunt is, and who hath seen him there: for it is told me that he dealeth very subtilly.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "having",
+      "reference": "Genesis 12:8",
+      "text": "And he removed from thence unto a mountain on the east of Beth-el, and pitched his tent, having Beth-el on the west, and Hai on the east: and there he builded an altar unto the LORD, and called upon the name of the LORD.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hawk",
+      "reference": "Leviticus 11:16",
+      "text": "And the owl, and the night hawk, and the cuckow, and the hawk after his kind,",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hazel",
+      "reference": "Genesis 30:37",
+      "text": "And Jacob took him rods of green poplar, and of the hazel and chesnut tree; and pilled white strakes in them, and made the white appear which was in the rods.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "head",
+      "reference": "Genesis 3:15",
+      "text": "And I will put enmity between thee and the woman, and between thy seed and her seed; it shall bruise thy head, and thou shalt bruise his heel.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heads",
+      "reference": "Genesis 2:10",
+      "text": "And a river went out of Eden to water the garden; and from thence it was parted, and became into four heads.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heal",
+      "reference": "Numbers 12:13",
+      "text": "And Moses cried unto the LORD, saying, Heal her now, O God, I beseech thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "healed",
+      "reference": "Genesis 20:17",
+      "text": "So Abraham prayed unto God: and God healed Abimelech, and his wife, and his maidservants; and they bare children.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "healeth",
+      "reference": "Exodus 15:26",
+      "text": "And said, If thou wilt diligently hearken to the voice of the LORD thy God, and wilt do that which is right in his sight, and wilt give ear to his commandments, and keep all his statutes, I will put none of these diseases upon thee, which I have brought upon the Egyptians: for I am the LORD that healeth thee.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "health",
+      "reference": "Genesis 43:28",
+      "text": "And they answered, Thy servant our father is in good health, he is yet alive. And they bowed down their heads, and made obeisance.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heap",
+      "reference": "Genesis 31:46",
+      "text": "And Jacob said unto his brethren, Gather stones; and they took stones, and made an heap: and they did eat there upon the heap.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heaps",
+      "reference": "Exodus 8:14",
+      "text": "And they gathered them together upon heaps: and the land stank.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hear",
+      "reference": "Genesis 4:23",
+      "text": "And Lamech said unto his wives, Adah and Zillah, Hear my voice; ye wives of Lamech, hearken unto my speech: for I have slain a man to my wounding, and a young man to my hurt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heard",
+      "reference": "Genesis 3:8",
+      "text": "And they heard the voice of the LORD God walking in the garden in the cool of the day: and Adam and his wife hid themselves from the presence of the LORD God amongst the trees of the garden.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heardest",
+      "reference": "Deuteronomy 4:36",
+      "text": "Out of heaven he made thee to hear his voice, that he might instruct thee: and upon earth he shewed thee his great fire; and thou heardest his words out of the midst of the fire.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hearest",
+      "reference": "Ruth 2:8",
+      "text": "Then said Boaz unto Ruth, Hearest thou not, my daughter? Go not to glean in another field, neither go from hence, but abide here fast by my maidens:",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "heareth",
+      "reference": "Exodus 16:7",
+      "text": "And in the morning, then ye shall see the glory of the LORD; for that he heareth your murmurings against the LORD: and what are we, that ye murmur against us?",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hearing",
+      "reference": "Deuteronomy 31:11",
+      "text": "When all Israel is come to appear before the LORD thy God in the place which he shall choose, thou shalt read this law before all Israel in their hearing.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hearken",
+      "reference": "Genesis 4:23",
+      "text": "And Lamech said unto his wives, Adah and Zillah, Hear my voice; ye wives of Lamech, hearken unto my speech: for I have slain a man to my wounding, and a young man to my hurt.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
+    },
+    {
+      "word": "hearkened",
+      "reference": "Genesis 3:17",
+      "text": "And unto Adam he said, Because thou hast hearkened unto the voice of thy wife, and hast eaten of the tree, of which I commanded thee, saying, Thou shalt not eat of it: cursed is the ground for thy sake; in sorrow shalt thou eat of it all the days of thy life;",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval"
     }
   ],
   "occurrence_review": {
@@ -24110,7 +24722,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 277,
-  "approved_original_sample_count": 2149,
+  "approved_original_sample_count": 2217,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
