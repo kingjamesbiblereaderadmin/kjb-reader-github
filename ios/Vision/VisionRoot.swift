@@ -806,6 +806,7 @@ struct VisionReader: View {
     @State private var viewport = ViewportCache()
     @State private var pageHeight: CGFloat = 0
     @State private var visibleStanza = 1
+    @State private var inlineStanzaVisible = true
     @State private var resumeTask: Task<Void, Never>?
 
     private final class VerseTextCache {
@@ -866,7 +867,8 @@ struct VisionReader: View {
         }
         // Every Psalm 119 stanza starts at the top of the reading viewport.
         if isPsalm119, case .heading(let number) = speech.spoken {
-            withAnimation(.easeInOut(duration: 0.25)) {
+            inlineStanzaVisible = true
+            withTransaction(Transaction(animation: nil)) {
                 proxy.scrollTo(number, anchor: .top)
             }
             return
@@ -955,7 +957,7 @@ struct VisionReader: View {
                 // printed stanza now lands directly beneath the chapter number.
                 if isPsalm119 {
                     chapterHeading
-                    if let stanza = verses.first(where: { $0.n == visibleStanza }), let heading = stanza.h {
+                    if !inlineStanzaVisible, let stanza = verses.first(where: { $0.n == visibleStanza }), let heading = stanza.h {
                         Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -999,7 +1001,7 @@ struct VisionReader: View {
 
                     ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
                         VisionVerseRow(text: cachedVerse(verse),
-                                       heading: (isPsalm119 ? nil : verse.h).map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
+                                       heading: verse.h.map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
                                        number: verse.n,
                                        headingActive: speech.active && speech.spoken == .heading(verse.n),
                                        verseActive: speech.active && speech.spoken == .verse(verse.n),
@@ -1063,12 +1065,16 @@ struct VisionReader: View {
             .coordinateSpace(name: "page")
             .onPreferenceChange(PageRows.self) { rows in
                 viewport.rows = rows
-                guard isPsalm119, !speech.playing, resumeTask == nil,
-                      let first = rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) })
+                guard isPsalm119, resumeTask == nil,
+                      let first = rows.filter({ $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) })
                         .min(by: { $0.value.minY < $1.value.minY })?.key else { return }
-                let stanza = ((first - 1) / 8) * 8 + 1
-                if stanza != visibleStanza {
-                    withAnimation(.easeInOut(duration: 0.25)) { visibleStanza = stanza }
+                let stanza = ((abs(first) - 1) / 8) * 8 + 1
+                let headingVisible = (rows[-stanza]?.maxY ?? 0) > 0
+                if stanza != visibleStanza || headingVisible != inlineStanzaVisible {
+                    withTransaction(Transaction(animation: nil)) {
+                        visibleStanza = stanza
+                        inlineStanzaVisible = headingVisible
+                    }
                 }
             }
             .background(
