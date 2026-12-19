@@ -377,25 +377,89 @@ private struct VisionSearchField: View {
     @ObservedObject var draft: VisionSearchDraft
     let submit: () -> Void
     @FocusState private var focused: Bool
+    @State private var showKeys = false
+    @State private var useAppleKeyboard = false
+
+    private func finish() {
+        focused = false
+        showKeys = false
+        useAppleKeyboard = false
+        submit()
+    }
 
     var body: some View {
-        HStack(spacing: 12) {
-            TextField("Search the Bible", text: $draft.query,
-                      prompt: Text("Search the Bible").foregroundStyle(Color.white))
-                .textFieldStyle(.roundedBorder)
-                .visionAppFont(17)
-                .focused($focused)
-                .submitLabel(.search)
-                .onSubmit { focused = false; submit() }
-            Button("Search") {
-                focused = false
-                submit()
+        VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                if useAppleKeyboard {
+                    TextField("Search the Bible", text: $draft.query,
+                              prompt: Text("Search the Bible").foregroundStyle(Color.white))
+                        .textFieldStyle(.roundedBorder)
+                        .visionAppFont(17)
+                        .focused($focused)
+                        .submitLabel(.search)
+                        .onSubmit { finish() }
+                        .task { focused = true }
+                } else {
+                    Button {
+                        showKeys = true
+                    } label: {
+                        Text(draft.query.isEmpty ? "Search the Bible" : draft.query)
+                            .visionAppFont(17)
+                            .foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .padding(.horizontal, 12)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .hoverEffect(.highlight)
+                    .accessibilityLabel("Search the Bible")
+                }
+                Button("Search") { finish() }
+                    .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
+            if showKeys && !useAppleKeyboard {
+                VStack(spacing: 5) {
+                    ForEach(["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], id: \.self) { row in
+                        HStack(spacing: 5) {
+                            ForEach(Array(row), id: \.self) { key in
+                                Button(String(key)) { draft.query.append(contentsOf: String(key).lowercased()) }
+                                    .buttonStyle(.bordered)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                    }
+                    HStack {
+                        Button("-") { draft.query.append("-") }
+                        Button("'") { draft.query.append("'") }
+                        Button("Space") { draft.query.append(" ") }
+                            .frame(maxWidth: .infinity)
+                        Button("Delete") { if !draft.query.isEmpty { draft.query.removeLast() } }
+                        Button("Apple Keyboard") {
+                            showKeys = false
+                            useAppleKeyboard = true
+                        }
+                        Button("Hide") { showKeys = false }
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            if useAppleKeyboard {
+                Button("Built-in Keyboard") {
+                    focused = false
+                    useAppleKeyboard = false
+                    showKeys = true
+                }
+                .buttonStyle(.bordered)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .onChange(of: draft.dismissRequest) { focused = false }
+        .onChange(of: draft.dismissRequest) { _, _ in
+            focused = false
+            showKeys = false
+            useAppleKeyboard = false
+        }
         .onDisappear { focused = false }
     }
 }
