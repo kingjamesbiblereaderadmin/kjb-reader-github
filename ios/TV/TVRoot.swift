@@ -2511,7 +2511,6 @@ private struct TVSearchInput: UIViewRepresentable {
         field.leftView = iconContainer
         field.leftViewMode = .always
         field.borderStyle = .none
-        field.focusEffect = nil
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = inputFont
@@ -2620,6 +2619,7 @@ private struct TVSearchView: View {
                         .allowsHitTesting(false)
                     }
                     .focused($searchFieldFocused)
+                    .focusEffectDisabled()
                     .accessibilityLabel("Search the King James Bible")
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
