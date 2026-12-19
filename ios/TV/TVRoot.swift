@@ -2511,6 +2511,7 @@ private struct TVSearchInput: UIViewRepresentable {
         field.leftView = iconContainer
         field.leftViewMode = .always
         field.borderStyle = .none
+        field.focusEffect = nil
         field.layer.cornerRadius = 8
         field.layer.masksToBounds = true
         field.font = inputFont
