@@ -419,14 +419,14 @@ final class BibleSearch: ObservableObject {
             }
             let result = found
             if Task.isCancelled { return }
-            if Task.isCancelled { return }
-            await MainActor.run {
-                guard let self, self.runID == thisRun else { return }
-                self.hits = result
-                self.capped = false
-                self.searching = false
-            }
+            await self?.publishSearchResult(result, run: thisRun)
         }
+    }
+    private func publishSearchResult(_ result: [SearchHit], run: Int) {
+        guard runID == run else { return }
+        hits = result
+        capped = false
+        searching = false
     }
 }
 
