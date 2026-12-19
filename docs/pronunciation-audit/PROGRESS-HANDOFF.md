@@ -350,3 +350,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Latest: Gomorrah and Gomorrha original approved, 24 occurrences. Batch 5 listening complete (92/130 provisional); Sabaoth flagged for contextual retest. Latest regression pending.
 
 - Sabaoth IPA ˈsæbeɪɒθ approved by interpretation of last batch instruction; two contexts, source verification pending. Jubile ˈdʒuːbɪliː verified canonical/shared/Swift. Regression pending.
+
+- CORRECTION: user explicitly says Sabaoth original, group 3 IPA approved, group 4 IPA not yet tested. Supersedes preceding Sabaoth IPA entry. Do not infer group 4 approval; reconcile group numbering before advancing. Gomorrah regression 50447921897 failed, investigation pending.
