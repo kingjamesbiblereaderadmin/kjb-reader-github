@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 453,
+  "approved_sample_count": 538,
   "entries": [
     {
       "word": "a",
@@ -4761,6 +4761,856 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null
+    },
+    {
+      "word": "endeavour",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "endeavoured",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "endeavouring",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "ended",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "ending",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "endless",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "endure",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "endured",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "endureth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enduring",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enemies",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enemy",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enmity",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enlarge",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enlarged",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enlargement",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enlighten",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enlightened",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enough",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enquire",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enquired",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enquiry",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enrich",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enriched",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "ensample",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "ensamples",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entangle",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entangled",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enter",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entered",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entereth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entering",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entertain",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entertained",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entice",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enticed",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "enticing",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entire",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entreat",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entreated",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "entreaties",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "envy",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "envying",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "envyings",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "epistle",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "epistles",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "equal",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "equality",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "equally",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "equity",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "erect",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "error",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "errors",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "escape",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "escaped",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "especially",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "espied",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "espousals",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "espoused",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "established",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "establisheth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "establish",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "establishment",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "estate",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "esteem",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "esteemed",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "estimation",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "eternal",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "eternity",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "eunuch",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "eunuchs",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evening",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "eventide",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "ever",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "everlasting",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "every",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "everywhere",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evidence",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evident",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evidently",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evil",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evildoers",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "evils",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "exalt",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
+    },
+    {
+      "word": "exalted",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated batch listening; Bible inventory and occurrence verification pending."
     }
   ],
   "occurrence_review": {
@@ -4800,7 +5650,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 322,
+  "approved_original_sample_count": 407,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
