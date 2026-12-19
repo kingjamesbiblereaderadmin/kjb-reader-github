@@ -22,7 +22,7 @@ export const APPROVED_IPA_RULES = [
   {"word":"clothes","ipa":"kləʊðz","before":"","after":""},
   {"word":"clothing","ipa":"ˈkləʊðɪŋ","before":"","after":""},
   {"word":"cloths","ipa":"klɒθs","before":"","after":""},
-  {"word":"blessed","ipa":"blɛst","before":"\\b(?:all families of the earth|all the nations of the earth)\\s+(?:shall\\s+)?be\\s+$","after":""},
+  {"word":"blessed","ipa":"blɛst","before":"\\b(?:all (?:the )?families of the earth|all the nations of the earth)\\s+(?:shall\\s+)?be\\s+$","after":""},
   {"word":"beloved","ipa":"bɪˈlʌvɪd","before":"\\band her\\s+$","after":"^,\\s+which was not beloved\\b"},
   {"word":"beloved","ipa":"bɪˈlʌvɪd","before":"\\band her beloved,\\s+which was not\\s+$","after":""},
   {"word":"bowels","ipa":"ˈbaʊəlz","before":"","after":""},
