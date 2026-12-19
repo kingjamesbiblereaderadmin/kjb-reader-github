@@ -151,8 +151,18 @@ Everything needed to re-cut or re-letter the store art outside this repo:
 | `raw/` | The raw captures the headers were built from (`raw/new-screenshots/`), at their device sizes, so a frame can be re-composed rather than re-captured |
 | `capture/fonts/` | `LiberationSerif-Regular.ttf`, the serif used for every headline, with its licence. `frame.py` now takes it from here first, so the lettering is identical wherever the script runs |
 
-To edit: open the PNG in Photoshop, Affinity, Figma or GIMP at its own size. To
-rebuild: `python3 capture/frame.py --canvas 1920x1080 --shot raw/new-screenshots/gospel.png --out framed.png`.
+To edit: open the PNG in Photoshop, Affinity, Figma or GIMP at its own size and
+paint - the frames are flat canvases, so a change is a paint-over and a new shot is a
+paste. GitHub shows every one of them in place; the files themselves are edited in an
+editor after a clone or download, since GitHub cannot paint a binary image.
+
+To rebuild from a raw capture:
+
+    python3 capture/frame.py --canvas 1920x1080 --shot raw/new-screenshots/gospel.png --out framed.png
+    python3 capture/frame.py --canvas 416x496 --shot raw/new-screenshots/gospel.png --out watch.png --fit contain --inset 0.06
+
+`--fit` picks how the shot meets the canvas: `contain` (default) keeps all of it,
+`cover` fills and centre-crops, `stretch` fills exactly.
 
 ## The browser extension's store art
 
