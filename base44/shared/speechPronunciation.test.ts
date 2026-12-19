@@ -194,7 +194,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.equal(IPA_NAMES.tithing,'ˈtaɪðɪŋ');
   assert.equal(speak('with the Levites, when the Levites take tithes').split(phoneme('Levites','ˈliː.vaɪts')).length - 1, 2);
   assert.equal(IPA_NAMES.levites,'ˈliːvaɪtɪs');
-  assert.doesNotMatch(speak('and scourgeth every son'), />scourgeth<\/phoneme>/i);
+  assert.ok(speak('and scourgeth every son').includes(phoneme('scourgeth', 'ˈskɜːdʒɪθ')));
   assert.match(speechText('his name called Levi').text, /\bLevi\b/);
   assert.doesNotMatch(speak('his name called Levi'), />Levi<\/phoneme>/);
   assert.match(speechText('called Leviticus').text, /\bLeviticus\b/);
@@ -205,7 +205,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.ok(speak('as a bowing wall').includes(phoneme('bowing','ˈbəʊɪŋ')));
   assert.ok(speak('bowing their knees').includes(phoneme('bowing','ˈbaʊɪŋ')));
   assert.ok(speak('by bow, nor by sword').includes(phoneme('bow','bəʊ')));
-  assert.doesNotMatch(speak('and bade many'), /ph="bæd"/);
+  assert.ok(speak('and bade many').includes(phoneme('bade', 'beɪd')));
   assert.ok(speak('There is no help for him in God. Selah.').includes(phoneme('Selah','ˈsiːlə')));
   assert.ok(speak("Selah unto this day").includes(phoneme("Selah","ˈsiːlə")));
   assert.ok(speak('the backside of the desert').includes(phoneme('desert','ˈdɛzət')));
