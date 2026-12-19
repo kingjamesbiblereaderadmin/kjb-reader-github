@@ -30,7 +30,8 @@ test('Genesis 11:29 pins every name and both possessives atomically', () => {
   for (const name of ['Abram', 'Nahor', 'Sarai', 'Milcah', 'Haran', 'Iscah']) assert.ok(ssml.includes(`>${name}</phoneme>`), name);
   assert.ok(ssml.includes(phoneme("Abram's", 'ˈeɪbrəmz')));
   assert.ok(ssml.includes(phoneme("Nahor's", 'ˈneɪhɔːz')));
-  assert.equal((ssml.match(/<phoneme /g) || []).length, 9);
+  assert.ok(ssml.includes(phoneme("daughter", "ˈdɔːtə")));
+  assert.equal((ssml.match(/<phoneme /g) || []).length, 10);
   assert.ok(!ssml.includes('hair-un'));
   assert.ok(!ssml.includes("</phoneme>&apos;s"));
 });
