@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1659,
+  "approved_sample_count": 1661,
   "entries": [
     {
       "word": "a",
@@ -17189,6 +17189,22 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Explicit listening approval of capitalised A exceptions."
+    },
+    {
+      "word": "aul",
+      "ipa": "ɔːl",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit approval after contextual Ryan Dragon HD retest."
+    },
+    {
+      "word": "axes",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit approval after contextual Ryan Dragon HD retest."
     }
   ],
   "occurrence_review": {
