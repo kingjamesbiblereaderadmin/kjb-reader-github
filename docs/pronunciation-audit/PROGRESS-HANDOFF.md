@@ -360,3 +360,5 @@ Superseding contextual rule (2026-12-17): for every attested context-dependent p
 - Ye IPA explicitly approved all positions; canonical conflict resolved. Bade (18 occurrences) and tithe/tithes/tithing (14/24/2) flagged for retest. Do not infer approval of remaining T–Y words.
 
 - Tithe family group 3 voiced TH explicitly approved (40 occurrences). Bade IPA retest pending; remaining T–Y approvals not inferred.
+
+- Bade IPA beɪd explicitly approved, 18 occurrences, supersedes original. Initial progress 122/130, remaining eight T–Y words pending confirmation. Regression pending.
