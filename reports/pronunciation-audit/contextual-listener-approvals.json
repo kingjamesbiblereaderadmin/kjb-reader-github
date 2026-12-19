@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 442,
+  "approved_sample_count": 451,
   "entries": [
     {
       "word": "a",
@@ -4653,6 +4653,96 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null
+    },
+    {
+      "word": "ewe",
+      "reference": null,
+      "ipa": "juː",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "ewes",
+      "reference": null,
+      "ipa": "juːz",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "err",
+      "reference": null,
+      "ipa": "ɜː",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "erred",
+      "reference": null,
+      "ipa": "ɜːd",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "ye",
+      "reference": null,
+      "ipa": "jiː",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "yea",
+      "reference": null,
+      "ipa": "jeɪ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "eschew",
+      "reference": null,
+      "ipa": "ɪsˈtʃuː",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "eschewed",
+      "reference": null,
+      "ipa": "ɪsˈtʃuːd",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "escheweth",
+      "reference": null,
+      "ipa": "ɪsˈtʃuːɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
     }
   ],
   "occurrence_review": {
