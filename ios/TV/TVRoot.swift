@@ -2585,8 +2585,8 @@ private struct TVSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @StateObject private var search = BibleSearch()
     @State private var query = ""
-    @State private var typing = false
-    @State private var activateSearchInput = false
+    @State private var keyboardVisible = false
+    @FocusState private var focusedKey: String?
     @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
@@ -2601,33 +2601,62 @@ private struct TVSearchView: View {
                 TVSidePageHeader(title: "Search", icon: "", close: goHome)
 
                 Button {
-                    // The SwiftUI button is the actual Siri Remote focus target.
-                    // Selecting it activates the embedded non-focusable text field,
-                    // which opens the native tvOS keyboard without the white platter.
-                    activateSearchInput = true
+                    keyboardVisible = true
                 } label: {
-                    TVSearchInput(text: $query, isFocused: $typing,
-                                  activate: $activateSearchInput)
-                        .padding(.horizontal, 18)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
-                        .background {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black)
-                        }
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
-                                searchFieldFocused ? Color.yellow : Color.white.opacity(0.35),
-                                lineWidth: searchFieldFocused ? 3 : 1
-                            )
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    HStack(spacing: 12) {
+                        Image(systemName: "magnifyingglass")
+                        Text(query.isEmpty ? TVSearchTypography.prompt : query)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        Spacer(minLength: 0)
+                    }
+                    .kjbFont(22)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 18)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: TVSearchTypography.height(face: readerFace, scale: readerScale))
+                    .background(Color.black, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8).stroke(
+                            searchFieldFocused ? Color.yellow : Color.white.opacity(0.35),
+                            lineWidth: searchFieldFocused ? 3 : 1)
+                    }
                 }
                 .buttonStyle(TVMenuRowStyle())
                 .focused($searchFieldFocused)
                 .focusEffectDisabled()
                 .accessibilityLabel("Search the King James Bible")
 
-                Button("Search") { run() }
+                if keyboardVisible {
+                    VStack(spacing: 8) {
+                        ForEach(["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], id: \.self) { row in
+                            HStack(spacing: 8) {
+                                ForEach(Array(row), id: \.self) { letter in
+                                    keyboardKey(String(letter), width: 54) {
+                                        query.append(contentsOf: String(letter).lowercased())
+                                    }
+                                }
+                                if row == "ZXCVBNM" {
+                                    keyboardKey("Delete", width: 116) {
+                                        if !query.isEmpty { query.removeLast() }
+                                    }
+                                }
+                            }
+                        }
+                        HStack(spacing: 8) {
+                            keyboardKey("-", width: 54) { query.append("-") }
+                            keyboardKey("'", width: 54) { query.append("'") }
+                            keyboardKey("Space", width: 270) { query.append(" ") }
+                            keyboardKey("Clear", width: 100) { query = "" }
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
+                    .onAppear { focusedKey = "Q" }
+                }
+
+                Button("Search") { keyboardVisible = false; run() }
                     .buttonStyle(.bordered)
                     .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
@@ -2737,7 +2766,7 @@ private struct TVSearchView: View {
             .onExitCommand {
                 // The system keyboard owns Back while editing. Otherwise the
                 // remote's Back command exits Search just like Main Menu.
-                guard !typing, !activateSearchInput else { return }
+                if keyboardVisible { keyboardVisible = false; searchFieldFocused = true; return }
                 goHome()
             }
             .onAppear {
@@ -2752,6 +2781,20 @@ private struct TVSearchView: View {
                 }
             }
         }
+    }
+
+    private func keyboardKey(_ title: String, width: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 24, weight: .medium))
+                .foregroundStyle(focusedKey == title ? Color.black : Color.white)
+                .frame(width: width, height: 48)
+                .background(focusedKey == title ? Color.white : Color.white.opacity(0.16),
+                            in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .focused($focusedKey, equals: title)
+        .focusEffectDisabled()
     }
 
     private func run() {
