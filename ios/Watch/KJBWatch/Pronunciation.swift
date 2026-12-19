@@ -57,6 +57,8 @@ enum Pronunciation {
 
     // Equivalent of the approved Azure SSML IPA, without editing p10 tables.
     private static let approvedRules: [(word: String, ipa: String, before: String, after: String)] = [
+        ("affrighted", "əˈfraɪtɪd", "", ""),
+        ("athirst", "ə.ˈθɜːst", "", ""),
         ("bullock", "ˈbʊlək", "", ""),
         ("bullocks", "ˈbʊləks", "", ""),
         ("associate", "əˈsəʊʃieɪt", "", ""),
