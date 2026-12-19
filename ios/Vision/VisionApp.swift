@@ -1,5 +1,16 @@
 import SwiftUI
 
+private struct VisionMenuPauseKey: EnvironmentKey {
+    static let defaultValue: @MainActor () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var visionMenuPause: @MainActor () -> Void {
+        get { self[VisionMenuPauseKey.self] }
+        set { self[VisionMenuPauseKey.self] = newValue }
+    }
+}
+
 @main
 struct KJBVisionApp: App {
     @StateObject private var store = BibleStore(deferInitialLoad: true)
@@ -23,6 +34,7 @@ struct KJBVisionApp: App {
             }
             .environmentObject(store)
             .environmentObject(speech)
+            .environment(\.visionMenuPause, { speech.pauseForVisionMenu() })
             .task {
                 #if !KJB_PRESS_PROBE
                 guard !storeReady else { return }
