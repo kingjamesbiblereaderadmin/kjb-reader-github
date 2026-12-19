@@ -592,6 +592,8 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 10)
             }
+            .clipped()
+            .padding(.top, 8)
             .onChange(of: jumpToTopRequest) { _ in
                 withAnimation(.easeInOut(duration: 0.3)) {
                     proxy.scrollTo(0, anchor: .top)
