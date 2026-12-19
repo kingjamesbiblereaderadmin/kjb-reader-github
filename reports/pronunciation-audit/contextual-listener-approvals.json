@@ -410,13 +410,14 @@
       "reference": "Luke 14:16",
       "text": "A certain man made a great supper, and bade many.",
       "context": "past tense of bid; listener selected modern first option",
-      "ipa": "beɪd",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/bade",
       "rejected_alternative": "bæd",
       "ipa_note": "Both listed by Wiktionary; user selected beɪd only.",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blessed",
@@ -445,33 +446,36 @@
       "reference": "Romans 4:6",
       "text": "Even as David also describeth the blessedness of the man.",
       "context": "noun",
-      "ipa": "ˈblɛsɪdnɪs",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/blessedness",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "bough",
       "reference": "Genesis 49:22",
       "text": "Joseph is a fruitful bough, even a fruitful bough by a well.",
       "context": "tree branch",
-      "ipa": "baʊ",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/bough",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "boughs",
       "reference": "Deuteronomy 24:20",
       "text": "When thou beatest thine olive tree, thou shalt not go over the boughs again.",
       "context": "tree branches",
-      "ipa": "baʊz",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/boughs",
-      "method": "ssml-ipa",
+      "method": "original-spelling",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "bow",
@@ -16154,12 +16158,12 @@
       "word": "bestead",
       "reference": "Isaiah 8:21",
       "text": "And they shall pass through it, hardly bestead and hungry: and it shall come to pass, that when they shall be hungry, they shall fret themselves, and curse their king and their God, and look upward.",
-      "ipa": "bɪˈstɛd",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "brickkiln",
@@ -16231,122 +16235,122 @@
       "word": "blasphemy",
       "reference": "Mark 14:64",
       "text": "Ye have heard the blasphemy: what think ye? And they all condemned him to be guilty of death.",
-      "ipa": "ˈblæsfəmi",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemies",
       "reference": "Mark 2:7",
       "text": "Why doth this man thus speak blasphemies? who can forgive sins but God only?",
-      "ipa": "ˈblæsfəmiz",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blaspheme",
       "reference": "Revelation 13:6",
       "text": "And he opened his mouth in blasphemy against God, to blaspheme his name, and his tabernacle, and them that dwell in heaven.",
-      "ipa": "ˌblæsˈfiːm",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemed",
       "reference": "Titus 2:5",
       "text": "To be discreet, chaste, keepers at home, good, obedient to their own husbands, that the word of God be not blasphemed.",
-      "ipa": "ˌblæsˈfiːmd",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemest",
       "reference": "John 10:36",
       "text": "Say ye of him, whom the Father hath sanctified, and sent into the world, Thou blasphemest; because I said, I am the Son of God?",
-      "ipa": "ˌblæsˈfiːmɪst",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemeth",
       "reference": "Psalms 44:16",
       "text": "For the voice of him that reproacheth and blasphemeth; by reason of the enemy and avenger.",
-      "ipa": "ˌblæsˈfiːmɪθ",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blaspheming",
       "reference": "Acts 13:45",
       "text": "But when the Jews saw the multitudes, they were filled with envy, and spake against those things which were spoken by Paul, contradicting and blaspheming.",
-      "ipa": "ˌblæsˈfiːmɪŋ",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemer",
       "reference": "1 Timothy 1:13",
       "text": "Who was before a blasphemer, and a persecutor, and injurious: but I obtained mercy, because I did it ignorantly in unbelief.",
-      "ipa": "ˌblæsˈfiːmə",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemers",
       "reference": "2 Timothy 3:2",
       "text": "For men shall be lovers of their own selves, covetous, boasters, proud, blasphemers, disobedient to parents, unthankful, unholy,",
-      "ipa": "ˌblæsˈfiːməz",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemous",
       "reference": "Acts 6:11",
       "text": "Then they suborned men, which said, We have heard him speak blasphemous words against Moses, and against God.",
-      "ipa": "ˈblæsfəməs",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "blasphemously",
       "reference": "Luke 22:65",
       "text": "And many other things blasphemously spake they against him.",
-      "ipa": "ˈblæsfəməsli",
-      "method": "ssml-ipa",
+      "ipa": null,
+      "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Fast batch 1 original approved; supersedes IPA."
     },
     {
       "word": "gomorrah",
@@ -16616,8 +16620,8 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 169,
-  "approved_original_sample_count": 1454,
+  "approved_ipa_sample_count": 153,
+  "approved_original_sample_count": 1470,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
