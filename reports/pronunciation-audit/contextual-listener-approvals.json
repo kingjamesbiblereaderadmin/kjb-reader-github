@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2537,
+  "approved_sample_count": 2549,
   "entries": [
     {
       "word": "a",
@@ -25061,6 +25061,102 @@
       "method": "original-spelling",
       "status": "listener-approved",
       "approved_on": "2026-12-19"
+    },
+    {
+      "word": "avenged",
+      "reference": "Genesis 4:24",
+      "text": "If Cain shall be avenged sevenfold",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "avenger",
+      "reference": "Deuteronomy 19:6",
+      "text": "Lest the avenger of the blood pursue the slayer",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "avoid",
+      "reference": "Proverbs 4:15",
+      "text": "Avoid it, pass not by it, turn from it, and pass away.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "avoided",
+      "reference": "1 Samuel 18:11",
+      "text": "And David avoided out of his presence twice.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "await",
+      "reference": "Acts 9:24",
+      "text": "But their laying await was known of Saul.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awake",
+      "reference": "Luke 9:32",
+      "text": "And when they were awake, they saw his glory.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awake",
+      "reference": "1 Corinthians 15:34",
+      "text": "Awake to righteousness, and sin not.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awaked",
+      "reference": "Genesis 28:16",
+      "text": "And Jacob awaked out of his sleep.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awaked",
+      "reference": "1 Kings 18:27",
+      "text": "Or peradventure he sleepeth, and must be awaked.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awaketh",
+      "reference": "Psalm 73:20",
+      "text": "As a dream when one awaketh.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awoke",
+      "reference": "Genesis 9:24",
+      "text": "And Noah awoke from his wine.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "axe",
+      "reference": "Isaiah 10:15",
+      "text": "Shall the axe boast itself against him that heweth therewith?",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
     }
   ],
   "occurrence_review": {
@@ -25100,7 +25196,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2259,
+  "approved_original_sample_count": 2271,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
