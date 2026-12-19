@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 676,
+  "approved_sample_count": 690,
   "entries": [
     {
       "word": "a",
@@ -7101,6 +7101,146 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "forefathers",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "forehead",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreheads",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreign",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreigner",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreigners",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreknow",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreknew",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreknowledge",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreordained",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "forerunner",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foresaw",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreseeth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
+    },
+    {
+      "word": "foreseeing",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD listening approval; occurrence verification pending."
     }
   ],
   "occurrence_review": {
@@ -7140,7 +7280,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 545,
+  "approved_original_sample_count": 559,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
