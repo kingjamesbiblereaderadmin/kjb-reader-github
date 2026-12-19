@@ -472,6 +472,7 @@ export const APPROVED_IPA_RULES = [
 {"word":"scourgeth","ipa":"ˈskɜːdʒɪθ","before":"","after":""},
 {"word":"bade","ipa":"beɪd","before":"","after":""},
 {"word":"doeth","ipa":"ˈduːɪθ","before":"","after":""},
+{"word":"cometh","ipa":"ˈkʌmɪθ","before":"","after":""},
 {"word":"jubile","ipa":"ˈdʒuːbɪliː","before":"","after":""},
 {"word":"hallowed","ipa":"ˈhæləʊd","before":"","after":""},
 {"word":"ewe","ipa":"juː","before":"","after":""},
