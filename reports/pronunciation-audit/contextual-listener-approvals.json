@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 650,
+  "approved_sample_count": 662,
   "entries": [
     {
       "word": "a",
@@ -6841,6 +6841,126 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Dragon HD contextual original preferred."
+    },
+    {
+      "word": "folding",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "fool",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "foldeth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "follow",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "followed",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "followeth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "followers",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "following",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "folly",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "foolish",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "foolishly",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
+    },
+    {
+      "word": "foolishness",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual Dragon HD listening; occurrence verification pending."
     }
   ],
   "occurrence_review": {
@@ -6880,7 +7000,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 520,
+  "approved_original_sample_count": 532,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
