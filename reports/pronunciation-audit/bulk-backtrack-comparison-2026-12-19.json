@@ -1,0 +1,131 @@
+{
+  "sourceSha": "2bfc54061b639d7847be1232f2802be56d025c30",
+  "registerSha": "f3f3217562f1f9406dd85ee72f115d6cd0c51608",
+  "approvedSamples": 2549,
+  "ipaSamples": 278,
+  "originalSamples": 2271,
+  "matchingIpaSamples": 275,
+  "missingExactIpaSamples": [
+    {
+      "word": "cometh",
+      "reference": "Genesis 37:19",
+      "text": "Behold, this dreamer cometh.",
+      "context": "third-person singular present verb",
+      "ipa": "ˈkʌmɪθ",
+      "source": "https://en.wiktionary.org/wiki/cometh",
+      "ipa_note": "Listener selected original spelling instead of exact Wiktionary /ˈkʌm.əθ/. Bypass legacy come-eth fallback; no new IPA or respelling inferred, p10 unchanged.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "User delegated selection of best IPA; group 2 selected for suffix consistency."
+    },
+    {
+      "word": "cometh",
+      "reference": "John 6:35",
+      "text": "He that cometh to me shall never hunger.",
+      "context": "third-person singular present verb",
+      "ipa": "ˈkʌmɪθ",
+      "source": "https://en.wiktionary.org/wiki/cometh",
+      "ipa_note": "Listener selected original spelling instead of exact Wiktionary /ˈkʌm.əθ/. Bypass legacy come-eth fallback; no new IPA or respelling inferred, p10 unchanged.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "User delegated selection of best IPA; group 2 selected for suffix consistency."
+    },
+    {
+      "word": "ceaseth",
+      "reference": null,
+      "ipa": "ˈsiːsɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Explicit IPA retest approved in Isaiah 24:8; all ten repository occurrences reviewed. Supersedes original. Wiktionary verification pending."
+    }
+  ],
+  "originalSamplesWithIpaRule": [
+    {
+      "word": "defileth",
+      "reference": null,
+      "text": null,
+      "context": "Listener-approved word family; occurrence inventory not yet verified",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
+    },
+    {
+      "word": "i",
+      "reference": "Daniel 7:15",
+      "text": "I Daniel was grieved in my spirit in the midst of my body.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Context only; retain I John IPA in Revelation.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+    },
+    {
+      "word": "i",
+      "reference": "Daniel 12:5",
+      "text": "Then I Daniel looked, and, behold, there stood other two.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Context only; retain I John IPA in Revelation.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
+    },
+    {
+      "word": "calleth",
+      "reference": null,
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Latest DragonHD manual retest: original preferred; supersedes earlier IPA. Occurrence verification pending."
+    },
+    {
+      "word": "beloved",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "sow",
+      "reference": "2 Peter 2:22",
+      "text": "the sow that was washed to her wallowing in the mire",
+      "context": "female pig",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Ryan Dragon HD listener approval; female pig; retain original input"
+    },
+    {
+      "word": "present",
+      "reference": "2 Corinthians 5:8",
+      "text": "and to be present with the Lord.",
+      "context": "adjective",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    },
+    {
+      "word": "awaketh",
+      "reference": "Psalm 73:20",
+      "text": "As a dream when one awaketh.",
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19"
+    }
+  ],
+  "limitations": "Lexical comparison only; contextual overlap is not necessarily conflict. Other speech tables and latest superseding approvals require reconciliation."
+}
