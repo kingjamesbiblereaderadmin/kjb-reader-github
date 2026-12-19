@@ -15147,8 +15147,8 @@
     {
       "word": "bowels",
       "reference": null,
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "ˈbaʊəlz",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
@@ -17897,40 +17897,40 @@
     },
     {
       "word": "breath",
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "brɛθ",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 3 contextual backtrack approval"
     },
     {
       "word": "breathe",
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "briːð",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 3 contextual backtrack approval"
     },
     {
       "word": "breathed",
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "briːðd",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 3 contextual backtrack approval"
     },
     {
       "word": "breatheth",
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "ˈbriːðɪθ",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 3 contextual backtrack approval"
     },
     {
       "word": "breathing",
-      "ipa": null,
-      "method": "original-spelling",
+      "ipa": "ˈbriːðɪŋ",
+      "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 4 contextual backtrack approval"
