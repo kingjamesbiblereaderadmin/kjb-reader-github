@@ -54,10 +54,10 @@
     },
     {
       "word": "ceaseth",
-      "method": "original-spelling",
-      "ipa": null,
+      "method": "ssml-ipa",
+      "ipa": "ˈsiːsɪθ",
       "status": "listener-approved",
-      "supersedes": "earlier IPA choice"
+      "supersedes": "earlier original approval; Isaiah 24:8 IPA retest approved"
     }
   ]
 }
