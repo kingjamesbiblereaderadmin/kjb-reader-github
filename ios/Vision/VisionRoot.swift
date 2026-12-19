@@ -1,5 +1,15 @@
 import SwiftUI
 
+private struct VisionPanelCloseKey: EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+private extension EnvironmentValues {
+    var visionPanelClose: (() -> Void)? {
+        get { self[VisionPanelCloseKey.self] }
+        set { self[VisionPanelCloseKey.self] = newValue }
+    }
+}
+
 /// visionOS reader. It shares the phone's Bible data, models and store with the
 /// watch app (Models.swift, BibleStore.swift, SpeechController.swift) and adds a
 /// window-sized reading layout: a book list on the left, the chapter on the
@@ -17,10 +27,12 @@ struct VisionRoot: View {
     private func openMenu(_ item: VisionPage) {
         openingPage = item
         pauseForMenu()
-        page = item
+        withAnimation(.easeInOut(duration: 0.25)) { page = item }
+        openingPage = nil
     }
 
     private func chooseBook(_ selected: BookInfo) {
+        page = nil
         openingBook = selected.abbr
         pauseForMenu()
         testament = nil
@@ -87,7 +99,7 @@ struct VisionRoot: View {
                             .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
-                            Button { openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                            Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page")
                             }
                             .listRowInsets(EdgeInsets())
@@ -99,7 +111,7 @@ struct VisionRoot: View {
                             }
                         }
                         Section("New Testament") {
-                            Button { openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                            Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page")
                             }
                             .listRowInsets(EdgeInsets())
@@ -168,36 +180,40 @@ struct VisionRoot: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(.easeInOut(duration: 0.25), value: book?.abbr)
                 .animation(.easeInOut(duration: 0.25), value: testament)
+                .allowsHitTesting(page == nil)
+                .accessibilityHidden(page != nil)
+                .overlay {
+                    if let item = page {
+                        ZStack {
+                            Color.gray.opacity(0.55)
+                            Group {
+                                switch item {
+                                case .search: VisionSearchView { picked in
+                                    page = nil
+                                    book = nil
+                                    testament = nil
+                                    place = picked
+                                }
+                                case .gospel: VisionGospelView()
+                                case .resources: VisionResourcesView()
+                                case .about: VisionAboutView()
+                                case .text: VisionTextView()
+                                }
+                            }
+                            .environment(\.visionPanelClose, { withAnimation(.easeInOut(duration: 0.25)) { page = nil } })
+                            .padding(20)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+                            .padding(20)
+                        }
+                        .transition(.opacity)
+                    }
+                }
             }
             .navigationTitle("KJB Reader")
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
-        .opacity(page == nil ? 1 : 0)
-        .allowsHitTesting(page == nil)
-        .accessibilityHidden(page != nil)
-        .transaction { $0.animation = nil }
-        .sheet(item: $page, onDismiss: { openingPage = nil }) { item in
-            Group {
-                switch item {
-                case .search: VisionSearchView { picked in
-                    page = nil
-                    book = nil
-                    place = picked
-                }
-                case .gospel: VisionGospelView()
-                case .resources: VisionResourcesView()
-                case .about: VisionAboutView()
-                case .text: VisionTextView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(uiColor: .systemBackground))
-            .presentationBackground(Color(uiColor: .systemBackground))
-            .onAppear {
-                if openingPage == item { openingPage = nil }
-            }
-        }
+
     }
 }
 
@@ -234,6 +250,8 @@ private struct VisionLoading: View {
 /// every control writes the same stored setting the reader reads.
 struct VisionTextView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 1
@@ -342,7 +360,7 @@ struct VisionTextView: View {
             HStack {
                 Text("Font Settings").visionAppFont(34, bold: true)
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") { closePanel() }
                     .buttonStyle(.bordered)
             }
             .padding(24)
@@ -447,6 +465,8 @@ private struct VisionSearchResults: View {
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @StateObject private var search = BibleSearch()
     @State private var draft = VisionSearchDraft()
     @State private var submittedQuery = ""
@@ -490,7 +510,7 @@ struct VisionSearchView: View {
             .onDisappear { lastSearch = "" }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { draft.dismissRequest &+= 1; dismiss() }
+                    Button("Done") { draft.dismissRequest &+= 1; closePanel() }
                 }
             }
         }
@@ -1330,6 +1350,8 @@ struct VisionReader: View {
 struct VisionGospelView: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -1339,7 +1361,7 @@ struct VisionGospelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Button("Close") { dismiss() }
+                    Button("Close") { closePanel() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
@@ -1375,6 +1397,8 @@ struct VisionGospelView: View {
 /// The phone's Resources list, every row opening its link.
 struct VisionResourcesView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
 
     /// Owner 2026-12-05: the whole address is printed under each name, not a
     /// shortened host, so the reader can see and copy where a link goes.
@@ -1461,7 +1485,7 @@ struct VisionResourcesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Button("Close") { dismiss() }
+                    Button("Close") { closePanel() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
@@ -1539,6 +1563,8 @@ struct VisionResourcesView: View {
 /// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
 struct VisionAboutView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
 
     /// Owner 2026-12-04: the version is the version, with no build number in
     /// brackets after it.
@@ -1569,7 +1595,7 @@ struct VisionAboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Button("Close") { dismiss() }
+                    Button("Close") { closePanel() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
