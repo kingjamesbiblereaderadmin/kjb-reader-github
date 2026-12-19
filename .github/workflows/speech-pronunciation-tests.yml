@@ -1,5 +1,6 @@
 name: Speech pronunciation regression tests
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'base44/shared/**'
@@ -7,11 +8,7 @@ on:
       - 'scripts/build-pronunciation-bundle.py'
       - 'ios/**/pronunciation.json'
       - 'ios/Watch/KJBWatch/Pronunciation.swift'
-      - 'reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json'
-      - 'reports/pronunciation-audit/*listener*approval*.json'
-      - 'reports/pronunciation-audit/canonical-*.json'
-      - 'reports/pronunciation-audit/listener-retest-*.json'
-      - 'reports/pronunciation-audit/ryan-dragon-hd-backtrack.json'
+      - 'reports/pronunciation-audit/**'
       - '.github/workflows/speech-pronunciation-tests.yml'
   push:
     branches: [main]
@@ -21,11 +18,7 @@ on:
       - 'scripts/build-pronunciation-bundle.py'
       - 'ios/**/pronunciation.json'
       - 'ios/Watch/KJBWatch/Pronunciation.swift'
-      - 'reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json'
-      - 'reports/pronunciation-audit/*listener*approval*.json'
-      - 'reports/pronunciation-audit/canonical-*.json'
-      - 'reports/pronunciation-audit/listener-retest-*.json'
-      - 'reports/pronunciation-audit/ryan-dragon-hd-backtrack.json'
+      - 'reports/pronunciation-audit/**'
       - '.github/workflows/speech-pronunciation-tests.yml'
 concurrency:
   group: speech-pronunciation-${{ github.workflow }}-${{ github.ref }}
