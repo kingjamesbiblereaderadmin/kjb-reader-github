@@ -96,7 +96,7 @@ struct VisionRoot: View {
                             }
                             .keyboardShortcut("i", modifiers: .command)
                             Button { openMenu(.text) } label: {
-                                navigationLabel("Font Settings", loading: openingPage == .text)
+                                navigationLabel("Settings", loading: openingPage == .text)
                             }
                             .keyboardShortcut(",", modifiers: .command)
                         }
@@ -242,6 +242,7 @@ struct VisionTextView: View {
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 1
+    @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
     private let sample = "Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;"
@@ -331,6 +332,9 @@ struct VisionTextView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Toggle("Continue automatically", isOn: $continueOn)
+                    .visionAppFont(20, bold: true)
+
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Preview").visionAppFont(20, bold: true)
                     Text("Romans 3:25")
@@ -345,7 +349,7 @@ struct VisionTextView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
-                Text("Font Settings").visionAppFont(34, bold: true)
+                Text("Settings").visionAppFont(34, bold: true)
                 Spacer()
                 Button("Done") { closePanel() }
                     .buttonStyle(.bordered)
@@ -380,7 +384,7 @@ private struct VisionSearchField: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TextField("Search the Bible", text: $draft.query,
+            TextField("Search the Bible", text: Binding(get: { draft.query }, set: { draft.query = $0 }),
                       prompt: Text("Search the Bible").foregroundStyle(Color.white))
                 .textFieldStyle(.roundedBorder)
                 .visionAppFont(17)
@@ -1294,6 +1298,15 @@ struct VisionReader: View {
             .help("Speed: \(min(4, max(1, speed))) of 4")
                 .hoverEffect(.highlight)
             .keyboardShortcut("s", modifiers: .command)
+
+            Button { continueOn.toggle() } label: {
+                barIcon(continueOn ? "play.rectangle.fill" : "play.rectangle")
+            }
+            .help(continueOn ? "Continue ON" : "Continue OFF")
+            .accessibilityLabel("Continue automatically")
+            .accessibilityValue(continueOn ? "On" : "Off")
+            .accessibilityAddTraits(continueOn ? .isSelected : [])
+            .hoverEffect(.highlight)
         }
         // Owner 2026-12-05: the bar uses the system's own button style. A glow
         // we painted ourselves was lighting the controls while the pinch went
