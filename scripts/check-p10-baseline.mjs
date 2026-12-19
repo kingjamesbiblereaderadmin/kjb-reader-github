@@ -5,7 +5,7 @@ const root = new URL('../', import.meta.url);
 const gitBlob = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 const files = {
   "base44/shared/verseTone.ts": "b3369e48b80654a36ab7374055e721e85718767f",
-  "base44/shared/approvedContextSsml.ts": "ddc4db3fc2a2a9088e777bea0d0557dca6294a0f",
+  "base44/shared/approvedContextSsml.ts": "6ddd61878f0f773e2d056e328d4282ee532b0e2f",
   "base44/shared/calveFamilyOriginal.ts": "0347c9ad1993643199586ae456e7792581c2b091",
   "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
   "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
