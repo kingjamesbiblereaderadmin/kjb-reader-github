@@ -23,7 +23,7 @@ test('active tables preserve historical p10 entries except explicit approvals', 
   for (const rule of APPROVED_IPA_RULES) {
     if (!rule.before && !rule.after && !APPROVED_IPA_RULES.some(other => other.word === rule.word && (other.before || other.after))) assert.equal(active.ipa[rule.word], rule.ipa);
   }
-  assert.equal(active.ipa.ye, undefined);
+  assert.equal(active.ipa.ye, 'jiː');
 });
 test('Apple bundle copies are byte-identical to the approved p10 snapshot', () => {
   for (const path of ['ios/Watch/KJBWatch/bible/pronunciation.json', 'ios/App/App/bible/pronunciation.json']) {

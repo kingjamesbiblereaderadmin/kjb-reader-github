@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 690,
+  "approved_sample_count": 692,
   "entries": [
     {
       "word": "a",
@@ -7247,10 +7247,43 @@
       "reference": "Ephesians 2:19",
       "ipa": null,
       "method": "original-spelling",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Originals-only batch supersedes prior IPA."
+    },
+    {
+      "word": "ye",
+      "ipa": "jiː",
+      "reference": "Matthew 5:14",
+      "text": "Ye are the light of the world.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD contextual retest approved."
+    },
+    {
+      "word": "ye",
+      "ipa": "jiː",
+      "reference": "Ephesians 2:19",
+      "text": "Now therefore ye are no more strangers and foreigners.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD contextual retest approved."
+    },
+    {
+      "word": "ye",
+      "ipa": "jiː",
+      "reference": "Matthew 6:7",
+      "text": "But when ye pray, use not vain repetitions.",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Dragon HD contextual retest approved."
     }
   ],
   "occurrence_review": {
@@ -7290,7 +7323,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 560,
+  "approved_original_sample_count": 559,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
