@@ -2,6 +2,7 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {word:'sow',ipa:'səʊ',before:'',after:'^(?!\\s+that was washed\\b)'},
   {"word":"haven","ipa":"ˈheɪvən","before":"","after":""},
   {"word":"grate","ipa":"ɡreɪt","before":"","after":""},
   {"word":"ye","ipa":"jiː","before":"","after":""},
@@ -110,7 +111,6 @@ export const APPROVED_IPA_RULES = [
   {"word":"blessed","ipa":"blɛst","before":"\\bthou shalt be\\s+$","after":"^\\s+above all people\\b"},
   {"word":"blessed","ipa":"blɛst","before":"\\bAsher be\\s+$","after":"^\\s+with children\\b"},
   {"word":"blessed","ipa":"blɛst","before":"\\bhe shall be\\s+$","after":"^\\s*\\."},
-  {"word":"confound","ipa":"kənˈfaʊnd","before":"","after":""},
   {"word":"confounded","ipa":"kənˈfaʊndɪd","before":"","after":""},
   {"word":"conscience","ipa":"ˈkɒnʃəns","before":"","after":""},
   {"word":"consciences","ipa":"ˈkɒnʃənsɪz","before":"","after":""},
@@ -673,6 +673,7 @@ for (const word of ["flour","flowed","flower","flowers","flowing","fluttereth","
 for (const word of ["fretting","fried","friend","friendly","friends","fringe","fringes","frogs","frontlets","frost","froward","fruit","fruitful","fruits","fryingpan","fugitive","fugitives","fulfil","fulfilled","full","fully","fulness","furnace","furnish","furniture","further","furthermore","fury","gain","galbanum","gall","garden","gardens","garlick","garment","garments","garrison","gate","gates","gather","gathered","gatherest","gathereth","gathering","gave","gavest","gaze","gender","generation","generations","gerah","gerahs","getting","ghost","giants","gier","gift","gifts","given","givest","giveth","giving","glad","gladness","glean","gleaned","gleaning","gleanings","glede","glittering","glorified","glorious","gloriously","glory","glutton"]) approvedWords.add(word);
 for (const word of ["goad","goads","goat","goats","gods","goest","goeth","going","goings","gold","golden","gone","good","goodlier","goodliest","goodly","goodness","goods","gopher","gore","gored","gotten","governor","governors","grace","gracious","graciously","grant","grape","grapes","grass","grasshopper","grasshoppers","grave","graven","graves","graving","gray","grayheaded","great","greater","greatly","greatness","greaves","green","greenish","greet","grew","grief","grieve","grieved","grieveth","grievous","grind","grisled","groaning","groanings","grope","gropeth","ground","grove","groves","grow","groweth","grown","grudge","guard","guided","guiding","guile","guilt","guiltiness","guiltless","guilty","gutters"]) approvedWords.add(word);
 for (const word of ["habergeon","habitation","habitations","haft","hail","hailstones","hair","hairs","hairy","half","hallow","halted","hammer","hand","handbreadth","handful","handfuls","handle","handmaid","handmaidens","handmaids","hands","hang","hanged","hanging","hangings","haply","happen","happened","hard","harden","hardened","hardly","hare","harlot","harm","harnessed","harp","hart","harvest","haste","hasted","hastened","hastily","hate","hated","hating","hatred","haunt","having","hawk","hazel","head","heads","heal","healed","healeth","health","heap","heaps","hear","heard","heardest","hearest","heareth","hearing","hearken","hearkened"]) approvedWords.add(word);
+for (const word of ['sow','separate','subject','decrease','convert']) approvedWords.add(word);
 export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase());
 export function approvedIpaFor(word: string, before: string, after: string): string | undefined {
   return APPROVED_IPA_RULES.find(rule => rule.word === word.toLowerCase()
