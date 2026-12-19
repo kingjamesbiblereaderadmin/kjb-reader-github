@@ -206,7 +206,7 @@ struct ReaderView: View {
                     // The book name and chapter sit above the player, in the
                     // strip and nowhere in the body of the text, and they step
                     // aside while a testament title page is the thing read.
-                    if testamentPage == nil { heading }
+                    heading
                     playerBar
                 }
                 // Reclaim a little of the space below the system clock without
@@ -1457,19 +1457,27 @@ struct ReaderView: View {
         store.last = Place(abbr: place.abbr, chapter: place.chapter)
     }
 
+    private func showTestamentPage(_ key: String) {
+        // Keep the outgoing reader layout intact under the shared page turn.
+        withAnimation(.easeInOut(duration: 0.30)) {
+            testamentPage = key
+        }
+    }
+
     private func move(_ step: Int) {
         narrationGeneration &+= 1
         // Manual chapter navigation always stops the Watch player. A chapter
         // change is not a request to continue narration; only the Play control
         // or the explicit Continue hand-off from a title page may start speech.
         speech.stop()
+        automaticPageHandoff = false
         resetStanzaTracking()
         pageCarry = false
         // Manual Previous from Genesis 1 opens the Old Testament title page.
         // Keep this separate from chapter lookup because Genesis has no earlier
         // chapter in the Bible. The title page opens silently; Listen is explicit.
         if step < 0, place.abbr == "GEN", place.chapter == 1 {
-            testamentPage = "old"
+            showTestamentPage("old")
             return
         }
         // Previous from Matthew 1 returns directly to Malachi 4.
@@ -1492,7 +1500,7 @@ struct ReaderView: View {
         // title page, as the phone does, and Matthew 1 follows it.
         if step > 0, place.abbr == "MAL", place.chapter == 4 {
             speech.stop()
-            testamentPage = "new"
+            showTestamentPage("new")
             // Manual navigation opens the title page silently. Its own Listen
             // control starts narration when explicitly requested.
             pageCarry = false
@@ -1555,9 +1563,7 @@ struct ReaderView: View {
                 // starting its narration. Force prevents stale synthesizer state
                 // from Malachi being treated as a Pause action.
                 automaticPageHandoff = true
-                withAnimation(.easeInOut(duration: 0.30)) {
-                    testamentPage = "new"
-                }
+                showTestamentPage("new")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     guard testamentPage == "new" else { return }
                     readTestament("new", force: true)
