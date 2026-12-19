@@ -2,6 +2,17 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Keep the Swift rule table in Pronunciation.swift synchronized.
 export const APPROVED_IPA_RULES = [
+  {"word":"blessed","ipa":"blɛst","before":"\\b(?:all families of the earth|all the nations of the earth)\\s+(?:shall\\s+)?be\\s+$","after":""},
+  {"word":"beloved","ipa":"bɪˈlʌvɪd","before":"\\band her\\s+$","after":"^,\\s+which was not beloved\\b"},
+  {"word":"beloved","ipa":"bɪˈlʌvɪd","before":"\\band her beloved,\\s+which was not\\s+$","after":""},
+  {"word":"bowels","ipa":"ˈbaʊəlz","before":"","after":""},
+  {"word":"breath","ipa":"brɛθ","before":"","after":""},
+  {"word":"breathe","ipa":"briːð","before":"","after":""},
+  {"word":"breathed","ipa":"briːðd","before":"","after":""},
+  {"word":"breatheth","ipa":"ˈbriːðɪθ","before":"","after":""},
+  {"word":"breathing","ipa":"ˈbriːðɪŋ","before":"","after":""},
+  {"word":"closed","ipa":"kləʊzd","before":"","after":""},
+  {"word":"closer","ipa":"ˈkləʊsə","before":"","after":""},
   {"word":"excuse","ipa":"ɪkˈskjuːs","before":"\\b(?:make|without)\\s+$","after":""},
   {"word":"excuse","ipa":"ɪkˈskjuːz","before":"","after":"^\\s+ourselves\\b"},
   {"word":"bason","ipa":"ˈbeɪsən","before":"","after":""},
