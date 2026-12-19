@@ -1,0 +1,784 @@
+{
+  "scope": "exact textual table keys only; not runtime or source verification",
+  "rows": [
+    {
+      "word": "aaron",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "aaron: 'ˈeərən',"
+        }
+      ]
+    },
+    {
+      "word": "aaron's",
+      "matches": []
+    },
+    {
+      "word": "aaronites",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "aaronites: 'AIR-un-ites',"
+        }
+      ]
+    },
+    {
+      "word": "abaddon",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abaddon: 'əˈbædən',"
+        }
+      ]
+    },
+    {
+      "word": "abagtha",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abagtha: 'uh-BAG-thuh',"
+        }
+      ]
+    },
+    {
+      "word": "abana",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abana: 'AB-uh-nuh',"
+        }
+      ]
+    },
+    {
+      "word": "abarim",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abarim: 'AB-uh-rim',"
+        }
+      ]
+    },
+    {
+      "word": "abda",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abda: 'AB-duh',"
+        }
+      ]
+    },
+    {
+      "word": "abdeel",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abdeel: 'AB-dee-el',"
+        }
+      ]
+    },
+    {
+      "word": "abdi",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abdi: 'AB-dye',"
+        }
+      ]
+    },
+    {
+      "word": "abdiel",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abdiel: 'ˈæbdiəl',"
+        }
+      ]
+    },
+    {
+      "word": "abdon",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abdon: 'AB-don',"
+        }
+      ]
+    },
+    {
+      "word": "abed-nego",
+      "matches": []
+    },
+    {
+      "word": "abel",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abel: 'ˈeɪbəl',"
+        }
+      ]
+    },
+    {
+      "word": "abel-beth-maachah",
+      "matches": []
+    },
+    {
+      "word": "abel-maim",
+      "matches": []
+    },
+    {
+      "word": "abel-meholah",
+      "matches": []
+    },
+    {
+      "word": "abel-mizraim",
+      "matches": []
+    },
+    {
+      "word": "abel-shittim",
+      "matches": []
+    },
+    {
+      "word": "abez",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abez: 'AY-bez',"
+        }
+      ]
+    },
+    {
+      "word": "abi",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abi: 'AY-bye',"
+        }
+      ]
+    },
+    {
+      "word": "abi-albon",
+      "matches": []
+    },
+    {
+      "word": "abi-ezer",
+      "matches": []
+    },
+    {
+      "word": "abi-ezrite",
+      "matches": []
+    },
+    {
+      "word": "abi-ezrites",
+      "matches": []
+    },
+    {
+      "word": "abia",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abia: 'uh-BY-uh',"
+        }
+      ]
+    },
+    {
+      "word": "abiah",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abiah: 'uh-BY-uh',"
+        }
+      ]
+    },
+    {
+      "word": "abiasaph",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abiasaph: 'uh-BY-uh-saf',"
+        }
+      ]
+    },
+    {
+      "word": "abiathar",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abiathar: 'uh-BY-uh-thar',"
+        }
+      ]
+    },
+    {
+      "word": "abiathar's",
+      "matches": []
+    },
+    {
+      "word": "abib",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abib: 'əˈbɪb',"
+        }
+      ]
+    },
+    {
+      "word": "abida",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abida: 'uh-BY-duh',"
+        }
+      ]
+    },
+    {
+      "word": "abidan",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abidan: 'uh-BY-dan',"
+        }
+      ]
+    },
+    {
+      "word": "abiel",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abiel: 'AB-ee-el',"
+        }
+      ]
+    },
+    {
+      "word": "abiezer",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abiezer: 'ˌæbɪˈiːzə',"
+        }
+      ]
+    },
+    {
+      "word": "abigail",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abigail: 'ˈæbɪɡeɪl',"
+        }
+      ]
+    },
+    {
+      "word": "abihail",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abihail: 'ab-ih-HAY-il',"
+        }
+      ]
+    },
+    {
+      "word": "abihu",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abihu: 'uh-BY-hoo',"
+        }
+      ]
+    },
+    {
+      "word": "abihud",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abihud: 'əˈbaɪhʌd',"
+        }
+      ]
+    },
+    {
+      "word": "abijah",
+      "matches": []
+    },
+    {
+      "word": "abijam",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abijam: 'uh-BY-jam',"
+        }
+      ]
+    },
+    {
+      "word": "abilene",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abilene: 'ˌæbɪˈliːniː',"
+        },
+        {
+          "table": "wiktionaryGreekNames",
+          "entry": "abilene|Abilene|94534289|ˈæb.ɪˌliːn|English"
+        }
+      ]
+    },
+    {
+      "word": "abimael",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abimael: 'uh-BIM-ay-el',"
+        }
+      ]
+    },
+    {
+      "word": "abimelech",
+      "matches": [
+        {
+          "table": "wiktionaryReviewedNames",
+          "entry": "abimelech|Abimelech|95938668|əˈbɪm.əˌlɛk|English"
+        }
+      ]
+    },
+    {
+      "word": "abimelech's",
+      "matches": []
+    },
+    {
+      "word": "abinadab",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abinadab: 'uh-BIN-uh-dab',"
+        }
+      ]
+    },
+    {
+      "word": "abinoam",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abinoam: 'uh-BIN-oh-am',"
+        }
+      ]
+    },
+    {
+      "word": "abiram",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abiram: 'uh-BY-ram',"
+        }
+      ]
+    },
+    {
+      "word": "abishag",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "abishag: 'AB-ih-shag',"
+        }
+      ]
+    },
+    {
+      "word": "abishai",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abishai: 'uh-BISH-eye',"
+        }
+      ]
+    },
+    {
+      "word": "abishalom",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abishalom: 'uh-BISH-uh-lom',"
+        }
+      ]
+    },
+    {
+      "word": "abishua",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abishua: 'uh-BISH-yoo-uh',"
+        }
+      ]
+    },
+    {
+      "word": "abishur",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abishur: 'uh-BY-shur',"
+        }
+      ]
+    },
+    {
+      "word": "abital",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abital: 'AB-ih-tal',"
+        }
+      ]
+    },
+    {
+      "word": "abitub",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abitub: 'AB-ih-tub',"
+        }
+      ]
+    },
+    {
+      "word": "abiud",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "abiud: 'uh-BY-ud',"
+        }
+      ]
+    },
+    {
+      "word": "abner",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abner: 'ˈæbnə',"
+        }
+      ]
+    },
+    {
+      "word": "abner's",
+      "matches": []
+    },
+    {
+      "word": "abode",
+      "matches": []
+    },
+    {
+      "word": "abodest",
+      "matches": []
+    },
+    {
+      "word": "abraham",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "abraham: 'ˈeɪbrəhæm',"
+        }
+      ]
+    },
+    {
+      "word": "abraham's",
+      "matches": []
+    },
+    {
+      "word": "abram",
+      "matches": []
+    },
+    {
+      "word": "abram's",
+      "matches": []
+    },
+    {
+      "word": "absalom",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "absalom: 'ˈæbsələm',"
+        }
+      ]
+    },
+    {
+      "word": "absalom's",
+      "matches": []
+    },
+    {
+      "word": "accad",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "accad: 'ˈækæd',"
+        }
+      ]
+    },
+    {
+      "word": "accho",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "accho: 'AK-oh',"
+        }
+      ]
+    },
+    {
+      "word": "accord",
+      "matches": []
+    },
+    {
+      "word": "according",
+      "matches": []
+    },
+    {
+      "word": "accordingly",
+      "matches": []
+    },
+    {
+      "word": "aceldama",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "aceldama: 'əˈkeldəmə',"
+        }
+      ]
+    },
+    {
+      "word": "achaia",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achaia: 'uh-KAY-yuh',"
+        }
+      ]
+    },
+    {
+      "word": "achaicus",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achaicus: 'uh-KAY-ih-kus',"
+        }
+      ]
+    },
+    {
+      "word": "achan",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "achan: 'AY-kan',"
+        }
+      ]
+    },
+    {
+      "word": "achar",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "achar: 'ˈeɪkɑː',"
+        }
+      ]
+    },
+    {
+      "word": "achaz",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achaz: 'AY-kaz',"
+        }
+      ]
+    },
+    {
+      "word": "achbor",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achbor: 'AK-bor',"
+        }
+      ]
+    },
+    {
+      "word": "achim",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achim: 'AY-kim',"
+        }
+      ]
+    },
+    {
+      "word": "achish",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "achish: 'AY-kish',"
+        }
+      ]
+    },
+    {
+      "word": "achmetha",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "achmetha: 'ˈækmɪθə',"
+        }
+      ]
+    },
+    {
+      "word": "achor",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "achor: 'ˈeɪkɔː',"
+        }
+      ]
+    },
+    {
+      "word": "achsah",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "achsah: 'AK-suh',"
+        }
+      ]
+    },
+    {
+      "word": "achshaph",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achshaph: 'AK-shaf',"
+        }
+      ]
+    },
+    {
+      "word": "achzib",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "achzib: 'AK-zib',"
+        }
+      ]
+    },
+    {
+      "word": "adadah",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adadah: 'uh-DAY-duh',"
+        }
+      ]
+    },
+    {
+      "word": "adah",
+      "matches": [
+        {
+          "table": "bibleNameReadingsRest3",
+          "entry": "adah: 'AY-duh',"
+        }
+      ]
+    },
+    {
+      "word": "adaiah",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adaiah: 'uh-DAY-yuh',"
+        }
+      ]
+    },
+    {
+      "word": "adalia",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adalia: 'uh-DAY-lee-uh',"
+        }
+      ]
+    },
+    {
+      "word": "adam",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adam: 'ˈædəm',"
+        }
+      ]
+    },
+    {
+      "word": "adam's",
+      "matches": []
+    },
+    {
+      "word": "adamah",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adamah: 'AD-uh-muh',"
+        }
+      ]
+    },
+    {
+      "word": "adami",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adami: 'AD-uh-my',"
+        }
+      ]
+    },
+    {
+      "word": "adar",
+      "matches": [
+        {
+          "table": "commonNameReadings",
+          "entry": "adar: 'ˈeɪdɑː',"
+        }
+      ]
+    },
+    {
+      "word": "adbeel",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "adbeel: 'AD-bee-el',"
+        }
+      ]
+    },
+    {
+      "word": "addan",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "addan: 'AD-an',"
+        }
+      ]
+    },
+    {
+      "word": "addar",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "addar: 'AD-ar',"
+        }
+      ]
+    },
+    {
+      "word": "addi",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "addi: 'AD-eye',"
+        }
+      ]
+    },
+    {
+      "word": "addon",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "addon: 'AD-on',"
+        }
+      ]
+    },
+    {
+      "word": "ader",
+      "matches": [
+        {
+          "table": "bibleNameReadings",
+          "entry": "ader: 'AY-der',"
+        }
+      ]
+    }
+  ]
+}
