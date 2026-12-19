@@ -1500,7 +1500,13 @@ private struct TVReader: View {
         // above the stanza the reading has reached, so a second line there read
         // as a double rule with an empty band between them.
         return VStack(alignment: .leading, spacing: verse.h == nil ? 6 : 12) {
-            // The docked strip owns stanza headings; do not duplicate them in the scrolling verses.
+            // Keep other stanza headings visible in the text, but avoid
+            // duplicating the stanza currently displayed in the docked strip.
+            if let heading = verse.h, verse.n != activeStanzaStart?.n {
+                Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
             if speaking {
                 let words = AttributedString.numberedVerseText(verse, size: textSize,
                                                                numberSize: textSize * 0.66, face: face)
