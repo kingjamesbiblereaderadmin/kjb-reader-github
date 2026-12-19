@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1637,
+  "approved_sample_count": 1655,
   "entries": [
     {
       "word": "a",
@@ -16998,6 +16998,150 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Latest explicit original spelling approval after three-way contextual SSML retest; supersedes previous IPA."
+    },
+    {
+      "word": "affect",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "affected",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "affecteth",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "affectionately",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "affectioned",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "anointedst",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "apothecaries",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "apothecary",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "assured",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "assuredly",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "asswage",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "asswaged",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "attentively",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "avengeth",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "avoiding",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "avouched",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "awakest",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "awaking",
+      "method": "original-spelling",
+      "ipa": null,
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit group listening approval, remaining A words."
     }
   ],
   "occurrence_review": {
