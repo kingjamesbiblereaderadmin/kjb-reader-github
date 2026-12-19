@@ -767,6 +767,12 @@ private struct TVReader: View {
     var onMainMenu: (() -> Void)? = nil
     var onSearchResults: (() -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var readerMenu: TVPage?
+    private func closeReaderMenu() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { readerMenu = nil }
+        focusedControl = "navigate-main"
+    }
+
     @State private var enteredAnotherChapter = false
     /// Owner 2026-12-04: the New Testament title page, shown over the chapter
     /// after Malachi 4 so the hand-over never passes through the main menu.
@@ -912,6 +918,30 @@ private struct TVReader: View {
                         chapter
                             .id("\(place.abbr)-\(place.chapter)")
                             .transition(.opacity)
+                            .disabled(readerMenu != nil)
+                            .accessibilityHidden(readerMenu != nil)
+                        if let readerMenu {
+                            Rectangle().fill(Color.gray.opacity(0.65))
+                                .allowsHitTesting(false)
+                            Group {
+                                switch readerMenu {
+                                case .gospel: TVGospelView(close: closeReaderMenu)
+                                case .search:
+                                    TVSearchView(goHome: closeReaderMenu) { hit, term in
+                                        speech.stop()
+                                        place = hit
+                                        closeReaderMenu()
+                                    }
+                                case .text: TVTextSettingsView(close: closeReaderMenu)
+                                case .resources: TVResourcesView(close: closeReaderMenu)
+                                case .about: TVAboutView(close: closeReaderMenu)
+                                case .testament: EmptyView()
+                                }
+                            }
+                            .padding(24)
+                            .background(.regularMaterial)
+                            .transition(.opacity)
+                        }
                     }
                     .clipped()
                     .zIndex(1)
@@ -1288,6 +1318,17 @@ private struct TVReader: View {
                             .kjbFont(19)
                     }
                     .focused($focusedControl, equals: "navigate-main")
+                    ForEach([TVPage.gospel, .search, .text, .resources, .about], id: \.self) { item in
+                        Button {
+                            if speech.playing { speech.toggle() }
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                readerMenu = readerMenu == item ? nil : item
+                            }
+                        } label: {
+                            Label(item.title, systemImage: item.icon).kjbFont(19)
+                        }
+                        .focused($focusedControl, equals: "reader-menu-\(item.title)")
+                    }
                     if let onSearchResults {
                         Button {
                             speech.stop()
