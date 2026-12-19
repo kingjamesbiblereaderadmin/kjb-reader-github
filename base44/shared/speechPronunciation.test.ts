@@ -194,7 +194,8 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.equal(IPA_NAMES.tithing,'ˈtaɪðɪŋ');
   assert.equal(speak('with the Levites, when the Levites take tithes').split(phoneme('Levites','ˈliː.vaɪts')).length - 1, 2);
   assert.equal(IPA_NAMES.levites,'ˈliːvaɪtɪs');
-  assert.ok(speak('and scourgeth every son').includes(phoneme('scourgeth', 'ˈskɜːdʒɪθ')));
+  assert.match(speechText('and scourgeth every son').text, /\bscourgeth\b/i);
+  assert.doesNotMatch(speak('and scourgeth every son'), />scourgeth<\/phoneme>/i);
   assert.match(speechText('his name called Levi').text, /\bLevi\b/);
   assert.doesNotMatch(speak('his name called Levi'), />Levi<\/phoneme>/);
   assert.match(speechText('called Leviticus').text, /\bLeviticus\b/);
