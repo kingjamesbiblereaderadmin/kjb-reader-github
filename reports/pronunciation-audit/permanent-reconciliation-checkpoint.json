@@ -1,0 +1,130 @@
+{
+  "status": "reconciliation-in-progress",
+  "sources": [
+    {
+      "path": "contextual-listener-approvals.json",
+      "sha": "f3f3217562f1f9406dd85ee72f115d6cd0c51608",
+      "keys": [
+        "schema_version",
+        "batch",
+        "source_verified",
+        "cycle",
+        "voice",
+        "method",
+        "approved_sample_count",
+        "entries",
+        "occurrence_review",
+        "backtrack_approvals",
+        "pending_retests",
+        "scope_classification",
+        "prior_approval_archive",
+        "approved_ipa_sample_count",
+        "approved_original_sample_count",
+        "pending_next_batch",
+        "partial_batch",
+        "unchanged_readings",
+        "listener_default",
+        "active_approval_policy"
+      ],
+      "count": 2579
+    },
+    {
+      "path": "chat-batches-6-8-reconciliation-2026-12-19.json",
+      "sha": "ca04068ab67782310bf6059e82a9cdfed610f167",
+      "keys": [
+        "date",
+        "voice",
+        "status",
+        "decisions",
+        "aliases",
+        "familyApprovals",
+        "limitations"
+      ],
+      "count": 21
+    },
+    {
+      "path": "listener-approvals-archive-2026-12-17.json",
+      "sha": "470116b7447565decf2df0d1d2a17ab990dc3f84",
+      "keys": [
+        "schema_version",
+        "updated",
+        "instructions",
+        "entries",
+        "pending_reconciliation",
+        "retest_policy",
+        "cycle",
+        "retired_entries"
+      ],
+      "count": 2671
+    },
+    {
+      "path": "ryan-dragon-hd-backtrack.json",
+      "sha": "acd2b38916d7eb9cccb184a3d5f362ad1c5b5421",
+      "keys": [
+        "schema_version",
+        "cycle",
+        "started",
+        "voice",
+        "method",
+        "status",
+        "baseline",
+        "prior_approval_archive",
+        "production_audio_regeneration",
+        "approval_rule",
+        "current_batch",
+        "approved_sample_count",
+        "batches",
+        "approved_entries",
+        "deferred_recording",
+        "approved_ipa_sample_count",
+        "approved_original_sample_count",
+        "pending_next_batch",
+        "listener_default",
+        "chat_reconciliation"
+      ],
+      "count": 0
+    },
+    {
+      "path": "reset-chat-approvals-2026-12-19-staging.json",
+      "sha": "f6bb7b4b1d318552285f2630ff5aa6f34b06f670",
+      "keys": [
+        "date",
+        "scope",
+        "voice",
+        "groups",
+        "entries",
+        "context_approved_original",
+        "context_pending",
+        "other_approvals",
+        "unresolved"
+      ],
+      "count": 254
+    }
+  ],
+  "priority": [
+    {
+      "word": "cometh",
+      "latestChat": "original",
+      "current": "ˈkʌmɪθ"
+    },
+    {
+      "word": "ceaseth",
+      "latestChat": "ˈsiːsəθ",
+      "current": "ˈsiːsɪθ"
+    },
+    {
+      "word": "calleth",
+      "latestChat": "ˈkɔːləθ",
+      "current": "original"
+    },
+    {
+      "word": "awaketh",
+      "latestChat": "əˈweɪkəθ",
+      "current": "original"
+    }
+  ],
+  "archivedCandidates": 788,
+  "archivedResolved": 0,
+  "policy": "permanent-approval-policy.md",
+  "runtimeChanged": false
+}
