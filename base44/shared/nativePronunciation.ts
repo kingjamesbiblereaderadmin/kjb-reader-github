@@ -8,14 +8,14 @@
 //
 // Pronunciation.swift reads the result as pronunciation.json in the app bundle.
 
-import { isApprovedWord, approvedIpaFor } from './approvedContextSsml.ts';
+import { isApprovedWord, APPROVED_IPA_RULES } from './approvedContextSsml.ts';
 import { RESPELL } from './heteronyms.ts';
 import { PRONOUNCE, ETH_SILENT_E, IPA_NAMES } from './speechText.ts';
 import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'p11';
+const REVISION = 'p12';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which
@@ -43,9 +43,11 @@ export function nativePronunciationTables() {
   }
 
   const ipa = Object.fromEntries(Object.entries(IPA_NAMES).filter(([word]) => !isApprovedWord(word)));
-  for (const word of ['selah', 'jubile', 'marketh', 'imputeth', 'hallowed']) {
-    const reading = approvedIpaFor(word, '', '');
-    if (reading) ipa[word] = reading;
+  for (const rule of APPROVED_IPA_RULES) {
+    // Context-sensitive readings stay in the contextual engine.
+    if (!rule.before && !rule.after && !APPROVED_IPA_RULES.some(other => other.word === rule.word && (other.before || other.after))) {
+      ipa[rule.word] = rule.ipa;
+    }
   }
   return {
     revision: REVISION,

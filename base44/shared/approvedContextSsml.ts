@@ -539,7 +539,7 @@ export const APPROVED_IPA_RULES = [
 {"word":"esteemed","ipa":"ɪˈstiːmd","before":"","after":""},
 {"word":"esteemeth","ipa":"ɪˈstiːmɪθ","before":"","after":""},
 {"word":"esteeming","ipa":"ɪˈstiːmɪŋ","before":"","after":""},
-{"word":"estimation","ipa":"ˌestɪˈmeɪʃən","before":"","after":""}
+{"word":"estimation","ipa":"ˌestɪˈmeɪʃən","before":"","after":""},
 {"word":"fleeth","ipa":"ˈfliːɪθ","before":"","after":""},
 {"word":"floweth","ipa":"ˈfləʊɪθ","before":"","after":""},
 {"word":"dealeth","ipa":"ˈdiːlɪθ","before":"","after":""},

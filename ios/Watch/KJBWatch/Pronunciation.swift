@@ -168,7 +168,7 @@ enum Pronunciation {
         ("esteemed", "ɪˈstiːmd", "", ""),
         ("esteemeth", "ɪˈstiːmɪθ", "", ""),
         ("esteeming", "ɪˈstiːmɪŋ", "", ""),
-        ("estimation", "ˌestɪˈmeɪʃən", "", "")
+        ("estimation", "ˌestɪˈmeɪʃən", "", ""),
         ("fleeth", "ˈfliːɪθ", "", ""),
         ("floweth", "ˈfləʊɪθ", "", ""),
         ("dealeth", "ˈdiːlɪθ", "", ""),

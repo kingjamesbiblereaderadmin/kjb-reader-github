@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const gitBlob = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 const files = {
-  "base44/shared/approvedContextSsml.ts": "d5a7ca045f44b625637ecc71aff66799b6aa939c",
+  "base44/shared/approvedContextSsml.ts": "d386fdc66edd150ff1f354764a47ac6fbc6a8faa",
   "base44/shared/calveFamilyOriginal.ts": "0347c9ad1993643199586ae456e7792581c2b091",
   "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
   "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
@@ -12,12 +12,12 @@ const files = {
   "base44/shared/bibleNameReadingsRest3.ts": "8e293cd5d5f04066af628b680ecc9547ef908bea",
   "base44/shared/commonNameReadings.ts": "2ee3ead91500d80b70fabf9fa6ada6a55389d1b8",
   "base44/shared/edSyllableIpa.ts": "f9ae1363778028dcddb98cf8319649a29b3a5c1d",
-  "base44/shared/heteronyms.ts": "85f1303ceee28d2588264f07cc7ce6a8bbbdcf58",
+  "base44/shared/heteronyms.ts": "6f0b857401084f72927a2cf712c04f5d0dd933b5",
   "base44/shared/liveAdjectiveRepair.ts": "f4b8d4b342fc0f9d7dad30c259b5240212af348c",
   "base44/shared/joinedWordReadings.ts": "1dd0b753b70311b1b807135d3d67d5e1306ebba5",
   "base44/shared/mobyIpa.ts": "1940dee893ebc1654f6ebea38b579adda400fbfc",
   "base44/shared/mobyIpaNames.ts": "1e864f2da3c11ab12dd62d3c288c8b8c9655f48a",
-  "base44/shared/nativePronunciation.ts": "ff9aaef4952a060b844a08f190eed88169741125",
+  "base44/shared/nativePronunciation.ts": "0cea9a615c874957fd305e498789fe7bbbe60771",
   "base44/shared/normalizeSpeechText.ts": "36129f2d971d90d11dcd935ff6e7e44aaf3bdfa5",
   "base44/shared/pinTargets.ts": "8b67cfb8e9d60d1ce938d0db120684472524e1ae",
   "base44/shared/rareWordReadings.ts": "d7993685bbe3bae6ca3b3b9555c3126f293ac268",
@@ -49,4 +49,4 @@ for (const [path, sha] of Object.entries({...files, [snapshot]: expected,
     throw new Error('Active p10 baseline mismatch: ' + path + '. Review the pronunciation change explicitly before updating the build baseline.');
   }
 }
-console.log('Verified p10 pronunciation baseline for this build (9158 IPA entries).');
+console.log('Verified active pronunciation source and preserved p10 snapshot hashes for this build.');
