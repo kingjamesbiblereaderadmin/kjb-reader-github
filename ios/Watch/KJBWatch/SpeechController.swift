@@ -1337,6 +1337,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
     #endif
 
+    #if os(visionOS)
+    /// Navigation must never toggle a paused reader back into playback.
+    func pauseForVisionMenu() {
+        guard active || synthesizer.isSpeaking else { return }
+        pauseOnStart = true
+        paused = true
+        playing = false
+        if synthesizer.isSpeaking && !synthesizer.isPaused {
+            synthesizer.pauseSpeaking(at: .immediate)
+        }
+    }
+    #endif
+
     func toggle() {
         #if os(tvOS)
         let caller = Thread.callStackSymbols.dropFirst(1).prefix(10).joined(separator: " <- ")
