@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-19",
+  "status": "listener-approved",
+  "book": "Genesis",
+  "chapter": 24,
+  "verses": [
+    {
+      "verse": 25,
+      "speakers": "Ryan → Sonia",
+      "tone": "Hospitable"
+    },
+    {
+      "verse": 26,
+      "speakers": "Ryan",
+      "tone": "Reverent"
+    },
+    {
+      "verse": 27,
+      "speakers": "Ryan → Thomas",
+      "tone": "Thanksgiving"
+    },
+    {
+      "verse": 28,
+      "speakers": "Ryan",
+      "tone": "Narrative"
+    },
+    {
+      "verse": 29,
+      "speakers": "Ryan",
+      "tone": "Narrative"
+    },
+    {
+      "verse": 30,
+      "speakers": "Ryan → Sonia → Ryan",
+      "tone": "Narrative; Rebekah quote: Thus spake the man unto me"
+    },
+    {
+      "verse": 31,
+      "speakers": "Ryan → Thomas",
+      "tone": "Welcoming"
+    },
+    {
+      "verse": 32,
+      "speakers": "Ryan",
+      "tone": "Narrative"
+    },
+    {
+      "verse": 33,
+      "speakers": "Ryan → Thomas (servant) → Ryan → Thomas (Laban)",
+      "tone": "Earnest; receptive"
+    },
+    {
+      "verse": 34,
+      "speakers": "Ryan → Thomas",
+      "tone": "Formal"
+    },
+    {
+      "verse": 35,
+      "speakers": "Thomas",
+      "tone": "Grateful testimony"
+    },
+    {
+      "verse": 36,
+      "speakers": "Thomas",
+      "tone": "Explanatory"
+    }
+  ],
+  "divine_direct_speech": false,
+  "production_revoicing": false,
+  "runtime_integration": false,
+  "pce_independently_verified": false
+}
