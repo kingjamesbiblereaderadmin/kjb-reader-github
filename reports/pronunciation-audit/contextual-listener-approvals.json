@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 451,
+  "approved_sample_count": 453,
   "entries": [
     {
       "word": "a",
@@ -4743,6 +4743,24 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+    },
+    {
+      "word": "ensign",
+      "reference": "Isaiah 11:10",
+      "ipa": "ˈensən",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
+    },
+    {
+      "word": "ensigns",
+      "reference": "Psalm 74:4",
+      "ipa": "ˈensənz",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
     }
   ],
   "occurrence_review": {
