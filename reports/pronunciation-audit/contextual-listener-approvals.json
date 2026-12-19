@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 702,
+  "approved_sample_count": 703,
   "entries": [
     {
       "word": "a",
@@ -7384,6 +7384,16 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Dragon HD contextual listening approval."
+    },
+    {
+      "word": "forsaketh",
+      "reference": "Proverbs 2:17",
+      "text": "Which forsaketh the guide of her youth, and forgetteth the covenant of her God.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null
     }
   ],
   "occurrence_review": {
@@ -7423,7 +7433,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 110,
-  "approved_original_sample_count": 569,
+  "approved_original_sample_count": 570,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
