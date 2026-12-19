@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-19",
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "status": "listener-approved evidence; runtime activation pending",
+  "decisions": [
+    {
+      "word": "breaketh",
+      "ipa": "ˈbreɪkəθ",
+      "reference": "Psalm 46:9",
+      "scope": "occurrence reconciliation pending"
+    },
+    {
+      "word": "defileth",
+      "ipa": "dɪˈfaɪlɪθ",
+      "reference": "Mark 7:20",
+      "scope": "other contexts retain original unless independently flagged"
+    },
+    {
+      "word": "ye",
+      "ipa": "jiː"
+    },
+    {
+      "word": "awaketh",
+      "ipa": "əˈweɪkəθ"
+    },
+    {
+      "word": "calleth",
+      "ipa": "ˈkɔːləθ"
+    },
+    {
+      "word": "ceaseth",
+      "ipa": "ˈsiːsəθ"
+    },
+    {
+      "word": "chargeth",
+      "ipa": "ˈtʃɑːdʒəθ"
+    },
+    {
+      "word": "chooseth",
+      "ipa": "ˈtʃuːzəθ"
+    },
+    {
+      "word": "cleanseth",
+      "ipa": "ˈklenzəθ"
+    },
+    {
+      "word": "clotheth",
+      "ipa": "ˈkləʊðəθ"
+    },
+    {
+      "word": "saith",
+      "ipa": "ˈseɪəθ"
+    },
+    {
+      "word": "filthiness",
+      "ipa": "ˈfɪlθɪnəs"
+    },
+    {
+      "word": "comfort",
+      "ipa": "ˈkʌmfət"
+    },
+    {
+      "word": "bow",
+      "ipa": "baʊ",
+      "context": "bend"
+    },
+    {
+      "word": "bow",
+      "ipa": "bəʊ",
+      "context": "weapon or rainbow"
+    },
+    {
+      "word": "believeth",
+      "method": "original-spelling"
+    },
+    {
+      "word": "bringeth",
+      "method": "original-spelling"
+    },
+    {
+      "word": "cometh",
+      "method": "original-spelling"
+    },
+    {
+      "word": "fiery",
+      "method": "original-spelling"
+    },
+    {
+      "word": "defile",
+      "method": "original-spelling"
+    },
+    {
+      "word": "defiled",
+      "method": "original-spelling"
+    }
+  ],
+  "aliases": {
+    "shew": "show",
+    "shews": "shows",
+    "shewest": "showest",
+    "sheweth": "showeth",
+    "shewed": "showed",
+    "shewing": "showing"
+  },
+  "familyApprovals": {
+    "batch6": [
+      "contend",
+      "continue",
+      "convert",
+      "correct",
+      "corrupt",
+      "counsel",
+      "count",
+      "cover",
+      "covet",
+      "create"
+    ],
+    "batch7": [
+      "creep",
+      "cry",
+      "curse",
+      "cut",
+      "deal",
+      "deceive",
+      "declare",
+      "defile",
+      "delight",
+      "deliver"
+    ],
+    "batch8": [
+      "deny",
+      "depart",
+      "desire",
+      "despise",
+      "destroy",
+      "devour",
+      "die",
+      "dig",
+      "direct",
+      "divide"
+    ]
+  },
+  "limitations": [
+    "Family sample approvals are not exhaustive attested-form or occurrence approvals.",
+    "Preserve prior overrides unless explicitly superseded; reconcile conflicts before activation.",
+    "Narration Exodus 1 provisionally classified in chat; persisted speaker assignments unverified.",
+    "No production audio regeneration."
+  ]
+}
