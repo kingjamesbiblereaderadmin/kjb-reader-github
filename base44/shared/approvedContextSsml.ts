@@ -140,6 +140,7 @@ export const APPROVED_IPA_RULES = [
     "before": "\\btheir\\s+$",
     "after": ""
   },
+  {"word":"deserts","ipa":"ˈdɛzəts","before":"","after":""},
   {
     "word": "desert",
     "ipa": "ˈdɛzət",
