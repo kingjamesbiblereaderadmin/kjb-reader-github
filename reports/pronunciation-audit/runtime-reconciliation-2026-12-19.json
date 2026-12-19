@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-19",
+  "source_blobs": {
+    "web": "c80361c2cb989b215f997edafcd285e2851cefb3",
+    "native": "d71c055f3f3d8e36d2be72b2c010f775937ef90e",
+    "register": "c59f79b113e8dd25da3aabc13505bde670663d7b"
+  },
+  "active_samples": 1636,
+  "distinct_words": 1570,
+  "web_rules": 137,
+  "missing_web_literal": [],
+  "original_with_ipa_rules": [],
+  "ipa_not_found_in_web_rules": [],
+  "limitations": "Static comparison only; word literal presence does not establish runtime coverage. Context and native rule parity require further review."
+}
