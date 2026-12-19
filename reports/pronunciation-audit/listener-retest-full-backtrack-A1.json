@@ -1,0 +1,68 @@
+{
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "listenerApproved": true,
+  "entries": [
+    {
+      "word": "a",
+      "method": "original"
+    },
+    {
+      "word": "abel",
+      "method": "original"
+    },
+    {
+      "word": "abide",
+      "method": "original"
+    },
+    {
+      "word": "abideth",
+      "method": "original"
+    },
+    {
+      "word": "able",
+      "method": "original"
+    },
+    {
+      "word": "abode",
+      "method": "original"
+    },
+    {
+      "word": "abhor",
+      "method": "original"
+    },
+    {
+      "word": "abomination",
+      "method": "original"
+    },
+    {
+      "word": "abased",
+      "method": "original"
+    },
+    {
+      "word": "abound",
+      "method": "original"
+    },
+    {
+      "word": "abounded",
+      "method": "original"
+    },
+    {
+      "word": "abundant",
+      "method": "original"
+    },
+    {
+      "word": "abundantly",
+      "method": "original"
+    },
+    {
+      "word": "abstain",
+      "method": "original"
+    },
+    {
+      "word": "absent",
+      "method": "original"
+    }
+  ],
+  "scope": "explicit tested forms only; abode noun and verb approved; preserve unrelated rules",
+  "runtimeApplied": false
+}
