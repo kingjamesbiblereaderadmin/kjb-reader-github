@@ -1,0 +1,24 @@
+{
+  "status": "migration pending",
+  "canonicalGenerator": "base44/shared/nativePronunciation.ts",
+  "generatorRevision": "p12",
+  "bundles": [
+    "ios/Watch/KJBWatch/bible/pronunciation.json",
+    "ios/App/App/bible/pronunciation.json"
+  ],
+  "bundleRevision": "p10",
+  "cause": "scripts/build-pronunciation-bundle.py copies historical snapshot",
+  "affectedWorkflows": [
+    "build-tvos.yml",
+    "build-visionos.yml",
+    "build-watch.yml"
+  ],
+  "required": [
+    "reconcile approved contextual rules",
+    "generate native bundles from shared source",
+    "verify parity",
+    "preserve historical snapshot",
+    "pass regression before native builds"
+  ],
+  "productionChanged": false
+}
