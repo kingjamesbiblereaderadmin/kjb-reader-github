@@ -34,7 +34,7 @@ jobs:
                       ref=o['ref'].upper()
                       sense=None
                       if w=='sow':
-                          sense='female pig' if ref=='2PE:2:22' else None
+                          sense='female pig' if ref=='2PE:2:22' else 'plant seed'
                       if w=='wound':
                           sense='past tense of wind (wrap)' if ref in ('JHN:19:40','ACT:5:6') else 'injury or inflict injury'
                       if w in ('haven','havens'):
@@ -69,6 +69,20 @@ jobs:
                           sense='verb'
                       if w=='use' and ref in ('ROM:1:26','ROM:1:27','EPH:4:29','2TI:2:21','HEB:5:14'):
                           sense='noun'
+                      if w=='perfect':
+                          sense='verb' if ref in ('PSA:138:8','1TH:3:10') else 'adjective'
+                      if w=='close':
+                          sense='verb' if ref=='AMO:9:11' else 'adjective or adverb'
+                      if w=='record':
+                          sense='verb' if ref in ('EXO:20:24','1CH:16:4','ISA:8:2') else 'noun'
+                      if w=='conduct' or w=='object':
+                          sense='verb'
+                      if w=='content':
+                          sense='verb' if ref=='MRK:15:15' else 'adjective'
+                      if w=='incense':
+                          sense='noun'
+                      if w=='sowing':
+                          sense='planting seed'
                       status='proposed-context' if sense else 'unresolved'
                       counts[status]+=1
                       words[w]+=1
