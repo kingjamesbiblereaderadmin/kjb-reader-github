@@ -349,14 +349,86 @@ struct VisionTextView: View {
     }
 }
 
+// The editor owns focus and keystroke updates. The parent only reads the draft
+// when a search is submitted or a filter changes.
+private final class VisionSearchDraft: ObservableObject {
+    @Published var query = ""
+    @Published var dismissRequest = 0
+}
+
+private struct VisionSearchField: View {
+    @ObservedObject var draft: VisionSearchDraft
+    let submit: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            TextField("Search the Bible", text: $draft.query)
+                .textFieldStyle(.roundedBorder)
+                .visionAppFont(17)
+                .focused($focused)
+                .submitLabel(.search)
+                .onSubmit { focused = false; submit() }
+            Button("Hide Keyboard") { focused = false }
+                .buttonStyle(.bordered)
+                .disabled(!focused)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+        .onChange(of: draft.dismissRequest) { _ in focused = false }
+        .onDisappear { focused = false }
+    }
+}
+
+private struct VisionSearchResults: View {
+    @ObservedObject var search: BibleSearch
+    let submittedQuery: String
+
+    var body: some View {
+        Group {
+            if search.searching {
+                Text("Searching…").foregroundStyle(.secondary)
+            } else if search.searched && search.hits.isEmpty {
+                Text("Nothing found").foregroundStyle(.secondary)
+            }
+            ForEach(search.hits) { hit in
+                Group {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(hit.reference)
+                            .visionAppFont(15, bold: true)
+                            .foregroundStyle(.red)
+                        // Owner 2026-12-04: a superscription or a colophon
+                        // is named as such, so a result with no verse
+                        // number is not read as a verse.
+                        if let note = hit.note {
+                            Text(note)
+                                .visionAppFont(12)
+                                .foregroundStyle(.secondary)
+                        }
+                        // Owner 2026-12-04: a long verse is shown from around the word
+                        // searched for, with an ellipsis either side.
+                        Text(AttributedString.marked(SearchText.snippet(hit.text, submittedQuery), submittedQuery))
+                            .visionAppFont(15)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if search.searched && !search.hits.isEmpty {
+                Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                    .visionAppFont(13)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 /// Owner 2026-12-04: search in the headset, the same engine the television uses.
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @Environment(\.dismiss) private var dismiss
     @StateObject private var search = BibleSearch()
-    @State private var query = ""
+    @State private var draft = VisionSearchDraft()
     @State private var submittedQuery = ""
-    @FocusState private var searchFocused: Bool
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
@@ -368,82 +440,46 @@ struct VisionSearchView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                HStack {
-                    TextField("Search the Bible", text: $query)
-                        .visionAppFont(17)
-                        .focused($searchFocused)
-                        .submitLabel(.search)
-                        .onSubmit { searchFocused = false; run() }
-                    Button("Hide Keyboard") { searchFocused = false }
-                        .buttonStyle(.bordered)
-                        .disabled(!searchFocused)
-                }
-                // Owner 2026-12-04: All, the Old Testament or the New, and
-                // whole words on their own rather than inside longer ones.
-                Picker("Testament", selection: $scope) {
-                    ForEach(TestamentScope.allCases) { option in
-                        Text(option.title).tag(option)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .frame(minHeight: 44)
-                .onChange(of: scope) { _ in rerun() }
-                Toggle("Whole words", isOn: $wholeWords)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onChange(of: wholeWords) { _ in rerun() }
-                if search.searching {
-                    Text("Searching…").foregroundStyle(.secondary)
-                } else if search.searched && search.hits.isEmpty {
-                    Text("Nothing found").foregroundStyle(.secondary)
-                }
-                ForEach(search.hits) { hit in
-                    Group {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(hit.reference)
-                                .visionAppFont(15, bold: true)
-                                .foregroundStyle(.red)
-                            // Owner 2026-12-04: a superscription or a colophon
-                            // is named as such, so a result with no verse
-                            // number is not read as a verse.
-                            if let note = hit.note {
-                                Text(note)
-                                    .visionAppFont(12)
-                                    .foregroundStyle(.secondary)
-                            }
-                            // Owner 2026-12-04: a long verse is shown from around the word
-                            // searched for, with an ellipsis either side.
-                            Text(AttributedString.marked(SearchText.snippet(hit.text, submittedQuery), submittedQuery))
-                                .visionAppFont(15)
-                                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                // Keep the field at the top of the window above the keyboard
+                // safe area. Scrolling through hits never moves the editor.
+                VisionSearchField(draft: draft, submit: run)
+                List {
+                    // Owner 2026-12-04: All, the Old Testament or the New, and
+                    // whole words on their own rather than inside longer ones.
+                    Picker("Testament", selection: $scope) {
+                        ForEach(TestamentScope.allCases) { option in
+                            Text(option.title).tag(option)
                         }
                     }
+                    .pickerStyle(.segmented)
+                    .frame(minHeight: 44)
+                    .onChange(of: scope) { _ in rerun() }
+                    Toggle("Whole words", isOn: $wholeWords)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onChange(of: wholeWords) { _ in rerun() }
+                    VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
-                if search.searched && !search.hits.isEmpty {
-                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                        .visionAppFont(13)
-                        .foregroundStyle(.secondary)
-                }
+                .scrollIndicators(.visible)
             }
-
-            .scrollIndicators(.visible)
             .navigationTitle("Search")
             // Owner 2026-12-04: the term goes with the results, so returning to
             // a chapter later finds it plain.
-            .onDisappear { searchFocused = false; lastSearch = "" }
+            .onDisappear { lastSearch = "" }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { searchFocused = false; dismiss() }
+                    Button("Done") { draft.dismissRequest &+= 1; dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Search") { searchFocused = false; run() }
+                    Button("Search") { draft.dismissRequest &+= 1; run() }
                 }
             }
         }
     }
 
     private func run() {
+        let query = draft.query
         submittedQuery = query
         lastSearch = query
         search.run(query, books: store.books, front: store.front,
@@ -453,7 +489,7 @@ struct VisionSearchView: View {
     /// A change of option searches again, so the list matches the options
     /// without the reader having to type the words a second time.
     private func rerun() {
-        guard !query.isEmpty else { return }
+        guard !draft.query.isEmpty else { return }
         run()
     }
 }
