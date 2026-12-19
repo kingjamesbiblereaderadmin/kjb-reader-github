@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1705,
+  "approved_sample_count": 1729,
   "entries": [
     {
       "word": "a",
@@ -17733,6 +17733,198 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "B group 2 contextual backtrack approval"
+    },
+    {
+      "word": "bereaveth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "besiege",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "besieged",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "betroth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "betrothed",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bind",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bindeth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "binding",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bit",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bite",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "biteth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bitten",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "blesseth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bolled",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bondservice",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "booth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "booths",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "bowmen",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "brake",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "brakest",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "breath",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "breathe",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "breathed",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
+    },
+    {
+      "word": "breatheth",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "B group 3 contextual backtrack approval"
     }
   ],
   "occurrence_review": {
