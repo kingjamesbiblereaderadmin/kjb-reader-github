@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1655,
+  "approved_sample_count": 1656,
   "entries": [
     {
       "word": "a",
@@ -17107,7 +17107,7 @@
       "word": "avengeth",
       "method": "original-spelling",
       "ipa": null,
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
       "approval_note": "Explicit group listening approval, remaining A words."
     },
@@ -17142,6 +17142,26 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Explicit group listening approval, remaining A words."
+    },
+    {
+      "word": "avengeth",
+      "reference": "2 Samuel 22:48",
+      "text": "It is God that avengeth me, and that bringeth down the people under me.",
+      "ipa": "ə.ˈvendʒ.ɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit contextual listening approval of option 2."
+    },
+    {
+      "word": "avengeth",
+      "reference": "Psalms 18:47",
+      "text": "It is God that avengeth me, and subdueth the people under me.",
+      "ipa": "ə.ˈvendʒ.ɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit contextual listening approval of option 2."
     }
   ],
   "occurrence_review": {
