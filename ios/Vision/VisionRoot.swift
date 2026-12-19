@@ -360,22 +360,58 @@ private struct VisionSearchField: View {
     @ObservedObject var draft: VisionSearchDraft
     let submit: () -> Void
     @FocusState private var focused: Bool
+    @AppStorage("visionSearchAppleKeyboard") private var appleKeyboard = false
+    @State private var showKeys = true
 
     var body: some View {
-        HStack(spacing: 12) {
-            TextField("Search the Bible", text: $draft.query)
-                .textFieldStyle(.roundedBorder)
-                .visionAppFont(17)
-                .focused($focused)
-                .submitLabel(.search)
-                .onSubmit { focused = false; submit() }
-            Button("Hide Keyboard") { focused = false }
+        VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                if appleKeyboard {
+                    TextField("Search the Bible", text: $draft.query)
+                        .textFieldStyle(.roundedBorder)
+                        .visionAppFont(17)
+                        .focused($focused)
+                        .submitLabel(.search)
+                        .onSubmit { focused = false; submit() }
+                } else {
+                    Button {
+                        showKeys.toggle()
+                    } label: {
+                        Text(draft.query.isEmpty ? "Search the Bible" : draft.query)
+                            .foregroundStyle(draft.query.isEmpty ? Color.secondary : Color.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Button(appleKeyboard ? "Built-in Keyboard" : "Apple Keyboard") {
+                    focused = false
+                    appleKeyboard.toggle()
+                    showKeys = true
+                }
                 .buttonStyle(.bordered)
-                .disabled(!focused)
+            }
+            if !appleKeyboard && showKeys {
+                ForEach(["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], id: \.self) { row in
+                    HStack(spacing: 5) {
+                        ForEach(Array(row), id: \.self) { key in
+                            Button(String(key)) { draft.query += String(key).lowercased() }
+                                .buttonStyle(.bordered)
+                        }
+                    }
+                }
+                HStack {
+                    Button("Clear") { draft.query = "" }
+                    Button("Space") { draft.query += " " }
+                    Button("Delete") { if !draft.query.isEmpty { draft.query.removeLast() } }
+                    Button("Search") { showKeys = false; submit() }
+                    Button("Hide") { showKeys = false }
+                }
+                .buttonStyle(.bordered)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .onChange(of: draft.dismissRequest) { _ in focused = false }
+        .onChange(of: draft.dismissRequest) { _ in focused = false; showKeys = false }
         .onDisappear { focused = false }
     }
 }
