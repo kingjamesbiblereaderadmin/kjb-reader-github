@@ -5021,6 +5021,35 @@
       "awake",
       "awaked",
       "axe"
+    ],
+    "recovered_ipa": [
+      {
+        "word": "asp",
+        "ipa": "æsp",
+        "method": "ssml-ipa",
+        "status": "chat-approved",
+        "evidence": "December 19 reconciliation R07"
+      },
+      {
+        "word": "asps",
+        "ipa": "æsps",
+        "method": "ssml-ipa",
+        "status": "chat-approved",
+        "evidence": "December 19 reconciliation R07"
+      },
+      {
+        "word": "athirst",
+        "ipa": "əˈθɜːst",
+        "method": "ssml-ipa",
+        "status": "chat-approved",
+        "evidence": "December 19 reconciliation R07"
+      }
+    ],
+    "unresolved_recovery": [
+      "A1–A3 exact membership",
+      "B–F exact membership",
+      "I John exact synthesis form",
+      "Corban final synthesis form"
     ]
   }
 }
