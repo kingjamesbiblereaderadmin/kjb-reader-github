@@ -959,11 +959,17 @@ struct VisionReader: View {
                         Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
-                            .background(RoundedRectangle(cornerRadius: 6)
-                                .fill(speech.active && speech.spoken == .heading(stanza.n)
-                                      ? Color.accentColor.opacity(0.30) : Color.clear))
-                            .id("pinned-stanza-\(visibleStanza)")
-                            .transition(.opacity)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(speech.active && speech.spoken == .heading(stanza.n)
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    .allowsHitTesting(false)
+                                    .transaction { $0.animation = nil }
+                            }
+                            .transaction { transaction in
+                                transaction.animation = nil
+                                transaction.disablesAnimations = true
+                            }
                     }
                 }
                 ScrollView {
