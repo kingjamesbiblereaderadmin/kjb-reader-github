@@ -1,8 +1,8 @@
 {
-  "revision": "listener-2026-12-19-r2",
-  "bundleSha256": "d652c5b3311730a79871fbc2090ce471447ffc7095e7803f17891f0b1fc189bd",
+  "revision": "listener-2026-12-19-r3",
+  "bundleSha256": "27acabb8ddc93329538b03bbb5e233bcb986bd484ab1fa6b9027494e8998847e",
   "sources": {
-    "base44/shared/approvedContextSsml.ts": "de59f8eb452b32ac19c4bd42bc2b7448c022b4e3",
+    "base44/shared/approvedContextSsml.ts": "9b5bc8fb6b353f8af34f728348da8b5ba7941845",
     "base44/shared/bibleBookCodes.ts": "7afc2a925f9cfda2ca61f37e77f61936a84a86ea",
     "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
     "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
@@ -17,7 +17,7 @@
     "base44/shared/liveAdjectiveRepair.ts": "f4b8d4b342fc0f9d7dad30c259b5240212af348c",
     "base44/shared/mobyIpa.ts": "1940dee893ebc1654f6ebea38b579adda400fbfc",
     "base44/shared/mobyIpaNames.ts": "1e864f2da3c11ab12dd62d3c288c8b8c9655f48a",
-    "base44/shared/nativePronunciation.ts": "f85b34e1499d62eb551585116d31e3c30527abd4",
+    "base44/shared/nativePronunciation.ts": "b9ff41af1ce55ea523800c704e17562eac980552",
     "base44/shared/normalizeSpeechText.ts": "28dbda77373ea58edcd05fb06cc686c692564ae8",
     "base44/shared/pinTargets.ts": "e9a03c8d98a1f0194eba893e3a7fce7aced320a0",
     "base44/shared/rareWordReadings.ts": "d7993685bbe3bae6ca3b3b9555c3126f293ac268",

@@ -387,19 +387,19 @@ private extension View {
             .padding(.horizontal, 16)
             .padding(.vertical, 7)
             .background(.ultraThinMaterial, in: Capsule())
-            .padding(.top, 10)
+            .padding(.top, 2)
             .padding(.bottom, 4)
     }
 
     /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
     /// disc, so the pinch lands on the button it is aimed at.
-    private func barText(_ label: String) -> some View {
+    func barText(_ label: String) -> some View {
         Text(label).visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
 
-    private func barIcon(_ name: String) -> some View {
+    func barIcon(_ name: String) -> some View {
         Image(systemName: name)
             .visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
@@ -465,7 +465,8 @@ struct VisionTestamentView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(24)
+                .padding([.horizontal, .bottom], 24)
+                .padding(.top, 6)
             }
             .scrollIndicators(.visible)
             .onChange(of: speech.spoken) { spoken in
@@ -691,34 +692,45 @@ struct VisionReader: View {
         Binding(get: { face.rawValue }, set: { faceRaw = $0 })
     }
 
+    private var isPsalm119: Bool { place.abbr == "PSA" && place.chapter == 119 }
+
+    private var chapterHeading: some View {
+        // The book name centred, the chapter under it.
+        VStack(spacing: 2) {
+            Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                .visionAppFont(30, bold: true)
+                .multilineTextAlignment(.center)
+            Text("Chapter \(place.chapter)")
+                .visionAppFont(18, bold: false)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(speech.active && speech.spoken == .announcement
+                      ? Color.accentColor.opacity(0.30) : Color.clear)
+        )
+        .padding(.bottom, 6)
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             // Owner 2026-12-05: the bar sits above the page in its own space
             // rather than floating over it, so no verse ever passes under it.
             VStack(spacing: 0) {
                 controls
-                Spacer(minLength: 12).frame(height: 12)
+                // Keep the Psalm 119 title outside the scrolling area. Each
+                // printed stanza now lands directly beneath the chapter number.
+                if isPsalm119 { chapterHeading }
                 ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
 
-                    // The book name centred, the chapter under it.
-                    VStack(spacing: 2) {
-                        Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                            .visionAppFont(30, bold: true)
-                            .multilineTextAlignment(.center)
-                        Text("Chapter \(place.chapter)")
-                            .visionAppFont(18, bold: false)
+                    if isPsalm119 {
+                        Color.clear.frame(height: 1).id("chapter-top")
+                    } else {
+                        chapterHeading.id("chapter-top")
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(speech.active && speech.spoken == .announcement
-                                  ? Color.accentColor.opacity(0.30) : Color.clear)
-                    )
-                    .padding(.bottom, 6)
-                    .id("chapter-top")
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                         Text(AttributedString.frontMatter(sub, size: textSize, face: face))
@@ -797,7 +809,8 @@ struct VisionReader: View {
                 // capped at 760pt and centred, which left a wide empty margin
                 // either side and made the page read like a narrow strip.
                 .padding(.horizontal, 20)
-                .padding(.vertical, 24)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
                 .id(chapterKey)
@@ -884,7 +897,7 @@ struct VisionReader: View {
                     case .heading(let verse):
                         proxy.scrollTo(verse, anchor: .top)
                     case .verse(let verse):
-                        if verse == 1 {
+                        if verse == 1 && !isPsalm119 {
                             proxy.scrollTo("chapter-top", anchor: .top)
                             return
                         }

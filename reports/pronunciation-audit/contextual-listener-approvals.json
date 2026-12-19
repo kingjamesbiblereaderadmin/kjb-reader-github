@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2553,
+  "approved_sample_count": 2554,
   "entries": [
     {
       "word": "a",
@@ -25197,6 +25197,16 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "A01 follow-up. Use original spelling for every occurrence, overriding automatic suffix splitting."
+    },
+    {
+      "word": "commandments",
+      "reference": "Psalms 119:6",
+      "text": "Then shall I not be ashamed, when I have respect unto all thy commandments.",
+      "ipa": null,
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Explicit instruction to use original spelling for the plural everywhere. No change to the singular."
     }
   ],
   "occurrence_review": {
@@ -25290,7 +25300,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2275,
+  "approved_original_sample_count": 2276,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
