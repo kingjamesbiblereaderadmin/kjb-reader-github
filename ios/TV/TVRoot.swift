@@ -1571,8 +1571,10 @@ private struct TVReader: View {
     private var textSize: CGFloat { 30 * readerScale }
 
     private func verseText(_ verse: Verse) -> Text {
-        let words = AttributedString.numberedVerseText(verse, size: textSize,
-                                                       numberSize: textSize * 0.66, face: face)
+        var number = AttributedString("\(verse.n) ")
+        number.font = face.font(textSize * 0.66, bold: true)
+        number.foregroundColor = .primary
+        let words = number + AttributedString.verse(verse.t, size: textSize, face: face)
         // Owner 2026-12-04: from search, only the chosen verse is washed, so the
         // reader shows the verse that was clicked rather than every match.
         if let chosen = highlightVerse {
@@ -2705,7 +2707,7 @@ private struct TVSearchView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)
                                             .kjbFont(20, bold: true)
-                                            .foregroundStyle(focusedResult == hit.reference ? Color.yellow : Color.red)
+                                            .foregroundStyle(Color.primary)
                                         if let note = hit.note {
                                             Text(note)
                                                 .kjbFont(16)
