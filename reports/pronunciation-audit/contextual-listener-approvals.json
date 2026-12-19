@@ -173,7 +173,9 @@
       "source": "https://en.wiktionary.org/wiki/live",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "live",
@@ -183,7 +185,9 @@
       "source": "https://en.wiktionary.org/wiki/live",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "lives",
@@ -193,7 +197,9 @@
       "source": "https://en.wiktionary.org/wiki/lives",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "life",
@@ -203,7 +209,9 @@
       "source": "https://en.wiktionary.org/wiki/life",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "give",
@@ -223,7 +231,9 @@
       "source": "https://en.wiktionary.org/wiki/present",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "present",
@@ -233,7 +243,9 @@
       "source": "https://en.wiktionary.org/wiki/present",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "present",
@@ -243,7 +255,9 @@
       "source": "https://en.wiktionary.org/wiki/present",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "use",
@@ -274,7 +288,9 @@
       "source": "https://en.wiktionary.org/wiki/live",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "live",
@@ -285,7 +301,9 @@
       "source": "https://en.wiktionary.org/wiki/live",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "live",
@@ -296,7 +314,9 @@
       "source": "https://en.wiktionary.org/wiki/live",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "selah",
@@ -979,7 +999,9 @@
       "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "levites",
@@ -991,7 +1013,9 @@
       "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "levites",
@@ -1003,7 +1027,9 @@
       "ipa_note": "Derived from Wiktionary UK/US Levite /ˈliː.vaɪt/ plus voiceless plural /s/. p10 contains extra syllable /ˈliːvaɪtɪs/; original spelling was reported inconsistent. Approved exact IPA after repeating five target tokens across three distinct contexts.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "tithes",
@@ -1385,7 +1411,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval."
+      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "perizzite",
@@ -1398,7 +1426,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval."
+      "approval_note": "Latest user choice: use p10; supersedes previous original-spelling approval.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "clave",
@@ -4770,7 +4800,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "imputeth",
@@ -4780,7 +4812,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "jubile",
@@ -4790,7 +4824,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending."
+      "approval_note": "Legacy backtrack isolated listening approval; contextual verification pending.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "selah",
@@ -16309,7 +16345,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Context only: I John followed by who or saw; not book titles."
+      "approval_note": "Context only: I John followed by who or saw; not book titles.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "i",
@@ -16320,7 +16358,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Context only: I John followed by who or saw; not book titles."
+      "approval_note": "Context only: I John followed by who or saw; not book titles.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "i",
@@ -16331,7 +16371,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Context only; retain I John IPA in Revelation."
+      "approval_note": "Context only; retain I John IPA in Revelation.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "i",
@@ -16342,7 +16384,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Context only; retain I John IPA in Revelation."
+      "approval_note": "Context only; retain I John IPA in Revelation.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "bestead",
@@ -16562,7 +16606,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+      "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Mixed group explicitly approved; retain existing contextual method."
     },
     {
       "word": "prophecy",
