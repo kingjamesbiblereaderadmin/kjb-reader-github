@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1633,
+  "approved_sample_count": 1635,
   "entries": [
     {
       "word": "a",
@@ -16926,6 +16926,24 @@
       "reference": "Romans 9:29; James 5:4",
       "source": null,
       "approval_note": "User explicitly corrected previous misinterpreted approval: Sabaoth original; group 3 IPA approved, group 4 untested."
+    },
+    {
+      "word": "tabret",
+      "ipa": "ˈtæbrɪt",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual original versus IPA retest; IPA approved for all 4 repository occurrences. Wiktionary verification pending."
+    },
+    {
+      "word": "tabrets",
+      "ipa": "ˈtæbrɪts",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": null,
+      "approval_note": "Contextual original versus IPA retest; IPA approved for all 5 repository occurrences. Wiktionary verification pending."
     }
   ],
   "occurrence_review": {
@@ -16964,7 +16982,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 158,
+  "approved_ipa_sample_count": 160,
   "approved_original_sample_count": 1475,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
