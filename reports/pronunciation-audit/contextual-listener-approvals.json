@@ -1056,7 +1056,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "tithes",
@@ -1069,7 +1071,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "tithe",
@@ -1081,7 +1085,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "tithe",
@@ -1093,7 +1099,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approval_note": "User flagged only the last passage of the five-sample test as problematic; first four treated as indirect approval.",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "tithing",
@@ -1105,7 +1113,9 @@
       "ipa_note": "Wiktionary /ˈtaɪðɪŋ/ agrees with p10. The Ryan Dragon HD test with the explicit stress marker and syllable boundary variants sounded like teeth-ing. Listener selected option 1: the same phoneme sequence without the explicit stress marker, /taɪðɪŋ/. Use this exact SSML; not a respelling. Full mixed verse listening remains pending.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "tithing",
@@ -1117,7 +1127,9 @@
       "ipa_note": "Wiktionary /ˈtaɪðɪŋ/; listener selected same phonemes without the stress marker, and confirmed both occurrences in the full verse.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "tithes",
@@ -1129,7 +1141,9 @@
       "ipa_note": "Derived from Wiktionary /taɪð/ plus voiced plural /z/; listener confirmed the full verse.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Group 3 voiced TH IPA explicitly approved; retain existing method."
     },
     {
       "word": "hast",
