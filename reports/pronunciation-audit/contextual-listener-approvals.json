@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1598,
+  "approved_sample_count": 1605,
   "entries": [
     {
       "word": "a",
@@ -16355,6 +16355,83 @@
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "Ryan IPA approved in context. Verse supplied for regression coverage."
+    },
+    {
+      "word": "prophecy",
+      "reference": "Revelation 1:3",
+      "text": "Blessed is he that readeth, and they that hear the words of this prophecy, and keep those things which are written therein: for the time is at hand.",
+      "ipa": "ˈpɹɒfɪsi",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophecy",
+      "approval_note": "Approved British root pronunciation."
+    },
+    {
+      "word": "prophecies",
+      "reference": "1 Corinthians 13:8",
+      "text": "Charity never faileth: but whether there be prophecies, they shall fail; whether there be tongues, they shall cease; whether there be knowledge, it shall vanish away.",
+      "ipa": "ˈpɹɒfɪsiz",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophecy",
+      "approval_note": "Approved inflection derived from the British root."
+    },
+    {
+      "word": "prophesy",
+      "reference": "Ezekiel 37:4",
+      "text": "Again he said unto me, Prophesy upon these bones, and say unto them, O ye dry bones, hear the word of the LORD.",
+      "ipa": "ˈpɹɒfɪsaɪ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophesy",
+      "approval_note": "Approved British root pronunciation."
+    },
+    {
+      "word": "prophesied",
+      "reference": "Ezekiel 37:7",
+      "text": "So I prophesied as I was commanded: and as I prophesied, there was a noise, and behold a shaking, and the bones came together, bone to his bone.",
+      "ipa": "ˈpɹɒfɪsaɪd",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophesy",
+      "approval_note": "Approved inflection derived from the British root."
+    },
+    {
+      "word": "prophesieth",
+      "reference": "1 Corinthians 14:3",
+      "text": "But he that prophesieth speaketh unto men to edification, and exhortation, and comfort.",
+      "ipa": "ˈpɹɒfɪsaɪɪθ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophesy",
+      "approval_note": "Approved inflection derived from the British root."
+    },
+    {
+      "word": "prophesying",
+      "reference": "1 Samuel 10:13",
+      "text": "And when he had made an end of prophesying, he came to the high place.",
+      "ipa": "ˈpɹɒfɪsaɪɪŋ",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophesy",
+      "approval_note": "Approved inflection derived from the British root."
+    },
+    {
+      "word": "prophesyings",
+      "reference": "1 Thessalonians 5:20",
+      "text": "Despise not prophesyings.",
+      "ipa": "ˈpɹɒfɪsaɪɪŋz",
+      "method": "ssml-ipa",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "source": "https://en.wiktionary.org/wiki/prophesy",
+      "approval_note": "Approved inflection derived from the British root."
     }
   ],
   "occurrence_review": {
@@ -16393,7 +16470,7 @@
     "status": "sample-contexts-only; all occurrence classifications pending"
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
-  "approved_ipa_sample_count": 159,
+  "approved_ipa_sample_count": 166,
   "approved_original_sample_count": 1439,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"

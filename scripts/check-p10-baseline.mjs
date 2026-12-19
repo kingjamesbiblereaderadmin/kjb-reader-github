@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const gitBlob = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 const files = {
-  "base44/shared/approvedContextSsml.ts": "d05f9716145c8dd0b65fbd271c0fc01ec07bd5fe",
+  "base44/shared/approvedContextSsml.ts": "043e4fcc551f87c6947bb62d5360e039f263fa5d",
   "base44/shared/calveFamilyOriginal.ts": "0347c9ad1993643199586ae456e7792581c2b091",
   "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
   "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
@@ -19,7 +19,7 @@ const files = {
   "base44/shared/mobyIpaNames.ts": "1e864f2da3c11ab12dd62d3c288c8b8c9655f48a",
   "base44/shared/nativePronunciation.ts": "0cea9a615c874957fd305e498789fe7bbbe60771",
   "base44/shared/normalizeSpeechText.ts": "28dbda77373ea58edcd05fb06cc686c692564ae8",
-  "base44/shared/pinTargets.ts": "99b5a2413d5d3aae70de7147af3f32a7025e10a4",
+  "base44/shared/pinTargets.ts": "2eb0ad96d6a90b801a80aafdade661829bd61806",
   "base44/shared/rareWordReadings.ts": "d7993685bbe3bae6ca3b3b9555c3126f293ac268",
   "base44/shared/respellToIpa.ts": "8758648ff6cf761690fb230ad6af65a967d6fa22",
   "base44/shared/senseReadings.ts": "2240aa3502c98e7a43c2f9b32d794ad931d78026",
