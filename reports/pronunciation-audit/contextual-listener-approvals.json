@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 1619,
+  "approved_sample_count": 1623,
   "entries": [
     {
       "word": "a",
@@ -976,48 +976,52 @@
       "reference": "Genesis 3:11",
       "text": "Hast thou eaten of the tree, whereof I commanded thee that thou shouldest not eat?",
       "context": "initial auxiliary in question",
-      "ipa": "hæst",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
-      "method": "ssml-ipa",
-      "status": "superseded",
-      "approved_on": "2026-12-19"
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original approved after comparison with strong and weak IPA; 1071 PCE occurrences inventoried, full contextual classification pending."
     },
     {
       "word": "hast",
       "reference": "Genesis 4:10",
       "text": "What hast thou done? the voice of thy brother's blood crieth unto me from the ground.",
       "context": "interrogative auxiliary",
-      "ipa": "hæst",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
-      "method": "ssml-ipa",
-      "status": "superseded",
-      "approved_on": "2026-12-19"
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original approved after comparison with strong and weak IPA; 1071 PCE occurrences inventoried, full contextual classification pending."
     },
     {
       "word": "hast",
       "reference": "Psalms 22:1",
       "text": "My God, my God, why hast thou forsaken me?",
       "context": "interrogative auxiliary",
-      "ipa": "hæst",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
-      "method": "ssml-ipa",
-      "status": "superseded",
-      "approved_on": "2026-12-19"
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original approved after comparison with strong and weak IPA; 1071 PCE occurrences inventoried, full contextual classification pending."
     },
     {
       "word": "hast",
       "reference": "John 20:29",
       "text": "Thomas, because thou hast seen me, thou hast believed.",
       "context": "declarative auxiliary; twice",
-      "ipa": "hæst",
+      "ipa": null,
       "source": "https://en.wiktionary.org/wiki/hast",
       "ipa_note": "Exact Wiktionary stressed form, selected over original spelling in paired tests; unstressed /həst/ not selected. Use /hæst/ consistently across the tested auxiliary contexts. No direct p10 override.",
-      "method": "ssml-ipa",
-      "status": "superseded",
-      "approved_on": "2026-12-19"
+      "method": "original-spelling",
+      "status": "listener-approved",
+      "approved_on": "2026-12-19",
+      "approval_note": "Original approved after comparison with strong and weak IPA; 1071 PCE occurrences inventoried, full contextual classification pending."
     },
     {
       "word": "hath",
@@ -6706,7 +6710,7 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Original preferred in Dragon HD contextual listening; occurrence verification pending."
+      "approval_note": "Original approved after comparison with strong and weak IPA; 1071 PCE occurrences inventoried, full contextual classification pending."
     },
     {
       "word": "taketh",
@@ -16613,7 +16617,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 169,
-  "approved_original_sample_count": 1450,
+  "approved_original_sample_count": 1454,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
