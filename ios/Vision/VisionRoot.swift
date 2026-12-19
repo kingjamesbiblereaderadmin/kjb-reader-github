@@ -806,6 +806,8 @@ struct VisionReader: View {
     }
     @State private var viewport = ViewportCache()
     @State private var pageHeight: CGFloat = 0
+    @State private var visibleStanza = 1
+    @State private var resumeTask: Task<Void, Never>?
 
     private final class VerseTextCache {
         var values: [String: AttributedString] = [:]
@@ -853,6 +855,16 @@ struct VisionReader: View {
 
     private func followSpeech(_ proxy: ScrollViewProxy) {
         guard speech.active, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
+        if isPsalm119 {
+            switch speech.spoken {
+            case .heading(let n), .verse(let n):
+                let stanza = ((n - 1) / 8) * 8 + 1
+                if visibleStanza != stanza {
+                    withAnimation(.easeInOut(duration: 0.25)) { visibleStanza = stanza }
+                }
+            default: break
+            }
+        }
         // Every Psalm 119 stanza starts at the top of the reading viewport.
         if isPsalm119, case .heading(let number) = speech.spoken {
             withAnimation(.easeInOut(duration: 0.25)) {
@@ -928,14 +940,26 @@ struct VisionReader: View {
             // Owner 2026-12-05: the bar sits above the page in its own space
             // rather than floating over it, so no verse ever passes under it.
             VStack(spacing: 0) {
-                controls
+                controls(proxy)
                     .transaction { transaction in
                         transaction.animation = nil
                         transaction.disablesAnimations = true
                     }
                 // Keep the Psalm 119 title outside the scrolling area. Each
                 // printed stanza now lands directly beneath the chapter number.
-                if isPsalm119 { chapterHeading }
+                if isPsalm119 {
+                    chapterHeading
+                    if let stanza = verses.first(where: { $0.n == visibleStanza }), let heading = stanza.h {
+                        Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .background(RoundedRectangle(cornerRadius: 6)
+                                .fill(speech.active && speech.spoken == .heading(stanza.n)
+                                      ? Color.accentColor.opacity(0.30) : Color.clear))
+                            .id(visibleStanza)
+                            .transition(.opacity)
+                    }
+                }
                 ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
 
@@ -963,7 +987,7 @@ struct VisionReader: View {
 
                     ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
                         VisionVerseRow(text: cachedVerse(verse),
-                                       heading: verse.h.map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
+                                       heading: (isPsalm119 ? nil : verse.h).map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
                                        number: verse.n,
                                        headingActive: speech.active && speech.spoken == .heading(verse.n),
                                        verseActive: speech.active && speech.spoken == .verse(verse.n),
@@ -1025,7 +1049,16 @@ struct VisionReader: View {
                 .id(chapterKey)
             }
             .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { viewport.rows = $0 }
+            .onPreferenceChange(PageRows.self) { rows in
+                viewport.rows = rows
+                guard isPsalm119, !speech.playing, resumeTask == nil,
+                      let first = rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < pageHeight })
+                        .min(by: { $0.value.minY < $1.value.minY })?.key else { return }
+                let stanza = ((first - 1) / 8) * 8 + 1
+                if stanza != visibleStanza {
+                    withAnimation(.easeInOut(duration: 0.25)) { visibleStanza = stanza }
+                }
+            }
             .background(
                 GeometryReader { g in
                     Color.clear
@@ -1047,6 +1080,7 @@ struct VisionReader: View {
                 viewport.rows.removeAll()
                 textCache.values.removeAll(keepingCapacity: true)
                 verses = loaded
+                visibleStanza = 1
                 loadedChapterKey = chapterKey
                 isLoadingChapter = false
                 try? await Task.sleep(nanoseconds: 150_000_000)
@@ -1103,7 +1137,7 @@ struct VisionReader: View {
 
             }
 
-            .onDisappear { speech.stop() }
+            .onDisappear { resumeTask?.cancel(); speech.stop() }
             .onAppear { speed = min(4, max(1, speed)) }
             .toolbar {
                 if highlightVerse != nil {
@@ -1137,7 +1171,7 @@ struct VisionReader: View {
 
     /// Owner 2026-12-04: one compact bar of small controls, pinned above the text
     /// instead of a row of large bordered buttons inside the reading column.
-    private var controls: some View {
+    private func controls(_ proxy: ScrollViewProxy) -> some View {
         // Owner 2026-12-04: the neighbours are looked up once per draw, not twice
         // per button, so the bar answers a pinch at once.
         let previous = store.neighbour(of: place, step: -1)
@@ -1169,14 +1203,35 @@ struct VisionReader: View {
                 .keyboardShortcut(.leftArrow, modifiers: .command)
 
             Button {
-                if speech.active { speech.toggle() } else { listen() }
+                if speech.active && !speech.playing {
+                    guard resumeTask == nil else { return }
+                    let key = chapterKey
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        switch speech.spoken {
+                        case .verse(let n), .heading(let n):
+                            if isPsalm119 { visibleStanza = ((n - 1) / 8) * 8 + 1 }
+                            proxy.scrollTo(n, anchor: .top)
+                        case .announcement: proxy.scrollTo("chapter-top", anchor: .top)
+                        case .front: proxy.scrollTo("chapter-subscript", anchor: .top)
+                        case .endLine(let n): proxy.scrollTo("colophon-\(n)", anchor: .top)
+                        case .end: proxy.scrollTo("end", anchor: .top)
+                        default: break
+                        }
+                    }
+                    resumeTask = Task { @MainActor in
+                        defer { resumeTask = nil }
+                        try? await Task.sleep(nanoseconds: 350_000_000)
+                        guard !Task.isCancelled, chapterKey == key, speech.active, !speech.playing else { return }
+                        speech.toggle()
+                    }
+                } else if speech.active { speech.toggle() } else { listen() }
             } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .disabled(verses.isEmpty || isLoadingChapter || loadedChapterKey != chapterKey)
                 .help(speech.playing ? "Pause" : "Listen")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.space, modifiers: [])
 
-            Button { speech.stop() } label: { barIcon("stop.fill") }
+            Button { resumeTask?.cancel(); speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
                 .hoverEffect(.highlight)
