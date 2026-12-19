@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-19",
+  "status": "listener-approved",
+  "book": "Genesis",
+  "chapter": 25,
+  "verses": [
+    {
+      "verse": 19,
+      "speaker": "Ryan",
+      "tone": "Genealogical"
+    },
+    {
+      "verse": 20,
+      "speaker": "Ryan",
+      "tone": "Factual"
+    },
+    {
+      "verse": 21,
+      "speaker": "Ryan",
+      "tone": "Reverent, hopeful"
+    },
+    {
+      "verse": 22,
+      "segments": [
+        {
+          "speaker": "Ryan",
+          "text": "And the children struggled together within her; and she said,"
+        },
+        {
+          "speaker": "Sonia",
+          "text": "If it be so, why am I thus?",
+          "tone": "Distressed, questioning"
+        },
+        {
+          "speaker": "Ryan",
+          "text": "And she went to enquire of the LORD."
+        }
+      ]
+    },
+    {
+      "verse": 23,
+      "segments": [
+        {
+          "speaker": "Ryan",
+          "text": "And the LORD said unto her,"
+        },
+        {
+          "speaker": "Elliot",
+          "text": "Two nations are in thy womb, and two manner of people shall be separated from thy bowels; and the one people shall be stronger than the other people; and the elder shall serve the younger.",
+          "tone": "Authoritative, prophetic"
+        }
+      ]
+    },
+    {
+      "verse": 24,
+      "speaker": "Ryan",
+      "tone": "Descriptive"
+    },
+    {
+      "verse": 25,
+      "speaker": "Ryan",
+      "tone": "Descriptive"
+    },
+    {
+      "verse": 26,
+      "speaker": "Ryan",
+      "tone": "Descriptive"
+    }
+  ],
+  "speaker_changes": 4,
+  "runtime_integration": false,
+  "production_revoicing": false,
+  "pce_independently_verified": false
+}
