@@ -812,6 +812,13 @@ struct VisionReader: View {
 
     private func followSpeech(_ proxy: ScrollViewProxy) {
         guard speech.active, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
+        // Every Psalm 119 stanza starts at the top of the reading viewport.
+        if isPsalm119, case .heading(let number) = speech.spoken {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                proxy.scrollTo(number, anchor: .top)
+            }
+            return
+        }
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
@@ -968,7 +975,6 @@ struct VisionReader: View {
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
                 .id(chapterKey)
-                .transaction { $0.disablesAnimations = true }
             }
             .coordinateSpace(name: "page")
             .onPreferenceChange(PageRows.self) { viewport.rows = $0 }
