@@ -267,7 +267,9 @@
       "source": "https://en.wiktionary.org/wiki/use",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "use",
@@ -277,7 +279,9 @@
       "source": "https://en.wiktionary.org/wiki/use",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "live",
@@ -374,7 +378,9 @@
       "source": "https://en.wiktionary.org/wiki/wound",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "wound",
@@ -385,7 +391,9 @@
       "source": "https://en.wiktionary.org/wiki/wound",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "desert",
@@ -435,7 +443,9 @@
       "source": "https://en.wiktionary.org/wiki/tear",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "tears",
@@ -446,7 +456,9 @@
       "source": "https://en.wiktionary.org/wiki/tears",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "wound",
@@ -457,7 +469,9 @@
       "source": "https://en.wiktionary.org/wiki/wound",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "bade",
@@ -1403,7 +1417,9 @@
       "ipa_note": "Exact Wiktionary shared English pronunciation /wɪlt/, selected as option 2 in both contextual comparisons. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "wilt",
@@ -1415,7 +1431,9 @@
       "ipa_note": "Exact Wiktionary shared English pronunciation /wɪlt/, selected as option 2 in both contextual comparisons. No direct p10 pin.",
       "method": "ssml-ipa",
       "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "approved_on": "2026-12-19",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "dinah",
@@ -2313,7 +2331,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "timbrels",
@@ -2324,7 +2344,9 @@
       "method": "ssml-ipa",
       "status": "listener-approved",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "couch",
@@ -4970,7 +4992,9 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "source": null,
-      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending."
+      "approval_note": "Isolated and contextual listening approved; all-platform runtime verification pending.",
+      "last_retest_on": "2026-12-19",
+      "retest_note": "Final combined IPA group explicitly approved; retain contextual readings."
     },
     {
       "word": "eschew",
