@@ -1,3 +1,4 @@
+import { verseTone } from './verseTone.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -228,4 +229,48 @@ test('only the Revelation introductions take the first-person IPA', () => {
   for (const phrase of ['I John, who also am your brother', 'And I John saw these things']) {
     assert.ok(speak(phrase).includes(phoneme('I', 'aɪ')));
   }
+});
+
+test('Ryan gives the question in 1 Peter 2:20 a rise without an extra timed pause', () => {
+  const source = 'For what glory [is] [it,] if, when ye be buffeted for your faults, ye shall take it patiently? but if, when ye do well, and suffer [for] [it,] ye take it patiently, this [is] acceptable with God.';
+  const result = buildSsml(speechText(source).text, 'en-GB-RyanNeural', IPA_NAMES);
+  assert.match(result, /<prosody contour="[^"]*100%,\+3st\)">For what glory/);
+  assert.ok(result.includes(phoneme('buffeted','ˈbʌfɪtɪd')));
+  assert.match(result, /patiently\?<\/prosody> <prosody [^>]+>but if/);
+  assert.doesNotMatch(result, /<break|<s>/);
+});
+
+test('Ryan keeps whole-verse IPA, natural narration and distinct non-question cues', () => {
+  const render = (text) => buildSsml(speechText(text).text, 'en-GB-RyanNeural', IPA_NAMES);
+  assert.doesNotMatch(render('In the beginning God created the heaven and the earth.'), /<prosody/);
+  assert.match(render('And he said, Fear not.'), /<prosody rate="-4%">Fear not/);
+  assert.match(render('Woe unto you!'), /<prosody pitch="-1st" rate="-4%">/);
+  assert.match(render('Arise, and go.'), /<prosody pitch="\+1st">Arise/);
+  assert.equal(render('Is it I? Is it I?').split('<prosody ').length - 1, 2);
+  assert.doesNotMatch(speak('Is it I?'), /<prosody/);
+});
+
+test('the speaker can change within a verse, even when the reply quotes the first speaker', () => {
+  const text = 'The woman answered and said, I have no husband. Jesus said unto her, Thou hast well said, I have no husband:';
+  const segments = verseTone(text, 'JHN:4:17:p65');
+  assert.deepEqual(segments.map(s=>[s.role,text.slice(s.start,s.end)]), [
+    ['woman','I have no husband.'], ['divine','Thou hast well said, I have no husband:']
+  ]);
+  const creation = 'And God said, Let there be light: and there was light.';
+  const [speech] = verseTone(creation);
+  assert.equal(speech.role,'divine');
+  assert.equal(creation.slice(speech.start,speech.end),'Let there be light:');
+  assert.equal(verseTone('And he said unto the woman, Go.').some(s=>s.role==='woman'),false);
+});
+
+test('questions, exclamations and statements have independent boundaries', () => {
+  const text = 'Then saith the woman of Samaria unto him, How is it that thou askest drink of me? Why? Behold! And he went away.';
+  const spans = verseTone(text);
+  assert.deepEqual(spans.map(s=>s.cue),['open question','open question','exclamation']);
+  assert.equal(spans[0].role,'woman');
+  assert.match(spans[0].attributes,/contour=.*rate=/);
+  assert.equal(text.slice(spans[2].end),' And he went away.');
+  assert.equal(verseTone('And my spirit hath rejoiced in God my Saviour.', 'LUK:1:47:p65')[0].role,'woman');
+  assert.equal(verseTone('Thou shalt not kill.', 'EXO:20:13:p65')[0].role,'divine');
+  assert.equal(verseTone('And it came to pass.', 'EXO:20:18').length,0);
 });

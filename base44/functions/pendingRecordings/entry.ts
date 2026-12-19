@@ -47,7 +47,7 @@ export default async function (req) {
         // only receives the plain text says "pahss" for "pass" (which is heard
         // as "pause") and reads every pinned name off its letters, because the
         // IPA lives in phoneme tags, never in the text.
-        ssml: buildSsml(spoken, VOICE, IPA_NAMES),
+        ssml: buildSsml(spoken, VOICE, IPA_NAMES, expected),
       };
     });
     return Response.json({

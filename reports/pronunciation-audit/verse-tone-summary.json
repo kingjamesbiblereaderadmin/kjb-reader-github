@@ -1,0 +1,296 @@
+{
+  "books": 66,
+  "verses": 31102,
+  "adjusted": 10263,
+  "questions": 2540,
+  "exclamations": 275,
+  "multipleSentences": 3370,
+  "roles": {
+    "divine": 910,
+    "dialogue": 2469,
+    "woman": 148
+  },
+  "cues": {
+    "direct speech": 2721,
+    "call or command": 1267,
+    "contrast": 3870,
+    "declaration": 1050,
+    "question": 1944,
+    "open question": 817,
+    "reassurance": 68,
+    "exclamation": 175,
+    "lament or warning": 115
+  },
+  "review": {
+    "possible continuation": 5218,
+    "possible speech change": 1835,
+    "multiple questions or exclamations": 689,
+    "emotion needs context": 1101
+  },
+  "perBook": {
+    "GEN": {
+      "verses": 1533,
+      "adjusted": 525
+    },
+    "EXO": {
+      "verses": 1213,
+      "adjusted": 314
+    },
+    "LEV": {
+      "verses": 859,
+      "adjusted": 192
+    },
+    "NUM": {
+      "verses": 1288,
+      "adjusted": 312
+    },
+    "DEU": {
+      "verses": 959,
+      "adjusted": 225
+    },
+    "JOS": {
+      "verses": 658,
+      "adjusted": 148
+    },
+    "JDG": {
+      "verses": 618,
+      "adjusted": 244
+    },
+    "RUT": {
+      "verses": 85,
+      "adjusted": 46
+    },
+    "1SA": {
+      "verses": 810,
+      "adjusted": 376
+    },
+    "2SA": {
+      "verses": 695,
+      "adjusted": 286
+    },
+    "1KI": {
+      "verses": 816,
+      "adjusted": 291
+    },
+    "2KI": {
+      "verses": 719,
+      "adjusted": 319
+    },
+    "1CH": {
+      "verses": 942,
+      "adjusted": 95
+    },
+    "2CH": {
+      "verses": 822,
+      "adjusted": 224
+    },
+    "EZR": {
+      "verses": 280,
+      "adjusted": 29
+    },
+    "NEH": {
+      "verses": 406,
+      "adjusted": 75
+    },
+    "EST": {
+      "verses": 167,
+      "adjusted": 47
+    },
+    "JOB": {
+      "verses": 1070,
+      "adjusted": 383
+    },
+    "PSA": {
+      "verses": 2461,
+      "adjusted": 431
+    },
+    "PRO": {
+      "verses": 915,
+      "adjusted": 305
+    },
+    "ECC": {
+      "verses": 222,
+      "adjusted": 78
+    },
+    "SNG": {
+      "verses": 117,
+      "adjusted": 31
+    },
+    "ISA": {
+      "verses": 1292,
+      "adjusted": 474
+    },
+    "JER": {
+      "verses": 1364,
+      "adjusted": 615
+    },
+    "LAM": {
+      "verses": 154,
+      "adjusted": 31
+    },
+    "EZK": {
+      "verses": 1273,
+      "adjusted": 388
+    },
+    "DAN": {
+      "verses": 357,
+      "adjusted": 131
+    },
+    "HOS": {
+      "verses": 197,
+      "adjusted": 68
+    },
+    "JOL": {
+      "verses": 73,
+      "adjusted": 19
+    },
+    "AMO": {
+      "verses": 146,
+      "adjusted": 80
+    },
+    "OBA": {
+      "verses": 21,
+      "adjusted": 8
+    },
+    "JON": {
+      "verses": 48,
+      "adjusted": 29
+    },
+    "MIC": {
+      "verses": 105,
+      "adjusted": 45
+    },
+    "NAM": {
+      "verses": 47,
+      "adjusted": 16
+    },
+    "HAB": {
+      "verses": 56,
+      "adjusted": 25
+    },
+    "ZEP": {
+      "verses": 53,
+      "adjusted": 10
+    },
+    "HAG": {
+      "verses": 38,
+      "adjusted": 17
+    },
+    "ZEC": {
+      "verses": 211,
+      "adjusted": 85
+    },
+    "MAL": {
+      "verses": 55,
+      "adjusted": 28
+    },
+    "MAT": {
+      "verses": 1071,
+      "adjusted": 589
+    },
+    "MRK": {
+      "verses": 678,
+      "adjusted": 276
+    },
+    "LUK": {
+      "verses": 1151,
+      "adjusted": 478
+    },
+    "JHN": {
+      "verses": 879,
+      "adjusted": 457
+    },
+    "ACT": {
+      "verses": 1007,
+      "adjusted": 317
+    },
+    "ROM": {
+      "verses": 433,
+      "adjusted": 187
+    },
+    "1CO": {
+      "verses": 437,
+      "adjusted": 230
+    },
+    "2CO": {
+      "verses": 257,
+      "adjusted": 110
+    },
+    "GAL": {
+      "verses": 149,
+      "adjusted": 68
+    },
+    "EPH": {
+      "verses": 155,
+      "adjusted": 30
+    },
+    "PHP": {
+      "verses": 104,
+      "adjusted": 30
+    },
+    "COL": {
+      "verses": 95,
+      "adjusted": 9
+    },
+    "1TH": {
+      "verses": 89,
+      "adjusted": 24
+    },
+    "2TH": {
+      "verses": 47,
+      "adjusted": 10
+    },
+    "1TI": {
+      "verses": 113,
+      "adjusted": 31
+    },
+    "2TI": {
+      "verses": 83,
+      "adjusted": 30
+    },
+    "TIT": {
+      "verses": 46,
+      "adjusted": 12
+    },
+    "PHM": {
+      "verses": 25,
+      "adjusted": 5
+    },
+    "HEB": {
+      "verses": 303,
+      "adjusted": 96
+    },
+    "JAS": {
+      "verses": 108,
+      "adjusted": 48
+    },
+    "1PE": {
+      "verses": 105,
+      "adjusted": 37
+    },
+    "2PE": {
+      "verses": 61,
+      "adjusted": 18
+    },
+    "1JN": {
+      "verses": 105,
+      "adjusted": 27
+    },
+    "2JN": {
+      "verses": 13,
+      "adjusted": 4
+    },
+    "3JN": {
+      "verses": 14,
+      "adjusted": 4
+    },
+    "JUD": {
+      "verses": 25,
+      "adjusted": 7
+    },
+    "REV": {
+      "verses": 404,
+      "adjusted": 84
+    }
+  }
+}

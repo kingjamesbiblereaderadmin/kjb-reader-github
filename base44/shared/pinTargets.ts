@@ -38,6 +38,7 @@ import { SPEECH_READING_FIXES, READING_REVOICE_WORDS, READING_FIXED_REVISION, NA
 import { needsSenseRecording, SENSE_RECORDING_REVISION } from './senseRecordingRevision.ts';
 import { needsLiveAdjectiveRepair, LIVE_ADJECTIVE_REVISION } from './liveAdjectiveRepair.ts';
 import { needsCalveOriginalRecording, CALVE_ORIGINAL_REVISION } from './calveFamilyOriginal.ts';
+import { verseTone, TONE_REVISION } from './verseTone.ts';
 import { needsProphecyRecording, needsBFamilyRecording, needsGomorrahOrPoureth, needsApprovedContextRecording, APPROVED_CONTEXT_REVISION } from './approvedContextSsml.ts';
 
 export const PIN_REVISION = 'p5';
@@ -257,13 +258,13 @@ const needsCommonName = (text: string) => COMMON_NAME_RE.test(text) || COMMON_NA
 // again to say the name whole.
 const HYPHEN_NAME = /\b[A-Z][A-Za-z']*(?:-[A-Za-z']+)+\b/;
 
-export function pinnedIn(text: string) {
+export function pinnedIn(text: string, ref = '') {
   text = normalizeSpeechText(text);
   // A verse printing one of the corrected silent-e verbs is a candidate in its
   // own right. It used to count only through the words it prints besides, so a
   // verse whose only such word was "coupleth" or "trembleth" (Exodus 26:10,
   // Psalm 104:32) was never queued and kept its old take.
-  if (needsApprovedContextRecording(text) || needsCalveOriginalRecording(text) || needsLiveAdjectiveRepair(text) || needsRefuseFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
+  if (verseTone(text, ref).length || needsApprovedContextRecording(text) || needsCalveOriginalRecording(text) || needsLiveAdjectiveRepair(text) || needsRefuseFix(text) || needsCorrectedReading(text) || needsNameReading(text) || needsSenseRecording(text) || needsReadingFix(text) || needsStemFix(text) || needsYStemFix(text) || needsSilentEFix(text) || needsSpeechInputRepair(text) || needsWholeWordRepair(text) || needsCommonName(text) || HYPHEN_NAME.test(text)) return true;
   for (const match of text.matchAll(WORD_RE)) {
     const word = splitPossessive(match[0]).root.toLowerCase();
     // A verse printing a pinned word, or an archaic verb whose -est / -edst
@@ -286,7 +287,7 @@ const candidateCache = new Map<string, { ref: string; text: string; expected: st
 const PROPHECY_REVISION = 'p64';
 const B_FAMILY_REVISION = 'p63';
 const GOMORRAH_POURETH_REVISION = 'p62';
-const candidateKey = (bookCode: string) => `${PROPHECY_REVISION}:${B_FAMILY_REVISION}:${GOMORRAH_POURETH_REVISION}:${APPROVED_CONTEXT_REVISION}:${CALVE_ORIGINAL_REVISION}:${LIVE_ADJECTIVE_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
+const candidateKey = (bookCode: string) => `${TONE_REVISION}:${PROPHECY_REVISION}:${B_FAMILY_REVISION}:${GOMORRAH_POURETH_REVISION}:${APPROVED_CONTEXT_REVISION}:${CALVE_ORIGINAL_REVISION}:${LIVE_ADJECTIVE_REVISION}:${REFUSE_FIXED_REVISION}:${CORRECTED_READING_REVISION}:${SENSE_RECORDING_REVISION}:${SPEECH_INPUT_REVISION}:${CORRECTION_REVISION}:${READING_FIXED_REVISION}:${bookCode}`;
 
 export async function pinCandidatesForBook(bookCode: string) {
   const cached = candidateCache.get(candidateKey(bookCode));
@@ -300,13 +301,15 @@ export async function pinCandidatesForBook(bookCode: string) {
     if (!Array.isArray(verses)) return;
     verses.forEach((verse: any) => {
       const text = processVerse(verse, { book, chapter: Number(chapter) }).text;
-      if (!pinnedIn(text)) return;
       const ref = `${bookCode}:${chapter}:${verse.verse}`;
+      if (!pinnedIn(text, ref)) return;
       const normalized = normalizeSpeechText(text);
       // The newest reading first: a take voiced under it carries every fix, so
       // a verse that prints an old pinned word as well is filed under the newer
       // key rather than being left on audio recorded before the fix.
-      const revision = needsProphecyRecording(normalized)
+      const revision = verseTone(normalized, ref).length
+        ? TONE_REVISION
+        : needsProphecyRecording(normalized)
         ? PROPHECY_REVISION
         : needsBFamilyRecording(normalized)
         ? B_FAMILY_REVISION

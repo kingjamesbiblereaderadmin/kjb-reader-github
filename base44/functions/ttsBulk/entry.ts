@@ -137,7 +137,7 @@ async function azureViaProxy(text: string, voice: string) {
   }
 }
 
-async function azureSpeech(text: string, voice: string) {
+async function azureSpeech(text: string, voice: string, ref: string) {
   // Only a registered secret name is read: 'Azure' is the one this app has for
   // its speech key. No region secret is registered, so the resource's region is
   // fixed here rather than read from an unregistered name. Without a key the
@@ -149,7 +149,7 @@ async function azureSpeech(text: string, voice: string) {
   const key = secrets.get('Azure');
   const region = 'southeastasia';
   if (!key) return azureViaProxy(text, voice);
-  const ssml = buildSsml(text, voice, IPA_NAMES);
+  const ssml = buildSsml(text, voice, IPA_NAMES, ref);
   let upstream: Response;
   try {
     upstream = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
@@ -326,12 +326,12 @@ export default async function (req) {
       // The speech proxy answers "Rate limit exceeded" when a burst is too
       // wide: wait and try that line again rather than losing it, because a lost
       // line is a verse that has to be paid for a second time.
-      let made = await azureSpeech(item.text, voice);
+      let made = await azureSpeech(item.text, voice, item.ref);
       // A burst wide enough to be pushed back is waited out and retried, not
       // dropped: a dropped line is a verse that has to be paid for twice.
       for (let attempt = 0; attempt < 5 && !made.ok && /rate limit|quota/i.test(String((made as any).detail || (made as any).error || '')); attempt++) {
         await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-        made = await azureSpeech(item.text, voice);
+        made = await azureSpeech(item.text, voice, item.ref);
       }
       if (!made.ok) {
         failures.push({ ref: item.ref, error: made.error, detail: (made as any).detail || '' });
