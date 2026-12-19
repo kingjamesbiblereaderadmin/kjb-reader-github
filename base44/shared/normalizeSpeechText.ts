@@ -20,15 +20,8 @@ export function normalizeSpeechText(raw) {
   s = s.replace(/\s+([,.;:!?])/g, '$1');
   // In the four full Gospel titles this is a word, never the letters S and T.
   s = s.replace(/\bSt\.\s+(?=Matthew\b|Mark\b|Luke\b|John\b)/g, 'Saint ');
-  // "I John, who also am your brother" is the apostle speaking, but the engine
-  // reads "I" before a book's name as that book's roman numeral: Revelation 1:9
-  // came out "First John". A comma after the pronoun is the one mark that says
-  // it is the speaker, and the engine reads it as "I". Only names that are also
-  // books of the Bible are listed: any other name is never taken for a numeral,
-  // so a comma there would only add a pause that is not in the verse.
-  for (const name of ['John', 'Daniel']) {
-    s = s.replace(new RegExp(`(^|[^A-Za-z])I\\s+${name}\\b`, 'g'), `$1I, ${name}`);
-  }
+  // Keep first-person phrases intact for the contextual I John IPA rule.
+  // I Paul and I Daniel use the original spelling without a special pause.
   // The wilderness of Sin and the Sin of Ezekiel 30 are the place, said
   // "Seen"; the ordinary noun is always printed lower case, so only the
   // capitalised form is the name and only it is respelled.
