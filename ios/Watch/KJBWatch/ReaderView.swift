@@ -68,7 +68,7 @@ private struct LineWash: TextRenderer {
             before += counts[index]
             if !lit, position < before || index == lines.count - 1 {
                 lit = true
-                context.fill(Path(roundedRect: line.typographicBounds.rect, cornerRadius: 3),
+                context.fill(Path(roundedRect: line.typographicBounds.rect.insetBy(dx: -3, dy: -1), cornerRadius: 3),
                              with: .color(Color.accentColor.opacity(0.35)))
             }
             context.draw(line)
