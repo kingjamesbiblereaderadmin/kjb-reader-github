@@ -248,6 +248,8 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
+    @Environment(\.readerScale) private var readerScale
+    private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     @EnvironmentObject var speech: SpeechController
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: Serif, Sans, OpenDyslexic or Atkinson Hyperlegible.
@@ -277,7 +279,7 @@ struct SettingsView: View {
                                 .foregroundStyle(continueOn ? Color.green : Color.secondary)
                         }
                         .padding(.vertical, 5)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -289,28 +291,28 @@ struct SettingsView: View {
                 .id("pageTop")
 
                 Section {
-                    VStack(spacing: 9) {
+                    VStack(spacing: 9 * uiScale) {
                         Text("Size \(fontStep + 3) of 9")
                             .kjbFont(13, bold: true)
                             .frame(maxWidth: .infinity)
-                        HStack(spacing: 10) {
+                        HStack(spacing: 10 * uiScale) {
                             Button { fontStep = max(-2, fontStep - 1) } label: {
                                 Image(systemName: "minus")
-                                    .frame(maxWidth: .infinity, minHeight: 34)
+                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                             }
                             .disabled(fontStep <= -2)
                             .accessibilityLabel("Smaller text")
 
                             Button { fontStep = min(6, fontStep + 1) } label: {
                                 Image(systemName: "plus")
-                                    .frame(maxWidth: .infinity, minHeight: 34)
+                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                             }
                             .disabled(fontStep >= 6)
                             .accessibilityLabel("Larger text")
                         }
                         .buttonStyle(.bordered)
                     }
-                    .padding(.vertical, 9)
+                    .padding(.vertical, 9 * uiScale)
 
                     // The selected face's description is part of the picker
                     // label, not a separate list row.
@@ -338,28 +340,28 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    VStack(spacing: 9) {
+                    VStack(spacing: 9 * uiScale) {
                         Text("Speed \(min(4, max(1, speed)))")
                             .kjbFont(13, bold: true)
                             .frame(maxWidth: .infinity)
-                        HStack(spacing: 10) {
+                        HStack(spacing: 10 * uiScale) {
                             Button { speed = max(1, min(4, speed) - 1) } label: {
                                 Image(systemName: "minus")
-                                    .frame(maxWidth: .infinity, minHeight: 34)
+                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                             }
                             .disabled(speed <= 1)
                             .accessibilityLabel("Slower")
 
                             Button { speed = min(4, speed + 1) } label: {
                                 Image(systemName: "plus")
-                                    .frame(maxWidth: .infinity, minHeight: 34)
+                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                             }
                             .disabled(speed >= 4)
                             .accessibilityLabel("Faster")
                         }
                         .buttonStyle(.bordered)
                     }
-                    .padding(.vertical, 9)
+                    .padding(.vertical, 9 * uiScale)
 
                     Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
                         .kjbFont(11)
@@ -399,8 +401,8 @@ struct SettingsView: View {
             .kjbFont(13, bold: true)
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 12)
-            .padding(.bottom, 6)
+            .padding(.top, 12 * uiScale)
+            .padding(.bottom, 6 * uiScale)
             .accessibilityAddTraits(.isHeader)
     }
 }

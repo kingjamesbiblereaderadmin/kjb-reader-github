@@ -171,6 +171,11 @@ enum ReaderFont: String, CaseIterable, Identifiable {
 /// setting scales every screen and not only the verses.
 enum ReaderType {
     static func scale(_ step: Int) -> CGFloat { 1 + CGFloat(step) * 0.08 }
+
+    /// Scale app controls without crowding the smallest reading viewport.
+    static func controlScale(_ textScale: CGFloat) -> CGFloat {
+        min(1.30, max(0.90, textScale))
+    }
 }
 
 private struct ReaderFaceKey: EnvironmentKey { static let defaultValue: ReaderFont = .serif }

@@ -7,6 +7,7 @@ import UIKit
 /// right, with the superscription, colophon, end marker and title pages drawn
 /// the same way the phone draws them.
 struct VisionRoot: View {
+    @Environment(\.readerScale) private var readerScale
     @EnvironmentObject var store: BibleStore
     @Environment(\.visionMenuPause) private var pauseForMenu
     @State private var place = Place(abbr: "GEN", chapter: 1)
@@ -50,6 +51,7 @@ struct VisionRoot: View {
                 ProgressView().controlSize(.small).accessibilityLabel("Loading")
             }
         }
+        .frame(minHeight: 28 * ReaderType.controlScale(readerScale))
     }
 
     /// Owner 2026-12-05: a testament title page opens in the reading column
@@ -271,6 +273,8 @@ private struct VisionMenuPageHeader: View {
 /// sounds, so the bar can stay small. Each choice applies as it is made, because
 /// every control writes the same stored setting the reader reads.
 struct VisionSettingsView: View {
+    @Environment(\.readerScale) private var readerScale
+    private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 1
@@ -280,7 +284,7 @@ struct VisionSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 26 * uiScale) {
 
                 VStack(alignment: .leading, spacing: 12) {
                     Label("Text size", systemImage: "textformat.size").visionAppFont(20, bold: true)
@@ -357,7 +361,7 @@ struct VisionSettingsView: View {
                                         .minimumScaleFactor(0.65)
                                 }
                                 .padding(.horizontal, 8)
-                                .frame(maxWidth: .infinity, minHeight: 64)
+                                .frame(maxWidth: .infinity, minHeight: max(64, 64 * uiScale))
                                 .modifier(VisionSettingsControl(selected: step == min(4, max(1, speed)), radius: 10))
                             }
                             .buttonStyle(.plain)
@@ -380,13 +384,13 @@ struct VisionSettingsView: View {
                             if continueOn {
                                 Circle().fill(Color.white)
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 19, weight: .heavy))
+                                    .font(.system(size: 19 * uiScale, weight: .heavy))
                                     .foregroundStyle(Color.black)
                             } else {
                                 Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 2)
                             }
                         }
-                        .frame(width: 32, height: 32)
+                        .frame(width: 32 * uiScale, height: 32 * uiScale)
                         .accessibilityHidden(true)
                     }
                     .padding(18)
@@ -417,16 +421,17 @@ struct VisionSettingsView: View {
     private func disc(_ label: String) -> some View {
         Text(label)
             .visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
+            .frame(width: 44 * uiScale, height: max(44, 44 * uiScale))
             .modifier(VisionSettingsControl(radius: 10))
     }
 }
 
 private struct VisionSettingsGroup: ViewModifier {
+    @Environment(\.readerScale) private var readerScale
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
+            .padding(18 * ReaderType.controlScale(readerScale))
             .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
     }
 }
@@ -494,6 +499,7 @@ private struct VisionSearchField: View {
 private struct VisionSearchKeyboard: View {
     @ObservedObject var draft: VisionSearchDraft
     @Environment(\.readerFace) private var readerFace
+    @Environment(\.readerScale) private var readerScale
     let submit: () -> Void
     let hide: () -> Void
     let size: CGSize
@@ -582,7 +588,7 @@ private struct VisionSearchKeyboard: View {
                 .accessibilityLabel("Hide keyboard")
             }
         }
-        .font(readerFace.font(actionFont))
+        .font(readerFace.font(actionFont * readerScale))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .padding(CGFloat(layout.padding))
@@ -610,7 +616,7 @@ private struct VisionSearchKeyboard: View {
             if uppercase && !symbols { uppercase = false }
         } label: {
             Text(character)
-                .font(readerFace.font(keyFont))
+                .font(readerFace.font(keyFont * readerScale))
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
                 .frame(maxWidth: .infinity)
@@ -827,6 +833,13 @@ struct VisionSearchView: View {
     }
 }
 
+private struct VisionPlayerTarget: ViewModifier {
+    @Environment(\.readerScale) private var readerScale
+    func body(content: Content) -> some View {
+        content.frame(width: 44, height: max(44, 44 * ReaderType.controlScale(readerScale)))
+    }
+}
+
 private extension View {
     func visionPlayerStyle() -> some View {
         self
@@ -843,14 +856,14 @@ private extension View {
     /// disc, so the pinch lands on the button it is aimed at.
     func barText(_ label: String) -> some View {
         Text(label).visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
+            .modifier(VisionPlayerTarget())
             .contentShape(Rectangle())
     }
 
     func barIcon(_ name: String) -> some View {
         Image(systemName: name)
             .visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
+            .modifier(VisionPlayerTarget())
             .contentShape(Rectangle())
     }
 }
@@ -1026,6 +1039,8 @@ enum VisionPage: String, Identifiable, Hashable {
 }
 
 struct VisionChapterPicker: View {
+    @Environment(\.readerScale) private var readerScale
+    private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     let book: BookInfo
     let open: (Place) -> Void
     /// Owner 2026-12-04: a way back to the page being read, so the picker is not
@@ -1047,7 +1062,7 @@ struct VisionChapterPicker: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64 * uiScale), spacing: 10 * uiScale)], spacing: 10 * uiScale) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button { open(Place(abbr: book.abbr, chapter: chapter)) } label: {
                             Text("\(chapter)")
@@ -1056,7 +1071,7 @@ struct VisionChapterPicker: View {
                                 .minimumScaleFactor(0.7)
                         }
                             .buttonStyle(.bordered)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: max(44, 44 * uiScale))
                             .contentShape(Rectangle())
                     }
                 }
@@ -1992,10 +2007,11 @@ struct VisionAboutView: View {
 /// looked at, with a glow under the eyes, so nothing needs a second pinch and the
 /// page never feels dead.
 private struct VisionTap: ViewModifier {
+    @Environment(\.readerScale) private var readerScale
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: 52)
+            .frame(minHeight: max(52, 52 * ReaderType.controlScale(readerScale)))
             .contentShape(Rectangle())
             .hoverEffect(.highlight)
     }

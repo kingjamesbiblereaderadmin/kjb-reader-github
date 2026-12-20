@@ -110,6 +110,8 @@ struct RoutePageHeading: View {
 }
 
 struct RootView: View {
+    @Environment(\.readerScale) private var readerScale
+    private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
@@ -231,13 +233,13 @@ struct RootView: View {
     private var continueCardLabel: some View {
             HStack(spacing: 7) {
                 Image(systemName: "book.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 16 * uiScale, weight: .semibold))
                     // Palette rendering with both layers orange prevents the
                     // Watch list/button environment from muting it to grey.
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(Color.yellow, Color.yellow)
                     .foregroundColor(.yellow)
-                    .frame(width: 20)
+                    .frame(width: 20 * uiScale)
                     .tint(.green)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(store.last == nil ? "Start reading" : "Continue reading")
@@ -252,11 +254,11 @@ struct RootView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 10 * uiScale, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 7)
-            .padding(.vertical, 6)
+            .padding(.vertical, 6 * uiScale)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -265,9 +267,9 @@ struct RootView: View {
         }
 
     private func tileLabel(_ route: Route) -> some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 3 * uiScale) {
             Image(systemName: route.icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 15 * uiScale, weight: .semibold))
                 .foregroundStyle(route.tint)
             Text(route.title)
                 .kjbFont(10, bold: true)
@@ -276,7 +278,7 @@ struct RootView: View {
                 .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 48)
+        .frame(height: 48 * uiScale)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color.gray.opacity(0.22))
@@ -286,7 +288,7 @@ struct RootView: View {
     }
 
     private var tileGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 6 * uiScale), GridItem(.flexible(), spacing: 6 * uiScale)], spacing: 6 * uiScale) {
             ForEach(tiles, id: \.self) { route in
                 Button {
                     nav.path.append(route)
@@ -300,6 +302,8 @@ struct RootView: View {
 }
 
 struct ContentsView: View {
+    @Environment(\.readerScale) private var readerScale
+    private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
@@ -329,6 +333,7 @@ struct ContentsView: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .padding(.vertical, 3 * uiScale)
                 .id("contentsTop")
 
                 // The testaments open and close with a button of their own.
@@ -345,13 +350,16 @@ struct ContentsView: View {
                 }
             }
             .buttonStyle(.plain)
+            .padding(.vertical, 3 * uiScale)
 
             if openOld {
                 NavigationLink("Title Page", value: TitleTarget.testament("old"))
                     .kjbFont(11)
+                    .padding(.vertical, 3 * uiScale)
                 ForEach(store.books.filter { $0.ot }) { book in
                     NavigationLink(book.name, value: book)
                         .kjbFont(11)
+                    .padding(.vertical, 3 * uiScale)
                 }
             }
 
@@ -368,13 +376,16 @@ struct ContentsView: View {
                 }
             }
             .buttonStyle(.plain)
+            .padding(.vertical, 3 * uiScale)
 
             if openNew {
                 NavigationLink("Title Page", value: TitleTarget.testament("new"))
                     .kjbFont(11)
+                    .padding(.vertical, 3 * uiScale)
                 ForEach(store.books.filter { !$0.ot }) { book in
                     NavigationLink(book.name, value: book)
                         .kjbFont(11)
+                    .padding(.vertical, 3 * uiScale)
                 }
             }
             }

@@ -5,13 +5,15 @@ import SwiftUI
 struct ChapterGrid: View {
     @EnvironmentObject var speech: SpeechController
     let book: BookInfo
+    @Environment(\.readerScale) private var readerScale
+    private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8)
-    ]
+    private var columns: [GridItem] { [
+        GridItem(.flexible(), spacing: 8 * uiScale),
+        GridItem(.flexible(), spacing: 8 * uiScale),
+        GridItem(.flexible(), spacing: 8 * uiScale),
+        GridItem(.flexible(), spacing: 8 * uiScale)
+    ] }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,11 +27,11 @@ struct ChapterGrid: View {
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
-                .padding(.vertical, 8)
+                .padding(.vertical, 8 * uiScale)
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: 9) {
+                    LazyVGrid(columns: columns, spacing: 9 * uiScale) {
                         ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                             NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
                                 Text("\(chapter)")
@@ -38,7 +40,7 @@ struct ChapterGrid: View {
                                     .minimumScaleFactor(0.65)
                                     .foregroundStyle(.primary)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 38)
+                                    .frame(height: max(38, 38 * uiScale))
                                     .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                                     .contentShape(RoundedRectangle(cornerRadius: 10))
                             }
@@ -48,7 +50,7 @@ struct ChapterGrid: View {
                         }
                     }
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 8 * uiScale)
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
