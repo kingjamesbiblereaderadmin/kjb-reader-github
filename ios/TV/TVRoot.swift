@@ -812,7 +812,9 @@ private struct TVReader: View {
     /// while scrolling through a long chapter.
     @State private var manualVerse: Int?
     @State private var manualAnchorRequest = 0
-    @State private var pendingManualCorrection: Int?
+    @State private var manualAnchorTask: Task<Void, Never>?
+    @State private var appliedManualAnchor: Int?
+    @State private var manualAnchorEntering = false
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -1042,6 +1044,9 @@ private struct TVReader: View {
             readVerse = nil
             manualVerse = nil
             manualAnchorRequest &+= 1
+            manualAnchorTask?.cancel()
+            manualAnchorTask = nil
+            appliedManualAnchor = manualAnchorRequest
             rows.removeAll()
             focusedControl = "listen-play"
             let landing = place
@@ -1089,6 +1094,8 @@ private struct TVReader: View {
         // stops the voice that belonged to it.
          .onDisappear {
              automaticFocusLanding = nil
+             manualAnchorTask?.cancel()
+             manualAnchorTask = nil
              speech.stop()
          }
     }
@@ -1210,6 +1217,9 @@ private struct TVReader: View {
                 focusedBlock = nil
                 manualVerse = nil
                 manualAnchorRequest &+= 1
+                manualAnchorTask?.cancel()
+                manualAnchorTask = nil
+                appliedManualAnchor = manualAnchorRequest
                 topVerse = 1
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo("top", anchor: .top)
@@ -1241,33 +1251,28 @@ private struct TVReader: View {
             .onChange(of: focusedVerse) { oldVerse, verse in
                 guard readingCanFocus, let verse else { return }
                 manualAnchorRequest &+= 1
-                pendingManualCorrection = nil
+                manualAnchorTask?.cancel()
+                manualAnchorTask = nil
+                appliedManualAnchor = nil
                 let previousVerse = oldVerse ?? manualVerse ?? topVerse
                 manualVerse = verse
                 let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n
                 let previousStanza = previousVerse.flatMap { old in
                     verses.last(where: { $0.n <= old && $0.h != nil })?.n
                 }
-                let entersStanza = stanzaStart != nil && (stanzaStart != previousStanza || stanzaStart == verse)
-                let request = manualAnchorRequest
-                let landing = place
-                alignManualVerse(verse, stanzaStart: stanzaStart, entering: entersStanza, proxy: proxy)
-
-                // Native focus scrolling can continue after a verse becomes
-                // selected. Check ALL movements in a stanza, not just entry
-                // into a new group, after both the focus and scroll settle.
-                if let stanzaStart {
-                    for delay in [0.18, 0.38, 0.65] {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                            guard place == landing, manualAnchorRequest == request,
-                                  manualNavigationIsCurrent(verse) else { return }
-                            alignManualVerse(verse, stanzaStart: stanzaStart, entering: false, proxy: proxy)
-                        }
-                    }
+                manualAnchorEntering = stanzaStart != nil && stanzaStart != previousStanza
+                if stanzaStart != nil {
+                    // Let tvOS finish the native focus scroll before issuing a
+                    // single correction. Later frame reports only debounce it.
+                    scheduleManualAnchor(proxy)
                 }
+                // Normal chapters are handled by the native focus engine.
             }
             .onChange(of: speech.playing) { playing in
                 manualAnchorRequest &+= 1
+                manualAnchorTask?.cancel()
+                manualAnchorTask = nil
+                appliedManualAnchor = manualAnchorRequest
                 if !playing {
                     // Leave the voice's position intact; remote movement now
                     // owns the heading and viewport independently of narration.
@@ -1361,10 +1366,9 @@ private struct TVReader: View {
             .onPreferenceChange(PageRows.self) { frames in
                 rows = frames
                 updateReadingPosition(from: frames)
-                // Correct the actual final viewport whenever native focus
-                // scrolling drifts above the selected stanza, not just at a
-                // fixed time after the remote press.
-                scheduleManualCorrection(proxy)
+                // Debounce an outstanding focus request until the geometry
+                // settles. A correction's own geometry cannot start another.
+                scheduleManualAnchor(proxy)
             }
             .background(
                 GeometryReader { g in
@@ -1621,62 +1625,54 @@ private struct TVReader: View {
             || (focusedVerse == nil && focusedControl == nil && focusedBlock == nil)
     }
 
-    private func scheduleManualCorrection(_ proxy: ScrollViewProxy) {
+    private func scheduleManualAnchor(_ proxy: ScrollViewProxy) {
         guard let verse = manualVerse, manualNavigationIsCurrent(verse),
-              let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n,
-              let start = rows[stanzaStart], start.minY > 3 else { return }
+              let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n else { return }
         let request = manualAnchorRequest
-        guard pendingManualCorrection != request else { return }
-        pendingManualCorrection = request
+        guard appliedManualAnchor != request else { return }
+        manualAnchorTask?.cancel()
         let landing = place
-        // Coalesce rapid geometry updates and never apply an old stanza's
-        // correction after a newer focus movement or chapter change.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
-            guard pendingManualCorrection == request else { return }
-            pendingManualCorrection = nil
-            guard place == landing, manualAnchorRequest == request,
-                  manualNavigationIsCurrent(verse),
-                  let current = rows[stanzaStart], current.minY > 3 else { return }
-            alignManualVerse(verse, stanzaStart: stanzaStart, entering: false, proxy: proxy)
+        let entering = manualAnchorEntering
+        // During a held remote press or native animation, wait for its latest
+        // layout, rather than pushing the scroll view in the other direction.
+        manualAnchorTask = Task { @MainActor in
+            do { try await Task.sleep(for: .milliseconds(140)) }
+            catch { return }
+            guard !Task.isCancelled, place == landing,
+                  manualAnchorRequest == request, appliedManualAnchor != request,
+                  manualNavigationIsCurrent(verse) else { return }
+            // Consume before scrolling; resulting frame changes do not retry.
+            appliedManualAnchor = request
+            manualAnchorTask = nil
+            alignManualStanza(verse, stanzaStart: stanzaStart, entering: entering, proxy: proxy)
         }
     }
 
-    /// Keep the start of the active stanza at or above the viewport's top.
-    /// When later verses cannot fit beneath that anchor, anchor the selected
-    /// verse instead. The earlier group must never return on a downward press.
-    private func alignManualVerse(_ verse: Int, stanzaStart: Int?, entering: Bool,
-                                  proxy: ScrollViewProxy) {
-        let frame = rows[verse]
-        let fullyVisible = frame.map {
-            pageHeight > 0 && $0.minY >= -1 && $0.maxY <= pageHeight + 1
-        } ?? false
+    /// One correction per intentional remote focus change. If the native
+    /// viewport already respects this stanza and shows its selected verse,
+    /// do nothing. Never re-anchor to the opener after the reader has moved
+    /// further down within a correctly aligned stanza.
+    private func alignManualStanza(_ verse: Int, stanzaStart: Int, entering: Bool,
+                                   proxy: ScrollViewProxy) {
+        guard pageHeight > 0, let selected = rows[verse],
+              let opener = rows[stanzaStart] else { return }
+        let tolerance: CGFloat = 4
+        let previousGroupVisible = opener.minY > tolerance
+        let selectedVisible = selected.minY >= -tolerance
+            && (selected.maxY <= pageHeight + tolerance
+                || (selected.height > pageHeight && abs(selected.minY) <= tolerance))
 
-        var target = verse
-        var anchor: UnitPoint = .top
-        if let stanzaStart {
-            let start = rows[stanzaStart]
-            let previousGroupVisible = start.map { $0.minY > 3 } ?? false
-            let openerFits = frame.flatMap { selected in
-                start.map { first in pageHeight > 0 && selected.maxY - first.minY <= pageHeight + 1 }
-            } ?? false
-            if entering || previousGroupVisible {
-                // Prefer the group opener only if the selected verse can
-                // actually fit below it, otherwise align the selected verse.
-                target = verse == stanzaStart || openerFits ? stanzaStart : verse
-            } else if fullyVisible {
-                return
-            } else if let frame, frame.height > pageHeight,
-                      abs(frame.minY) <= 3 {
-                return
-            }
-        } else {
-            if fullyVisible { return }
-            anchor = (frame?.height ?? 0) > pageHeight ? .top : .center
-        }
-        if anchor == .top, let targetFrame = rows[target], abs(targetFrame.minY) <= 3 { return }
+        if !entering, !previousGroupVisible, selectedVisible { return }
+
+        let openerFits = selected.maxY - opener.minY <= pageHeight + tolerance
+        let target = (entering || previousGroupVisible) && (verse == stanzaStart || openerFits)
+            ? stanzaStart : verse
+        if let frame = rows[target], abs(frame.minY) <= tolerance { return }
+        // An instant correction after the native animation avoids overlapping
+        // animations or a second focus-centering move.
         var transaction = Transaction()
         transaction.disablesAnimations = true
-        withTransaction(transaction) { proxy.scrollTo(target, anchor: anchor) }
+        withTransaction(transaction) { proxy.scrollTo(target, anchor: .top) }
     }
 
     private func animateOpeningVerse(_ proxy: ScrollViewProxy) {
