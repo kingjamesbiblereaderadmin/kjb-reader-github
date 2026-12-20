@@ -277,16 +277,9 @@ struct VisionSearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                HStack {
-                    TextField("Search the Bible", text: $query)
-                        .visionAppFont(17)
-                        .focused($searchFocused)
-                        .submitLabel(.search)
-                        .onSubmit { searchFocused = false; run() }
-                    Button("Hide Keyboard") { searchFocused = false }
-                        .buttonStyle(.bordered)
-                        .disabled(!searchFocused)
-                }
+                // Owner 2026-12-20: the search field now sits above the list (see
+                // safeAreaInset below). Inside a List row it lost focus when the
+                // headset keyboard opened, and the Hide Keyboard button is gone.
                 // Owner 2026-12-04: All, the Old Testament or the New, and
                 // whole words on their own rather than inside longer ones.
                 Picker("Testament", selection: $scope) {
@@ -336,6 +329,24 @@ struct VisionSearchView: View {
             }
 
             .scrollIndicators(.visible)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TextField("Search the Bible", text: $query)
+                    .visionAppFont(17)
+                    .textFieldStyle(.plain)
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(RoundedRectangle(cornerRadius: 12))
+                    .onTapGesture { searchFocused = true }
+                    .onSubmit { searchFocused = false; run() }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+            }
             .navigationTitle("Search")
             // Owner 2026-12-04: the term goes with the results, so returning to
             // a chapter later finds it plain.
