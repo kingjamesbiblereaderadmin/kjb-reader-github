@@ -833,22 +833,32 @@ private struct TVReader: View {
     /// position. Comparing verse numbers keeps the printed copy and docked
     /// strip in sync even while speech changes between heading and verse parts.
     private var activeStanzaStart: Verse? {
-        // Match Watch: the verse crossing the top of the reading viewport owns
-        // the stanza label. Narration scrolls this viewport as it advances, and
-        // remote navigation changes it immediately in either direction.
+        // During narration the speech cursor owns the heading. During paused
+        // remote navigation the focused verse wins over stale layout frames;
+        // otherwise use the remembered focus or measured viewport.
         let n: Int?
         if speech.playing {
             if case .heading(let verse) = speech.spoken { n = verse }
             else if case .verse(let verse) = speech.spoken { n = verse }
             else { n = speech.current ?? readVerse ?? topVerse }
         } else {
-            n = topVerse ?? manualVerse ?? focusedVerse ?? readVerse
+            n = focusedVerse ?? manualVerse ?? topVerse ?? readVerse
         }
         return verses.last { $0.n <= (n ?? 1) && $0.h != nil }
     }
 
     /// One stanza line's height, so the head does not change as stanzas change.
     private var stanzaLine: CGFloat { (textSize * 0.85) * 1.4 }
+
+    /// Let the final stanza reach the same top anchor as earlier stanzas,
+    /// even when a small font fits all of its verses within one viewport.
+    private var stanzaEndPadding: CGFloat {
+        guard let finalStanza = verses.last(where: { $0.h != nil }),
+              let first = rows[finalStanza.n],
+              let last = verses.last.flatMap({ rows[$0.n] }),
+              pageHeight > 0 else { return 30 }
+        return max(30, pageHeight - (last.maxY - first.minY))
+    }
 
     /// Owner 2026-12-05: the stanzas are done here exactly as the watch does them.
     /// While the voice is on a stanza's name, the name is printed in the page and
@@ -1113,7 +1123,7 @@ private struct TVReader: View {
                     }
                 }
                 .padding(.top, store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30)
-                .padding(.bottom, 30)
+                .padding(.bottom, stanzaEndPadding)
                 .padding(.trailing, 40)
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -1124,6 +1134,8 @@ private struct TVReader: View {
             .onReceive(NotificationCenter.default.publisher(for: .tvReaderJumpToTop)) { _ in
                 focusedVerse = nil
                 focusedBlock = nil
+                manualVerse = nil
+                topVerse = 1
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo("top", anchor: .top)
                 }
@@ -1153,33 +1165,54 @@ private struct TVReader: View {
             // This prevents tvOS focus scrolling from pulling later verses back
             // toward the centre after the stanza has already been brought up.
             .onChange(of: focusedVerse) { oldVerse, verse in
-                guard let verse else { return }
-                // In a chapter with stanza headings, keep the active stanza's
-                // opening verse anchored at the top as focus moves through its
-                // following verses. This prevents tvOS focus scrolling from
-                // revealing the previous stanza again after the first jump.
-                if let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n {
-                    let previousStanza = oldVerse.flatMap { old in
-                        verses.last(where: { $0.n <= old && $0.h != nil })?.n
-                    }
-                    if previousStanza != stanzaStart {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo(stanzaStart, anchor: .top)
-                        }
-                        return
-                    }
+                guard !speech.playing, let verse else { return }
+                let previousVerse = oldVerse ?? manualVerse ?? topVerse
+                manualVerse = verse
+                let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n
+                let previousStanza = previousVerse.flatMap { old in
+                    verses.last(where: { $0.n <= old && $0.h != nil })?.n
                 }
-                // Chapters without stanza headings scroll naturally: leave a
-                // visible verse in place and only bring it in when needed.
+
+                if let stanzaStart, previousStanza != stanzaStart {
+                    // Every stanza uses the same anchor rule. On backward
+                    // entry the focused verse may be far below its opener;
+                    // keep that verse on screen rather than losing focus.
+                    let target = (previousVerse ?? 0) <= verse ? stanzaStart : verse
+                    let landing = place
+                    // The docked heading changes row heights. Scroll after
+                    // that layout change, not against the previous geometry.
+                    DispatchQueue.main.async {
+                        guard place == landing, !speech.playing, focusedVerse == verse else { return }
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) { proxy.scrollTo(target, anchor: .top) }
+                    }
+                    return
+                }
                 if let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
-                // Keep manual remote navigation immediate. Speech also
-                // moves without animation to avoid trailing the voice.
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    proxy.scrollTo(verse, anchor: tallerThanPage ? .top : .center)
+                    proxy.scrollTo(verse, anchor: stanzaStart != nil || tallerThanPage ? .top : .center)
+                }
+            }
+            .onChange(of: speech.playing) { playing in
+                manualVerse = nil
+                guard playing, let verse = speech.current else { return }
+                switch speech.spoken {
+                case .heading, .verse: break
+                default: return
+                }
+                // Resuming keeps the speech cursor, not the remote's paused
+                // browsing position. The current verse need not have changed.
+                let landing = place
+                DispatchQueue.main.async {
+                    guard place == landing, speech.playing, speech.current == verse else { return }
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
                 }
             }
             // The speech controller uses the same verse number for a
@@ -1244,10 +1277,6 @@ private struct TVReader: View {
             )
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
-            .onChange(of: focusedVerse) { verse in
-                guard let verse else { return }
-                manualVerse = verse
-            }
             .onChange(of: place) { _ in
                 manualVerse = nil
                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("top", anchor: .top) }
@@ -2586,7 +2615,9 @@ private struct TVSearchView: View {
     @StateObject private var search = BibleSearch()
     @State private var query = ""
     @State private var keyboardVisible = false
+    @State private var shiftEnabled = false
     @FocusState private var focusedKey: String?
+    @FocusState private var searchActionFocused: Bool
     @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
@@ -2602,6 +2633,8 @@ private struct TVSearchView: View {
 
                 Button {
                     keyboardVisible = true
+                    shiftEnabled = false
+                    DispatchQueue.main.async { focusedKey = "q" }
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "magnifyingglass")
@@ -2629,36 +2662,56 @@ private struct TVSearchView: View {
 
                 if keyboardVisible {
                     VStack(spacing: 8) {
-                        ForEach(["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], id: \.self) { row in
-                            HStack(spacing: 8) {
-                                ForEach(Array(row), id: \.self) { letter in
-                                    keyboardKey(String(letter), width: 54) {
-                                        query.append(contentsOf: String(letter).lowercased())
-                                    }
+                        HStack(spacing: 8) {
+                            ForEach(Array("1234567890"), id: \.self) { number in
+                                keyboardKey(String(number), title: String(number), width: 54) {
+                                    query.append(number)
                                 }
-                                if row == "ZXCVBNM" {
-                                    keyboardKey("Delete", width: 116) {
-                                        if !query.isEmpty { query.removeLast() }
+                            }
+                            keyboardKey("delete", title: "⌫", width: 100) {
+                                if !query.isEmpty { query.removeLast() }
+                            }
+                            .accessibilityLabel("Delete")
+                        }
+                        ForEach(["qwertyuiop", "asdfghjkl", "zxcvbnm"], id: \.self) { row in
+                            HStack(spacing: 8) {
+                                if row == "zxcvbnm" {
+                                    keyboardKey("shift", title: "⇧ Shift", width: 118, selected: shiftEnabled) {
+                                        shiftEnabled.toggle()
+                                    }
+                                    .accessibilityValue(shiftEnabled ? "On" : "Off")
+                                }
+                                ForEach(Array(row), id: \.self) { letter in
+                                    let key = String(letter)
+                                    keyboardKey(key, title: shiftEnabled ? key.uppercased() : key, width: 54) {
+                                        query.append(contentsOf: shiftEnabled ? key.uppercased() : key)
+                                        shiftEnabled = false
                                     }
                                 }
                             }
                         }
                         HStack(spacing: 8) {
-                            keyboardKey("-", width: 54) { query.append("-") }
-                            keyboardKey("'", width: 54) { query.append("'") }
-                            keyboardKey("Space", width: 270) { query.append(" ") }
-                            keyboardKey("Clear", width: 100) { query = "" }
+                            keyboardKey("-", title: "-", width: 54) { query.append("-") }
+                            keyboardKey("'", title: "'", width: 54) { query.append("'") }
+                            keyboardKey("space", title: "Space", width: 248) { query.append(" ") }
+                            keyboardKey("clear", title: "Clear", width: 92) { query = ""; shiftEnabled = false }
+                            keyboardKey("submit", title: "Search ↵", width: 154) {
+                                submitSearch()
+                            }
+                            .accessibilityLabel("Search")
+                            .disabled(!canSearch)
                         }
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity)
                     .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
-                    .onAppear { focusedKey = "Q" }
+                    .focusSection()
+                } else {
+                    Button("Search") { submitSearch() }
+                        .buttonStyle(.bordered)
+                        .focused($searchActionFocused)
+                        .disabled(!canSearch)
                 }
-
-                Button("Search") { keyboardVisible = false; run() }
-                    .buttonStyle(.bordered)
-                    .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                           alignment: .leading, spacing: 10) {
@@ -2764,9 +2817,14 @@ private struct TVSearchView: View {
             .navigationTitle("")
             .defaultFocus($searchFieldFocused, true)
             .onExitCommand {
-                // The system keyboard owns Back while editing. Otherwise the
-                // remote's Back command exits Search just like Main Menu.
-                if keyboardVisible { keyboardVisible = false; searchFieldFocused = true; return }
+                // Back first closes the inline keyboard, then exits Search.
+                if keyboardVisible {
+                    keyboardVisible = false
+                    shiftEnabled = false
+                    focusedKey = nil
+                    searchFieldFocused = true
+                    return
+                }
                 goHome()
             }
             .onAppear {
@@ -2783,18 +2841,42 @@ private struct TVSearchView: View {
         }
     }
 
-    private func keyboardKey(_ title: String, width: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private var canSearch: Bool {
+        !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func keyboardKey(_ id: String, title: String, width: CGFloat,
+                             selected: Bool = false, action: @escaping () -> Void) -> some View {
+        let focused = focusedKey == id
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return Button(action: action) {
             Text(title)
                 .font(.system(size: 24, weight: .medium))
-                .foregroundStyle(focusedKey == title ? Color.black : Color.white)
+                .foregroundStyle(focused || selected ? Color.black : Color.white)
                 .frame(width: width, height: 48)
-                .background(focusedKey == title ? Color.white : Color.white.opacity(0.16),
-                            in: RoundedRectangle(cornerRadius: 8))
+                .background {
+                    shape.fill(focused ? Color.white : selected ? Color.yellow : Color.white.opacity(0.16))
+                }
+                .overlay {
+                    shape.strokeBorder(focused ? Color.yellow : Color.clear, lineWidth: 2)
+                }
+                .clipShape(shape)
+                .contentShape(shape)
         }
-        .buttonStyle(.plain)
-        .focused($focusedKey, equals: title)
+        // Match the flat TV menu style: no native focus platter, enlargement,
+        // or overlay. A stable key ID keeps focus when Shift changes its label.
+        .buttonStyle(TVMenuRowStyle())
+        .focused($focusedKey, equals: id)
         .focusEffectDisabled()
+    }
+
+    private func submitSearch() {
+        guard canSearch else { return }
+        keyboardVisible = false
+        shiftEnabled = false
+        focusedKey = nil
+        run()
+        DispatchQueue.main.async { searchActionFocused = true }
     }
 
     private func run() {
