@@ -638,6 +638,7 @@ struct ReaderSettingsPreview: View {
     @EnvironmentObject private var store: BibleStore
     let size: CGFloat
     let face: ReaderFont
+    var alignment: HorizontalAlignment = .leading
 
     private var passages: [(String, [Verse])] {
         [("1 Corinthians 15:1-4", store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }),
@@ -645,9 +646,9 @@ struct ReaderSettingsPreview: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: alignment, spacing: 16) {
             ForEach(Array(passages.enumerated()), id: \.offset) { _, passage in
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: alignment, spacing: 8) {
                     ForEach(passage.1) { verse in
                         Text(AttributedString.verse(verse.t, size: size, face: face))
                             .fixedSize(horizontal: false, vertical: true)
@@ -657,10 +658,10 @@ struct ReaderSettingsPreview: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
                 .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
     }
 }
