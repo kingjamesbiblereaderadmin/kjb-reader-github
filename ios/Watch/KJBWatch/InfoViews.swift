@@ -110,7 +110,7 @@ struct ResourcesView: View {
         ScrollViewReader { proxy in
         List {
             ForEach(sections, id: \.0) { section in
-                Section(section.0) {
+                Section(header: Text(section.0).padding(.top, 8).padding(.bottom, 5)) {
                     ForEach(section.1, id: \.0) { item in
                         // Owner 2026-12-04: a preacher with several addresses
                         // lists every one, each opening on the paired iPhone,
