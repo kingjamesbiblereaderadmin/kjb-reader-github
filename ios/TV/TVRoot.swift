@@ -2852,6 +2852,8 @@ private struct TVSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @StateObject private var search = BibleSearch()
     @State private var query = ""
+    // Filters re-run the last submitted term, not unfinished keyboard input.
+    @State private var submittedQuery = ""
     @State private var keyboardVisible = false
     @State private var shiftEnabled = false
     @FocusState private var focusedKey: String?
@@ -3000,7 +3002,7 @@ private struct TVSearchView: View {
                             ForEach(search.hits) { hit in
                                 Button {
                                     selectedReference = hit.reference
-                                    openResult(hit.place, query)
+                                    openResult(hit.place, submittedQuery)
                                 } label: {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)
@@ -3011,7 +3013,7 @@ private struct TVSearchView: View {
                                                 .kjbFont(16)
                                                 .foregroundStyle(Color.white.opacity(0.82))
                                         }
-                                        Text(AttributedString.marked(hit.text, query))
+                                        Text(AttributedString.marked(hit.text, submittedQuery))
                                             .kjbFont(20)
                                             .foregroundStyle(Color.white)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -3050,6 +3052,8 @@ private struct TVSearchView: View {
             .padding(.top, 12)
             .navigationTitle("")
             .defaultFocus($searchFieldFocused, true)
+            .onChange(of: scope) { _, _ in rerunSearch() }
+            .onChange(of: wholeWords) { _, _ in rerunSearch() }
             .onExitCommand {
                 // Back first closes the inline keyboard, then exits Search.
                 if keyboardVisible {
@@ -3111,13 +3115,16 @@ private struct TVSearchView: View {
         keyboardVisible = false
         shiftEnabled = false
         focusedKey = nil
-        run()
+        submittedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        rerunSearch()
         DispatchQueue.main.async { searchFieldFocused = true }
     }
 
-    private func run() {
+    private func rerunSearch() {
+        guard !submittedQuery.isEmpty else { return }
         selectedReference = nil
-        search.run(query, books: store.books, front: store.front,
+        // BibleSearch cancels the previous scan and rejects stale results.
+        search.run(submittedQuery, books: store.books, front: store.front,
                    wholeWords: wholeWords, scope: scope)
     }
 
