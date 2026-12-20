@@ -79,7 +79,7 @@ jobs:
 
       - name: Test visionOS search keyboard draft
         run: |
-          swiftc ios/Vision/VisionSearchDraft.swift ios/Vision/VisionKeyboardPlacement.swift scripts/test-vision-search-draft.swift -o /tmp/vision-search-draft
+          swiftc ios/Vision/VisionSearchDraft.swift ios/Vision/VisionKeyboardPlacement.swift ios/Vision/VisionPlaybackTiming.swift scripts/test-vision-search-draft.swift -o /tmp/vision-search-draft
           /tmp/vision-search-draft
 
       - name: Install XcodeGen

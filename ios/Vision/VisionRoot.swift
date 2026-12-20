@@ -425,27 +425,33 @@ private struct VisionSearchKeyboardOverlay: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let bounds = geometry.size
-            let frame = placement.preview(in: bounds, move: moveDelta, resize: resizeDelta)
+            let bounds = VisionKeyboardPlacement.Size(width: Double(geometry.size.width), height: Double(geometry.size.height))
+            let move = VisionKeyboardPlacement.Size(width: Double(moveDelta.width), height: Double(moveDelta.height))
+            let resize = VisionKeyboardPlacement.Size(width: Double(resizeDelta.width), height: Double(resizeDelta.height))
+            let frame = placement.preview(in: bounds, move: move, resize: resize)
             VisionSearchKeyboard(draft: draft, submit: submit, hide: hide,
-                                 size: frame.size,
+                                 size: CGSize(width: CGFloat(frame.width), height: CGFloat(frame.height)),
                                  moveGesture: moveGesture(in: bounds),
                                  resizeGesture: resizeGesture(in: bounds))
-                .position(x: frame.midX, y: frame.midY)
+                .position(x: CGFloat(frame.midX), y: CGFloat(frame.midY))
         }
         .coordinateSpace(name: "visionKeyboardArea")
     }
 
-    private func moveGesture(in bounds: CGSize) -> some Gesture {
+    private func moveGesture(in bounds: VisionKeyboardPlacement.Size) -> some Gesture {
         DragGesture(minimumDistance: 5, coordinateSpace: .named("visionKeyboardArea"))
             .updating($moveDelta) { value, state, _ in state = value.translation }
-            .onEnded { value in placement.move(by: value.translation, in: bounds) }
+            .onEnded { value in
+                placement.move(by: .init(width: Double(value.translation.width), height: Double(value.translation.height)), in: bounds)
+            }
     }
 
-    private func resizeGesture(in bounds: CGSize) -> some Gesture {
+    private func resizeGesture(in bounds: VisionKeyboardPlacement.Size) -> some Gesture {
         DragGesture(minimumDistance: 5, coordinateSpace: .named("visionKeyboardArea"))
             .updating($resizeDelta) { value, state, _ in state = value.translation }
-            .onEnded { value in placement.resize(by: value.translation, in: bounds) }
+            .onEnded { value in
+                placement.resize(by: .init(width: Double(value.translation.width), height: Double(value.translation.height)), in: bounds)
+            }
     }
 }
 
@@ -739,8 +745,7 @@ struct VisionSearchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
-            do { try await Task.sleep(for: .milliseconds(120)) }
-            catch { return }
+            await Task.yield()
             guard !Task.isCancelled else { return }
             searchPageReady = true
         }
@@ -1325,7 +1330,7 @@ struct VisionReader: View {
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
-                .animation(.easeInOut(duration: 0.25), value: loadedChapterKey)
+                .animation(.easeInOut(duration: 0.12), value: loadedChapterKey)
                 .id(chapterKey)
             }
             .coordinateSpace(name: "page")
@@ -1367,14 +1372,16 @@ struct VisionReader: View {
                 visibleStanza = 1
                 loadedChapterKey = chapterKey
                 isLoadingChapter = false
-                try? await Task.sleep(nanoseconds: 150_000_000)
+                // Give the newly published chapter a layout turn without
+                // holding the player for a fixed 150 ms timer.
+                await Task.yield()
                 guard !Task.isCancelled, requestedKey == chapterKey else { return }
                 var reset = Transaction()
                 reset.disablesAnimations = true
                 if !speech.active {
                     withTransaction(reset) { proxy.scrollTo("chapter-top") }
                 }
-                try? await Task.sleep(nanoseconds: 150_000_000)
+                await Task.yield()
                 guard !Task.isCancelled, requestedKey == chapterKey else { return }
                 if let announce = pendingContinuation {
                     pendingContinuation = nil
@@ -1400,14 +1407,14 @@ struct VisionReader: View {
             .overlay {
                 if isLoadingChapter || loadedChapterKey != chapterKey {
                     VisionLoading(message: "Loading \(store.reference(place.abbr, place.chapter))…")
-                        .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.25))))
+                        .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.12))))
                 } else if verses.isEmpty {
                     Text("Chapter text could not be loaded.")
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
-            .animation(.easeOut(duration: 0.25), value: isLoadingChapter)
+            .animation(.easeOut(duration: 0.12), value: isLoadingChapter)
             .onChange(of: speech.spoken) { followSpeech(proxy) }
             .onChange(of: speech.playing) { _, playing in
                 // Resume can keep the same spoken cue after a manual scroll.
@@ -1424,7 +1431,10 @@ struct VisionReader: View {
             .onChange(of: faceRaw) { textCache.values.removeAll() }
             .onChange(of: menuOpen) { _, opened in
 
-                if opened { speech.pauseForVisionMenu() }
+                if opened {
+                    resumeTask?.cancel()
+                    speech.pauseForVisionMenu()
+                }
 
             }
 
@@ -1497,7 +1507,9 @@ struct VisionReader: View {
                 if speech.active && !speech.playing {
                     guard resumeTask == nil else { return }
                     let key = chapterKey
-                    withAnimation(.easeOut(duration: 0.15)) {
+                    var landing = Transaction(animation: nil)
+                    landing.disablesAnimations = true
+                    withTransaction(landing) {
                         switch speech.spoken {
                         case .verse(let n), .heading(let n):
                             if isPsalm119 { visibleStanza = ((n - 1) / 8) * 8 + 1 }
@@ -1511,7 +1523,9 @@ struct VisionReader: View {
                     }
                     resumeTask = Task { @MainActor in
                         defer { resumeTask = nil }
-                        try? await Task.sleep(nanoseconds: 350_000_000)
+                        // The highlight has already been positioned, with
+                        // no animated transition to wait for.
+                        await Task.yield()
                         guard !Task.isCancelled, chapterKey == key, speech.active, !speech.playing else { return }
                         speech.toggle()
                     }
@@ -1948,13 +1962,19 @@ private struct VisionWordOffset: TextAttribute {
 
 @available(visionOS 2.0, *)
 private struct VisionSpokenVerse: View {
-    let text: AttributedString
+    let taggedText: Text
     @ObservedObject var meter: SpeechMeter
     let prefixCount: Int
 
-    // Tag displayed words with their UTF-16 offsets, not glyph counts.
+    init(text: AttributedString, meter: SpeechMeter, prefixCount: Int) {
+        self.meter = meter
+        self.prefixCount = prefixCount
+        self.taggedText = Self.tag(text)
+    }
+
+    // Build the tagged text once per active row, not for every word callback.
     // Ligatures and styled runs can have fewer glyphs than source characters.
-    private var taggedText: Text {
+    private static func tag(_ text: AttributedString) -> Text {
         var result = Text("")
         var start = text.characters.startIndex
         var offset = 0
