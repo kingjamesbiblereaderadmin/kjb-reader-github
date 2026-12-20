@@ -416,7 +416,11 @@ private struct VisionSearchResults: View {
     var body: some View {
         Group {
             if search.searching {
-                Text("Searching…").foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    ProgressView().controlSize(.small)
+                    Text(search.hits.isEmpty ? "Searching…" : "\(search.hits.count) matches so far")
+                        .foregroundStyle(.secondary)
+                }
             } else if search.searched && search.hits.isEmpty {
                 Text("Nothing found").foregroundStyle(.secondary)
             }
@@ -442,7 +446,7 @@ private struct VisionSearchResults: View {
                     }
                 }
             }
-            if search.searched && !search.hits.isEmpty {
+            if search.searched && !search.searching && !search.hits.isEmpty {
                 Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
                     .visionAppFont(13)
                     .foregroundStyle(.secondary)
@@ -526,7 +530,7 @@ struct VisionSearchView: View {
         submittedQuery = query
         lastSearch = query
         search.run(query, books: store.books, front: store.front,
-                   wholeWords: wholeWords, scope: scope)
+                   wholeWords: wholeWords, scope: scope, progressive: true)
     }
 
     /// A change of option searches again, so the list matches the options
