@@ -13,8 +13,7 @@ struct SearchView: View {
     @State private var busy = false
     @State private var busyRun = 0
     @State private var keyboardSearch = false
-    @State private var viewportHeight: CGFloat = 0
-    @State private var viewportTop: CGFloat = 0
+    @State private var pinned = false
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
     @AppStorage(Pref.search) private var lastSearch = ""
@@ -23,13 +22,8 @@ struct SearchView: View {
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
-    @State private var pinnedSpacer: CGFloat?
-    @State private var stripHeight: CGFloat = 20
-
-    private var showCount: Bool { model.searched && !busy && !model.searching }
-
-    private var showStatus: Bool { busy || model.searching || showCount }
-    private var loadingFromKeyboard: Bool { keyboardSearch && (busy || model.searching) }
+    private var loading: Bool { busy || model.searching }
+    private var showCount: Bool { model.searched && !loading }
 
     private var resultCount: some View {
         Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
@@ -40,7 +34,7 @@ struct SearchView: View {
 
     private var searchStatus: some View {
         VStack(spacing: 4) {
-            if busy || model.searching {
+            if loading || keyboardSearch {
                 ProgressView().controlSize(.small).tint(Color.orange)
                 Text("Searching…").multilineTextAlignment(.center)
             } else {
@@ -60,154 +54,49 @@ struct SearchView: View {
         )
     }
 
+    private func withoutMotion(_ action: () -> Void) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction, action)
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
-            let pinned = showCount && pinnedSpacer != nil
-            // Keep the trigger independent of the measured strip height to avoid flicker.
-            let pinThreshold = viewportTop + 20
-            let headerHeight = stripHeight
-            let stripBottom = viewportTop + headerHeight
-            VStack(spacing: 0) {
-                if pinned {
-                    resultCount
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 3)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                            stripHeight = height
+            ZStack {
+                if !keyboardSearch || !loading {
+                    resultsList
+                        .opacity(keyboardSearch ? 0 : 1)
+                        .accessibilityHidden(keyboardSearch)
+                        .allowsHitTesting(!keyboardSearch)
+                        .transition(.identity)
+                        .task(id: keyboardSearch) {
+                            guard keyboardSearch else { return }
+                            let run = busyRun
+                            await Task.yield()
+                            guard !Task.isCancelled, run == busyRun else { return }
+                            withoutMotion {
+                                if let first = model.hits.first {
+                                    proxy.scrollTo(first.id, anchor: .top)
+                                } else if model.searched {
+                                    proxy.scrollTo("noHits", anchor: .top)
+                                }
+                            }
+                            await Task.yield()
+                            guard !Task.isCancelled, run == busyRun else { return }
+                            withoutMotion { keyboardSearch = false }
                         }
                 }
-
-                List {
-                    TextField("Search the Bible", text: $query)
-                        .id("pageTop")
-                        .submitLabel(.search)
-                        .onSubmit {
-                            withTransaction(Transaction(animation: nil)) {
-                                run(fromKeyboard: true)
-                            }
-                        }
-                    // Owner 2026-12-04: All, the Old Testament or the New, and whole
-                    // words on their own rather than inside longer ones.
-                    Picker("Testament", selection: $scope) {
-                        ForEach(TestamentScope.allCases) { option in
-                            Text(option.title).tag(option)
-                        }
-                    }
-                    .onChange(of: scope) { _ in rerun() }
-                    Toggle("Whole words", isOn: $wholeWords)
-                        .onChange(of: wholeWords) { _ in rerun() }
-
-                    if showStatus {
-                        searchStatus
-                            // A transparent List row still reserves its full height.
-                            // Collapse it in place so its top remains the unpin trigger.
-                            .frame(height: pinned ? pinnedSpacer : nil, alignment: .top)
-                            .clipped()
-                            .environment(\.defaultMinListRowHeight, 0)
-                            .opacity(pinned || loadingFromKeyboard ? 0 : 1)
-                            .accessibilityHidden(pinned || loadingFromKeyboard)
-                            // Keep the scroll target stable while the loading panel is visible.
-                            .frame(minHeight: loadingFromKeyboard ? viewportHeight : nil, alignment: .top)
-                            .onGeometryChange(for: CGFloat?.self) { row in
-                                let top = row.frame(in: .named("searchViewport")).minY
-                                guard top <= pinThreshold else { return nil }
-                                return min(headerHeight, max(0, stripBottom - top))
-                            } action: { remaining in
-                                // Only reserve the part covered by the strip on entry.
-                                // Freezing it lets subsequent scrolling move the results.
-                                if remaining == nil || pinnedSpacer == nil {
-                                    pinnedSpacer = remaining
-                                }
-                            }
-                            .listRowInsets(EdgeInsets())
-                            .id("resultsStart")
-                            .listRowBackground(Color.clear)
-                    }
-
-                    if showCount && model.hits.isEmpty {
-                        Text("Nothing found").foregroundStyle(.secondary)
-                    }
-                    ForEach(model.hits) { hit in
-                        NavigationLink(value: hit.place) {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(hit.reference)
-                                    .kjbFont(11, bold: true)
-                                    .foregroundStyle(.primary)
-                                // Owner 2026-12-04: a superscription or a colophon is
-                                // named as such, so a result carrying no verse number
-                                // is not read as a verse.
-                                if let note = hit.note {
-                                    Text(note)
-                                        .kjbFont(9)
-                                        .foregroundStyle(.secondary)
-                                }
-                                // Owner 2026-12-04: the searched words stand out in the
-                                // result itself, not only in the verse once opened.
-                                // Owner 2026-12-04: a long verse is shown from around
-                                // the word searched for, with an ellipsis either side,
-                                // so the word itself is never cut off.
-                                // Owner 2026-12-04: the result wraps to its whole
-                                // length, so no part of the verse is clipped.
-                                Text(AttributedString.marked(hit.text, query))
-                                    .kjbFont(11)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 6)
-                        }
-                        .listRowBackground(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(Color.primary.opacity(0.10))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .strokeBorder(Color.primary.opacity(0.30), lineWidth: 1)
-                                }
-                        )
-                    }
-                }
-                // Keep the scroll origin stable when the header takes its own
-                // space. Clip the list at the header's bottom edge.
-                .padding(.top, pinned ? -stripHeight : 0)
-                .clipped()
-            }
-            .coordinateSpace(name: "searchViewport")
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                viewportHeight = height
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { inset in
-                viewportTop = inset
-            }
-            // Hide the form immediately, then position the native list behind the panel.
-            .opacity(loadingFromKeyboard ? 0 : 1)
-            .accessibilityHidden(loadingFromKeyboard)
-            .allowsHitTesting(!loadingFromKeyboard)
-            .overlay {
-                if loadingFromKeyboard {
+                if keyboardSearch {
                     searchStatus
                         .padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .transition(.identity)
                 }
-            }
-            .transaction { transaction in
-                if loadingFromKeyboard {
-                    transaction.animation = nil
-                    transaction.disablesAnimations = true
-                }
-            }
-            .onChange(of: busyRun) { _, _ in
-                if keyboardSearch {
-                    withTransaction(Transaction(animation: nil)) {
-                        proxy.scrollTo("resultsStart", anchor: .top)
-                    }
-                }
-            }
-            .onChange(of: showStatus) { _, visible in
-                if !visible { pinnedSpacer = nil }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        pinned = false
                         withAnimation(.easeInOut(duration: 0.3)) {
                             proxy.scrollTo("pageTop", anchor: .top)
                         }
@@ -215,7 +104,7 @@ struct SearchView: View {
                         Label("Top", systemImage: "arrow.up")
                     }
                     .accessibilityLabel("Jump to top of search")
-                    .disabled(speech.playing)
+                    .disabled(speech.playing || keyboardSearch)
                 }
             }
         }
@@ -225,9 +114,99 @@ struct SearchView: View {
         // opened on its own carries no verse, so it never lights up.
     }
 
+    private var resultsList: some View {
+        VStack(spacing: 0) {
+            if showCount && pinned {
+                resultCount
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 2)
+            }
+            List {
+                TextField("Search the Bible", text: $query)
+                    .id("pageTop")
+                    .submitLabel(.search)
+                    .onSubmit {
+                        withoutMotion {
+                            run(fromKeyboard: true)
+                        }
+                    }
+                // Owner 2026-12-04: All, the Old Testament or the New, and whole
+                // words on their own rather than inside longer ones.
+                Picker("Testament", selection: $scope) {
+                    ForEach(TestamentScope.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .onChange(of: scope) { _ in rerun() }
+                Toggle("Whole words", isOn: $wholeWords)
+                    .onChange(of: wholeWords) { _ in rerun() }
+                    // Track the filter above the count. The count itself leaves
+                    // the list completely when the strip takes over.
+                    .onGeometryChange(for: Bool.self) { row in
+                        row.frame(in: .named("searchList")).maxY <= 4
+                    } action: { above in
+                        guard !keyboardSearch, showCount else { return }
+                        if pinned != above { withoutMotion { pinned = above } }
+                    }
+
+                if !keyboardSearch && (loading || (showCount && !pinned)) {
+                    searchStatus
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+
+                if showCount && model.hits.isEmpty {
+                    Text("Nothing found").foregroundStyle(.secondary)
+                        .id("noHits")
+                }
+                ForEach(model.hits) { hit in
+                    NavigationLink(value: hit.place) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(hit.reference)
+                                .kjbFont(11, bold: true)
+                                .foregroundStyle(.primary)
+                            // Owner 2026-12-04: a superscription or a colophon is
+                            // named as such, so a result carrying no verse number
+                            // is not read as a verse.
+                            if let note = hit.note {
+                                Text(note)
+                                    .kjbFont(9)
+                                    .foregroundStyle(.secondary)
+                            }
+                            // Owner 2026-12-04: the searched words stand out in the
+                            // result itself, not only in the verse once opened.
+                            // Owner 2026-12-04: a long verse is shown from around
+                            // the word searched for, with an ellipsis either side,
+                            // so the word itself is never cut off.
+                            // Owner 2026-12-04: the result wraps to its whole
+                            // length, so no part of the verse is clipped.
+                            Text(AttributedString.marked(hit.text, query))
+                                .kjbFont(11)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 6)
+                    }
+                    .listRowBackground(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.primary.opacity(0.10))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(Color.primary.opacity(0.30), lineWidth: 1)
+                            }
+                    )
+                }
+            }
+            .contentMargins(.top, 0, for: .scrollContent)
+            .coordinateSpace(name: "searchList")
+        }
+    }
+
     private func run(fromKeyboard: Bool = false) {
         keyboardSearch = fromKeyboard
         lastSearch = query
+        pinned = fromKeyboard
         busyRun += 1
         let thisRun = busyRun
         busy = true
