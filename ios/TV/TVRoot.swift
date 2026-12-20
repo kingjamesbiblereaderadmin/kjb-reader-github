@@ -824,6 +824,17 @@ private struct TVReader: View {
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
     private var isPsalm119: Bool { place.abbr == "PSA" && place.chapter == 119 }
     private var stanzaStarts: [Int] { verses.filter { $0.h != nil }.map(\.n) }
+    // ALEPH belongs to the strip from the first frame; it is never a
+    // printed row that must scroll away. Later names remain inline previews.
+    private var permanentlyDockedStart: Int? { isPsalm119 ? stanzaStarts.first : nil }
+    private var speakingDockedHeading: Bool {
+        guard namingNow, let first = permanentlyDockedStart else { return false }
+        return speech.spoken == .heading(first)
+    }
+    private var chapterTopID: String {
+        if let first = permanentlyDockedStart { return "verse-body-\(first)" }
+        return "top"
+    }
     private var manualPsalmGroup: Range<Int>? {
         guard isPsalm119, !speech.playing, let start = manualStanzaStart else { return nil }
         return TVStanzaViewport.groupRange(starts: stanzaStarts, verse: start,
@@ -859,7 +870,10 @@ private struct TVReader: View {
             }
         }
         return verses.flatMap { verse -> [ChapterRow] in
-            if verse.h != nil { return [.heading(verse), .verse(verse)] }
+            if verse.h != nil, TVStanzaViewport.inlineHeadingVisible(verse: verse.n,
+                                                permanentlyDocked: permanentlyDockedStart) {
+                return [.heading(verse), .verse(verse)]
+            }
             return [.verse(verse)]
         }
     }
@@ -869,7 +883,9 @@ private struct TVReader: View {
     private var currentStanza: String? {
         guard let start = TVStanzaViewport.displayStart(
             playing: speech.playing, naming: namingNow,
-            manual: manualStanzaStart, viewport: pinnedStanzaStart
+            manual: manualStanzaStart, viewport: pinnedStanzaStart,
+            initial: initialPsalmViewport ? permanentlyDockedStart : nil,
+            spokenDocked: speakingDockedHeading ? permanentlyDockedStart : nil
         ) else { return nil }
         return verses.first { $0.n == start }?.h
     }
@@ -891,6 +907,7 @@ private struct TVReader: View {
     @State private var rows: [Int: CGRect] = [:]
     @State private var pageHeight: CGFloat = 0
     @State private var pinnedStanzaStart: Int?
+    @State private var initialPsalmViewport = true
     @State private var manualStanzaStart: Int?
     @State private var manualNavigationGeneration = 0
 
@@ -907,9 +924,11 @@ private struct TVReader: View {
         }
         let next = TVStanzaViewport.pinnedStart(
             starts: verses.filter { $0.h != nil }.map(\.n),
-            frames: coordinates, pageHeight: Double(pageHeight), previous: pinnedStanzaStart
+            frames: coordinates, pageHeight: Double(pageHeight), previous: pinnedStanzaStart,
+            permanentlyDocked: permanentlyDockedStart
         )
         if pinnedStanzaStart != next { pinnedStanzaStart = next }
+        if isPsalm119, !rows.isEmpty { initialPsalmViewport = false }
     }
 
     var body: some View {
@@ -1023,11 +1042,12 @@ private struct TVReader: View {
             }
         }
         .onChange(of: place) { _ in
-            // A new chapter starts with its printed stanza headings intact.
+            // The first Psalm 119 heading is docked before geometry arrives.
             enteredAnotherChapter = true
             focusedVerse = nil
             focusedBlock = nil
             pinnedStanzaStart = nil
+            initialPsalmViewport = true
             manualStanzaStart = nil
             psalmSelectedVerse = nil
             psalmReadingFocused = false
@@ -1097,8 +1117,7 @@ private struct TVReader: View {
                 // height, so Psalm 119's twenty-two stanzas never rearrange the
                 // head as they change, and a chapter without a heading keeps no
                 // empty gap where the line would be.
-                // Keep the strip's space fixed while ALEPH is being read in
-                // the text, so revealing its docked name never moves the viewport.
+                // ALEPH is docked immediately, including while its name is spoken.
                 if verses.contains(where: { $0.h != nil }) {
                     ZStack {
                         if let stanza = currentStanza {
@@ -1108,12 +1127,10 @@ private struct TVReader: View {
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                                 .padding(.horizontal, 8)
+                                .modifier(SpeakingGlow(on: speakingDockedHeading))
                         }
                     }
-                    // Keep the docked stanza slot at a constant height while
-                    // the spoken heading is shown and highlighted in the text.
-                    // Removing this row during ALEPH used to change the chapter
-                    // viewport height and push the verses down when BETH began.
+                    // The strip never changes height during stanza speech.
                     .frame(height: stanzaLine + 12)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
@@ -1133,7 +1150,7 @@ private struct TVReader: View {
             psalmRemoteNavigation(proxy) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if manualPsalmGroup == nil {
+                    if manualPsalmGroup == nil, permanentlyDockedStart == nil {
                         Color.clear.frame(height: 1).id("top")
                     }
 
@@ -1186,7 +1203,7 @@ private struct TVReader: View {
                             .id("marker")
                     }
                 }
-                .padding(.top, manualPsalmGroup != nil ? 0 : (store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30))
+                .padding(.top, manualPsalmGroup != nil || permanentlyDockedStart != nil ? 0 : (store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30))
                 .padding(.bottom, stanzaEndPadding)
                 .padding(.trailing, 40)
             }
@@ -1202,12 +1219,13 @@ private struct TVReader: View {
                 focusedVerse = nil
                 focusedBlock = nil
                 pinnedStanzaStart = nil
+                initialPsalmViewport = true
                 manualStanzaStart = nil
                 psalmSelectedVerse = nil
                 psalmReadingFocused = false
                 manualNavigationGeneration &+= 1
                 withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo("top", anchor: .top)
+                    proxy.scrollTo(chapterTopID, anchor: .top)
                 }
             }
             // A book/chapter change resets only the reading viewport. The
@@ -1218,7 +1236,7 @@ private struct TVReader: View {
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    proxy.scrollTo("top", anchor: .top)
+                    proxy.scrollTo(chapterTopID, anchor: .top)
                 }
             }
             .onAppear {
@@ -1245,9 +1263,7 @@ private struct TVReader: View {
                 DispatchQueue.main.async {
                     guard place == landing, speech.playing, speech.current == verse else { return }
                     if case .heading(let number) = speech.spoken {
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
-                            proxy.scrollTo("stanza-heading-\(number)", anchor: .top)
-                        }
+                        scrollSpokenStanzaHeading(number, proxy)
                     } else if verses.first(where: { $0.n == verse })?.h != nil {
                         scrollStanzaVerse(verse, proxy)
                     } else {
@@ -1270,12 +1286,9 @@ private struct TVReader: View {
                 default: return
                 }
                 guard verses.first(where: { $0.n == verse })?.h != nil else { return }
-                // Every spoken heading is its own printed scroll row; then
-                // its opening verse moves to the top of the reading viewport.
+                // ALEPH stays docked; later spoken headings retain their inline transition.
                 if case .heading(let number) = spoken {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
-                        proxy.scrollTo("stanza-heading-\(number)", anchor: .top)
-                    }
+                    scrollSpokenStanzaHeading(number, proxy)
                 } else {
                     scrollStanzaVerse(verse, proxy)
                 }
@@ -1326,7 +1339,7 @@ private struct TVReader: View {
                 switch spoken {
                 case .endLine: proxy.scrollTo("colophon", anchor: .center)
                 case .end: proxy.scrollTo("marker", anchor: .center)
-                case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("top", anchor: .top) }
+                case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(chapterTopID, anchor: .top) }
                 default: break
                 }
             }
@@ -1648,8 +1661,24 @@ private struct TVReader: View {
     /// All twenty-two stanza openers use the same transition. Anchor the
     /// verse body, not the ForEach row or its paragraph padding.
     private func scrollStanzaVerse(_ verse: Int, _ proxy: ScrollViewProxy) {
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
-            proxy.scrollTo("verse-body-\(verse)", anchor: .top)
+        if verse == permanentlyDockedStart {
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { proxy.scrollTo("verse-body-\(verse)", anchor: .top) }
+        } else {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+                proxy.scrollTo("verse-body-\(verse)", anchor: .top)
+            }
+        }
+    }
+
+    private func scrollSpokenStanzaHeading(_ verse: Int, _ proxy: ScrollViewProxy) {
+        if verse == permanentlyDockedStart {
+            scrollStanzaVerse(verse, proxy)
+        } else {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+                proxy.scrollTo("stanza-heading-\(verse)", anchor: .top)
+            }
         }
     }
 
@@ -1703,7 +1732,7 @@ private struct TVReader: View {
             )
         }
         // The paragraph gap is outside the focus and measured verse bounds.
-        .padding(.top, verse.startsParagraph && manualPsalmGroup?.lowerBound != verse.n ? 20 : 0)
+        .padding(.top, verse.startsParagraph && manualPsalmGroup?.lowerBound != verse.n && permanentlyDockedStart != verse.n ? 20 : 0)
     }
 
     /// Owner 2026-12-04: the size the reader last chose is honoured here too,

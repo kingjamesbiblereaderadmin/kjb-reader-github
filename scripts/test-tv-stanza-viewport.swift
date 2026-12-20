@@ -17,7 +17,29 @@ struct TVStanzaViewportTests {
         }
         func pin(_ frames: [Int: TVStanzaViewport.Frame], _ previous: Int? = nil) -> Int? {
             TVStanzaViewport.pinnedStart(starts: starts, frames: frames,
-                                       pageHeight: height, previous: previous)
+                                       pageHeight: height, previous: previous, permanentlyDocked: 1)
+        }
+
+        // ALEPH is already docked before any frame is measured, without
+        // a printed row, and stays docked while its name is spoken.
+        precondition(TVStanzaViewport.displayStart(playing: false, naming: false,
+                     manual: nil, viewport: nil, initial: 1) == 1)
+        precondition(TVStanzaViewport.displayStart(playing: true, naming: true,
+                     manual: nil, viewport: nil, initial: 1, spokenDocked: 1) == 1)
+        precondition(TVStanzaViewport.displayStart(playing: true, naming: false,
+                     manual: nil, viewport: 1, initial: nil) == 1)
+        precondition(!TVStanzaViewport.inlineHeadingVisible(verse: 1, permanentlyDocked: 1))
+        for verse in 1...8 {
+            precondition(TVStanzaViewport.pinnedStart(starts: starts, frames: [verse: frame(0)],
+                         pageHeight: height, previous: nil, permanentlyDocked: 1) == 1)
+        }
+        for start in starts.dropFirst() {
+            precondition(TVStanzaViewport.inlineHeadingVisible(verse: start, permanentlyDocked: 1))
+            precondition(TVStanzaViewport.pinnedStart(starts: starts,
+                         frames: [-start: frame(-32), start: frame(0)], pageHeight: height,
+                         previous: 1, permanentlyDocked: 1) == start)
+            precondition(TVStanzaViewport.displayStart(playing: true, naming: true,
+                         manual: nil, viewport: start, initial: nil, spokenDocked: nil) == nil)
         }
 
         for start in starts {
@@ -90,9 +112,11 @@ struct TVStanzaViewportTests {
                 precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: verse,
                              opener: frame(80), selected: frame(600), pageHeight: height) == verse)
             }
-            // The label is inline while visible, including on reverse scroll.
-            precondition(pin([-start: frame(4), start: frame(54)]) == nil)
-            precondition(pin([-start: frame(4), start: frame(54)], start) == nil)
+            // Later labels are inline while visible, including on reverse
+            // scroll. The first group always stays docked.
+            let visibleHeadingStart: Int? = start == 1 ? 1 : nil
+            precondition(pin([-start: frame(4), start: frame(54)]) == visibleHeadingStart)
+            precondition(pin([-start: frame(4), start: frame(54)], start) == visibleHeadingStart)
             // When the heading has left the viewport, pin even if verse one
             // of the stanza still has a paragraph/spacing gap above it.
             precondition(pin([-start: frame(-32), start: frame(18)]) == start)
@@ -107,7 +131,7 @@ struct TVStanzaViewportTests {
                 precondition(pin([-start: frame(-400), verse: frame(-1, 60)], start) == start)
             }
             // A genuine upward scroll past the printed heading releases it.
-            precondition(pin([-start: frame(-25), start: frame(25)], start) == nil)
+            precondition(pin([-start: frame(-25), start: frame(25)], start) == visibleHeadingStart)
 
             if start > 1 {
                 let previous = start - 8

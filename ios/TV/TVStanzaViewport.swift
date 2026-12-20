@@ -30,6 +30,11 @@ enum TVStanzaViewport {
         heading ? verse > start : verse >= start
     }
 
+    /// ALEPH is displayed in the strip, never as an inline duplicate.
+    static func inlineHeadingVisible(verse: Int, permanentlyDocked: Int?) -> Bool {
+        verse != permanentlyDocked
+    }
+
     /// Resolve the selected eight-verse group during manual stanza browsing.
     static func groupRange(starts: [Int], verse: Int, lastVerse: Int) -> Range<Int>? {
         guard verse >= 1, verse <= lastVerse,
@@ -60,14 +65,16 @@ enum TVStanzaViewport {
 
     /// Stale geometry cannot undo an intentional remote selection. Playback
     /// and fresh chapter entry instead use the viewport, as before.
-    static func displayStart(playing: Bool, naming: Bool, manual: Int?, viewport: Int?) -> Int? {
-        if naming { return nil }
-        if playing { return viewport }
-        return manual ?? viewport
+    static func displayStart(playing: Bool, naming: Bool, manual: Int?, viewport: Int?,
+                             initial: Int? = nil, spokenDocked: Int? = nil) -> Int? {
+        if naming { return spokenDocked }
+        if playing { return viewport ?? initial }
+        return manual ?? viewport ?? initial
     }
 
     static func pinnedStart(starts: [Int], frames: [Int: Frame],
-                            pageHeight: Double, previous: Int?) -> Int? {
+                            pageHeight: Double, previous: Int?,
+                            permanentlyDocked: Int? = nil) -> Int? {
         guard !starts.isEmpty else { return nil }
 
         // Only verse bodies determine the first visible verse. The printed
@@ -95,11 +102,12 @@ enum TVStanzaViewport {
         }
 
         guard let topVerse: Int = crossingVerse ?? visibleVerse,
-              let start: Int = starts.last(where: { $0 <= topVerse }),
-              let heading: Frame = frames[-start] else {
+              let start: Int = starts.last(where: { $0 <= topVerse }) else {
             // A transient empty/incomplete layout must not bring ALEPH back.
             return previous
         }
+        if start == permanentlyDocked { return start }
+        guard let heading: Frame = frames[-start] else { return previous }
 
         // Pin only when the actual printed heading has passed the top edge.
         // A small release tolerance avoids flicker from subpixel focus motion.
