@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// Animate only the label. Button keeps its normal action and full touch area.
 private struct ReaderPressStyle: ButtonStyle {
@@ -41,6 +42,35 @@ private struct StanzaBottom: PreferenceKey {
     }
 }
 
+/// The padded verse text target, excluding its stanza heading.
+private struct SpokenTextFrames: PreferenceKey {
+    static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+private struct SpokenLinePosition: Equatable, Sendable {
+    let chapter: String
+    let verse: Int
+    let minY: CGFloat
+    let maxY: CGFloat
+}
+
+@MainActor
+private final class SpokenLineObserver: ObservableObject {
+    let changes = PassthroughSubject<SpokenLinePosition, Never>()
+    private(set) var latest: SpokenLinePosition?
+
+    func report(_ line: SpokenLinePosition) {
+        guard latest != line else { return }
+        latest = line
+        changes.send(line)
+    }
+
+    func reset() { latest = nil }
+}
+
 /// Lights only the printed line the voice is on, using the text's real layout.
 @available(watchOS 11.0, *)
 private struct LineWash: TextRenderer {
@@ -53,6 +83,8 @@ private struct LineWash: TextRenderer {
     /// Keep the first verse's renderer mounted before playback, but do not
     /// paint a highlight until that verse is actually being spoken.
     let isActive: Bool
+    let chapter: String
+    let reportLine: @MainActor @Sendable (SpokenLinePosition) -> Void
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         let lines = Array(layout)
@@ -68,8 +100,15 @@ private struct LineWash: TextRenderer {
             before += counts[index]
             if !lit, position < before || index == lines.count - 1 {
                 lit = true
-                context.fill(Path(roundedRect: line.typographicBounds.rect.insetBy(dx: -3, dy: -1), cornerRadius: 3),
+                let bounds = line.typographicBounds.rect.insetBy(dx: -3, dy: -1)
+                context.fill(Path(roundedRect: bounds, cornerRadius: 3),
                              with: .color(Color.accentColor.opacity(0.35)))
+                // Follow the exact line that is highlighted, not a fraction
+                // of the height of the whole verse (or stanza heading).
+                let position = SpokenLinePosition(chapter: chapter, verse: verseNumber,
+                                                  minY: bounds.minY, maxY: bounds.maxY)
+                let report = reportLine
+                Task { @MainActor in report(position) }
             }
             context.draw(line)
         }
@@ -84,6 +123,8 @@ private struct SpokenVerse: View {
     let skip: Int
     let isActive: Bool
     @ObservedObject var meter: SpeechMeter
+    let chapter: String
+    let reportLine: @MainActor @Sendable (SpokenLinePosition) -> Void
 
     var body: some View {
         if #available(watchOS 11.0, *) {
@@ -93,7 +134,9 @@ private struct SpokenVerse: View {
             text.textRenderer(LineWash(verseNumber: verseNumber,
                                        characterOffset: meter.characterOffset,
                                        skip: skip,
-                                       isActive: isActive))
+                                       isActive: isActive,
+                                       chapter: chapter,
+                                       reportLine: reportLine))
         } else {
             // watchOS 10 cannot report individual line layout.
             text.background(isActive ? Color.accentColor.opacity(0.28) : Color.clear)
@@ -143,6 +186,10 @@ struct ReaderView: View {
     /// so a verse taller than the screen is brought in from its top instead of
     /// having its beginning hidden above the middle.
     @State private var screenHeight: CGFloat = 0
+    @StateObject private var spokenLineObserver = SpokenLineObserver()
+    @State private var spokenTextFrames: [Int: CGRect] = [:]
+    private let spokenTextPadding: CGFloat = 3
+    private var chapterIdentity: String { "\(place.abbr)-\(place.chapter)" }
     @State private var rowHeights: [Int: CGFloat] = [:]
     /// Owner 2026-12-05: where each verse row sits, so the screen can tell
     /// whether the verse being read is already in view.
@@ -186,6 +233,12 @@ struct ReaderView: View {
     }
 
     private var size: CGFloat { (15 + CGFloat(fontStep) * 2) * typeScale }
+
+    // Keep the heading hierarchy smaller than the verses, even when the
+    // reader or system font size is increased. The complete subscript stays.
+    private var bookHeaderSize: CGFloat { min(15, max(11, size * 0.9)) }
+    private var chapterHeaderSize: CGFloat { min(13, max(10, size * 0.8)) }
+    private var detailHeaderSize: CGFloat { min(11, max(9, size * 0.72)) }
 
     /// How much the system Text Size setting stretches the text.
     private var typeScale: CGFloat {
@@ -392,7 +445,7 @@ struct ReaderView: View {
                 .buttonStyle(ReaderPressStyle())
                 .accessibilityLabel("Back")
                 Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                    .kjbFont(16, bold: true)
+                    .font(face.font(bookHeaderSize, bold: true))
                     // Owner 2026-12-05: the book name and the chapter light while
                     // the voice announces them, as the television's docked head
                     // does. In Psalm 119 the stanza name took the light instead, so
@@ -416,7 +469,7 @@ struct ReaderView: View {
             // Owner 2026-12-04: the chapter, the stanza and the subscript are
             // the book name's colour, not a faded grey.
             Text("Chapter \(place.chapter)")
-                .kjbFont(14)
+                .font(face.font(chapterHeaderSize))
                 .background(
                     RoundedRectangle(cornerRadius: 3)
                         .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
@@ -425,17 +478,18 @@ struct ReaderView: View {
             // Narration hands the name to the strip as the first verse begins.
             // Manual reading uses the actual bottom edge of the printed label.
             if let stanza = stripStanza {
-                Text(AttributedString.verse(stanza.uppercased(), size: 12, face: face))
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(AttributedString.verse(stanza.uppercased(), size: detailHeaderSize, face: face))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 5)
+                    .padding(.top, 3)
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
             // instead of scrolling away, and the body of the text does not
             // repeat it. Bracketed words stay italic.
             if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                Text(AttributedString.frontMatter(sub, size: 12, face: face))
+                Text(AttributedString.frontMatter(sub, size: detailHeaderSize, face: face))
                     // Apply the wash to the text itself, just like the book
                     // title above; layout and top spacing must not enlarge it.
                     .background(
@@ -446,11 +500,12 @@ struct ReaderView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 5)
+                    .padding(.top, 3)
             }
         }
+        .dynamicTypeSize(.medium)
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 3)
+        .padding(.bottom, 2)
     }
 
     /// Owner 2026-12-05: the voice is on the book name and chapter, so the strip
@@ -841,6 +896,23 @@ struct ReaderView: View {
                         .onChange(of: g.size.height) { screenHeight = $0 }
                 }
             )
+            .onPreferenceChange(SpokenTextFrames.self) { frames in
+                let previous = speech.current.flatMap { spokenTextFrames[$0] }
+                spokenTextFrames = frames
+                if let line = spokenLineObserver.latest,
+                   let frame = frames[line.verse],
+                   previous?.size != frame.size {
+                    followRenderedLine(line, proxy: proxy)
+                }
+            }
+            .onReceive(spokenLineObserver.changes) { line in
+                followRenderedLine(line, proxy: proxy)
+            }
+            .onChange(of: screenHeight) { _ in
+                if let line = spokenLineObserver.latest {
+                    followRenderedLine(line, proxy: proxy)
+                }
+            }
             .onPreferenceChange(RowHeight.self) { heights in
                 rowHeights.merge(heights) { _, new in new }
             }
@@ -1045,10 +1117,15 @@ struct ReaderView: View {
                             $0 < screenHeight && $0 + laidOutHeight > 0
                         } ?? false
                         if resumeAfterFollow {
-                            // Reassert the top alignment after the lazy row has
-                            // completed layout, then resume from the saved word.
-                            withTransaction(transaction) {
-                                proxy.scrollTo(verse, anchor: .top)
+                            // Restore the actual line before voice resumes.
+                            if let line = spokenLineObserver.latest,
+                               line.chapter == chapterIdentity, line.verse == verse,
+                               spokenTextFrames[verse] != nil {
+                                followRenderedLine(line, proxy: proxy, restoring: true)
+                            } else {
+                                withTransaction(transaction) {
+                                    proxy.scrollTo(verse, anchor: .top)
+                                }
                             }
                         } else if laidOutHeight > screenHeight, screenHeight > 0 {
                             let lineHeight = size * 1.25
@@ -1203,6 +1280,9 @@ struct ReaderView: View {
             // on its top half while the voice read on. The screen now follows the
             // voice down the verse, a step at a time.
             .onReceive(speech.scrollMeter.$value) { value in
+                // watchOS 11+ follows actual rendered lines; only older
+                // devices need the proportional fallback.
+                if #available(watchOS 11.0, *) { return }
                 guard speech.active, speech.playing,
                       case .verse(let verse)? = speech.spoken,
                       speech.current == verse,
@@ -1255,6 +1335,42 @@ struct ReaderView: View {
         }
     }
 
+    private func followRenderedLine(_ line: SpokenLinePosition, proxy: ScrollViewProxy,
+                                    restoring: Bool = false) {
+        guard line.chapter == chapterIdentity, speech.active,
+              speech.playing || restoring,
+              speech.current == line.verse, speech.spoken == .verse(line.verse),
+              screenHeight > 0, let frame = spokenTextFrames[line.verse],
+              frame.height > 0 else { return }
+
+        let top = max(0, line.minY + spokenTextPadding)
+        let bottom = min(frame.height, line.maxY + spokenTextPadding)
+        let margin: CGFloat = 2
+        if !restoring, frame.minY + top >= margin,
+           frame.minY + bottom <= screenHeight - margin { return }
+
+        let overflow = frame.height - screenHeight
+        let anchor: UnitPoint
+        if overflow <= 0 {
+            anchor = restoring || frame.minY + top < margin ? .top : .bottom
+        } else {
+            let offset: CGFloat
+            if bottom - top > screenHeight - 2 * margin {
+                offset = top - margin
+            } else if restoring || frame.minY + bottom > screenHeight - margin {
+                offset = bottom - screenHeight + margin
+            } else {
+                offset = top - margin
+            }
+            anchor = UnitPoint(x: 0.5, y: min(1, max(0, offset / overflow)))
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            proxy.scrollTo("verse-text-\(line.verse)", anchor: anchor)
+        }
+    }
+
     private func verseRow(_ verse: Verse) -> some View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
         // Owner 2026-12-05: the stanza's name is lit on its own while it is said.
@@ -1265,6 +1381,7 @@ struct ReaderView: View {
         let prewarmFirstVerse = verse.n == verses.first?.n
         // Owner 2026-12-05: this verse carries the stanza name the voice is on.
         let namingThis = namingNow && speech.current == verse.n
+        let observer = spokenLineObserver
         return VStack(alignment: .leading, spacing: 2) {
             // Keep every stanza heading in the actual chapter text as well as
             // showing the current stanza in the top strip. This means scrolling
@@ -1273,7 +1390,7 @@ struct ReaderView: View {
                 // Keep the printed heading in the chapter even after its name
                 // moves into the fixed strip. The strip is a position indicator,
                 // not a replacement for the Bible's printed stanza heading.
-                Text(AttributedString.verse(heading.uppercased(), size: 12, face: face))
+                Text(AttributedString.verse(heading.uppercased(), size: detailHeaderSize, face: face))
                     // Match the book-title wash: highlight only the text's
                     // own bounds, before the row's full-width layout modifiers.
                     .background(
@@ -1307,16 +1424,26 @@ struct ReaderView: View {
                                 // PCE text make those lengths differ.
                                 skip: String("\(verse.n) ").count,
                                 isActive: speaking,
-                                meter: speech.meter)
+                                meter: speech.meter,
+                                chapter: chapterIdentity,
+                                reportLine: { observer.report($0) })
                 } else {
                     verseText(verse)
                 }
             }
                 .fixedSize(horizontal: false, vertical: true)
-                .id("verse-text-\(verse.n)")
-                .padding(.horizontal, 3)
-                .padding(.vertical, 2)
+                .padding(.horizontal, 4)
+                .padding(.vertical, spokenTextPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .id("verse-text-\(verse.n)")
+                .background {
+                    if speaking {
+                        GeometryReader { g in
+                            Color.clear.preference(key: SpokenTextFrames.self,
+                                                   value: [verse.n: g.frame(in: .named("kjbScroll"))])
+                        }
+                    }
+                }
                 .background(
                     RoundedRectangle(cornerRadius: 5)
                         .fill(mark?.color.opacity(0.32) ?? Color.clear)
@@ -1460,6 +1587,8 @@ struct ReaderView: View {
         rowTops.removeAll()
         rowHeights.removeAll()
         stanzaBottoms.removeAll()
+        spokenTextFrames.removeAll()
+        spokenLineObserver.reset()
         followed = 0
         resumeAfterFollow = false
         startAfterFollow = false
