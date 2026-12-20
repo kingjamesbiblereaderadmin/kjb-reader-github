@@ -844,7 +844,15 @@ private struct TVReader: View {
 
     private var chapterRows: [ChapterRow] {
         if let group = manualPsalmGroup {
-            return verses.filter { group.contains($0.n) }.map { .verse($0) }
+            // Start at the pinned stanza, but keep later stanzas and their
+            // printed names visible below it when they fit. Moving backwards
+            // rebuilds the suffix from the newly selected earlier stanza.
+            return verses.filter { $0.n >= group.lowerBound }.flatMap { verse -> [ChapterRow] in
+                if verse.n != group.lowerBound, verse.h != nil {
+                    return [.heading(verse), .verse(verse)]
+                }
+                return [.verse(verse)]
+            }
         }
         return verses.flatMap { verse -> [ChapterRow] in
             if verse.h != nil { return [.heading(verse), .verse(verse)] }
@@ -1592,8 +1600,8 @@ private struct TVReader: View {
         manualNavigationGeneration &+= 1
         psalmSelectedVerse = verse
         if changed {
-            // Switch the strip and displayed eight verses together. No
-            // previous group exists in the new scroll surface.
+            // Switch the strip and first visible stanza together. No previous
+            // group exists above it; future printed headings remain below.
             manualStanzaStart = group.lowerBound
             rows.removeAll()
             if verse == group.lowerBound { return }
