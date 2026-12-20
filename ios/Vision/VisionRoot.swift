@@ -294,6 +294,7 @@ struct VisionSettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                .modifier(VisionSettingsGroup())
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Typeface").visionAppFont(20, bold: true)
@@ -332,6 +333,7 @@ struct VisionSettingsView: View {
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
+                .modifier(VisionSettingsGroup())
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Reading speed").visionAppFont(20, bold: true)
@@ -354,18 +356,21 @@ struct VisionSettingsView: View {
                         .visionAppFont(15)
                         .foregroundStyle(.secondary)
                 }
+                .modifier(VisionSettingsGroup())
 
-                Toggle("Continue automatically", isOn: $continueOn)
+                Toggle("Continue to next chapter", isOn: $continueOn)
                     .visionAppFont(20, bold: true)
+                    .modifier(VisionSettingsGroup())
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Preview").visionAppFont(20, bold: true)
-                    Text("Romans 3:25")
-                        .visionAppFont(16, bold: true)
-                        .foregroundStyle(.secondary)
                     Text(AttributedString.verse(sample, size: 20 * ReaderType.scale(fontStep), face: face))
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("- Romans 3:25")
+                        .font(face.font(20 * ReaderType.scale(fontStep)))
+                        .foregroundStyle(.secondary)
                 }
+                .modifier(VisionSettingsGroup())
             }
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -379,6 +384,15 @@ struct VisionSettingsView: View {
             .visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
+    }
+}
+
+private struct VisionSettingsGroup: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
     }
 }
 
