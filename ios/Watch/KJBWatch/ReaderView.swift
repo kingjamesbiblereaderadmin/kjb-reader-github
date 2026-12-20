@@ -351,48 +351,57 @@ struct ReaderView: View {
         }
     }
 
-    /// Keep Previous, Play/Pause, Next and More on every Watch size.
+    /// Keep Previous, Play/Pause, Next, Jump to Top and More on every Watch size.
     /// Secondary controls occupy the full-screen More panel.
     private var playerBar: some View {
-        HStack(spacing: 3) {
-            transportButton("backward.end.fill", label: "Previous chapter",
-                            disabled: !canMovePrevious) { move(-1) }
-            transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
-                            disabled: startAfterFollow) {
-                toggleListen()
-            }
-            .overlay {
-                if startAfterFollow {
-                    ProgressView()
-                        .controlSize(.mini)
-                        .tint(.primary)
-                        .allowsHitTesting(false)
+        GeometryReader { geometry in
+            let cell = max(1, (geometry.size.width - 12) / 5)
+            HStack(spacing: 3) {
+                transportButton("backward.end.fill", label: "Previous chapter",
+                                disabled: !canMovePrevious, diameter: min(34, cell)) { move(-1) }
+                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
+                                disabled: startAfterFollow, diameter: min(34, cell)) {
+                    toggleListen()
                 }
-            }
-            transportButton("forward.end.fill", label: "Next chapter",
-                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+                .overlay {
+                    if startAfterFollow {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .tint(.primary)
+                            .allowsHitTesting(false)
+                    }
+                }
+                transportButton("forward.end.fill", label: "Next chapter",
+                                disabled: store.neighbour(of: place, step: 1) == nil, diameter: min(34, cell)) { move(1) }
 
-            Button {
-                showingReaderActions = true
-                // Opening the actions panel is a pause request, not a stop.
-                // Preserve the spoken position so Play can resume in place.
-                if speech.playing {
-                    speech.toggle()
+                compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
+                                     disabled: speech.playing || startAfterFollow,
+                                     diameter: min(28, cell)) {
+                    jumpToTopRequest &+= 1
                 }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 30, height: 30)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                    .contentShape(Rectangle())
+
+                Button {
+                    showingReaderActions = true
+                    // Opening the actions panel is a pause request, not a stop.
+                    // Preserve the spoken position so Play can resume in place.
+                    if speech.playing {
+                        speech.toggle()
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: min(30, cell), height: min(30, cell))
+                        .background(.ultraThinMaterial, in: Circle())
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(ReaderPressStyle())
+                .accessibilityLabel("More reader actions")
+                .accessibilityHint("Opens the full-screen More menu")
             }
-            .buttonStyle(ReaderPressStyle())
-            .accessibilityLabel("More reader actions")
-            .accessibilityHint("Opens the full-screen More menu")
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .frame(height: 40)
         .padding(.horizontal, 2)
         .padding(.vertical, 0)
@@ -433,16 +442,6 @@ struct ReaderView: View {
                     .buttonStyle(.bordered)
                     .accessibilityLabel("Continue to next chapter")
                     .accessibilityValue(continueOn ? "On" : "Off")
-
-                    Button {
-                        showingReaderActions = false
-                        jumpToTopRequest &+= 1
-                    } label: {
-                        Label("Jump to Top", systemImage: "arrow.up.to.line")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(speech.playing || startAfterFollow)
 
                     Button {
                         narrationGeneration &+= 1
@@ -536,7 +535,11 @@ struct ReaderView: View {
                 .padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            .scrollIndicators(.visible)
         }
+        // Only the background extends behind the system clock. The header
+        // and independently scrolling actions respect the system safe area.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
     }
@@ -1585,12 +1588,12 @@ struct ReaderView: View {
     /// Smaller visual controls for the five-button Watch toolbar. The
     /// flexible frame preserves a generous hit region while the icon stays compact.
     private func compactToolbarButton(_ systemName: String, label: String,
-                                      disabled: Bool = false,
+                                      disabled: Bool = false, diameter: CGFloat = 28,
                                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 13, weight: .semibold))
-                .frame(width: 28, height: 28)
+                .frame(width: diameter, height: diameter)
                 .background(.ultraThinMaterial, in: Circle())
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .contentShape(Rectangle())
@@ -1603,12 +1606,12 @@ struct ReaderView: View {
     /// A transport control with identical dimensions, so state changes never
     /// alter the top-bar layout or move adjacent controls.
     private func transportButton(_ systemName: String, label: String,
-                                 disabled: Bool = false, hint: String? = nil,
+                                 disabled: Bool = false, hint: String? = nil, diameter: CGFloat = 34,
                                  action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 15, weight: .semibold))
-                .frame(width: 34, height: 34)
+                .frame(width: diameter, height: diameter)
                 .background(.ultraThinMaterial, in: Circle())
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .contentShape(Rectangle())
