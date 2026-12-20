@@ -22,7 +22,6 @@ targets:
       - path: VisionKeyboardLayout.swift
       - path: VisionPlaybackTiming.swift
       - path: VisionBibleLoader.swift
-      - path: PressProbe.swift
       - path: ../Watch/KJBWatch/Models.swift
       - path: ../Watch/KJBWatch/BibleStore.swift
       - path: ../Watch/KJBWatch/SpeechController.swift

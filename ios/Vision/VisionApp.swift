@@ -22,17 +22,11 @@ struct KJBVisionApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                // Owner 2026-12-05: the probe app is built with this condition, so
-                // one run says whether a press reaches the app at all.
-                #if KJB_PRESS_PROBE
-                PressProbe()
-                #else
                 if storeReady {
                     VisionLaunch()
                 } else {
                     VisionStartupScreen()
                 }
-                #endif
             }
             .environmentObject(store)
             .environmentObject(speech)
@@ -41,7 +35,6 @@ struct KJBVisionApp: App {
             .font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved).font(17 * ReaderType.scale(fontStep)))
             .environment(\.visionMenuPause, { speech.pauseForVisionMenu() })
             .task {
-                #if !KJB_PRESS_PROBE
                 guard !storeReady else { return }
                 // Warm the local British speech engine alongside Bible loading,
                 // so the first Play does not also pay the voice startup cost.
@@ -50,7 +43,6 @@ struct KJBVisionApp: App {
                 await voiceReady
                 guard !Task.isCancelled else { return }
                 storeReady = true
-                #endif
             }
         }
         .defaultSize(width: 1280, height: 860)
@@ -95,8 +87,6 @@ struct VisionLaunch: View {
     @EnvironmentObject private var store: BibleStore
 
     var body: some View {
-        let _ = print("KJB launch: window built, books \(store.books.count), "
-                      + "gospel \(store.gospel.count), testaments \(store.front.testaments.count)")
         if store.books.isEmpty {
             VStack(spacing: 16) {
                 Text("KJB Reader").kjbFont(34, bold: true)

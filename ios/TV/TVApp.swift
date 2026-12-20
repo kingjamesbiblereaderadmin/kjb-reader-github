@@ -21,11 +21,7 @@ struct KJBTVApp: App {
                 // The audio route opens with the app, so the first press of
                 // Play does not have to switch it while the voice is starting.
                 .onAppear {
-                    // Keep the production audio-session preparation, but leave
-                    // focus-sound suppression completely disabled for this test.
                     speech.prepareAudio()
-                    // Install focus-sound interception before the first Play
-                    // so the diagnostic covers the initial focus transition.
                     TVFocusSound.installIfNeeded()
                     TVFocusSound.silenced = false
                 }

@@ -109,7 +109,7 @@ private final class SpokenLineObserver: ObservableObject {
 /// Lights only the printed line the voice is on, using the text's real layout.
 @available(watchOS 11.0, *)
 private struct LineWash: TextRenderer {
-    /// Verse identity lets the diagnostic trace correlate target offsets with rendered lines.
+    /// Associates rendered line positions with the current verse.
     let verseNumber: Int
     /// Exact Swift-Character offset in the printed verse, excluding its number.
     let characterOffset: Int

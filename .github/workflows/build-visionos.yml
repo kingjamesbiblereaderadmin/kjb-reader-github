@@ -150,39 +150,6 @@ jobs:
           path: KJB-Reader-VISION-Xcode.zip
           retention-days: 14
 
-      - name: Build the press probe app
-        # Owner 2026-12-05: the headset build looks alive under the eyes but does
-        # nothing when pressed. This second build carries KJB_PRESS_PROBE, so its
-        # first screen is one plain button and a counter: one run then says
-        # whether the app swallows the press or the press never arrives.
-        if: ${{ github.event.inputs.mode == 'simulator' }}
-        run: |
-          set -o pipefail
-          xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
-            -destination 'generic/platform=visionOS Simulator' \
-            -derivedDataPath build/probe \
-            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) KJB_PRESS_PROBE' \
-            CODE_SIGNING_ALLOWED=NO build > /tmp/xcode-probe.log 2>&1 || {
-              grep -E "error:" /tmp/xcode-probe.log | head -30
-              echo "press probe build failed; full log below"
-              tail -40 /tmp/xcode-probe.log
-              exit 1
-            }
-          app=$(find build/probe -name 'KJBVision.app' -maxdepth 8 | head -1)
-          echo "probe app: $app"
-          rm -rf probe-app && mkdir -p probe-app
-          cp -R "$app" probe-app/KJBVision-probe.app
-          ls -lh probe-app
-
-      - name: Upload the press probe app
-        if: ${{ github.event.inputs.mode == 'simulator' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: KJB-Reader-VISION-pressprobe
-          path: probe-app/KJBVision-probe.app
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Upload simulator app (runs in Simulator.app without Xcode)
         # The .app alone runs in Simulator.app with no Xcode install: unzip the
         # artifact, then `xcrun simctl install booted <Name>.app` (or drag it onto
@@ -277,21 +244,6 @@ jobs:
           [ "$BUILD" = "$BUILD_NUMBER" ] || { echo "build number mismatch"; exit 1; }
           grep -q '<string>visionOS</string>\|<string>visionos</string>' "$APP/Info.plist" \
             || echo "note: platform key not spelled out in Info.plist; the SDK stamps it"
-
-      - name: Show what the bundle actually carries
-        if: ${{ github.event.inputs.mode == 'device' }}
-        run: |
-          # Diagnostics must never fail the job: GitHub runs this as bash -e, and
-          # a missing key or file here used to abort the step before the upload.
-          set +e
-          APP=build/KJBVision.xcarchive/Products/Applications/KJBVision.app
-          echo "--- bundle contents:"; ls -la "$APP"
-          echo "--- asset catalog:"; ls -la "$APP/Assets.car" 2>&1
-          echo "--- icons in Info.plist:"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons' "$APP/Info.plist" 2>&1
-          /usr/libexec/PlistBuddy -c 'Print :TVTopShelfImage' "$APP/Info.plist" 2>&1
-          echo "--- assetutil summary:"
-          xcrun --sdk xros assetutil --info "$APP/Assets.car" 2>&1 | grep -i -m 8 'Name\|Icon' || true
 
       - name: Export ipa
         if: ${{ github.event.inputs.mode == 'device' }}

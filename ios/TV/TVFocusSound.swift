@@ -18,26 +18,12 @@ import ObjectiveC
 /// app's own root changes; only the sound is held back while the voice reads,
 /// and it returns the moment reading stops.
 enum TVFocusSound {
-    /// Count focus sound decisions so a system click can be correlated with a speech cue.
-    private(set) static var suppressedFocusUpdates = 0
-    private(set) static var unsuppressedFocusUpdates = 0
-    static var diagnosticSummary: String {
-        "FOCUS SOUND: suppressed=\(suppressedFocusUpdates), allowed=\(unsuppressedFocusUpdates)"
-    }
-
     /// True while the voice is reading.
     static var silenced = false {
         didSet {
             // Invalidate the previous sweep whether playback starts or stops.
             sweepGeneration &+= 1
             guard silenced else { return }
-
-            // Make the counters describe this reading session, not hours of
-            // ordinary remote navigation before Play was pressed.
-            suppressedFocusUpdates = 0
-            unsuppressedFocusUpdates = 0
-            UserDefaults.standard.set(0, forKey: "voice.tvFocusSuppressed")
-            UserDefaults.standard.set(0, forKey: "voice.tvFocusAllowed")
 
             coverVisibleViews()
             scheduleSweep(generation: sweepGeneration)
@@ -71,12 +57,8 @@ enum TVFocusSound {
 
     private static let answer: SoundAnswer = { object, sel, context in
         if TVFocusSound.silenced {
-            TVFocusSound.suppressedFocusUpdates += 1
-            UserDefaults.standard.set(TVFocusSound.suppressedFocusUpdates, forKey: "voice.tvFocusSuppressed")
             return UIFocusSoundIdentifier.none
         }
-        TVFocusSound.unsuppressedFocusUpdates += 1
-        UserDefaults.standard.set(TVFocusSound.unsuppressedFocusUpdates, forKey: "voice.tvFocusAllowed")
         guard !TVFocusSound.resolving, let original = TVFocusSound.original(for: object) else {
             return nil
         }
