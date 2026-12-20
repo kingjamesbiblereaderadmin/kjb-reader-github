@@ -23,7 +23,7 @@ struct SearchView: View {
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
-    @State private var countPinned = false
+    @State private var pinnedSpacer: CGFloat?
     @State private var stripHeight: CGFloat = 20
 
     private var showCount: Bool { model.searched && !busy && !model.searching }
@@ -62,9 +62,11 @@ struct SearchView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            let pinned = showCount && countPinned
+            let pinned = showCount && pinnedSpacer != nil
             // Keep the trigger independent of the measured strip height to avoid flicker.
             let pinThreshold = viewportTop + 20
+            let headerHeight = stripHeight
+            let stripBottom = viewportTop + headerHeight
             VStack(spacing: 0) {
                 if pinned {
                     resultCount
@@ -98,14 +100,25 @@ struct SearchView: View {
 
                     if showStatus {
                         searchStatus
+                            // A transparent List row still reserves its full height.
+                            // Collapse it in place so its top remains the unpin trigger.
+                            .frame(height: pinned ? pinnedSpacer : nil, alignment: .top)
+                            .clipped()
+                            .environment(\.defaultMinListRowHeight, 0)
                             .opacity(pinned || loadingFromKeyboard ? 0 : 1)
                             .accessibilityHidden(pinned || loadingFromKeyboard)
                             // Keep the scroll target stable while the loading panel is visible.
                             .frame(minHeight: loadingFromKeyboard ? viewportHeight : nil, alignment: .top)
-                            .onGeometryChange(for: Bool.self) { row in
-                                row.frame(in: .named("searchViewport")).minY <= pinThreshold
-                            } action: { atTop in
-                                countPinned = atTop
+                            .onGeometryChange(for: CGFloat?.self) { row in
+                                let top = row.frame(in: .named("searchViewport")).minY
+                                guard top <= pinThreshold else { return nil }
+                                return min(headerHeight, max(0, stripBottom - top))
+                            } action: { remaining in
+                                // Only reserve the part covered by the strip on entry.
+                                // Freezing it lets subsequent scrolling move the results.
+                                if remaining == nil || pinnedSpacer == nil {
+                                    pinnedSpacer = remaining
+                                }
                             }
                             .listRowInsets(EdgeInsets())
                             .id("resultsStart")
@@ -190,7 +203,7 @@ struct SearchView: View {
                 }
             }
             .onChange(of: showStatus) { _, visible in
-                if !visible { countPinned = false }
+                if !visible { pinnedSpacer = nil }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
