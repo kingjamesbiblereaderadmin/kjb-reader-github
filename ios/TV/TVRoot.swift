@@ -823,9 +823,9 @@ private struct TVReader: View {
     /// The Hebrew name that owns the verse at the remote's position, or the verse
     /// being read aloud, so the docked head names the stanza in view.
     private var currentStanza: String? {
-        // The docked name identifies the active group. Printed headings are
-        // never removed; anchoring the verse body moves its heading above the
-        // reading viewport when that stanza is reached.
+        // The first stanza is already named in the docked strip. Later
+        // printed headings remain in the scrollable text, with their own
+        // verse-body anchors moving them above the viewport on entry.
         activeStanzaStart?.h
     }
 
@@ -1073,9 +1073,8 @@ private struct TVReader: View {
                 // height, so Psalm 119's twenty-two stanzas never rearrange the
                 // head as they change, and a chapter without a heading keeps no
                 // empty gap where the line would be.
-                // Owner 2026-12-05: while the voice is on the name, the page
-                // carries it, lit, and this line steps aside so the stanza is
-                // never shown twice at once.
+                // The docked name also receives the spoken-heading highlight.
+                // The first stanza has no duplicate printed row at chapter top.
                 if verses.contains(where: { $0.h != nil }) {
                     ZStack {
                         if let stanza = currentStanza {
@@ -1587,10 +1586,11 @@ private struct TVReader: View {
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         return VStack(alignment: .leading, spacing: 0) {
-            if let heading = verse.h {
-                // Always keep the printed stanza heading. Its verse body is
-                // the separate top anchor, so the heading naturally scrolls
-                // above the viewport when entering its group.
+            if let heading = verse.h, verse.n != 1 {
+                // The opening stanza is displayed in the docked strip only:
+                // at chapter top its printed copy would otherwise be visible
+                // directly beneath the same name. Keep every later heading
+                // and its separate verse anchor for manual and audio scrolling.
                 Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
