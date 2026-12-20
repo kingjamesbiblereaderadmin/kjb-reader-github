@@ -2992,7 +2992,7 @@ private struct TVSearchView: View {
                                                 .kjbFont(16)
                                                 .foregroundStyle(Color.white.opacity(0.82))
                                         }
-                                        Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+                                        Text(AttributedString.marked(hit.text, query))
                                             .kjbFont(20)
                                             .foregroundStyle(Color.white)
                                             .fixedSize(horizontal: false, vertical: true)
