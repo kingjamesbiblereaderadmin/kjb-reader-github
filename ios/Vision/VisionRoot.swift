@@ -446,7 +446,6 @@ private struct VisionSearchResults: View {
             .padding(.horizontal, 24)
         }
         .scrollIndicators(.visible)
-        .scrollDismissesKeyboard(.interactively)
     }
 }
 
