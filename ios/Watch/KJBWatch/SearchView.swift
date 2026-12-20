@@ -27,21 +27,38 @@ struct SearchView: View {
 
     private var showCount: Bool { model.searched && !busy && !model.searching }
 
-    private var resultCount: some View {
-        Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
-            .kjbFont(10, bold: true)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 3)
-            .accessibilityAddTraits(.isHeader)
+    private var showStatus: Bool { busy || model.searching || showCount }
+
+    private var searchStatus: some View {
+        HStack(spacing: 6) {
+            if busy || model.searching {
+                ProgressView().controlSize(.small).tint(Color.orange)
+                Text("Searching…").foregroundStyle(.secondary)
+            } else {
+                Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
+                    .kjbFont(10, bold: true)
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 30)
+        .padding(.vertical, 3)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.primary.opacity(0.10))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.30), lineWidth: 1)
+                }
+        )
     }
 
     var body: some View {
         ScrollViewReader { proxy in
-            let pinned = showCount && countPinned
+            let pinned = showStatus && countPinned
             VStack(spacing: 0) {
                 if pinned {
-                    resultCount
+                    searchStatus
                 }
 
                 List {
@@ -60,33 +77,25 @@ struct SearchView: View {
                     Toggle("Whole words", isOn: $wholeWords)
                         .onChange(of: wholeWords) { _ in rerun() }
 
-                    if busy || model.searching || showCount {
-                        VStack(spacing: 0) {
-                            if busy || model.searching {
-                                HStack(spacing: 6) {
-                                    ProgressView().tint(Color.orange)
-                                    Text("Searching…").foregroundStyle(.secondary)
-                                }
-                                .padding(.vertical, 2)
-                            } else {
-                                resultCount
-                                    .opacity(countPinned ? 0 : 1)
-                                    .accessibilityHidden(countPinned)
-                                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                                        countHeight = height
-                                    }
-                                    .onGeometryChange(for: Bool.self) { row in
-                                        row.frame(in: .named("searchViewport")).minY <= 0
-                                    } action: { aboveTop in
-                                        countPinned = aboveTop
-                                    }
+                    if showStatus {
+                        // Measure the border itself, before adding loading space.
+                        searchStatus
+                            .opacity(pinned ? 0 : 1)
+                            .accessibilityHidden(pinned)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                                countHeight = height
                             }
-                        }
-                        // Allow the loading row to reach the top before the first hits arrive.
-                        .frame(minHeight: keyboardSearch && (busy || model.searching) ? viewportHeight : nil,
-                               alignment: .top)
-                        .id("resultsStart")
-                        .listRowBackground(Color.clear)
+                            .onGeometryChange(for: Bool.self) { row in
+                                row.frame(in: .named("searchViewport")).minY <= 0.5
+                            } action: { atTop in
+                                countPinned = atTop
+                            }
+                            // Allow the loading row to reach the top before the first hits arrive.
+                            .frame(minHeight: keyboardSearch && (busy || model.searching) ? viewportHeight : nil,
+                                   alignment: .top)
+                            .listRowInsets(EdgeInsets())
+                            .id("resultsStart")
+                            .listRowBackground(Color.clear)
                     }
 
                     if showCount && model.hits.isEmpty {
@@ -144,7 +153,7 @@ struct SearchView: View {
                     proxy.scrollTo("resultsStart", anchor: .top)
                 }
             }
-            .onChange(of: showCount) { _, visible in
+            .onChange(of: showStatus) { _, visible in
                 if !visible { countPinned = false }
             }
             .toolbar {
