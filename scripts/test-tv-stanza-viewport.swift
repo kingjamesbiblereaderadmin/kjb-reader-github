@@ -38,6 +38,22 @@ struct TVStanzaViewportTests {
                 let selection = TVStanzaViewport.manualSelection(starts: starts, verse: verse)
                 precondition(selection.start == start && selection.anchor == nil)
             }
+            // Native focus may reveal the now hidden heading above the
+            // opener. Correct that gap without disturbing normal scrolling.
+            precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: start,
+                         opener: frame(80), selected: frame(80), pageHeight: height) == start)
+            precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: start,
+                         opener: frame(0), selected: frame(0), pageHeight: height) == nil)
+            for verse in (start + 1)...(start + 7) {
+                precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: verse,
+                             opener: frame(80), selected: frame(160), pageHeight: height) == start)
+                precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: verse,
+                             opener: frame(-90), selected: frame(110), pageHeight: height) == nil)
+                precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: verse,
+                             opener: frame(0), selected: frame(110), pageHeight: height) == nil)
+                precondition(TVStanzaViewport.manualGapCorrection(start: start, verse: verse,
+                             opener: frame(80), selected: frame(600), pageHeight: height) == verse)
+            }
             // The label is inline while visible, including on reverse scroll.
             precondition(pin([-start: frame(4), start: frame(54)]) == nil)
             precondition(pin([-start: frame(4), start: frame(54)], start) == nil)

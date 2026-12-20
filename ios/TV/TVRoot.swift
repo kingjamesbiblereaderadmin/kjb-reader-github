@@ -828,7 +828,7 @@ private struct TVReader: View {
         var id: AnyHashable {
             switch self {
             case .heading(let verse): return AnyHashable("stanza-heading-\(verse.n)")
-            case .verse(let verse): return AnyHashable(verse.n)
+            case .verse(let verse): return AnyHashable("verse-row-\(verse.n)")
             }
         }
     }
@@ -1192,13 +1192,13 @@ private struct TVReader: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     guard !enteredAnotherChapter else { return }
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(chosen, anchor: .center)
+                        proxy.scrollTo("verse-body-\(chosen)", anchor: .center)
                     }
                 }
             }
-            // Only an intentional focus change can request a manual anchor.
-            // Geometry never issues scroll commands, and later verses never
-            // re-anchor the opening verse while the remote advances.
+            // A stanza opener changes the strip and starts its top scroll
+            // immediately. Native focus can then reveal the hidden heading
+            // row again; correct only a real gap, once per focus event.
             .onChange(of: focusedVerse) { _, verse in
                 manualAnchorGeneration &+= 1
                 guard readingCanFocus, let verse else { return }
@@ -1206,19 +1206,29 @@ private struct TVReader: View {
                 let navigation = TVStanzaViewport.manualSelection(starts: starts, verse: verse)
                 guard let start = navigation.start else { return }
                 manualStanzaStart = start
-                guard let target = navigation.anchor else { return }
+                if let target = navigation.anchor {
+                    scrollStanzaVerse(target, proxy)
+                }
+
                 let generation = manualAnchorGeneration
                 let landing = place
-                // Allow the native focus movement to settle first. A newer
-                // focus event, chapter change or Play cancels this one shot.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                // One post-focus alignment check, never a geometry-driven
+                // loop. A newer focus event or Play invalidates this check.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
                     guard place == landing, readingCanFocus,
                           manualAnchorGeneration == generation,
-                          focusedVerse == target else { return }
-                    if let frame = rows[target], abs(frame.minY) <= 3 { return }
+                          focusedVerse == verse, manualStanzaStart == start,
+                          let opener = rows[start], let selected = rows[verse] else { return }
+                    let target = TVStanzaViewport.manualGapCorrection(
+                        start: start, verse: verse,
+                        opener: .init(top: Double(opener.minY), bottom: Double(opener.maxY)),
+                        selected: .init(top: Double(selected.minY), bottom: Double(selected.maxY)),
+                        pageHeight: Double(pageHeight)
+                    )
+                    guard let target else { return }
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
-                    withTransaction(transaction) { proxy.scrollTo(target, anchor: .top) }
+                    withTransaction(transaction) { proxy.scrollTo("verse-body-\(target)", anchor: .top) }
                 }
             }
             .onChange(of: speech.playing) { playing in
@@ -1234,15 +1244,15 @@ private struct TVReader: View {
                 DispatchQueue.main.async {
                     guard place == landing, speech.playing, speech.current == verse else { return }
                     if case .heading(let number) = speech.spoken {
-                        withAnimation(.easeInOut(duration: 0.25)) {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
                             proxy.scrollTo("stanza-heading-\(number)", anchor: .top)
                         }
-                    } else if verse == 1, verses.first?.h != nil {
-                        animateOpeningVerse(proxy)
+                    } else if verses.first(where: { $0.n == verse })?.h != nil {
+                        scrollStanzaVerse(verse, proxy)
                     } else {
                         var transaction = Transaction()
                         transaction.disablesAnimations = true
-                        withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
+                        withTransaction(transaction) { proxy.scrollTo("verse-body-\(verse)", anchor: .top) }
                     }
                 }
             }
@@ -1262,15 +1272,11 @@ private struct TVReader: View {
                 // Every spoken heading is its own printed scroll row; then
                 // its opening verse moves to the top of the reading viewport.
                 if case .heading(let number) = spoken {
-                    withAnimation(.easeInOut(duration: 0.25)) {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
                         proxy.scrollTo("stanza-heading-\(number)", anchor: .top)
                     }
-                } else if verse == 1 {
-                    animateOpeningVerse(proxy)
                 } else {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
+                    scrollStanzaVerse(verse, proxy)
                 }
             }
             .onChange(of: speech.current) { verse in
@@ -1283,7 +1289,7 @@ private struct TVReader: View {
                    frame.minY >= -1, frame.maxY <= pageHeight - textSize * 1.25 { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
-                withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
+                withTransaction(transaction) { proxy.scrollTo("verse-body-\(verse)", anchor: .top) }
             }
             // Owner 2026-12-05: verses are not scrolled through at all. A verse
             // is read as a whole where it sits; the page moves only to bring a
@@ -1545,19 +1551,11 @@ private struct TVReader: View {
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
-    private func animateOpeningVerse(_ proxy: ScrollViewProxy) {
-        withAnimation(.easeInOut(duration: 0.28)) {
-            proxy.scrollTo(1, anchor: .top)
-        }
-        let landing = place
-        // Native scrolling can settle on the old row after the transition.
-        // Correct it only while verse 1 is still being narrated.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
-            guard place == landing, speech.playing, speech.spoken == .verse(1),
-                  let row = rows[1], abs(row.minY) > 3 else { return }
-            withAnimation(.easeOut(duration: 0.15)) {
-                proxy.scrollTo(1, anchor: .top)
-            }
+    /// All twenty-two stanza openers use the same transition. Anchor the
+    /// verse body, not the ForEach row or its paragraph padding.
+    private func scrollStanzaVerse(_ verse: Int, _ proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+            proxy.scrollTo("verse-body-\(verse)", anchor: .top)
         }
     }
 
@@ -1601,7 +1599,7 @@ private struct TVReader: View {
             )
             .focusable(readingCanFocus)
             .focused($focusedVerse, equals: verse.n)
-            .id(verse.n)
+            .id("verse-body-\(verse.n)")
             .background(
                 GeometryReader { g in
                     Color.clear.preference(key: TVReaderRows.self,

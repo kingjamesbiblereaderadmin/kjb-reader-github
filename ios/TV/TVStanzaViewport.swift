@@ -13,6 +13,19 @@ enum TVStanzaViewport {
         return (start, start == verse ? verse : nil)
     }
 
+    /// Native focus sometimes scrolls the hidden printed heading back into
+    /// view. Correct only that gap, not normal forward scrolling. If the
+    /// selected verse cannot fit below the opener, anchor the selected verse.
+    static func manualGapCorrection(start: Int, verse: Int, opener: Frame,
+                                    selected: Frame, pageHeight: Double) -> Int? {
+        guard pageHeight > 0 else { return nil }
+        if verse == start {
+            return opener.top > 3 || opener.top < -3 ? start : nil
+        }
+        guard opener.top > 3 else { return nil }
+        return selected.bottom - opener.top <= pageHeight + 3 ? start : verse
+    }
+
     /// Stale geometry cannot undo an intentional remote selection. Playback
     /// and fresh chapter entry instead use the viewport, as before.
     static func displayStart(playing: Bool, naming: Bool, manual: Int?, viewport: Int?) -> Int? {
