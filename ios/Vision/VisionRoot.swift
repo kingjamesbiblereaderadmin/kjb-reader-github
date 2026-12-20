@@ -332,12 +332,10 @@ struct VisionSettingsView: View {
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(selected ? Color.accentColor.opacity(0.24) : Color.clear,
-                                        in: RoundedRectangle(cornerRadius: 14))
-                            .contentShape(Rectangle())
+                            .visionTap()
+                            .modifier(VisionSettingsControl(selected: selected, radius: 14))
                         }
                         .buttonStyle(.plain)
-                        .visionTap()
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
@@ -351,13 +349,11 @@ struct VisionSettingsView: View {
                                 Text("\(step)")
                                     .visionAppFont(18, bold: true)
                                     .frame(width: 48, height: 44)
-                                    .background(step == min(4, max(1, speed))
-                                                ? Color.accentColor.opacity(0.3) : Color.clear,
-                                                in: RoundedRectangle(cornerRadius: 10))
-                                    .contentShape(Rectangle())
+                                    .modifier(VisionSettingsControl(selected: step == min(4, max(1, speed)), radius: 10))
                             }
                             .buttonStyle(.plain)
                             .hoverEffect(.highlight)
+                            .accessibilityAddTraits(step == min(4, max(1, speed)) ? .isSelected : [])
                         }
                     }
                     Text("1 is normal reading speed. 4 is the fastest.")
@@ -373,12 +369,22 @@ struct VisionSettingsView: View {
                         Spacer(minLength: 12)
                         Text(continueOn ? "On" : "Off")
                             .visionAppFont(17, bold: true)
-                        Image(systemName: continueOn ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 22))
-                            .foregroundStyle(continueOn ? Color.accentColor : Color.secondary)
+                        ZStack {
+                            if continueOn {
+                                Circle().fill(Color.white)
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 19, weight: .heavy))
+                                    .foregroundStyle(Color.black)
+                            } else {
+                                Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 2)
+                            }
+                        }
+                        .frame(width: 32, height: 32)
+                        .accessibilityHidden(true)
                     }
-                    .modifier(VisionSettingsGroup())
+                    .padding(18)
                     .visionTap()
+                    .modifier(VisionSettingsControl(selected: continueOn, radius: 18))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Continue to next chapter")
@@ -401,7 +407,7 @@ struct VisionSettingsView: View {
         Image(systemName: name)
             .visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
+            .modifier(VisionSettingsControl(radius: 10))
     }
 }
 
@@ -411,6 +417,26 @@ private struct VisionSettingsGroup: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
             .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+/// Persistent outlines distinguish interactive settings from their group
+/// backgrounds. The outline never intercepts a gaze/pinch.
+private struct VisionSettingsControl: ViewModifier {
+    var selected = false
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .background(selected ? Color.accentColor.opacity(0.22) : Color.primary.opacity(0.045),
+                        in: RoundedRectangle(cornerRadius: radius))
+            .overlay {
+                RoundedRectangle(cornerRadius: radius)
+                    .strokeBorder(Color.white.opacity(selected ? 0.95 : 0.55),
+                                  lineWidth: selected ? 2.5 : 1.5)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: radius))
     }
 }
 
