@@ -214,13 +214,12 @@ struct RootView: View {
     private var continueCard: some View {
         Group {
             Button {
-                if lastTitlePage == "old" || lastTitlePage == "new" {
-                    nav.path.append(TitleTarget.testament(lastTitlePage))
-                } else if lastTitlePage.hasPrefix("book:") {
-                    nav.path.append(TitleTarget.book(String(lastTitlePage.dropFirst(5))))
-                } else {
-                    nav.path.append(resume)
-                }
+                // The card displays a chapter, so its destination must be
+                // that same chapter, never a previously visited title page.
+                lastTitlePage = ""
+                nav.carryOn = false
+                nav.handover = false
+                nav.path.append(resume)
             } label: {
                 continueCardLabel
             }
