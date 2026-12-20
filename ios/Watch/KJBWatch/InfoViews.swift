@@ -277,7 +277,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(WatchPressStyle())
                     .accessibilityLabel("Continue to next chapter")
                     .accessibilityValue(continueOn ? "On" : "Off")
                 } header: {
@@ -305,7 +305,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(WatchPressStyle())
                     .accessibilityLabel("Typeface")
                     .accessibilityValue(face.label)
                     .accessibilityHint(face.note)
@@ -350,7 +350,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(WatchPressStyle())
                     .accessibilityAddTraits(option == face ? .isSelected : [])
                 }
                 .navigationTitle("Typeface")
@@ -394,7 +394,6 @@ struct SettingsView: View {
             }
             .disabled(step.wrappedValue >= limits.upperBound)
             .saturation(step.wrappedValue >= limits.upperBound ? 0 : 1)
-            .opacity(step.wrappedValue >= limits.upperBound ? 0.45 : 1)
         }
         .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
     }
@@ -409,7 +408,7 @@ struct SettingsView: View {
                 .frame(width: 36, height: 36)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WatchPressStyle())
         .accessibilityLabel(Text(label))
     }
 

@@ -21,22 +21,6 @@ enum WatchReadingTypography {
     }
 }
 
-/// Animate only the label. Button keeps its normal action and full touch area.
-private struct ReaderPressStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.isEnabled) private var enabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = enabled && configuration.isPressed
-        return configuration.label
-            .scaleEffect(pressed && !reduceMotion ? 0.93 : 1)
-            .opacity(enabled ? (pressed ? 0.72 : 1) : 0.4)
-            .animation(reduceMotion ? nil : .easeOut(duration: pressed ? 0.06 : 0.10),
-                       value: pressed)
-            .contentShape(Rectangle())
-    }
-}
-
 /// Reports each visible verse's complete frame in one preference update.
 /// Keeping top and bottom together prevents a scroll tick from combining a
 /// fresh top edge with a stale bottom edge and selecting the wrong stanza.
@@ -410,7 +394,7 @@ struct ReaderView: View {
                         .frame(maxWidth: .infinity, minHeight: max(40, 40 * uiScale))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(ReaderPressStyle())
+                .buttonStyle(WatchPressStyle())
                 .accessibilityLabel("More reader actions")
                 .accessibilityHint("Opens the full-screen More menu")
             }
@@ -445,7 +429,7 @@ struct ReaderView: View {
                                 .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale), alignment: .leading)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
 
                         Button {
                             showingReaderActions = false
@@ -460,7 +444,7 @@ struct ReaderView: View {
                                 .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale), alignment: .leading)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
                     } header: {
                         moreSectionHeader("Navigation")
                     }
@@ -482,7 +466,7 @@ struct ReaderView: View {
                             .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale))
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
                         .accessibilityLabel("Continue to next chapter")
                         .accessibilityValue(continueOn ? "On" : "Off")
 
@@ -524,7 +508,7 @@ struct ReaderView: View {
                                 .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale), alignment: .leading)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
                         .disabled(!speech.active && !startAfterFollow)
                     } header: {
                         moreSectionHeader("Playback")
@@ -572,7 +556,7 @@ struct ReaderView: View {
                             .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale))
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
                         .accessibilityLabel("Typeface")
                         .accessibilityValue(face.label)
                     } header: {
@@ -618,7 +602,7 @@ struct ReaderView: View {
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(ReaderPressStyle())
+                .buttonStyle(WatchPressStyle())
                 .accessibilityLabel("Back")
                 // The back button no longer forces a full-height title row.
                 // Stack both labels tightly beside it to reclaim verse space.
@@ -1661,7 +1645,7 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, minHeight: max(36, 36 * uiScale))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(ReaderPressStyle())
+        .buttonStyle(WatchPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
     }
@@ -1679,7 +1663,7 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, minHeight: max(40, 40 * uiScale))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(ReaderPressStyle())
+        .buttonStyle(WatchPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
         .accessibilityHint(hint ?? "")
@@ -1697,7 +1681,7 @@ struct ReaderView: View {
                 .frame(maxWidth: .infinity, minHeight: max(40, 40 * uiScale))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(ReaderPressStyle())
+        .buttonStyle(WatchPressStyle())
         .disabled(disabled)
         .accessibilityLabel(label)
     }
@@ -1954,7 +1938,7 @@ struct VerseActions: View {
                                 .overlay(Circle().stroke(Color.white, lineWidth: current == mark ? 2 : 0))
                                 .overlay(Circle().stroke(Color.primary.opacity(current == mark ? 0 : 0.35), lineWidth: 1))
                         }
-                        .buttonStyle(ReaderPressStyle())
+                        .buttonStyle(WatchPressStyle())
                         .accessibilityLabel("Save with \(mark.rawValue) highlight")
                         .accessibilityAddTraits(current == mark ? .isSelected : [])
                     }

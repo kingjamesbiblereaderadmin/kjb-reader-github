@@ -56,6 +56,12 @@ final class Nav: ObservableObject {
     /// Only the page reads it, so a stale flag can never start a chapter.
     @Published var handover = false
 
+    func openFromHome<Destination: Hashable>(_ destination: Destination) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { path.append(destination) }
+    }
+
     func home() { path = NavigationPath() }
 
     /// Pop exactly one destination, preserving the page underneath Contents.
@@ -109,6 +115,22 @@ struct RoutePageHeading: View {
     }
 }
 
+/// Show touch-down immediately while native buttons handle release and scroll cancellation.
+struct WatchPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = enabled && configuration.isPressed
+        return configuration.label
+            .scaleEffect(pressed && !reduceMotion ? 0.96 : 1)
+            .opacity(enabled ? (pressed ? 0.72 : 1) : 0.4)
+            .animation(pressed || reduceMotion ? nil : .easeOut(duration: 0.06),
+                       value: pressed)
+            .contentShape(Rectangle())
+    }
+}
+
 struct RootView: View {
     @Environment(\.readerScale) private var readerScale
     private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
@@ -140,14 +162,15 @@ struct RootView: View {
                     tileGrid
                         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                         .listRowBackground(Color.clear)
-                    NavigationLink(value: Route.about) {
+                    Button { nav.openFromHome(Route.about) } label: {
                         Label(Route.about.title, systemImage: Route.about.icon)
                             .kjbFont(10)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                     }
-                    .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
+                    .buttonStyle(WatchPressStyle())
+                .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
                 }
             }
@@ -218,15 +241,15 @@ struct RootView: View {
             Button {
                 // The card displays a chapter, so its destination must be
                 // that same chapter, never a previously visited title page.
-                lastTitlePage = ""
-                nav.carryOn = false
-                nav.handover = false
-                nav.path.append(resume)
+                if !lastTitlePage.isEmpty { lastTitlePage = "" }
+                if nav.carryOn { nav.carryOn = false }
+                if nav.handover { nav.handover = false }
+                nav.openFromHome(resume)
             } label: {
                 continueCardLabel
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WatchPressStyle())
         .tint(.yellow)
     }
 
@@ -291,11 +314,11 @@ struct RootView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6 * uiScale), GridItem(.flexible(), spacing: 6 * uiScale)], spacing: 6 * uiScale) {
             ForEach(tiles, id: \.self) { route in
                 Button {
-                    nav.path.append(route)
+                    nav.openFromHome(route)
                 } label: {
                     tileLabel(route)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(WatchPressStyle())
             }
         }
     }
@@ -332,7 +355,7 @@ struct ContentsView: View {
                             .foregroundStyle(Color.orange)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(WatchPressStyle())
                 .padding(.vertical, 3 * uiScale)
                 .id("contentsTop")
 
@@ -349,7 +372,7 @@ struct ContentsView: View {
                         .foregroundStyle(Color.orange)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(WatchPressStyle())
             .padding(.vertical, 3 * uiScale)
 
             if openOld {
@@ -375,7 +398,7 @@ struct ContentsView: View {
                         .foregroundStyle(Color.orange)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(WatchPressStyle())
             .padding(.vertical, 3 * uiScale)
 
             if openNew {
