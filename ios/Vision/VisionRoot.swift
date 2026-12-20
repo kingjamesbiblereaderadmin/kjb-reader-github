@@ -127,7 +127,7 @@ struct VisionRoot: View {
                 .frame(width: 280)
                 Divider()
                 Group {
-                    if page == nil {
+                    if page == nil || page == .search {
                     Group {
                     if let book, openingBook == book.abbr {
                         VisionLoading(message: "Loading \(book.name) chapters…")
@@ -184,14 +184,7 @@ struct VisionRoot: View {
                     } else if let item = page {
                         Group {
                             switch item {
-                            case .search: VisionSearchView { picked in
-                                withTransaction(Transaction(animation: nil)) {
-                                    page = nil
-                                    book = nil
-                                    testament = nil
-                                    place = picked
-                                }
-                            }
+                            case .search: EmptyView() // Presented in its own native sheet below.
                             case .gospel: VisionGospelView()
                             case .resources: VisionResourcesView()
                             case .about: VisionAboutView()
@@ -215,6 +208,29 @@ struct VisionRoot: View {
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
+        // Restore the Dec 19 search presentation independently of the other
+        // menu pages. The search editor gets the native sheet's focus scope.
+        .opacity(page == .search ? 0 : 1)
+        .allowsHitTesting(page != .search)
+        .accessibilityHidden(page == .search)
+        .sheet(isPresented: Binding(
+            get: { page == .search },
+            set: { presented in
+                if !presented, page == .search { page = nil }
+            }
+        )) {
+            VisionSearchView { picked in
+                withTransaction(Transaction(animation: nil)) {
+                    page = nil
+                    book = nil
+                    testament = nil
+                    place = picked
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(uiColor: .systemBackground))
+            .presentationBackground(Color(uiColor: .systemBackground))
+        }
 
     }
 }
@@ -371,204 +387,41 @@ struct VisionSettingsView: View {
     }
 }
 
-// The editor owns focus and keystroke updates. The parent only reads the draft
-// when a search is submitted or a filter changes.
 private final class VisionSearchDraft: ObservableObject {
-    // Keystrokes belong to the mounted native field, not to an observable
-    // model that can re-render the search panel while focus is being acquired.
-    var query = ""
-    @Published var activationRequest = 0
+    @Published var query = ""
     @Published var dismissRequest = 0
-    @Published var editing = false
-}
-
-// Use the platform's actual text input responder rather than bridging a
-// spatial tap through SwiftUI FocusState. The system owns keyboard placement.
-private struct VisionNativeSearchEditor: UIViewRepresentable {
-    let draft: VisionSearchDraft
-    let activationRequest: Int
-    let dismissRequest: Int
-    let submit: () -> Void
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(draft: draft, submit: submit)
-    }
-
-    func makeUIView(context: Context) -> UITextField {
-        let field = UITextField()
-        field.borderStyle = .roundedRect
-        field.font = .systemFont(ofSize: 17)
-        field.textColor = .label
-        field.attributedPlaceholder = NSAttributedString(
-            string: "Search the Bible", attributes: [.foregroundColor: UIColor.white])
-        field.accessibilityLabel = "Search the Bible"
-        field.text = draft.query
-        field.returnKeyType = .search
-        field.autocapitalizationType = .none
-        field.delegate = context.coordinator
-        field.addTarget(context.coordinator, action: #selector(Coordinator.editingChanged(_:)), for: .editingChanged)
-        // Keep native selection/caret gestures intact; explicitly acquire the
-        // window's first responder if the spatial tap did not already do so.
-        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.activate(_:)))
-        tap.cancelsTouchesInView = false
-        tap.delegate = context.coordinator
-        field.addGestureRecognizer(tap)
-        return field
-    }
-
-    func updateUIView(_ field: UITextField, context: Context) {
-        let coordinator = context.coordinator
-        coordinator.draft = draft
-        coordinator.submit = submit
-        if coordinator.dismissRequest != dismissRequest {
-            coordinator.dismissRequest = dismissRequest
-            coordinator.activationRequest = activationRequest
-            coordinator.cancelActivation()
-            field.resignFirstResponder()
-        } else if coordinator.activationRequest != activationRequest {
-            coordinator.activationRequest = activationRequest
-            coordinator.requestActivation(field)
-        }
-        // UIKit owns the in-progress text and selection (including marked text
-        // from the system keyboard). Never reset either on a SwiftUI redraw.
-        if !field.isFirstResponder, field.text != draft.query {
-            field.text = draft.query
-        }
-    }
-
-    static func dismantleUIView(_ field: UITextField, coordinator: Coordinator) {
-        coordinator.cancelActivation()
-        field.delegate = nil
-        field.resignFirstResponder()
-    }
-
-    @MainActor
-    final class Coordinator: NSObject, UITextFieldDelegate, UIGestureRecognizerDelegate {
-        var draft: VisionSearchDraft
-        var submit: () -> Void
-        var dismissRequest: Int
-        var activationRequest: Int
-        private var activationTask: Task<Void, Never>?
-
-        init(draft: VisionSearchDraft, submit: @escaping () -> Void) {
-            self.draft = draft
-            self.submit = submit
-            self.dismissRequest = draft.dismissRequest
-            self.activationRequest = draft.activationRequest
-        }
-
-        func cancelActivation() {
-            activationTask?.cancel()
-            activationTask = nil
-        }
-
-        func requestActivation(_ field: UITextField) {
-            cancelActivation()
-            activationTask = Task { @MainActor [weak self, weak field] in
-                await Task.yield()
-                // A spatial select can arrive before UIKit has a key window.
-                // Retry only this user-initiated request, never after dismissal.
-                for attempt in 0..<6 {
-                    guard !Task.isCancelled, let self, let field else { return }
-                    if let window = field.window {
-                        let accepted = field.isFirstResponder || field.becomeFirstResponder()
-                        if accepted && window.isKeyWindow {
-                            self.reportEditing(field)
-                            print("KJB vision search: native responder active")
-                            return
-                        }
-                    }
-                    if attempt < 5 {
-                        do { try await Task.sleep(for: .milliseconds(80)) }
-                        catch { return }
-                    }
-                }
-                print("KJB vision search: native responder activation failed")
-            }
-        }
-
-        private func reportEditing(_ field: UITextField) {
-            Task { @MainActor [weak self, weak field] in
-                guard let self, let field, field.window != nil else { return }
-                let editing = field.isFirstResponder
-                if self.draft.editing != editing { self.draft.editing = editing }
-            }
-        }
-
-        @objc func activate(_ gesture: UITapGestureRecognizer) {
-            guard let field = gesture.view as? UITextField,
-                  !field.isFirstResponder else { return }
-            requestActivation(field)
-        }
-
-        func textFieldDidBeginEditing(_ textField: UITextField) {
-            reportEditing(textField)
-        }
-
-        func textFieldDidEndEditing(_ textField: UITextField) {
-            editingChanged(textField)
-            reportEditing(textField)
-        }
-
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
-                               shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-            true
-        }
-
-        @objc func editingChanged(_ field: UITextField) {
-            draft.query = field.text ?? ""
-        }
-
-        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-            editingChanged(textField)
-            cancelActivation()
-            textField.resignFirstResponder()
-            submit()
-            return false
-        }
-    }
 }
 
 private struct VisionSearchField: View {
     @ObservedObject var draft: VisionSearchDraft
     let submit: () -> Void
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            VisionNativeSearchEditor(draft: draft,
-                                     activationRequest: draft.activationRequest,
-                                     dismissRequest: draft.dismissRequest,
-                                     submit: submit)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .accessibilityHidden(!draft.editing)
-                .overlay {
-                    if !draft.editing {
-                        // A genuine SwiftUI button receives gaze/pinch and
-                        // Simulator clicks even when the UIKit edit control
-                        // doesn't receive the initial spatial selection.
-                        Button {
-                            draft.activationRequest &+= 1
-                        } label: {
-                            Rectangle()
-                                .fill(Color.clear)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .hoverEffect(.highlight)
-                        .accessibilityLabel("Search the Bible")
-                        .accessibilityHint("Opens the system keyboard")
-                    }
-                }
+            TextField("Search the Bible", text: $draft.query)
+                .textFieldStyle(.roundedBorder)
+                .visionAppFont(17)
+                .focused($focused)
+                .onTapGesture { focused = true }
+                .submitLabel(.search)
+                .onSubmit { focused = false; submit() }
             Button("Search") {
-                draft.dismissRequest &+= 1
+                focused = false
                 submit()
             }
             .buttonStyle(.bordered)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
+        .task {
+            // Wait for the native sheet to attach before requesting keyboard focus.
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !Task.isCancelled else { return }
+            focused = true
+        }
+        .onChange(of: draft.dismissRequest) { _, _ in focused = false }
+        .onDisappear { focused = false }
     }
 }
 
@@ -618,8 +471,6 @@ private struct VisionSearchResults: View {
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.visionPanelClose) private var panelClose
-    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @StateObject private var search = BibleSearch()
     @State private var searchPageReady = false
     @State private var draft = VisionSearchDraft()
@@ -634,56 +485,54 @@ struct VisionSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        // The search editor and filters are revealed in a single layout pass.
-        // Keep the loading state non-interactive; never mount a half-ready field.
-        Group {
+        NavigationStack {
+            Group {
             if searchPageReady {
-                VStack(spacing: 0) {
-                    HStack {
-                        Text("Search").visionAppFont(24, bold: true)
-                        Spacer()
-                        Button("Done") { draft.dismissRequest &+= 1; closePanel() }
-                            .buttonStyle(.bordered)
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-
-                    VisionSearchField(draft: draft, submit: run)
-                    List {
-                        Picker("Testament", selection: $scope) {
-                            ForEach(TestamentScope.allCases) { option in
-                                Text(option.title).tag(option)
-                            }
+            VStack(spacing: 0) {
+                // Keep the field at the top of the window above the keyboard
+                // safe area. Scrolling through hits never moves the editor.
+                VisionSearchField(draft: draft, submit: run)
+                List {
+                    // Owner 2026-12-04: All, the Old Testament or the New, and
+                    // whole words on their own rather than inside longer ones.
+                    Picker("Testament", selection: $scope) {
+                        ForEach(TestamentScope.allCases) { option in
+                            Text(option.title).tag(option)
                         }
-                        .pickerStyle(.segmented)
-                        .frame(minHeight: 44)
-                        .onChange(of: scope) { rerun() }
-                        Toggle("Whole words", isOn: $wholeWords)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .onChange(of: wholeWords) { rerun() }
-                        VisionSearchResults(search: search, submittedQuery: submittedQuery)
                     }
-                    .scrollIndicators(.visible)
+                    .pickerStyle(.segmented)
+                    .frame(minHeight: 44)
+                    .onChange(of: scope) { _, _ in rerun() }
+                    Toggle("Whole words", isOn: $wholeWords)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onChange(of: wholeWords) { _, _ in rerun() }
+                    VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
-                .transition(.identity)
+                .scrollIndicators(.visible)
+            }
             } else {
                 VisionLoading(message: "Loading…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .transition(.identity)
+            }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task {
+                do { try await Task.sleep(for: .milliseconds(120)) }
+                catch { return }
+                guard !Task.isCancelled else { return }
+                searchPageReady = true
+            }
+            .navigationTitle("Search")
+            // Owner 2026-12-04: the term goes with the results, so returning to
+            // a chapter later finds it plain.
+            .onDisappear { lastSearch = "" }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { draft.dismissRequest &+= 1; dismiss() }
+                }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
-            // Give the loading indicator a render turn while the reader is
-            // being torn down. Cancellation prevents a late reveal on exit.
-            do {
-                try await Task.sleep(for: .milliseconds(120))
-            } catch { return }
-            guard !Task.isCancelled else { return }
-            searchPageReady = true
-        }
-        .onDisappear { lastSearch = "" }
     }
 
     private func run() {
