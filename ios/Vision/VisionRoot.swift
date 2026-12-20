@@ -387,81 +387,106 @@ private struct VisionSearchField: View {
                 .textFieldStyle(.roundedBorder)
                 .visionAppFont(17)
                 .focused($focused)
-                .onTapGesture { focused = true }
                 .submitLabel(.search)
-                .onSubmit { focused = false; submit() }
-            Button("Search") {
-                focused = false
-                submit()
+                .onSubmit { submitDraft() }
+            // A separate native-focus command is available if the simulator's
+            // normal text-field selection does not present its keyboard.
+            Button {
+                focused = true
+            } label: {
+                Image(systemName: "keyboard")
             }
             .buttonStyle(.bordered)
+            .accessibilityLabel("Show Keyboard")
+            Button("Search", action: submitDraft)
+                .buttonStyle(.bordered)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .task {
-            // Wait for the native sheet to attach before requesting keyboard focus.
-            try? await Task.sleep(nanoseconds: 350_000_000)
-            guard !Task.isCancelled else { return }
-            focused = true
-        }
         .onChange(of: draft.dismissRequest) { _, _ in focused = false }
         .onDisappear { focused = false }
     }
+
+    private func submitDraft() {
+        focused = false
+        submit()
+    }
 }
 
+// Keep result changes out of the editable search field's view hierarchy.
+// A lazy scroll view has no List row-focus or selection recogniser competing
+// with the native field, and formats only the results near the viewport.
 private struct VisionSearchResults: View {
     @ObservedObject var search: BibleSearch
     let submittedQuery: String
 
     var body: some View {
-        Group {
-            if search.searching {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text(search.hits.isEmpty ? "Searching…" : "\(search.hits.count) matches so far")
-                        .foregroundStyle(.secondary)
-                }
-            } else if search.searched && search.hits.isEmpty {
-                Text("Nothing found").foregroundStyle(.secondary)
-            }
-            ForEach(search.hits) { hit in
-                Group {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(hit.reference)
-                            .visionAppFont(15, bold: true)
-                            .foregroundStyle(.primary)
-                        // Owner 2026-12-04: a superscription or a colophon
-                        // is named as such, so a result with no verse
-                        // number is not read as a verse.
-                        if let note = hit.note {
-                            Text(note)
-                                .visionAppFont(12)
-                                .foregroundStyle(.secondary)
-                        }
-                        // Owner 2026-12-04: a long verse is shown from around the word
-                        // searched for, with an ellipsis either side.
-                        Text(AttributedString.marked(SearchText.snippet(hit.text, submittedQuery), submittedQuery))
-                            .visionAppFont(15)
-                            .fixedSize(horizontal: false, vertical: true)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if search.searching {
+                    HStack(spacing: 10) {
+                        ProgressView().controlSize(.small)
+                        Text(search.hits.isEmpty ? "Searching…" : "\(search.hits.count) matches so far")
+                            .foregroundStyle(.secondary)
                     }
+                    .padding(.vertical, 12)
+                } else if search.searched && search.hits.isEmpty {
+                    Text("Nothing found")
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 12)
+                }
+                ForEach(search.hits) { hit in
+                    VisionSearchResultRow(hit: hit, query: submittedQuery)
+                        .equatable()
+                    Divider()
+                }
+                if search.searched && !search.searching && !search.hits.isEmpty {
+                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                        .visionAppFont(13)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 12)
                 }
             }
-            if search.searched && !search.searching && !search.hits.isEmpty {
-                Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                    .visionAppFont(13)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+        }
+        .scrollIndicators(.visible)
+    }
+}
+
+private struct VisionSearchResultRow: View, Equatable {
+    let hit: SearchHit
+    let query: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(hit.reference)
+                .visionAppFont(15, bold: true)
+                .foregroundStyle(.primary)
+            if let note = hit.note {
+                Text(note)
+                    .visionAppFont(12)
                     .foregroundStyle(.secondary)
             }
+            Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+                .visionAppFont(15)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 10)
     }
 }
 
 /// Owner 2026-12-04: search in the headset, the same engine the television uses.
+@MainActor
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.visionPanelClose) private var panelClose
     private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
-    @StateObject private var search = BibleSearch()
+    // Hold a stable engine without subscribing the parent/editor to every
+    // progress or result publication. Only VisionSearchResults observes it.
+    @State private var search = BibleSearch()
     @State private var searchPageReady = false
     @State private var draft = VisionSearchDraft()
     @State private var submittedQuery = ""
@@ -493,7 +518,7 @@ struct VisionSearchView: View {
                     // This is a normal page in the right column; the native
                     // text field retains its original query and focus handling.
                     VisionSearchField(draft: draft, submit: run)
-                    List {
+                    VStack(alignment: .leading, spacing: 8) {
                         Picker("Testament", selection: $scope) {
                             ForEach(TestamentScope.allCases) { option in
                                 Text(option.title).tag(option)
@@ -506,9 +531,9 @@ struct VisionSearchView: View {
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
                             .onChange(of: wholeWords) { _, _ in rerun() }
-                        VisionSearchResults(search: search, submittedQuery: submittedQuery)
                     }
-                    .scrollIndicators(.visible)
+                    .padding(.horizontal, 24)
+                    VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
             } else {
                 VisionLoading(message: "Loading…")
@@ -522,7 +547,11 @@ struct VisionSearchView: View {
             guard !Task.isCancelled else { return }
             searchPageReady = true
         }
-        .onDisappear { lastSearch = "" }
+        .onDisappear {
+            // An empty run cancels any previous scan and discards its results.
+            search.run("", books: [])
+            lastSearch = ""
+        }
     }
 
     private func run() {
