@@ -236,9 +236,9 @@ struct ReaderView: View {
 
     // Keep the heading hierarchy smaller than the verses, even when the
     // reader or system font size is increased. The complete subscript stays.
-    private var bookHeaderSize: CGFloat { min(15, max(11, size * 0.9)) }
-    private var chapterHeaderSize: CGFloat { min(13, max(10, size * 0.8)) }
-    private var detailHeaderSize: CGFloat { min(11, max(9, size * 0.72)) }
+    private var bookHeaderSize: CGFloat { min(12, max(10, size * 0.8)) }
+    private var chapterHeaderSize: CGFloat { min(10.5, max(9, size * 0.7)) }
+    private var detailHeaderSize: CGFloat { min(9.5, max(8.5, size * 0.63)) }
 
     /// How much the system Text Size setting stretches the text.
     private var typeScale: CGFloat {
@@ -474,7 +474,7 @@ struct ReaderView: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(announcing ? Color.accentColor.opacity(0.30) : Color.clear)
                 )
-                .padding(.top, 2)
+                .padding(.top, 1)
             // Narration hands the name to the strip as the first verse begins.
             // Manual reading uses the actual bottom edge of the printed label.
             if let stanza = stripStanza {
@@ -482,7 +482,7 @@ struct ReaderView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 3)
+                    .padding(.top, 2)
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
@@ -500,7 +500,7 @@ struct ReaderView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 3)
+                    .padding(.top, 2)
             }
         }
         .dynamicTypeSize(.medium)
