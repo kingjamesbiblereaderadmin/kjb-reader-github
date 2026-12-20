@@ -6,6 +6,18 @@ enum TVStanzaViewport {
         let bottom: Double
     }
 
+    static func manualStep(verse: Int, delta: Int, lastVerse: Int) -> Int {
+        min(max(1, verse + delta), lastVerse)
+    }
+
+    /// Only this range is rendered during manual stanza browsing.
+    static func groupRange(starts: [Int], verse: Int, lastVerse: Int) -> Range<Int>? {
+        guard verse >= 1, verse <= lastVerse,
+              let start = starts.last(where: { $0 <= verse }) else { return nil }
+        let end = starts.first(where: { $0 > start }) ?? (lastVerse + 1)
+        return start..<end
+    }
+
     /// The selected verse chooses a stanza immediately. Only its opener
     /// can request a top anchor; later verses never re-scroll the opener.
     static func manualSelection(starts: [Int], verse: Int) -> (start: Int?, anchor: Int?) {

@@ -21,6 +21,12 @@ struct TVStanzaViewportTests {
         }
 
         for start in starts {
+            for verse in start...(start + 7) {
+                let group = TVStanzaViewport.groupRange(starts: starts, verse: verse, lastVerse: 176)
+                precondition(group == start..<(start + 8))
+                precondition(TVStanzaViewport.manualStep(verse: verse, delta: 1, lastVerse: 176) == min(176, verse + 1))
+                precondition(TVStanzaViewport.manualStep(verse: verse, delta: -1, lastVerse: 176) == max(1, verse - 1))
+            }
             // Manual first-verse focus immediately pins and anchors every
             // stanza, even before the native viewport geometry catches up.
             let opener = TVStanzaViewport.manualSelection(starts: starts, verse: start)

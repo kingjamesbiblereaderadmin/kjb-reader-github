@@ -802,6 +802,8 @@ private struct TVReader: View {
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedVerse: Int?
+    @FocusState private var psalmReadingFocused: Bool
+    @State private var psalmSelectedVerse: Int?
     // The Listen controls get a stable default focus whenever a chapter opens.
     @FocusState private var focusedControl: String?
     @Namespace private var playerFocusScope
@@ -820,6 +822,13 @@ private struct TVReader: View {
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
+    private var isPsalm119: Bool { place.abbr == "PSA" && place.chapter == 119 }
+    private var stanzaStarts: [Int] { verses.filter { $0.h != nil }.map(\.n) }
+    private var manualPsalmGroup: Range<Int>? {
+        guard isPsalm119, !speech.playing, let start = manualStanzaStart else { return nil }
+        return TVStanzaViewport.groupRange(starts: stanzaStarts, verse: start,
+                                            lastVerse: verses.last?.n ?? 176)
+    }
 
     private enum ChapterRow: Identifiable {
         case heading(Verse)
@@ -834,7 +843,10 @@ private struct TVReader: View {
     }
 
     private var chapterRows: [ChapterRow] {
-        verses.flatMap { verse -> [ChapterRow] in
+        if let group = manualPsalmGroup {
+            return verses.filter { group.contains($0.n) }.map { .verse($0) }
+        }
+        return verses.flatMap { verse -> [ChapterRow] in
             if verse.h != nil { return [.heading(verse), .verse(verse)] }
             return [.verse(verse)]
         }
@@ -856,6 +868,7 @@ private struct TVReader: View {
     /// Let the final stanza reach the same top anchor as earlier stanzas,
     /// even when a small font fits all of its verses within one viewport.
     private var stanzaEndPadding: CGFloat {
+        if manualPsalmGroup != nil { return max(30, pageHeight) }
         guard let finalStanza = verses.last(where: { $0.h != nil }),
               let first = rows[finalStanza.n],
               let last = verses.last.flatMap({ rows[$0.n] }),
@@ -867,7 +880,7 @@ private struct TVReader: View {
     @State private var pageHeight: CGFloat = 0
     @State private var pinnedStanzaStart: Int?
     @State private var manualStanzaStart: Int?
-    @State private var manualAnchorGeneration = 0
+    @State private var manualNavigationGeneration = 0
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
@@ -1004,7 +1017,9 @@ private struct TVReader: View {
             focusedBlock = nil
             pinnedStanzaStart = nil
             manualStanzaStart = nil
-            manualAnchorGeneration &+= 1
+            psalmSelectedVerse = nil
+            psalmReadingFocused = false
+            manualNavigationGeneration &+= 1
             rows.removeAll()
             focusedControl = "listen-play"
             let landing = place
@@ -1103,10 +1118,12 @@ private struct TVReader: View {
                 .frame(height: 1)
 
         ScrollViewReader { proxy in
+            psalmRemoteNavigation(proxy) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // The scroll target for the top of the chapter.
-                    Color.clear.frame(height: 1).id("top")
+                    if manualPsalmGroup == nil {
+                        Color.clear.frame(height: 1).id("top")
+                    }
 
                     // Each printed stanza heading is its own scroll item.
                     // Nested heading/verse rows can make ScrollViewReader
@@ -1157,12 +1174,15 @@ private struct TVReader: View {
                             .id("marker")
                     }
                 }
-                .padding(.top, store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30)
+                .padding(.top, manualPsalmGroup != nil ? 0 : (store.front.subscriptText(place.abbr, place.chapter) == nil ? 8 : 30))
                 .padding(.bottom, stanzaEndPadding)
                 .padding(.trailing, 40)
             }
             // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
             // so the room can always see how much is left to scroll.
+            // Reset the scroll surface at every manual stanza boundary.
+            .id(manualPsalmGroup?.lowerBound ?? 0)
+            .scrollDisabled(isPsalm119 && readingCanFocus)
             .scrollIndicators(.visible)
             // Owner 2026-12-04: a verse opened from search is brought into
             // view at once, so the reader lands on it rather than the top.
@@ -1171,7 +1191,9 @@ private struct TVReader: View {
                 focusedBlock = nil
                 pinnedStanzaStart = nil
                 manualStanzaStart = nil
-                manualAnchorGeneration &+= 1
+                psalmSelectedVerse = nil
+                psalmReadingFocused = false
+                manualNavigationGeneration &+= 1
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo("top", anchor: .top)
                 }
@@ -1188,53 +1210,20 @@ private struct TVReader: View {
                 }
             }
             .onAppear {
-                guard !enteredAnotherChapter, let chosen = highlightVerse else { return }
+                guard manualPsalmGroup == nil, !enteredAnotherChapter, let chosen = highlightVerse else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    guard !enteredAnotherChapter else { return }
+                    guard manualPsalmGroup == nil, !enteredAnotherChapter else { return }
                     withAnimation(.easeInOut(duration: 0.25)) {
                         proxy.scrollTo("verse-body-\(chosen)", anchor: .center)
                     }
                 }
             }
-            // A stanza opener changes the strip and starts its top scroll
-            // immediately. Native focus can then reveal the hidden heading
-            // row again; correct only a real gap, once per focus event.
-            .onChange(of: focusedVerse) { _, verse in
-                manualAnchorGeneration &+= 1
-                guard readingCanFocus, let verse else { return }
-                let starts = verses.filter { $0.h != nil }.map(\.n)
-                let navigation = TVStanzaViewport.manualSelection(starts: starts, verse: verse)
-                guard let start = navigation.start else { return }
-                manualStanzaStart = start
-                if let target = navigation.anchor {
-                    scrollStanzaVerse(target, proxy)
-                }
-
-                let generation = manualAnchorGeneration
-                let landing = place
-                // One post-focus alignment check, never a geometry-driven
-                // loop. A newer focus event or Play invalidates this check.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
-                    guard place == landing, readingCanFocus,
-                          manualAnchorGeneration == generation,
-                          focusedVerse == verse, manualStanzaStart == start,
-                          let opener = rows[start], let selected = rows[verse] else { return }
-                    let target = TVStanzaViewport.manualGapCorrection(
-                        start: start, verse: verse,
-                        opener: .init(top: Double(opener.minY), bottom: Double(opener.maxY)),
-                        selected: .init(top: Double(selected.minY), bottom: Double(selected.maxY)),
-                        pageHeight: Double(pageHeight)
-                    )
-                    guard let target else { return }
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { proxy.scrollTo("verse-body-\(target)", anchor: .top) }
-                }
-            }
             .onChange(of: speech.playing) { playing in
                 guard playing else { return }
                 manualStanzaStart = nil
-                manualAnchorGeneration &+= 1
+                psalmSelectedVerse = nil
+                psalmReadingFocused = false
+                manualNavigationGeneration &+= 1
                 guard let verse = speech.current else { return }
                 switch speech.spoken {
                 case .heading, .verse: break
@@ -1328,6 +1317,7 @@ private struct TVReader: View {
                 case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("top", anchor: .top) }
                 default: break
                 }
+            }
             }
         }
         }
@@ -1438,7 +1428,8 @@ private struct TVReader: View {
 
                 playerPanel("Listen") {
                     Button {
-                        let startVerse = focusedVerse
+                        let startVerse = isPsalm119 ? psalmSelectedVerse : focusedVerse
+                        psalmReadingFocused = false
                         focusedVerse = nil
                         focusedBlock = nil
                         focusedControl = "listen-play"
@@ -1551,6 +1542,84 @@ private struct TVReader: View {
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
+    /// One focus surface owns the remote for Psalm 119. Verse rows do not
+    /// initiate competing native focus scrolls; other chapters are unchanged.
+    @ViewBuilder
+    private func psalmRemoteNavigation<Content: View>(
+        _ proxy: ScrollViewProxy, @ViewBuilder content: () -> Content
+    ) -> some View {
+        if isPsalm119 {
+            // Keep the remote focus node alive even when the inner scroll
+            // surface is replaced by the next stanza.
+            ZStack { content() }
+                .contentShape(Rectangle())
+                .focusable(readingCanFocus)
+                .focused($psalmReadingFocused)
+                .focusEffectDisabled()
+                .onChange(of: psalmReadingFocused) { _, focused in
+                    guard focused, readingCanFocus else { return }
+                    if psalmSelectedVerse == nil {
+                        let visible = rows.filter { $0.value.maxY > 0 && $0.value.minY < pageHeight }
+                        let firstVisible = visible.min(by: { $0.value.minY < $1.value.minY })?.key
+                        let initial = speech.active ? (speech.current ?? firstVisible ?? 1)
+                            : ((!enteredAnotherChapter ? highlightVerse : nil) ?? firstVisible ?? 1)
+                        selectPsalmVerse(initial, proxy)
+                    }
+                }
+                .onMoveCommand { direction in
+                    guard psalmReadingFocused, readingCanFocus else { return }
+                    switch direction {
+                    case .left:
+                        psalmReadingFocused = false
+                        focusedControl = "listen-play"
+                    case .up, .down:
+                        let old = psalmSelectedVerse ?? 1
+                        let next = TVStanzaViewport.manualStep(verse: old,
+                            delta: direction == .down ? 1 : -1, lastVerse: verses.last?.n ?? 176)
+                        if next != old { selectPsalmVerse(next, proxy) }
+                    default: break
+                    }
+                }
+        } else {
+            content()
+        }
+    }
+
+    private func selectPsalmVerse(_ verse: Int, _ proxy: ScrollViewProxy) {
+        guard let group = TVStanzaViewport.groupRange(starts: stanzaStarts, verse: verse,
+                                                      lastVerse: verses.last?.n ?? 176) else { return }
+        let changed = manualStanzaStart != group.lowerBound
+        manualNavigationGeneration &+= 1
+        psalmSelectedVerse = verse
+        if changed {
+            // Switch the strip and displayed eight verses together. No
+            // previous group exists in the new scroll surface.
+            manualStanzaStart = group.lowerBound
+            rows.removeAll()
+            if verse == group.lowerBound { return }
+            let generation = manualNavigationGeneration
+            let landing = place
+            DispatchQueue.main.async {
+                guard place == landing, readingCanFocus, psalmReadingFocused,
+                      manualNavigationGeneration == generation, psalmSelectedVerse == verse else { return }
+                scrollStanzaVerse(verse, proxy)
+            }
+            return
+        }
+        if let frame = rows[verse] {
+            if frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
+            scrollStanzaVerse(verse, proxy)
+        } else {
+            let generation = manualNavigationGeneration
+            let landing = place
+            DispatchQueue.main.async {
+                guard place == landing, readingCanFocus, psalmReadingFocused,
+                      manualNavigationGeneration == generation, psalmSelectedVerse == verse else { return }
+                scrollStanzaVerse(verse, proxy)
+            }
+        }
+    }
+
     /// All twenty-two stanza openers use the same transition. Anchor the
     /// verse body, not the ForEach row or its paragraph padding.
     private func scrollStanzaVerse(_ verse: Int, _ proxy: ScrollViewProxy) {
@@ -1595,9 +1664,10 @@ private struct TVReader: View {
             .background(
                 RoundedRectangle(cornerRadius: 8)
                     .fill((speech.playing || arrivingWash) ? Color.clear
-                          : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
+                          : ((isPsalm119 ? psalmReadingFocused && psalmSelectedVerse == verse.n : focusedVerse == verse.n)
+                              ? Color.white.opacity(0.12) : Color.clear))
             )
-            .focusable(readingCanFocus)
+            .focusable(readingCanFocus && !isPsalm119)
             .focused($focusedVerse, equals: verse.n)
             .id("verse-body-\(verse.n)")
             .background(
@@ -1608,7 +1678,7 @@ private struct TVReader: View {
             )
         }
         // The paragraph gap is outside the focus and measured verse bounds.
-        .padding(.top, verse.startsParagraph ? 20 : 0)
+        .padding(.top, verse.startsParagraph && manualPsalmGroup?.lowerBound != verse.n ? 20 : 0)
     }
 
     /// Owner 2026-12-04: the size the reader last chose is honoured here too,
