@@ -22,6 +22,14 @@ struct SearchView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
+        VStack(spacing: 0) {
+            if model.searched && !busy && !model.searching {
+                Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
+                    .kjbFont(10, bold: true)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 3)
+            }
         List {
             TextField("Search the Bible", text: $query)
                 .id("pageTop")
@@ -83,11 +91,7 @@ struct SearchView: View {
                     }
                 }
             }
-            if model.searched && !model.hits.isEmpty {
-                Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
-                    .kjbFont(10)
-                    .foregroundStyle(.secondary)
-            }
+        }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
