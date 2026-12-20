@@ -22,90 +22,99 @@ struct SearchView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-        VStack(spacing: 0) {
-            if model.searched && !busy && !model.searching {
-                Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
-                    .kjbFont(10, bold: true)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 3)
-            }
-        List {
-            TextField("Search the Bible", text: $query)
-                .id("pageTop")
-                .submitLabel(.search)
-                .onSubmit { run() }
-            // Owner 2026-12-04: All, the Old Testament or the New, and whole
-            // words on their own rather than inside longer ones.
-            Picker("Testament", selection: $scope) {
-                ForEach(TestamentScope.allCases) { option in
-                    Text(option.title).tag(option)
-                }
-            }
-            .onChange(of: scope) { _ in rerun() }
-            Toggle("Whole words", isOn: $wholeWords)
-                .onChange(of: wholeWords) { _ in rerun() }
-            // Owner 2026-12-04: the searching box stays where it was, as its
-            // own row in the list, and is now held up on every search.
-            if busy || model.searching {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .tint(Color.orange)
-                    Text("Searching…").foregroundStyle(.secondary)
-                }
-                .id("search-progress-\(busyRun)")
-                .padding(.vertical, 2)
-                .transition(.opacity)
-            } else if model.searched && model.hits.isEmpty {
-                Text("Nothing found").foregroundStyle(.secondary)
-            }
-            ForEach(model.hits) { hit in
-                NavigationLink(value: hit.place) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(hit.reference)
-                            .kjbFont(11, bold: true)
-                            .foregroundStyle(.primary)
-                        // Owner 2026-12-04: a superscription or a colophon is
-                        // named as such, so a result carrying no verse number
-                        // is not read as a verse.
-                        if let note = hit.note {
-                            Text(note)
-                                .kjbFont(9)
-                                .foregroundStyle(.secondary)
+            ScrollView {
+                LazyVStack(spacing: 6, pinnedViews: [.sectionHeaders]) {
+                    TextField("Search the Bible", text: $query)
+                        .id("pageTop")
+                        .submitLabel(.search)
+                        .onSubmit { run() }
+                    // Owner 2026-12-04: All, the Old Testament or the New, and whole
+                    // words on their own rather than inside longer ones.
+                    Picker("Testament", selection: $scope) {
+                        ForEach(TestamentScope.allCases) { option in
+                            Text(option.title).tag(option)
                         }
-                        // Owner 2026-12-04: the searched words stand out in the
-                        // result itself, not only in the verse once opened.
-                        // Owner 2026-12-04: a long verse is shown from around
-                        // the word searched for, with an ellipsis either side,
-                        // so the word itself is never cut off.
-                        // Owner 2026-12-04: the result wraps to its whole
-                        // length, so no part of the verse is clipped.
-                        Text(AttributedString.marked(hit.text, query))
-                            .kjbFont(11)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 6)
-                    .overlay(alignment: .bottom) {
-                        Rectangle().fill(Color.primary.opacity(0.18)).frame(height: 1)
+                    .pickerStyle(.navigationLink)
+                    .onChange(of: scope) { _ in rerun() }
+                    Toggle("Whole words", isOn: $wholeWords)
+                        .onChange(of: wholeWords) { _ in rerun() }
+
+                    // The count starts below Whole words and pins only as the filters scroll away.
+                    Section {
+                        if busy || model.searching {
+                            HStack(spacing: 6) {
+                                ProgressView()
+                                    .tint(Color.orange)
+                                Text("Searching…").foregroundStyle(.secondary)
+                            }
+                            .id("search-progress-\(busyRun)")
+                            .padding(.vertical, 2)
+                            .transition(.opacity)
+                        } else if model.searched && model.hits.isEmpty {
+                            Text("Nothing found").foregroundStyle(.secondary)
+                        }
+                        ForEach(model.hits) { hit in
+                            NavigationLink(value: hit.place) {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(hit.reference)
+                                        .kjbFont(11, bold: true)
+                                        .foregroundStyle(.primary)
+                                    // Owner 2026-12-04: a superscription or a colophon is
+                                    // named as such, so a result carrying no verse number
+                                    // is not read as a verse.
+                                    if let note = hit.note {
+                                        Text(note)
+                                            .kjbFont(9)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    // Owner 2026-12-04: the searched words stand out in the
+                                    // result itself, not only in the verse once opened.
+                                    // Owner 2026-12-04: a long verse is shown from around
+                                    // the word searched for, with an ellipsis either side,
+                                    // so the word itself is never cut off.
+                                    // Owner 2026-12-04: the result wraps to its whole
+                                    // length, so no part of the verse is clipped.
+                                    Text(AttributedString.marked(hit.text, query))
+                                        .kjbFont(11)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 6)
+                                .contentShape(Rectangle())
+                                .overlay(alignment: .bottom) {
+                                    Rectangle().fill(Color.primary.opacity(0.18)).frame(height: 1)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        if model.searched && !busy && !model.searching {
+                            Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
+                                .kjbFont(10, bold: true)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 3)
+                                .background(Color.black)
+                                .accessibilityAddTraits(.isHeader)
+                        }
                     }
                 }
+                .padding(.horizontal, 6)
             }
-        }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        proxy.scrollTo("pageTop", anchor: .top)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            proxy.scrollTo("pageTop", anchor: .top)
+                        }
+                    } label: {
+                        Label("Top", systemImage: "arrow.up")
                     }
-                } label: {
-                    Label("Top", systemImage: "arrow.up")
-                }
-                .accessibilityLabel("Jump to top of search")
+                    .accessibilityLabel("Jump to top of search")
                     .disabled(speech.playing)
+                }
             }
-        }
         }
         .routeTitle(.search)
         // Owner 2026-12-04: the term stays while a result is open in the
