@@ -2172,7 +2172,9 @@ ScrollView {
                     Text("PLAYBACK").kjbFont(17, bold: true).tracking(1.5)
                     Button { continueReading.toggle() } label: {
                         HStack {
-                            Text("Continue to next chapter").kjbFont(18)
+                            Label("Continue to next chapter",
+                                  systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
+                                .kjbFont(18)
                             Spacer(minLength: 12)
                             Text(continueReading ? "On" : "Off").kjbFont(17, bold: true)
                         }
