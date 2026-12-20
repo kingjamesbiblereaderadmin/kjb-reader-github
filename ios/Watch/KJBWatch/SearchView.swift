@@ -20,13 +20,8 @@ struct SearchView: View {
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
-    private struct CountAnchor: PreferenceKey {
-        static var defaultValue: Anchor<CGPoint>? { nil }
-
-        static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
-            value = nextValue() ?? value
-        }
-    }
+    @State private var countPinned = false
+    @State private var countHeight: CGFloat = 0
 
     private var showCount: Bool { model.searched && !busy && !model.searching }
 
@@ -41,96 +36,103 @@ struct SearchView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            List {
-                TextField("Search the Bible", text: $query)
-                    .id("pageTop")
-                    .submitLabel(.search)
-                    .onSubmit { run() }
-                // Owner 2026-12-04: All, the Old Testament or the New, and whole
-                // words on their own rather than inside longer ones.
-                Picker("Testament", selection: $scope) {
-                    ForEach(TestamentScope.allCases) { option in
-                        Text(option.title).tag(option)
-                    }
-                }
-                .onChange(of: scope) { _ in rerun() }
-                Toggle("Whole words", isOn: $wholeWords)
-                    .onChange(of: wholeWords) { _ in rerun() }
-
-                if showCount {
+            let pinned = showCount && countPinned
+            VStack(spacing: 0) {
+                if pinned {
                     resultCount
-                        .opacity(0)
-                        .accessibilityHidden(true)
-                        .listRowBackground(Color.clear)
-                        .anchorPreference(key: CountAnchor.self, value: .top) { $0 }
                 }
 
-                // Owner 2026-12-04: the searching box stays where it was, as its
-                // own row in the list, and is now held up on every search.
-                if busy || model.searching {
-                    HStack(spacing: 6) {
-                        ProgressView()
-                            .tint(Color.orange)
-                        Text("Searching…").foregroundStyle(.secondary)
-                    }
-                    .id("search-progress-\(busyRun)")
-                    .padding(.vertical, 2)
-                    .transition(.opacity)
-                } else if model.searched && model.hits.isEmpty {
-                    Text("Nothing found").foregroundStyle(.secondary)
-                }
-                ForEach(model.hits) { hit in
-                    NavigationLink(value: hit.place) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(hit.reference)
-                                .kjbFont(11, bold: true)
-                                .foregroundStyle(.primary)
-                            // Owner 2026-12-04: a superscription or a colophon is
-                            // named as such, so a result carrying no verse number
-                            // is not read as a verse.
-                            if let note = hit.note {
-                                Text(note)
-                                    .kjbFont(9)
-                                    .foregroundStyle(.secondary)
-                            }
-                            // Owner 2026-12-04: the searched words stand out in the
-                            // result itself, not only in the verse once opened.
-                            // Owner 2026-12-04: a long verse is shown from around
-                            // the word searched for, with an ellipsis either side,
-                            // so the word itself is never cut off.
-                            // Owner 2026-12-04: the result wraps to its whole
-                            // length, so no part of the verse is clipped.
-                            Text(AttributedString.marked(hit.text, query))
-                                .kjbFont(11)
-                                .fixedSize(horizontal: false, vertical: true)
+                List {
+                    TextField("Search the Bible", text: $query)
+                        .id("pageTop")
+                        .submitLabel(.search)
+                        .onSubmit { run() }
+                    // Owner 2026-12-04: All, the Old Testament or the New, and whole
+                    // words on their own rather than inside longer ones.
+                    Picker("Testament", selection: $scope) {
+                        ForEach(TestamentScope.allCases) { option in
+                            Text(option.title).tag(option)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 6)
                     }
-                    .listRowBackground(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.primary.opacity(0.10))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(Color.primary.opacity(0.30), lineWidth: 1)
-                            }
-                    )
-                }
-            }
-            // Only the spacer scrolls. Keep the count pinned even when List
-            // recycles the spacer during a fast Digital Crown scroll.
-            .overlayPreferenceValue(CountAnchor.self) { anchor in
-                if showCount {
-                    GeometryReader { viewport in
-                        let top = viewport.safeAreaInsets.top
-                        let rowY = anchor.map { viewport[$0].y } ?? top
+                    .onChange(of: scope) { _ in rerun() }
+                    Toggle("Whole words", isOn: $wholeWords)
+                        .onChange(of: wholeWords) { _ in rerun() }
+
+                    if showCount {
                         resultCount
-                            .background(Color.black)
-                            .offset(y: max(top, rowY))
+                            .opacity(countPinned ? 0 : 1)
+                            .accessibilityHidden(countPinned)
+                            .listRowBackground(Color.clear)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                                countHeight = height
+                            }
+                            .onGeometryChange(for: Bool.self) { row in
+                                row.frame(in: .named("searchViewport")).minY <= 0
+                            } action: { aboveTop in
+                                countPinned = aboveTop
+                            }
                     }
-                    .clipped()
-                    .allowsHitTesting(false)
+
+                    // Owner 2026-12-04: the searching box stays where it was, as its
+                    // own row in the list, and is now held up on every search.
+                    if busy || model.searching {
+                        HStack(spacing: 6) {
+                            ProgressView()
+                                .tint(Color.orange)
+                            Text("Searching…").foregroundStyle(.secondary)
+                        }
+                        .id("search-progress-\(busyRun)")
+                        .padding(.vertical, 2)
+                        .transition(.opacity)
+                    } else if model.searched && model.hits.isEmpty {
+                        Text("Nothing found").foregroundStyle(.secondary)
+                    }
+                    ForEach(model.hits) { hit in
+                        NavigationLink(value: hit.place) {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(hit.reference)
+                                    .kjbFont(11, bold: true)
+                                    .foregroundStyle(.primary)
+                                // Owner 2026-12-04: a superscription or a colophon is
+                                // named as such, so a result carrying no verse number
+                                // is not read as a verse.
+                                if let note = hit.note {
+                                    Text(note)
+                                        .kjbFont(9)
+                                        .foregroundStyle(.secondary)
+                                }
+                                // Owner 2026-12-04: the searched words stand out in the
+                                // result itself, not only in the verse once opened.
+                                // Owner 2026-12-04: a long verse is shown from around
+                                // the word searched for, with an ellipsis either side,
+                                // so the word itself is never cut off.
+                                // Owner 2026-12-04: the result wraps to its whole
+                                // length, so no part of the verse is clipped.
+                                Text(AttributedString.marked(hit.text, query))
+                                    .kjbFont(11)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 6)
+                        }
+                        .listRowBackground(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Color.primary.opacity(0.10))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .strokeBorder(Color.primary.opacity(0.30), lineWidth: 1)
+                                }
+                        )
+                    }
                 }
+                // Keep the scroll origin stable when the header takes its own
+                // space. Clip the list at the header's bottom edge.
+                .padding(.top, pinned ? -countHeight : 0)
+                .clipped()
+            }
+            .coordinateSpace(name: "searchViewport")
+            .onChange(of: showCount) { _, visible in
+                if !visible { countPinned = false }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
