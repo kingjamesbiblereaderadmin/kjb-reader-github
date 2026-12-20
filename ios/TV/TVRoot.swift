@@ -834,7 +834,7 @@ private struct TVReader: View {
         guard verses.first?.n == 1, verses.first?.h != nil else { return false }
         if speech.active && !speech.paused {
             if case .heading(1) = speech.spoken { return true }
-            if case .verse(1) = speech.spoken { return false }
+            if case .verse = speech.spoken { return false }
         }
         // The verse body is independently measured. Until it reaches the
         // viewport top, the opening heading remains in the printed text.
@@ -1104,6 +1104,7 @@ private struct TVReader: View {
                     // Removing this row during ALEPH used to change the chapter
                     // viewport height and push the verses down when BETH began.
                     .frame(height: stanzaLine + 12)
+                    .animation(.easeInOut(duration: 0.18), value: firstStanzaInText)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -1123,6 +1124,21 @@ private struct TVReader: View {
                 VStack(alignment: .leading, spacing: 18) {
                     // The scroll target for the top of the chapter.
                     Color.clear.frame(height: 1).id("top")
+
+                    // ALEPH must be a separate scroll row, not part of verse 1's
+                    // ForEach row. Otherwise tvOS can align the entire row
+                    // (including the heading) even when asked for verse 1.
+                    if let first = verses.first, first.n == 1, let heading = first.h {
+                        Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .modifier(SpeakingGlow(on: namingNow && speech.spoken == .heading(1)))
+                            // Preserve the scroll geometry, but prevent a second
+                            // visible copy even if scrolling settles late.
+                            .opacity(firstStanzaInText ? 1 : 0)
+                            .accessibilityHidden(!firstStanzaInText)
+                            .id("opening-stanza-heading")
+                    }
 
                     // Each verse takes focus, which is what lets the remote's up
                     // and down arrows move through the chapter and scroll it.
@@ -1252,14 +1268,16 @@ private struct TVReader: View {
                 let landing = place
                 DispatchQueue.main.async {
                     guard place == landing, speech.playing, speech.current == verse else { return }
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        if case .heading(1) = speech.spoken {
-                            proxy.scrollTo("top", anchor: .top)
-                        } else {
-                            proxy.scrollTo(verse, anchor: .top)
+                    if case .heading(1) = speech.spoken {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            proxy.scrollTo("opening-stanza-heading", anchor: .top)
                         }
+                    } else if verse == 1, verses.first?.h != nil {
+                        animateOpeningVerse(proxy)
+                    } else {
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
                     }
                 }
             }
@@ -1278,17 +1296,18 @@ private struct TVReader: View {
                 guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                 readVerse = verse
                 topVerse = verse
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                // The very first name is spoken in the text. The following
-                // verse cue (even though it shares the same verse number)
-                // moves the verse body to the top and docks the name.
-                withTransaction(transaction) {
-                    if case .heading(1) = spoken {
-                        proxy.scrollTo("top", anchor: .top)
-                    } else {
-                        proxy.scrollTo(verse, anchor: .top)
+                // The first spoken name and verse are distinct scroll rows.
+                // Transfer to the docked strip with an animated verse anchor.
+                if case .heading(1) = spoken {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo("opening-stanza-heading", anchor: .top)
                     }
+                } else if verse == 1 {
+                    animateOpeningVerse(proxy)
+                } else {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
                 }
             }
             .onChange(of: speech.current) { verse in
@@ -1296,7 +1315,9 @@ private struct TVReader: View {
                 readVerse = verse
                 // Do not pre-scroll verse 1 past its opening name while that
                 // name is being narrated; the spoken-part observer owns it.
-                if case .heading(1) = speech.spoken { return }
+                // The spoken-part observer exclusively owns the opening
+                // stanza animation, so this observer cannot interrupt it.
+                if verse == 1, verses.first?.h != nil { return }
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
                 // Leave room for one more line so the next cue never starts
                 // clipped at the bottom. Let the scroll view clamp at chapter end.
@@ -1611,16 +1632,31 @@ private struct TVReader: View {
         withTransaction(transaction) { proxy.scrollTo(target, anchor: anchor) }
     }
 
+    private func animateOpeningVerse(_ proxy: ScrollViewProxy) {
+        withAnimation(.easeInOut(duration: 0.28)) {
+            proxy.scrollTo(1, anchor: .top)
+        }
+        let landing = place
+        // Native scrolling can settle on the old row after the transition.
+        // Correct it only while verse 1 is still being narrated.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
+            guard place == landing, speech.playing, speech.spoken == .verse(1),
+                  let row = rows[1], abs(row.minY) > 3 else { return }
+            withAnimation(.easeOut(duration: 0.15)) {
+                proxy.scrollTo(1, anchor: .top)
+            }
+        }
+    }
+
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         return VStack(alignment: .leading, spacing: 0) {
-            if let heading = verse.h {
-                // Keep the printed headings and the independent verse-body
-                // anchors. ALEPH is highlighted here before verse 1 begins.
+            if let heading = verse.h, verse.n != 1 {
+                // Later stanza headings stay printed in their original rows.
+                // The opening stanza is the separate scroll row above.
                 Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .modifier(SpeakingGlow(on: verse.n == 1 && namingNow && speech.spoken == .heading(1)))
                     .padding(.bottom, 12)
             }
             // Only the actual verse takes focus and owns the scroll target.
