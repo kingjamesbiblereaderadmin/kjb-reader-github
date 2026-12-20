@@ -373,34 +373,47 @@ struct VisionTextView: View {
 // The editor owns focus and keystroke updates. The parent only reads the draft
 // when a search is submitted or a filter changes.
 private final class VisionSearchDraft: ObservableObject {
-    @Published var query = ""
+    // Keystrokes belong to the mounted native field, not to an observable
+    // model that can re-render the search panel while focus is being acquired.
+    var query = ""
     @Published var dismissRequest = 0
 }
 
 private struct VisionSearchField: View {
     @ObservedObject var draft: VisionSearchDraft
     let submit: () -> Void
+    @State private var query = ""
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            TextField("Search the Bible", text: Binding(get: { draft.query }, set: { draft.query = $0 }),
-                      prompt: Text("Search the Bible").foregroundStyle(Color.white))
+            TextField("Search the Bible", text: $query)
                 .textFieldStyle(.roundedBorder)
                 .visionAppFont(17)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
                 .focused($focused)
+                // Explicitly focus the genuine native editor on eye/pinch or
+                // tap. A simultaneous gesture preserves the system text input
+                // interaction and does not replace it with a custom keyboard.
+                .simultaneousGesture(TapGesture().onEnded { _ in focused = true })
                 .submitLabel(.search)
-                .onSubmit { focused = false; submit() }
-            Button("Search") {
-                focused = false
-                submit()
-            }
-            .buttonStyle(.bordered)
+                .onSubmit { submitDraft() }
+            Button("Search", action: submitDraft)
+                .buttonStyle(.bordered)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
+        .onAppear { query = draft.query }
+        .onChange(of: query) { _, value in draft.query = value }
         .onChange(of: draft.dismissRequest) { _, _ in focused = false }
         .onDisappear { focused = false }
+    }
+
+    private func submitDraft() {
+        draft.query = query
+        focused = false
+        submit()
     }
 }
 
@@ -466,15 +479,22 @@ struct VisionSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Keep the field at the top of the window above the keyboard
-                // safe area. Scrolling through hits never moves the editor.
-                VisionSearchField(draft: draft, submit: run)
-                if showSearchOptions {
+        // This panel lives in VisionRoot's NavigationStack already. Keeping a
+        // second navigation container around the editor can disrupt the
+        // window's native focus and keyboard presentation.
+        VStack(spacing: 0) {
+            HStack {
+                Text("Search").visionAppFont(24, bold: true)
+                Spacer()
+                Button("Done") { draft.dismissRequest &+= 1; closePanel() }
+                    .buttonStyle(.bordered)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+
+            VisionSearchField(draft: draft, submit: run)
+            if showSearchOptions {
                 List {
-                    // Owner 2026-12-04: All, the Old Testament or the New, and
-                    // whole words on their own rather than inside longer ones.
                     Picker("Testament", selection: $scope) {
                         ForEach(TestamentScope.allCases) { option in
                             Text(option.title).tag(option)
@@ -490,25 +510,16 @@ struct VisionSearchView: View {
                     VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
                 .scrollIndicators(.visible)
-                } else {
-                    Spacer(minLength: 0)
-                }
-            }
-            .task {
-                // Let the native editor mount before constructing the results list.
-                await Task.yield()
-                showSearchOptions = true
-            }
-            .navigationTitle("Search")
-            // Owner 2026-12-04: the term goes with the results, so returning to
-            // a chapter later finds it plain.
-            .onDisappear { lastSearch = "" }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { draft.dismissRequest &+= 1; closePanel() }
-                }
+            } else {
+                Spacer(minLength: 0)
             }
         }
+        .task {
+            // Mount the native editor before the results list.
+            await Task.yield()
+            showSearchOptions = true
+        }
+        .onDisappear { lastSearch = "" }
     }
 
     private func run() {
@@ -591,9 +602,9 @@ struct VisionTestamentView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            titleControls
         ScrollViewReader { proxy in
+        VStack(spacing: 0) {
+            titleControls(proxy)
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
@@ -618,7 +629,7 @@ struct VisionTestamentView: View {
             }
             .scrollIndicators(.visible)
             .onChange(of: speech.spoken) { _, spoken in
-                guard case .frontLine(let index) = spoken else { return }
+                guard !speech.paused, case .frontLine(let index) = spoken else { return }
                 proxy.scrollTo(index)
             }
             .onChange(of: speech.playing) { _, playing in
@@ -645,7 +656,7 @@ struct VisionTestamentView: View {
         .onDisappear { speech.stop() }
     }
 
-    private var titleControls: some View {
+    private func titleControls(_ proxy: ScrollViewProxy) -> some View {
         HStack(spacing: 10) {
             Button {
                 speech.stop()
@@ -660,6 +671,13 @@ struct VisionTestamentView: View {
                 .help("Stop")
             Button { speech.stop(); open(first, false) } label: { barIcon("chevron.right") }
                 .help("Next chapter")
+            Button {
+                if speech.playing { speech.toggle() }
+                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(0, anchor: .top) }
+            } label: { barIcon("arrow.up.to.line") }
+                .help("Jump to Top")
+                .accessibilityLabel("Jump to Top")
+                .disabled(visibleLines.isEmpty)
             Divider().frame(height: 16)
             Button { fontStep = max(-2, fontStep - 1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
@@ -1194,7 +1212,7 @@ struct VisionReader: View {
         // per button, so the bar answers a pinch at once.
         let previous = store.neighbour(of: place, step: -1)
         let next = store.neighbour(of: place, step: 1)
-        return HStack(spacing: 10) {
+        return HStack(spacing: 8) {
             Button { chapters(place.abbr) } label: { barIcon("list.bullet") }
                 .help("Chapters")
                 .hoverEffect(.highlight)
@@ -1264,6 +1282,24 @@ struct VisionReader: View {
                 .help("Next chapter")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.rightArrow, modifiers: .command)
+
+            Button {
+                // Manual navigation pauses rather than discarding the voice's
+                // saved cue. Play can return to that cue when the reader resumes.
+                resumeTask?.cancel()
+                if speech.playing { speech.toggle() }
+                withAnimation(.easeOut(duration: 0.2)) {
+                    if isPsalm119 {
+                        visibleStanza = 1
+                        inlineStanzaVisible = true
+                    }
+                    proxy.scrollTo("chapter-top", anchor: .top)
+                }
+            } label: { barIcon("arrow.up.to.line") }
+                .help("Jump to Top")
+                .accessibilityLabel("Jump to Top")
+                .hoverEffect(.highlight)
+                .disabled(isLoadingChapter || loadedChapterKey != chapterKey)
 
             Divider().frame(height: 16)
 
