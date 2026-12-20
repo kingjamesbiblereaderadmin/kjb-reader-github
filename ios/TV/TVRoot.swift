@@ -2617,7 +2617,6 @@ private struct TVSearchView: View {
     @State private var keyboardVisible = false
     @State private var shiftEnabled = false
     @FocusState private var focusedKey: String?
-    @FocusState private var searchActionFocused: Bool
     @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
@@ -2706,11 +2705,6 @@ private struct TVSearchView: View {
                     .frame(maxWidth: .infinity)
                     .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
                     .focusSection()
-                } else {
-                    Button("Search") { submitSearch() }
-                        .buttonStyle(.bordered)
-                        .focused($searchActionFocused)
-                        .disabled(!canSearch)
                 }
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
@@ -2876,7 +2870,7 @@ private struct TVSearchView: View {
         shiftEnabled = false
         focusedKey = nil
         run()
-        DispatchQueue.main.async { searchActionFocused = true }
+        DispatchQueue.main.async { searchFieldFocused = true }
     }
 
     private func run() {
