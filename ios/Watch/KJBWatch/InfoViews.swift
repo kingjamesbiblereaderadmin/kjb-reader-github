@@ -268,7 +268,7 @@ struct SettingsView: View {
             Section("Reading") {
                 Button { continueOn.toggle() } label: {
                     HStack {
-                        Text("Continue").kjbFont(11, bold: true)
+                        Text("Continue to next chapter").kjbFont(11, bold: true)
                         Spacer()
                         Text(continueOn ? "On" : "Off")
                             .kjbFont(11, bold: true)
@@ -311,6 +311,11 @@ struct SettingsView: View {
                 Text(face.note)
                     .kjbFont(9)
                     .foregroundStyle(.secondary)
+
+                Text(AttributedString.verse("Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;", size: 15 + CGFloat(fontStep) * 2, face: face))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("- Romans 3:25")
+                    .font(face.font(15 + CGFloat(fontStep) * 2))
 
             }
 
