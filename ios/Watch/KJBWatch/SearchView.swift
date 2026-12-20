@@ -14,6 +14,7 @@ struct SearchView: View {
     @State private var busyRun = 0
     @State private var keyboardSearch = false
     @State private var viewportHeight: CGFloat = 0
+    @State private var viewportTop: CGFloat = 0
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
     @AppStorage(Pref.search) private var lastSearch = ""
@@ -28,6 +29,7 @@ struct SearchView: View {
     private var showCount: Bool { model.searched && !busy && !model.searching }
 
     private var showStatus: Bool { busy || model.searching || showCount }
+    private var loadingFromKeyboard: Bool { keyboardSearch && (busy || model.searching) }
 
     private var resultCount: some View {
         Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
@@ -61,14 +63,14 @@ struct SearchView: View {
     var body: some View {
         ScrollViewReader { proxy in
             let pinned = showCount && countPinned
-            let pinThreshold = stripHeight / 2
+            // Keep the trigger independent of the measured strip height to avoid flicker.
+            let pinThreshold = viewportTop + 20
             VStack(spacing: 0) {
                 if pinned {
                     resultCount
-                        .frame(maxWidth: .infinity, minHeight: 18)
-                        .padding(.vertical, 1)
-                        .background(Color.primary.opacity(0.10), in: Capsule())
-                        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.30), lineWidth: 1) }
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 3)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                             stripHeight = height
                         }
@@ -78,7 +80,11 @@ struct SearchView: View {
                     TextField("Search the Bible", text: $query)
                         .id("pageTop")
                         .submitLabel(.search)
-                        .onSubmit { run(fromKeyboard: true) }
+                        .onSubmit {
+                            withTransaction(Transaction(animation: nil)) {
+                                run(fromKeyboard: true)
+                            }
+                        }
                     // Owner 2026-12-04: All, the Old Testament or the New, and whole
                     // words on their own rather than inside longer ones.
                     Picker("Testament", selection: $scope) {
@@ -92,14 +98,12 @@ struct SearchView: View {
 
                     if showStatus {
                         searchStatus
-                            .opacity(pinned ? 0 : 1)
-                            .accessibilityHidden(pinned)
-                            // Centre the loading panel in the available search area.
-                            .frame(minHeight: keyboardSearch && !showCount ? viewportHeight : nil,
-                                   alignment: .center)
+                            .opacity(pinned || loadingFromKeyboard ? 0 : 1)
+                            .accessibilityHidden(pinned || loadingFromKeyboard)
+                            // Keep the scroll target stable while the loading panel is visible.
+                            .frame(minHeight: loadingFromKeyboard ? viewportHeight : nil, alignment: .top)
                             .onGeometryChange(for: Bool.self) { row in
-                                // Hand off when the count reaches the strip's centre.
-                                row.frame(in: .named("searchViewport")).midY <= pinThreshold
+                                row.frame(in: .named("searchViewport")).minY <= pinThreshold
                             } action: { atTop in
                                 countPinned = atTop
                             }
@@ -158,9 +162,31 @@ struct SearchView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 viewportHeight = height
             }
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { inset in
+                viewportTop = inset
+            }
+            // Hide the form immediately, then position the native list behind the panel.
+            .opacity(loadingFromKeyboard ? 0 : 1)
+            .accessibilityHidden(loadingFromKeyboard)
+            .allowsHitTesting(!loadingFromKeyboard)
+            .overlay {
+                if loadingFromKeyboard {
+                    searchStatus
+                        .padding(.horizontal, 8)
+                        .transition(.identity)
+                }
+            }
+            .transaction { transaction in
+                if loadingFromKeyboard {
+                    transaction.animation = nil
+                    transaction.disablesAnimations = true
+                }
+            }
             .onChange(of: busyRun) { _, _ in
                 if keyboardSearch {
-                    proxy.scrollTo("resultsStart", anchor: .top)
+                    withTransaction(Transaction(animation: nil)) {
+                        proxy.scrollTo("resultsStart", anchor: .top)
+                    }
                 }
             }
             .onChange(of: showStatus) { _, visible in
