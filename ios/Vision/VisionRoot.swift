@@ -386,7 +386,7 @@ private struct VisionSearchField: View {
             .frame(minHeight: 48)
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
+                    .strokeBorder(Color.primary.opacity(0.85), lineWidth: 2)
                     .allowsHitTesting(false)
             }
             .padding(.horizontal, 24)
@@ -492,6 +492,7 @@ struct VisionSearchView: View {
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
 
+                    VisionSearchField(submit: run)
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Testament", selection: $scope) {
                             ForEach(TestamentScope.allCases) { option in
@@ -507,10 +508,6 @@ struct VisionSearchView: View {
                             .onChange(of: wholeWords) { _, _ in rerun() }
                     }
                     .padding(.horizontal, 24)
-                    // Keep the options above the native input so the system
-                    // keyboard has a lower text-entry target. visionOS owns
-                    // the floating keyboard's actual spatial placement.
-                    VisionSearchField(submit: run)
                     VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
             } else {
