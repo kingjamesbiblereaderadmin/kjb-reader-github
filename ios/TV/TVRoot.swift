@@ -3057,54 +3057,47 @@ private struct TVWelcome: View {
     ]
 
     var body: some View {
-        VStack(spacing: 22) {
-            GeometryReader { geometry in
-                ScrollView {
-                    VStack(spacing: 34) {
-                        Text("KJB Reader")
-                            .kjbFont(64, bold: true)
-                            .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
-                                                            startPoint: .leading, endPoint: .trailing))
-                            .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
+        GeometryReader { geometry in
+            let compact = geometry.size.height < 760
+            VStack(spacing: compact ? 22 : 34) {
+                Text("KJB Reader")
+                    .kjbFont(compact ? 48 : 64, bold: true)
+                    .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
+                                                    startPoint: .leading, endPoint: .trailing))
+                    .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
 
-                        HStack(alignment: .center, spacing: 64) {
-                            Image("AppIconArt")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 320, height: 320)
-                                .clipShape(RoundedRectangle(cornerRadius: 26))
-                            VStack(alignment: .leading, spacing: 18) {
-                                ForEach(features, id: \.self) { line in
-                                    HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                        Text("•")
-                                            .kjbFont(26)
-                                            .foregroundStyle(.yellow)
-                                        Text(line).kjbFont(26)
-                                    }
-                                }
+                HStack(alignment: .center, spacing: compact ? 40 : 64) {
+                    Image("AppIconArt")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: compact ? 220 : 320, height: compact ? 220 : 320)
+                        .clipShape(RoundedRectangle(cornerRadius: 26))
+                    VStack(alignment: .leading, spacing: compact ? 12 : 18) {
+                        ForEach(features, id: \.self) { line in
+                            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                                Text("•")
+                                    .kjbFont(compact ? 22 : 26)
+                                    .foregroundStyle(.yellow)
+                                Text(line).kjbFont(compact ? 22 : 26)
                             }
                         }
                     }
-                    .padding(.horizontal, 70)
-                    .padding(.vertical, 30)
-                    .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
-                .scrollIndicators(.visible)
-            }
 
-            // Keep the primary action outside the scroll view's focus engine.
-            Button(action: start) {
-                Text("Get Started")
-                    .kjbFont(30, bold: true)
-                    .padding(.horizontal, 46)
-                    .padding(.vertical, 16)
+                Button(action: start) {
+                    Text("Get Started")
+                        .kjbFont(compact ? 26 : 30, bold: true)
+                        .padding(.horizontal, 46)
+                        .padding(.vertical, 16)
+                }
+                .buttonStyle(.card)
+                .focused($ready, equals: true)
+                .prefersDefaultFocus(true, in: welcomeFocusScope)
             }
-            .buttonStyle(.card)
-            .focused($ready, equals: true)
-            .prefersDefaultFocus(true, in: welcomeFocusScope)
-            .padding(.bottom, 44)
+            .padding(.horizontal, compact ? 40 : 70)
+            .padding(.vertical, compact ? 18 : 40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .focusScope(welcomeFocusScope)
         .defaultFocus($ready, true)
         .background(Color.black)
