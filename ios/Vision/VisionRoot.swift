@@ -575,16 +575,14 @@ private struct VisionSearchResults: View {
     let submittedQuery: String
 
     var body: some View {
+        Group {
+            if search.searching {
+                VisionLoading(message: "Searching…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if search.searching {
-                    HStack(spacing: 10) {
-                        ProgressView().controlSize(.small)
-                        Text(search.hits.isEmpty ? "Searching…" : "\(search.hits.count) matches so far")
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 12)
-                } else if search.searched && search.hits.isEmpty {
+                if search.searched && search.hits.isEmpty {
                     Text("Nothing found")
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 12)
@@ -605,6 +603,9 @@ private struct VisionSearchResults: View {
             .padding(.horizontal, 24)
         }
         .scrollIndicators(.visible)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -622,12 +623,22 @@ private struct VisionSearchResultRow: View, Equatable {
                     .visionAppFont(12)
                     .foregroundStyle(.secondary)
             }
-            Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+            Text(AttributedString.marked(hit.text, query))
                 .visionAppFont(15)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 12)
+        .background {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.primary.opacity(0.035))
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(Color.primary.opacity(0.14), lineWidth: 1)
+        }
+        .padding(.vertical, 4)
     }
 }
 
