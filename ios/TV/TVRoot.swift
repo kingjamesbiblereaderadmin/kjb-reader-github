@@ -823,10 +823,22 @@ private struct TVReader: View {
     /// The Hebrew name that owns the verse at the remote's position, or the verse
     /// being read aloud, so the docked head names the stanza in view.
     private var currentStanza: String? {
-        // The first stanza is already named in the docked strip. Later
-        // printed headings remain in the scrollable text, with their own
-        // verse-body anchors moving them above the viewport on entry.
-        activeStanzaStart?.h
+        guard let stanza = activeStanzaStart else { return nil }
+        // At chapter top ALEPH is printed and highlighted in the text first.
+        // Once verse 1 reaches the top, its name belongs to the docked strip.
+        if stanza.n == 1 && firstStanzaInText { return nil }
+        return stanza.h
+    }
+
+    private var firstStanzaInText: Bool {
+        guard verses.first?.n == 1, verses.first?.h != nil else { return false }
+        if speech.active && !speech.paused {
+            if case .heading(1) = speech.spoken { return true }
+            if case .verse(1) = speech.spoken { return false }
+        }
+        // The verse body is independently measured. Until it reaches the
+        // viewport top, the opening heading remains in the printed text.
+        return (rows[1]?.minY ?? .greatestFiniteMagnitude) > 3
     }
 
     /// The exact opening verse for the stanza at the current reading
@@ -1073,8 +1085,8 @@ private struct TVReader: View {
                 // height, so Psalm 119's twenty-two stanzas never rearrange the
                 // head as they change, and a chapter without a heading keeps no
                 // empty gap where the line would be.
-                // The docked name also receives the spoken-heading highlight.
-                // The first stanza has no duplicate printed row at chapter top.
+                // Keep the strip's space fixed while ALEPH is being read in
+                // the text, so revealing its docked name never moves the viewport.
                 if verses.contains(where: { $0.h != nil }) {
                     ZStack {
                         if let stanza = currentStanza {
@@ -1242,7 +1254,13 @@ private struct TVReader: View {
                     guard place == landing, speech.playing, speech.current == verse else { return }
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
-                    withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
+                    withTransaction(transaction) {
+                        if case .heading(1) = speech.spoken {
+                            proxy.scrollTo("top", anchor: .top)
+                        } else {
+                            proxy.scrollTo(verse, anchor: .top)
+                        }
+                    }
                 }
             }
             // The speech controller uses the same verse number for a
@@ -1258,17 +1276,27 @@ private struct TVReader: View {
                 default: return
                 }
                 guard verses.first(where: { $0.n == verse })?.h != nil else { return }
-                // Keep the printed heading in the Bible text. The docked
-                // label follows the viewport and appears only when it scrolls away.
                 readVerse = verse
                 topVerse = verse
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
-                withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
+                // The very first name is spoken in the text. The following
+                // verse cue (even though it shares the same verse number)
+                // moves the verse body to the top and docks the name.
+                withTransaction(transaction) {
+                    if case .heading(1) = spoken {
+                        proxy.scrollTo("top", anchor: .top)
+                    } else {
+                        proxy.scrollTo(verse, anchor: .top)
+                    }
+                }
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, !speech.paused, let verse = verse else { return }
                 readVerse = verse
+                // Do not pre-scroll verse 1 past its opening name while that
+                // name is being narrated; the spoken-part observer owns it.
+                if case .heading(1) = speech.spoken { return }
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
                 // Leave room for one more line so the next cue never starts
                 // clipped at the bottom. Let the scroll view clamp at chapter end.
@@ -1586,14 +1614,13 @@ private struct TVReader: View {
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         return VStack(alignment: .leading, spacing: 0) {
-            if let heading = verse.h, verse.n != 1 {
-                // The opening stanza is displayed in the docked strip only:
-                // at chapter top its printed copy would otherwise be visible
-                // directly beneath the same name. Keep every later heading
-                // and its separate verse anchor for manual and audio scrolling.
+            if let heading = verse.h {
+                // Keep the printed headings and the independent verse-body
+                // anchors. ALEPH is highlighted here before verse 1 begins.
                 Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+                    .modifier(SpeakingGlow(on: verse.n == 1 && namingNow && speech.spoken == .heading(1)))
                     .padding(.bottom, 12)
             }
             // Only the actual verse takes focus and owns the scroll target.
