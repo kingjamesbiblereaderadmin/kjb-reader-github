@@ -796,6 +796,12 @@ private struct TVReader: View {
     @FocusState private var focusedVerse: Int?
     // The Listen controls get a stable default focus whenever a chapter opens.
     @FocusState private var focusedControl: String?
+    @Namespace private var playerFocusScope
+    @Environment(\.resetFocus) private var resetPlayerFocus
+    @State private var automaticFocusLanding: Place?
+    private var readingCanFocus: Bool {
+        automaticFocusLanding == nil && !speech.playing && (!speech.active || speech.paused)
+    }
     /// Owner 2026-12-04: the page is laid out before it is shown, so opening a
     /// chapter never rearranges in front of the reader.
     @State private var laidOut = false
@@ -817,16 +823,9 @@ private struct TVReader: View {
     /// The Hebrew name that owns the verse at the remote's position, or the verse
     /// being read aloud, so the docked head names the stanza in view.
     private var currentStanza: String? {
-        // Owner 2026-12-05: while the chapter is read, the name in the head is
-        // the one the reading has reached. During the announcement it is the
-        // opening stanza, never whatever the remote last rested on, so the head
-        // and the page can never name two stanzas at once.
-        // Owner 2026-12-05: the last verse the voice actually read, so the name
-        // never falls back to verse 1 between parts (the end marker clears
-        // current) and shows the opening stanza over the closing one.
-        // The remembered manual position is authoritative while focus
-        // briefly moves to controls or is cleared during a scroll transition.
-        // focusedVerse is only the initial fallback until the first verse focus.
+        // The docked name identifies the active group. Printed headings are
+        // never removed; anchoring the verse body moves its heading above the
+        // reading viewport when that stanza is reached.
         activeStanzaStart?.h
     }
 
@@ -918,7 +917,14 @@ private struct TVReader: View {
                         // moving chapter. Preserve the player's existing
                         // appearance and colours.
                         .zIndex(2)
+                        .focusScope(playerFocusScope)
                         .focusSection()
+                        .transaction { transaction in
+                            if automaticFocusLanding != nil {
+                                transaction.animation = nil
+                                transaction.disablesAnimations = true
+                            }
+                        }
                     ZStack {
                         chapter
                             .id("\(place.abbr)-\(place.chapter)")
@@ -958,7 +964,13 @@ private struct TVReader: View {
             // Owner 2026-12-05: only if nothing is already speaking. A chapter
             // opened from a title page can be started by both hand-overs, and a
             // second start stops the first and says the chapter again.
+            let landing = place
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                guard place == landing, !testamentPage else { return }
+                focusedVerse = nil
+                focusedBlock = nil
+                resetPlayerFocus(in: playerFocusScope)
+                focusedControl = "listen-play"
                 if !speech.active { listen(from: nil) }
             }
         }
@@ -1000,8 +1012,24 @@ private struct TVReader: View {
             focusedControl = "listen-play"
             let landing = place
             DispatchQueue.main.async {
-                guard place == landing else { return }
+                guard place == landing, !testamentPage else { return }
                 focusedControl = "listen-play"
+            }
+            if automaticFocusLanding == landing {
+                // The focus engine can recalculate after the chapter's fade,
+                // long after the first FocusState assignment. Reset the scoped
+                // player only once after the transition has actually settled.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                    guard place == landing, !testamentPage,
+                          automaticFocusLanding == landing else { return }
+                    focusedVerse = nil
+                    focusedBlock = nil
+                    resetPlayerFocus(in: playerFocusScope)
+                    focusedControl = "listen-play"
+                    automaticFocusLanding = nil
+                }
+            } else {
+                automaticFocusLanding = nil
             }
         }
         .onAppear {
@@ -1025,7 +1053,10 @@ private struct TVReader: View {
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
-         .onDisappear { speech.stop() }
+         .onDisappear {
+             automaticFocusLanding = nil
+             speech.stop()
+         }
     }
 
     private var chapter: some View {
@@ -1098,7 +1129,7 @@ private struct TVReader: View {
                                 RoundedRectangle(cornerRadius: 8)
                                     .fill(focusedBlock == "end" ? Color.white.opacity(0.12) : Color.clear)
                             )
-                            .focusable(!speech.playing)
+                            .focusable(readingCanFocus)
                             .focused($focusedBlock, equals: "end")
                             .modifier(SpeakingGlow(on: speech.spoken == .endLine(0)))
                             // Owner 2026-12-05: the page can find the closing
@@ -1116,7 +1147,7 @@ private struct TVReader: View {
                                 RoundedRectangle(cornerRadius: 8)
                                     .fill(focusedBlock == "marker" ? Color.white.opacity(0.12) : Color.clear)
                             )
-                            .focusable(!speech.playing)
+                            .focusable(readingCanFocus)
                             .focused($focusedBlock, equals: "marker")
                             .modifier(SpeakingGlow(on: speech.spoken == .end))
                             // Owner 2026-12-05: the page can find the closing
@@ -1163,44 +1194,33 @@ private struct TVReader: View {
                     }
                 }
             }
-            // Manual focus is the paused reader's cursor. The scroll target
-            // is the verse text itself, never the preceding printed heading.
+            // Every verse remains focusable only during manual browsing.
+            // Crossing a stanza reveals its first verse at the top; later
+            // focus movements must never pull the preceding stanza back in.
             .onChange(of: focusedVerse) { oldVerse, verse in
                 manualAnchorRequest &+= 1
-                guard !speech.playing, let verse else { return }
+                guard readingCanFocus, let verse else { return }
                 let previousVerse = oldVerse ?? manualVerse ?? topVerse
                 manualVerse = verse
                 let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n
                 let previousStanza = previousVerse.flatMap { old in
                     verses.last(where: { $0.n <= old && $0.h != nil })?.n
                 }
-                let crossesStanza = stanzaStart != nil && stanzaStart != previousStanza
-                let opensStanza = stanzaStart == verse
-                let mustAnchor = crossesStanza || opensStanza
-
-                if !mustAnchor, let frame = rows[verse], pageHeight > 0,
-                   frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-                let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
-                let anchor: UnitPoint = stanzaStart != nil || tallerThanPage ? .top : .center
+                let entersStanza = stanzaStart != nil && (stanzaStart != previousStanza || stanzaStart == verse)
                 let request = manualAnchorRequest
                 let landing = place
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) {
-                    proxy.scrollTo(verse, anchor: anchor)
-                }
+                alignManualVerse(verse, stanzaStart: stanzaStart, entering: entersStanza, proxy: proxy)
 
-                // tvOS can finish its own focus-driven scroll after our first
-                // alignment. Reassert a stanza boundary once, after it settles,
-                // but never move an older focus target after another remote press.
-                if mustAnchor {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-                        guard place == landing, !speech.playing,
-                              focusedVerse == verse, manualAnchorRequest == request else { return }
-                        if let frame = rows[verse], abs(frame.minY) <= 3 { return }
-                        var settled = Transaction()
-                        settled.disablesAnimations = true
-                        withTransaction(settled) { proxy.scrollTo(verse, anchor: .top) }
+                // Native focus scrolling can continue after a verse becomes
+                // selected. Check ALL movements in a stanza, not just entry
+                // into a new group, after both the focus and scroll settle.
+                if let stanzaStart {
+                    for delay in [0.18, 0.38] {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                            guard place == landing, readingCanFocus,
+                                  focusedVerse == verse, manualAnchorRequest == request else { return }
+                            alignManualVerse(verse, stanzaStart: stanzaStart, entering: entersStanza, proxy: proxy)
+                        }
                     }
                 }
             }
@@ -1528,20 +1548,53 @@ private struct TVReader: View {
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
+    /// Keep the start of the active stanza at or above the viewport's top.
+    /// When later verses cannot fit beneath that anchor, anchor the selected
+    /// verse instead. The earlier group must never return on a downward press.
+    private func alignManualVerse(_ verse: Int, stanzaStart: Int?, entering: Bool,
+                                  proxy: ScrollViewProxy) {
+        let frame = rows[verse]
+        let fullyVisible = frame.map {
+            pageHeight > 0 && $0.minY >= -1 && $0.maxY <= pageHeight + 1
+        } ?? false
+
+        var target = verse
+        var anchor: UnitPoint = .top
+        if let stanzaStart {
+            let start = rows[stanzaStart]
+            let previousGroupVisible = start.map { $0.minY > 3 } ?? false
+            let openerFits = frame.flatMap { selected in
+                start.map { first in pageHeight > 0 && selected.maxY - first.minY <= pageHeight + 1 }
+            } ?? false
+            if entering || previousGroupVisible {
+                target = verse == stanzaStart || openerFits ? stanzaStart : verse
+            } else if fullyVisible {
+                return
+            } else if let frame, frame.height > pageHeight,
+                      abs(frame.minY) <= 3 {
+                return
+            }
+        } else {
+            if fullyVisible { return }
+            anchor = (frame?.height ?? 0) > pageHeight ? .top : .center
+        }
+        if anchor == .top, let targetFrame = rows[target], abs(targetFrame.minY) <= 3 { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { proxy.scrollTo(target, anchor: anchor) }
+    }
+
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
-        let docked = verse.n == activeStanzaStart?.n
         return VStack(alignment: .leading, spacing: 0) {
             if let heading = verse.h {
-                // A docked name is invisible in the scrolling text, but retains
-                // its layout footprint. Removing/inserting it used to move the
-                // focus targets and invalidate the anchors at each new stanza.
+                // Always keep the printed stanza heading. Its verse body is
+                // the separate top anchor, so the heading naturally scrolls
+                // above the viewport when entering its group.
                 Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 12)
-                    .opacity(docked ? 0 : 1)
-                    .accessibilityHidden(docked)
             }
             // Only the actual verse takes focus and owns the scroll target.
             // Its position is independent of whether the stanza name is docked.
@@ -1562,7 +1615,7 @@ private struct TVReader: View {
                     .fill((speech.playing || arrivingWash) ? Color.clear
                           : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
             )
-            .focusable(!speech.playing)
+            .focusable(readingCanFocus)
             .focused($focusedVerse, equals: verse.n)
             .id(verse.n)
             .background(
@@ -1660,6 +1713,10 @@ private struct TVReader: View {
             }
             guard let next = store.neighbour(of: place, step: 1) else { return }
             let sameBook = next.abbr == place.abbr
+            automaticFocusLanding = next
+            focusedVerse = nil
+            focusedBlock = nil
+            focusedControl = "listen-play"
             transitionEdge = .trailing
             withAnimation(.easeInOut(duration: 0.35)) {
                 place = next
