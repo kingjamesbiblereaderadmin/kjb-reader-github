@@ -269,14 +269,16 @@ struct SettingsView: View {
                 Button { continueOn.toggle() } label: {
                     HStack {
                         Text("Continue to next chapter").kjbFont(11, bold: true)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer()
                         Text(continueOn ? "On" : "Off")
+                            .fixedSize()
                             .kjbFont(11, bold: true)
                             .foregroundStyle(continueOn ? Color.green : Color.secondary)
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Continue into the next chapter, \(continueOn ? "on" : "off")")
+                .accessibilityLabel("Continue to next chapter, \(continueOn ? "on" : "off")")
             }
             .id("pageTop")
 
@@ -312,10 +314,15 @@ struct SettingsView: View {
                     .kjbFont(9)
                     .foregroundStyle(.secondary)
 
-                Text(AttributedString.verse("Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;", size: 15 + CGFloat(fontStep) * 2, face: face))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("- Romans 3:25")
-                    .font(face.font(15 + CGFloat(fontStep) * 2))
+                VStack(alignment: .leading, spacing: 4) {
+                    let sampleSize = 15 + CGFloat(fontStep) * 2
+                    Text(AttributedString.verse("Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;", size: sampleSize, face: face))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("- Romans 3:25")
+                        .font(face.font(sampleSize))
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
 
             }
 
