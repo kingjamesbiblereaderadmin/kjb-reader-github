@@ -111,7 +111,6 @@ struct TVRoot: View {
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
-    @State private var contentsPosition: TVFocus?
     @State private var lastHomeFocus: TVFocus = .page(.gospel)
     /// Owner 2026-12-04: true when a title page is reading on into a chapter.
     @State private var autoPlayChapter = false
@@ -180,7 +179,7 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, scrollPosition: $contentsPosition, open: { item in
+                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, open: { item in
                         lastPage = item
                         lastHomeFocus = .page(item)
                         if case .testament = item {
@@ -378,7 +377,6 @@ private struct TVBookList: View {
     let selectedPage: TVPage?
     let activePage: TVPage?
     var focus: FocusState<TVFocus?>.Binding
-    @Binding var scrollPosition: TVFocus?
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     @State private var dockedHeader: TVMenuHeaderViewport.Docked?
@@ -395,6 +393,8 @@ private struct TVBookList: View {
             let headerHeight = min(42, max(32, geometry.size.height * 0.041)) * readerScale
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
+            // Leave the mounted scroll view at its current offset. Binding a
+            // row ID here can realign it as focus moves among visible rows.
             ScrollView {
                 VStack(alignment: .leading, spacing: rowGap) {
                     measuredSectionHeader(.menu, height: headerHeight)
@@ -408,11 +408,11 @@ private struct TVBookList: View {
                                 Label(item.title, systemImage: item.icon)
                                     .kjbFont(18)
                                 Spacer(minLength: 0)
-                                if isActive {
-                                    Image(systemName: "chevron.right")
-                                        .kjbFont(12, bold: true)
-                                        .foregroundStyle(Color.black)
-                                }
+                                Image(systemName: "chevron.right")
+                                    .kjbFont(12, bold: true)
+                                    .foregroundStyle(Color.black)
+                                    .opacity(isActive ? 1 : 0)
+                                    .accessibilityHidden(true)
                             }
                             .foregroundStyle(isActive ? Color.black : Color.primary)
                             .padding(.horizontal, 8)
@@ -450,14 +450,12 @@ private struct TVBookList: View {
                         row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                     }
                 }
-                .scrollTargetLayout()
                 // Horizontal and bottom insets belong to the list; top breathing room
                 // is part of each section header so it remains present while pinned.
                 .padding(.horizontal, 8)
                 .padding(.top, 18)
                 .padding(.bottom, 40)
             }
-            .scrollPosition(id: $scrollPosition)
             .coordinateSpace(name: "tvContentsScroll")
             .onPreferenceChange(TVMenuHeaderTops.self) { tops in
                 let next = TVMenuHeaderViewport.docked(
@@ -479,8 +477,6 @@ private struct TVBookList: View {
             .padding(.top, 12)
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            // Retain the visible row identity across full-screen reader visits.
-            // Native focus continues to reveal rows without forced recentering.
         }
         .frame(maxHeight: .infinity)
     }
@@ -559,10 +555,10 @@ private struct TVBookList: View {
                     .kjbFont(18)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if selected == b.abbr {
-                    Image(systemName: "chevron.right")
-                        .kjbFont(14, bold: true)
-                }
+                Image(systemName: "chevron.right")
+                    .kjbFont(14, bold: true)
+                    .opacity(selected == b.abbr ? 1 : 0)
+                    .accessibilityHidden(true)
             }
             .foregroundStyle(isFocused ? Color.black : Color.primary)
             .padding(.horizontal, 8)
