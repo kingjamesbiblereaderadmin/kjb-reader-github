@@ -127,7 +127,7 @@ struct VisionRoot: View {
                 .frame(width: 280)
                 Divider()
                 Group {
-                    if page == nil || page == .search {
+                    if page == nil {
                     Group {
                     if let book, openingBook == book.abbr {
                         VisionLoading(message: "Loading \(book.name) chapters…")
@@ -184,7 +184,14 @@ struct VisionRoot: View {
                     } else if let item = page {
                         Group {
                             switch item {
-                            case .search: EmptyView() // Presented in its own native sheet below.
+                            case .search: VisionSearchView { picked in
+                                withTransaction(Transaction(animation: nil)) {
+                                    page = nil
+                                    book = nil
+                                    testament = nil
+                                    place = picked
+                                }
+                            }
                             case .gospel: VisionGospelView()
                             case .resources: VisionResourcesView()
                             case .about: VisionAboutView()
@@ -208,29 +215,6 @@ struct VisionRoot: View {
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
-        // Restore the Dec 19 search presentation independently of the other
-        // menu pages. The search editor gets the native sheet's focus scope.
-        .opacity(page == .search ? 0 : 1)
-        .allowsHitTesting(page != .search)
-        .accessibilityHidden(page == .search)
-        .sheet(isPresented: Binding(
-            get: { page == .search },
-            set: { presented in
-                if !presented, page == .search { page = nil }
-            }
-        )) {
-            VisionSearchView { picked in
-                withTransaction(Transaction(animation: nil)) {
-                    page = nil
-                    book = nil
-                    testament = nil
-                    place = picked
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(uiColor: .systemBackground))
-            .presentationBackground(Color(uiColor: .systemBackground))
-        }
 
     }
 }
@@ -471,6 +455,8 @@ private struct VisionSearchResults: View {
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @StateObject private var search = BibleSearch()
     @State private var searchPageReady = false
     @State private var draft = VisionSearchDraft()
@@ -485,54 +471,54 @@ struct VisionSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        NavigationStack {
-            Group {
+        Group {
             if searchPageReady {
-            VStack(spacing: 0) {
-                // Keep the field at the top of the window above the keyboard
-                // safe area. Scrolling through hits never moves the editor.
-                VisionSearchField(draft: draft, submit: run)
-                List {
-                    // Owner 2026-12-04: All, the Old Testament or the New, and
-                    // whole words on their own rather than inside longer ones.
-                    Picker("Testament", selection: $scope) {
-                        ForEach(TestamentScope.allCases) { option in
-                            Text(option.title).tag(option)
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Search").visionAppFont(24, bold: true)
+                        Spacer()
+                        Button("Done") {
+                            draft.dismissRequest &+= 1
+                            closePanel()
                         }
+                        .buttonStyle(.bordered)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(minHeight: 44)
-                    .onChange(of: scope) { _, _ in rerun() }
-                    Toggle("Whole words", isOn: $wholeWords)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                        .onChange(of: wholeWords) { _, _ in rerun() }
-                    VisionSearchResults(search: search, submittedQuery: submittedQuery)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
+
+                    // This is a normal page in the right column; the native
+                    // text field retains its original query and focus handling.
+                    VisionSearchField(draft: draft, submit: run)
+                    List {
+                        Picker("Testament", selection: $scope) {
+                            ForEach(TestamentScope.allCases) { option in
+                                Text(option.title).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(minHeight: 44)
+                        .onChange(of: scope) { _, _ in rerun() }
+                        Toggle("Whole words", isOn: $wholeWords)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .onChange(of: wholeWords) { _, _ in rerun() }
+                        VisionSearchResults(search: search, submittedQuery: submittedQuery)
+                    }
+                    .scrollIndicators(.visible)
                 }
-                .scrollIndicators(.visible)
-            }
             } else {
                 VisionLoading(message: "Loading…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .task {
-                do { try await Task.sleep(for: .milliseconds(120)) }
-                catch { return }
-                guard !Task.isCancelled else { return }
-                searchPageReady = true
-            }
-            .navigationTitle("Search")
-            // Owner 2026-12-04: the term goes with the results, so returning to
-            // a chapter later finds it plain.
-            .onDisappear { lastSearch = "" }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { draft.dismissRequest &+= 1; dismiss() }
-                }
-            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task {
+            do { try await Task.sleep(for: .milliseconds(120)) }
+            catch { return }
+            guard !Task.isCancelled else { return }
+            searchPageReady = true
+        }
+        .onDisappear { lastSearch = "" }
     }
 
     private func run() {
