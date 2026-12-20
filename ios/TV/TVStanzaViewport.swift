@@ -9,15 +9,31 @@ enum TVStanzaViewport {
 
         // Only verse bodies determine the first visible verse. The printed
         // heading is a separate row and must not be mistaken for a verse.
-        let visible = frames.filter {
-            $0.key > 0 && $0.value.maxY > 0
-                && (pageHeight <= 0 || $0.value.minY < pageHeight)
+        // Explicitly typed, single-pass selection avoids the Swift/Foundation
+        // Predicate filter overload and expensive chained type inference.
+        var crossingVerse: Int?
+        var crossingTop: CGFloat = -CGFloat.infinity
+        var visibleVerse: Int?
+        var visibleTop: CGFloat = CGFloat.infinity
+
+        for (number, frame) in frames {
+            guard number > 0, frame.maxY > 0 else { continue }
+            if pageHeight > 0 && frame.minY >= pageHeight { continue }
+
+            let top: CGFloat = frame.minY
+            if top <= 0 && top > crossingTop {
+                crossingTop = top
+                crossingVerse = number
+            }
+            if top < visibleTop {
+                visibleTop = top
+                visibleVerse = number
+            }
         }
-        let crossing = visible.filter { $0.value.minY <= 0 }
-        let top = crossing.max(by: { $0.value.minY < $1.value.minY })?.key
-            ?? visible.min(by: { $0.value.minY < $1.value.minY })?.key
-        guard let top, let start = starts.last(where: { $0 <= top }),
-              let heading = frames[-start] else {
+
+        guard let topVerse: Int = crossingVerse ?? visibleVerse,
+              let start: Int = starts.last(where: { $0 <= topVerse }),
+              let heading: CGRect = frames[-start] else {
             // A transient empty/incomplete layout must not bring ALEPH back.
             return previous
         }
