@@ -101,9 +101,6 @@ struct TVRoot: View {
     @Environment(\.readerScale) private var readerScale
     @State private var book: BookInfo?
     @State private var selectedChapter = 1
-    // The explicit Main Menu command is different from moving left out of
-    // the chapter grid; only the former may jump to the menu rows.
-    @State private var chapterMenuRequested = false
     @State private var open: Place?
     @State private var page: TVPage?
     @State private var sidePage: TVPage?
@@ -153,11 +150,10 @@ struct TVRoot: View {
     }
 
     private func showChapterMenu() {
-        switch focus {
-        case .chapter?, .menu?: chapterMenuRequested = true
-        default: break
-        }
-        focus = .page(.gospel)
+        // Return to the book that opened this picker, not to Gospel at the
+        // top of the contents. The mounted list keeps its scroll position.
+        if let book { land(.book(book.abbr)) }
+        else { land(lastPage.map { .page($0) }) }
     }
 
     var body: some View {
@@ -310,10 +306,6 @@ struct TVRoot: View {
             land(lastPage.map { .page($0) })
         }
         .onChange(of: focus) { previous, target in
-            if chapterMenuRequested {
-                chapterMenuRequested = false
-                return
-            }
             guard sidePage == nil, page == nil, open == nil, let book else { return }
             switch previous {
             case .chapter?, .menu?: break
@@ -385,7 +377,6 @@ private struct TVBookList: View {
     var body: some View {
         // Keep the eager rows and native directional focus. The sticky
         // header is a separate, noninteractive visual layer.
-        ScrollViewReader { proxy in
         GeometryReader { geometry in
             // Keep individual rows compact with modest breathing room. The larger
             // separation belongs between the Menu, Old Testament and New Testament sections.
@@ -492,27 +483,11 @@ private struct TVBookList: View {
             .padding(.top, 12)
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            .onAppear {
-                if activePage == nil, let selected {
-                    proxy.scrollTo(TVFocus.book(selected), anchor: .center)
-                }
-            }
-            .onChange(of: focus.wrappedValue) { previous, target in
-                guard activePage == nil, let selected else { return }
-                if case .chapter? = target {
-                    // Retain the book's position while navigating the grid.
-                    // Do not re-centre for every chapter-to-chapter movement.
-                    if case .chapter? = previous { return }
-                    proxy.scrollTo(TVFocus.book(selected), anchor: .center)
-                } else if target == .book(selected) {
-                    proxy.scrollTo(TVFocus.book(selected), anchor: .center)
-                }
-            }
-            // Let the native tvOS focus engine handle directional input once.
-
+            // No programmatic recentering when focus crosses to/from the
+            // chapter picker. This view remains mounted, so its scroll offset
+            // is preserved. Native focus scrolls only when a row needs revealing.
         }
         .frame(maxHeight: .infinity)
-        }
     }
 
     private func measuredSectionHeader(_ section: TVMenuSection, height: CGFloat) -> some View {
@@ -692,8 +667,8 @@ private struct TVChapterPicker: View {
         // Leave horizontal navigation to tvOS so Left first moves between
         // chapter buttons. The book list is reached only when focus naturally
         // crosses the chapter column boundary.
-        // Owner 2026-12-04: the remote's Menu button steps back to the menu
-        // rows rather than closing the app.
+        // The remote's Menu button returns to the selected book in the
+        // contents rather than jumping to the start of the menu.
         .onExitCommand(perform: showMenu)
     }
 }
