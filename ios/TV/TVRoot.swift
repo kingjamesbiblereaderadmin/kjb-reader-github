@@ -2151,13 +2151,6 @@ private struct TVTextSettingsView: View {
 
     @EnvironmentObject var store: BibleStore
 
-    /// Owner 2026-12-04: the verses the gospel turns on, each passage under its
-    /// own reference, with Romans 3:25 beneath the Corinthians verses.
-    private var samples: [(String, [Verse])] {
-        [("1 Corinthians 15:1-4", store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }),
-         ("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
-    }
-
     private var sampleSize: CGFloat { 22 * readerScale }
 
     var body: some View {
@@ -2187,21 +2180,7 @@ ScrollView {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
 
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(group.0)
-                                .kjbFont(14, bold: true)
-                                .foregroundStyle(.primary)
-                            ForEach(group.1) { verse in
-                                AttributedString.numberedVerse(verse, size: sampleSize,
-                                                               numberSize: sampleSize * 0.66,
-                                                               face: face)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-                }
+                ReaderSettingsPreview(size: sampleSize, face: face)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
                 .modifier(TVMenuFocusStyle(isFocused: focusedSample))
@@ -3106,7 +3085,9 @@ private struct TVSearchView: View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         return Button(action: action) {
             Text(title)
-                .font(.system(size: 24, weight: .medium))
+                .font(readerFace.font(24))
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
                 .foregroundStyle(focused || selected ? Color.black : Color.white)
                 .frame(width: width, height: 48)
                 .background {

@@ -77,7 +77,7 @@ struct TitlePageView: View {
                 case .testament(let key):
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
                         Text(line)
-                            .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
+                            .kjbFont(line.count > 14 ? 11 : 14)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .background(
@@ -92,7 +92,7 @@ struct TitlePageView: View {
                 case .book(let abbr):
                     if let book = store.book(abbr) {
                         Text(book.ot ? "Old Testament" : "New Testament")
-                            .font(.system(size: 9))
+                            .kjbFont(9)
                             .tracking(2)
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
@@ -106,7 +106,7 @@ struct TitlePageView: View {
                             .background(speech.spoken == .frontLine(1) ? Color.accentColor.opacity(0.30) : Color.clear)
                             .id(1)
                         Text("\(book.chapters) \(book.chapters == 1 ? "Chapter" : "Chapters")")
-                            .font(.system(size: 11))
+                            .kjbFont(11)
                             .foregroundStyle(.secondary)
                             .background(speech.spoken == .frontLine(2) ? Color.accentColor.opacity(0.30) : Color.clear)
                             .id(2)
@@ -139,14 +139,14 @@ struct TitlePageView: View {
             if target == .testament("new") {
                 NavigationLink(value: Place(abbr: "MAL", chapter: 4)) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 12))
+                        .kjbFont(12)
                 }
                 .accessibilityLabel("Previous: Malachi 4")
             }
             Button { readPage() } label: {
                 Label(speech.playing ? "Pause" : "Listen",
                       systemImage: speech.playing ? "pause.fill" : "play.fill")
-                    .font(.system(size: 12))
+                    .kjbFont(12)
             }
             if let first = firstChapter {
                 Button {
@@ -165,9 +165,9 @@ struct TitlePageView: View {
                 } label: {
                     if case .testament = target {
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 12))
+                            .kjbFont(12)
                     } else {
-                        Text("Continue").font(.system(size: 12))
+                        Text("Continue").kjbFont(12)
                     }
                 }
                 .buttonStyle(.plain)

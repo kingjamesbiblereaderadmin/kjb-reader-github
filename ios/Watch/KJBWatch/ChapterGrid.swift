@@ -34,6 +34,8 @@ struct ChapterGrid: View {
                             NavigationLink(value: Place(abbr: book.abbr, chapter: chapter)) {
                                 Text("\(chapter)")
                                     .kjbFont(13, bold: true)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.65)
                                     .foregroundStyle(.primary)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 38)

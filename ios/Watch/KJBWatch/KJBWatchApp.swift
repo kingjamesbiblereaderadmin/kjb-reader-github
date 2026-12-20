@@ -18,6 +18,7 @@ struct KJBWatchApp: App {
                 .environmentObject(nav)
                 .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
                 .environment(\.readerScale, ReaderType.scale(fontStep))
+                .font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved).font(16 * ReaderType.scale(fontStep)))
         }
     }
 }

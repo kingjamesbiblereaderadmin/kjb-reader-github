@@ -41,7 +41,10 @@ struct VisionRoot: View {
 
     private func navigationLabel(_ title: String, loading: Bool) -> some View {
         HStack {
-            Text(title).lineLimit(1)
+            Text(title)
+                .visionAppFont(17)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             if loading {
                 ProgressView().controlSize(.small).accessibilityLabel("Loading")
@@ -69,7 +72,7 @@ struct VisionRoot: View {
                 VStack(spacing: 0) {
                     List {
                         // Keep menu actions above the books so they are found first.
-                        Section("Menu") {
+                        Section {
                             Button { openMenu(.gospel) } label: {
                                 navigationLabel("Gospel", loading: openingPage == .gospel)
                             }
@@ -90,26 +93,32 @@ struct VisionRoot: View {
                                 navigationLabel("Settings", loading: openingPage == .settings)
                             }
                             .keyboardShortcut(",", modifiers: .command)
+                        } header: {
+                            Text("Menu").visionAppFont(15, bold: true)
                         }
-                        Section("Old Testament") {
+                        Section {
                             Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
-                                Text("Title Page")
+                                Text("Title Page").visionAppFont(17)
                             }
                             ForEach(store.books.filter { $0.ot }) { b in
                                 Button { chooseBook(b) } label: {
                                     navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
                             }
+                        } header: {
+                            Text("Old Testament").visionAppFont(15, bold: true)
                         }
-                        Section("New Testament") {
+                        Section {
                             Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
-                                Text("Title Page")
+                                Text("Title Page").visionAppFont(17)
                             }
                             ForEach(store.books.filter { !$0.ot }) { b in
                                 Button { chooseBook(b) } label: {
                                     navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
                             }
+                        } header: {
+                            Text("New Testament").visionAppFont(15, bold: true)
                         }
                     }
                     .scrollIndicators(.visible)
@@ -268,7 +277,6 @@ struct VisionSettingsView: View {
     @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private let sample = "Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;"
 
     var body: some View {
         ScrollView {
@@ -309,7 +317,7 @@ struct VisionSettingsView: View {
                                         if selected {
                                             Label("Selected", systemImage: "checkmark.circle.fill")
                                                 .labelStyle(.titleAndIcon)
-                                                .font(.system(size: 15, weight: .semibold))
+                                                .visionAppFont(15, bold: true)
                                                 .padding(.horizontal, 10)
                                                 .padding(.vertical, 5)
                                                 .background(Color.primary.opacity(0.14), in: Capsule())
@@ -358,19 +366,27 @@ struct VisionSettingsView: View {
                 }
                 .modifier(VisionSettingsGroup())
 
-                Toggle(isOn: $continueOn) {
-                    Label("Continue to next chapter", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
-                        .visionAppFont(20, bold: true)
-                }
+                Button { continueOn.toggle() } label: {
+                    HStack(spacing: 12) {
+                        Label("Continue to next chapter", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                            .visionAppFont(20, bold: true)
+                        Spacer(minLength: 12)
+                        Text(continueOn ? "On" : "Off")
+                            .visionAppFont(17, bold: true)
+                        Image(systemName: continueOn ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 22))
+                            .foregroundStyle(continueOn ? Color.accentColor : Color.secondary)
+                    }
                     .modifier(VisionSettingsGroup())
+                    .visionTap()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Continue to next chapter")
+                .accessibilityValue(continueOn ? "On" : "Off")
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Preview").visionAppFont(20, bold: true)
-                    Text(AttributedString.verse(sample, size: 20 * ReaderType.scale(fontStep), face: face))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("- Romans 3:25")
-                        .font(face.font(20 * ReaderType.scale(fontStep)))
-                        .foregroundStyle(.secondary)
+                    ReaderSettingsPreview(size: 20 * ReaderType.scale(fontStep), face: face)
                 }
                 .modifier(VisionSettingsGroup())
             }
@@ -440,6 +456,7 @@ private struct VisionSearchField: View {
 /// and beneath the filters. No native text focus is created in this mode.
 private struct VisionSearchKeyboard: View {
     @ObservedObject var draft: VisionSearchDraft
+    @Environment(\.readerFace) private var readerFace
     let submit: () -> Void
     let hide: () -> Void
     let size: CGSize
@@ -528,7 +545,9 @@ private struct VisionSearchKeyboard: View {
                 .accessibilityLabel("Hide keyboard")
             }
         }
-        .font(.system(size: actionFont, weight: .medium))
+        .font(readerFace.font(actionFont))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .padding(CGFloat(layout.padding))
         .frame(width: size.width, height: size.height)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
@@ -554,7 +573,9 @@ private struct VisionSearchKeyboard: View {
             if uppercase && !symbols { uppercase = false }
         } label: {
             Text(character)
-                .font(.system(size: keyFont, weight: .medium))
+                .font(readerFace.font(keyFont))
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
                 .frame(maxWidth: .infinity)
                 .frame(height: keyHeight)
         }
@@ -991,7 +1012,12 @@ struct VisionChapterPicker: View {
                     .frame(maxWidth: .infinity)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
-                        Button("\(chapter)") { open(Place(abbr: book.abbr, chapter: chapter)) }
+                        Button { open(Place(abbr: book.abbr, chapter: chapter)) } label: {
+                            Text("\(chapter)")
+                                .visionAppFont(17, bold: true)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
                             .buttonStyle(.bordered)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .contentShape(Rectangle())
@@ -1004,7 +1030,7 @@ struct VisionChapterPicker: View {
         .navigationTitle(book.name)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { close() } label: { Label("Back to reading", systemImage: "chevron.left") }
+                Button { close() } label: { Label("Back to reading", systemImage: "chevron.left").visionAppFont(17) }
             }
         }
     }

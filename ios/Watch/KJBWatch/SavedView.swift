@@ -12,7 +12,7 @@ struct SavedView: View {
             Section {
             if store.saved.isEmpty {
                 Text("Saved verses appear here with their highlight colours.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .kjbFont(11).foregroundStyle(.secondary)
             }
             ForEach(store.saved) { item in
                 NavigationLink(value: Place(abbr: item.abbr, chapter: item.chapter, verse: item.verse)) {
@@ -27,7 +27,7 @@ struct SavedView: View {
                                 .overlay(Circle().strokeBorder(item.mark == nil ? Color.secondary.opacity(0.5) : Color.clear))
                                 .frame(width: 9, height: 9)
                             Text(store.reference(item.abbr, item.chapter, item.verse))
-                                .font(.footnote.weight(.semibold)).foregroundColor(.red)
+                                .kjbFont(11, bold: true).foregroundColor(.red)
                         }
                         // Owner 2026-12-04: the saved verse is set as the
                         // reader sets it, supplied words in italic and no

@@ -314,15 +314,7 @@ struct SettingsView: View {
                     .kjbFont(9)
                     .foregroundStyle(.secondary)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    let sampleSize = 15 + CGFloat(fontStep) * 2
-                    Text(AttributedString.verse("Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;", size: sampleSize, face: face))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("- Romans 3:25")
-                        .font(face.font(sampleSize))
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
+                ReaderSettingsPreview(size: 15 + CGFloat(fontStep) * 2, face: face)
 
             }
 

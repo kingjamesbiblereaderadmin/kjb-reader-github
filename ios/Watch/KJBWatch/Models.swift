@@ -625,3 +625,37 @@ extension String {
         return out.trimmingCharacters(in: .whitespaces)
     }
 }
+
+/// Shared Settings preview: always load the exact PCE passages from the bundled
+/// Bible rather than maintain a second, manually transcribed text.
+@MainActor
+struct ReaderSettingsPreview: View {
+    @EnvironmentObject private var store: BibleStore
+    let size: CGFloat
+    let face: ReaderFont
+
+    private var passages: [(String, [Verse])] {
+        [("1 Corinthians 15:1-4", store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }),
+         ("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(Array(passages.enumerated()), id: \.offset) { _, passage in
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(passage.1) { verse in
+                        Text(AttributedString.verse(verse.t, size: size, face: face))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("- " + passage.0)
+                        .font(face.font(size, bold: true))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

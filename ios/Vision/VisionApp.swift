@@ -16,6 +16,8 @@ struct KJBVisionApp: App {
     @StateObject private var store = BibleStore(deferInitialLoad: true)
     @StateObject private var speech = SpeechController()
     @State private var storeReady = false
+    @AppStorage(Pref.face) private var faceRaw = ""
+    @AppStorage(Pref.fontStep) private var fontStep = 0
 
     var body: some Scene {
         WindowGroup {
@@ -34,6 +36,9 @@ struct KJBVisionApp: App {
             }
             .environmentObject(store)
             .environmentObject(speech)
+            .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
+            .environment(\.readerScale, ReaderType.scale(fontStep))
+            .font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved).font(17 * ReaderType.scale(fontStep)))
             .environment(\.visionMenuPause, { speech.pauseForVisionMenu() })
             .task {
                 #if !KJB_PRESS_PROBE
@@ -66,9 +71,9 @@ private struct VisionStartupScreen: View {
                 .clipShape(RoundedRectangle(cornerRadius: 36))
             VStack(spacing: 6) {
                 Text("KJB Reader")
-                    .font(.system(size: 51, weight: .semibold))
+                    .kjbFont(51, bold: true)
                 Text("for visionOS")
-                    .font(.system(size: 25))
+                    .kjbFont(25)
                     .foregroundStyle(.secondary)
             }
             ProgressView()
@@ -76,7 +81,7 @@ private struct VisionStartupScreen: View {
                 .scaleEffect(1.4)
                 .padding(8)
             Text("Loading…")
-                .font(.system(size: 26))
+                .kjbFont(26)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -94,9 +99,9 @@ struct VisionLaunch: View {
                       + "gospel \(store.gospel.count), testaments \(store.front.testaments.count)")
         if store.books.isEmpty {
             VStack(spacing: 16) {
-                Text("KJB Reader").font(.largeTitle.bold())
+                Text("KJB Reader").kjbFont(34, bold: true)
                 Text("The Bible text is missing from this build.")
-                    .font(.title3)
+                    .kjbFont(20)
                 Text("Please send this build number in Send feedback so it can be fixed.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

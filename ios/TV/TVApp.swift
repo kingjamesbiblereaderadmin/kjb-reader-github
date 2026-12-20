@@ -35,6 +35,7 @@ struct KJBTVApp: App {
                 // root, so focus and scrolling are untouched.
                 .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
                 .environment(\.readerScale, ReaderType.scale(fontStep))
+                .font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved).font(29 * ReaderType.scale(fontStep)))
         }
     }
 }

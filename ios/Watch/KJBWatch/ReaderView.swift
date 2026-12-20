@@ -788,7 +788,7 @@ struct ReaderView: View {
                             Color.clear.frame(height: 8)
                         } else {
                         Text(line)
-                            .font(.system(size: line.count > 14 ? 11 : 14, design: .serif))
+                            .kjbFont(line.count > 14 ? 11 : 14)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .background(
@@ -823,20 +823,20 @@ struct ReaderView: View {
                 if key == "new" {
                     Button { openPrevious(Place(abbr: "MAL", chapter: 4)) } label: {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 12))
+                            .kjbFont(12)
                     }
                     .accessibilityLabel("Previous: Malachi 4")
                 }
                 Button { readTestament(key) } label: {
                     Label(speech.playing ? "Pause" : "Listen",
                           systemImage: speech.playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 12))
+                        .kjbFont(12)
                 }
                 // Owner 2026-12-05: the way on is an arrow beside the way back, so
                 // the two buttons read as one pair and no word is needed.
                 Button { openFirstChapter(key, autoRead: false) } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 12))
+                        .kjbFont(12)
                 }
                 .accessibilityLabel("Continue to \(store.reference(key == "old" ? "GEN" : "MAT", 1))")
             }
@@ -944,7 +944,7 @@ struct ReaderView: View {
                         Text("Hold a verse, or tap the bookmark, to save it with a highlight colour or listen from it.")
                             // The head of the chapter, so a new chapter can be
                             // scrolled to its very top.
-                            .font(.system(size: 8))
+                            .kjbFont(8)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -987,7 +987,7 @@ struct ReaderView: View {
                     }
                     if let end = store.front.endMarker(place.abbr, place.chapter) {
                         Text(end)
-                            .font(.system(size: size, weight: .semibold, design: .serif))
+                            .font(face.font(size, bold: true))
                             .tracking(2)
                             .textCase(.uppercase)
                             // Owner 2026-12-05: the closing marker is the
@@ -1020,19 +1020,19 @@ struct ReaderView: View {
                                         Text("‹ Previous")
                                     }
                                 }
-                                .font(.system(size: 12))
+                                .kjbFont(12)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                             }
                             Spacer(minLength: 0)
                             if let next = store.neighbour(of: place, step: 1) {
                                 Button("\(store.reference(next.abbr, next.chapter)) ›") { move(1) }
-                                    .font(.system(size: 12))
+                                    .kjbFont(12)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                             } else if place.abbr == "MAL" && place.chapter == 4 {
                                 Button("New Testament ›") { move(1) }
-                                    .font(.system(size: 12))
+                                    .kjbFont(12)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                             }
