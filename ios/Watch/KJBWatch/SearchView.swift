@@ -23,24 +23,29 @@ struct SearchView: View {
     @State private var scope: TestamentScope = .all
 
     @State private var countPinned = false
-    @State private var countHeight: CGFloat = 0
+    @State private var stripHeight: CGFloat = 20
 
     private var showCount: Bool { model.searched && !busy && !model.searching }
 
     private var showStatus: Bool { busy || model.searching || showCount }
 
+    private var resultCount: some View {
+        Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
+            .kjbFont(10, bold: true)
+            .multilineTextAlignment(.center)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private var searchStatus: some View {
-        HStack(spacing: 6) {
+        VStack(spacing: 4) {
             if busy || model.searching {
                 ProgressView().controlSize(.small).tint(Color.orange)
-                Text("Searching…").foregroundStyle(.secondary)
+                Text("Searching…").multilineTextAlignment(.center)
             } else {
-                Text(model.hits.count == 1 ? "1 result" : "\(model.hits.count) results")
-                    .kjbFont(10, bold: true)
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
+                resultCount
             }
         }
+        .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, minHeight: 30)
         .padding(.vertical, 3)
         .background(
@@ -55,10 +60,18 @@ struct SearchView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            let pinned = showStatus && countPinned
+            let pinned = showCount && countPinned
+            let pinThreshold = stripHeight / 2
             VStack(spacing: 0) {
                 if pinned {
-                    searchStatus
+                    resultCount
+                        .frame(maxWidth: .infinity, minHeight: 18)
+                        .padding(.vertical, 1)
+                        .background(Color.primary.opacity(0.10), in: Capsule())
+                        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.30), lineWidth: 1) }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                            stripHeight = height
+                        }
                 }
 
                 List {
@@ -78,21 +91,18 @@ struct SearchView: View {
                         .onChange(of: wholeWords) { _ in rerun() }
 
                     if showStatus {
-                        // Measure the border itself, before adding loading space.
                         searchStatus
                             .opacity(pinned ? 0 : 1)
                             .accessibilityHidden(pinned)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                                countHeight = height
-                            }
+                            // Centre the loading panel in the available search area.
+                            .frame(minHeight: keyboardSearch && !showCount ? viewportHeight : nil,
+                                   alignment: .center)
                             .onGeometryChange(for: Bool.self) { row in
-                                row.frame(in: .named("searchViewport")).minY <= 0.5
+                                // Hand off when the count reaches the strip's centre.
+                                row.frame(in: .named("searchViewport")).midY <= pinThreshold
                             } action: { atTop in
                                 countPinned = atTop
                             }
-                            // Allow the loading row to reach the top before the first hits arrive.
-                            .frame(minHeight: keyboardSearch && (busy || model.searching) ? viewportHeight : nil,
-                                   alignment: .top)
                             .listRowInsets(EdgeInsets())
                             .id("resultsStart")
                             .listRowBackground(Color.clear)
@@ -141,7 +151,7 @@ struct SearchView: View {
                 }
                 // Keep the scroll origin stable when the header takes its own
                 // space. Clip the list at the header's bottom edge.
-                .padding(.top, pinned ? -countHeight : 0)
+                .padding(.top, pinned ? -stripHeight : 0)
                 .clipped()
             }
             .coordinateSpace(name: "searchViewport")
