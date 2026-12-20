@@ -371,26 +371,26 @@ struct VisionSettingsView: View {
     }
 }
 
-// Restore the native 18 December field and its original modifiers. Keep
-// its query local so editing does not invalidate the surrounding page.
+// Keep the native field and its query local so typing does not invalidate
+// the surrounding page. The outline is decorative and cannot intercept input.
 private struct VisionSearchField: View {
     let submit: (String) -> Void
     @State private var query = ""
 
     var body: some View {
-        HStack(spacing: 12) {
-            TextField("Search the Bible", text: $query)
-                .visionAppFont(17)
-                .onSubmit { run() }
-            Button("Search", action: run)
-                .buttonStyle(.bordered)
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 8)
-    }
-
-    private func run() {
-        submit(query)
+        TextField("Search the Bible", text: $query)
+            .visionAppFont(17)
+            .submitLabel(.search)
+            .onSubmit { submit(query) }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
     }
 }
 
@@ -492,9 +492,6 @@ struct VisionSearchView: View {
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
 
-                    // The native field edits locally; publish the term only
-                    // when Search is pressed, not on each keyboard input.
-                    VisionSearchField(submit: run)
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Testament", selection: $scope) {
                             ForEach(TestamentScope.allCases) { option in
@@ -510,6 +507,10 @@ struct VisionSearchView: View {
                             .onChange(of: wholeWords) { _, _ in rerun() }
                     }
                     .padding(.horizontal, 24)
+                    // Keep the options above the native input so the system
+                    // keyboard has a lower text-entry target. visionOS owns
+                    // the floating keyboard's actual spatial placement.
+                    VisionSearchField(submit: run)
                     VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
             } else {
