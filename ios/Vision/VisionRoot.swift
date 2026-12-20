@@ -1593,7 +1593,7 @@ struct VisionReader: View {
                 barIcon(continueOn ? "play.rectangle.fill" : "play.rectangle")
             }
             .help(continueOn ? "Continue ON" : "Continue OFF")
-            .accessibilityLabel("Continue automatically")
+            .accessibilityLabel("Continue to next chapter")
             .accessibilityValue(continueOn ? "On" : "Off")
             .accessibilityAddTraits(continueOn ? .isSelected : [])
             .hoverEffect(.highlight)
