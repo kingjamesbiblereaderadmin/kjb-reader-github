@@ -95,8 +95,8 @@ struct VisionRoot: View {
                                 navigationLabel("About", loading: openingPage == .about)
                             }
                             .keyboardShortcut("i", modifiers: .command)
-                            Button { openMenu(.text) } label: {
-                                navigationLabel("Settings", loading: openingPage == .text)
+                            Button { openMenu(.settings) } label: {
+                                navigationLabel("Settings", loading: openingPage == .settings)
                             }
                             .keyboardShortcut(",", modifiers: .command)
                         }
@@ -194,7 +194,7 @@ struct VisionRoot: View {
                             case .gospel: VisionGospelView()
                             case .resources: VisionResourcesView()
                             case .about: VisionAboutView()
-                            case .text: VisionTextView()
+                            case .settings: VisionSettingsView()
                             }
                         }
                         .environment(\.visionPanelClose, {
@@ -235,7 +235,7 @@ private struct VisionLoading: View {
 /// Owner 2026-12-05: one page for everything that changes how the text looks and
 /// sounds, so the bar can stay small. Each choice applies as it is made, because
 /// every control writes the same stored setting the reader reads.
-struct VisionTextView: View {
+struct VisionSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.visionPanelClose) private var panelClose
     private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
@@ -604,7 +604,7 @@ struct VisionTestamentView: View {
     var body: some View {
         ScrollViewReader { proxy in
         VStack(spacing: 0) {
-            titleControls(proxy)
+            titleControls
             if let error = speech.visionPlaybackError {
                 Text(error)
                     .visionAppFont(14)
@@ -663,7 +663,7 @@ struct VisionTestamentView: View {
         .onDisappear { speech.stop() }
     }
 
-    private func titleControls(_ proxy: ScrollViewProxy) -> some View {
+    private var titleControls: some View {
         HStack(spacing: 10) {
             Button {
                 speech.stop()
@@ -678,13 +678,6 @@ struct VisionTestamentView: View {
                 .help("Stop")
             Button { speech.stop(); open(first, false) } label: { barIcon("chevron.right") }
                 .help("Next chapter")
-            Button {
-                guard !speech.playing else { return }
-                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(0, anchor: .top) }
-            } label: { barIcon("arrow.up.to.line") }
-                .help("Jump to Top")
-                .accessibilityLabel("Jump to Top")
-                .disabled(visibleLines.isEmpty || speech.playing)
             Divider().frame(height: 16)
             Button { fontStep = max(-2, fontStep - 1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
@@ -729,7 +722,7 @@ struct VisionTestamentView: View {
 enum VisionPage: String, Identifiable, Hashable {
     case gospel, search, resources, about
     /// Owner 2026-12-05: one place for the size, the typeface and the pace.
-    case text
+    case settings
     var id: String { rawValue }
 }
 
