@@ -12,6 +12,8 @@ struct SearchView: View {
     /// search finished in a few milliseconds and the spinner had nothing to show.
     @State private var busy = false
     @State private var busyRun = 0
+    @State private var keyboardSearch = false
+    @State private var viewportHeight: CGFloat = 0
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
     @AppStorage(Pref.search) private var lastSearch = ""
@@ -46,7 +48,7 @@ struct SearchView: View {
                     TextField("Search the Bible", text: $query)
                         .id("pageTop")
                         .submitLabel(.search)
-                        .onSubmit { run() }
+                        .onSubmit { run(fromKeyboard: true) }
                     // Owner 2026-12-04: All, the Old Testament or the New, and whole
                     // words on their own rather than inside longer ones.
                     Picker("Testament", selection: $scope) {
@@ -58,33 +60,36 @@ struct SearchView: View {
                     Toggle("Whole words", isOn: $wholeWords)
                         .onChange(of: wholeWords) { _ in rerun() }
 
-                    if showCount {
-                        resultCount
-                            .opacity(countPinned ? 0 : 1)
-                            .accessibilityHidden(countPinned)
-                            .listRowBackground(Color.clear)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                                countHeight = height
+                    if busy || model.searching || showCount {
+                        VStack(spacing: 0) {
+                            if busy || model.searching {
+                                HStack(spacing: 6) {
+                                    ProgressView().tint(Color.orange)
+                                    Text("Searching…").foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 2)
+                            } else {
+                                resultCount
+                                    .opacity(countPinned ? 0 : 1)
+                                    .accessibilityHidden(countPinned)
+                                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                                        countHeight = height
+                                    }
+                                    .onGeometryChange(for: Bool.self) { row in
+                                        row.frame(in: .named("searchViewport")).minY <= 0
+                                    } action: { aboveTop in
+                                        countPinned = aboveTop
+                                    }
                             }
-                            .onGeometryChange(for: Bool.self) { row in
-                                row.frame(in: .named("searchViewport")).minY <= 0
-                            } action: { aboveTop in
-                                countPinned = aboveTop
-                            }
+                        }
+                        // Allow the loading row to reach the top before the first hits arrive.
+                        .frame(minHeight: keyboardSearch && (busy || model.searching) ? viewportHeight : nil,
+                               alignment: .top)
+                        .id("resultsStart")
+                        .listRowBackground(Color.clear)
                     }
 
-                    // Owner 2026-12-04: the searching box stays where it was, as its
-                    // own row in the list, and is now held up on every search.
-                    if busy || model.searching {
-                        HStack(spacing: 6) {
-                            ProgressView()
-                                .tint(Color.orange)
-                            Text("Searching…").foregroundStyle(.secondary)
-                        }
-                        .id("search-progress-\(busyRun)")
-                        .padding(.vertical, 2)
-                        .transition(.opacity)
-                    } else if model.searched && model.hits.isEmpty {
+                    if showCount && model.hits.isEmpty {
                         Text("Nothing found").foregroundStyle(.secondary)
                     }
                     ForEach(model.hits) { hit in
@@ -131,6 +136,14 @@ struct SearchView: View {
                 .clipped()
             }
             .coordinateSpace(name: "searchViewport")
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                viewportHeight = height
+            }
+            .onChange(of: busyRun) { _, _ in
+                if keyboardSearch {
+                    proxy.scrollTo("resultsStart", anchor: .top)
+                }
+            }
             .onChange(of: showCount) { _, visible in
                 if !visible { countPinned = false }
             }
@@ -154,7 +167,8 @@ struct SearchView: View {
         // opened on its own carries no verse, so it never lights up.
     }
 
-    private func run() {
+    private func run(fromKeyboard: Bool = false) {
+        keyboardSearch = fromKeyboard
         lastSearch = query
         busyRun += 1
         let thisRun = busyRun
