@@ -21,6 +21,23 @@ struct TVStanzaViewportTests {
         }
 
         for start in starts {
+            // Manual first-verse focus immediately pins and anchors every
+            // stanza, even before the native viewport geometry catches up.
+            let opener = TVStanzaViewport.manualSelection(starts: starts, verse: start)
+            precondition(opener.start == start && opener.anchor == start)
+            let stale: Int? = start == 1 ? nil : start - 8
+            precondition(TVStanzaViewport.displayStart(playing: false, naming: false,
+                         manual: start, viewport: stale) == start)
+            precondition(TVStanzaViewport.displayStart(playing: false, naming: false,
+                         manual: start, viewport: nil) == start)
+            precondition(TVStanzaViewport.displayStart(playing: true, naming: false,
+                         manual: start, viewport: stale) == stale)
+            precondition(TVStanzaViewport.displayStart(playing: true, naming: true,
+                         manual: start, viewport: start) == nil)
+            for verse in (start + 1)...(start + 7) {
+                let selection = TVStanzaViewport.manualSelection(starts: starts, verse: verse)
+                precondition(selection.start == start && selection.anchor == nil)
+            }
             // The label is inline while visible, including on reverse scroll.
             precondition(pin([-start: frame(4), start: frame(54)]) == nil)
             precondition(pin([-start: frame(4), start: frame(54)], start) == nil)
@@ -60,6 +77,8 @@ struct TVStanzaViewportTests {
         }
         precondition(TVStanzaViewport.pinnedStart(starts: [], frames: [:],
                      pageHeight: height, previous: 169) == nil)
+        let ordinary = TVStanzaViewport.manualSelection(starts: [], verse: 1)
+        precondition(ordinary.start == nil && ordinary.anchor == nil)
         print("Psalm 119: all 22 stanza boundaries and 176 verse positions passed (both directions).")
     }
 }

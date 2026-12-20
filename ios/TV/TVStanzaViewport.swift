@@ -6,6 +6,21 @@ enum TVStanzaViewport {
         let bottom: Double
     }
 
+    /// The selected verse chooses a stanza immediately. Only its opener
+    /// can request a top anchor; later verses never re-scroll the opener.
+    static func manualSelection(starts: [Int], verse: Int) -> (start: Int?, anchor: Int?) {
+        guard let start = starts.last(where: { $0 <= verse }) else { return (nil, nil) }
+        return (start, start == verse ? verse : nil)
+    }
+
+    /// Stale geometry cannot undo an intentional remote selection. Playback
+    /// and fresh chapter entry instead use the viewport, as before.
+    static func displayStart(playing: Bool, naming: Bool, manual: Int?, viewport: Int?) -> Int? {
+        if naming { return nil }
+        if playing { return viewport }
+        return manual ?? viewport
+    }
+
     static func pinnedStart(starts: [Int], frames: [Int: Frame],
                             pageHeight: Double, previous: Int?) -> Int? {
         guard !starts.isEmpty else { return nil }

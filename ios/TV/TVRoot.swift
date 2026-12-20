@@ -840,10 +840,13 @@ private struct TVReader: View {
         }
     }
 
-    /// Like Watch, use the actual viewport rather than remote focus or the
-    /// paused voice cursor. Every printed heading keeps its layout.
+    /// While manually reading, the selected verse owns the strip. The
+    /// viewport can lag behind focus during the native scroll transition.
     private var currentStanza: String? {
-        guard !namingNow, let start = pinnedStanzaStart else { return nil }
+        guard let start = TVStanzaViewport.displayStart(
+            playing: speech.playing, naming: namingNow,
+            manual: manualStanzaStart, viewport: pinnedStanzaStart
+        ) else { return nil }
         return verses.first { $0.n == start }?.h
     }
 
@@ -863,6 +866,8 @@ private struct TVReader: View {
     @State private var rows: [Int: CGRect] = [:]
     @State private var pageHeight: CGFloat = 0
     @State private var pinnedStanzaStart: Int?
+    @State private var manualStanzaStart: Int?
+    @State private var manualAnchorGeneration = 0
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
@@ -998,6 +1003,8 @@ private struct TVReader: View {
             focusedVerse = nil
             focusedBlock = nil
             pinnedStanzaStart = nil
+            manualStanzaStart = nil
+            manualAnchorGeneration &+= 1
             rows.removeAll()
             focusedControl = "listen-play"
             let landing = place
@@ -1163,6 +1170,8 @@ private struct TVReader: View {
                 focusedVerse = nil
                 focusedBlock = nil
                 pinnedStanzaStart = nil
+                manualStanzaStart = nil
+                manualAnchorGeneration &+= 1
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo("top", anchor: .top)
                 }
@@ -1187,10 +1196,35 @@ private struct TVReader: View {
                     }
                 }
             }
-            // Native remote focus scrolling is the only manual scroll owner.
-            // Never issue a competing correction when focus or geometry changes.
+            // Only an intentional focus change can request a manual anchor.
+            // Geometry never issues scroll commands, and later verses never
+            // re-anchor the opening verse while the remote advances.
+            .onChange(of: focusedVerse) { _, verse in
+                manualAnchorGeneration &+= 1
+                guard readingCanFocus, let verse else { return }
+                let starts = verses.filter { $0.h != nil }.map(\.n)
+                let navigation = TVStanzaViewport.manualSelection(starts: starts, verse: verse)
+                guard let start = navigation.start else { return }
+                manualStanzaStart = start
+                guard let target = navigation.anchor else { return }
+                let generation = manualAnchorGeneration
+                let landing = place
+                // Allow the native focus movement to settle first. A newer
+                // focus event, chapter change or Play cancels this one shot.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                    guard place == landing, readingCanFocus,
+                          manualAnchorGeneration == generation,
+                          focusedVerse == target else { return }
+                    if let frame = rows[target], abs(frame.minY) <= 3 { return }
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { proxy.scrollTo(target, anchor: .top) }
+                }
+            }
             .onChange(of: speech.playing) { playing in
                 guard playing else { return }
+                manualStanzaStart = nil
+                manualAnchorGeneration &+= 1
                 guard let verse = speech.current else { return }
                 switch speech.spoken {
                 case .heading, .verse: break
@@ -1532,6 +1566,10 @@ private struct TVReader: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .modifier(SpeakingGlow(on: namingNow && speech.spoken == .heading(verse.n)))
+            // Keep the heading's measured row in place but avoid a second
+            // printed copy while the manually selected stanza is in the strip.
+            .opacity(!speech.playing && manualStanzaStart == verse.n ? 0 : 1)
+            .accessibilityHidden(!speech.playing && manualStanzaStart == verse.n)
             .background(
                 GeometryReader { g in
                     Color.clear.preference(key: TVReaderRows.self,
@@ -3007,6 +3045,8 @@ ScrollView {
 private struct TVWelcome: View {
     var start: () -> Void
     @FocusState private var ready: Bool
+    @Namespace private var welcomeFocusScope
+    @Environment(\.resetFocus) private var resetWelcomeFocus
 
     private let features = [
         "Authorised Version, Pure Cambridge Edition",
@@ -3017,33 +3057,42 @@ private struct TVWelcome: View {
     ]
 
     var body: some View {
-        GeometryReader { geometry in
-        ScrollView {
-        VStack(spacing: 34) {
-            Text("KJB Reader")
-                .kjbFont(64, bold: true)
-                .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
-                                                startPoint: .leading, endPoint: .trailing))
-                .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
+        VStack(spacing: 22) {
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(spacing: 34) {
+                        Text("KJB Reader")
+                            .kjbFont(64, bold: true)
+                            .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .pink, .purple, .blue],
+                                                            startPoint: .leading, endPoint: .trailing))
+                            .shadow(color: .black.opacity(0.55), radius: 6, y: 3)
 
-            HStack(alignment: .center, spacing: 64) {
-                Image("AppIconArt")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 320, height: 320)
-                    .clipShape(RoundedRectangle(cornerRadius: 26))
-                VStack(alignment: .leading, spacing: 18) {
-                    ForEach(features, id: \.self) { line in
-                        HStack(alignment: .firstTextBaseline, spacing: 14) {
-                            Text("•")
-                                .kjbFont(26)
-                                .foregroundStyle(.yellow)
-                            Text(line).kjbFont(26)
+                        HStack(alignment: .center, spacing: 64) {
+                            Image("AppIconArt")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 320, height: 320)
+                                .clipShape(RoundedRectangle(cornerRadius: 26))
+                            VStack(alignment: .leading, spacing: 18) {
+                                ForEach(features, id: \.self) { line in
+                                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                                        Text("•")
+                                            .kjbFont(26)
+                                            .foregroundStyle(.yellow)
+                                        Text(line).kjbFont(26)
+                                    }
+                                }
+                            }
                         }
                     }
+                    .padding(.horizontal, 70)
+                    .padding(.vertical, 30)
+                    .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
+                .scrollIndicators(.visible)
             }
 
+            // Keep the primary action outside the scroll view's focus engine.
             Button(action: start) {
                 Text("Get Started")
                     .kjbFont(30, bold: true)
@@ -3052,16 +3101,25 @@ private struct TVWelcome: View {
             }
             .buttonStyle(.card)
             .focused($ready, equals: true)
-            .defaultFocus($ready, true)
+            .prefersDefaultFocus(true, in: welcomeFocusScope)
+            .padding(.bottom, 44)
         }
-        .padding(70)
-        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
-        }
-        .scrollIndicators(.visible)
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .focusScope(welcomeFocusScope)
+        .defaultFocus($ready, true)
         .background(Color.black)
-        // Owner 2026-12-04: Get Started takes the focus as the screen arrives.
-        .onAppear { DispatchQueue.main.async { ready = true } }
+        // The full-screen cover's focus environment settles after onAppear.
+        // Reset this scope once after presentation, not on every focus change.
+        .onAppear {
+            DispatchQueue.main.async {
+                ready = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                guard !ready else { return }
+                resetWelcomeFocus(in: welcomeFocusScope)
+                ready = true
+            }
+        }
     }
 
 }
