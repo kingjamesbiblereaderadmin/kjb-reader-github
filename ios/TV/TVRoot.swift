@@ -812,6 +812,7 @@ private struct TVReader: View {
     /// while scrolling through a long chapter.
     @State private var manualVerse: Int?
     @State private var manualAnchorRequest = 0
+    @State private var pendingManualCorrection: Int?
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -819,6 +820,25 @@ private struct TVReader: View {
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
     private var verses: [Verse] { store.verses(place.abbr, chapter: place.chapter) }
+
+    private enum ChapterRow: Identifiable {
+        case heading(Verse)
+        case verse(Verse)
+
+        var id: AnyHashable {
+            switch self {
+            case .heading(let verse): return AnyHashable("stanza-heading-\(verse.n)")
+            case .verse(let verse): return AnyHashable(verse.n)
+            }
+        }
+    }
+
+    private var chapterRows: [ChapterRow] {
+        verses.flatMap { verse -> [ChapterRow] in
+            if verse.h != nil { return [.heading(verse), .verse(verse)] }
+            return [.verse(verse)]
+        }
+    }
 
     /// The Hebrew name that owns the verse at the remote's position, or the verse
     /// being read aloud, so the docked head names the stanza in view.
@@ -854,7 +874,9 @@ private struct TVReader: View {
             else if case .verse(let verse) = speech.spoken { n = verse }
             else { n = speech.current ?? readVerse ?? topVerse }
         } else {
-            n = focusedVerse ?? topVerse ?? manualVerse ?? readVerse
+            // Focus briefly becomes nil during tvOS's scroll animation.
+            // Keep the last intentional verse ahead of the transient viewport.
+            n = focusedVerse ?? manualVerse ?? topVerse ?? readVerse
         }
         return verses.last { $0.n <= (n ?? 1) && $0.h != nil }
     }
@@ -1125,25 +1147,17 @@ private struct TVReader: View {
                     // The scroll target for the top of the chapter.
                     Color.clear.frame(height: 1).id("top")
 
-                    // ALEPH must be a separate scroll row, not part of verse 1's
-                    // ForEach row. Otherwise tvOS can align the entire row
-                    // (including the heading) even when asked for verse 1.
-                    if let first = verses.first, first.n == 1, let heading = first.h {
-                        Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            .modifier(SpeakingGlow(on: namingNow && speech.spoken == .heading(1)))
-                            // Preserve the scroll geometry, but prevent a second
-                            // visible copy even if scrolling settles late.
-                            .opacity(firstStanzaInText ? 1 : 0)
-                            .accessibilityHidden(!firstStanzaInText)
-                            .id("opening-stanza-heading")
-                    }
-
-                    // Each verse takes focus, which is what lets the remote's up
-                    // and down arrows move through the chapter and scroll it.
-                    ForEach(verses) { verse in
-                        verseRow(verse)
+                    // Each printed stanza heading is its own scroll item.
+                    // Nested heading/verse rows can make ScrollViewReader
+                    // anchor their combined frame instead of the verse body.
+                    ForEach(chapterRows) { row in
+                        switch row {
+                        case .heading(let verse):
+                            stanzaHeadingRow(verse)
+                                .id(verse.n == 1 ? "opening-stanza-heading" : "stanza-heading-\(verse.n)")
+                        case .verse(let verse):
+                            verseRow(verse)
+                        }
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
@@ -1225,8 +1239,9 @@ private struct TVReader: View {
             // Crossing a stanza reveals its first verse at the top; later
             // focus movements must never pull the preceding stanza back in.
             .onChange(of: focusedVerse) { oldVerse, verse in
-                manualAnchorRequest &+= 1
                 guard readingCanFocus, let verse else { return }
+                manualAnchorRequest &+= 1
+                pendingManualCorrection = nil
                 let previousVerse = oldVerse ?? manualVerse ?? topVerse
                 manualVerse = verse
                 let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n
@@ -1242,11 +1257,11 @@ private struct TVReader: View {
                 // selected. Check ALL movements in a stanza, not just entry
                 // into a new group, after both the focus and scroll settle.
                 if let stanzaStart {
-                    for delay in [0.18, 0.38] {
+                    for delay in [0.18, 0.38, 0.65] {
                         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                            guard place == landing, readingCanFocus,
-                                  focusedVerse == verse, manualAnchorRequest == request else { return }
-                            alignManualVerse(verse, stanzaStart: stanzaStart, entering: entersStanza, proxy: proxy)
+                            guard place == landing, manualAnchorRequest == request,
+                                  manualNavigationIsCurrent(verse) else { return }
+                            alignManualVerse(verse, stanzaStart: stanzaStart, entering: false, proxy: proxy)
                         }
                     }
                 }
@@ -1346,6 +1361,10 @@ private struct TVReader: View {
             .onPreferenceChange(PageRows.self) { frames in
                 rows = frames
                 updateReadingPosition(from: frames)
+                // Correct the actual final viewport whenever native focus
+                // scrolling drifts above the selected stanza, not just at a
+                // fixed time after the remote press.
+                scheduleManualCorrection(proxy)
             }
             .background(
                 GeometryReader { g in
@@ -1596,6 +1615,32 @@ private struct TVReader: View {
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
+    private func manualNavigationIsCurrent(_ verse: Int) -> Bool {
+        guard readingCanFocus, manualVerse == verse else { return false }
+        return focusedVerse == verse
+            || (focusedVerse == nil && focusedControl == nil && focusedBlock == nil)
+    }
+
+    private func scheduleManualCorrection(_ proxy: ScrollViewProxy) {
+        guard let verse = manualVerse, manualNavigationIsCurrent(verse),
+              let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n,
+              let start = rows[stanzaStart], start.minY > 3 else { return }
+        let request = manualAnchorRequest
+        guard pendingManualCorrection != request else { return }
+        pendingManualCorrection = request
+        let landing = place
+        // Coalesce rapid geometry updates and never apply an old stanza's
+        // correction after a newer focus movement or chapter change.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+            guard pendingManualCorrection == request else { return }
+            pendingManualCorrection = nil
+            guard place == landing, manualAnchorRequest == request,
+                  manualNavigationIsCurrent(verse),
+                  let current = rows[stanzaStart], current.minY > 3 else { return }
+            alignManualVerse(verse, stanzaStart: stanzaStart, entering: false, proxy: proxy)
+        }
+    }
+
     /// Keep the start of the active stanza at or above the viewport's top.
     /// When later verses cannot fit beneath that anchor, anchor the selected
     /// verse instead. The earlier group must never return on a downward press.
@@ -1615,6 +1660,8 @@ private struct TVReader: View {
                 start.map { first in pageHeight > 0 && selected.maxY - first.minY <= pageHeight + 1 }
             } ?? false
             if entering || previousGroupVisible {
+                // Prefer the group opener only if the selected verse can
+                // actually fit below it, otherwise align the selected verse.
                 target = verse == stanzaStart || openerFits ? stanzaStart : verse
             } else if fullyVisible {
                 return
@@ -1648,19 +1695,20 @@ private struct TVReader: View {
         }
     }
 
+    private func stanzaHeadingRow(_ verse: Verse) -> some View {
+        let visible = verse.n != 1 || firstStanzaInText
+        return Text(AttributedString.verse((verse.h ?? "").uppercased(), size: textSize * 0.85, face: face))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .modifier(SpeakingGlow(on: verse.n == 1 && namingNow && speech.spoken == .heading(1)))
+            .opacity(visible ? 1 : 0)
+            .accessibilityHidden(!visible)
+    }
+
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         return VStack(alignment: .leading, spacing: 0) {
-            if let heading = verse.h, verse.n != 1 {
-                // Later stanza headings stay printed in their original rows.
-                // The opening stanza is the separate scroll row above.
-                Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, 12)
-            }
-            // Only the actual verse takes focus and owns the scroll target.
-            // Its position is independent of whether the stanza name is docked.
+            // Only the verse body is focusable and owns the scroll target.
             VStack(alignment: .leading, spacing: 0) {
                 if speaking {
                     let words = AttributedString.numberedVerseText(verse, size: textSize,
