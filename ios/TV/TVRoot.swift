@@ -362,6 +362,15 @@ private struct TVMenuRowStyle: ButtonStyle {
     }
 }
 
+/// Measure the three real section headers without altering remote focus or
+/// making the rows lazy again.
+private struct TVMenuHeaderTops: PreferenceKey {
+    static var defaultValue: [TVMenuSection: CGFloat] = [:]
+    static func reduce(value: inout [TVMenuSection: CGFloat], nextValue: () -> [TVMenuSection: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, latest in latest })
+    }
+}
+
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.readerScale) private var readerScale
@@ -371,10 +380,11 @@ private struct TVBookList: View {
     var focus: FocusState<TVFocus?>.Binding
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
+    @State private var dockedHeader: TVMenuHeaderViewport.Docked?
 
     var body: some View {
-        // Explicit remote navigation keeps focus moving through every lazy row
-        // and scrolls the focused item into view on tvOS.
+        // Keep the eager rows and native directional focus. The sticky
+        // header is a separate, noninteractive visual layer.
         ScrollViewReader { proxy in
         GeometryReader { geometry in
             // Keep individual rows compact with modest breathing room. The larger
@@ -427,7 +437,7 @@ private struct TVBookList: View {
                             .focusEffectDisabled()
                         }
                     } header: {
-                        contentsSectionHeader("MENU", height: headerHeight)
+                        measuredSectionHeader(.menu, height: headerHeight)
                             .id("section-header-menu")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -439,7 +449,7 @@ private struct TVBookList: View {
                             row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         }
                     } header: {
-                        contentsSectionHeader("OLD TESTAMENT", height: headerHeight)
+                        measuredSectionHeader(.old, height: headerHeight)
                             .id("section-header-old")
                     } footer: {
                         Color.clear.frame(height: sectionGap)
@@ -451,7 +461,7 @@ private struct TVBookList: View {
                             row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                         }
                     } header: {
-                        contentsSectionHeader("NEW TESTAMENT", height: headerHeight)
+                        measuredSectionHeader(.new, height: headerHeight)
                             .id("section-header-new")
                     }
                 }
@@ -461,8 +471,25 @@ private struct TVBookList: View {
                 .padding(.top, 18)
                 .padding(.bottom, 40)
             }
-            .padding(.top, 12)
             .coordinateSpace(name: "tvContentsScroll")
+            .onPreferenceChange(TVMenuHeaderTops.self) { tops in
+                let next = TVMenuHeaderViewport.docked(
+                    tops: tops.mapValues { Double($0) },
+                    height: Double(headerHeight + 30)
+                )
+                if next != dockedHeader { dockedHeader = next }
+            }
+            .overlay(alignment: .topLeading) {
+                if let dockedHeader {
+                    contentsSectionHeader(dockedHeader.section.title, height: headerHeight)
+                        .padding(.horizontal, 8)
+                        .offset(y: CGFloat(dockedHeader.offset))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .clipped()
+            .padding(.top, 12)
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
             .onAppear {
@@ -486,6 +513,16 @@ private struct TVBookList: View {
         }
         .frame(maxHeight: .infinity)
         }
+    }
+
+    private func measuredSectionHeader(_ section: TVMenuSection, height: CGFloat) -> some View {
+        contentsSectionHeader(section.title, height: height)
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: TVMenuHeaderTops.self,
+                        value: [section: geometry.frame(in: .named("tvContentsScroll")).minY])
+                }
+            }
     }
 
     private func contentsSectionHeader(_ title: String, height: CGFloat) -> some View {
