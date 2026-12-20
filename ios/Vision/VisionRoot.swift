@@ -388,16 +388,11 @@ private struct VisionSearchField: View {
                 .visionAppFont(17)
                 .focused($focused)
                 .submitLabel(.search)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
                 .onSubmit { submitDraft() }
-            // A separate native-focus command is available if the simulator's
-            // normal text-field selection does not present its keyboard.
-            Button {
-                focused = true
-            } label: {
-                Image(systemName: "keyboard")
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("Show Keyboard")
             Button("Search", action: submitDraft)
                 .buttonStyle(.bordered)
         }
@@ -451,6 +446,7 @@ private struct VisionSearchResults: View {
             .padding(.horizontal, 24)
         }
         .scrollIndicators(.visible)
+        .scrollDismissesKeyboard(.interactively)
     }
 }
 
