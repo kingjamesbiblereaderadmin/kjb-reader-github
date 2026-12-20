@@ -371,50 +371,26 @@ struct VisionSettingsView: View {
     }
 }
 
-// Only keyboard dismissal crosses the editor/page boundary. In-progress
-// typing is native field-local state, never a shared observable query.
-private final class VisionSearchDismissal: ObservableObject {
-    @Published var dismissRequest = 0
-}
-
+// Restore the native 18 December field and its original modifiers. Keep
+// its query local so editing does not invalidate the surrounding page.
 private struct VisionSearchField: View {
-    @ObservedObject var dismissal: VisionSearchDismissal
     let submit: (String) -> Void
     @State private var query = ""
-    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            // Restore the earlier plain/material search box. The native
-            // keyboard still owns editing; there is no separate tap gesture
-            // or shared per-keystroke query update. Suppress its blue tint.
             TextField("Search the Bible", text: $query)
-                .textFieldStyle(.plain)
                 .visionAppFont(17)
-                .foregroundStyle(.primary)
-                .tint(.clear)
-                .focused($focused)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 48)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                .contentShape(RoundedRectangle(cornerRadius: 12))
-                .onSubmit { submitDraft() }
-            Button("Search", action: submitDraft)
+                .onSubmit { run() }
+            Button("Search", action: run)
                 .buttonStyle(.bordered)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .onChange(of: dismissal.dismissRequest) { _, _ in focused = false }
-        .onDisappear { focused = false }
     }
 
-    private func submitDraft() {
-        let committedQuery = query
-        focused = false
-        submit(committedQuery)
+    private func run() {
+        submit(query)
     }
 }
 
@@ -493,7 +469,6 @@ struct VisionSearchView: View {
     // progress or result publication. Only VisionSearchResults observes it.
     @State private var search = BibleSearch()
     @State private var searchPageReady = false
-    @State private var dismissal = VisionSearchDismissal()
     @State private var submittedQuery = ""
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
@@ -511,10 +486,7 @@ struct VisionSearchView: View {
                     HStack {
                         Text("Search").visionAppFont(24, bold: true)
                         Spacer()
-                        Button("Done") {
-                            dismissal.dismissRequest &+= 1
-                            closePanel()
-                        }
+                        Button("Done", action: closePanel)
                         .buttonStyle(.bordered)
                     }
                     .padding(.horizontal, 24)
@@ -522,7 +494,7 @@ struct VisionSearchView: View {
 
                     // The native field edits locally; publish the term only
                     // when Search is pressed, not on each keyboard input.
-                    VisionSearchField(dismissal: dismissal, submit: run)
+                    VisionSearchField(submit: run)
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Testament", selection: $scope) {
                             ForEach(TestamentScope.allCases) { option in
