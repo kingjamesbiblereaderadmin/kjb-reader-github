@@ -672,12 +672,12 @@ struct VisionTestamentView: View {
             Button { speech.stop(); open(first, false) } label: { barIcon("chevron.right") }
                 .help("Next chapter")
             Button {
-                if speech.playing { speech.toggle() }
+                guard !speech.playing else { return }
                 withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(0, anchor: .top) }
             } label: { barIcon("arrow.up.to.line") }
                 .help("Jump to Top")
                 .accessibilityLabel("Jump to Top")
-                .disabled(visibleLines.isEmpty)
+                .disabled(visibleLines.isEmpty || speech.playing)
             Divider().frame(height: 16)
             Button { fontStep = max(-2, fontStep - 1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
@@ -1284,10 +1284,9 @@ struct VisionReader: View {
                 .keyboardShortcut(.rightArrow, modifiers: .command)
 
             Button {
-                // Manual navigation pauses rather than discarding the voice's
-                // saved cue. Play can return to that cue when the reader resumes.
+                // Only manual browsing is allowed; retain the paused cue.
+                guard !speech.playing else { return }
                 resumeTask?.cancel()
-                if speech.playing { speech.toggle() }
                 withAnimation(.easeOut(duration: 0.2)) {
                     if isPsalm119 {
                         visibleStanza = 1
@@ -1299,7 +1298,7 @@ struct VisionReader: View {
                 .help("Jump to Top")
                 .accessibilityLabel("Jump to Top")
                 .hoverEffect(.highlight)
-                .disabled(isLoadingChapter || loadedChapterKey != chapterKey)
+                .disabled(speech.playing || resumeTask != nil || isLoadingChapter || loadedChapterKey != chapterKey)
 
             Divider().frame(height: 16)
 
