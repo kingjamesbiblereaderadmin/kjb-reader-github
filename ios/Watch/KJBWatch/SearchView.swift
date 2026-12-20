@@ -19,7 +19,14 @@ struct SearchView: View {
     /// only in the testament chosen.
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
-    @State private var countPinned = false
+
+    private struct CountAnchor: PreferenceKey {
+        static var defaultValue: Anchor<CGPoint>? { nil }
+
+        static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
+            value = nextValue() ?? value
+        }
+    }
 
     private var showCount: Bool { model.searched && !busy && !model.searching }
 
@@ -52,14 +59,10 @@ struct SearchView: View {
 
                 if showCount {
                     resultCount
-                        .opacity(countPinned ? 0 : 1)
-                        .accessibilityHidden(countPinned)
+                        .opacity(0)
+                        .accessibilityHidden(true)
                         .listRowBackground(Color.clear)
-                        .onGeometryChange(for: Bool.self) { geometry in
-                            geometry.frame(in: .named("watchSearchList")).minY < 0
-                        } action: { pinned in
-                            countPinned = pinned
-                        }
+                        .anchorPreference(key: CountAnchor.self, value: .top) { $0 }
                 }
 
                 // Owner 2026-12-04: the searching box stays where it was, as its
@@ -114,13 +117,19 @@ struct SearchView: View {
                     )
                 }
             }
-            .coordinateSpace(name: "watchSearchList")
-            // Keep the count visible after its native list row scrolls out of view.
-            .overlay(alignment: .top) {
-                if showCount && countPinned {
-                    resultCount
-                        .background(Color.black)
-                        .allowsHitTesting(false)
+            // Only the spacer scrolls. Keep the count pinned even when List
+            // recycles the spacer during a fast Digital Crown scroll.
+            .overlayPreferenceValue(CountAnchor.self) { anchor in
+                if showCount {
+                    GeometryReader { viewport in
+                        let top = viewport.safeAreaInsets.top
+                        let rowY = anchor.map { viewport[$0].y } ?? top
+                        resultCount
+                            .background(Color.black)
+                            .offset(y: max(top, rowY))
+                    }
+                    .clipped()
+                    .allowsHitTesting(false)
                 }
             }
             .toolbar {
