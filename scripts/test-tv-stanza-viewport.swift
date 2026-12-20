@@ -24,6 +24,19 @@ struct TVStanzaViewportTests {
             for verse in start...(start + 7) {
                 let group = TVStanzaViewport.groupRange(starts: starts, verse: verse, lastVerse: 176)
                 precondition(group == start..<(start + 8))
+                precondition(TVStanzaViewport.manualRowVisible(start: start, verse: verse, heading: false))
+                precondition(!TVStanzaViewport.manualRowVisible(start: start, verse: start, heading: true))
+                if start > 1 {
+                    precondition(!TVStanzaViewport.manualRowVisible(start: start, verse: start - 1, heading: false))
+                    // Moving backwards restores the preceding stanza's text;
+                    // the stanza just left appears as a printed preview.
+                    let back = start - 8
+                    precondition(TVStanzaViewport.manualRowVisible(start: back, verse: start - 1, heading: false))
+                    precondition(TVStanzaViewport.manualRowVisible(start: back, verse: start, heading: true))
+                }
+                if start < 169 {
+                    precondition(TVStanzaViewport.manualRowVisible(start: start, verse: start + 8, heading: true))
+                }
                 precondition(TVStanzaViewport.manualStep(verse: verse, delta: 1, lastVerse: 176) == min(176, verse + 1))
                 precondition(TVStanzaViewport.manualStep(verse: verse, delta: -1, lastVerse: 176) == max(1, verse - 1))
             }

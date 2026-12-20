@@ -10,7 +10,14 @@ enum TVStanzaViewport {
         min(max(1, verse + delta), lastVerse)
     }
 
-    /// Only this range is rendered during manual stanza browsing.
+    /// Earlier verses/labels must not reappear above the active opener.
+    /// Later printed headings remain available as a preview. This policy is
+    /// reversible simply by selecting an earlier stanza.
+    static func manualRowVisible(start: Int, verse: Int, heading: Bool) -> Bool {
+        heading ? verse > start : verse >= start
+    }
+
+    /// Resolve the selected eight-verse group during manual stanza browsing.
     static func groupRange(starts: [Int], verse: Int, lastVerse: Int) -> Range<Int>? {
         guard verse >= 1, verse <= lastVerse,
               let start = starts.last(where: { $0 <= verse }) else { return nil }

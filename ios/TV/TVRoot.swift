@@ -847,8 +847,12 @@ private struct TVReader: View {
             // Start at the pinned stanza, but keep later stanzas and their
             // printed names visible below it when they fit. Moving backwards
             // rebuilds the suffix from the newly selected earlier stanza.
-            return verses.filter { $0.n >= group.lowerBound }.flatMap { verse -> [ChapterRow] in
-                if verse.n != group.lowerBound, verse.h != nil {
+            return verses.filter {
+                TVStanzaViewport.manualRowVisible(start: group.lowerBound, verse: $0.n, heading: false)
+            }.flatMap { verse -> [ChapterRow] in
+                if verse.h != nil, TVStanzaViewport.manualRowVisible(
+                    start: group.lowerBound, verse: verse.n, heading: true
+                ) {
                     return [.heading(verse), .verse(verse)]
                 }
                 return [.verse(verse)]
