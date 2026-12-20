@@ -829,6 +829,24 @@ private struct TVReader: View {
     @State private var laidOut = false
     @State private var readerVisit = 0
     @State private var readyChapter: String?
+    @State private var pendingChapterAnnouncement: Bool?
+    @State private var chapterTransitioning = false
+
+    private func turnChapter(to next: Place, announceBook: Bool? = nil) {
+        guard !chapterTransitioning else { return }
+        chapterTransitioning = true
+        pendingChapterAnnouncement = announceBook
+        let outgoing = place
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+            readyChapter = nil
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.22)) {
+            guard place == outgoing, chapterTransitioning else { return }
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { place = next }
+        }
+    }
     private var chapterIdentity: String { "\(place.abbr)-\(place.chapter)-\(readerVisit)" }
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
@@ -960,7 +978,8 @@ private struct TVReader: View {
             if testamentPage {
                 TVTestamentPageView(key: testamentPageKey, autoPlay: testamentPageAutoPlay) { next, play in
                     transitionEdge = .trailing
-                    withAnimation(.easeInOut(duration: 0.6)) {
+                    readyChapter = nil
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) {
                         place = next
                         resumeAfterPage = play
                         testamentPageAutoPlay = false
@@ -988,8 +1007,8 @@ private struct TVReader: View {
                             .id(chapterIdentity)
                             .opacity(readyChapter == chapterIdentity ? 1 : 0)
                             .allowsHitTesting(readyChapter == chapterIdentity)
-                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: readyChapter)
-                        if readyChapter != chapterIdentity {
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: readyChapter)
+                        if readyChapter != chapterIdentity && !chapterTransitioning {
                             Text("Loading").kjbFont(30)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
@@ -1121,6 +1140,8 @@ private struct TVReader: View {
          .onDisappear {
              automaticFocusLanding = nil
              readyChapter = nil
+             chapterTransitioning = false
+             pendingChapterAnnouncement = nil
              readerVisit &+= 1
              speech.stop()
          }
@@ -1278,6 +1299,14 @@ private struct TVReader: View {
                     DispatchQueue.main.async {
                         guard chapterIdentity == identity else { return }
                         readyChapter = identity
+                        chapterTransitioning = false
+                        if let announce = pendingChapterAnnouncement {
+                            pendingChapterAnnouncement = nil
+                            DispatchQueue.main.async {
+                                guard readyChapter == identity, chapterIdentity == identity, !testamentPage, !speech.active else { return }
+                                listen(from: nil, announceBook: announce)
+                            }
+                        }
                     }
                 }
             }
@@ -1454,10 +1483,7 @@ private struct TVReader: View {
                                 return
                             }
                             transitionEdge = .leading
-                            withAnimation(.easeInOut(duration: 0.35)) {
-                                place = previous
-                                focusedVerse = nil
-                            }
+                            turnChapter(to: previous)
                         } label: {
                             Label(store.reference(previous.abbr, previous.chapter),
                                   systemImage: "chevron.left")
@@ -1471,10 +1497,7 @@ private struct TVReader: View {
                             autoPlayUsed = true
                             speech.stop()
                             transitionEdge = .trailing
-                            withAnimation(.easeInOut(duration: 0.35)) {
-                                place = next
-                                focusedVerse = nil
-                            }
+                            turnChapter(to: next)
                         } label: {
                             Label(store.reference(next.abbr, next.chapter),
                                   systemImage: "chevron.right")
@@ -1857,10 +1880,7 @@ private struct TVReader: View {
             focusedBlock = nil
             focusedControl = "listen-play"
             transitionEdge = .trailing
-            withAnimation(.easeInOut(duration: 0.35)) {
-                place = next
-            }
-            listen(from: nil, announceBook: !sameBook)
+            turnChapter(to: next, announceBook: !sameBook)
         }
     }
 }
