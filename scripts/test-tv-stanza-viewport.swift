@@ -11,11 +11,11 @@ struct TVStanzaViewportTests {
         precondition(starts == Array(stride(from: 1, through: 169, by: 8)))
         precondition(chapter.count == 176)
 
-        let height: CGFloat = 500
-        func frame(_ top: CGFloat, _ height: CGFloat = 32) -> CGRect {
-            CGRect(x: 0, y: top, width: 100, height: height)
+        let height: Double = 500
+        func frame(_ top: Double, _ height: Double = 32) -> TVStanzaViewport.Frame {
+            TVStanzaViewport.Frame(top: top, bottom: top + height)
         }
-        func pin(_ frames: [Int: CGRect], _ previous: Int? = nil) -> Int? {
+        func pin(_ frames: [Int: TVStanzaViewport.Frame], _ previous: Int? = nil) -> Int? {
             TVStanzaViewport.pinnedStart(starts: starts, frames: frames,
                                        pageHeight: height, previous: previous)
         }
@@ -44,13 +44,13 @@ struct TVStanzaViewportTests {
                 let previous = start - 8
                 // A next-stanza heading in view must not steal the strip from
                 // the earlier verse which still intersects the viewport.
-                let before: [Int: CGRect] = [
+                let before: [Int: TVStanzaViewport.Frame] = [
                     -previous: frame(-600), start-1: frame(-12, 40),
                     -start: frame(48), start: frame(100)
                 ]
                 precondition(pin(before, previous) == previous)
                 // Forward crossing and the same boundary in reverse.
-                let crossed: [Int: CGRect] = [
+                let crossed: [Int: TVStanzaViewport.Frame] = [
                     -previous: frame(-600), start-1: frame(-90),
                     -start: frame(-34), start: frame(16)
                 ]

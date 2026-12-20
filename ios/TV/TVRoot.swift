@@ -872,9 +872,12 @@ private struct TVReader: View {
     /// Negative keys represent headings; ordinary verses use positive keys.
     private func updateReadingPosition(from frames: [Int: CGRect]) {
         rows = frames.filter { $0.key > 0 }
+        let coordinates = frames.mapValues { rect in
+            TVStanzaViewport.Frame(top: Double(rect.minY), bottom: Double(rect.maxY))
+        }
         let next = TVStanzaViewport.pinnedStart(
             starts: verses.filter { $0.h != nil }.map(\.n),
-            frames: frames, pageHeight: pageHeight, previous: pinnedStanzaStart
+            frames: coordinates, pageHeight: Double(pageHeight), previous: pinnedStanzaStart
         )
         if pinnedStanzaStart != next { pinnedStanzaStart = next }
     }
