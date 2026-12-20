@@ -1,0 +1,65 @@
+import Foundation
+
+@main
+struct TVStanzaViewportTests {
+    static func main() throws {
+        let path = "ios/Watch/KJBWatch/bible/PSA.json"
+        let data = try Data(contentsOf: URL(fileURLWithPath: path))
+        struct Verse: Decodable { let n: Int; let h: String? }
+        let chapter = try JSONDecoder().decode([[Verse]].self, from: data)[118]
+        let starts = chapter.filter { $0.h != nil }.map(\.n)
+        precondition(starts == Array(stride(from: 1, through: 169, by: 8)))
+        precondition(chapter.count == 176)
+
+        let height: CGFloat = 500
+        func frame(_ top: CGFloat, _ height: CGFloat = 32) -> CGRect {
+            CGRect(x: 0, y: top, width: 100, height: height)
+        }
+        func pin(_ frames: [Int: CGRect], _ previous: Int? = nil) -> Int? {
+            TVStanzaViewport.pinnedStart(starts: starts, frames: frames,
+                                       pageHeight: height, previous: previous)
+        }
+
+        for start in starts {
+            // The label is inline while visible, including on reverse scroll.
+            precondition(pin([-start: frame(4), start: frame(54)]) == nil)
+            precondition(pin([-start: frame(4), start: frame(54)], start) == nil)
+            // When the heading has left the viewport, pin even if verse one
+            // of the stanza still has a paragraph/spacing gap above it.
+            precondition(pin([-start: frame(-32), start: frame(18)]) == start)
+            precondition(pin([-start: frame(-80), start: frame(0)]) == start)
+            // Focus/animation jitter at the threshold and empty snapshots.
+            precondition(pin([-start: frame(-31), start: frame(18)], start) == start)
+            precondition(pin([:], start) == start)
+            precondition(pin([start: frame(0)], start) == start)
+
+            // Every one of the eight verse positions, forward and backward.
+            for verse in Array(start...start+7) + Array((start...start+7).reversed()) {
+                precondition(pin([-start: frame(-400), verse: frame(-1, 60)], start) == start)
+            }
+            // A genuine upward scroll past the printed heading releases it.
+            precondition(pin([-start: frame(-25), start: frame(25)], start) == nil)
+
+            if start > 1 {
+                let previous = start - 8
+                // A next-stanza heading in view must not steal the strip from
+                // the earlier verse which still intersects the viewport.
+                let before: [Int: CGRect] = [
+                    -previous: frame(-600), start-1: frame(-12, 40),
+                    -start: frame(48), start: frame(100)
+                ]
+                precondition(pin(before, previous) == previous)
+                // Forward crossing and the same boundary in reverse.
+                let crossed: [Int: CGRect] = [
+                    -previous: frame(-600), start-1: frame(-90),
+                    -start: frame(-34), start: frame(16)
+                ]
+                precondition(pin(crossed, previous) == start)
+                precondition(pin(before, start) == previous)
+            }
+        }
+        precondition(TVStanzaViewport.pinnedStart(starts: [], frames: [:],
+                     pageHeight: height, previous: 169) == nil)
+        print("Psalm 119: all 22 stanza boundaries and 176 verse positions passed (both directions).")
+    }
+}

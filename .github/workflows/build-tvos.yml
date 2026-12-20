@@ -25,6 +25,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Test Psalm 119 stanza viewport
+        run: |
+          swiftc ios/TV/TVStanzaViewport.swift scripts/test-tv-stanza-viewport.swift -o "$RUNNER_TEMP/tv-stanza-test"
+          "$RUNNER_TEMP/tv-stanza-test"
+
       - name: Verify pinned p10 pronunciation bundles
         run: python3 scripts/build-pronunciation-bundle.py --check
 

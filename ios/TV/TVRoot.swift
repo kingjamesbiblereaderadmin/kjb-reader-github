@@ -2,6 +2,14 @@ import SwiftUI
 import UIKit
 import CoreImage.CIFilterBuiltins
 
+/// Atomic geometry avoids mixing old verse positions with new heading frames.
+private struct TVReaderRows: PreferenceKey {
+    static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, latest in latest })
+    }
+}
+
 private extension Notification.Name {
     static let tvSearchJumpToTop = Notification.Name("tvSearchJumpToTop")
     static let tvReaderJumpToTop = Notification.Name("tvReaderJumpToTop")
@@ -805,16 +813,6 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the page is laid out before it is shown, so opening a
     /// chapter never rearranges in front of the reader.
     @State private var laidOut = false
-    /// Owner 2026-12-05: the last verse the voice was on, kept so the docked
-    /// stanza is never lost when a part of the reading carries no verse.
-    @State private var readVerse: Int?
-    /// Last manually focused verse, retained if tvOS briefly clears row focus
-    /// while scrolling through a long chapter.
-    @State private var manualVerse: Int?
-    @State private var manualAnchorRequest = 0
-    @State private var manualAnchorTask: Task<Void, Never>?
-    @State private var appliedManualAnchor: Int?
-    @State private var manualAnchorEntering = false
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -842,45 +840,11 @@ private struct TVReader: View {
         }
     }
 
-    /// The Hebrew name that owns the verse at the remote's position, or the verse
-    /// being read aloud, so the docked head names the stanza in view.
+    /// Like Watch, use the actual viewport rather than remote focus or the
+    /// paused voice cursor. Every printed heading keeps its layout.
     private var currentStanza: String? {
-        guard let stanza = activeStanzaStart else { return nil }
-        // At chapter top ALEPH is printed and highlighted in the text first.
-        // Once verse 1 reaches the top, its name belongs to the docked strip.
-        if stanza.n == 1 && firstStanzaInText { return nil }
-        return stanza.h
-    }
-
-    private var firstStanzaInText: Bool {
-        guard verses.first?.n == 1, verses.first?.h != nil else { return false }
-        if speech.active && !speech.paused {
-            if case .heading(1) = speech.spoken { return true }
-            if case .verse = speech.spoken { return false }
-        }
-        // The verse body is independently measured. Until it reaches the
-        // viewport top, the opening heading remains in the printed text.
-        return (rows[1]?.minY ?? .greatestFiniteMagnitude) > 3
-    }
-
-    /// The exact opening verse for the stanza at the current reading
-    /// position. Comparing verse numbers keeps the printed copy and docked
-    /// strip in sync even while speech changes between heading and verse parts.
-    private var activeStanzaStart: Verse? {
-        // During narration the speech cursor owns the heading. During paused
-        // remote navigation the focused verse wins over stale layout frames;
-        // otherwise use the remembered focus or measured viewport.
-        let n: Int?
-        if speech.playing {
-            if case .heading(let verse) = speech.spoken { n = verse }
-            else if case .verse(let verse) = speech.spoken { n = verse }
-            else { n = speech.current ?? readVerse ?? topVerse }
-        } else {
-            // Focus briefly becomes nil during tvOS's scroll animation.
-            // Keep the last intentional verse ahead of the transient viewport.
-            n = focusedVerse ?? manualVerse ?? topVerse ?? readVerse
-        }
-        return verses.last { $0.n <= (n ?? 1) && $0.h != nil }
+        guard !namingNow, let start = pinnedStanzaStart else { return nil }
+        return verses.first { $0.n == start }?.h
     }
 
     /// One stanza line's height, so the head does not change as stanzas change.
@@ -896,32 +860,23 @@ private struct TVReader: View {
         return max(30, pageHeight - (last.maxY - first.minY))
     }
 
-    /// Owner 2026-12-05: the stanzas are done here exactly as the watch does them.
-    /// While the voice is on a stanza's name, the name is printed in the page and
-    /// lit, and the docked head's stanza line steps aside; once the verses begin
-    /// the name moves up into the head, unlit. The docked head is never lit.
     @State private var rows: [Int: CGRect] = [:]
     @State private var pageHeight: CGFloat = 0
-    /// The verse crossing the top of the reading viewport, as on Watch.
-    @State private var topVerse: Int?
-    /// Stanza headings move into the docked strip once their spoken name is complete.
-    @State private var transferredStanzas: Set<Int> = []
-
+    @State private var pinnedStanzaStart: Int?
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
     }
 
-    /// Derive stanza position from the actual scroll viewport, not speech.current
-    /// or the last focused verse. This lets manual scrolling take over playback.
+    /// One preference snapshot contains both verse and printed heading frames.
+    /// Negative keys represent headings; ordinary verses use positive keys.
     private func updateReadingPosition(from frames: [Int: CGRect]) {
-        let crossing = frames.filter { $0.value.minY <= 0 && $0.value.maxY > 0 }
-        let visible = frames.filter {
-            $0.value.maxY > 0 && (pageHeight <= 0 || $0.value.minY < pageHeight)
-        }
-        let candidate = crossing.max(by: { $0.value.minY < $1.value.minY })?.key
-            ?? visible.min(by: { $0.value.minY < $1.value.minY })?.key
-        if let candidate { topVerse = candidate }
+        rows = frames.filter { $0.key > 0 }
+        let next = TVStanzaViewport.pinnedStart(
+            starts: verses.filter { $0.h != nil }.map(\.n),
+            frames: frames, pageHeight: pageHeight, previous: pinnedStanzaStart
+        )
+        if pinnedStanzaStart != next { pinnedStanzaStart = next }
     }
 
     var body: some View {
@@ -1039,14 +994,7 @@ private struct TVReader: View {
             enteredAnotherChapter = true
             focusedVerse = nil
             focusedBlock = nil
-            transferredStanzas.removeAll()
-            topVerse = nil
-            readVerse = nil
-            manualVerse = nil
-            manualAnchorRequest &+= 1
-            manualAnchorTask?.cancel()
-            manualAnchorTask = nil
-            appliedManualAnchor = manualAnchorRequest
+            pinnedStanzaStart = nil
             rows.removeAll()
             focusedControl = "listen-play"
             let landing = place
@@ -1094,8 +1042,6 @@ private struct TVReader: View {
         // stops the voice that belonged to it.
          .onDisappear {
              automaticFocusLanding = nil
-             manualAnchorTask?.cancel()
-             manualAnchorTask = nil
              speech.stop()
          }
     }
@@ -1125,7 +1071,6 @@ private struct TVReader: View {
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                                 .padding(.horizontal, 8)
-                                .modifier(SpeakingGlow(on: namingNow))
                         }
                     }
                     // Keep the docked stanza slot at a constant height while
@@ -1133,7 +1078,6 @@ private struct TVReader: View {
                     // Removing this row during ALEPH used to change the chapter
                     // viewport height and push the verses down when BETH began.
                     .frame(height: stanzaLine + 12)
-                    .animation(.easeInOut(duration: 0.18), value: firstStanzaInText)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                     Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
@@ -1161,7 +1105,7 @@ private struct TVReader: View {
                         switch row {
                         case .heading(let verse):
                             stanzaHeadingRow(verse)
-                                .id(verse.n == 1 ? "opening-stanza-heading" : "stanza-heading-\(verse.n)")
+                                .id("stanza-heading-\(verse.n)")
                         case .verse(let verse):
                             verseRow(verse)
                         }
@@ -1215,12 +1159,7 @@ private struct TVReader: View {
             .onReceive(NotificationCenter.default.publisher(for: .tvReaderJumpToTop)) { _ in
                 focusedVerse = nil
                 focusedBlock = nil
-                manualVerse = nil
-                manualAnchorRequest &+= 1
-                manualAnchorTask?.cancel()
-                manualAnchorTask = nil
-                appliedManualAnchor = manualAnchorRequest
-                topVerse = 1
+                pinnedStanzaStart = nil
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo("top", anchor: .top)
                 }
@@ -1245,41 +1184,10 @@ private struct TVReader: View {
                     }
                 }
             }
-            // Every verse remains focusable only during manual browsing.
-            // Crossing a stanza reveals its first verse at the top; later
-            // focus movements must never pull the preceding stanza back in.
-            .onChange(of: focusedVerse) { oldVerse, verse in
-                guard readingCanFocus, let verse else { return }
-                manualAnchorRequest &+= 1
-                manualAnchorTask?.cancel()
-                manualAnchorTask = nil
-                appliedManualAnchor = nil
-                let previousVerse = oldVerse ?? manualVerse ?? topVerse
-                manualVerse = verse
-                let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n
-                let previousStanza = previousVerse.flatMap { old in
-                    verses.last(where: { $0.n <= old && $0.h != nil })?.n
-                }
-                manualAnchorEntering = stanzaStart != nil && stanzaStart != previousStanza
-                if stanzaStart != nil {
-                    // Let tvOS finish the native focus scroll before issuing a
-                    // single correction. Later frame reports only debounce it.
-                    scheduleManualAnchor(proxy)
-                }
-                // Normal chapters are handled by the native focus engine.
-            }
+            // Native remote focus scrolling is the only manual scroll owner.
+            // Never issue a competing correction when focus or geometry changes.
             .onChange(of: speech.playing) { playing in
-                manualAnchorRequest &+= 1
-                manualAnchorTask?.cancel()
-                manualAnchorTask = nil
-                appliedManualAnchor = manualAnchorRequest
-                if !playing {
-                    // Leave the voice's position intact; remote movement now
-                    // owns the heading and viewport independently of narration.
-                    manualVerse = speech.current ?? topVerse
-                    return
-                }
-                manualVerse = nil
+                guard playing else { return }
                 guard let verse = speech.current else { return }
                 switch speech.spoken {
                 case .heading, .verse: break
@@ -1288,9 +1196,9 @@ private struct TVReader: View {
                 let landing = place
                 DispatchQueue.main.async {
                     guard place == landing, speech.playing, speech.current == verse else { return }
-                    if case .heading(1) = speech.spoken {
+                    if case .heading(let number) = speech.spoken {
                         withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo("opening-stanza-heading", anchor: .top)
+                            proxy.scrollTo("stanza-heading-\(number)", anchor: .top)
                         }
                     } else if verse == 1, verses.first?.h != nil {
                         animateOpeningVerse(proxy)
@@ -1314,13 +1222,11 @@ private struct TVReader: View {
                 default: return
                 }
                 guard verses.first(where: { $0.n == verse })?.h != nil else { return }
-                readVerse = verse
-                topVerse = verse
-                // The first spoken name and verse are distinct scroll rows.
-                // Transfer to the docked strip with an animated verse anchor.
-                if case .heading(1) = spoken {
+                // Every spoken heading is its own printed scroll row; then
+                // its opening verse moves to the top of the reading viewport.
+                if case .heading(let number) = spoken {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("opening-stanza-heading", anchor: .top)
+                        proxy.scrollTo("stanza-heading-\(number)", anchor: .top)
                     }
                 } else if verse == 1 {
                     animateOpeningVerse(proxy)
@@ -1332,16 +1238,11 @@ private struct TVReader: View {
             }
             .onChange(of: speech.current) { verse in
                 guard speech.active, !speech.paused, let verse = verse else { return }
-                readVerse = verse
-                // Do not pre-scroll verse 1 past its opening name while that
-                // name is being narrated; the spoken-part observer owns it.
-                // The spoken-part observer exclusively owns the opening
-                // stanza animation, so this observer cannot interrupt it.
-                if verse == 1, verses.first?.h != nil { return }
-                let opensStanza = verses.first { $0.n == verse }?.h != nil
+                // The spoken-part observer owns all stanza transitions.
+                if verses.first(where: { $0.n == verse })?.h != nil { return }
                 // Leave room for one more line so the next cue never starts
                 // clipped at the bottom. Let the scroll view clamp at chapter end.
-                if !opensStanza, let frame = rows[verse], pageHeight > 0,
+                if let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight - textSize * 1.25 { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
@@ -1363,12 +1264,8 @@ private struct TVReader: View {
             // Owner 2026-12-05: the page measures itself and keeps where each
             // verse sits, which is what lets it leave a verse already in view.
             .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { frames in
-                rows = frames
+            .onPreferenceChange(TVReaderRows.self) { frames in
                 updateReadingPosition(from: frames)
-                // Debounce an outstanding focus request until the geometry
-                // settles. A correction's own geometry cannot start another.
-                scheduleManualAnchor(proxy)
             }
             .background(
                 GeometryReader { g in
@@ -1388,12 +1285,6 @@ private struct TVReader: View {
                 case .announcement: withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("top", anchor: .top) }
                 default: break
                 }
-            }
-            // Restore printed stanza headings whenever narration ends or stops.
-            // A transferred heading must not remain hidden on the next replay.
-            .onChange(of: speech.active) { active in
-                guard !active else { return }
-                transferredStanzas.removeAll()
             }
         }
         }
@@ -1516,10 +1407,8 @@ private struct TVReader: View {
                     }
                      .focused($focusedControl, equals: "listen-play")
                     Button {
-                        // Stop ends this pass and restores the printed stanza
-                        // heading, so Play can announce and highlight it again.
+                        // Stop leaves the reading viewport unchanged.
                         speech.stop()
-                        transferredStanzas.removeAll()
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
@@ -1619,62 +1508,6 @@ private struct TVReader: View {
         .modifier(SpeakingGlow(on: speech.spoken == .announcement))
     }
 
-    private func manualNavigationIsCurrent(_ verse: Int) -> Bool {
-        guard readingCanFocus, manualVerse == verse else { return false }
-        return focusedVerse == verse
-            || (focusedVerse == nil && focusedControl == nil && focusedBlock == nil)
-    }
-
-    private func scheduleManualAnchor(_ proxy: ScrollViewProxy) {
-        guard let verse = manualVerse, manualNavigationIsCurrent(verse),
-              let stanzaStart = verses.last(where: { $0.n <= verse && $0.h != nil })?.n else { return }
-        let request = manualAnchorRequest
-        guard appliedManualAnchor != request else { return }
-        manualAnchorTask?.cancel()
-        let landing = place
-        let entering = manualAnchorEntering
-        // During a held remote press or native animation, wait for its latest
-        // layout, rather than pushing the scroll view in the other direction.
-        manualAnchorTask = Task { @MainActor in
-            do { try await Task.sleep(for: .milliseconds(140)) }
-            catch { return }
-            guard !Task.isCancelled, place == landing,
-                  manualAnchorRequest == request, appliedManualAnchor != request,
-                  manualNavigationIsCurrent(verse) else { return }
-            // Consume before scrolling; resulting frame changes do not retry.
-            appliedManualAnchor = request
-            manualAnchorTask = nil
-            alignManualStanza(verse, stanzaStart: stanzaStart, entering: entering, proxy: proxy)
-        }
-    }
-
-    /// One correction per intentional remote focus change. If the native
-    /// viewport already respects this stanza and shows its selected verse,
-    /// do nothing. Never re-anchor to the opener after the reader has moved
-    /// further down within a correctly aligned stanza.
-    private func alignManualStanza(_ verse: Int, stanzaStart: Int, entering: Bool,
-                                   proxy: ScrollViewProxy) {
-        guard pageHeight > 0, let selected = rows[verse],
-              let opener = rows[stanzaStart] else { return }
-        let tolerance: CGFloat = 4
-        let previousGroupVisible = opener.minY > tolerance
-        let selectedVisible = selected.minY >= -tolerance
-            && (selected.maxY <= pageHeight + tolerance
-                || (selected.height > pageHeight && abs(selected.minY) <= tolerance))
-
-        if !entering, !previousGroupVisible, selectedVisible { return }
-
-        let openerFits = selected.maxY - opener.minY <= pageHeight + tolerance
-        let target = (entering || previousGroupVisible) && (verse == stanzaStart || openerFits)
-            ? stanzaStart : verse
-        if let frame = rows[target], abs(frame.minY) <= tolerance { return }
-        // An instant correction after the native animation avoids overlapping
-        // animations or a second focus-centering move.
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) { proxy.scrollTo(target, anchor: .top) }
-    }
-
     private func animateOpeningVerse(_ proxy: ScrollViewProxy) {
         withAnimation(.easeInOut(duration: 0.28)) {
             proxy.scrollTo(1, anchor: .top)
@@ -1692,13 +1525,16 @@ private struct TVReader: View {
     }
 
     private func stanzaHeadingRow(_ verse: Verse) -> some View {
-        let visible = verse.n != 1 || firstStanzaInText
-        return Text(AttributedString.verse((verse.h ?? "").uppercased(), size: textSize * 0.85, face: face))
+        Text(AttributedString.verse((verse.h ?? "").uppercased(), size: textSize * 0.85, face: face))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .modifier(SpeakingGlow(on: verse.n == 1 && namingNow && speech.spoken == .heading(1)))
-            .opacity(visible ? 1 : 0)
-            .accessibilityHidden(!visible)
+            .modifier(SpeakingGlow(on: namingNow && speech.spoken == .heading(verse.n)))
+            .background(
+                GeometryReader { g in
+                    Color.clear.preference(key: TVReaderRows.self,
+                                           value: [-verse.n: g.frame(in: .named("page"))])
+                }
+            )
     }
 
     private func verseRow(_ verse: Verse) -> some View {
@@ -1727,7 +1563,7 @@ private struct TVReader: View {
             .id(verse.n)
             .background(
                 GeometryReader { g in
-                    Color.clear.preference(key: PageRows.self,
+                    Color.clear.preference(key: TVReaderRows.self,
                                            value: [verse.n: g.frame(in: .named("page"))])
                 }
             )

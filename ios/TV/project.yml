@@ -18,6 +18,7 @@ targets:
       - path: Assets.xcassets
       - path: TVApp.swift
       - path: TVRoot.swift
+      - path: TVStanzaViewport.swift
       - path: TVNarrationHost.swift
       - path: TVFocusSound.swift
       - path: ../Watch/KJBWatch/Models.swift
