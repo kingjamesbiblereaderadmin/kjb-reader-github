@@ -805,6 +805,7 @@ private struct TVReader: View {
     /// Last manually focused verse, retained if tvOS briefly clears row focus
     /// while scrolling through a long chapter.
     @State private var manualVerse: Int?
+    @State private var manualAnchorRequest = 0
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -842,7 +843,7 @@ private struct TVReader: View {
             else if case .verse(let verse) = speech.spoken { n = verse }
             else { n = speech.current ?? readVerse ?? topVerse }
         } else {
-            n = focusedVerse ?? manualVerse ?? topVerse ?? readVerse
+            n = focusedVerse ?? topVerse ?? manualVerse ?? readVerse
         }
         return verses.last { $0.n <= (n ?? 1) && $0.h != nil }
     }
@@ -994,6 +995,8 @@ private struct TVReader: View {
             topVerse = nil
             readVerse = nil
             manualVerse = nil
+            manualAnchorRequest &+= 1
+            rows.removeAll()
             focusedControl = "listen-play"
             let landing = place
             DispatchQueue.main.async {
@@ -1083,7 +1086,6 @@ private struct TVReader: View {
                     // and down arrows move through the chapter and scroll it.
                     ForEach(verses) { verse in
                         verseRow(verse)
-                            .id(verse.n)
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
@@ -1135,6 +1137,7 @@ private struct TVReader: View {
                 focusedVerse = nil
                 focusedBlock = nil
                 manualVerse = nil
+                manualAnchorRequest &+= 1
                 topVerse = 1
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo("top", anchor: .top)
@@ -1160,11 +1163,10 @@ private struct TVReader: View {
                     }
                 }
             }
-            // Manual up/down navigation keeps the newly focused verse at the
-            // top of the reading area, not just the first verse of a stanza.
-            // This prevents tvOS focus scrolling from pulling later verses back
-            // toward the centre after the stanza has already been brought up.
+            // Manual focus is the paused reader's cursor. The scroll target
+            // is the verse text itself, never the preceding printed heading.
             .onChange(of: focusedVerse) { oldVerse, verse in
+                manualAnchorRequest &+= 1
                 guard !speech.playing, let verse else { return }
                 let previousVerse = oldVerse ?? manualVerse ?? topVerse
                 manualVerse = verse
@@ -1172,41 +1174,50 @@ private struct TVReader: View {
                 let previousStanza = previousVerse.flatMap { old in
                     verses.last(where: { $0.n <= old && $0.h != nil })?.n
                 }
+                let crossesStanza = stanzaStart != nil && stanzaStart != previousStanza
+                let opensStanza = stanzaStart == verse
+                let mustAnchor = crossesStanza || opensStanza
 
-                if let stanzaStart, previousStanza != stanzaStart {
-                    // Every stanza uses the same anchor rule. On backward
-                    // entry the focused verse may be far below its opener;
-                    // keep that verse on screen rather than losing focus.
-                    let target = (previousVerse ?? 0) <= verse ? stanzaStart : verse
-                    let landing = place
-                    // The docked heading changes row heights. Scroll after
-                    // that layout change, not against the previous geometry.
-                    DispatchQueue.main.async {
-                        guard place == landing, !speech.playing, focusedVerse == verse else { return }
-                        var transaction = Transaction()
-                        transaction.disablesAnimations = true
-                        withTransaction(transaction) { proxy.scrollTo(target, anchor: .top) }
-                    }
-                    return
-                }
-                if let frame = rows[verse], pageHeight > 0,
+                if !mustAnchor, let frame = rows[verse], pageHeight > 0,
                    frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
                 let tallerThanPage = (rows[verse]?.height ?? 0) > pageHeight
+                let anchor: UnitPoint = stanzaStart != nil || tallerThanPage ? .top : .center
+                let request = manualAnchorRequest
+                let landing = place
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    proxy.scrollTo(verse, anchor: stanzaStart != nil || tallerThanPage ? .top : .center)
+                    proxy.scrollTo(verse, anchor: anchor)
+                }
+
+                // tvOS can finish its own focus-driven scroll after our first
+                // alignment. Reassert a stanza boundary once, after it settles,
+                // but never move an older focus target after another remote press.
+                if mustAnchor {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                        guard place == landing, !speech.playing,
+                              focusedVerse == verse, manualAnchorRequest == request else { return }
+                        if let frame = rows[verse], abs(frame.minY) <= 3 { return }
+                        var settled = Transaction()
+                        settled.disablesAnimations = true
+                        withTransaction(settled) { proxy.scrollTo(verse, anchor: .top) }
+                    }
                 }
             }
             .onChange(of: speech.playing) { playing in
+                manualAnchorRequest &+= 1
+                if !playing {
+                    // Leave the voice's position intact; remote movement now
+                    // owns the heading and viewport independently of narration.
+                    manualVerse = speech.current ?? topVerse
+                    return
+                }
                 manualVerse = nil
-                guard playing, let verse = speech.current else { return }
+                guard let verse = speech.current else { return }
                 switch speech.spoken {
                 case .heading, .verse: break
                 default: return
                 }
-                // Resuming keeps the speech cursor, not the remote's paused
-                // browsing position. The current verse need not have changed.
                 let landing = place
                 DispatchQueue.main.async {
                     guard place == landing, speech.playing, speech.current == verse else { return }
@@ -1221,7 +1232,7 @@ private struct TVReader: View {
             // begin. Follow the spoken-part transition explicitly so the
             // opening verse, not the previous stanza, lands at the top.
             .onChange(of: speech.spoken) { spoken in
-                guard speech.active else { return }
+                guard speech.active, !speech.paused else { return }
                 let verse: Int
                 switch spoken {
                 case .heading(let number), .verse(let number): verse = number
@@ -1237,7 +1248,7 @@ private struct TVReader: View {
                 withTransaction(transaction) { proxy.scrollTo(verse, anchor: .top) }
             }
             .onChange(of: speech.current) { verse in
-                guard speech.active, let verse = verse else { return }
+                guard speech.active, !speech.paused, let verse = verse else { return }
                 readVerse = verse
                 let opensStanza = verses.first { $0.n == verse }?.h != nil
                 // Leave room for one more line so the next cue never starts
@@ -1256,7 +1267,7 @@ private struct TVReader: View {
             // too, so a colophon taller than the screen is read to its end with
             // the words still in view.
             .onReceive(speech.meter.$value) { value in
-                guard speech.active, speech.spoken == .endLine(0) else { return }
+                guard speech.active, !speech.paused, speech.spoken == .endLine(0) else { return }
                 withAnimation(.linear(duration: 0.3)) {
                     proxy.scrollTo("colophon", anchor: UnitPoint(x: 0.5, y: min(0.9, max(0.1, value))))
                 }
@@ -1277,12 +1288,9 @@ private struct TVReader: View {
             )
             // Owner 2026-12-04: a new chapter starts at the top, whether it was
             // chosen by hand or reached by reading on.
-            .onChange(of: place) { _ in
-                manualVerse = nil
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("top", anchor: .top) }
-            }
             // The superscription and the closing markers are lit while spoken.
             .onChange(of: speech.spoken) { spoken in
+                guard speech.active, !speech.paused else { return }
                 switch spoken {
                 case .endLine: proxy.scrollTo("colophon", anchor: .center)
                 case .end: proxy.scrollTo("marker", anchor: .center)
@@ -1521,54 +1529,51 @@ private struct TVReader: View {
     }
 
     private func verseRow(_ verse: Verse) -> some View {
-        // Owner 2026-12-05: while the stanza's name is being said, the stanza is
-        // the light on the page and the verse below it waits its turn.
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
-        // Owner 2026-12-05: the watch draws no rule above a stanza's first verse,
-        // and neither does this now: the rule under the docked head sits right
-        // above the stanza the reading has reached, so a second line there read
-        // as a double rule with an empty band between them.
-        return VStack(alignment: .leading, spacing: verse.h == nil ? 6 : 12) {
-            // Keep other stanza headings visible in the text, but avoid
-            // duplicating the stanza currently displayed in the docked strip.
-            if let heading = verse.h, verse.n != activeStanzaStart?.n {
+        let docked = verse.n == activeStanzaStart?.n
+        return VStack(alignment: .leading, spacing: 0) {
+            if let heading = verse.h {
+                // A docked name is invisible in the scrolling text, but retains
+                // its layout footprint. Removing/inserting it used to move the
+                // focus targets and invalidate the anchors at each new stanza.
                 Text(AttributedString.verse(heading.uppercased(), size: textSize * 0.85, face: face))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+                    .padding(.bottom, 12)
+                    .opacity(docked ? 0 : 1)
+                    .accessibilityHidden(docked)
             }
-            if speaking {
-                let words = AttributedString.numberedVerseText(verse, size: textSize,
-                                                               numberSize: textSize * 0.66, face: face)
-                let skip = max(0, String(words.characters).count - verse.t.plainVerse.count)
-                TVSpokenVerse(text: verseText(verse), skip: skip, meter: speech.meter)
-            } else {
-                verseText(verse)
+            // Only the actual verse takes focus and owns the scroll target.
+            // Its position is independent of whether the stanza name is docked.
+            VStack(alignment: .leading, spacing: 0) {
+                if speaking {
+                    let words = AttributedString.numberedVerseText(verse, size: textSize,
+                                                                   numberSize: textSize * 0.66, face: face)
+                    let skip = max(0, String(words.characters).count - verse.t.plainVerse.count)
+                    TVSpokenVerse(text: verseText(verse), skip: skip, meter: speech.meter)
+                } else {
+                    verseText(verse)
+                }
             }
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill((speech.playing || arrivingWash) ? Color.clear
+                          : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
+            )
+            .focusable(!speech.playing)
+            .focused($focusedVerse, equals: verse.n)
+            .id(verse.n)
+            .background(
+                GeometryReader { g in
+                    Color.clear.preference(key: PageRows.self,
+                                           value: [verse.n: g.frame(in: .named("page"))])
+                }
+            )
         }
-        .padding(.vertical, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                // Owner 2026-12-04: while the voice is reading, the faded focus
-                // wash is hidden, so the only light on the page is the verse
-                // being spoken; the remote still moves through the chapter.
-                .fill((speech.playing || arrivingWash) ? Color.clear
-                      : (focusedVerse == verse.n ? Color.white.opacity(0.12) : Color.clear))
-        )
-        // Owner 2026-12-04: a pilcrow verse opens a paragraph, so the gap sits
-        // above it. It is applied outside the highlight, so the wash covers the
-        // words and never the empty space above a paragraph.
+        // The paragraph gap is outside the focus and measured verse bounds.
         .padding(.top, verse.startsParagraph ? 20 : 0)
-        .focusable(!speech.playing)
-        .focused($focusedVerse, equals: verse.n)
-        // Owner 2026-12-05: the row reports where it sits on the page, so the
-        // reader knows whether the verse being read is already in view.
-        .background(
-            GeometryReader { g in
-                Color.clear.preference(key: PageRows.self,
-                                       value: [verse.n: g.frame(in: .named("page"))])
-            }
-        )
     }
 
     /// Owner 2026-12-04: the size the reader last chose is honoured here too,
