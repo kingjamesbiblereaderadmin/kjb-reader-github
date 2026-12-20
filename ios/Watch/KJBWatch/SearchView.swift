@@ -53,10 +53,10 @@ struct SearchView: View {
             }
             ForEach(model.hits) { hit in
                 NavigationLink(value: hit.place) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 5) {
                         Text(hit.reference)
                             .kjbFont(11, bold: true)
-                            .foregroundColor(.red)
+                            .foregroundStyle(.primary)
                         // Owner 2026-12-04: a superscription or a colophon is
                         // named as such, so a result carrying no verse number
                         // is not read as a verse.
@@ -72,9 +72,14 @@ struct SearchView: View {
                         // so the word itself is never cut off.
                         // Owner 2026-12-04: the result wraps to its whole
                         // length, so no part of the verse is clipped.
-                        Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+                        Text(AttributedString.marked(hit.text, query))
                             .kjbFont(11)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 6)
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(Color.primary.opacity(0.18)).frame(height: 1)
                     }
                 }
             }
