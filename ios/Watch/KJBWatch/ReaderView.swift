@@ -934,6 +934,8 @@ struct ReaderView: View {
                 .padding(.horizontal, 3)
                 .padding(.bottom, 8)
             }
+            .opacity(jump == nil ? 1 : 0)
+            .allowsHitTesting(jump == nil)
             .scrollIndicators(.visible)
             .coordinateSpace(name: "kjbScroll")
             .background(
@@ -1003,19 +1005,30 @@ struct ReaderView: View {
                     proxy.scrollTo(0, anchor: .top)
                     return
                 }
+                // Wait for the destination row and viewport, even if the
+                // navigation appearance callback has not fired yet.
+                for _ in 0..<20 {
+                    if readerVisible, screenHeight > 0,
+                       geometry.rowHeights[target] != nil { break }
+                    try? await Task.sleep(nanoseconds: 25_000_000)
+                    guard !Task.isCancelled else { return }
+                }
+                guard !Task.isCancelled, jump == target else { return }
+                var transaction = Transaction(animation: nil)
+                transaction.disablesAnimations = true
+                let top = geometry.rowTops[target]
+                let height = geometry.rowHeights[target]
+                let fullyVisible = top.map { y in
+                    y >= 0 && y + (height ?? screenHeight + 1) <= screenHeight
+                } ?? false
+                if !fullyVisible {
+                    withTransaction(transaction) {
+                        proxy.scrollTo(target, anchor: .top)
+                    }
+                    await Task.yield()
+                }
+                guard !Task.isCancelled else { return }
                 jump = nil
-                // Restore once after layout, never enqueue animated retries
-                // that can fight the Digital Crown or survive navigation.
-                var tries = 0
-                while geometry.rowHeights[target] == nil && tries < 10 {
-                    try? await Task.sleep(nanoseconds: 50_000_000)
-                    guard !Task.isCancelled, readerVisible else { return }
-                    tries += 1
-                }
-                guard !Task.isCancelled, readerVisible else { return }
-                withTransaction(Transaction(animation: nil)) {
-                    proxy.scrollTo(target, anchor: .top)
-                }
             }
             // Reading aloud owns the scroll: the verse being spoken is brought
             // into the middle of the screen as it changes. A verse taller than
