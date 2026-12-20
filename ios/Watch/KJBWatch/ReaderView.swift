@@ -411,137 +411,152 @@ struct ReaderView: View {
         }
     }
 
-    /// Full-display More panel with a pinned title and Done button.
+    /// Use the same native List/navigation hierarchy as Contents. The
+    /// system owns the clock and close control, and only the list scrolls.
     private var readerActionsPanel: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("More").font(.headline)
-                Spacer()
-                Button("Done") { showingReaderActions = false }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 10)
-            .background(Color.black)
-
-            ScrollView(.vertical) {
-                VStack(spacing: 8) {
-                    Button {
-                        continueOn.toggle()
-                    } label: {
-                        HStack(spacing: 4) {
-                            Label("Continue", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
-                            Spacer(minLength: 2)
-                            Text(continueOn ? "On" : "Off")
-                                .fontWeight(.semibold)
-                                .foregroundStyle(continueOn ? Color.green : Color.secondary)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Continue to next chapter")
-                    .accessibilityValue(continueOn ? "On" : "Off")
-
-                    Button {
-                        narrationGeneration &+= 1
-                        resumeAfterFollow = false
-                        startAfterFollow = false
-                        speech.stop()
-                        playingPlace = nil
-                        showingReaderActions = false
-                    } label: {
-                        Label("Stop", systemImage: "stop.fill")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(!speech.active && !startAfterFollow)
-
-                    HStack(spacing: 4) {
-                        Button { speed = max(1, speed - 1) } label: {
-                            Image(systemName: "minus")
-                        }
-                        .disabled(speed <= 1)
-                        .accessibilityLabel("Slower")
-                        Text("Speed \(min(4, max(1, speed)))")
-                            .font(.caption2)
-                            .frame(maxWidth: .infinity)
-                        Button { speed = min(4, speed + 1) } label: {
-                            Image(systemName: "plus")
-                        }
-                        .disabled(speed >= 4)
-                        .accessibilityLabel("Faster")
-                    }
-                    .buttonStyle(.bordered)
-
-                    HStack(spacing: 4) {
-                        Button { fontStep = max(-2, fontStep - 1) } label: {
-                            Image(systemName: "minus")
-                        }
-                        .disabled(fontStep <= -2)
-                        .accessibilityLabel("Smaller text")
-                        Text("Size \(fontStep + 3)")
-                            .font(.caption2)
-                            .frame(maxWidth: .infinity)
-                        Button { fontStep = min(6, fontStep + 1) } label: {
-                            Image(systemName: "plus")
-                        }
-                        .disabled(fontStep >= 6)
-                        .accessibilityLabel("Larger text")
-                    }
-                    .buttonStyle(.bordered)
-
-                    Button {
-                        let fonts = ReaderFont.allCases
-                        let index = fonts.firstIndex(of: face) ?? 0
-                        faceRaw = fonts[(index + 1) % fonts.count].rawValue
-                    } label: {
-                        Label(face.label, systemImage: "textformat")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Typeface")
-                    .accessibilityValue(face.label)
-
-                    Button {
-                        showingReaderActions = false
-                        narrationGeneration &+= 1
-                        speech.stop()
-                        playingPlace = nil
-                        nav.home()
-                    } label: {
-                        Label("Main Menu", systemImage: "house")
-                            .frame(maxWidth: .infinity, minHeight: 48)
+        NavigationStack {
+            ScrollViewReader { proxy in
+                List {
+                    Section("Playback") {
+                        Button {
+                            continueOn.toggle()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Label("Continue", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                                Spacer(minLength: 2)
+                                Text(continueOn ? "On" : "Off")
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(continueOn ? Color.green : Color.secondary)
+                            }
+                            .kjbFont(11, bold: true)
+                            .frame(maxWidth: .infinity, minHeight: 34)
                             .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.bordered)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Continue to next chapter")
+                        .accessibilityValue(continueOn ? "On" : "Off")
 
-                    Button {
-                        showingReaderActions = false
-                        narrationGeneration &+= 1
-                        speech.stop()
-                        playingPlace = nil
-                        nav.contentsSelector()
-                    } label: {
-                        Label("Book Selector", systemImage: "books.vertical")
-                            .frame(maxWidth: .infinity, minHeight: 48)
+                        HStack(spacing: 6) {
+                            Button { speed = max(1, speed - 1) } label: {
+                                Image(systemName: "minus")
+                            }
+                            .disabled(speed <= 1)
+                            .accessibilityLabel("Slower")
+                            Text("Speed \(min(4, max(1, speed)))")
+                                .kjbFont(11, bold: true)
+                                .frame(maxWidth: .infinity)
+                            Button { speed = min(4, speed + 1) } label: {
+                                Image(systemName: "plus")
+                            }
+                            .disabled(speed >= 4)
+                            .accessibilityLabel("Faster")
+                        }
+                        .buttonStyle(.bordered)
+                        .padding(.vertical, 4)
+
+                        Button {
+                            narrationGeneration &+= 1
+                            resumeAfterFollow = false
+                            startAfterFollow = false
+                            speech.stop()
+                            playingPlace = nil
+                            showingReaderActions = false
+                        } label: {
+                            Label("Stop", systemImage: "stop.fill")
+                                .kjbFont(11, bold: true)
+                                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!speech.active && !startAfterFollow)
+                    }
+                    .id("moreTop")
+
+                    Section("Text") {
+                        HStack(spacing: 6) {
+                            Button { fontStep = max(-2, fontStep - 1) } label: {
+                                Image(systemName: "minus")
+                            }
+                            .disabled(fontStep <= -2)
+                            .accessibilityLabel("Smaller text")
+                            Text("Size \(fontStep + 3)")
+                                .kjbFont(11, bold: true)
+                                .frame(maxWidth: .infinity)
+                            Button { fontStep = min(6, fontStep + 1) } label: {
+                                Image(systemName: "plus")
+                            }
+                            .disabled(fontStep >= 6)
+                            .accessibilityLabel("Larger text")
+                        }
+                        .buttonStyle(.bordered)
+                        .padding(.vertical, 4)
+
+                        Button {
+                            let fonts = ReaderFont.allCases
+                            let index = fonts.firstIndex(of: face) ?? 0
+                            faceRaw = fonts[(index + 1) % fonts.count].rawValue
+                        } label: {
+                            HStack {
+                                Label(face.label, systemImage: "textformat")
+                                Spacer(minLength: 2)
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .kjbFont(11)
+                            .frame(maxWidth: .infinity, minHeight: 34)
                             .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Typeface")
+                        .accessibilityValue(face.label)
                     }
-                    .buttonStyle(.borderedProminent)
 
+                    Section("Navigation") {
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.home()
+                        } label: {
+                            Label("Main Menu", systemImage: "house")
+                                .kjbFont(11, bold: true)
+                                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            showingReaderActions = false
+                            narrationGeneration &+= 1
+                            speech.stop()
+                            playingPlace = nil
+                            nav.contentsSelector()
+                        } label: {
+                            Label("Book Selector", systemImage: "books.vertical")
+                                .kjbFont(11, bold: true)
+                                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .padding(.horizontal, 8)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+                .scrollIndicators(.visible)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                proxy.scrollTo("moreTop", anchor: .top)
+                            }
+                        } label: {
+                            Label("Top", systemImage: "arrow.up")
+                        }
+                        .accessibilityLabel("Jump to top of More")
+                    }
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-            .scrollIndicators(.visible)
+            .navigationTitle("More")
         }
-        // Only the background extends behind the system clock. The header
-        // and independently scrolling actions respect the system safe area.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
