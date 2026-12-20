@@ -385,15 +385,22 @@ private struct VisionSearchField: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            // Restore the earlier plain/material search box. The native
+            // keyboard still owns editing; there is no separate tap gesture
+            // or shared per-keystroke query update. Suppress its blue tint.
             TextField("Search the Bible", text: $query)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
                 .visionAppFont(17)
+                .foregroundStyle(.primary)
+                .tint(.clear)
                 .focused($focused)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .padding(.horizontal, 16)
+                .frame(minHeight: 48)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
                 .onSubmit { submitDraft() }
             Button("Search", action: submitDraft)
                 .buttonStyle(.bordered)
