@@ -1,16 +1,6 @@
 import SwiftUI
 import UIKit
 
-private struct VisionPanelCloseKey: EnvironmentKey {
-    static let defaultValue: (() -> Void)? = nil
-}
-private extension EnvironmentValues {
-    var visionPanelClose: (() -> Void)? {
-        get { self[VisionPanelCloseKey.self] }
-        set { self[VisionPanelCloseKey.self] = newValue }
-    }
-}
-
 /// visionOS reader. It shares the phone's Bible data, models and store with the
 /// watch app (Models.swift, BibleStore.swift, SpeechController.swift) and adds a
 /// window-sized reading layout: a book list on the left, the chapter on the
@@ -182,25 +172,30 @@ struct VisionRoot: View {
                 .animation(.easeInOut(duration: 0.25), value: testament)
                     .transition(.identity)
                     } else if let item = page {
-                        Group {
-                            switch item {
-                            case .search: VisionSearchView { picked in
-                                withTransaction(Transaction(animation: nil)) {
-                                    page = nil
-                                    book = nil
-                                    testament = nil
-                                    place = picked
+                        VStack(spacing: 0) {
+                            VisionMenuPageHeader(title: item.title) {
+                                withTransaction(Transaction(animation: nil)) { page = nil }
+                            }
+                            Group {
+                                switch item {
+                                case .search: VisionSearchView { picked in
+                                    withTransaction(Transaction(animation: nil)) {
+                                        page = nil
+                                        book = nil
+                                        testament = nil
+                                        place = picked
+                                    }
+                                }
+                                case .gospel: VisionGospelView()
+                                case .resources: VisionResourcesView()
+                                case .about: VisionAboutView()
+                                case .settings: VisionSettingsView()
                                 }
                             }
-                            case .gospel: VisionGospelView()
-                            case .resources: VisionResourcesView()
-                            case .about: VisionAboutView()
-                            case .settings: VisionSettingsView()
-                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
-                        .environment(\.visionPanelClose, {
-                            withTransaction(Transaction(animation: nil)) { page = nil }
-                        })
+                        // Each menu has separate page state, but exactly the
+                        // same fixed title and Done placement.
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .id(item)
                         .transition(.identity)
@@ -233,13 +228,33 @@ private struct VisionLoading: View {
     }
 }
 
+/// One fixed header for every main-menu page, outside its scrolling content.
+private struct VisionMenuPageHeader: View {
+    let title: String
+    let done: () -> Void
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .visionAppFont(24, bold: true)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Spacer()
+                Button("Done", action: done)
+                    .buttonStyle(.bordered)
+            }
+        }
+        .frame(minHeight: 48)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+    }
+}
+
 /// Owner 2026-12-05: one page for everything that changes how the text looks and
 /// sounds, so the bar can stay small. Each choice applies as it is made, because
 /// every control writes the same stored setting the reader reads.
 struct VisionSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.visionPanelClose) private var panelClose
-    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 1
@@ -347,17 +362,6 @@ struct VisionSettingsView: View {
             }
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack {
-                Text("Settings").visionAppFont(34, bold: true)
-                Spacer()
-                Button("Done") { closePanel() }
-                    .buttonStyle(.bordered)
-            }
-            .padding(24)
-            .frame(maxWidth: .infinity)
-            .background(.regularMaterial)
         }
         .scrollIndicators(.visible)
         .onAppear { speed = min(4, max(1, speed)) }
@@ -613,9 +617,6 @@ private struct VisionSearchResultRow: View, Equatable {
 @MainActor
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.visionPanelClose) private var panelClose
-    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     // Hold a stable engine without subscribing the parent/editor to every
     // progress or result publication. Only VisionSearchResults observes it.
     @State private var search = BibleSearch()
@@ -636,19 +637,6 @@ struct VisionSearchView: View {
         Group {
             if searchPageReady {
                 VStack(spacing: 0) {
-                    ZStack {
-                        Text("Search")
-                            .visionAppFont(24, bold: true)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                        HStack {
-                            Spacer()
-                            Button("Done", action: closePanel)
-                                .buttonStyle(.bordered)
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-
                     VisionSearchField(draft: draft, keyboardVisible: $keyboardVisible)
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Testament", selection: $scope) {
@@ -907,6 +895,16 @@ enum VisionPage: String, Identifiable, Hashable {
     /// Owner 2026-12-05: one place for the size, the typeface and the pace.
     case settings
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .gospel: return "The Gospel"
+        case .resources: return "Resources"
+        case .search: return "Search"
+        case .about: return "About KJB Reader"
+        case .settings: return "Settings"
+        }
+    }
 }
 
 struct VisionChapterPicker: View {
@@ -1590,9 +1588,6 @@ struct VisionReader: View {
 /// The same "How to be saved" text the phone, watch and TV show.
 struct VisionGospelView: View {
     @EnvironmentObject var store: BibleStore
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.visionPanelClose) private var panelClose
-    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -1601,15 +1596,6 @@ struct VisionGospelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Button("Close") { closePanel() }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    Spacer(minLength: 0)
-                }
-                Text("The Gospel")
-                    .visionAppFont(28, bold: true)
-                    .frame(maxWidth: .infinity)
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words stay italic.
@@ -1637,9 +1623,6 @@ struct VisionGospelView: View {
 
 /// The phone's Resources list, every row opening its link.
 struct VisionResourcesView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.visionPanelClose) private var panelClose
-    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
 
     /// Owner 2026-12-05: the whole address is printed under each name, not a
     /// shortened host, so the reader can see and copy where a link goes.
@@ -1725,15 +1708,6 @@ struct VisionResourcesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Button("Close") { closePanel() }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    Spacer(minLength: 0)
-                }
-                Text("Resources")
-                    .visionAppFont(28, bold: true)
-                    .frame(maxWidth: .infinity)
                 // Owner 2026-12-05: the preachers the website lists, with every
                 // link each of them has, so the headset carries the same shelf of
                 // teaching the phone and the site do instead of a short list.
@@ -1803,9 +1777,6 @@ struct VisionResourcesView: View {
 
 /// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
 struct VisionAboutView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.visionPanelClose) private var panelClose
-    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
 
     /// Owner 2026-12-04: the version is the version, with no build number in
     /// brackets after it.
@@ -1835,15 +1806,6 @@ struct VisionAboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Button("Close") { closePanel() }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    Spacer(minLength: 0)
-                }
-                Text("About KJB Reader")
-                    .visionAppFont(28, bold: true)
-                    .frame(maxWidth: .infinity)
                 ForEach(credits, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.0.uppercased())
