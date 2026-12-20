@@ -580,6 +580,16 @@ private struct VisionSearchResults: View {
                 VisionLoading(message: "Searching…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
+                VStack(spacing: 0) {
+                    if search.searched {
+                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                            .visionAppFont(13, bold: true)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 10)
+                        Divider()
+                    }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if search.searched && search.hits.isEmpty {
@@ -592,17 +602,12 @@ private struct VisionSearchResults: View {
                         .equatable()
                     Divider()
                 }
-                if search.searched && !search.searching && !search.hits.isEmpty {
-                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                        .visionAppFont(13)
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 12)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
         }
         .scrollIndicators(.visible)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
