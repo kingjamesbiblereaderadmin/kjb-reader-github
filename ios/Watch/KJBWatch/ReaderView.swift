@@ -502,6 +502,8 @@ struct ReaderView: View {
                                         .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                                 }
                                 .disabled(speed >= 4)
+                                .saturation(speed >= 4 ? 0 : 1)
+                                .opacity(speed >= 4 ? 0.45 : 1)
                                 .accessibilityLabel("Faster")
                             }
                             .buttonStyle(.bordered)
@@ -545,6 +547,8 @@ struct ReaderView: View {
                                         .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                                 }
                                 .disabled(fontStep >= 6)
+                                .saturation(fontStep >= 6 ? 0 : 1)
+                                .opacity(fontStep >= 6 ? 0.45 : 1)
                                 .accessibilityLabel("Increase app size")
                             }
                             .buttonStyle(.bordered)

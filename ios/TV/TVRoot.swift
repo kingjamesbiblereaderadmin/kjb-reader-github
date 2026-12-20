@@ -1558,6 +1558,8 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "listen-faster")
                         .disabled(speed >= 4)
+                        .saturation(speed >= 4 ? 0 : 1)
+                        .opacity(speed >= 4 ? 0.45 : 1)
                     }
                 }
 
@@ -1583,6 +1585,8 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "text-larger")
                         .disabled(fontStep >= 6)
+                        .saturation(fontStep >= 6 ? 0 : 1)
+                        .opacity(fontStep >= 6 ? 0.45 : 1)
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                     // Owner 2026-12-04: the typeface, cycled with the remote, so
@@ -2221,6 +2225,8 @@ ScrollView {
                                     .contentShape(Rectangle())
                             }
                             .disabled(fontStep >= 6)
+                            .saturation(fontStep >= 6 ? 0 : 1)
+                            .opacity(fontStep >= 6 ? 0.45 : 1)
                             .accessibilityLabel("Increase app size")
                         }
                     }
@@ -2447,6 +2453,8 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "listen-faster")
                         .focusEffectDisabled()
                         .disabled(speed >= 4)
+                        .saturation(speed >= 4 ? 0 : 1)
+                        .opacity(speed >= 4 ? 0.45 : 1)
                     }
                 }
 
@@ -2474,6 +2482,8 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "text-larger")
                         .focusEffectDisabled()
                         .disabled(fontStep >= 6)
+                        .saturation(fontStep >= 6 ? 0 : 1)
+                        .opacity(fontStep >= 6 ? 0.45 : 1)
                     }
                     TVFaceCycle()
                         .frame(maxWidth: .infinity, alignment: .leading)

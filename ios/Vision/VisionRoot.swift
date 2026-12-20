@@ -302,6 +302,8 @@ struct VisionSettingsView: View {
                         .buttonStyle(.plain)
                         .hoverEffect(.highlight)
                         .disabled(fontStep >= 6)
+                        .saturation(fontStep >= 6 ? 0 : 1)
+                        .opacity(fontStep >= 6 ? 0.45 : 1)
                         .accessibilityLabel("Increase app size")
                         Text("App size \(fontStep + 3) of 9")
                             .visionAppFont(16)
@@ -991,6 +993,8 @@ struct VisionTestamentView: View {
                 .disabled(fontStep <= -2)
             Button { fontStep = min(6, fontStep + 1) } label: { barText("A+") }
                 .disabled(fontStep >= 6)
+                .saturation(fontStep >= 6 ? 0 : 1)
+                .opacity(fontStep >= 6 ? 0.45 : 1)
             Button {
                 let all = ReaderFont.allCases
                 if let at = all.firstIndex(of: face) { faceRaw = all[(at + 1) % all.count].rawValue }
@@ -1651,6 +1655,8 @@ struct VisionReader: View {
 
             Button { changeFont(1) } label: { barText("A+") }
                 .disabled(fontStep >= 6)
+                .saturation(fontStep >= 6 ? 0 : 1)
+                .opacity(fontStep >= 6 ? 0.45 : 1)
                 .help("Increase app size")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("=", modifiers: .command)

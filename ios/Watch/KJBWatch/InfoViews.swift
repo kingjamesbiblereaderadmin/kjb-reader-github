@@ -393,6 +393,8 @@ struct SettingsView: View {
                 step.wrappedValue = min(limits.upperBound, max(limits.lowerBound, step.wrappedValue) + 1)
             }
             .disabled(step.wrappedValue >= limits.upperBound)
+            .saturation(step.wrappedValue >= limits.upperBound ? 0 : 1)
+            .opacity(step.wrappedValue >= limits.upperBound ? 0.45 : 1)
         }
         .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
     }
