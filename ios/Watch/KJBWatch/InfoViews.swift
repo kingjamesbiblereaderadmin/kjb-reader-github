@@ -287,13 +287,14 @@ struct SettingsView: View {
                     .accessibilityLabel("Continue to next chapter")
                     .accessibilityValue(continueOn ? "On" : "Off")
                 } header: {
-                    sectionHeading("Reading")
+                    sectionHeading("Reading", systemImage: "book")
                 }
                 .id("pageTop")
 
                 Section {
-                    VStack(spacing: 9 * uiScale) {
-                        Text("App size \(fontStep + 3) of 9")
+                    VStack(spacing: 4 * uiScale) {
+                        Label("App size \(fontStep + 3) of 9", systemImage: "textformat.size")
+                            .labelStyle(.titleAndIcon)
                             .kjbFont(13, bold: true)
                             .frame(maxWidth: .infinity)
                         HStack(spacing: 10 * uiScale) {
@@ -313,7 +314,7 @@ struct SettingsView: View {
                         }
                         .buttonStyle(.bordered)
                     }
-                    .padding(.vertical, 9 * uiScale)
+                    .padding(.vertical, 3 * uiScale)
 
                     // The selected face's description is part of the picker
                     // label, not a separate list row.
@@ -326,8 +327,15 @@ struct SettingsView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Label("Typeface", systemImage: "textformat")
+                                .labelStyle(.titleAndIcon)
                                 .kjbFont(13, bold: true)
-                            Text(face.note)
+                            ForEach(face.note.components(separatedBy: ", "), id: \.self) { point in
+                                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                                    Text("•").accessibilityHidden(true)
+                                    Text(point.prefix(1).uppercased() + String(point.dropFirst()))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
                                 .kjbFont(11)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -337,12 +345,13 @@ struct SettingsView: View {
                     .kjbFont(13)
                     .accessibilityHint(face.note)
                 } header: {
-                    sectionHeading("Text")
+                    sectionHeading("Text", systemImage: "textformat")
                 }
 
                 Section {
-                    VStack(spacing: 9 * uiScale) {
-                        Text("Speed \(min(4, max(1, speed)))")
+                    VStack(spacing: 4 * uiScale) {
+                        Label("Speed \(min(4, max(1, speed)))", systemImage: "speedometer")
+                            .labelStyle(.titleAndIcon)
                             .kjbFont(13, bold: true)
                             .frame(maxWidth: .infinity)
                         HStack(spacing: 10 * uiScale) {
@@ -362,21 +371,21 @@ struct SettingsView: View {
                         }
                         .buttonStyle(.bordered)
                     }
-                    .padding(.vertical, 9 * uiScale)
+                    .padding(.vertical, 3 * uiScale)
 
                     Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
                         .kjbFont(11)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 8)
                 } header: {
-                    sectionHeading("Listen")
+                    sectionHeading("Listen", systemImage: "headphones")
                 }
 
                 Section {
                     ReaderSettingsPreview(size: WatchReadingTypography.verseSize(fontStep, typeSize: typeSize), face: face)
                         .padding(.vertical, 10)
                 } header: {
-                    sectionHeading("Preview")
+                    sectionHeading("Preview", systemImage: "eye")
                 }
             }
             .scrollIndicators(.visible)
@@ -397,8 +406,9 @@ struct SettingsView: View {
         .routeTitle(.settings)
     }
 
-    private func sectionHeading(_ title: String) -> some View {
-        Text(title)
+    private func sectionHeading(_ title: String, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .labelStyle(.titleAndIcon)
             .kjbFont(13, bold: true)
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, alignment: .center)
