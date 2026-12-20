@@ -690,6 +690,8 @@ for (const word of ["habergeon","habitation","habitations","haft","hail","hailst
 for (const word of ['sow','separate','subject','decrease','convert','increase','produce','recount']) approvedWords.add(word);
 // A01 listener approval protects original spellings from automatic suffix splitting.
 for (const word of ["judgeth", "humbleth", "sayest", "stirreth"]) approvedWords.add(word);
+// Explicit original spelling across all contexts, including Psalm 119.
+approvedWords.add("commandments");
 export const APPROVED_WORDS = [...approvedWords].sort();
 export const isApprovedWord = (word: string) => approvedWords.has(word.toLowerCase());
 const rulesByWord = new Map<string, Array<{ipa: string; before: RegExp | null; after: RegExp | null}>>();

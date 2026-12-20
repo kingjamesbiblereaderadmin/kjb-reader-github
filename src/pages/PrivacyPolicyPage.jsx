@@ -266,7 +266,7 @@ export default function PrivacyPolicyPage() {
           unaltered and may be quoted freely.
         </p>
         <p>
-          In the United Kingdom the Authorized Version is Crown copyright, printed under Letters
+          In the United Kingdom the King James Bible is Crown copyright, printed under Letters
           Patent with Cambridge University Press as the King's Printer. This app reproduces the
           Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed
           edition.

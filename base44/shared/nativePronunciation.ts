@@ -15,7 +15,7 @@ import { EST_VERBS, NON_VERB_WORDS } from './verbEndings.ts';
 
 // The corrections the native apps carry. Bump when a table changes so the
 // version shown in the app's settings says which readings it is speaking.
-const REVISION = 'listener-2026-12-19-r2';
+const REVISION = 'listener-2026-12-19-r3';
 
 export function nativePronunciationTables() {
   // The respellings are written with capitals on the stressed syllable, which

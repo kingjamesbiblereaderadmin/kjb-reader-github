@@ -13,7 +13,7 @@ test('active tables preserve historical p10 entries except explicit approvals', 
   assert.equal(expected.revision, 'p10');
   assert.equal(Object.keys(expected.ipa).length, 9158);
   const active = nativePronunciationTables();
-  assert.equal(active.revision, 'listener-2026-12-19-r2');
+  assert.equal(active.revision, 'listener-2026-12-19-r3');
   for (const key of ['ipa', 'plain', 'eth', 'est', 'respelled'] as const) {
     for (const [word, reading] of Object.entries(expected[key])) {
       if (!isApprovedWord(word)) assert.equal(active[key][word], reading, key + ':' + word);
@@ -44,4 +44,12 @@ test('A01 original verb endings override automatic splits in shared and native s
       assert.equal(active[key][word], undefined, key + ':' + word);
     }
   }
+});
+
+test('commandments stays original without changing the singular reading', () => {
+  const active = nativePronunciationTables();
+  assert.ok(active.approvedWords.includes('commandments'));
+  assert.equal(active.ipa.commandments, undefined);
+  assert.equal(active.ipa.commandment, 'kəˈmændmənt');
+  assert.ok(!active.approvedRules.some(rule => rule.word === 'commandments'));
 });

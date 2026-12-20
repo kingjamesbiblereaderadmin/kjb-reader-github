@@ -29,7 +29,12 @@ BG_TOP = (31, 12, 19)      # #1F0C13
 BG_BOTTOM = (94, 32, 43)   # #5E202B
 CREAM = (244, 239, 230)
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
 SERIF_CANDIDATES = [
+    # Owner 2026-12-19: the face ships with the repo, so a frame rebuilt anywhere
+    # carries the same lettering and never silently falls back to a system font.
+    os.path.join(HERE, "fonts", "LiberationSerif-Regular.ttf"),
     "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
     "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
@@ -84,7 +89,7 @@ def wrap(draw, text, fnt, max_w):
 
 def compose(canvas, shot_path, inset=0.05, top=0.5, radius_frac=0.012,
             shadow_frac=0.018, headline=None, subline=None, allow_upscale=False,
-            text_band=None):
+            text_band=None, fit="contain"):
     cw, ch = canvas
     base = gradient((cw, ch)).convert("RGBA")
     draw = ImageDraw.Draw(base)
@@ -99,11 +104,23 @@ def compose(canvas, shot_path, inset=0.05, top=0.5, radius_frac=0.012,
         avail_h -= band_h
 
     shot = Image.open(shot_path).convert("RGBA")
-    scale = min(avail_w / shot.width, avail_h / shot.height)
-    if not allow_upscale:
-        scale = min(scale, 1.0)
-    size = (max(1, round(shot.width * scale)), max(1, round(shot.height * scale)))
+    # Owner 2026-12-19: --fit was documented but never built. contain keeps the
+    # whole shot inside the canvas, cover fills the box and centre-crops what
+    # hangs over, stretch fills it exactly (only for art drawn at the right shape).
+    if fit == "stretch":
+        size = (avail_w, avail_h)
+    else:
+        scale = (max if fit == "cover" else min)(avail_w / shot.width, avail_h / shot.height)
+        if not allow_upscale:
+            scale = min(scale, 1.0)
+        size = (max(1, round(shot.width * scale)), max(1, round(shot.height * scale)))
     shot = shot.resize(size, Image.LANCZOS)
+    if fit == "cover":
+        left = max(0, (size[0] - avail_w) // 2)
+        over_top = max(0, (size[1] - avail_h) // 2)
+        shot = shot.crop((left, over_top, left + min(size[0], avail_w),
+                          over_top + min(size[1], avail_h)))
+        size = shot.size
 
     radius = max(2, round(min(cw, ch) * radius_frac))
     alpha = rounded_mask(size, radius)
@@ -163,6 +180,9 @@ def main():
     ap.add_argument("--text-band", type=float, default=0.22,
                     help="share of the canvas given to the copy block")
     ap.add_argument("--allow-upscale", action="store_true")
+    ap.add_argument("--fit", choices=("contain", "cover", "stretch"), default="contain",
+                    help="how the shot meets the canvas: contain leaves margins, "
+                         "cover fills and centre-crops, stretch fills exactly")
     args = ap.parse_args()
 
     try:
@@ -173,7 +193,7 @@ def main():
     kw = dict(inset=args.inset, top=args.top, radius_frac=args.radius,
               shadow_frac=args.shadow, headline=args.headline,
               subline=args.subline, allow_upscale=args.allow_upscale,
-              text_band=args.text_band)
+              text_band=args.text_band, fit=args.fit)
 
     if args.shot:
         if not args.out:

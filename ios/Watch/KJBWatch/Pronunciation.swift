@@ -1,15 +1,16 @@
 import Foundation
 import AVFoundation
 
-/// Owner 2026-12-04: the app's own pronunciation corrections, the same tables
-/// the recorded library is built from, handed to the device voice.
-///
-/// The verse on screen keeps its printed spelling. Only the words given to the
-/// engine are rewritten, and only where the verse settles the sense, so
-/// "whoso readeth" is the present "reed" and "have ye not read" is the past
-/// "red". Words the engine reads off the letters whatever the sentence says
-/// around them are pinned in IPA, exactly as the recorded clips are.
+/// Keep the shared tables intact. On Watch, TV and Vision the device reads
+/// original spelling without pronunciation overrides.
 enum Pronunciation {
+    // Keep native device speech unmodified on Watch, TV and Vision until pronunciation review is approved.
+    #if os(watchOS) || os(tvOS) || os(visionOS)
+    private static let naturalDeviceSpeech = true
+    #else
+    private static let naturalDeviceSpeech = false
+    #endif
+
     private struct Rule: Decodable {
         let word: String
         let ipa: String
@@ -47,7 +48,12 @@ enum Pronunciation {
     static var revision: String { tables.revision }
 
     /// The words the Authorised Version spells the same but says differently.
-    private static let senseWords: Set<String> = [
+    private static let senseWords: Set<String> = naturalDeviceSpeech ? [
+        // Only words whose reading actually depends on their neighbours.
+        // Approved words take precedence over these fallback disambiguations.
+        "read", "lead", "bow", "bows", "sow", "tear", "tears", "live",
+        "wound", "blessed", "learned", "cursed", "aged"
+    ] : [
         "lead", "leadeth", "leadest", "leading", "leads",
         "bow", "bows", "bowed", "boweth", "bowing",
         "sow", "soweth", "sowest", "sowed",
@@ -89,7 +95,7 @@ enum Pronunciation {
 
     /// The verse as the voice should say it.
     static func spoken(_ text: String) -> String {
-        guard !text.isEmpty else { return text }
+        guard !naturalDeviceSpeech, !text.isEmpty else { return text }
         var out = text
         // The Authorised Version hyphenates compound names ("Beth-lehem",
         // "En-gedi"). A hyphen makes the voice read two words, so it is dropped
@@ -130,7 +136,7 @@ enum Pronunciation {
             let prev = index > 0 ? words[index - 1] : ""
             let next = index + 1 < words.count ? words[index + 1] : ""
             let next2 = index + 2 < words.count ? words[index + 2] : ""
-            var said: String? = tables.respelled[lower]
+            var said: String? = naturalDeviceSpeech ? nil : tables.respelled[lower]
             if said == nil, senseWords.contains(lower) {
                 let candidate = say(lower, prev, next, next2)
                 if candidate != lower { said = candidate }
@@ -145,8 +151,6 @@ enum Pronunciation {
         return result
     }
 
-    /// The same words, with the pinned pronunciations attached to their ranges
-    /// so the engine says NAY-kid and ee-LY-juh rather than guessing.
     /// The new approval-cycle pins always apply. pinIPA controls only the old
     /// p10 fallback pins; the original-word approvals are never respelled.
     static func utterance(_ text: String, pinIPA: Bool = true) -> NSAttributedString {
@@ -154,8 +158,9 @@ enum Pronunciation {
         return pinPrepared(prepared, includeLegacyIPA: pinIPA)
     }
 
-    /// Prepare the historical p10 readings without applying IPA twice.
+    /// Bypass historical respellings and automatic -eth/-est splits on device.
     static func narrationText(_ text: String) -> String {
+        if naturalDeviceSpeech { return text }
         let nonVerbs = Set(tables.nonVerbs ?? [])
         return tokenise(spoken(text)).map { token -> String in
             guard token.word else { return token.text }
@@ -175,7 +180,7 @@ enum Pronunciation {
         return pinPrepared(narrationText(text))
     }
 
-    /// Attach p10 phonemes to the prepared text, preserving cue ranges.
+    /// Apply approved phonemes first, preserving cue ranges.
     /// The possessive handling matches the shared p10 recorder.
     static func pinPrepared(_ text: String, includeLegacyIPA: Bool = true) -> NSAttributedString {
         let attributed = NSMutableAttributedString(string: text)
@@ -183,6 +188,21 @@ enum Pronunciation {
         guard let regex = try? NSRegularExpression(pattern: "[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\\W|$))?") else { return attributed }
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
+            if naturalDeviceSpeech {
+                guard word == "trieth" || word == "bow" else { continue }
+                let before = ns.substring(to: match.range.location)
+                let after = ns.substring(from: NSMaxRange(match.range))
+                let reading = word == "trieth" ? "ˈtraɪəθ" :
+                    rulesByWord[word]?.first { rule in
+                        (!rule.before.isEmpty || !rule.after.isEmpty)
+                        && (rule.before.isEmpty || before.range(of: rule.before, options: [.regularExpression, .caseInsensitive]) != nil)
+                        && (rule.after.isEmpty || after.range(of: rule.after, options: [.regularExpression, .caseInsensitive]) != nil)
+                    }?.ipa
+                if let reading {
+                    attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute), value: reading, range: match.range)
+                }
+                continue
+            }
             if approvedWords.contains(word) {
                 let before = ns.substring(to: match.range.location)
                 let after = ns.substring(from: NSMaxRange(match.range))
@@ -191,7 +211,7 @@ enum Pronunciation {
                 }
                 continue
             }
-            if !includeLegacyIPA || isOriginalCalveWord(word) { continue }
+            if naturalDeviceSpeech || !includeLegacyIPA || isOriginalCalveWord(word) { continue }
             var reading = word == "lighve" ? "laɪv" : (tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")])
             if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
                 let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :

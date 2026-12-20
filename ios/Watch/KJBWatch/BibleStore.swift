@@ -48,11 +48,12 @@ final class BibleStore: ObservableObject {
     /// back on the main actor when decoding has finished.
     func loadInitialData() async {
         guard books.isEmpty else { return }
+        let savedKey = Self.savedKey
         let loaded = await Task.detached(priority: .userInitiated) {
             let books = Self.load("books", as: [BookInfo].self) ?? []
             let gospel = Self.load("gospel", as: [String].self) ?? []
             let front = Self.load("frontmatter", as: FrontMatter.self) ?? FrontMatter()
-            let savedData = UserDefaults.standard.data(forKey: Self.savedKey)
+            let savedData = UserDefaults.standard.data(forKey: savedKey)
             let originalSaved = savedData.flatMap {
                 try? JSONDecoder().decode([SavedVerse].self, from: $0)
             } ?? []

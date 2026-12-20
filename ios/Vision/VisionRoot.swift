@@ -1,4 +1,15 @@
 import SwiftUI
+import UIKit
+
+private struct VisionPanelCloseKey: EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+private extension EnvironmentValues {
+    var visionPanelClose: (() -> Void)? {
+        get { self[VisionPanelCloseKey.self] }
+        set { self[VisionPanelCloseKey.self] = newValue }
+    }
+}
 
 /// visionOS reader. It shares the phone's Bible data, models and store with the
 /// watch app (Models.swift, BibleStore.swift, SpeechController.swift) and adds a
@@ -11,6 +22,43 @@ struct VisionRoot: View {
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
+    @State private var openingPage: VisionPage?
+    @State private var openingBook: String?
+
+    private func openMenu(_ item: VisionPage) {
+        guard page != item else { return }
+        let wasReading = page == nil
+        page = item
+        openingPage = nil
+        if wasReading {
+            Task { @MainActor in
+                await Task.yield()
+                guard page != nil else { return }
+                pauseForMenu()
+            }
+        }
+    }
+
+    private func chooseBook(_ selected: BookInfo) {
+        page = nil
+        openingBook = selected.abbr
+        pauseForMenu()
+        testament = nil
+        testamentCarry = false
+        carryOnOpen = false
+        book = selected
+    }
+
+    private func navigationLabel(_ title: String, loading: Bool) -> some View {
+        HStack {
+            Text(title).lineLimit(1)
+            Spacer(minLength: 4)
+            if loading {
+                ProgressView().controlSize(.small).accessibilityLabel("Loading")
+            }
+        }
+    }
+
     /// Owner 2026-12-05: a testament title page opens in the reading column
     /// rather than over it, so it is a page of the app and not a popup.
     @State private var testament: String?
@@ -32,44 +80,44 @@ struct VisionRoot: View {
                     List {
                         // Keep menu actions above the books so they are found first.
                         Section("Menu") {
-                            Button { pauseForMenu(); page = .gospel } label: {
-                                Text("Gospel").visionTap()
+                            Button { openMenu(.gospel) } label: {
+                                navigationLabel("Gospel", loading: openingPage == .gospel)
                             }
-                                .keyboardShortcut("g", modifiers: .command)
-                            Button { pauseForMenu(); page = .resources } label: {
-                                Text("Resources").visionTap()
+                            .keyboardShortcut("g", modifiers: .command)
+                            Button { openMenu(.resources) } label: {
+                                navigationLabel("Resources", loading: openingPage == .resources)
                             }
-                                .keyboardShortcut("r", modifiers: .command)
-                            Button { pauseForMenu(); page = .search } label: {
-                                Text("Search").visionTap()
+                            .keyboardShortcut("r", modifiers: .command)
+                            Button { openMenu(.search) } label: {
+                                navigationLabel("Search", loading: openingPage == .search)
                             }
-                                .keyboardShortcut("f", modifiers: .command)
-                            Button { pauseForMenu(); page = .about } label: {
-                                Text("About").visionTap()
+                            .keyboardShortcut("f", modifiers: .command)
+                            Button { openMenu(.about) } label: {
+                                navigationLabel("About", loading: openingPage == .about)
                             }
-                                .keyboardShortcut("i", modifiers: .command)
-                            Button { pauseForMenu(); page = .text } label: {
-                                Text("Font Settings").visionTap()
+                            .keyboardShortcut("i", modifiers: .command)
+                            Button { openMenu(.settings) } label: {
+                                navigationLabel("Settings", loading: openingPage == .settings)
                             }
-                                .keyboardShortcut(",", modifiers: .command)
+                            .keyboardShortcut(",", modifiers: .command)
                         }
                         Section("Old Testament") {
-                            Button { pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
-                                Text("Title Page").visionTap()
+                            Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                                Text("Title Page")
                             }
                             ForEach(store.books.filter { $0.ot }) { b in
-                                Button { pauseForMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
-                                    Text(b.name).lineLimit(1).visionTap()
+                                Button { chooseBook(b) } label: {
+                                    navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
                             }
                         }
                         Section("New Testament") {
-                            Button { pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
-                                Text("Title Page").visionTap()
+                            Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                                Text("Title Page")
                             }
                             ForEach(store.books.filter { !$0.ot }) { b in
-                                Button { pauseForMenu(); testament = nil; testamentCarry = false; carryOnOpen = false; book = b } label: {
-                                    Text(b.name).lineLimit(1).visionTap()
+                                Button { chooseBook(b) } label: {
+                                    navigationLabel(b.name, loading: openingBook == b.abbr)
                                 }
                             }
                         }
@@ -79,14 +127,24 @@ struct VisionRoot: View {
                 .frame(width: 280)
                 Divider()
                 Group {
-                    if let book {
+                    if page == nil {
+                    Group {
+                    if let book, openingBook == book.abbr {
+                        VisionLoading(message: "Loading \(book.name) chapters…")
+                            .task(id: book.abbr) {
+                                await Task.yield()
+                                if !Task.isCancelled, openingBook == book.abbr { openingBook = nil }
+                            }
+                    } else if let book {
                         VisionChapterPicker(book: book, open: { picked in
                             place = picked
                             testament = nil
                             testamentCarry = false
                             carryOnOpen = false
                             self.book = nil
-                        }, close: { self.book = nil })
+                        }, close: { openingBook = nil; self.book = nil })
+                        .id(book.abbr)
+                        .transition(.identity)
                     } else if let key = testament {
                         VisionTestamentView(key: key,
                                             menuOpen: page != nil,
@@ -99,13 +157,13 @@ struct VisionRoot: View {
                                                 place = picked
                                                 carryOnOpen = autoplay
                                             })
+                        .transition(.identity)
                     } else {
                         VisionReader(place: place,
                                      menuOpen: page != nil,
-                                     chapters: {
-                            pauseForMenu()
-                            self.book = store.book(place.abbr)
-                        },
+                                     chapters: { abbr in
+                                         if let selected = store.book(abbr) { chooseBook(selected) }
+                                     },
                                      openTestament: { key in
                                          testament = key == "old" ? "old" : "new"
                                          testamentCarry = true
@@ -116,41 +174,79 @@ struct VisionRoot: View {
                                      carryOn: carryOnOpen,
                                      carryDone: { carryOnOpen = false })
                             .id(place.abbr + "-" + String(place.chapter))
+                            .transition(.identity)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(.easeInOut(duration: 0.25), value: book?.abbr)
+                .animation(.easeInOut(duration: 0.25), value: testament)
+                    .transition(.identity)
+                    } else if let item = page {
+                        Group {
+                            switch item {
+                            case .search: VisionSearchView { picked in
+                                withTransaction(Transaction(animation: nil)) {
+                                    page = nil
+                                    book = nil
+                                    testament = nil
+                                    place = picked
+                                }
+                            }
+                            case .gospel: VisionGospelView()
+                            case .resources: VisionResourcesView()
+                            case .about: VisionAboutView()
+                            case .settings: VisionSettingsView()
+                            }
+                        }
+                        .environment(\.visionPanelClose, {
+                            withTransaction(Transaction(animation: nil)) { page = nil }
+                        })
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .id(item)
+                        .transition(.identity)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+                .animation(nil, value: page)
+
             }
             .navigationTitle("KJB Reader")
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
-        .sheet(item: $page) { item in
-            switch item {
-            case .search: VisionSearchView { picked in
-                page = nil
-                book = nil
-                place = picked
-            }
-            case .gospel: VisionGospelView()
-            case .resources: VisionResourcesView()
-            case .about: VisionAboutView()
-            case .text: VisionTextView()
-            }
+
+    }
+}
+
+private struct VisionLoading: View {
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+            Text(message).visionAppFont(16, bold: true)
         }
+        .padding(24)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .allowsHitTesting(false)
     }
 }
 
 /// Owner 2026-12-05: one page for everything that changes how the text looks and
 /// sounds, so the bar can stay small. Each choice applies as it is made, because
 /// every control writes the same stored setting the reader reads.
-struct VisionTextView: View {
+struct VisionSettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.speed) private var speed = 1
+    @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private let sample = "In the beginning God created the heaven and the earth."
+    private let sample = "Whom God hath set forth [to] [be] a propitiation through faith in his blood, to declare his righteousness for the remission of sins that are past, through the forbearance of God;"
 
     var body: some View {
         ScrollView {
@@ -180,25 +276,38 @@ struct VisionTextView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Typeface").visionAppFont(20, bold: true)
                     ForEach(ReaderFont.allCases) { option in
+                        let selected = option == face
                         Button { faceRaw = option.rawValue } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(option.label)
-                                        .font(option.font(23, bold: true))
+                                    HStack(spacing: 10) {
+                                        Text(option.label)
+                                            .font(option.font(23, bold: true))
+                                        if selected {
+                                            Label("Selected", systemImage: "checkmark.circle.fill")
+                                                .labelStyle(.titleAndIcon)
+                                                .font(.system(size: 15, weight: .semibold))
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 5)
+                                                .background(Color.primary.opacity(0.14), in: Capsule())
+                                                .accessibilityHidden(true)
+                                        }
+                                    }
                                     Text(option.note)
                                         .font(option.font(15))
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer(minLength: 0)
-                                if option == face {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(Color.accentColor)
-                                }
                             }
+                            .padding(.horizontal, 14)
                             .padding(.vertical, 8)
+                            .background(selected ? Color.accentColor.opacity(0.24) : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 14))
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .visionTap()
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
 
@@ -224,10 +333,15 @@ struct VisionTextView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Toggle("Continue automatically", isOn: $continueOn)
+                    .visionAppFont(20, bold: true)
+
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Preview").visionAppFont(20, bold: true)
-                    Text(sample)
-                        .font(face.font(20 * ReaderType.scale(fontStep)))
+                    Text("Romans 3:25")
+                        .visionAppFont(16, bold: true)
+                        .foregroundStyle(.secondary)
+                    Text(AttributedString.verse(sample, size: 20 * ReaderType.scale(fontStep), face: face))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -236,9 +350,9 @@ struct VisionTextView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
-                Text("Font Settings").visionAppFont(34, bold: true)
+                Text("Settings").visionAppFont(34, bold: true)
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") { closePanel() }
                     .buttonStyle(.bordered)
             }
             .padding(24)
@@ -257,14 +371,121 @@ struct VisionTextView: View {
     }
 }
 
+private final class VisionSearchDraft: ObservableObject {
+    @Published var query = ""
+    @Published var dismissRequest = 0
+}
+
+private struct VisionSearchField: View {
+    @ObservedObject var draft: VisionSearchDraft
+    let submit: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            TextField("Search the Bible", text: $draft.query)
+                .textFieldStyle(.roundedBorder)
+                .visionAppFont(17)
+                .focused($focused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                .onSubmit { submitDraft() }
+            Button("Search", action: submitDraft)
+                .buttonStyle(.bordered)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+        .onChange(of: draft.dismissRequest) { _, _ in focused = false }
+        .onDisappear { focused = false }
+    }
+
+    private func submitDraft() {
+        focused = false
+        submit()
+    }
+}
+
+// Keep result changes out of the editable search field's view hierarchy.
+// A lazy scroll view has no List row-focus or selection recogniser competing
+// with the native field, and formats only the results near the viewport.
+private struct VisionSearchResults: View {
+    @ObservedObject var search: BibleSearch
+    let submittedQuery: String
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if search.searching {
+                    HStack(spacing: 10) {
+                        ProgressView().controlSize(.small)
+                        Text(search.hits.isEmpty ? "Searching…" : "\(search.hits.count) matches so far")
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 12)
+                } else if search.searched && search.hits.isEmpty {
+                    Text("Nothing found")
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 12)
+                }
+                ForEach(search.hits) { hit in
+                    VisionSearchResultRow(hit: hit, query: submittedQuery)
+                        .equatable()
+                    Divider()
+                }
+                if search.searched && !search.searching && !search.hits.isEmpty {
+                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                        .visionAppFont(13)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 12)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+        }
+        .scrollIndicators(.visible)
+        .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+private struct VisionSearchResultRow: View, Equatable {
+    let hit: SearchHit
+    let query: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(hit.reference)
+                .visionAppFont(15, bold: true)
+                .foregroundStyle(.primary)
+            if let note = hit.note {
+                Text(note)
+                    .visionAppFont(12)
+                    .foregroundStyle(.secondary)
+            }
+            Text(AttributedString.marked(SearchText.snippet(hit.text, query), query))
+                .visionAppFont(15)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 10)
+    }
+}
+
 /// Owner 2026-12-04: search in the headset, the same engine the television uses.
+@MainActor
 struct VisionSearchView: View {
     @EnvironmentObject private var store: BibleStore
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var search = BibleSearch()
-    @State private var query = ""
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
+    // Hold a stable engine without subscribing the parent/editor to every
+    // progress or result publication. Only VisionSearchResults observes it.
+    @State private var search = BibleSearch()
+    @State private var searchPageReady = false
+    @State private var draft = VisionSearchDraft()
     @State private var submittedQuery = ""
-    @FocusState private var searchFocused: Bool
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
@@ -275,105 +496,101 @@ struct VisionSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        NavigationStack {
-            List {
-                // Owner 2026-12-20: the search field now sits above the list (see
-                // safeAreaInset below). Inside a List row it lost focus when the
-                // headset keyboard opened, and the Hide Keyboard button is gone.
-                // Owner 2026-12-04: All, the Old Testament or the New, and
-                // whole words on their own rather than inside longer ones.
-                Picker("Testament", selection: $scope) {
-                    ForEach(TestamentScope.allCases) { option in
-                        Text(option.title).tag(option)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .frame(minHeight: 44)
-                .onChange(of: scope) { _ in rerun() }
-                Toggle("Whole words", isOn: $wholeWords)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onChange(of: wholeWords) { _ in rerun() }
-                if search.searching {
-                    Text("Searching…").foregroundStyle(.secondary)
-                } else if search.searched && search.hits.isEmpty {
-                    Text("Nothing found").foregroundStyle(.secondary)
-                }
-                ForEach(search.hits) { hit in
-                    Group {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(hit.reference)
-                                .visionAppFont(15, bold: true)
-                                .foregroundStyle(.red)
-                            // Owner 2026-12-04: a superscription or a colophon
-                            // is named as such, so a result with no verse
-                            // number is not read as a verse.
-                            if let note = hit.note {
-                                Text(note)
-                                    .visionAppFont(12)
-                                    .foregroundStyle(.secondary)
-                            }
-                            // Owner 2026-12-04: a long verse is shown from around the word
-                            // searched for, with an ellipsis either side.
-                            Text(AttributedString.marked(SearchText.snippet(hit.text, submittedQuery), submittedQuery))
-                                .visionAppFont(15)
-                                .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if searchPageReady {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Search").visionAppFont(24, bold: true)
+                        Spacer()
+                        Button("Done") {
+                            draft.dismissRequest &+= 1
+                            closePanel()
                         }
+                        .buttonStyle(.bordered)
                     }
-                }
-                if search.searched && !search.hits.isEmpty {
-                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                        .visionAppFont(13)
-                        .foregroundStyle(.secondary)
-                }
-            }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
 
-            .scrollIndicators(.visible)
-            .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                TextField("Search the Bible", text: $query)
-                    .visionAppFont(17)
-                    .textFieldStyle(.plain)
-                    .focused($searchFocused)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 48)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    .contentShape(RoundedRectangle(cornerRadius: 12))
-                    .onTapGesture { searchFocused = true }
-                    .onSubmit { searchFocused = false; run() }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-            }
-            .navigationTitle("Search")
-            // Owner 2026-12-04: the term goes with the results, so returning to
-            // a chapter later finds it plain.
-            .onDisappear { searchFocused = false; lastSearch = "" }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { searchFocused = false; dismiss() }
+                    // This is a normal page in the right column; the native
+                    // text field retains its original query and focus handling.
+                    VisionSearchField(draft: draft, submit: run)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Picker("Testament", selection: $scope) {
+                            ForEach(TestamentScope.allCases) { option in
+                                Text(option.title).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(minHeight: 44)
+                        .onChange(of: scope) { _, _ in rerun() }
+                        Toggle("Whole words", isOn: $wholeWords)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .onChange(of: wholeWords) { _, _ in rerun() }
+                    }
+                    .padding(.horizontal, 24)
+                    VisionSearchResults(search: search, submittedQuery: submittedQuery)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Search") { searchFocused = false; run() }
-                }
+            } else {
+                VisionLoading(message: "Loading…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task {
+            do { try await Task.sleep(for: .milliseconds(120)) }
+            catch { return }
+            guard !Task.isCancelled else { return }
+            searchPageReady = true
+        }
+        .onDisappear {
+            // An empty run cancels any previous scan and discards its results.
+            search.run("", books: [])
+            lastSearch = ""
         }
     }
 
     private func run() {
+        let query = draft.query
         submittedQuery = query
         lastSearch = query
         search.run(query, books: store.books, front: store.front,
-                   wholeWords: wholeWords, scope: scope)
+                   wholeWords: wholeWords, scope: scope, progressive: true)
     }
 
     /// A change of option searches again, so the list matches the options
     /// without the reader having to type the words a second time.
     private func rerun() {
-        guard !query.isEmpty else { return }
+        guard !draft.query.isEmpty else { return }
         run()
+    }
+}
+
+private extension View {
+    func visionPlayerStyle() -> some View {
+        self
+            .buttonStyle(.automatic)
+            .visionAppFont(17)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 7)
+            .background(.ultraThinMaterial, in: Capsule())
+            .padding(.top, 2)
+            .padding(.bottom, 4)
+    }
+
+    /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
+    /// disc, so the pinch lands on the button it is aimed at.
+    func barText(_ label: String) -> some View {
+        Text(label).visionAppFont(17, bold: true)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
+    func barIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .visionAppFont(17, bold: true)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }
 
@@ -413,9 +630,16 @@ struct VisionTestamentView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         VStack(spacing: 0) {
             titleControls
-        ScrollViewReader { proxy in
+            if let error = speech.visionPlaybackError {
+                Text(error)
+                    .visionAppFont(14)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 4)
+            }
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
@@ -435,12 +659,16 @@ struct VisionTestamentView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(24)
+                .padding([.horizontal, .bottom], 24)
+                .padding(.top, 6)
             }
             .scrollIndicators(.visible)
-            .onChange(of: speech.spoken) { spoken in
-                guard case .frontLine(let index) = spoken else { return }
-                proxy.scrollTo(index, anchor: .center)
+            .onChange(of: speech.spoken) { _, spoken in
+                guard !speech.paused, case .frontLine(let index) = spoken else { return }
+                proxy.scrollTo(index)
+            }
+            .onChange(of: speech.playing) { _, playing in
+                if playing, case .frontLine(let index) = speech.spoken { proxy.scrollTo(index) }
             }
         }
         }
@@ -454,7 +682,7 @@ struct VisionTestamentView: View {
                 if !speech.active { read() }
             }
         }
-        .onChange(of: menuOpen) { opened in
+        .onChange(of: menuOpen) { _, opened in
 
             if opened { speech.pauseForVisionMenu() }
 
@@ -465,49 +693,45 @@ struct VisionTestamentView: View {
 
     private var titleControls: some View {
         HStack(spacing: 10) {
-            Button { speech.stop(); close() } label: { titleIcon("list.bullet") }
-                .help("Menu")
-            Divider().frame(height: 16)
             Button {
                 speech.stop()
                 open(Place(abbr: "MAL", chapter: 4), false)
-            } label: { titleIcon("chevron.left") }
+            } label: { barIcon("chevron.left") }
                 .disabled(key == "old")
                 .help("Previous chapter")
-            Button { read() } label: { titleIcon(speech.playing ? "pause.fill" : "play.fill") }
+            Button { read() } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .help(speech.playing ? "Pause" : "Play")
-            Button { speech.stop() } label: { titleIcon("stop.fill") }
+            Button { speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
-            Button { speech.stop(); open(first, false) } label: { titleIcon("chevron.right") }
+            Button { speech.stop(); open(first, false) } label: { barIcon("chevron.right") }
                 .help("Next chapter")
             Divider().frame(height: 16)
-            Button { fontStep = max(-2, fontStep - 1) } label: { Text("A−").frame(width: 44, height: 44) }
+            Button { fontStep = max(-2, fontStep - 1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
-            Button { fontStep = min(6, fontStep + 1) } label: { Text("A+").frame(width: 44, height: 44) }
+            Button { fontStep = min(6, fontStep + 1) } label: { barText("A+") }
                 .disabled(fontStep >= 6)
             Button {
                 let all = ReaderFont.allCases
                 if let at = all.firstIndex(of: face) { faceRaw = all[(at + 1) % all.count].rawValue }
-            } label: { titleIcon("textformat") }
+            } label: { barIcon("textformat") }
             Button { speed = speed >= 4 ? 1 : speed + 1 } label: {
-                Label("\(speed)", systemImage: "speedometer").frame(minWidth: 64, minHeight: 44)
+                Label("\(speed)", systemImage: "speedometer")
+                    .visionAppFont(15, bold: true)
+                    .frame(minWidth: 64, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .help("Speed: \(speed) of 4")
+            Divider().frame(height: 16)
             Button { continueOn.toggle() } label: {
-                Text(continueOn ? "Continue ON" : "Continue OFF").frame(minHeight: 44)
+                barIcon(continueOn ? "play.rectangle.fill" : "play.rectangle")
             }
+            .help(continueOn ? "Continue ON" : "Continue OFF")
+            .accessibilityLabel("Continue to first chapter")
+            .accessibilityValue(continueOn ? "On" : "Off")
+            .accessibilityAddTraits(continueOn ? .isSelected : [])
         }
-        .buttonStyle(.automatic)
-        .visionAppFont(17)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 7)
-        .background(.ultraThinMaterial, in: Capsule())
-        .padding(.top, 10)
-        .padding(.bottom, 4)
-    }
-
-    private func titleIcon(_ name: String) -> some View {
-        Image(systemName: name).frame(width: 44, height: 44).contentShape(Rectangle())
+        .visionPlayerStyle()
     }
 
     private func read() {
@@ -526,7 +750,7 @@ struct VisionTestamentView: View {
 enum VisionPage: String, Identifiable, Hashable {
     case gospel, search, resources, about
     /// Owner 2026-12-05: one place for the size, the typeface and the pace.
-    case text
+    case settings
     var id: String { rawValue }
 }
 
@@ -585,7 +809,7 @@ struct VisionReader: View {
     // step 5 whatever the reader had chosen, which is why it sounded blazing.
     @AppStorage(Pref.speed) private var speed = 1
     @AppStorage(Pref.continueOn) private var continueOn = true
-    let chapters: () -> Void
+    let chapters: (String) -> Void
     /// Owner 2026-12-05: after Malachi the testament's own title page is shown
     /// before Matthew, as the printed Bible has it.
     var openTestament: (String) -> Void = { _ in }
@@ -620,6 +844,9 @@ struct VisionReader: View {
     }
     @State private var viewport = ViewportCache()
     @State private var pageHeight: CGFloat = 0
+    @State private var visibleStanza = 1
+    @State private var inlineStanzaVisible = true
+    @State private var resumeTask: Task<Void, Never>?
 
     private final class VerseTextCache {
         var values: [String: AttributedString] = [:]
@@ -665,34 +892,142 @@ struct VisionReader: View {
         Binding(get: { face.rawValue }, set: { faceRaw = $0 })
     }
 
+    private func followSpeech(_ proxy: ScrollViewProxy) {
+        guard speech.playing, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
+        if isPsalm119 {
+            switch speech.spoken {
+            case .heading(let n), .verse(let n):
+                let stanza = ((n - 1) / 8) * 8 + 1
+                if visibleStanza != stanza {
+                    withAnimation(.easeInOut(duration: 0.25)) { visibleStanza = stanza }
+                }
+            default: break
+            }
+        }
+        // Every Psalm 119 stanza starts at the top of the reading viewport.
+        if isPsalm119, case .heading(let number) = speech.spoken {
+            inlineStanzaVisible = true
+            withTransaction(Transaction(animation: nil)) {
+                proxy.scrollTo(number, anchor: .top)
+            }
+            return
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            // With no anchor SwiftUI reveals only the clipped part of a target
+            // and leaves a fully visible title, subscript or end note in place.
+            switch speech.spoken {
+            case .announcement:
+                proxy.scrollTo("chapter-top")
+            case .front:
+                proxy.scrollTo("chapter-subscript")
+            case .heading(let number):
+                reveal(number, frame: viewport.rows[-number], proxy: proxy)
+            case .verse(let number):
+                reveal(number, frame: viewport.rows[number], proxy: proxy)
+            case .endLine(let index):
+                proxy.scrollTo("colophon-\(index)")
+            case .end:
+                proxy.scrollTo("end")
+            default: break
+            }
+        }
+    }
+
+    private func reveal(_ number: Int, frame: CGRect?, proxy: ScrollViewProxy) {
+        if let frame, pageHeight > 0 {
+            // Ignore paragraph spacing and the stanza above the verse. Neither
+            // should move a line that is already visible in the reading area.
+            if frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
+            if frame.height > pageHeight {
+                if frame.minY < pageHeight, frame.maxY > 0 { return }
+                proxy.scrollTo(number, anchor: .top)
+                return
+            }
+        }
+        // A lazy row may not have published its frame yet. Let ScrollView
+        // reveal the minimum needed instead of forcing a jump to the top.
+        proxy.scrollTo(number)
+    }
+
+    private var isPsalm119: Bool { place.abbr == "PSA" && place.chapter == 119 }
+
+    private var chapterHeading: some View {
+        // The book name centred, the chapter under it.
+        VStack(spacing: 2) {
+            Text(store.book(place.abbr)?.fullName ?? place.abbr)
+                .visionAppFont(30, bold: true)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(speech.active && speech.spoken == .announcement
+                              ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
+            Text("Chapter \(place.chapter)")
+                .visionAppFont(18, bold: false)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(speech.active && speech.spoken == .announcement
+                              ? Color.accentColor.opacity(0.30) : Color.clear)
+                )
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .padding(.bottom, 6)
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             // Owner 2026-12-05: the bar sits above the page in its own space
             // rather than floating over it, so no verse ever passes under it.
             VStack(spacing: 0) {
-                controls
-                Spacer(minLength: 12).frame(height: 12)
+                controls(proxy)
+                    .transaction { transaction in
+                        transaction.animation = nil
+                        transaction.disablesAnimations = true
+                    }
+                if let error = speech.visionPlaybackError {
+                    Text(error)
+                        .visionAppFont(14)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 4)
+                }
+                // Keep the Psalm 119 title outside the scrolling area. Each
+                // printed stanza now lands directly beneath the chapter number.
+                if isPsalm119 {
+                    chapterHeading
+                    if !inlineStanzaVisible, let stanza = verses.first(where: { $0.n == visibleStanza }), let heading = stanza.h {
+                        Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(speech.active && speech.spoken == .heading(stanza.n)
+                                          ? Color.accentColor.opacity(0.30) : Color.clear)
+                                    .allowsHitTesting(false)
+                                    .transaction { $0.animation = nil }
+                            }
+                            .transaction { transaction in
+                                transaction.animation = nil
+                                transaction.disablesAnimations = true
+                            }
+                    }
+                }
                 ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
 
-                    // The book name centred, the chapter under it.
-                    VStack(spacing: 2) {
-                        Text(store.book(place.abbr)?.fullName ?? place.abbr)
-                            .visionAppFont(30, bold: true)
-                            .multilineTextAlignment(.center)
-                        Text("Chapter \(place.chapter)")
-                            .visionAppFont(18, bold: false)
+                    if isPsalm119 {
+                        Color.clear.frame(height: 1).id("chapter-top")
+                    } else {
+                        chapterHeading.id("chapter-top")
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(speech.active && speech.spoken == .announcement
-                                  ? Color.accentColor.opacity(0.30) : Color.clear)
-                    )
-                    .padding(.bottom, 6)
-                    .id("chapter-top")
 
                     if let sub = store.front.subscriptText(place.abbr, place.chapter) {
                         Text(AttributedString.frontMatter(sub, size: textSize, face: face))
@@ -707,6 +1042,7 @@ struct VisionReader: View {
                                     .fill(speech.active && speech.spoken == .front
                                           ? Color.accentColor.opacity(0.30) : Color.clear)
                             )
+                            .id("chapter-subscript")
                     }
 
                     ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
@@ -725,12 +1061,6 @@ struct VisionReader: View {
                         .padding(.top, verse.startsParagraph ? 14 : 0)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .id(verse.n)
-                        .background(
-                            GeometryReader { g in
-                                Color.clear.preference(key: PageRows.self,
-                                                       value: speech.active ? [verse.n: g.frame(in: .named("page"))] : [:])
-                            }
-                        )
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
@@ -771,12 +1101,35 @@ struct VisionReader: View {
                 // capped at 760pt and centred, which left a wide empty margin
                 // either side and made the page read like a narrow strip.
                 .padding(.horizontal, 20)
-                .padding(.vertical, 24)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
+                .animation(.easeInOut(duration: 0.25), value: loadedChapterKey)
                 .id(chapterKey)
-                .transaction { $0.disablesAnimations = true }
             }
+            .coordinateSpace(name: "page")
+            .onPreferenceChange(PageRows.self) { rows in
+                viewport.rows = rows
+                guard isPsalm119, resumeTask == nil,
+                      let first = rows.filter({ $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) })
+                        .min(by: { $0.value.minY < $1.value.minY })?.key else { return }
+                let stanza = ((abs(first) - 1) / 8) * 8 + 1
+                let headingVisible = (rows[-stanza]?.maxY ?? 0) > 0
+                if stanza != visibleStanza || headingVisible != inlineStanzaVisible {
+                    withTransaction(Transaction(animation: nil)) {
+                        visibleStanza = stanza
+                        inlineStanzaVisible = headingVisible
+                    }
+                }
+            }
+            .background(
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { pageHeight = g.size.height }
+                        .onChange(of: g.size.height) { _, height in pageHeight = height }
+                }
+            )
             }
             // Decode the book JSON away from the UI thread. Verse formatting
             // is now lazy: SwiftUI creates attributed text only for rows it needs,
@@ -784,7 +1137,6 @@ struct VisionReader: View {
             .task(id: chapterKey) {
                 isLoadingChapter = true
                 let requestedKey = chapterKey
-                proxy.scrollTo("chapter-top", anchor: .top)
                 let loaded = await VisionBibleLoader.shared.verses(
                     place.abbr, chapter: place.chapter
                 )
@@ -792,13 +1144,16 @@ struct VisionReader: View {
                 viewport.rows.removeAll()
                 textCache.values.removeAll(keepingCapacity: true)
                 verses = loaded
+                visibleStanza = 1
                 loadedChapterKey = chapterKey
                 isLoadingChapter = false
                 try? await Task.sleep(nanoseconds: 150_000_000)
                 guard !Task.isCancelled, requestedKey == chapterKey else { return }
                 var reset = Transaction()
                 reset.disablesAnimations = true
-                withTransaction(reset) { proxy.scrollTo("chapter-top", anchor: .top) }
+                if !speech.active {
+                    withTransaction(reset) { proxy.scrollTo("chapter-top") }
+                }
                 try? await Task.sleep(nanoseconds: 150_000_000)
                 guard !Task.isCancelled, requestedKey == chapterKey else { return }
                 if let announce = pendingContinuation {
@@ -823,65 +1178,37 @@ struct VisionReader: View {
             }
             // Reading aloud owns the scroll here too.
             .overlay {
-                if !isLoadingChapter && verses.isEmpty {
+                if isLoadingChapter || loadedChapterKey != chapterKey {
+                    VisionLoading(message: "Loading \(store.reference(place.abbr, place.chapter))…")
+                        .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.25))))
+                } else if verses.isEmpty {
                     Text("Chapter text could not be loaded.")
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                } else if isLoadingChapter {
-                    VStack(spacing: 12) {
-                        ProgressView()
-                        Text("Loading chapter…")
-                            .visionAppFont(16, bold: true)
-                    }
-                    .padding(24)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                    .allowsHitTesting(false)
                 }
             }
-            .coordinateSpace(name: "page")
-            .onPreferenceChange(PageRows.self) { viewport.rows = $0 }
-            .background(
-                GeometryReader { g in
-                    Color.clear
-                        .onAppear { pageHeight = g.size.height }
-                        .onChange(of: g.size.height) { pageHeight = $0 }
-                }
-            )
-            .onChange(of: speech.spoken) { spoken in
-                guard speech.active, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) {
-                    switch spoken {
-                    case .announcement:
-                        proxy.scrollTo("chapter-top", anchor: .top)
-                    case .heading(let verse):
-                        proxy.scrollTo(verse, anchor: .top)
-                    case .verse(let verse):
-                        if verse == 1 {
-                            proxy.scrollTo("chapter-top", anchor: .top)
-                            return
-                        }
-                        if let frame = viewport.rows[verse], pageHeight > 0,
-                           frame.minY >= -1, frame.maxY <= pageHeight * 0.80 { return }
-                        proxy.scrollTo(verse, anchor: .top)
-                    case .endLine(let index):
-                        proxy.scrollTo("colophon-\(index)", anchor: .center)
-                    case .end:
-                        proxy.scrollTo("end", anchor: .center)
-                    default: break
+            .animation(.easeOut(duration: 0.25), value: isLoadingChapter)
+            .onChange(of: speech.spoken) { followSpeech(proxy) }
+            .onChange(of: speech.playing) { _, playing in
+                // Resume can keep the same spoken cue after a manual scroll.
+                if playing {
+                    followSpeech(proxy)
+                } else if isPsalm119, resumeTask == nil,
+                          let first = viewport.rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) }).min(by: { $0.value.minY < $1.value.minY })?.key {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        visibleStanza = ((first - 1) / 8) * 8 + 1
                     }
                 }
             }
-            .onChange(of: fontStep) { _ in textCache.values.removeAll() }
-            .onChange(of: faceRaw) { _ in textCache.values.removeAll() }
-            .onChange(of: menuOpen) { opened in
+            .onChange(of: fontStep) { textCache.values.removeAll() }
+            .onChange(of: faceRaw) { textCache.values.removeAll() }
+            .onChange(of: menuOpen) { _, opened in
 
                 if opened { speech.pauseForVisionMenu() }
 
             }
 
-            .onDisappear { speech.stop() }
+            .onDisappear { resumeTask?.cancel(); speech.stop() }
             .onAppear { speed = min(4, max(1, speed)) }
             .toolbar {
                 if highlightVerse != nil {
@@ -915,13 +1242,13 @@ struct VisionReader: View {
 
     /// Owner 2026-12-04: one compact bar of small controls, pinned above the text
     /// instead of a row of large bordered buttons inside the reading column.
-    private var controls: some View {
+    private func controls(_ proxy: ScrollViewProxy) -> some View {
         // Owner 2026-12-04: the neighbours are looked up once per draw, not twice
         // per button, so the bar answers a pinch at once.
         let previous = store.neighbour(of: place, step: -1)
         let next = store.neighbour(of: place, step: 1)
-        return HStack(spacing: 10) {
-            Button { chapters() } label: { barIcon("list.bullet") }
+        return HStack(spacing: 8) {
+            Button { chapters(place.abbr) } label: { barIcon("list.bullet") }
                 .help("Chapters")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("l", modifiers: .command)
@@ -947,14 +1274,35 @@ struct VisionReader: View {
                 .keyboardShortcut(.leftArrow, modifiers: .command)
 
             Button {
-                if speech.active { speech.toggle() } else { listen() }
+                if speech.active && !speech.playing {
+                    guard resumeTask == nil else { return }
+                    let key = chapterKey
+                    withAnimation(.easeOut(duration: 0.15)) {
+                        switch speech.spoken {
+                        case .verse(let n), .heading(let n):
+                            if isPsalm119 { visibleStanza = ((n - 1) / 8) * 8 + 1 }
+                            proxy.scrollTo(n, anchor: .top)
+                        case .announcement: proxy.scrollTo("chapter-top", anchor: .top)
+                        case .front: proxy.scrollTo("chapter-subscript", anchor: .top)
+                        case .endLine(let n): proxy.scrollTo("colophon-\(n)", anchor: .top)
+                        case .end: proxy.scrollTo("end", anchor: .top)
+                        default: break
+                        }
+                    }
+                    resumeTask = Task { @MainActor in
+                        defer { resumeTask = nil }
+                        try? await Task.sleep(nanoseconds: 350_000_000)
+                        guard !Task.isCancelled, chapterKey == key, speech.active, !speech.playing else { return }
+                        speech.toggle()
+                    }
+                } else if speech.active { speech.toggle() } else { listen() }
             } label: { barIcon(speech.playing ? "pause.fill" : "play.fill") }
                 .disabled(verses.isEmpty || isLoadingChapter || loadedChapterKey != chapterKey)
                 .help(speech.playing ? "Pause" : "Listen")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.space, modifiers: [])
 
-            Button { speech.stop() } label: { barIcon("stop.fill") }
+            Button { resumeTask?.cancel(); speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
                 .help("Stop")
                 .hoverEffect(.highlight)
@@ -969,6 +1317,23 @@ struct VisionReader: View {
                 .help("Next chapter")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.rightArrow, modifiers: .command)
+
+            Button {
+                // Only manual browsing is allowed; retain the paused cue.
+                guard !speech.playing else { return }
+                resumeTask?.cancel()
+                withAnimation(.easeOut(duration: 0.2)) {
+                    if isPsalm119 {
+                        visibleStanza = 1
+                        inlineStanzaVisible = true
+                    }
+                    proxy.scrollTo("chapter-top", anchor: .top)
+                }
+            } label: { barIcon("arrow.up.to.line") }
+                .help("Jump to Top")
+                .accessibilityLabel("Jump to Top")
+                .hoverEffect(.highlight)
+                .disabled(speech.playing || resumeTask != nil || isLoadingChapter || loadedChapterKey != chapterKey)
 
             Divider().frame(height: 16)
 
@@ -1003,33 +1368,21 @@ struct VisionReader: View {
             .help("Speed: \(min(4, max(1, speed))) of 4")
                 .hoverEffect(.highlight)
             .keyboardShortcut("s", modifiers: .command)
+
+            Button { continueOn.toggle() } label: {
+                barIcon(continueOn ? "play.rectangle.fill" : "play.rectangle")
+            }
+            .help(continueOn ? "Continue ON" : "Continue OFF")
+            .accessibilityLabel("Continue automatically")
+            .accessibilityValue(continueOn ? "On" : "Off")
+            .accessibilityAddTraits(continueOn ? .isSelected : [])
+            .hoverEffect(.highlight)
         }
         // Owner 2026-12-05: the bar uses the system's own button style. A glow
         // we painted ourselves was lighting the controls while the pinch went
         // nowhere, because on visionOS the hovered view is the one that gets
         // pressed, and ours was not the button.
-        .buttonStyle(.automatic)
-        .visionAppFont(17)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 7)
-        .background(.ultraThinMaterial, in: Capsule())
-        .padding(.top, 10)
-        .padding(.bottom, 4)
-    }
-
-    /// Owner 2026-12-04: every control in the bar is a 44pt target with a visible
-    /// disc, so the pinch lands on the button it is aimed at.
-    private func barText(_ label: String) -> some View {
-        Text(label).visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
-    }
-
-    private func barIcon(_ name: String) -> some View {
-        Image(systemName: name)
-            .visionAppFont(17, bold: true)
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
+        .visionPlayerStyle()
     }
 
     /// Match Apple Watch: every printed colophon line is its own speech and highlight unit.
@@ -1083,6 +1436,8 @@ struct VisionReader: View {
 struct VisionGospelView: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -1092,7 +1447,7 @@ struct VisionGospelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Button("Close") { dismiss() }
+                    Button("Close") { closePanel() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
@@ -1128,6 +1483,8 @@ struct VisionGospelView: View {
 /// The phone's Resources list, every row opening its link.
 struct VisionResourcesView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
 
     /// Owner 2026-12-05: the whole address is printed under each name, not a
     /// shortened host, so the reader can see and copy where a link goes.
@@ -1214,7 +1571,7 @@ struct VisionResourcesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Button("Close") { dismiss() }
+                    Button("Close") { closePanel() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
@@ -1292,6 +1649,8 @@ struct VisionResourcesView: View {
 /// Owner 2026-12-04: the About page, in Shawn's words, with the credits.
 struct VisionAboutView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.visionPanelClose) private var panelClose
+    private func closePanel() { if let panelClose { panelClose() } else { dismiss() } }
 
     /// Owner 2026-12-04: the version is the version, with no build number in
     /// brackets after it.
@@ -1306,7 +1665,7 @@ struct VisionAboutView: View {
         ("Everywhere", "The same verified text is used in the reader, search, daily verses, exports, the browser extension and the Apple apps."),
         ("Website", "kingjamesbiblereader.com"),
         ("Licensing", "The King James Bible is in the public domain, and so is the Pure Cambridge Edition text used here. It is reproduced unaltered and may be quoted freely. The name Pure Cambridge Edition is used descriptively, to identify the text edition this app reproduces, and no claim is made to it. The app itself, its design and its code belong to King James Bible Reader."),
-        ("UK licensing", "In the United Kingdom the Authorized Version is Crown copyright, printed under Letters Patent with Cambridge University Press as the King's Printer. This app reproduces the Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed edition."),
+        ("UK licensing", "In the United Kingdom the King James Bible is Crown copyright, printed under Letters Patent with Cambridge University Press as the King's Printer. This app reproduces the Pure Cambridge Edition text, which is freely available, and copies no Cambridge printed edition."),
         ("Permissions", "This app asks for none. No microphone, camera, location, contacts or photo library access, no tracking, no advertising identifier, no analytics and no account. Nothing you read leaves the device."),
         ("Voice", "Reading aloud is powered by the built-in system voice on Apple Vision Pro. No audio is recorded, stored or sent anywhere."),
         ("Offline", "The Bible text and these pages are built in, so reading and listening work with no connection at all."),
@@ -1322,7 +1681,7 @@ struct VisionAboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Button("Close") { dismiss() }
+                    Button("Close") { closePanel() }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     Spacer(minLength: 0)
@@ -1456,7 +1815,7 @@ private struct VisionLineRenderer: TextRenderer {
         }
         for (index, line) in layout.enumerated() {
             if index == active {
-                let rect = line.typographicBounds.rect.insetBy(dx: -2, dy: -1)
+                let rect = line.typographicBounds.rect.insetBy(dx: -5, dy: -2)
                 context.fill(Path(roundedRect: rect, cornerRadius: 4),
                              with: .color(Color.accentColor.opacity(0.28)))
             }
@@ -1489,17 +1848,32 @@ private struct VisionVerseRow: View, Equatable {
                     .frame(maxWidth: .infinity)
                     .background(RoundedRectangle(cornerRadius: 6)
                         .fill(headingActive ? Color.accentColor.opacity(0.30) : Color.clear))
+                    .background(measure(-number))
             }
-            if verseActive {
-                if #available(visionOS 2.0, *) {
-                    VisionSpokenVerse(text: text, meter: meter,
-                                      prefixCount: String(number).count + 1)
-                } else {
-                    Text(text).background(Color.accentColor.opacity(0.28))
+            // Keep the same layout and accessibility text across speech cues.
+            // The highlight renderer draws over that footprint without sizing the row.
+            Text(text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .opacity(verseActive ? 0 : 1)
+                .overlay(alignment: .topLeading) {
+                    if verseActive {
+                        if #available(visionOS 2.0, *) {
+                            VisionSpokenVerse(text: text, meter: meter,
+                                              prefixCount: String(number).count + 1)
+                        } else {
+                            Text(text).background(Color.accentColor.opacity(0.28))
+                        }
+                    }
                 }
-            } else {
-                Text(text)
-            }
+                .background(measure(number))
+        }
+    }
+
+    // Verse numbers are positive. Negative keys identify the matching heading.
+    private func measure(_ key: Int) -> some View {
+        GeometryReader { g in
+            Color.clear.preference(key: PageRows.self,
+                                   value: [key: g.frame(in: .named("page"))])
         }
     }
 }

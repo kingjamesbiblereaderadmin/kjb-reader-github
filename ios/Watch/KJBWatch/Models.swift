@@ -272,6 +272,29 @@ enum SearchText {
 
     /// A whole line in the form the search compares it.
     static func normalized(_ text: String) -> String {
+        // Most of the PCE corpus is ASCII. Avoid invoking Foundation's
+        // Unicode folding once per letter on those verses. Keep the existing
+        // character-by-character path for every non-ASCII line, including
+        // ligatures, accented letters and printed punctuation.
+        #if os(visionOS)
+        if text.utf8.allSatisfy({ $0 < 128 }) {
+            var bytes: [UInt8] = []
+            bytes.reserveCapacity(text.utf8.count)
+            for byte in text.utf8 {
+                let value: UInt8
+                switch byte {
+                case 65...90: value = byte + 32 // Uppercase ASCII.
+                case 91, 93: value = 32         // Italic brackets.
+                case 45: continue               // Join hyphenated words.
+                case 96: value = 39             // Printed apostrophe.
+                default: value = byte
+                }
+                if value == 32, bytes.last == 32 { continue }
+                bytes.append(value)
+            }
+            return String(decoding: bytes, as: UTF8.self)
+        }
+        #endif
         var out = ""
         out.reserveCapacity(text.count)
         for ch in text { out += pieces(ch) }
@@ -357,7 +380,8 @@ final class BibleSearch: ObservableObject {
     private var task: Task<Void, Never>?
 
     func run(_ query: String, books: [BookInfo], front: FrontMatter = FrontMatter(),
-             wholeWords: Bool = false, scope: TestamentScope = .all) {
+             wholeWords: Bool = false, scope: TestamentScope = .all,
+             progressive: Bool = false) {
         task?.cancel()
         let groups = SearchText.wordGroups(query)
         // Owner 2026-12-04: which testaments to look in is settled here, before
@@ -373,6 +397,8 @@ final class BibleSearch: ObservableObject {
         hits = []
         task = Task.detached(priority: .userInitiated) { [weak self] in
             var found: [SearchHit] = []
+            var publishedCount = 0
+            var lastPublication = Date.distantPast
             func says(_ text: String) -> Bool {
                 let plain = SearchText.normalized(text)
                 return groups.allSatisfy { group in
@@ -385,6 +411,7 @@ final class BibleSearch: ObservableObject {
                 guard book.ot ? wantOld : wantNew else { continue }
                 guard let chapters = BibleStore.load(book.abbr, as: [[Verse]].self) else { continue }
                 for (index, chapter) in chapters.enumerated() {
+                    if Task.isCancelled { return }
                     let number = index + 1
                     // Owner 2026-12-04: a Psalm's superscription is printed
                     // with the chapter, above verse 1, so the search reads it
@@ -416,17 +443,32 @@ final class BibleSearch: ObservableObject {
                                                kind: .colophon))
                     }
                 }
+                // A headset search can show its earliest matches while the
+                // remaining books are scanned, without launching more searches
+                // or marking the current run as finished.
+                if progressive, found.count > publishedCount,
+                   Date().timeIntervalSince(lastPublication) >= 0.20 {
+                    if Task.isCancelled { return }
+                    await self?.publishSearchProgress(found, run: thisRun)
+                    publishedCount = found.count
+                    lastPublication = Date()
+                }
             }
             let result = found
             if Task.isCancelled { return }
-            if Task.isCancelled { return }
-            await MainActor.run {
-                guard let self, self.runID == thisRun else { return }
-                self.hits = result
-                self.capped = false
-                self.searching = false
-            }
+            await self?.publishSearchResult(result, run: thisRun)
         }
+    }
+    private func publishSearchProgress(_ result: [SearchHit], run: Int) {
+        guard runID == run, searching else { return }
+        hits = result
+    }
+
+    private func publishSearchResult(_ result: [SearchHit], run: Int) {
+        guard runID == run else { return }
+        hits = result
+        capped = false
+        searching = false
     }
 }
 

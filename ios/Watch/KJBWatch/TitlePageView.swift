@@ -123,6 +123,8 @@ struct TitlePageView: View {
         }
         // Owner 2026-12-04: a page taller than the screen scrolls, so the whole
         // title can always be read.
+        .clipped()
+        .padding(.top, 8)
         .scrollIndicators(.visible)
         .defaultScrollAnchor(.top)
         // Owner 2026-12-05: the page keeps the line being read on screen, so a
