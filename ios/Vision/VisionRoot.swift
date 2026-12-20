@@ -283,20 +283,22 @@ struct VisionSettingsView: View {
             VStack(alignment: .leading, spacing: 26) {
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Text size").visionAppFont(20, bold: true)
+                    Label("Text size", systemImage: "textformat.size").visionAppFont(20, bold: true)
                     HStack(spacing: 16) {
                         Button { fontStep = max(-2, fontStep - 1) } label: {
-                            disc("minus")
+                            disc("A−")
                         }
                         .buttonStyle(.plain)
                         .hoverEffect(HoverEffect.highlight)
                         .disabled(fontStep <= -2)
+                        .accessibilityLabel("Decrease text size")
                         Button { fontStep = min(6, fontStep + 1) } label: {
-                            disc("plus")
+                            disc("A+")
                         }
                         .buttonStyle(.plain)
                         .hoverEffect(.highlight)
                         .disabled(fontStep >= 6)
+                        .accessibilityLabel("Increase text size")
                         Text("Size \(fontStep + 3) of 9")
                             .visionAppFont(16)
                             .foregroundStyle(.secondary)
@@ -305,7 +307,7 @@ struct VisionSettingsView: View {
                 .modifier(VisionSettingsGroup())
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Typeface").visionAppFont(20, bold: true)
+                    Label("Typeface", systemImage: "textformat").visionAppFont(20, bold: true)
                     ForEach(ReaderFont.allCases) { option in
                         let selected = option == face
                         Button { faceRaw = option.rawValue } label: {
@@ -342,23 +344,28 @@ struct VisionSettingsView: View {
                 .modifier(VisionSettingsGroup())
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Reading speed").visionAppFont(20, bold: true)
+                    Label("Reading speed", systemImage: "speedometer").visionAppFont(20, bold: true)
                     HStack(spacing: 10) {
                         ForEach(1...4, id: \.self) { step in
                             Button { speed = step } label: {
-                                Text("\(step)")
-                                    .visionAppFont(18, bold: true)
-                                    .frame(width: 48, height: 44)
-                                    .modifier(VisionSettingsControl(selected: step == min(4, max(1, speed)), radius: 10))
+                                VStack(spacing: 5) {
+                                    Text("\(step)")
+                                        .visionAppFont(18, bold: true)
+                                    Text(speedName(step))
+                                        .visionAppFont(14)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.65)
+                                }
+                                .padding(.horizontal, 8)
+                                .frame(maxWidth: .infinity, minHeight: 64)
+                                .modifier(VisionSettingsControl(selected: step == min(4, max(1, speed)), radius: 10))
                             }
                             .buttonStyle(.plain)
                             .hoverEffect(.highlight)
+                            .accessibilityLabel("Speed \(step), \(speedName(step))")
                             .accessibilityAddTraits(step == min(4, max(1, speed)) ? .isSelected : [])
                         }
                     }
-                    Text("1 is normal reading speed. 4 is the fastest.")
-                        .visionAppFont(15)
-                        .foregroundStyle(.secondary)
                 }
                 .modifier(VisionSettingsGroup())
 
@@ -403,8 +410,12 @@ struct VisionSettingsView: View {
         .onAppear { speed = min(4, max(1, speed)) }
     }
 
-    private func disc(_ name: String) -> some View {
-        Image(systemName: name)
+    private func speedName(_ step: Int) -> String {
+        ["Normal", "Fast", "Faster", "Fastest"][min(4, max(1, step)) - 1]
+    }
+
+    private func disc(_ label: String) -> some View {
+        Text(label)
             .visionAppFont(17, bold: true)
             .frame(width: 44, height: 44)
             .modifier(VisionSettingsControl(radius: 10))
