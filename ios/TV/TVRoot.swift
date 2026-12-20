@@ -827,6 +827,9 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the page is laid out before it is shown, so opening a
     /// chapter never rearranges in front of the reader.
     @State private var laidOut = false
+    @State private var readerVisit = 0
+    @State private var readyChapter: String?
+    private var chapterIdentity: String { "\(place.abbr)-\(place.chapter)-\(readerVisit)" }
     /// Owner 2026-12-04: the superscription, the colophon and the closing
     /// marker take focus as well, and light up like a verse when they do.
     @FocusState private var focusedBlock: String?
@@ -982,8 +985,14 @@ private struct TVReader: View {
                         }
                     ZStack {
                         chapter
-                            .id("\(place.abbr)-\(place.chapter)")
-                            .transition(.opacity)
+                            .id(chapterIdentity)
+                            .opacity(readyChapter == chapterIdentity ? 1 : 0)
+                            .allowsHitTesting(readyChapter == chapterIdentity)
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: readyChapter)
+                        if readyChapter != chapterIdentity {
+                            Text("Loading").kjbFont(30)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
                     }
                     .clipped()
                     .zIndex(1)
@@ -1090,7 +1099,7 @@ private struct TVReader: View {
         }
         .onAppear {
             laidOut = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { laidOut = true }
+            DispatchQueue.main.async { laidOut = true }
             // Owner 2026-12-04: focus is taken again once the page is shown, so
             // the first press is never swallowed while the page is being laid out.
             // Search scrolling is independent of remote focus.
@@ -1111,6 +1120,8 @@ private struct TVReader: View {
         // stops the voice that belonged to it.
          .onDisappear {
              automaticFocusLanding = nil
+             readyChapter = nil
+             readerVisit &+= 1
              speech.stop()
          }
     }
@@ -1252,11 +1263,21 @@ private struct TVReader: View {
                 }
             }
             .onAppear {
-                guard manualPsalmGroup == nil, !enteredAnotherChapter, let chosen = highlightVerse else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    guard manualPsalmGroup == nil, !enteredAnotherChapter else { return }
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo("verse-body-\(chosen)", anchor: .center)
+                let identity = chapterIdentity
+                DispatchQueue.main.async {
+                    guard chapterIdentity == identity else { return }
+                    var transaction = Transaction(animation: nil)
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        if !enteredAnotherChapter, let chosen = highlightVerse {
+                            proxy.scrollTo("verse-body-\(chosen)", anchor: .center)
+                        } else {
+                            proxy.scrollTo(chapterTopID, anchor: .top)
+                        }
+                    }
+                    DispatchQueue.main.async {
+                        guard chapterIdentity == identity else { return }
+                        readyChapter = identity
                     }
                 }
             }
