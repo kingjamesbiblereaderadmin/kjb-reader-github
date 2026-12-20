@@ -259,28 +259,22 @@ struct SettingsView: View {
     @AppStorage(Pref.continueOn) private var continueOn = true
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
-    private var faceBinding: Binding<String> {
-        Binding(get: { face.rawValue }, set: { faceRaw = $0 })
-    }
+    @State private var choosingFace = false
 
     var body: some View {
         ScrollViewReader { proxy in
             List {
                 Section {
                     Button { continueOn.toggle() } label: {
-                        HStack(spacing: 8) {
-                            Label("Continue to next chapter",
-                                  systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                        VStack(spacing: 2) {
+                            Text("Continue to next chapter")
                                 .kjbFont(13, bold: true)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 2)
                             Text(continueOn ? "On" : "Off")
-                                .fixedSize()
-                                .kjbFont(13, bold: true)
+                                .kjbFont(12, bold: true)
                                 .foregroundStyle(continueOn ? Color.green : Color.secondary)
                         }
-                        .padding(.vertical, 5)
-                        .frame(maxWidth: .infinity, minHeight: max(48, 48 * uiScale))
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -292,101 +286,74 @@ struct SettingsView: View {
                 .id("pageTop")
 
                 Section {
-                    VStack(spacing: 4 * uiScale) {
-                        Label("App size \(fontStep + 3) of 9", systemImage: "textformat.size")
-                            .labelStyle(.titleAndIcon)
-                            .kjbFont(13, bold: true)
-                            .frame(maxWidth: .infinity)
-                        HStack(spacing: 10 * uiScale) {
-                            Button { fontStep = max(-2, fontStep - 1) } label: {
-                                Image(systemName: "minus")
-                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
-                            }
-                            .disabled(fontStep <= -2)
-                            .accessibilityLabel("Decrease app size")
+                    adjustment("App size", value: "\(fontStep + 3) of 9",
+                               step: $fontStep, limits: -2...6,
+                               decrease: "Decrease app size", increase: "Increase app size")
 
-                            Button { fontStep = min(6, fontStep + 1) } label: {
-                                Image(systemName: "plus")
-                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
-                            }
-                            .disabled(fontStep >= 6)
-                            .accessibilityLabel("Increase app size")
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .padding(.vertical, 3 * uiScale)
-
-                    // The selected face's description is part of the picker
-                    // label, not a separate list row.
-                    Picker(selection: faceBinding) {
-                        ForEach(ReaderFont.allCases) { option in
-                            Text(option.label)
-                                .font(option.font(13))
-                                .tag(option.rawValue)
-                        }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Label("Typeface", systemImage: "textformat")
-                                .labelStyle(.titleAndIcon)
-                                .kjbFont(13, bold: true)
+                    Button { choosingFace = true } label: {
+                        VStack(spacing: 3) {
+                            Text("Typeface").kjbFont(12, bold: true)
+                            Text(face.label).font(face.font(14, bold: true))
+                                .foregroundStyle(Color.accentColor)
                             ForEach(face.note.components(separatedBy: ", "), id: \.self) { point in
-                                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                                    Text("•").accessibilityHidden(true)
-                                    Text(point.prefix(1).uppercased() + String(point.dropFirst()))
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
+                                Text("• " + point.prefix(1).uppercased() + String(point.dropFirst()))
+                                    .kjbFont(11)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                                .kjbFont(11)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
                     }
-                    .kjbFont(13)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Typeface")
+                    .accessibilityValue(face.label)
                     .accessibilityHint(face.note)
                 } header: {
-                    sectionHeading("Text", systemImage: "textformat")
+                    sectionHeading("Text", systemImage: "textformat.size")
                 }
 
                 Section {
-                    VStack(spacing: 4 * uiScale) {
-                        Label("Speed \(min(4, max(1, speed)))", systemImage: "speedometer")
-                            .labelStyle(.titleAndIcon)
-                            .kjbFont(13, bold: true)
-                            .frame(maxWidth: .infinity)
-                        HStack(spacing: 10 * uiScale) {
-                            Button { speed = max(1, min(4, speed) - 1) } label: {
-                                Image(systemName: "minus")
-                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
-                            }
-                            .disabled(speed <= 1)
-                            .accessibilityLabel("Slower")
+                    adjustment("Speed", value: "\(min(4, max(1, speed))) of 4",
+                               step: $speed, limits: 1...4,
+                               decrease: "Slower", increase: "Faster")
 
-                            Button { speed = min(4, speed + 1) } label: {
-                                Image(systemName: "plus")
-                                    .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
-                            }
-                            .disabled(speed >= 4)
-                            .accessibilityLabel("Faster")
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .padding(.vertical, 3 * uiScale)
-
-                    Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
+                    Text("Your watch reads aloud using Apple’s built-in voice. Pronunciation may vary. Try headphones for clearer sound.")
                         .kjbFont(11)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity)
                 } header: {
                     sectionHeading("Listen", systemImage: "headphones")
                 }
 
                 Section {
-                    ReaderSettingsPreview(size: WatchReadingTypography.verseSize(fontStep, typeSize: typeSize), face: face)
-                        .padding(.vertical, 10)
+                    ReaderSettingsPreview(size: WatchReadingTypography.verseSize(fontStep, typeSize: typeSize),
+                                          face: face, alignment: .center)
+                        .padding(.vertical, 4)
                 } header: {
                     sectionHeading("Preview", systemImage: "eye")
                 }
+            }
+            .multilineTextAlignment(.center)
+            .sheet(isPresented: $choosingFace) {
+                List(ReaderFont.allCases) { option in
+                    Button {
+                        faceRaw = option.rawValue
+                        choosingFace = false
+                    } label: {
+                        HStack(spacing: 4) {
+                            if option == face {
+                                Image(systemName: "checkmark").accessibilityHidden(true)
+                            }
+                            Text(option.label).font(option.font(14))
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(option == face ? .isSelected : [])
+                }
+                .navigationTitle("Typeface")
             }
             .scrollIndicators(.visible)
             .toolbar {
@@ -406,14 +373,52 @@ struct SettingsView: View {
         .routeTitle(.settings)
     }
 
+    private func adjustment(_ title: String, value: String, step: Binding<Int>,
+                            limits: ClosedRange<Int>, decrease: String, increase: String) -> some View {
+        HStack(spacing: 2) {
+            adjustmentButton("minus", label: decrease) {
+                step.wrappedValue = max(limits.lowerBound, min(limits.upperBound, step.wrappedValue) - 1)
+            }
+            .disabled(step.wrappedValue <= limits.lowerBound)
+
+            VStack(spacing: 0) {
+                Text(title).kjbFont(12, bold: true)
+                Text(value).kjbFont(11).monospacedDigit().foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+
+            adjustmentButton("plus", label: increase) {
+                step.wrappedValue = min(limits.upperBound, max(limits.lowerBound, step.wrappedValue) + 1)
+            }
+            .disabled(step.wrappedValue >= limits.upperBound)
+        }
+        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+    }
+
+    private func adjustmentButton(_ symbol: String, label: String,
+                                  action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: 28, height: 28)
+                .background(Color.primary.opacity(0.12), in: Circle())
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+
     private func sectionHeading(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .labelStyle(.titleAndIcon)
             .kjbFont(13, bold: true)
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 12 * uiScale)
-            .padding(.bottom, 6 * uiScale)
+            .padding(.top, 6 * uiScale)
+            .padding(.bottom, 3 * uiScale)
             .accessibilityAddTraits(.isHeader)
     }
 }
