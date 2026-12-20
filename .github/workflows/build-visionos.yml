@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - "ios/Vision/**"
+      - "scripts/test-vision-search-draft.swift"
       - "ios/Watch/KJBWatch/**"
       - "ios/SharedFonts/**"
       - ".github/workflows/build-visionos.yml"
@@ -75,6 +76,11 @@ jobs:
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: "27.0"
+
+      - name: Test visionOS search keyboard draft
+        run: |
+          swiftc ios/Vision/VisionSearchDraft.swift scripts/test-vision-search-draft.swift -o /tmp/vision-search-draft
+          /tmp/vision-search-draft
 
       - name: Install XcodeGen
         run: brew install xcodegen

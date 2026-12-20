@@ -259,7 +259,7 @@ struct VisionSettingsView: View {
                             disc("minus")
                         }
                         .buttonStyle(.plain)
-                        .hoverEffect(.highlight)
+                        .hoverEffect(HoverEffect.highlight)
                         .disabled(fontStep <= -2)
                         Button { fontStep = min(6, fontStep + 1) } label: {
                             disc("plus")
@@ -371,17 +371,58 @@ struct VisionSettingsView: View {
     }
 }
 
-// Keep the native field and its query local so typing does not invalidate
-// the surrounding page. The outline is decorative and cannot intercept input.
+private enum VisionSearchKeyboardMode: Equatable {
+    case hidden, custom, system
+}
+
 private struct VisionSearchField: View {
-    let submit: (String) -> Void
-    @State private var query = ""
+    @ObservedObject var draft: VisionSearchDraft
+    @Binding var mode: VisionSearchKeyboardMode
+    let submit: () -> Void
+    @FocusState private var nativeFocused: Bool
 
     var body: some View {
-        TextField("Search the Bible", text: $query)
-            .visionAppFont(17)
-            .submitLabel(.search)
-            .onSubmit { submit(query) }
+        HStack(spacing: 12) {
+            Group {
+                if mode == .system {
+                    TextField("Search the Bible", text: $draft.query)
+                        .visionAppFont(17)
+                        .submitLabel(.search)
+                        .focused($nativeFocused)
+                        .onSubmit {
+                            nativeFocused = false
+                            submit()
+                        }
+                        .task {
+                            // Mount the original native field before requesting
+                            // its keyboard. This path is opt-in only.
+                            await Task.yield()
+                            if !Task.isCancelled, mode == .system { nativeFocused = true }
+                        }
+                } else {
+                    Button {
+                        mode = .custom
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text(draft.query.isEmpty ? "Search the Bible" : draft.query)
+                                .visionAppFont(17)
+                                .foregroundStyle(draft.query.isEmpty ? Color.secondary : Color.primary)
+                                .lineLimit(1)
+                                .truncationMode(.head)
+                            Spacer(minLength: 0)
+                            Image(systemName: "keyboard")
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .hoverEffect(HoverEffect.highlight)
+                    .accessibilityLabel("Search the Bible")
+                    .accessibilityValue(draft.query)
+                    .accessibilityHint("Opens the in-app keyboard")
+                }
+            }
             .padding(.horizontal, 14)
             .frame(minHeight: 48)
             .overlay {
@@ -389,8 +430,156 @@ private struct VisionSearchField: View {
                     .strokeBorder(Color.primary.opacity(0.85), lineWidth: 2)
                     .allowsHitTesting(false)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 8)
+
+            if mode == .system {
+                Button("In-app keyboard") {
+                    nativeFocused = false
+                    mode = .custom
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+    }
+}
+
+/// A large keyboard contained within the search page, over the results
+/// and beneath the filters. No native text focus is created in this mode.
+private struct VisionSearchKeyboard: View {
+    @ObservedObject var draft: VisionSearchDraft
+    let submit: () -> Void
+    let hide: () -> Void
+    let systemKeyboard: () -> Void
+    @State private var uppercase = false
+    @State private var symbols = false
+
+    private var rows: [[String]] {
+        symbols
+            ? ["1234567890", "@#&()-+!?",
+               ".,:;'’/"].map { $0.map(String.init) }
+            : ["qwertyuiop", "asdfghjkl", "zxcvbnm"].map { $0.map(String.init) }
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Button("Apple keyboard", action: systemKeyboard)
+                    .buttonStyle(.bordered)
+                Spacer()
+                Button(action: hide) {
+                    Label("Hide", systemImage: "keyboard.chevron.compact.down")
+                }
+                .buttonStyle(.bordered)
+            }
+            letterRow(rows[0])
+            letterRow(rows[1])
+                .padding(.horizontal, 20)
+            HStack(spacing: 6) {
+                Button {
+                    if !symbols { uppercase.toggle() }
+                } label: {
+                    Image(systemName: uppercase ? "shift.fill" : "shift")
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(VisionSearchKeyStyle())
+                .disabled(symbols)
+                .accessibilityLabel("Shift")
+                .accessibilityValue(uppercase ? "On" : "Off")
+                ForEach(rows[2], id: \.self) { key in
+                    letterKey(key)
+                }
+                Button {
+                    draft.deleteLast()
+                } label: {
+                    Image(systemName: "delete.left")
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(VisionSearchKeyStyle())
+                .accessibilityLabel("Delete")
+                .disabled(draft.query.isEmpty)
+            }
+            HStack(spacing: 8) {
+                Button { symbols.toggle() } label: {
+                    Text(symbols ? "ABC" : "123")
+                        .frame(minWidth: 64, minHeight: 52)
+                }
+                .buttonStyle(VisionSearchKeyStyle())
+                Button { draft.clear() } label: {
+                    Text("Clear")
+                        .frame(minWidth: 72, minHeight: 52)
+                }
+                .buttonStyle(VisionSearchKeyStyle())
+                .disabled(draft.query.isEmpty)
+                Button {
+                    draft.append(" ")
+                } label: {
+                    Text("Space")
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(VisionSearchKeyStyle())
+                Button(action: submit) {
+                    Label("Search", systemImage: "magnifyingglass")
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 52)
+                }
+                .buttonStyle(VisionSearchKeyStyle(prominent: true))
+                .disabled(!draft.canSubmit)
+            }
+        }
+        .font(.system(size: 20, weight: .medium))
+        .padding(16)
+        .frame(maxWidth: 880)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24)
+                .strokeBorder(Color.primary.opacity(0.3), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    private func letterRow(_ row: [String]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(row, id: \.self) { key in
+                letterKey(key)
+            }
+        }
+    }
+
+    private func letterKey(_ key: String) -> some View {
+        let character = uppercase && !symbols ? key.uppercased() : key
+        return Button {
+            draft.append(character)
+            if uppercase && !symbols { uppercase = false }
+        } label: {
+            Text(character)
+                .font(.system(size: 24, weight: .medium))
+                .frame(maxWidth: .infinity, minHeight: 52)
+        }
+        .buttonStyle(VisionSearchKeyStyle())
+    }
+}
+
+// Predictable key sizes rather than the system button's additional horizontal
+// padding, so ten keys remain comfortably tappable even in a resized window.
+private struct VisionSearchKeyStyle: ButtonStyle {
+    var prominent = false
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(prominent ? Color.white : Color.primary)
+            .background(
+                prominent
+                    ? Color.accentColor.opacity(configuration.isPressed ? 0.7 : 1)
+                    : Color.primary.opacity(configuration.isPressed ? 0.24 : 0.12),
+                in: RoundedRectangle(cornerRadius: 12)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .hoverEffect(.highlight)
+            .opacity(enabled ? 1 : 0.45)
     }
 }
 
@@ -470,6 +659,8 @@ struct VisionSearchView: View {
     @State private var search = BibleSearch()
     @State private var searchPageReady = false
     @State private var submittedQuery = ""
+    @State private var draft = VisionSearchDraft()
+    @State private var keyboardMode: VisionSearchKeyboardMode = .hidden
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
@@ -492,7 +683,7 @@ struct VisionSearchView: View {
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
 
-                    VisionSearchField(submit: run)
+                    VisionSearchField(draft: draft, mode: $keyboardMode, submit: submitDraft)
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Testament", selection: $scope) {
                             ForEach(TestamentScope.allCases) { option in
@@ -509,6 +700,17 @@ struct VisionSearchView: View {
                     }
                     .padding(.horizontal, 24)
                     VisionSearchResults(search: search, submittedQuery: submittedQuery)
+                        .opacity(keyboardMode == .custom ? 0.15 : 1)
+                        .allowsHitTesting(keyboardMode != .custom)
+                        .accessibilityHidden(keyboardMode == .custom)
+                        .overlay(alignment: .top) {
+                            if keyboardMode == .custom {
+                                VisionSearchKeyboard(draft: draft,
+                                                     submit: submitDraft,
+                                                     hide: { keyboardMode = .hidden },
+                                                     systemKeyboard: { keyboardMode = .system })
+                            }
+                        }
                 }
             } else {
                 VisionLoading(message: "Loading…")
@@ -527,6 +729,12 @@ struct VisionSearchView: View {
             search.run("", books: [])
             lastSearch = ""
         }
+    }
+
+    private func submitDraft() {
+        let query = draft.submittedQuery
+        keyboardMode = .hidden
+        run(query)
     }
 
     private func run(_ query: String) {
