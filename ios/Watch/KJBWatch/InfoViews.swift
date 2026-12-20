@@ -248,6 +248,7 @@ struct AboutView: View {
 }
 
 struct SettingsView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.readerScale) private var readerScale
     private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     @EnvironmentObject var speech: SpeechController
@@ -372,7 +373,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    ReaderSettingsPreview(size: 15 + CGFloat(fontStep) * 2, face: face)
+                    ReaderSettingsPreview(size: WatchReadingTypography.verseSize(fontStep, typeSize: typeSize), face: face)
                         .padding(.vertical, 10)
                 } header: {
                     sectionHeading("Preview")

@@ -1,6 +1,26 @@
 import SwiftUI
 import Combine
 
+/// The watch has a small reading viewport. Use a compact nine-step scale,
+/// while still respecting the user's system accessibility text size.
+enum WatchReadingTypography {
+    static func verseSize(_ step: Int, typeSize: DynamicTypeSize) -> CGFloat {
+        (13 + CGFloat(min(6, max(-2, step)))) * typeScale(typeSize)
+    }
+
+    static func typeScale(_ typeSize: DynamicTypeSize) -> CGFloat {
+        switch typeSize {
+        case .small: return 0.9
+        case .medium: return 1.0
+        case .large: return 1.1
+        case .xLarge: return 1.2
+        case .xxLarge: return 1.3
+        case .xxxLarge: return 1.4
+        default: return 1.6
+        }
+    }
+}
+
 /// Animate only the label. Button keeps its normal action and full touch area.
 private struct ReaderPressStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -282,7 +302,7 @@ struct ReaderView: View {
         self.carryOn = carryOn
     }
 
-    private var size: CGFloat { (15 + CGFloat(fontStep) * 2) * typeScale }
+    private var size: CGFloat { WatchReadingTypography.verseSize(fontStep, typeSize: typeSize) }
 
     // Scale the compact strip with App size while keeping a stable hierarchy:
     // book name > chapter > stanza/subscript. Never let the strip consume
@@ -292,18 +312,7 @@ struct ReaderView: View {
     private var chapterHeaderSize: CGFloat { min(10.5 * headingScale, size * 0.74) }
     private var detailHeaderSize: CGFloat { min(9.5 * headingScale, size * 0.65) }
 
-    /// How much the system Text Size setting stretches the text.
-    private var typeScale: CGFloat {
-        switch typeSize {
-        case .small: return 0.9
-        case .medium: return 1.0
-        case .large: return 1.1
-        case .xLarge: return 1.2
-        case .xxLarge: return 1.3
-        case .xxxLarge: return 1.4
-        default: return 1.6
-        }
-    }
+    private var typeScale: CGFloat { WatchReadingTypography.typeScale(typeSize) }
 
     var body: some View {
         VStack(spacing: 0) {
