@@ -286,7 +286,7 @@ struct VisionSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26 * uiScale) {
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
                     Label("App size", systemImage: "textformat.size").visionAppFont(20, bold: true)
                     HStack(spacing: 16) {
                         Button { fontStep = max(-2, fontStep - 1) } label: {
@@ -330,7 +330,13 @@ struct VisionSettingsView: View {
                                                 .accessibilityHidden(true)
                                         }
                                     }
-                                    Text(option.note)
+                                    ForEach(option.note.components(separatedBy: ", "), id: \.self) { point in
+                                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                                            Text("•").accessibilityHidden(true)
+                                            Text(point.prefix(1).uppercased() + String(point.dropFirst()))
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
                                         .font(option.font(15))
                                         .foregroundStyle(.secondary)
                                 }
@@ -347,7 +353,7 @@ struct VisionSettingsView: View {
                 }
                 .modifier(VisionSettingsGroup())
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     Label("Reading speed", systemImage: "speedometer").visionAppFont(20, bold: true)
                     HStack(spacing: 10) {
                         ForEach(1...4, id: \.self) { step in
@@ -361,7 +367,7 @@ struct VisionSettingsView: View {
                                         .minimumScaleFactor(0.65)
                                 }
                                 .padding(.horizontal, 8)
-                                .frame(maxWidth: .infinity, minHeight: max(64, 64 * uiScale))
+                                .frame(maxWidth: .infinity, minHeight: max(52, 52 * uiScale))
                                 .modifier(VisionSettingsControl(selected: step == min(4, max(1, speed)), radius: 10))
                             }
                             .buttonStyle(.plain)
@@ -402,7 +408,7 @@ struct VisionSettingsView: View {
                 .accessibilityValue(continueOn ? "On" : "Off")
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Preview").visionAppFont(20, bold: true)
+                    Label("Preview", systemImage: "eye").visionAppFont(20, bold: true)
                     ReaderSettingsPreview(size: 20 * ReaderType.scale(fontStep), face: face)
                 }
                 .modifier(VisionSettingsGroup())
