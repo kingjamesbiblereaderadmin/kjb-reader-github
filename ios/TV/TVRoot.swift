@@ -2144,8 +2144,7 @@ private struct TVTextSettingsView: View {
     /// Owner 2026-12-04: the verses the gospel turns on, each passage under its
     /// own reference, with Romans 3:25 beneath the Corinthians verses.
     private var samples: [(String, [Verse])] {
-        [("1 Corinthians 15:1-4", store.verses("1CO", chapter: 15).filter { (1...4).contains($0.n) }),
-         ("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
+        [("Romans 3:25", store.verses("ROM", chapter: 3).filter { $0.n == 25 })]
     }
 
     private var sampleSize: CGFloat { 22 * readerScale }
@@ -2162,15 +2161,15 @@ ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(group.0)
-                                .kjbFont(14, bold: true)
-                                .foregroundStyle(.primary)
-                            ForEach(group.1) { verse in
+                             ForEach(group.1) { verse in
                                 AttributedString.numberedVerse(verse, size: sampleSize,
                                                                numberSize: sampleSize * 0.66,
                                                                face: face)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
+                            Text("- " + group.0)
+                                .font(face.font(sampleSize))
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
