@@ -173,12 +173,16 @@ struct VisionRoot: View {
                     .transition(.identity)
                     } else if let item = page {
                         VStack(spacing: 0) {
-                            VisionMenuPageHeader(title: item.title) {
-                                withTransaction(Transaction(animation: nil)) { page = nil }
+                            if item != .search {
+                                VisionMenuPageHeader(title: item.title) {
+                                    withTransaction(Transaction(animation: nil)) { page = nil }
+                                }
                             }
                             Group {
                                 switch item {
-                                case .search: VisionSearchView { picked in
+                                case .search: VisionSearchView(done: {
+                                    withTransaction(Transaction(animation: nil)) { page = nil }
+                                }) { picked in
                                     withTransaction(Transaction(animation: nil)) {
                                         page = nil
                                         book = nil
@@ -231,6 +235,7 @@ private struct VisionLoading: View {
 /// One fixed header for every main-menu page, outside its scrolling content.
 private struct VisionMenuPageHeader: View {
     let title: String
+    var showsDone = true
     let done: () -> Void
 
     var body: some View {
@@ -239,10 +244,12 @@ private struct VisionMenuPageHeader: View {
                 .visionAppFont(24, bold: true)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .accessibilityAddTraits(.isHeader)
-            HStack {
-                Spacer()
-                Button("Done", action: done)
-                    .buttonStyle(.bordered)
+            if showsDone {
+                HStack {
+                    Spacer()
+                    Button("Done", action: done)
+                        .buttonStyle(.bordered)
+                }
             }
         }
         .frame(minHeight: 48)
@@ -413,63 +420,22 @@ private struct VisionSearchField: View {
     }
 }
 
-/// In-window draggable/resizable overlay. Gestures belong to the handles,
-/// never the typing keys. Placement survives hiding and reopening.
-private struct VisionSearchKeyboardOverlay: View {
-    @ObservedObject var draft: VisionSearchDraft
-    @Binding var placement: VisionKeyboardPlacement
-    let submit: () -> Void
-    let hide: () -> Void
-    @GestureState private var moveDelta: CGSize = .zero
-    @GestureState private var resizeDelta: CGSize = .zero
-
-    var body: some View {
-        GeometryReader { geometry in
-            let bounds = VisionKeyboardPlacement.Size(width: Double(geometry.size.width), height: Double(geometry.size.height))
-            let move = VisionKeyboardPlacement.Size(width: Double(moveDelta.width), height: Double(moveDelta.height))
-            let resize = VisionKeyboardPlacement.Size(width: Double(resizeDelta.width), height: Double(resizeDelta.height))
-            let frame = placement.preview(in: bounds, move: move, resize: resize)
-            VisionSearchKeyboard(draft: draft, submit: submit, hide: hide,
-                                 size: CGSize(width: CGFloat(frame.width), height: CGFloat(frame.height)),
-                                 moveGesture: moveGesture(in: bounds),
-                                 resizeGesture: resizeGesture(in: bounds))
-                .position(x: CGFloat(frame.midX), y: CGFloat(frame.midY))
-        }
-        .coordinateSpace(name: "visionKeyboardArea")
-    }
-
-    private func moveGesture(in bounds: VisionKeyboardPlacement.Size) -> some Gesture {
-        DragGesture(minimumDistance: 5, coordinateSpace: .named("visionKeyboardArea"))
-            .updating($moveDelta) { value, state, _ in state = value.translation }
-            .onEnded { value in
-                placement.move(by: .init(width: Double(value.translation.width), height: Double(value.translation.height)), in: bounds)
-            }
-    }
-
-    private func resizeGesture(in bounds: VisionKeyboardPlacement.Size) -> some Gesture {
-        DragGesture(minimumDistance: 5, coordinateSpace: .named("visionKeyboardArea"))
-            .updating($resizeDelta) { value, state, _ in state = value.translation }
-            .onEnded { value in
-                placement.resize(by: .init(width: Double(value.translation.width), height: Double(value.translation.height)), in: bounds)
-            }
-    }
-}
-
 /// A large keyboard contained within the search page, over the results
 /// and beneath the filters. No native text focus is created in this mode.
-private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
+private struct VisionSearchKeyboard: View {
     @ObservedObject var draft: VisionSearchDraft
     let submit: () -> Void
     let hide: () -> Void
     let size: CGSize
-    let moveGesture: Move
-    let resizeGesture: Resize
     @State private var uppercase = false
     @State private var symbols = false
 
-    private var keyHeight: CGFloat { max(36, (size.height - 108) / 4) }
-    private var keyFont: CGFloat { min(36, max(20, keyHeight * 0.46)) }
-    private var actionFont: CGFloat { min(28, max(16, keyHeight * 0.38)) }
+    private var layout: VisionKeyboardLayout {
+        VisionKeyboardLayout(width: Double(size.width), height: Double(size.height))
+    }
+    private var keyHeight: CGFloat { CGFloat(layout.keyHeight) }
+    private var keyFont: CGFloat { CGFloat(layout.keyFont) }
+    private var actionFont: CGFloat { CGFloat(layout.actionFont) }
 
     private var rows: [[String]] {
         symbols
@@ -479,29 +445,7 @@ private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                HStack {
-                    Spacer()
-                    Image(systemName: "line.3.horizontal")
-                        .font(.system(size: 24, weight: .semibold))
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                .contentShape(Rectangle())
-                .hoverEffect(.highlight)
-                .gesture(moveGesture)
-                .accessibilityLabel("Move keyboard")
-                .accessibilityHint("Pinch and drag to move")
-
-                Button(action: hide) {
-                    Label("Hide", systemImage: "keyboard.chevron.compact.down")
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(VisionSearchKeyStyle())
-            }
+        VStack(spacing: CGFloat(layout.spacing)) {
             letterRow(rows[0])
             letterRow(rows[1])
                 .padding(.horizontal, 20)
@@ -510,7 +454,8 @@ private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
                     if !symbols { uppercase.toggle() }
                 } label: {
                     Image(systemName: uppercase ? "shift.fill" : "shift")
-                        .frame(maxWidth: .infinity, minHeight: keyHeight)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 .disabled(symbols)
@@ -523,7 +468,8 @@ private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
                     draft.deleteLast()
                 } label: {
                     Image(systemName: "delete.left")
-                        .frame(maxWidth: .infinity, minHeight: keyHeight)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 .accessibilityLabel("Delete")
@@ -532,12 +478,14 @@ private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
             HStack(spacing: 8) {
                 Button { symbols.toggle() } label: {
                     Text(symbols ? "ABC" : "123")
-                        .frame(minWidth: 64, minHeight: keyHeight)
+                        .frame(minWidth: 64)
+                        .frame(height: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 Button { draft.clear() } label: {
                     Text("Clear")
-                        .frame(minWidth: 72, minHeight: keyHeight)
+                        .frame(minWidth: 72)
+                        .frame(height: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 .disabled(draft.query.isEmpty)
@@ -545,29 +493,27 @@ private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
                     draft.append(" ")
                 } label: {
                     Text("Space")
-                        .frame(maxWidth: .infinity, minHeight: keyHeight)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 Button(action: submit) {
                     Label("Search", systemImage: "magnifyingglass")
                         .padding(.horizontal, 18)
-                        .frame(minHeight: keyHeight)
+                        .frame(height: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle(prominent: true))
                 .disabled(!draft.canSubmit)
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.system(size: 20, weight: .semibold))
-                    .frame(width: 44, height: keyHeight)
-                    .background(Color.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                    .contentShape(Rectangle())
-                    .hoverEffect(.highlight)
-                    .gesture(resizeGesture)
-                    .accessibilityLabel("Resize keyboard")
-                    .accessibilityHint("Pinch and drag the corner to resize")
+                Button(action: hide) {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                        .frame(width: 56, height: keyHeight)
+                }
+                .buttonStyle(VisionSearchKeyStyle())
+                .accessibilityLabel("Hide keyboard")
             }
         }
         .font(.system(size: actionFont, weight: .medium))
-        .padding(16)
+        .padding(CGFloat(layout.padding))
         .frame(width: size.width, height: size.height)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
         .overlay {
@@ -593,7 +539,8 @@ private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
         } label: {
             Text(character)
                 .font(.system(size: keyFont, weight: .medium))
-                .frame(maxWidth: .infinity, minHeight: keyHeight)
+                .frame(maxWidth: .infinity)
+                .frame(height: keyHeight)
         }
         .buttonStyle(VisionSearchKeyStyle())
     }
@@ -695,8 +642,8 @@ struct VisionSearchView: View {
     @State private var submittedQuery = ""
     @State private var draft = VisionSearchDraft()
     @State private var keyboardVisible = false
-    @State private var keyboardPlacement = VisionKeyboardPlacement()
     @AppStorage(Pref.search) private var lastSearch = ""
+    let done: () -> Void
     let open: (Place) -> Void
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
     /// returns to them rather than closing the whole sheet.
@@ -706,42 +653,51 @@ struct VisionSearchView: View {
     @State private var scope: TestamentScope = .all
 
     var body: some View {
-        Group {
-            if searchPageReady {
-                VStack(spacing: 0) {
-                    VisionSearchField(draft: draft, keyboardVisible: $keyboardVisible)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Picker("Testament", selection: $scope) {
-                            ForEach(TestamentScope.allCases) { option in
-                                Text(option.title).tag(option)
+        VStack(spacing: 0) {
+            // The header and close control use the same readiness state as
+            // the search content. Done is absent during the initial load.
+            VisionMenuPageHeader(title: "Search", showsDone: searchPageReady, done: done)
+            Group {
+                if searchPageReady {
+                    VStack(spacing: 0) {
+                        VisionSearchField(draft: draft, keyboardVisible: $keyboardVisible)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Picker("Testament", selection: $scope) {
+                                ForEach(TestamentScope.allCases) { option in
+                                    Text(option.title).tag(option)
+                                }
                             }
+                            .pickerStyle(.segmented)
+                            .frame(minHeight: 44)
+                            .onChange(of: scope) { _, _ in rerun() }
+                            Toggle("Whole words", isOn: $wholeWords)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                                .onChange(of: wholeWords) { _, _ in rerun() }
                         }
-                        .pickerStyle(.segmented)
-                        .frame(minHeight: 44)
-                        .onChange(of: scope) { _, _ in rerun() }
-                        Toggle("Whole words", isOn: $wholeWords)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .onChange(of: wholeWords) { _, _ in rerun() }
+                        .padding(.horizontal, 24)
+                        VisionSearchResults(search: search, submittedQuery: submittedQuery)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .opacity(keyboardVisible ? 0 : 1)
+                            .allowsHitTesting(!keyboardVisible)
+                            .accessibilityHidden(keyboardVisible)
+                            .overlay {
+                                if keyboardVisible {
+                                    GeometryReader { geometry in
+                                        VisionSearchKeyboard(draft: draft,
+                                                             submit: submitDraft,
+                                                             hide: { keyboardVisible = false },
+                                                             size: geometry.size)
+                                    }
+                                }
+                            }
                     }
-                    .padding(.horizontal, 24)
-                    VisionSearchResults(search: search, submittedQuery: submittedQuery)
-                        .opacity(keyboardVisible ? 0.15 : 1)
-                        .allowsHitTesting(!keyboardVisible)
-                        .accessibilityHidden(keyboardVisible)
-                        .overlay(alignment: .top) {
-                            if keyboardVisible {
-                                VisionSearchKeyboardOverlay(draft: draft,
-                                                            placement: $keyboardPlacement,
-                                                            submit: submitDraft,
-                                                            hide: { keyboardVisible = false })
-                            }
-                        }
+                } else {
+                    VisionLoading(message: "Loading…")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-            } else {
-                VisionLoading(message: "Loading…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
