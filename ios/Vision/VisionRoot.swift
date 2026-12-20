@@ -605,6 +605,13 @@ struct VisionTestamentView: View {
         ScrollViewReader { proxy in
         VStack(spacing: 0) {
             titleControls(proxy)
+            if let error = speech.visionPlaybackError {
+                Text(error)
+                    .visionAppFont(14)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 4)
+            }
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
@@ -964,6 +971,13 @@ struct VisionReader: View {
                         transaction.animation = nil
                         transaction.disablesAnimations = true
                     }
+                if let error = speech.visionPlaybackError {
+                    Text(error)
+                        .visionAppFont(14)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 4)
+                }
                 // Keep the Psalm 119 title outside the scrolling area. Each
                 // printed stanza now lands directly beneath the chapter number.
                 if isPsalm119 {
