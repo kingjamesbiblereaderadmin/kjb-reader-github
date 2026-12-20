@@ -413,14 +413,57 @@ private struct VisionSearchField: View {
     }
 }
 
+/// In-window draggable/resizable overlay. Gestures belong to the handles,
+/// never the typing keys. Placement survives hiding and reopening.
+private struct VisionSearchKeyboardOverlay: View {
+    @ObservedObject var draft: VisionSearchDraft
+    @Binding var placement: VisionKeyboardPlacement
+    let submit: () -> Void
+    let hide: () -> Void
+    @GestureState private var moveDelta: CGSize = .zero
+    @GestureState private var resizeDelta: CGSize = .zero
+
+    var body: some View {
+        GeometryReader { geometry in
+            let bounds = geometry.size
+            let frame = placement.preview(in: bounds, move: moveDelta, resize: resizeDelta)
+            VisionSearchKeyboard(draft: draft, submit: submit, hide: hide,
+                                 size: frame.size,
+                                 moveGesture: moveGesture(in: bounds),
+                                 resizeGesture: resizeGesture(in: bounds))
+                .position(x: frame.midX, y: frame.midY)
+        }
+        .coordinateSpace(name: "visionKeyboardArea")
+    }
+
+    private func moveGesture(in bounds: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 5, coordinateSpace: .named("visionKeyboardArea"))
+            .updating($moveDelta) { value, state, _ in state = value.translation }
+            .onEnded { value in placement.move(by: value.translation, in: bounds) }
+    }
+
+    private func resizeGesture(in bounds: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 5, coordinateSpace: .named("visionKeyboardArea"))
+            .updating($resizeDelta) { value, state, _ in state = value.translation }
+            .onEnded { value in placement.resize(by: value.translation, in: bounds) }
+    }
+}
+
 /// A large keyboard contained within the search page, over the results
 /// and beneath the filters. No native text focus is created in this mode.
-private struct VisionSearchKeyboard: View {
+private struct VisionSearchKeyboard<Move: Gesture, Resize: Gesture>: View {
     @ObservedObject var draft: VisionSearchDraft
     let submit: () -> Void
     let hide: () -> Void
+    let size: CGSize
+    let moveGesture: Move
+    let resizeGesture: Resize
     @State private var uppercase = false
     @State private var symbols = false
+
+    private var keyHeight: CGFloat { max(36, (size.height - 108) / 4) }
+    private var keyFont: CGFloat { min(36, max(20, keyHeight * 0.46)) }
+    private var actionFont: CGFloat { min(28, max(16, keyHeight * 0.38)) }
 
     private var rows: [[String]] {
         symbols
@@ -431,12 +474,27 @@ private struct VisionSearchKeyboard: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack {
-                Spacer()
+            HStack(spacing: 8) {
+                HStack {
+                    Spacer()
+                    Image(systemName: "line.3.horizontal")
+                        .font(.system(size: 24, weight: .semibold))
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(Rectangle())
+                .hoverEffect(.highlight)
+                .gesture(moveGesture)
+                .accessibilityLabel("Move keyboard")
+                .accessibilityHint("Pinch and drag to move")
+
                 Button(action: hide) {
                     Label("Hide", systemImage: "keyboard.chevron.compact.down")
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(VisionSearchKeyStyle())
             }
             letterRow(rows[0])
             letterRow(rows[1])
@@ -446,7 +504,7 @@ private struct VisionSearchKeyboard: View {
                     if !symbols { uppercase.toggle() }
                 } label: {
                     Image(systemName: uppercase ? "shift.fill" : "shift")
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 .disabled(symbols)
@@ -459,7 +517,7 @@ private struct VisionSearchKeyboard: View {
                     draft.deleteLast()
                 } label: {
                     Image(systemName: "delete.left")
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 .accessibilityLabel("Delete")
@@ -468,12 +526,12 @@ private struct VisionSearchKeyboard: View {
             HStack(spacing: 8) {
                 Button { symbols.toggle() } label: {
                     Text(symbols ? "ABC" : "123")
-                        .frame(minWidth: 64, minHeight: 52)
+                        .frame(minWidth: 64, minHeight: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 Button { draft.clear() } label: {
                     Text("Clear")
-                        .frame(minWidth: 72, minHeight: 52)
+                        .frame(minWidth: 72, minHeight: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 .disabled(draft.query.isEmpty)
@@ -481,29 +539,36 @@ private struct VisionSearchKeyboard: View {
                     draft.append(" ")
                 } label: {
                     Text("Space")
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle())
                 Button(action: submit) {
                     Label("Search", systemImage: "magnifyingglass")
                         .padding(.horizontal, 18)
-                        .frame(minHeight: 52)
+                        .frame(minHeight: keyHeight)
                 }
                 .buttonStyle(VisionSearchKeyStyle(prominent: true))
                 .disabled(!draft.canSubmit)
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 20, weight: .semibold))
+                    .frame(width: 44, height: keyHeight)
+                    .background(Color.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(Rectangle())
+                    .hoverEffect(.highlight)
+                    .gesture(resizeGesture)
+                    .accessibilityLabel("Resize keyboard")
+                    .accessibilityHint("Pinch and drag the corner to resize")
             }
         }
-        .font(.system(size: 20, weight: .medium))
+        .font(.system(size: actionFont, weight: .medium))
         .padding(16)
-        .frame(maxWidth: 880)
+        .frame(width: size.width, height: size.height)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
         .overlay {
             RoundedRectangle(cornerRadius: 24)
                 .strokeBorder(Color.primary.opacity(0.3), lineWidth: 1)
                 .allowsHitTesting(false)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
     }
 
     private func letterRow(_ row: [String]) -> some View {
@@ -521,8 +586,8 @@ private struct VisionSearchKeyboard: View {
             if uppercase && !symbols { uppercase = false }
         } label: {
             Text(character)
-                .font(.system(size: 24, weight: .medium))
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .font(.system(size: keyFont, weight: .medium))
+                .frame(maxWidth: .infinity, minHeight: keyHeight)
         }
         .buttonStyle(VisionSearchKeyStyle())
     }
@@ -624,6 +689,7 @@ struct VisionSearchView: View {
     @State private var submittedQuery = ""
     @State private var draft = VisionSearchDraft()
     @State private var keyboardVisible = false
+    @State private var keyboardPlacement = VisionKeyboardPlacement()
     @AppStorage(Pref.search) private var lastSearch = ""
     let open: (Place) -> Void
     /// Owner 2026-12-04: the verse opens inside the results, so Back to Search
@@ -659,9 +725,10 @@ struct VisionSearchView: View {
                         .accessibilityHidden(keyboardVisible)
                         .overlay(alignment: .top) {
                             if keyboardVisible {
-                                VisionSearchKeyboard(draft: draft,
-                                                     submit: submitDraft,
-                                                     hide: { keyboardVisible = false })
+                                VisionSearchKeyboardOverlay(draft: draft,
+                                                            placement: $keyboardPlacement,
+                                                            submit: submitDraft,
+                                                            hide: { keyboardVisible = false })
                             }
                         }
                 }

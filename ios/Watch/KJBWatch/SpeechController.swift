@@ -1157,8 +1157,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 segment.voice = voice
                 segment.rate = speechRate(speed)
                 #if os(visionOS)
-                segment.preUtteranceDelay = cursor == 0 ? 0.18 : 0
-                segment.postUtteranceDelay = end == pinned.length ? 0.12 : 0
+                // Testament title pages are short printed lines, not
+                // separate verses. Keep just enough lead for the highlight
+                // to appear; avoid stacking three pauses at every line break.
+                segment.preUtteranceDelay = cursor == 0 ? (numberedFront ? 0.06 : 0.18) : 0
+                segment.postUtteranceDelay = end == pinned.length && !numberedFront ? 0.12 : 0
                 #else
                 segment.preUtteranceDelay = 0
                 segment.postUtteranceDelay = index + 1 == starts.count && end == pinned.length ? 0.15 : 0
@@ -1217,7 +1220,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self, self.generation == request, self.active else { return }
                 self.visionSegments = pieces.map { $0.utterance }
                 self.light(plan.1[0].kind)
-                self.speakVisionSegment(0, request: request)
+                self.speakVisionSegment(0, request: request, titlePageLine: numberedFront)
             }
             #elseif os(tvOS) || os(watchOS)
             self.sections = pieces
@@ -1321,9 +1324,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #endif
 
     #if os(visionOS)
-    private func speakVisionSegment(_ index: Int, request: UInt64, sameVerse: Bool = false) {
+    private func speakVisionSegment(_ index: Int, request: UInt64, sameVerse: Bool = false,
+                                    titlePageLine: Bool = false) {
         Task { @MainActor [weak self] in
-            if !sameVerse { try? await Task.sleep(nanoseconds: 120_000_000) }
+            if !sameVerse && !titlePageLine { try? await Task.sleep(nanoseconds: 120_000_000) }
             guard let self, self.generation == request, self.active else { return }
             while self.paused {
                 try? await Task.sleep(nanoseconds: 50_000_000)
@@ -1764,20 +1768,32 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.sectionDelays.removeAll()
                 #endif
                 #if os(visionOS)
-                if self.active, let index = self.visionSegments.firstIndex(where: { ObjectIdentifier($0) == id }),
+                // Only the currently submitted segment may advance playback;
+                // a stale or duplicate completion must not schedule it twice.
+                guard self.active, self.visionSubmittedID == id,
+                      self.utteranceBases[id] != nil else { return }
+                if let index = self.visionSegments.firstIndex(where: { ObjectIdentifier($0) == id }),
                    index + 1 < self.visionSegments.count {
                     let next = self.visionSegments[index + 1]
                     guard let base = self.utteranceBases[ObjectIdentifier(next)],
-                          let cue = self.cues.firstIndex(where: { NSLocationInRange(base, $0.range) }) else { return }
+                          let cue = self.cues.firstIndex(where: { NSLocationInRange(base, $0.range) }) else {
+                        self.failVisionPlayback("Speech could not continue to the next line. Press Play to try again.")
+                        return
+                    }
                     self.utteranceBases.removeValue(forKey: id)
+                    self.visionSubmittedID = nil
+                    self.visionStartedID = nil
                     let sameVerse = self.cues[cue].range.location != base
+                    let titlePageLine: Bool
+                    if case .frontLine = self.cues[cue].kind { titlePageLine = true } else { titlePageLine = false }
                     if !sameVerse {
                         self.litCue = cue
                         self.meter.characterOffset = 0
                         self.meter.value = 0
                         self.light(self.cues[cue].kind)
                     }
-                    self.speakVisionSegment(index + 1, request: self.generation, sameVerse: sameVerse)
+                    self.speakVisionSegment(index + 1, request: self.generation,
+                                            sameVerse: sameVerse, titlePageLine: titlePageLine)
                     return
                 }
                 #endif
