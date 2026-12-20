@@ -287,7 +287,7 @@ struct VisionSettingsView: View {
             VStack(alignment: .leading, spacing: 26 * uiScale) {
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Label("Text size", systemImage: "textformat.size").visionAppFont(20, bold: true)
+                    Label("App size", systemImage: "textformat.size").visionAppFont(20, bold: true)
                     HStack(spacing: 16) {
                         Button { fontStep = max(-2, fontStep - 1) } label: {
                             disc("A−")
@@ -295,15 +295,15 @@ struct VisionSettingsView: View {
                         .buttonStyle(.plain)
                         .hoverEffect(HoverEffect.highlight)
                         .disabled(fontStep <= -2)
-                        .accessibilityLabel("Decrease text size")
+                        .accessibilityLabel("Decrease app size")
                         Button { fontStep = min(6, fontStep + 1) } label: {
                             disc("A+")
                         }
                         .buttonStyle(.plain)
                         .hoverEffect(.highlight)
                         .disabled(fontStep >= 6)
-                        .accessibilityLabel("Increase text size")
-                        Text("Size \(fontStep + 3) of 9")
+                        .accessibilityLabel("Increase app size")
+                        Text("App size \(fontStep + 3) of 9")
                             .visionAppFont(16)
                             .foregroundStyle(.secondary)
                     }
@@ -1639,13 +1639,13 @@ struct VisionReader: View {
 
             Button { changeFont(-1) } label: { barText("A−") }
                 .disabled(fontStep <= -2)
-                .help("Smaller text")
+                .help("Decrease app size")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("-", modifiers: .command)
 
             Button { changeFont(1) } label: { barText("A+") }
                 .disabled(fontStep >= 6)
-                .help("Larger text")
+                .help("Increase app size")
                 .hoverEffect(.highlight)
                 .keyboardShortcut("=", modifiers: .command)
 

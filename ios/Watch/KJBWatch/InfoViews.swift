@@ -292,7 +292,7 @@ struct SettingsView: View {
 
                 Section {
                     VStack(spacing: 9 * uiScale) {
-                        Text("Size \(fontStep + 3) of 9")
+                        Text("App size \(fontStep + 3) of 9")
                             .kjbFont(13, bold: true)
                             .frame(maxWidth: .infinity)
                         HStack(spacing: 10 * uiScale) {
@@ -301,14 +301,14 @@ struct SettingsView: View {
                                     .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                             }
                             .disabled(fontStep <= -2)
-                            .accessibilityLabel("Smaller text")
+                            .accessibilityLabel("Decrease app size")
 
                             Button { fontStep = min(6, fontStep + 1) } label: {
                                 Image(systemName: "plus")
                                     .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                             }
                             .disabled(fontStep >= 6)
-                            .accessibilityLabel("Larger text")
+                            .accessibilityLabel("Increase app size")
                         }
                         .buttonStyle(.bordered)
                     }

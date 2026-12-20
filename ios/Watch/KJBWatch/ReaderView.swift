@@ -284,11 +284,13 @@ struct ReaderView: View {
 
     private var size: CGFloat { (15 + CGFloat(fontStep) * 2) * typeScale }
 
-    // Keep the heading hierarchy smaller than the verses, even when the
-    // reader or system font size is increased. The complete subscript stays.
-    private var bookHeaderSize: CGFloat { min(12, max(10, size * 0.8)) }
-    private var chapterHeaderSize: CGFloat { min(10.5, max(9, size * 0.7)) }
-    private var detailHeaderSize: CGFloat { min(9.5, max(8.5, size * 0.63)) }
+    // Scale the compact strip with App size while keeping a stable hierarchy:
+    // book name > chapter > stanza/subscript. Never let the strip consume
+    // the whole reading viewport on the smallest watches.
+    private var headingScale: CGFloat { ReaderType.controlScale(readerScale * typeScale) }
+    private var bookHeaderSize: CGFloat { min(12 * headingScale, size * 0.84) }
+    private var chapterHeaderSize: CGFloat { min(10.5 * headingScale, size * 0.74) }
+    private var detailHeaderSize: CGFloat { min(9.5 * headingScale, size * 0.65) }
 
     /// How much the system Text Size setting stretches the text.
     private var typeScale: CGFloat {
@@ -519,7 +521,7 @@ struct ReaderView: View {
 
                     Section {
                         VStack(spacing: 9) {
-                            Text("Size \(fontStep + 3)")
+                            Text("App size \(fontStep + 3)")
                                 .kjbFont(13, bold: true)
                                 .frame(maxWidth: .infinity)
                             HStack(spacing: 10) {
@@ -528,13 +530,13 @@ struct ReaderView: View {
                                         .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                                 }
                                 .disabled(fontStep <= -2)
-                                .accessibilityLabel("Smaller text")
+                                .accessibilityLabel("Decrease app size")
                                 Button { fontStep = min(6, fontStep + 1) } label: {
                                     Image(systemName: "plus")
                                         .frame(maxWidth: .infinity, minHeight: max(34, 34 * uiScale))
                                 }
                                 .disabled(fontStep >= 6)
-                                .accessibilityLabel("Larger text")
+                                .accessibilityLabel("Increase app size")
                             }
                             .buttonStyle(.bordered)
                         }
@@ -645,7 +647,7 @@ struct ReaderView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 2)
+                    .padding(.top, 3 * uiScale)
             }
             // Owner 2026-12-04: the subscript sits in the strip with the book
             // name and chapter, so the chapter's opening line stays in view
@@ -663,12 +665,12 @@ struct ReaderView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 2)
+                    .padding(.top, 3 * uiScale)
             }
         }
         .dynamicTypeSize(.medium)
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 2)
+        .padding(.bottom, 2 * uiScale)
     }
 
     /// Owner 2026-12-05: the voice is on the book name and chapter, so the strip

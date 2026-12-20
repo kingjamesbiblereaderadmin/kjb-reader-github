@@ -1570,8 +1570,10 @@ private struct TVReader: View {
                         }
                         .focused($focusedControl, equals: "text-smaller")
                         .disabled(fontStep <= -2)
-                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                        Text("App size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .monospacedDigit()
                             .foregroundStyle(.primary)
                         Button { changeFont(1) } label: {
@@ -2203,13 +2205,13 @@ ScrollView {
                                     .contentShape(Rectangle())
                             }
                             .disabled(fontStep <= -2)
-                            .accessibilityLabel("Decrease text size")
-                            Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                            .accessibilityLabel("Decrease app size")
+                            Text("App size \(min(9, max(1, fontStep + 3))) of 9")
                                 .kjbFont(15, bold: true)
                                 .monospacedDigit()
                                 .foregroundStyle(.primary)
                                 .fixedSize()
-                                .accessibilityLabel("Font size \(min(9, max(1, fontStep + 3))) of 9")
+                                .accessibilityLabel("App size \(min(9, max(1, fontStep + 3))) of 9")
                             Button {
                                 changeSize(1)
                             } label: {
@@ -2219,7 +2221,7 @@ ScrollView {
                                     .contentShape(Rectangle())
                             }
                             .disabled(fontStep >= 6)
-                            .accessibilityLabel("Increase text size")
+                            .accessibilityLabel("Increase app size")
                         }
                     }
 
@@ -2458,8 +2460,10 @@ private struct TVTestamentPageView: View {
                         .focused($focus, equals: "text-smaller")
                         .focusEffectDisabled()
                         .disabled(fontStep <= -2)
-                        Text("Size \(min(9, max(1, fontStep + 3))) of 9")
+                        Text("App size \(min(9, max(1, fontStep + 3))) of 9")
                             .kjbFont(15, bold: true)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .monospacedDigit()
                             .foregroundStyle(.primary)
                         Button { changeFont(1) } label: {
