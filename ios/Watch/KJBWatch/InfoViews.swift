@@ -262,99 +262,145 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-        List {
-            // Owner 2026-12-04: a button that decides whether the voice carries
-            // on into the next chapter or stops at the end of this one.
-            Section("Reading") {
-                Button { continueOn.toggle() } label: {
-                    HStack {
-                        Text("Continue to next chapter").kjbFont(11, bold: true)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer()
-                        Text(continueOn ? "On" : "Off")
-                            .fixedSize()
-                            .kjbFont(11, bold: true)
-                            .foregroundStyle(continueOn ? Color.green : Color.secondary)
+            List {
+                Section {
+                    Button { continueOn.toggle() } label: {
+                        HStack(spacing: 8) {
+                            Label("Continue to next chapter",
+                                  systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                                .kjbFont(13, bold: true)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 2)
+                            Text(continueOn ? "On" : "Off")
+                                .fixedSize()
+                                .kjbFont(13, bold: true)
+                                .foregroundStyle(continueOn ? Color.green : Color.secondary)
+                        }
+                        .padding(.vertical, 5)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Continue to next chapter")
+                    .accessibilityValue(continueOn ? "On" : "Off")
+                } header: {
+                    sectionHeading("Reading")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Continue to next chapter, \(continueOn ? "on" : "off")")
+                .id("pageTop")
+
+                Section {
+                    VStack(spacing: 9) {
+                        Text("Size \(fontStep + 3) of 9")
+                            .kjbFont(13, bold: true)
+                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 10) {
+                            Button { fontStep = max(-2, fontStep - 1) } label: {
+                                Image(systemName: "minus")
+                                    .frame(maxWidth: .infinity, minHeight: 34)
+                            }
+                            .disabled(fontStep <= -2)
+                            .accessibilityLabel("Smaller text")
+
+                            Button { fontStep = min(6, fontStep + 1) } label: {
+                                Image(systemName: "plus")
+                                    .frame(maxWidth: .infinity, minHeight: 34)
+                            }
+                            .disabled(fontStep >= 6)
+                            .accessibilityLabel("Larger text")
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .padding(.vertical, 9)
+
+                    // The selected face's description is part of the picker
+                    // label, not a separate list row.
+                    Picker(selection: faceBinding) {
+                        ForEach(ReaderFont.allCases) { option in
+                            Text(option.label)
+                                .font(option.font(13))
+                                .tag(option.rawValue)
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("Typeface", systemImage: "textformat")
+                                .kjbFont(13, bold: true)
+                            Text(face.note)
+                                .kjbFont(11)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 6)
+                    }
+                    .kjbFont(13)
+                    .accessibilityHint(face.note)
+                } header: {
+                    sectionHeading("Text")
+                }
+
+                Section {
+                    VStack(spacing: 9) {
+                        Text("Speed \(min(4, max(1, speed)))")
+                            .kjbFont(13, bold: true)
+                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 10) {
+                            Button { speed = max(1, min(4, speed) - 1) } label: {
+                                Image(systemName: "minus")
+                                    .frame(maxWidth: .infinity, minHeight: 34)
+                            }
+                            .disabled(speed <= 1)
+                            .accessibilityLabel("Slower")
+
+                            Button { speed = min(4, speed + 1) } label: {
+                                Image(systemName: "plus")
+                                    .frame(maxWidth: .infinity, minHeight: 34)
+                            }
+                            .disabled(speed >= 4)
+                            .accessibilityLabel("Faster")
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .padding(.vertical, 9)
+
+                    Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
+                        .kjbFont(11)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 8)
+                } header: {
+                    sectionHeading("Listen")
+                }
+
+                Section {
+                    ReaderSettingsPreview(size: 15 + CGFloat(fontStep) * 2, face: face)
+                        .padding(.vertical, 10)
+                } header: {
+                    sectionHeading("Preview")
+                }
             }
-            .id("pageTop")
-
-            Section("Text") {
-                // Owner 2026-12-04: the size steps are their own compact bar, so
-                // the minus is never sitting on the words and always tappable.
-                HStack(spacing: 6) {
-                    Button { fontStep = max(-2, fontStep - 1) } label: {
-                        Image(systemName: "minus").font(.system(size: 11, weight: .bold))
+            .scrollIndicators(.visible)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            proxy.scrollTo("pageTop", anchor: .top)
+                        }
+                    } label: {
+                        Label("Top", systemImage: "arrow.up")
                     }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Smaller text")
-
-                    Text("Size \(fontStep + 3)")
-                        .kjbFont(11, bold: true)
-                        .frame(maxWidth: .infinity)
-
-                    Button { fontStep = min(6, fontStep + 1) } label: {
-                        Image(systemName: "plus").font(.system(size: 11, weight: .bold))
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Larger text")
-                }
-
-                Picker("Typeface", selection: faceBinding) {
-                    ForEach(ReaderFont.allCases) { option in
-                        Text(option.label).kjbFont(11).tag(option.rawValue)
-                    }
-                }
-                .kjbFont(11)
-
-                Text(face.note)
-                    .kjbFont(9)
-                    .foregroundStyle(.secondary)
-
-                ReaderSettingsPreview(size: 15 + CGFloat(fontStep) * 2, face: face)
-
-            }
-
-            Section("Listen") {
-                HStack(spacing: 6) {
-                    Button { speed = max(1, min(4, speed) - 1) } label: {
-                        Image(systemName: "minus").font(.system(size: 11, weight: .bold))
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Slower")
-
-                    Text("Speed \(min(4, max(1, speed)))")
-                        .kjbFont(11, bold: true)
-                        .frame(maxWidth: .infinity)
-
-                    Button { speed = min(4, speed + 1) } label: {
-                        Image(systemName: "plus").font(.system(size: 11, weight: .bold))
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Faster")
-                }
-            }
-
-            // Owner 2026-12-04: the settings say why headphones are worth it.
-            Text("Reading aloud uses the watch's own voice, Apple's speech synthesis, not a recording, so a word or a name may not always be said as you would say it. Wear headphones to be able to listen better.")
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        proxy.scrollTo("pageTop", anchor: .top)
-                    }
-                } label: {
-                    Label("Top", systemImage: "arrow.up")
-                }
-                .accessibilityLabel("Jump to top of settings")
+                    .accessibilityLabel("Jump to top of settings")
                     .disabled(speech.playing)
+                }
             }
-        }
         }
         .routeTitle(.settings)
+    }
+
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(13, bold: true)
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
+            .accessibilityAddTraits(.isHeader)
     }
 }
