@@ -2955,12 +2955,14 @@ private struct TVSearchView: View {
                     }
                     .buttonStyle(.bordered)
 
-                    if search.searched && !search.hits.isEmpty {
-                        Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
-                            .kjbFont(16, bold: true)
-                            .foregroundStyle(Color.white)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                }
+
+                if search.searched && !search.searching {
+                    Text(search.hits.count == 1 ? "1 result" : "\(search.hits.count) results")
+                        .kjbFont(16, bold: true)
+                        .foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
                 }
 
                 if search.searching || (search.searched && search.hits.isEmpty) {
