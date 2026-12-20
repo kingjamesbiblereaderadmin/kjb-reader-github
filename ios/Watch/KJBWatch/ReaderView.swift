@@ -213,6 +213,7 @@ struct ReaderView: View {
     /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
     /// chapter being read rather than resuming another one.
     @State private var playingPlace: Place?
+    @State private var narrationSpeed: Int?
     /// The verse at the top of the screen, used to name the stanza in the strip.
     @State private var topVerse: Int?
     // Only bridge the heading-to-verse scroll. Once aligned, the Crown owns the strip.
@@ -350,62 +351,48 @@ struct ReaderView: View {
         }
     }
 
-    /// Two-row Watch control dock. Four primary actions sit on the first
-    /// row; the less frequent destinations sit on the second. Each control
-    /// gets a generous hit area rather than squeezing seven tiny icons together.
-    /// Compact one-row dock: the four frequent reading controls stay visible,
-    /// while destinations and the jump command live in a touch-friendly menu.
-    /// This returns the space formerly occupied by the second toolbar row to
-    /// the Bible text on the small Watch display.
+    /// Keep Previous, Play/Pause, Next and More on every Watch size.
+    /// Secondary controls occupy the full-screen More panel.
     private var playerBar: some View {
-        GeometryReader { geometry in
-            HStack(spacing: 3) {
-                transportButton("backward.end.fill", label: "Previous chapter",
-                                disabled: !canMovePrevious) { move(-1) }
-                transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
-                                label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
-                                disabled: startAfterFollow) {
-                    toggleListen()
-                }
-                .overlay {
-                    if startAfterFollow {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .tint(.primary)
-                            .allowsHitTesting(false)
-                    }
-                }
-                transportButton("forward.end.fill", label: "Next chapter",
-                                disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
-
-                if geometry.size.width >= 190 {
-                    compactToolbarButton("arrow.up.to.line", label: "Jump to Top",
-                                         disabled: speech.playing || startAfterFollow) {
-                        jumpToTopRequest &+= 1
-                    }
-                }
-
-                Button {
-                    showingReaderActions = true
-                    // Opening the actions panel is a pause request, not a stop.
-                    // Preserve the spoken position so Play can resume in place.
-                    if speech.playing {
-                        speech.toggle()
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(width: 30, height: 30)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(ReaderPressStyle())
-                .accessibilityLabel("More reader actions")
-                .accessibilityHint("Opens the full-screen Reader Actions panel")
+        HStack(spacing: 3) {
+            transportButton("backward.end.fill", label: "Previous chapter",
+                            disabled: !canMovePrevious) { move(-1) }
+            transportButton(isPlayingHere && speech.playing ? "pause.fill" : "play.fill",
+                            label: isPlayingHere && speech.playing ? "Pause reading" : "Read this chapter aloud",
+                            disabled: startAfterFollow) {
+                toggleListen()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay {
+                if startAfterFollow {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(.primary)
+                        .allowsHitTesting(false)
+                }
+            }
+            transportButton("forward.end.fill", label: "Next chapter",
+                            disabled: store.neighbour(of: place, step: 1) == nil) { move(1) }
+
+            Button {
+                showingReaderActions = true
+                // Opening the actions panel is a pause request, not a stop.
+                // Preserve the spoken position so Play can resume in place.
+                if speech.playing {
+                    speech.toggle()
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 30, height: 30)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(ReaderPressStyle())
+            .accessibilityLabel("More reader actions")
+            .accessibilityHint("Opens the full-screen More menu")
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .frame(height: 40)
         .padding(.horizontal, 2)
         .padding(.vertical, 0)
@@ -415,67 +402,143 @@ struct ReaderView: View {
         }
     }
 
-    /// Full-display action panel with a pinned title and independently
-    /// scrollable actions, so the heading never scrolls away.
+    /// Full-display More panel with a pinned title and Done button.
     private var readerActionsPanel: some View {
-        GeometryReader { geometry in
-            VStack(spacing: 0) {
-                Text("Reader Actions")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(Color.black)
+        VStack(spacing: 0) {
+            HStack {
+                Text("More").font(.headline)
+                Spacer()
+                Button("Done") { showingReaderActions = false }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 10)
+            .background(Color.black)
 
-                ScrollView(.vertical) {
-                    VStack(spacing: 8) {
-                        if geometry.size.width < 190 {
-                            Button {
-                                showingReaderActions = false
-                                jumpToTopRequest &+= 1
-                            } label: {
-                                Label("Jump to Top", systemImage: "arrow.up.to.line")
-                                    .frame(maxWidth: .infinity, minHeight: 48)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.bordered)
+            ScrollView(.vertical) {
+                VStack(spacing: 8) {
+                    Button {
+                        continueOn.toggle()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Label("Continue", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                            Spacer(minLength: 2)
+                            Text(continueOn ? "On" : "Off")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(continueOn ? Color.green : Color.secondary)
                         }
-
-                        Button {
-                            showingReaderActions = false
-                            narrationGeneration &+= 1
-                            speech.stop()
-                            playingPlace = nil
-                            nav.home()
-                        } label: {
-                            Label("Main Menu", systemImage: "house")
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.bordered)
-
-                        Button {
-                            showingReaderActions = false
-                            narrationGeneration &+= 1
-                            speech.stop()
-                            playingPlace = nil
-                            nav.contentsSelector()
-                        } label: {
-                            Label("Book Selector", systemImage: "books.vertical")
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.borderedProminent)
-
+                        .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.top, 8)
-                    .padding(.bottom, 12)
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Continue to next chapter")
+                    .accessibilityValue(continueOn ? "On" : "Off")
+
+                    Button {
+                        showingReaderActions = false
+                        jumpToTopRequest &+= 1
+                    } label: {
+                        Label("Jump to Top", systemImage: "arrow.up.to.line")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(speech.playing || startAfterFollow)
+
+                    Button {
+                        narrationGeneration &+= 1
+                        resumeAfterFollow = false
+                        startAfterFollow = false
+                        speech.stop()
+                        playingPlace = nil
+                        showingReaderActions = false
+                    } label: {
+                        Label("Stop", systemImage: "stop.fill")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!speech.active && !startAfterFollow)
+
+                    HStack(spacing: 4) {
+                        Button { speed = max(1, speed - 1) } label: {
+                            Image(systemName: "minus")
+                        }
+                        .disabled(speed <= 1)
+                        .accessibilityLabel("Slower")
+                        Text("Speed \(min(4, max(1, speed)))")
+                            .font(.caption2)
+                            .frame(maxWidth: .infinity)
+                        Button { speed = min(4, speed + 1) } label: {
+                            Image(systemName: "plus")
+                        }
+                        .disabled(speed >= 4)
+                        .accessibilityLabel("Faster")
+                    }
+                    .buttonStyle(.bordered)
+
+                    HStack(spacing: 4) {
+                        Button { fontStep = max(-2, fontStep - 1) } label: {
+                            Image(systemName: "minus")
+                        }
+                        .disabled(fontStep <= -2)
+                        .accessibilityLabel("Smaller text")
+                        Text("Size \(fontStep + 3)")
+                            .font(.caption2)
+                            .frame(maxWidth: .infinity)
+                        Button { fontStep = min(6, fontStep + 1) } label: {
+                            Image(systemName: "plus")
+                        }
+                        .disabled(fontStep >= 6)
+                        .accessibilityLabel("Larger text")
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button {
+                        let fonts = ReaderFont.allCases
+                        let index = fonts.firstIndex(of: face) ?? 0
+                        faceRaw = fonts[(index + 1) % fonts.count].rawValue
+                    } label: {
+                        Label(face.label, systemImage: "textformat")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Typeface")
+                    .accessibilityValue(face.label)
+
+                    Button {
+                        showingReaderActions = false
+                        narrationGeneration &+= 1
+                        speech.stop()
+                        playingPlace = nil
+                        nav.home()
+                    } label: {
+                        Label("Main Menu", systemImage: "house")
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button {
+                        showingReaderActions = false
+                        narrationGeneration &+= 1
+                        speech.stop()
+                        playingPlace = nil
+                        nav.contentsSelector()
+                    } label: {
+                        Label("Book Selector", systemImage: "books.vertical")
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderedProminent)
+
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black.ignoresSafeArea())
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
@@ -1622,6 +1685,15 @@ struct ReaderView: View {
             // before resuming, so Play works after the reader has been scrolled
             // elsewhere on the watch.
             if speech.paused {
+                // The More panel pauses narration before changing preferences.
+                // A changed speed takes effect at the current verse, never by
+                // restarting the chapter; ordinary resume retains its word position.
+                if narrationSpeed != speed, let verse = speech.current {
+                    speech.stop()
+                    listen(from: verse, announce: false)
+                    followRequest &+= 1
+                    return
+                }
                 // Defer resume until followRequest has scrolled to the saved
                 // spoken verse and the lazy row has completed layout.
                 resumeAfterFollow = true
@@ -1753,6 +1825,7 @@ struct ReaderView: View {
         let marker = [store.front.endMarker(place.abbr, place.chapter)].compactMap { $0 }
         let after = lines + marker
         playingPlace = place
+        narrationSpeed = speed
         narrationGeneration &+= 1
         let request = narrationGeneration
         let spokenPlace = place

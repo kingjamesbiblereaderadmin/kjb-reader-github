@@ -358,8 +358,10 @@ struct VisionSettingsView: View {
                 }
                 .modifier(VisionSettingsGroup())
 
-                Toggle("Continue to next chapter", isOn: $continueOn)
-                    .visionAppFont(20, bold: true)
+                Toggle(isOn: $continueOn) {
+                    Label("Continue to next chapter", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                        .visionAppFont(20, bold: true)
+                }
                     .modifier(VisionSettingsGroup())
 
                 VStack(alignment: .leading, spacing: 8) {
