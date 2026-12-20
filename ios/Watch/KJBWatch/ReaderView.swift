@@ -417,101 +417,7 @@ struct ReaderView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
-                    Section("Playback") {
-                        Button {
-                            continueOn.toggle()
-                        } label: {
-                            HStack(spacing: 5) {
-                                Label("Continue", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
-                                Spacer(minLength: 2)
-                                Text(continueOn ? "On" : "Off")
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(continueOn ? Color.green : Color.secondary)
-                            }
-                            .kjbFont(11, bold: true)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Continue to next chapter")
-                        .accessibilityValue(continueOn ? "On" : "Off")
-
-                        HStack(spacing: 6) {
-                            Button { speed = max(1, speed - 1) } label: {
-                                Image(systemName: "minus")
-                            }
-                            .disabled(speed <= 1)
-                            .accessibilityLabel("Slower")
-                            Text("Speed \(min(4, max(1, speed)))")
-                                .kjbFont(11, bold: true)
-                                .frame(maxWidth: .infinity)
-                            Button { speed = min(4, speed + 1) } label: {
-                                Image(systemName: "plus")
-                            }
-                            .disabled(speed >= 4)
-                            .accessibilityLabel("Faster")
-                        }
-                        .buttonStyle(.bordered)
-                        .padding(.vertical, 4)
-
-                        Button {
-                            narrationGeneration &+= 1
-                            resumeAfterFollow = false
-                            startAfterFollow = false
-                            speech.stop()
-                            playingPlace = nil
-                            showingReaderActions = false
-                        } label: {
-                            Label("Stop", systemImage: "stop.fill")
-                                .kjbFont(11, bold: true)
-                                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(!speech.active && !startAfterFollow)
-                    }
-                    .id("moreTop")
-
-                    Section("Text") {
-                        HStack(spacing: 6) {
-                            Button { fontStep = max(-2, fontStep - 1) } label: {
-                                Image(systemName: "minus")
-                            }
-                            .disabled(fontStep <= -2)
-                            .accessibilityLabel("Smaller text")
-                            Text("Size \(fontStep + 3)")
-                                .kjbFont(11, bold: true)
-                                .frame(maxWidth: .infinity)
-                            Button { fontStep = min(6, fontStep + 1) } label: {
-                                Image(systemName: "plus")
-                            }
-                            .disabled(fontStep >= 6)
-                            .accessibilityLabel("Larger text")
-                        }
-                        .buttonStyle(.bordered)
-                        .padding(.vertical, 4)
-
-                        Button {
-                            let fonts = ReaderFont.allCases
-                            let index = fonts.firstIndex(of: face) ?? 0
-                            faceRaw = fonts[(index + 1) % fonts.count].rawValue
-                        } label: {
-                            HStack {
-                                Label(face.label, systemImage: "textformat")
-                                Spacer(minLength: 2)
-                                Image(systemName: "arrow.triangle.2.circlepath")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .kjbFont(11)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Typeface")
-                        .accessibilityValue(face.label)
-                    }
-
-                    Section("Navigation") {
+                    Section {
                         Button {
                             showingReaderActions = false
                             narrationGeneration &+= 1
@@ -520,8 +426,9 @@ struct ReaderView: View {
                             nav.home()
                         } label: {
                             Label("Main Menu", systemImage: "house")
-                                .kjbFont(11, bold: true)
-                                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                                .kjbFont(13, bold: true)
+                                .padding(.vertical, 5)
+                                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -534,11 +441,124 @@ struct ReaderView: View {
                             nav.contentsSelector()
                         } label: {
                             Label("Book Selector", systemImage: "books.vertical")
-                                .kjbFont(11, bold: true)
-                                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                                .kjbFont(13, bold: true)
+                                .padding(.vertical, 5)
+                                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                    } header: {
+                        moreSectionHeader("Navigation")
+                    }
+                    .id("moreTop")
+
+                    Section {
+                        Button {
+                            continueOn.toggle()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Label("Continue", systemImage: continueOn ? "play.rectangle.fill" : "play.rectangle")
+                                Spacer(minLength: 2)
+                                Text(continueOn ? "On" : "Off")
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(continueOn ? Color.green : Color.secondary)
+                            }
+                            .kjbFont(13, bold: true)
+                            .padding(.vertical, 5)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Continue to next chapter")
+                        .accessibilityValue(continueOn ? "On" : "Off")
+
+                        VStack(spacing: 9) {
+                            Text("Speed \(min(4, max(1, speed)))")
+                                .kjbFont(13, bold: true)
+                                .frame(maxWidth: .infinity)
+                            HStack(spacing: 10) {
+                                Button { speed = max(1, speed - 1) } label: {
+                                    Image(systemName: "minus")
+                                        .frame(maxWidth: .infinity, minHeight: 34)
+                                }
+                                .disabled(speed <= 1)
+                                .accessibilityLabel("Slower")
+                                Button { speed = min(4, speed + 1) } label: {
+                                    Image(systemName: "plus")
+                                        .frame(maxWidth: .infinity, minHeight: 34)
+                                }
+                                .disabled(speed >= 4)
+                                .accessibilityLabel("Faster")
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .padding(.vertical, 9)
+
+                        Button {
+                            narrationGeneration &+= 1
+                            resumeAfterFollow = false
+                            startAfterFollow = false
+                            speech.stop()
+                            playingPlace = nil
+                            showingReaderActions = false
+                        } label: {
+                            Label("Stop", systemImage: "stop.fill")
+                                .kjbFont(13, bold: true)
+                                .padding(.vertical, 5)
+                                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!speech.active && !startAfterFollow)
+                    } header: {
+                        moreSectionHeader("Playback")
+                    }
+
+                    Section {
+                        VStack(spacing: 9) {
+                            Text("Size \(fontStep + 3)")
+                                .kjbFont(13, bold: true)
+                                .frame(maxWidth: .infinity)
+                            HStack(spacing: 10) {
+                                Button { fontStep = max(-2, fontStep - 1) } label: {
+                                    Image(systemName: "minus")
+                                        .frame(maxWidth: .infinity, minHeight: 34)
+                                }
+                                .disabled(fontStep <= -2)
+                                .accessibilityLabel("Smaller text")
+                                Button { fontStep = min(6, fontStep + 1) } label: {
+                                    Image(systemName: "plus")
+                                        .frame(maxWidth: .infinity, minHeight: 34)
+                                }
+                                .disabled(fontStep >= 6)
+                                .accessibilityLabel("Larger text")
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .padding(.vertical, 9)
+
+                        Button {
+                            let fonts = ReaderFont.allCases
+                            let index = fonts.firstIndex(of: face) ?? 0
+                            faceRaw = fonts[(index + 1) % fonts.count].rawValue
+                        } label: {
+                            HStack {
+                                Label(face.label, systemImage: "textformat")
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 2)
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .kjbFont(13)
+                            .padding(.vertical, 5)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Typeface")
+                        .accessibilityValue(face.label)
+                    } header: {
+                        moreSectionHeader("Text")
                     }
                 }
                 .scrollIndicators(.visible)
@@ -557,6 +577,16 @@ struct ReaderView: View {
             }
             .navigationTitle("More")
         }
+    }
+
+    private func moreSectionHeader(_ title: String) -> some View {
+        Text(title)
+            .kjbFont(13, bold: true)
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// Owner 2026-12-04: the full book name with the chapter beneath it, docked
