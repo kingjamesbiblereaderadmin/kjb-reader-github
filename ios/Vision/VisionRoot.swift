@@ -377,13 +377,17 @@ private final class VisionSearchDraft: ObservableObject {
     // Keystrokes belong to the mounted native field, not to an observable
     // model that can re-render the search panel while focus is being acquired.
     var query = ""
+    @Published var activationRequest = 0
     @Published var dismissRequest = 0
+    @Published var editing = false
 }
 
 // Use the platform's actual text input responder rather than bridging a
 // spatial tap through SwiftUI FocusState. The system owns keyboard placement.
 private struct VisionNativeSearchEditor: UIViewRepresentable {
     let draft: VisionSearchDraft
+    let activationRequest: Int
+    let dismissRequest: Int
     let submit: () -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -416,9 +420,14 @@ private struct VisionNativeSearchEditor: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.draft = draft
         coordinator.submit = submit
-        if coordinator.dismissRequest != draft.dismissRequest {
-            coordinator.dismissRequest = draft.dismissRequest
+        if coordinator.dismissRequest != dismissRequest {
+            coordinator.dismissRequest = dismissRequest
+            coordinator.activationRequest = activationRequest
+            coordinator.cancelActivation()
             field.resignFirstResponder()
+        } else if coordinator.activationRequest != activationRequest {
+            coordinator.activationRequest = activationRequest
+            coordinator.requestActivation(field)
         }
         // UIKit owns the in-progress text and selection (including marked text
         // from the system keyboard). Never reset either on a SwiftUI redraw.
@@ -428,8 +437,9 @@ private struct VisionNativeSearchEditor: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ field: UITextField, coordinator: Coordinator) {
-        field.resignFirstResponder()
+        coordinator.cancelActivation()
         field.delegate = nil
+        field.resignFirstResponder()
     }
 
     @MainActor
@@ -437,17 +447,67 @@ private struct VisionNativeSearchEditor: UIViewRepresentable {
         var draft: VisionSearchDraft
         var submit: () -> Void
         var dismissRequest: Int
+        var activationRequest: Int
+        private var activationTask: Task<Void, Never>?
 
         init(draft: VisionSearchDraft, submit: @escaping () -> Void) {
             self.draft = draft
             self.submit = submit
             self.dismissRequest = draft.dismissRequest
+            self.activationRequest = draft.activationRequest
+        }
+
+        func cancelActivation() {
+            activationTask?.cancel()
+            activationTask = nil
+        }
+
+        func requestActivation(_ field: UITextField) {
+            cancelActivation()
+            activationTask = Task { @MainActor [weak self, weak field] in
+                await Task.yield()
+                // A spatial select can arrive before UIKit has a key window.
+                // Retry only this user-initiated request, never after dismissal.
+                for attempt in 0..<6 {
+                    guard !Task.isCancelled, let self, let field else { return }
+                    if let window = field.window {
+                        let accepted = field.isFirstResponder || field.becomeFirstResponder()
+                        if accepted && window.isKeyWindow {
+                            self.reportEditing(field)
+                            print("KJB vision search: native responder active")
+                            return
+                        }
+                    }
+                    if attempt < 5 {
+                        do { try await Task.sleep(for: .milliseconds(80)) }
+                        catch { return }
+                    }
+                }
+                print("KJB vision search: native responder activation failed")
+            }
+        }
+
+        private func reportEditing(_ field: UITextField) {
+            Task { @MainActor [weak self, weak field] in
+                guard let self, let field, field.window != nil else { return }
+                let editing = field.isFirstResponder
+                if self.draft.editing != editing { self.draft.editing = editing }
+            }
         }
 
         @objc func activate(_ gesture: UITapGestureRecognizer) {
             guard let field = gesture.view as? UITextField,
-                  field.window != nil, !field.isFirstResponder else { return }
-            field.becomeFirstResponder()
+                  !field.isFirstResponder else { return }
+            requestActivation(field)
+        }
+
+        func textFieldDidBeginEditing(_ textField: UITextField) {
+            reportEditing(textField)
+        }
+
+        func textFieldDidEndEditing(_ textField: UITextField) {
+            editingChanged(textField)
+            reportEditing(textField)
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -461,6 +521,7 @@ private struct VisionNativeSearchEditor: UIViewRepresentable {
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {
             editingChanged(textField)
+            cancelActivation()
             textField.resignFirstResponder()
             submit()
             return false
@@ -474,9 +535,32 @@ private struct VisionSearchField: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            VisionNativeSearchEditor(draft: draft, submit: submit)
+            VisionNativeSearchEditor(draft: draft,
+                                     activationRequest: draft.activationRequest,
+                                     dismissRequest: draft.dismissRequest,
+                                     submit: submit)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
+                .accessibilityHidden(!draft.editing)
+                .overlay {
+                    if !draft.editing {
+                        // A genuine SwiftUI button receives gaze/pinch and
+                        // Simulator clicks even when the UIKit edit control
+                        // doesn't receive the initial spatial selection.
+                        Button {
+                            draft.activationRequest &+= 1
+                        } label: {
+                            Rectangle()
+                                .fill(Color.clear)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .hoverEffect(.highlight)
+                        .accessibilityLabel("Search the Bible")
+                        .accessibilityHint("Opens the system keyboard")
+                    }
+                }
             Button("Search") {
                 draft.dismissRequest &+= 1
                 submit()
