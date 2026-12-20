@@ -26,7 +26,7 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "Gospel"
         case .search: return "Search"
-        case .text: return "Font Settings"
+        case .text: return "Settings"
         case .resources: return "Resources"
         case .about: return "About"
         case .testament: return "Title Page"
@@ -37,7 +37,7 @@ enum TVPage: Hashable {
         switch self {
         case .gospel: return "heart.fill"
         case .search: return "magnifyingglass"
-        case .text: return "textformat"
+        case .text: return "gearshape"
         case .resources: return "books.vertical.fill"
         case .about: return "info.circle"
         case .testament: return "book.closed"
@@ -111,6 +111,8 @@ struct TVRoot: View {
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
+    @State private var contentsPosition: TVFocus?
+    @State private var lastHomeFocus: TVFocus = .page(.gospel)
     /// Owner 2026-12-04: true when a title page is reading on into a chapter.
     @State private var autoPlayChapter = false
     /// Owner 2026-12-04: true when a title page is read on arrival, as after
@@ -126,7 +128,9 @@ struct TVRoot: View {
     private func land(_ target: TVFocus?) {
         // Restore focus once, immediately. Re-applying it after a delay made
         // the first directional press feel unresponsive on the home screen.
-        focus = target ?? .page(.gospel)
+        let destination = target ?? .page(.gospel)
+        lastHomeFocus = destination
+        focus = destination
     }
 
     private func selectSidePage(_ item: TVPage?) {
@@ -145,8 +149,8 @@ struct TVRoot: View {
     }
 
     private var homeDefaultFocus: TVFocus {
-        if sidePage == nil, let book { return .book(book.abbr) }
-        return .page(lastPage ?? .gospel)
+        if sidePage != nil { return .page(lastPage ?? .gospel) }
+        return lastHomeFocus
     }
 
     private func showChapterMenu() {
@@ -176,8 +180,9 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, open: { item in
+                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, scrollPosition: $contentsPosition, open: { item in
                         lastPage = item
+                        lastHomeFocus = .page(item)
                         if case .testament = item {
                             if sidePage == .search { selectSidePage(nil) }
                             page = item
@@ -200,7 +205,7 @@ struct TVRoot: View {
                         DispatchQueue.main.async {
                             guard book?.abbr == picked.abbr, sidePage == nil,
                                   open == nil, page == nil else { return }
-                            focus = .chapter(selectedChapter)
+                            land(.chapter(selectedChapter))
                         }
                     }
                     .frame(width: 540 * max(1, min(readerScale, 1.18)))
@@ -228,6 +233,7 @@ struct TVRoot: View {
                         TVChapterPicker(book: book, focus: $focus,
                                         showMenu: showChapterMenu) { place in
                             selectedChapter = place.chapter
+                            lastHomeFocus = .chapter(place.chapter)
                             open = place
                         }
                         .id(book.abbr)
@@ -306,7 +312,9 @@ struct TVRoot: View {
             land(lastPage.map { .page($0) })
         }
         .onChange(of: focus) { previous, target in
-            guard sidePage == nil, page == nil, open == nil, let book else { return }
+            guard page == nil, open == nil, searchPlace == nil else { return }
+            if let target { lastHomeFocus = target }
+            guard sidePage == nil, let book else { return }
             switch previous {
             case .chapter?, .menu?: break
             default: return
@@ -370,6 +378,7 @@ private struct TVBookList: View {
     let selectedPage: TVPage?
     let activePage: TVPage?
     var focus: FocusState<TVFocus?>.Binding
+    @Binding var scrollPosition: TVFocus?
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     @State private var dockedHeader: TVMenuHeaderViewport.Docked?
@@ -388,80 +397,67 @@ private struct TVBookList: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: rowGap) {
-                    Section {
-                        ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
-                            let isFocused = focus.wrappedValue == .page(item)
-                            let isActive = isFocused || activePage == item
-                            Button {
-                                open(item)
-                            } label: {
-                                HStack(spacing: 8) {
-                                    Label(item.title == "Font Settings" ? "Font" : item.title,
-                                          systemImage: item.icon)
-                                        .kjbFont(18)
-                                    Spacer(minLength: 0)
-                                    if isActive {
-                                        Image(systemName: "chevron.right")
-                                            .kjbFont(12, bold: true)
-                                            .foregroundStyle(Color.black)
-                                    }
+                    measuredSectionHeader(.menu, height: headerHeight)
+                    ForEach([TVPage.gospel, .search, .text, .about, .resources], id: \.self) { item in
+                        let isFocused = focus.wrappedValue == .page(item)
+                        let isActive = isFocused || activePage == item
+                        Button {
+                            open(item)
+                        } label: {
+                            HStack(spacing: 8) {
+                                Label(item.title, systemImage: item.icon)
+                                    .kjbFont(18)
+                                Spacer(minLength: 0)
+                                if isActive {
+                                    Image(systemName: "chevron.right")
+                                        .kjbFont(12, bold: true)
+                                        .foregroundStyle(Color.black)
                                 }
-                                .foregroundStyle(isActive ? Color.black : Color.primary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, rowVerticalInset)
-                                .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
-                                .background {
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(isActive ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
-                                        .overlay {
-                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                .stroke(Color.white.opacity(isActive ? 0 : 0.16), lineWidth: 1)
-                                        }
-                                }
-                                .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .focused(focus, equals: .page(item))
-                            .id(TVFocus.page(item))
-                            .buttonStyle(TVMenuRowStyle())
-                            .focusEffectDisabled()
+                            .foregroundStyle(isActive ? Color.black : Color.primary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, rowVerticalInset)
+                            .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
+                            .background {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(isActive ? Color.white : (selectedPage == item ? Color.white.opacity(0.18) : Color.white.opacity(0.08)))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .stroke(Color.white.opacity(isActive ? 0 : 0.16), lineWidth: 1)
+                                    }
+                            }
+                            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
-                    } header: {
-                        measuredSectionHeader(.menu, height: headerHeight)
-                            .id("section-header-menu")
-                    } footer: {
-                        Color.clear.frame(height: sectionGap)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .focused(focus, equals: .page(item))
+                        .id(TVFocus.page(item))
+                        .buttonStyle(TVMenuRowStyle())
+                        .focusEffectDisabled()
                     }
+                    Color.clear.frame(height: sectionGap)
 
-                    Section {
-                        titleRow("old", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
-                        ForEach(store.books.filter { $0.ot }) { b in
-                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
-                        }
-                    } header: {
-                        measuredSectionHeader(.old, height: headerHeight)
-                            .id("section-header-old")
-                    } footer: {
-                        Color.clear.frame(height: sectionGap)
+                    measuredSectionHeader(.old, height: headerHeight)
+                    titleRow("old", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
+                    ForEach(store.books.filter { $0.ot }) { b in
+                        row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                     }
+                    Color.clear.frame(height: sectionGap)
 
-                    Section {
-                        titleRow("new", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
-                        ForEach(store.books.filter { !$0.ot }) { b in
-                            row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
-                        }
-                    } header: {
-                        measuredSectionHeader(.new, height: headerHeight)
-                            .id("section-header-new")
+                    measuredSectionHeader(.new, height: headerHeight)
+                    titleRow("new", "Title Page", rowHeight: rowHeight, verticalInset: rowVerticalInset)
+                    ForEach(store.books.filter { !$0.ot }) { b in
+                        row(b, rowHeight: rowHeight, verticalInset: rowVerticalInset)
                     }
                 }
+                .scrollTargetLayout()
                 // Horizontal and bottom insets belong to the list; top breathing room
                 // is part of each section header so it remains present while pinned.
                 .padding(.horizontal, 8)
                 .padding(.top, 18)
                 .padding(.bottom, 40)
             }
+            .scrollPosition(id: $scrollPosition)
             .coordinateSpace(name: "tvContentsScroll")
             .onPreferenceChange(TVMenuHeaderTops.self) { tops in
                 let next = TVMenuHeaderViewport.docked(
@@ -483,9 +479,8 @@ private struct TVBookList: View {
             .padding(.top, 12)
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
-            // No programmatic recentering when focus crosses to/from the
-            // chapter picker. This view remains mounted, so its scroll offset
-            // is preserved. Native focus scrolls only when a row needs revealing.
+            // Retain the visible row identity across full-screen reader visits.
+            // Native focus continues to reveal rows without forced recentering.
         }
         .frame(maxHeight: .infinity)
     }
@@ -710,6 +705,7 @@ private struct TVFaceCycle: View {
         } label: {
             Label("Font: \(face.label)", systemImage: "arrow.triangle.2.circlepath")
                 .kjbFont(17)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityLabel("Typeface \(face.label). \(face.note)")
     }
@@ -809,7 +805,7 @@ private struct TVReader: View {
     @AppStorage("tvSpeechSpeed") private var speed = 2
     /// Owner 2026-12-04: reading can carry on into the next chapter or stop at
     /// the end of this one.
-    @State private var continueReading = true
+    @AppStorage(Pref.continueOn) private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
     // Owner 2026-12-04: the chosen typeface, the accessibility faces included.
     @AppStorage(Pref.face) private var faceRaw = ""
@@ -1425,6 +1421,7 @@ private struct TVReader: View {
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focusedControl, equals: "navigate-main")
                     if let onSearchResults {
@@ -1434,6 +1431,7 @@ private struct TVReader: View {
                         } label: {
                             Label("Back to Search", systemImage: "magnifyingglass")
                                 .kjbFont(19)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .focused($focusedControl, equals: "navigate-search")
                     }
@@ -1442,6 +1440,7 @@ private struct TVReader: View {
                     } label: {
                         Label("Jump to Top", systemImage: "arrow.up.to.line")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .disabled(speech.active)
                     .opacity(speech.active ? 0.35 : 1)
@@ -1461,6 +1460,7 @@ private struct TVReader: View {
                         } label: {
                             Label("Title Page", systemImage: "book.closed")
                                 .kjbFont(19)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .focused($focusedControl, equals: "navigate-title")
                     }
@@ -1488,6 +1488,7 @@ private struct TVReader: View {
                             Label(store.reference(previous.abbr, previous.chapter),
                                   systemImage: "chevron.left")
                                 .kjbFont(19)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .focused($focusedControl, equals: "navigate-previous")
                     }
@@ -1502,6 +1503,7 @@ private struct TVReader: View {
                             Label(store.reference(next.abbr, next.chapter),
                                   systemImage: "chevron.right")
                                 .kjbFont(19)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .focused($focusedControl, equals: "navigate-next")
                     }
@@ -1519,6 +1521,7 @@ private struct TVReader: View {
                         Label(speech.playing ? "Pause" : "Play",
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                      .focused($focusedControl, equals: "listen-play")
                     Button {
@@ -1527,6 +1530,7 @@ private struct TVReader: View {
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focusedControl, equals: "listen-stop")
                     .disabled(!speech.active)
@@ -1536,11 +1540,13 @@ private struct TVReader: View {
                         Label(continueReading ? "Continue: On" : "Continue: Off",
                               systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
                             .kjbFont(17)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focusedControl, equals: "listen-continue")
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focusedControl, equals: "listen-slower")
                         .disabled(speed <= 1)
@@ -1548,6 +1554,7 @@ private struct TVReader: View {
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focusedControl, equals: "listen-faster")
                         .disabled(speed >= 4)
@@ -1559,6 +1566,7 @@ private struct TVReader: View {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
                                 .tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focusedControl, equals: "text-smaller")
                         .disabled(fontStep <= -2)
@@ -1569,6 +1577,7 @@ private struct TVReader: View {
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focusedControl, equals: "text-larger")
                         .disabled(fontStep >= 6)
@@ -2132,6 +2141,7 @@ ScrollView {
 private struct TVTextSettingsView: View {
     @Environment(\.readerScale) private var readerScale
     let close: () -> Void
+    @AppStorage(Pref.continueOn) private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedSample: Bool
@@ -2155,9 +2165,25 @@ private struct TVTextSettingsView: View {
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-TVSidePageHeader(title: "Font Settings", icon: TVPage.text.icon, close: close, mark: "Aa")
+TVSidePageHeader(title: TVPage.text.title, icon: TVPage.text.icon, close: close)
 ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("PLAYBACK").kjbFont(17, bold: true).tracking(1.5)
+                    Button { continueReading.toggle() } label: {
+                        HStack {
+                            Text("Continue to next chapter").kjbFont(18)
+                            Spacer(minLength: 12)
+                            Text(continueReading ? "On" : "Off").kjbFont(17, bold: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .accessibilityLabel("Continue to next chapter")
+                    .accessibilityValue(continueReading ? "On" : "Off")
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
 
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, group in
@@ -2295,7 +2321,7 @@ private struct TVTestamentPageView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: String?
     @AppStorage("tvSpeechSpeed") private var speed = 2
-    @State private var continueReading = true
+    @AppStorage(Pref.continueOn) private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
     @AppStorage(Pref.face) private var faceRaw = ""
 
@@ -2356,6 +2382,7 @@ private struct TVTestamentPageView: View {
                     } label: {
                         Label("Main Menu", systemImage: "chevron.left")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focus, equals: "navigate-menu")
                     .focusEffectDisabled()
@@ -2368,6 +2395,7 @@ private struct TVTestamentPageView: View {
                             Label(store.reference(previous.abbr, previous.chapter),
                                   systemImage: "chevron.left")
                                 .kjbFont(19)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .focused($focus, equals: "navigate-previous")
                         .focusEffectDisabled()
@@ -2380,6 +2408,7 @@ private struct TVTestamentPageView: View {
                         Label(store.reference(firstChapter.abbr, firstChapter.chapter),
                               systemImage: "chevron.right")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focus, equals: "navigate-next")
                     .focusEffectDisabled()
@@ -2392,6 +2421,7 @@ private struct TVTestamentPageView: View {
                         Label(speech.playing ? "Pause" : "Play",
                               systemImage: speech.playing ? "pause.fill" : "play.fill")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focus, equals: "listen-play")
                     .focusEffectDisabled()
@@ -2401,6 +2431,7 @@ private struct TVTestamentPageView: View {
                     } label: {
                         Label("Stop", systemImage: "stop.fill")
                             .kjbFont(19)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focus, equals: "listen-stop")
                     .focusEffectDisabled()
@@ -2412,6 +2443,7 @@ private struct TVTestamentPageView: View {
                         Label(continueReading ? "Continue: On" : "Continue: Off",
                               systemImage: continueReading ? "infinity" : "arrow.turn.down.right")
                             .kjbFont(17)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focus, equals: "listen-continue")
                     .focusEffectDisabled()
@@ -2419,6 +2451,7 @@ private struct TVTestamentPageView: View {
                     HStack(spacing: 12) {
                         Button { changeSpeed(-1) } label: {
                             Image(systemName: "minus").tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focus, equals: "listen-slower")
                         .focusEffectDisabled()
@@ -2427,6 +2460,7 @@ private struct TVTestamentPageView: View {
                             .kjbFont(17)
                         Button { changeSpeed(1) } label: {
                             Image(systemName: "plus").tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focus, equals: "listen-faster")
                         .focusEffectDisabled()
@@ -2439,6 +2473,7 @@ private struct TVTestamentPageView: View {
                         Button { changeFont(-1) } label: {
                             Image(systemName: "textformat.size.smaller")
                                 .tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focus, equals: "text-smaller")
                         .focusEffectDisabled()
@@ -2450,6 +2485,7 @@ private struct TVTestamentPageView: View {
                         Button { changeFont(1) } label: {
                             Image(systemName: "textformat.size.larger")
                                 .tvSymbolFont(17)
+                            .frame(maxWidth: .infinity)
                         }
                         .focused($focus, equals: "text-larger")
                         .focusEffectDisabled()
