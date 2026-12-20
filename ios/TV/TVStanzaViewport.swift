@@ -10,6 +10,19 @@ enum TVStanzaViewport {
         min(max(1, verse + delta), lastVerse)
     }
 
+    enum ManualTransition: Equatable {
+        case withinGroup
+        case replaceAtOpener
+        // A replacement is already at its opener. Other landings need a
+        // direct, non-animated scroll after the new viewport is mounted.
+        case replaceAndLand(Int)
+    }
+
+    static func manualTransition(previousStart: Int?, groupStart: Int, verse: Int) -> ManualTransition {
+        if previousStart == groupStart { return .withinGroup }
+        return verse == groupStart ? .replaceAtOpener : .replaceAndLand(verse)
+    }
+
     /// Earlier verses/labels must not reappear above the active opener.
     /// Later printed headings remain available as a preview. This policy is
     /// reversible simply by selecting an earlier stanza.

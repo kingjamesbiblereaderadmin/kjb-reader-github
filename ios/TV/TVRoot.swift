@@ -1600,24 +1600,37 @@ private struct TVReader: View {
     private func selectPsalmVerse(_ verse: Int, _ proxy: ScrollViewProxy) {
         guard let group = TVStanzaViewport.groupRange(starts: stanzaStarts, verse: verse,
                                                       lastVerse: verses.last?.n ?? 176) else { return }
-        let changed = manualStanzaStart != group.lowerBound
+        let transition = TVStanzaViewport.manualTransition(previousStart: manualStanzaStart,
+                                                           groupStart: group.lowerBound, verse: verse)
         manualNavigationGeneration &+= 1
-        psalmSelectedVerse = verse
-        if changed {
-            // Switch the strip and first visible stanza together. No previous
-            // group exists above it; future printed headings remain below.
-            manualStanzaStart = group.lowerBound
-            rows.removeAll()
-            if verse == group.lowerBound { return }
+        if transition != .withinGroup {
+            // Replace the viewport and strip without inheriting focus's
+            // animation. A backward boundary must not glide from the
+            // earlier stanza's opener down to its selected last verse.
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                psalmSelectedVerse = verse
+                manualStanzaStart = group.lowerBound
+                rows.removeAll()
+            }
+            guard case .replaceAndLand(let target) = transition else { return }
             let generation = manualNavigationGeneration
             let landing = place
             DispatchQueue.main.async {
                 guard place == landing, readingCanFocus, psalmReadingFocused,
-                      manualNavigationGeneration == generation, psalmSelectedVerse == verse else { return }
-                scrollStanzaVerse(verse, proxy)
+                      manualNavigationGeneration == generation, psalmSelectedVerse == target else { return }
+                // The replacement scroll surface is mounted now. Position
+                // it directly, without a second animated scroll.
+                var landingTransaction = Transaction(animation: nil)
+                landingTransaction.disablesAnimations = true
+                withTransaction(landingTransaction) {
+                    proxy.scrollTo("verse-body-\(target)", anchor: .top)
+                }
             }
             return
         }
+        psalmSelectedVerse = verse
         if let frame = rows[verse] {
             if frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
             scrollStanzaVerse(verse, proxy)

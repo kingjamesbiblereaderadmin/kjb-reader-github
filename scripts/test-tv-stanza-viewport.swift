@@ -21,7 +21,24 @@ struct TVStanzaViewportTests {
         }
 
         for start in starts {
+            // New groups reset directly to their opener; crossing backwards
+            // must land directly on the preceding group's last verse, not
+            // animate from its opener. Same-group movement stays unchanged.
+            precondition(TVStanzaViewport.manualTransition(previousStart: nil,
+                         groupStart: start, verse: start) == .replaceAtOpener)
+            if start > 1 {
+                precondition(TVStanzaViewport.manualTransition(previousStart: start - 8,
+                             groupStart: start, verse: start) == .replaceAtOpener)
+                precondition(TVStanzaViewport.manualTransition(previousStart: start,
+                             groupStart: start - 8, verse: start - 1) == .replaceAndLand(start - 1))
+            }
             for verse in start...(start + 7) {
+                precondition(TVStanzaViewport.manualTransition(previousStart: start,
+                             groupStart: start, verse: verse) == .withinGroup)
+                if verse != start {
+                    precondition(TVStanzaViewport.manualTransition(previousStart: nil,
+                                 groupStart: start, verse: verse) == .replaceAndLand(verse))
+                }
                 let group = TVStanzaViewport.groupRange(starts: starts, verse: verse, lastVerse: 176)
                 precondition(group == start..<(start + 8))
                 precondition(TVStanzaViewport.manualRowVisible(start: start, verse: verse, heading: false))
