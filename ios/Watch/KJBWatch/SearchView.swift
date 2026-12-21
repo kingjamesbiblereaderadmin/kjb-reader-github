@@ -10,6 +10,8 @@ struct SearchView: View {
     @State private var searchRun = 0
     @State private var keyboardSearch = false
     @State private var startingSearch = false
+    @State private var viewportHeight: CGFloat = 0
+    @State private var loadingPositionedRun: Int?
     @State private var keyboardSubmittedAt: ContinuousClock.Instant?
     @FocusState private var editingQuery: Bool
     @State private var submittedQuery = ""
@@ -71,7 +73,7 @@ struct SearchView: View {
             ZStack {
                 // Keep the native text field and list mounted throughout the
                 // system keyboard's dismissal, even for a very fast search.
-                resultsList
+                resultsList(proxy: proxy)
                     .accessibilityHidden(keyboardSearch)
                     .allowsHitTesting(!keyboardSearch)
 
@@ -92,6 +94,9 @@ struct SearchView: View {
                     transaction.disablesAnimations = true
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                if height > 0 { viewportHeight = height }
+            }
             .onChange(of: editingQuery) { _, focused in
                 guard focused, !keyboardSearch else { return }
                 withoutMotion { editorOpen = true }
@@ -111,12 +116,14 @@ struct SearchView: View {
             .task(id: searchRun) {
                 guard keyboardSearch, startingSearch else { return }
                 let run = searchRun
-                // Let the loading cover render before starting the search or
-                // publishing any model changes.
-                do { try await Task.sleep(for: .milliseconds(16)) }
-                catch { return }
+                // The earlier native-list implementation jumped here before
+                // scanning. Repeat the submit-time jump after SwiftUI has
+                // expanded the existing loading row to the viewport height.
+                await Task.yield()
                 guard !Task.isCancelled, run == searchRun, keyboardSearch else { return }
                 withoutMotion {
+                    proxy.scrollTo("resultsStart", anchor: .top)
+                    editingQuery = false
                     launchSearch()
                     startingSearch = false
                 }
@@ -169,7 +176,7 @@ struct SearchView: View {
         // opened on its own carries no verse, so it never lights up.
     }
 
-    private var resultsList: some View {
+    private func resultsList(proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 0) {
             if showCount && pinned {
                 resultCount
@@ -190,6 +197,12 @@ struct SearchView: View {
                 ))
                     .id("pageTop")
                     .focused($editingQuery)
+                    // Prepare the existing page on the same tap that opens
+                    // native input, rather than relying on late focus events.
+                    .simultaneousGesture(TapGesture().onEnded {
+                        guard !keyboardSearch else { return }
+                        withoutMotion { editorOpen = true }
+                    })
                     .submitLabel(.search)
                     .onSubmit {
                         withoutMotion {
@@ -209,7 +222,11 @@ struct SearchView: View {
                             query = term
                             editorOpen = false
                             run(fromKeyboard: true)
-                            editingQuery = false
+                            // Move the existing native list immediately, in
+                            // the same transaction as Search, before focus loss.
+                            proxy.scrollTo("resultsStart", anchor: .top)
+                            // Do not force the native keyboard to dismiss
+                            // before SwiftUI commits the transition.
                         }
                     }
                 // Owner 2026-12-04: All, the Old Testament or the New, and whole
@@ -231,11 +248,32 @@ struct SearchView: View {
                         if pinned != above { withoutMotion { pinned = above } }
                     }
 
-                if !keyboardSearch && (loading || (showCount && !pinned)) {
-                    searchStatus
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                // Permanent native scroll target: it exists even before the
+                // first query. On keyboard Search it expands behind the cover
+                // so the old form is out of the viewport, not just obscured.
+                VStack(spacing: 0) {
+                    if keyboardSearch && loading {
+                        searchStatus
+                            .frame(minHeight: max(0, viewportHeight - 4), alignment: .center)
+                    } else if !keyboardSearch && (loading || (showCount && !pinned)) {
+                        searchStatus
+                    } else {
+                        Color.clear.frame(height: 0)
+                            .accessibilityHidden(true)
+                    }
                 }
+                .id("resultsStart")
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    guard keyboardSearch, loading, height >= max(1, viewportHeight - 8),
+                          loadingPositionedRun != searchRun else { return }
+                    withoutMotion {
+                        loadingPositionedRun = searchRun
+                        proxy.scrollTo("resultsStart", anchor: .top)
+                    }
+                }
+                .environment(\.defaultMinListRowHeight, 0)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
 
                 if showCount && model.hits.isEmpty {
                     Text("Nothing found").foregroundStyle(.secondary)
