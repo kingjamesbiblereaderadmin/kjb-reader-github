@@ -22,6 +22,7 @@ struct SearchView: View {
     @State private var scope: TestamentScope = .all
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var coverForm: Bool { editorOpen || keyboardSearch }
     private var loading: Bool { model.searching }
     private var showCount: Bool { model.searched && !loading }
 
@@ -65,7 +66,7 @@ struct SearchView: View {
             ZStack {
                 if !keyboardSearch || !loading {
                     resultsList
-                        .opacity(keyboardSearch ? 0 : 1)
+                        .opacity(coverForm ? 0 : 1)
                         .accessibilityHidden(keyboardSearch)
                         .allowsHitTesting(!keyboardSearch)
                         .transition(.identity)
@@ -90,14 +91,14 @@ struct SearchView: View {
                 // A cancelled editor never sets keyboardSearch or starts a search.
                 ZStack {
                     Color.black.ignoresSafeArea()
-                    if keyboardSearch || editorOpen {
+                    if coverForm {
                         searchStatus
                             .padding(.horizontal, 8)
-                            .opacity(keyboardSearch || !trimmedQuery.isEmpty ? 1 : 0)
+                            .opacity(keyboardSearch || (!trimmedQuery.isEmpty && trimmedQuery != submittedQuery) ? 1 : 0)
                             .transition(.identity)
                     }
                 }
-                .opacity(keyboardSearch || editorOpen ? 1 : 0)
+                .opacity(coverForm ? 1 : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(!keyboardSearch)
                 .transaction { transaction in
@@ -108,12 +109,17 @@ struct SearchView: View {
             .onChange(of: editingQuery) { _, focused in
                 if focused { withoutMotion { editorOpen = true } }
             }
-            .task(id: editingQuery) {
-                guard !editingQuery, editorOpen else { return }
-                // Let a submit delivered with focus loss take ownership first.
-                await Task.yield()
-                guard !Task.isCancelled, !editingQuery, editorOpen else { return }
-                withoutMotion { editorOpen = false }
+            .task(id: editorOpen && !editingQuery && !keyboardSearch) {
+                // watchOS can report focus loss before it delivers Search.
+                // Only cancellation waits here. A submit cancels this task.
+                guard editorOpen, !editingQuery, !keyboardSearch else { return }
+                do { try await Task.sleep(for: .milliseconds(350)) }
+                catch { return }
+                guard !Task.isCancelled, editorOpen, !editingQuery, !keyboardSearch else { return }
+                withoutMotion {
+                    query = submittedQuery
+                    editorOpen = false
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -145,20 +151,31 @@ struct SearchView: View {
                     .padding(.vertical, 2)
             }
             List {
-                TextField("Search the Bible", text: $query)
+                // Some keyboard paths commit the binding before the focus callback.
+                TextField("Search the Bible", text: Binding(
+                    get: { query },
+                    set: { draft in
+                        withoutMotion {
+                            editorOpen = true
+                            query = draft
+                        }
+                    }
+                ))
                     .id("pageTop")
                     .focused($editingQuery)
                     .submitLabel(.search)
                     .onSubmit {
                         withoutMotion {
-                            editorOpen = false
-                            guard !trimmedQuery.isEmpty else {
+                            let term = trimmedQuery
+                            guard !term.isEmpty else {
                                 query = submittedQuery
+                                editorOpen = false
                                 return
                             }
-                            submittedQuery = trimmedQuery
-                            query = submittedQuery
+                            submittedQuery = term
+                            query = term
                             run(fromKeyboard: true)
+                            editorOpen = false
                         }
                     }
                 // Owner 2026-12-04: All, the Old Testament or the New, and whole

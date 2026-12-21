@@ -136,14 +136,12 @@ private struct HomeCardButton<Label: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var activated = false
     @State private var compressed = false
-    var opensImmediately = false
     let action: () -> Void
     @ViewBuilder let label: () -> Label
 
     var body: some View {
         Button {
             guard !activated else { return }
-            if opensImmediately { action(); return }
             compressed = true
             activated = true
         } label: {
@@ -350,7 +348,7 @@ struct RootView: View {
     private var tileGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6 * uiScale), GridItem(.flexible(), spacing: 6 * uiScale)], spacing: 6 * uiScale) {
             ForEach(tiles, id: \.self) { route in
-                HomeCardButton(opensImmediately: route == .search) {
+                HomeCardButton {
                     nav.openFromHome(route)
                 } label: {
                     tileLabel(route)
