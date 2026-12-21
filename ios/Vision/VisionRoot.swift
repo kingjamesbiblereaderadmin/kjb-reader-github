@@ -2163,13 +2163,12 @@ private struct VisionVerseRow: View, Equatable {
 
 
 private struct VisionAppFont: ViewModifier {
-    @AppStorage(Pref.fontStep) private var step = 0
-    @AppStorage(Pref.face) private var faceRaw = ""
+    @Environment(\.readerScale) private var scale
+    @Environment(\.readerFace) private var face
     let size: CGFloat
     let bold: Bool
     func body(content: Content) -> some View {
-        content.font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
-            .font(size * ReaderType.scale(step), bold: bold))
+        content.font(face.font(size * scale, bold: bold))
     }
 }
 private extension View {

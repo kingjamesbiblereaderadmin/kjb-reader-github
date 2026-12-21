@@ -11,15 +11,25 @@ extension EnvironmentValues {
     }
 }
 
+// The scene owns these objects. Only views using their published values
+// should refresh for speech and reading-position changes.
+@MainActor
+private final class VisionServices: ObservableObject {
+    let store = BibleStore(deferInitialLoad: true)
+    let speech = SpeechController()
+}
+
 @main
 struct KJBVisionApp: App {
-    @StateObject private var store = BibleStore(deferInitialLoad: true)
-    @StateObject private var speech = SpeechController()
+    @StateObject private var services = VisionServices()
     @State private var storeReady = false
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.fontStep) private var fontStep = 0
 
     var body: some Scene {
+        let store = services.store
+        let speech = services.speech
+        let face = ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved
         WindowGroup {
             Group {
                 if storeReady {
@@ -30,19 +40,17 @@ struct KJBVisionApp: App {
             }
             .environmentObject(store)
             .environmentObject(speech)
-            .environment(\.readerFace, ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved)
+            .environment(\.readerFace, face)
             .environment(\.readerScale, ReaderType.scale(fontStep))
-            .font((ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved).font(17 * ReaderType.scale(fontStep)))
+            .font(face.font(17 * ReaderType.scale(fontStep)))
             .environment(\.visionMenuPause, { speech.pauseForVisionMenu() })
             .task {
                 guard !storeReady else { return }
-                // Warm the local British speech engine alongside Bible loading,
-                // so the first Play does not also pay the voice startup cost.
-                async let voiceReady: Void = speech.prepareVisionSpeech()
                 await store.loadInitialData()
-                await voiceReady
                 guard !Task.isCancelled else { return }
                 storeReady = true
+                // The reader can open while the system discovers installed voices.
+                await speech.prepareVisionSpeech()
             }
         }
         .defaultSize(width: 1280, height: 860)

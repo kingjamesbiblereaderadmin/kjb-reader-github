@@ -95,7 +95,16 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     private let callbackMailbox = SpeechCallbackMailbox()
+    #if os(visionOS)
+    private lazy var synthesizer: AVSpeechSynthesizer = {
+        let engine = AVSpeechSynthesizer()
+        engine.delegate = self
+        engine.usesApplicationAudioSession = true
+        return engine
+    }()
+    #else
     private let synthesizer = AVSpeechSynthesizer()
+    #endif
     private var cues: [Cue] = []
     private var utteranceID: ObjectIdentifier?
     #if os(tvOS) || os(watchOS)
@@ -108,7 +117,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var utteranceBases: [ObjectIdentifier: Int] = [:]
     #if os(visionOS)
     private var visionSegments: [AVSpeechUtterance] = []
-    private lazy var visionReaderVoices = Self.readerVoices()
+    private var visionVoiceIDs: (narrator: String?, woman: String?)?
+    private let visionAudioQueue = DispatchQueue(label: "KJB.Vision.AudioSession", qos: .userInitiated)
     private var visionWarmupAttempted = false
     private var visionSubmittedID: ObjectIdentifier?
     private var visionStartedID: ObjectIdentifier?
@@ -134,11 +144,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     override init() {
         super.init()
+        #if !os(visionOS)
         synthesizer.delegate = self
-        #if os(visionOS)
-        // Let AVFoundation manage the native speech audio route. Vision's
-        // window/keyboard session must not compete with narration playback.
-        synthesizer.usesApplicationAudioSession = false
         #endif
     }
 
@@ -180,14 +187,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     #if os(visionOS)
-    /// Resolve the voice and pronunciation resources during the splash screen.
-    /// Do not start a second synthesizer rendering buffers alongside the live
-    /// audio engine: the voice service can still be busy when Play is pressed.
     func prepareVisionSpeech() async {
         guard !visionWarmupAttempted else { return }
         visionWarmupAttempted = true
-        _ = visionReaderVoices
-        _ = Pronunciation.matched("Genesis Chapter one.")
+        // Keep AVFoundation objects on their originating executor.
+        visionVoiceIDs = await Task.detached(priority: .utility) {
+            let voices = Self.readerVoices()
+            return (voices.narrator?.identifier, voices.woman?.identifier)
+        }.value
+    }
+
+    private func visionVoices() -> (narrator: AVSpeechSynthesisVoice?, woman: AVSpeechSynthesisVoice?) {
+        guard let ids = visionVoiceIDs else { return (Self.britishVoice(), nil) }
+        let narrator = ids.narrator.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
+        let woman = ids.woman.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
+        return (narrator ?? Self.britishVoice(), woman)
     }
     #endif
 
@@ -223,7 +237,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         return usable.first
     }
 
-    private static func readerVoices() -> (narrator: AVSpeechSynthesisVoice?, woman: AVSpeechSynthesisVoice?) {
+    nonisolated private static func readerVoices() -> (narrator: AVSpeechSynthesisVoice?, woman: AVSpeechSynthesisVoice?) {
         let installed = AVSpeechSynthesisVoice.speechVoices().filter {
             $0.quality == .default && !$0.voiceTraits.contains(.isNoveltyVoice) &&
             ($0.language == "en" || $0.language.hasPrefix("en-"))
@@ -709,7 +723,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     /// UTF-16 offsets are required for AVSpeechSynthesizer callback ranges.
+    #if os(visionOS)
+    private static let visionWords = try? NSRegularExpression(pattern: #"\S+"#)
+    #endif
+
     private func wordStarts(_ text: String) -> [Int] {
+        #if os(visionOS)
+        let length = (text as NSString).length
+        guard length > 0, let regex = Self.visionWords else { return [] }
+        #else
         #if os(watchOS)
         // Match spoken tokens in both strings. A printed ¶ or standalone
         // punctuation occupies space but must not advance the word index.
@@ -720,6 +742,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let length = (text as NSString).length
         guard length > 0,
               let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        #endif
         return regex.matches(in: text, range: NSRange(location: 0, length: length))
             .map { $0.range.location }
     }
@@ -957,7 +980,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         #if os(tvOS) || os(watchOS) || os(visionOS)
         #if os(visionOS)
-        let voices = visionReaderVoices
+        let voices = visionVoices()
         let paragraphStarts = Set(verses.filter { $0.startsParagraph }.map(\.n))
         #else
         let voices = Self.readerVoices()
@@ -990,12 +1013,26 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let string = source.substring(with: NSRange(location: starts[index], length: end - starts[index]))
             #endif
             // Pin contextual IPA before splitting a mixed-speaker verse.
+            #if os(visionOS)
+            // Natural device speech only pins these two words. Skip the
+            // per-token scan and attributed speech engine for ordinary lines.
+            let needsPins = !numberedFront && (string.localizedCaseInsensitiveContains("bow") ||
+                                               string.localizedCaseInsensitiveContains("trieth"))
+            let pinned = needsPins ? Pronunciation.pinPrepared(string) : NSAttributedString(string: string)
+            #else
             let pinned = numberedFront ? NSAttributedString(string: string) : Pronunciation.pinPrepared(string)
+            #endif
             var cursor = 0
             func addPiece(until end: Int, voice: AVSpeechSynthesisVoice?) {
                 guard end > cursor else { return }
                 let range = NSRange(location: cursor, length: end - cursor)
+                #if os(visionOS)
+                let segment = needsPins
+                    ? AVSpeechUtterance(attributedString: pinned.attributedSubstring(from: range))
+                    : AVSpeechUtterance(string: (string as NSString).substring(with: range))
+                #else
                 let segment = AVSpeechUtterance(attributedString: pinned.attributedSubstring(from: range))
+                #endif
                 segment.voice = voice
                 segment.rate = speechRate(speed)
                 #if os(visionOS)
@@ -1138,12 +1175,42 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #endif
 
     #if os(visionOS)
+    // Serialise changes so Stop followed by Play cannot deactivate the new session.
+    private func activateVisionAudio() async -> String? {
+        await withCheckedContinuation { continuation in
+            visionAudioQueue.async {
+                do {
+                    let session = AVAudioSession.sharedInstance()
+                    try session.setCategory(.playback, mode: .spokenAudio, options: [])
+                    try session.setActive(true)
+                    continuation.resume(returning: nil)
+                } catch {
+                    continuation.resume(returning: error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func releaseVisionAudio() {
+        visionAudioQueue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
     private func speakVisionSegment(_ index: Int, request: UInt64) {
         Task { @MainActor [weak self] in
             // Let SwiftUI publish the new cue, then submit immediately.
             // AVSpeech's single short pre-delay supplies the visual lead.
             await Task.yield()
             guard let self, self.generation == request, self.active else { return }
+            if index == 0 {
+                let problem = await self.activateVisionAudio()
+                guard self.generation == request, self.active else { return }
+                if let problem {
+                    self.failVisionPlayback("Audio could not start. " + problem)
+                    return
+                }
+            }
             while self.paused {
                 try? await Task.sleep(nanoseconds: 20_000_000)
                 guard self.generation == request, self.active else { return }
@@ -1176,7 +1243,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #if os(visionOS)
     /// Navigation must never toggle a paused reader back into playback.
     func pauseForVisionMenu() {
-        guard active || synthesizer.isSpeaking else { return }
+        guard active else { return }
         pauseOnStart = true
         paused = true
         playing = false
@@ -1236,6 +1303,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     func stop() {
         #if os(visionOS)
         visionPlaybackError = nil
+        guard active || !utteranceBases.isEmpty else { return }
         #endif
         if let deadline = handoverDeadline, Date() < deadline {
             handoverDeadline = nil
@@ -1269,6 +1337,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if hadQueuedSpeech || synthesizer.isSpeaking || synthesizer.isPaused {
             synthesizer.stopSpeaking(at: .immediate)
         }
+        #if os(visionOS)
+        if clearHandover { releaseVisionAudio() }
+        #endif
         playing = false
         paused = false
         active = false
@@ -1531,6 +1602,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 self.utteranceID = nil
                 self.utteranceBases.removeAll()
                 #if os(visionOS)
+                self.releaseVisionAudio()
                 self.visionSegments.removeAll()
                 self.visionSubmittedID = nil
                 self.visionStartedID = nil
