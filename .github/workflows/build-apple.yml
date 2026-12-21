@@ -12,6 +12,11 @@ on:
     paths:
       - '.github/workflows/build-apple.yml'
 
+# Read previous successful native artifacts only when the live audio index fails.
+permissions:
+  contents: read
+  actions: read
+
 jobs:
 
   # Optional pre-build rename of the App Store Connect version record.
@@ -265,6 +270,8 @@ jobs:
         # small; only the signed archive carries the audio.
         env:
           AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          KJB_ALLOW_ARCHIVED_NOTES: "1"
         run: node scripts/fetch-audio-bundle.js ios
 
       - name: Build the Apple Watch app for embedding
@@ -758,6 +765,8 @@ jobs:
         # small; only the signed archive carries the audio.
         env:
           AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          KJB_ALLOW_ARCHIVED_NOTES: "1"
         run: node scripts/fetch-audio-bundle.js ios
 
       - name: Build signed macOS archive
