@@ -9,7 +9,7 @@ struct SearchView: View {
 
     var body: some View {
         WatchSearchResults(query: $query, submittedQuery: submittedQuery, requestID: requestID)
-            .searchable(text: $query, placement: .automatic, prompt: "Search the Bible")
+            .searchable(text: $query, placement: .automatic, prompt: "Search")
             .onSubmit(of: .search) {
                 let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !term.isEmpty else { return }
