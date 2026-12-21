@@ -25,6 +25,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 const REPO = 'kingjamesbiblereaderadmin/kjb-reader-github';
 const TAG = 'audio-v1';
@@ -65,19 +67,127 @@ function die(msg) {
   process.exit(1);
 }
 
-// Every chapter note the reader can ask for, keyed "<BOOK>:<chapter>:<label>".
-async function loadNotes() {
-  const res = await fetch(`${APP_URL}/functions/audioIndex`);
-  if (!res.ok) die(`audioIndex -> ${res.status}`);
-  const body = await res.json();
-  const entries = [];
-  for (const [key, url] of Object.entries(body.notes || {})) {
-    const [book, chapter, label] = key.split(':');
-    if (!book || !/^\d+$/.test(chapter || '') || !NOTE_LABEL.test(label || '') || !url) continue;
-    entries.push({ key, book, name: `${chapter.padStart(3, '0')}_${label}.mp3`, url });
+// Retry transient gateway responses and interrupted response bodies without
+// accepting a partial index. A non-retryable response still fails the build.
+async function retry(label, operation, attempts = 5) {
+  let last;
+  for (let i = 1; i <= attempts; i++) {
+    try { return await operation(); }
+    catch (err) {
+      last = err;
+      if (err.permanent || i === attempts) break;
+      const wait = Math.min(16000, 2000 * 2 ** (i - 1));
+      console.warn(`${label}: attempt ${i} failed (${err.message}); retrying in ${wait / 1000}s`);
+      await new Promise(resolve => setTimeout(resolve, wait));
+    }
   }
-  if (entries.length < 200) die(`audioIndex listed only ${entries.length} chapter notes`);
+  throw new Error(`${label}: ${last?.message || 'failed'}`);
+}
+
+function checkResponse(res, label) {
+  if (res.ok) return;
+  const err = new Error(`${label} -> HTTP ${res.status}`);
+  err.permanent = res.status < 500 && ![408, 429].includes(res.status);
+  throw err;
+}
+
+// A previously successful native release is a read-only backup of the
+// recordings already shipped. Only use it if the live index is unavailable;
+// never synthesize new recordings or accept a missing/partial note bundle.
+async function archivedNotes(tmp) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token || process.env.KJB_ALLOW_ARCHIVED_NOTES !== '1') {
+    throw new Error('previous verified Apple artifact fallback is not enabled');
+  }
+  const base = `https://api.github.com/repos/${REPO}`;
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
+    'User-Agent': 'kjb-fetch-audio-bundle' };
+  async function json(url) {
+    return retry('GitHub artifact listing', async () => {
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(60000) });
+      checkResponse(res, 'GitHub artifact listing');
+      return res.json();
+    });
+  }
+  const runs = (await json(`${base}/actions/workflows/build-apple.yml/runs?status=success&per_page=30`)).workflow_runs || [];
+  let source;
+  for (const run of runs) {
+    const artifacts = (await json(`${base}/actions/runs/${run.id}/artifacts?per_page=100`)).artifacts || [];
+    const artifact = artifacts.find(a => a.name === 'KJB-Reader-MAIN-iOS' && !a.expired);
+    if (artifact) { source = { run, artifact }; break; }
+  }
+  if (!source) throw new Error('no unexpired successful iOS release artifact with audio');
+  console.log(`Recovering existing chapter-note recordings from successful Apple run ${source.run.id}, artifact ${source.artifact.id}`);
+  const zip = path.join(tmp, 'prior-ios.zip');
+  const dest = path.join(tmp, 'prior-notes');
+  await retry('prior iOS artifact download', async () => {
+    fs.rmSync(zip, { force: true });
+    const res = await fetch(`${base}/actions/artifacts/${source.artifact.id}/zip`, {
+      headers, signal: AbortSignal.timeout(20 * 60 * 1000),
+    });
+    checkResponse(res, 'prior iOS artifact');
+    await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(zip));
+    if (source.artifact.size_in_bytes && fs.statSync(zip).size !== source.artifact.size_in_bytes) {
+      throw new Error('artifact download byte count mismatch');
+    }
+  }, 3);
+  // Select only the .xcarchive's original chapter notes, not the IPA,
+  // verse clips, metadata, signing files or anything from another bundle.
+  execFileSync('python3', ['-c', `
+import pathlib, re, sys, zipfile
+archive, dest = sys.argv[1:]
+rx = re.compile(r'(?:^|/)App\\.xcarchive/Products/Applications/App\\.app/public/audio/([A-Z0-9]{3})/(\\d{3}_(?:sub|col|end|title|book-full|chapter(?:-c2)?|h\\d+)\\.mp3)$')
+seen = set()
+with zipfile.ZipFile(archive) as z:
+    for member in z.infolist():
+        m = rx.search(member.filename)
+        if not m: continue
+        key = m.groups()
+        if key in seen or member.file_size <= 0: raise ValueError("invalid or duplicate note: " + member.filename)
+        seen.add(key)
+        target = pathlib.Path(dest).joinpath(*key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(z.read(member))
+print("Recovered", len(seen), "original note clips from successful release")
+`, zip, dest], { stdio: 'inherit' });
+  fs.rmSync(zip, { force: true });
+  const entries = [];
+  for (const book of fs.readdirSync(dest)) {
+    for (const name of fs.readdirSync(path.join(dest, book))) {
+      const [chapter, label] = name.replace(/\.mp3$/, '').split('_');
+      const file = path.join(dest, book, name);
+      entries.push({ key: `${book}:${Number(chapter)}:${label}`, book, name, file });
+    }
+  }
+  if (entries.length < 200) throw new Error(`verified release contained only ${entries.length} notes`);
+  for (let verse = 1; verse <= 169; verse += 8) {
+    if (!entries.some(e => e.book === 'PSA' && e.name === `119_h${verse}.mp3`)) {
+      throw new Error(`verified release is missing Psalm 119 stanza ${verse}`);
+    }
+  }
   return entries;
+}
+
+// Every chapter note the reader can ask for, keyed "<BOOK>:<chapter>:<label>".
+async function loadNotes(tmp) {
+  try {
+    const body = await retry('audioIndex', async () => {
+      const res = await fetch(`${APP_URL}/functions/audioIndex`, { signal: AbortSignal.timeout(90000) });
+      checkResponse(res, 'audioIndex');
+      return res.json();
+    });
+    const entries = [];
+    for (const [key, url] of Object.entries(body.notes || {})) {
+      const [book, chapter, label] = key.split(':');
+      if (!book || !/^\d+$/.test(chapter || '') || !NOTE_LABEL.test(label || '') || !url) continue;
+      entries.push({ key, book, name: `${chapter.padStart(3, '0')}_${label}.mp3`, url });
+    }
+    if (entries.length < 200) throw new Error(`audioIndex listed only ${entries.length} chapter notes`);
+    return entries;
+  } catch (err) {
+    console.warn(`Live chapter-note index unavailable: ${err.message}`);
+    return archivedNotes(tmp);
+  }
 }
 
 // Writes one book's notes into its audio folder. Nothing is re-encoded: the
@@ -86,9 +196,11 @@ async function writeNotes(bookDir, entries) {
   let bytes = 0;
   for (let at = 0; at < entries.length; at += 6) {
     await Promise.all(entries.slice(at, at + 6).map(async (note) => {
-      const res = await fetch(note.url);
-      if (!res.ok) die(`${note.key}: note clip -> ${res.status}`);
-      const buf = Buffer.from(await res.arrayBuffer());
+      const buf = note.file ? fs.readFileSync(note.file) : await retry(note.key, async () => {
+        const res = await fetch(note.url, { signal: AbortSignal.timeout(90000) });
+        checkResponse(res, 'note clip');
+        return Buffer.from(await res.arrayBuffer());
+      });
       if (!buf.length) die(`${note.key}: note clip is empty`);
       fs.writeFileSync(path.join(bookDir, note.name), buf);
       bytes += buf.length;
@@ -105,7 +217,7 @@ async function api(url, accept = 'application/vnd.github+json') {
       'User-Agent': 'kjb-fetch-audio-bundle',
     },
   });
-  if (!res.ok) die(`${url} -> ${res.status} ${await res.text().catch(() => '')}`.slice(0, 300));
+  checkResponse(res, 'GitHub release API');
   return res;
 }
 
@@ -130,7 +242,7 @@ async function main() {
   const tmp = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'kjb-audio-'));
   console.log(`release ${TAG}: ${assets.length} archives -> ${platform}`);
 
-  const noteEntries = await loadNotes();
+  const noteEntries = await loadNotes(tmp);
   const notesByBook = new Map();
   for (const note of noteEntries) {
     // Jude's chapter notes are recorded under the other spelling of its code
