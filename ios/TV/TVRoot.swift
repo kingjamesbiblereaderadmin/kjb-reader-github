@@ -1012,6 +1012,7 @@ private struct TVReader: View {
     /// While manually reading, the selected verse owns the strip. The
     /// viewport can lag behind focus during the native scroll transition.
     private var currentStanza: String? {
+        if jumpingPsalmTop { return frozenJumpStanza }
         guard let start = TVStanzaViewport.displayStart(
             playing: speech.playing, naming: namingNow,
             manual: manualStanzaStart, viewport: pinnedStanzaStart,
@@ -1041,6 +1042,9 @@ private struct TVReader: View {
     @State private var initialPsalmViewport = true
     @State private var manualStanzaStart: Int?
     @State private var manualNavigationGeneration = 0
+    @State private var jumpingPsalmTop = false
+    @State private var frozenJumpStanza: String?
+    @State private var jumpScrollSettled = false
 
     private var namingNow: Bool {
         speech.playing && speech.onHeading
@@ -1050,6 +1054,10 @@ private struct TVReader: View {
     /// Negative keys represent headings; ordinary verses use positive keys.
     private func updateReadingPosition(from frames: [Int: CGRect]) {
         rows = frames.filter { $0.key > 0 }
+        if jumpingPsalmTop {
+            finishPsalmTopIfAnchored()
+            return
+        }
         let coordinates = frames.mapValues { rect in
             TVStanzaViewport.Frame(top: Double(rect.minY), bottom: Double(rect.maxY))
         }
@@ -1060,6 +1068,24 @@ private struct TVReader: View {
         )
         if pinnedStanzaStart != next { pinnedStanzaStart = next }
         if isPsalm119, !rows.isEmpty { initialPsalmViewport = false }
+    }
+
+    /// Ignore intermediate stanza frames while Jump to Top is in flight.
+    /// Reveal ALEPH only after the scroll has settled at verse 1.
+    private func finishPsalmTopIfAnchored() {
+        guard jumpingPsalmTop, jumpScrollSettled,
+              let first = permanentlyDockedStart,
+              let frame = rows[first], frame.minY >= -2, frame.minY < max(2, pageHeight),
+              frame.maxY > 0 else { return }
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            pinnedStanzaStart = first
+            initialPsalmViewport = true
+            jumpingPsalmTop = false
+            frozenJumpStanza = nil
+            jumpScrollSettled = false
+        }
     }
 
     var body: some View {
@@ -1181,6 +1207,9 @@ private struct TVReader: View {
         }
         .onChange(of: place) { _ in
             // The first Psalm 119 heading is docked before geometry arrives.
+            jumpingPsalmTop = false
+            frozenJumpStanza = nil
+            jumpScrollSettled = false
             enteredAnotherChapter = true
             focusedVerse = nil
             focusedBlock = nil
@@ -1360,14 +1389,45 @@ private struct TVReader: View {
             .onReceive(NotificationCenter.default.publisher(for: .tvReaderJumpToTop)) { _ in
                 focusedVerse = nil
                 focusedBlock = nil
-                pinnedStanzaStart = nil
-                initialPsalmViewport = true
-                manualStanzaStart = nil
-                psalmSelectedVerse = nil
-                psalmReadingFocused = false
                 manualNavigationGeneration &+= 1
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(chapterTopID, anchor: .top)
+                if permanentlyDockedStart != nil {
+                    let generation = manualNavigationGeneration
+                    let landing = place
+                    let previous = currentStanza
+                    var transaction = Transaction(animation: nil)
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        frozenJumpStanza = previous
+                        jumpingPsalmTop = true
+                        jumpScrollSettled = false
+                        psalmSelectedVerse = nil
+                        psalmReadingFocused = false
+                        // Mount the full chapter before targeting its first row.
+                        if manualStanzaStart != nil { rows.removeAll() }
+                        manualStanzaStart = nil
+                    }
+                    DispatchQueue.main.async {
+                        guard place == landing, jumpingPsalmTop,
+                              manualNavigationGeneration == generation else { return }
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25),
+                                      completionCriteria: .removed) {
+                            proxy.scrollTo(chapterTopID, anchor: .top)
+                        } completion: {
+                            guard place == landing, jumpingPsalmTop,
+                                  manualNavigationGeneration == generation else { return }
+                            jumpScrollSettled = true
+                            finishPsalmTopIfAnchored()
+                        }
+                    }
+                } else {
+                    pinnedStanzaStart = nil
+                    initialPsalmViewport = true
+                    manualStanzaStart = nil
+                    psalmSelectedVerse = nil
+                    psalmReadingFocused = false
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(chapterTopID, anchor: .top)
+                    }
                 }
             }
             // A book/chapter change resets only the reading viewport. The
@@ -1410,6 +1470,9 @@ private struct TVReader: View {
             }
             .onChange(of: speech.playing) { playing in
                 guard playing else { return }
+                jumpingPsalmTop = false
+                frozenJumpStanza = nil
+                jumpScrollSettled = false
                 manualStanzaStart = nil
                 psalmSelectedVerse = nil
                 psalmReadingFocused = false
@@ -1754,7 +1817,7 @@ private struct TVReader: View {
                 .focused($psalmReadingFocused)
                 .focusEffectDisabled()
                 .onChange(of: psalmReadingFocused) { _, focused in
-                    guard focused, readingCanFocus else { return }
+                    guard focused, readingCanFocus, !jumpingPsalmTop else { return }
                     if psalmSelectedVerse == nil {
                         let visible = rows.filter { $0.value.maxY > 0 && $0.value.minY < pageHeight }
                         let firstVisible = visible.min(by: { $0.value.minY < $1.value.minY })?.key
@@ -1764,7 +1827,7 @@ private struct TVReader: View {
                     }
                 }
                 .onMoveCommand { direction in
-                    guard psalmReadingFocused, readingCanFocus else { return }
+                    guard psalmReadingFocused, readingCanFocus, !jumpingPsalmTop else { return }
                     switch direction {
                     case .left:
                         psalmReadingFocused = false
@@ -2291,14 +2354,6 @@ private struct TVTextSettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
 
-                ReaderSettingsPreview(size: sampleSize, face: face)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .modifier(TVMenuFocusStyle(isFocused: focusedSample))
-                .focusable(true)
-                .focused($focusedSample)
-                .focusEffectDisabled()
-
                 VStack(alignment: .leading, spacing: 10) {
                     // Restore the original combined Typeface / App size row.
                     HStack(alignment: .center, spacing: 12) {
@@ -2355,6 +2410,14 @@ private struct TVTextSettingsView: View {
                 .padding(14)
                 .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
                 .id("tv-settings-typeface")
+
+                ReaderSettingsPreview(size: sampleSize, face: face)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .modifier(TVMenuFocusStyle(isFocused: focusedSample))
+                .focusable(true)
+                .focused($focusedSample)
+                .focusEffectDisabled()
             }
             .padding(24)
         }
