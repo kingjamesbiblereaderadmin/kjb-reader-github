@@ -7,11 +7,7 @@ struct SearchView: View {
     @EnvironmentObject var speech: SpeechController
     @EnvironmentObject var store: BibleStore
     @StateObject private var model = BibleSearch()
-    /// Owner 2026-12-04: the page holds the spinner itself for a moment on every
-    /// search. After the first search the books are already in memory, so the
-    /// search finished in a few milliseconds and the spinner had nothing to show.
-    @State private var busy = false
-    @State private var busyRun = 0
+    @State private var searchRun = 0
     @State private var keyboardSearch = false
     @FocusState private var editingQuery: Bool
     @State private var submittedQuery = ""
@@ -26,7 +22,7 @@ struct SearchView: View {
     @State private var scope: TestamentScope = .all
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var loading: Bool { busy || model.searching }
+    private var loading: Bool { model.searching }
     private var showCount: Bool { model.searched && !loading }
 
     private var resultCount: some View {
@@ -75,9 +71,9 @@ struct SearchView: View {
                         .transition(.identity)
                         .task(id: keyboardSearch) {
                             guard keyboardSearch else { return }
-                            let run = busyRun
+                            let run = searchRun
                             await Task.yield()
-                            guard !Task.isCancelled, run == busyRun else { return }
+                            guard !Task.isCancelled, run == searchRun else { return }
                             withoutMotion {
                                 if let first = model.hits.first {
                                     proxy.scrollTo(first.id, anchor: .top)
@@ -86,7 +82,7 @@ struct SearchView: View {
                                 }
                             }
                             await Task.yield()
-                            guard !Task.isCancelled, run == busyRun else { return }
+                            guard !Task.isCancelled, run == searchRun else { return }
                             withoutMotion { keyboardSearch = false }
                         }
                 }
@@ -97,14 +93,17 @@ struct SearchView: View {
                     if keyboardSearch || editorOpen {
                         searchStatus
                             .padding(.horizontal, 8)
-                            .opacity(keyboardSearch ? 1 : 0)
+                            .opacity(keyboardSearch || !trimmedQuery.isEmpty ? 1 : 0)
                             .transition(.identity)
                     }
                 }
                 .opacity(keyboardSearch || editorOpen ? 1 : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(!keyboardSearch)
-                .transaction { $0.animation = nil }
+                .transaction { transaction in
+                    transaction.animation = nil
+                    transaction.disablesAnimations = true
+                }
             }
             .onChange(of: editingQuery) { _, focused in
                 if focused { withoutMotion { editorOpen = true } }
@@ -239,22 +238,10 @@ struct SearchView: View {
         let term = submittedQuery
         lastSearch = term
         pinned = fromKeyboard
-        busyRun += 1
-        let thisRun = busyRun
-        busy = true
-        // Give SwiftUI a frame to draw the spinner before starting the
-        // search task. This is important on later searches, which can finish
-        // quickly because the Bible text is already cached in memory.
-        Task { @MainActor in
-            await Task.yield()
-            guard thisRun == busyRun else { return }
-            model.run(term, books: store.books, front: store.front,
-                      wholeWords: wholeWords, scope: scope)
-            // Keep the indicator visible briefly even when cached results
-            // return almost immediately.
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            if thisRun == busyRun { busy = false }
-        }
+        searchRun += 1
+        // BibleSearch publishes its loading state synchronously and scans off-main.
+        model.run(term, books: store.books, front: store.front,
+                  wholeWords: wholeWords, scope: scope)
     }
 
     /// A change of option searches again, so the list matches the options
