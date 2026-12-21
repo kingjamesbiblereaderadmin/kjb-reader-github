@@ -7,79 +7,10 @@ concurrency:
   group: build-apple
   cancel-in-progress: false
 on:
-  workflow_dispatch:
-    inputs:
-      confirm:
-        description: 'Build confirmation. Set to no to skip all build jobs.'
-        required: false
-        default: 'yes'
-        type: choice
-        options: [no, yes]
-      upload:
-        description: 'Override the .github/asc-upload-mode repo toggle'
-        required: false
-        default: 'auto'
-        type: choice
-        options: [auto, upload, skip]
-      platform:
-        description: 'Build platform for this run'
-        required: false
-        default: 'all'
-        type: choice
-        options: [all, ios, macos]
-      build_number:
-        description: 'Optional macOS build number (blank = next App Store build number)'
-        required: false
-        default: ''
-        type: string
-      marketing_version:
-        description: 'Marketing version override (blank = 2.<build_number>, auto-bumped past any closed ASC version)'
-        required: false
-        default: ''
-        type: string
-      rename_asc_version:
-        description: 'Rename the editable ASC version record(s) to the release run name before building'
-        required: false
-        default: 'rename'
-        type: choice
-        options: [skip, rename]
-      asc_version_name:
-        description: 'ASC version name to rename to (blank = 2.<build_number>; also becomes the marketing version)'
-        required: false
-        default: ''
-        type: string
-      release_notes:
-        description: 'App Store What''s New text, one line per bullet (blank = leave the existing notes)'
-        required: false
-        default: ''
-        type: string
-      release_notes_ios:
-        description: 'What''s New for iOS/iPadOS only, one line per bullet (blank = use release_notes)'
-        required: false
-        default: ''
-        type: string
-      release_notes_macos:
-        description: 'What''s New for macOS only, one line per bullet (blank = use release_notes)'
-        required: false
-        default: ''
-        type: string
-      release_notes_locale:
-        description: 'Locale the App Store release notes are written to'
-        required: false
-        default: 'en-GB'
-        type: string
-      include_watch:
-        description: 'Embed the Apple Watch app in the iOS build (it ships with the iPhone app)'
-        required: false
-        default: 'embed'
-        type: choice
-        options: [embed, skip]
-      submit_for_review:
-        description: 'Upload only by default. Choose submit to also sync the What''s New header, attach the build and send it to App Review'
-        required: false
-        default: 'skip'
-        type: choice
-        options: [skip, submit]
+  push:
+    branches: [release/watch-upload-20261221-e8ade414]
+    paths:
+      - '.github/workflows/build-apple.yml'
 
 jobs:
 
@@ -93,7 +24,7 @@ jobs:
   # already WAITING_FOR_REVIEW, or the name is not above the highest closed
   # version) logs a warning and the build continues.
   asc-rename-version:
-    if: ${{ inputs.confirm != 'no' && inputs.rename_asc_version == 'rename' }}
+    if: ${{ 'yes' != 'no' && 'skip' == 'rename' }}
     runs-on: ubuntu-latest
     continue-on-error: true
     outputs:
@@ -117,8 +48,8 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
-          if [ -n "${{ inputs.build_number }}" ]; then
-            BUILD="${{ inputs.build_number }}"
+          if [ -n "${{ '' }}" ]; then
+            BUILD="${{ '' }}"
             echo "Using pinned build number from dispatch input: $BUILD"
           else
             BUILD=$(python3 scripts/asc-next-build.py)
@@ -134,7 +65,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          REQUESTED: ${{ inputs.marketing_version || inputs.asc_version_name || format('2.{0}', steps.relbuild.outputs.build) }}
+          REQUESTED: ${{ '' || '' || format('2.{0}', steps.relbuild.outputs.build) }}
         run: |
           set -euo pipefail
           V=$(python3 scripts/asc-next-version.py --app 6813352869 --platform all --requested "$REQUESTED")
@@ -155,7 +86,7 @@ jobs:
     # The version-rename job is optional. GitHub normally skips dependent jobs
     # when a need is skipped, so always() is required for rename_asc_version=skip
     # to still proceed with the actual app build.
-    if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
+    if: ${{ always() && 'yes' != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && 'ios' != 'macos' }}
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
@@ -259,8 +190,8 @@ jobs:
           # Honor the dispatch input so an iOS run can be pinned to the same
           # build number the macOS job uses (owner rule 2026-11-25: both
           # platforms always ship the identical build number).
-          if [ -n "${{ inputs.build_number }}" ]; then
-            NEXT="${{ inputs.build_number }}"
+          if [ -n "${{ '' }}" ]; then
+            NEXT="${{ '' }}"
             echo "Using pinned build number from dispatch input: $NEXT"
           else
             python3 -m venv /tmp/ascvenv
@@ -276,7 +207,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          REQUESTED: ${{ inputs.marketing_version || inputs.asc_version_name || needs.asc-rename-version.outputs.version || format('2.{0}', steps.nextbuild.outputs.next) }}
+          REQUESTED: ${{ '' || '' || needs.asc-rename-version.outputs.version || format('2.{0}', steps.nextbuild.outputs.next) }}
         run: |
           python3 -m venv /tmp/ascvenv 2>/dev/null || true
           /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
@@ -289,15 +220,15 @@ jobs:
         # The header and the AI footer are added by the script, so the dispatch
         # input only carries the bullets. release_notes_ios wins over the shared
         # release_notes, so iOS and macOS can ship different notes.
-        if: ${{ inputs.release_notes_ios != '' || inputs.release_notes != '' }}
+        if: ${{ '' != '' || '' != '' }}
         continue-on-error: true
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_RELEASE_NOTES: ${{ inputs.release_notes_ios || inputs.release_notes }}
+          ASC_RELEASE_NOTES: ${{ '' || '' }}
           TARGET: ${{ steps.nextver.outputs.version }}
-          LOCALE: ${{ inputs.release_notes_locale }}
+          LOCALE: ${{ 'en-GB' }}
         run: |
           set -o pipefail
           /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
@@ -340,7 +271,7 @@ jobs:
         # Owner 2026-12-02: the watch app ships inside the iOS app. App Store
         # Connect has no separate watch app record, so the only way it reaches
         # users is nested in this bundle, with the same build number.
-        if: ${{ inputs.include_watch == 'embed' }}
+        if: ${{ 'embed' == 'embed' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -434,7 +365,7 @@ jobs:
           EOF
           find build/App.xcarchive -maxdepth 3
       - name: Embed the Apple Watch app in the archive
-        if: ${{ inputs.include_watch == 'embed' }}
+        if: ${{ 'embed' == 'embed' }}
         run: |
           set -euo pipefail
           # The archive keeps its product under
@@ -518,7 +449,7 @@ jobs:
       # entitlement on both the app and the extension. A missing extension fails
       # the job before upload; a missing App Group is reported as a warning.
       - name: Verify the watch app is inside the IPA
-        if: ${{ inputs.include_watch == 'embed' }}
+        if: ${{ 'embed' == 'embed' }}
         # ITMS-90493 'at Payload/App.app/Watch we expect to see only 1 bundle you
         # have 0 bundles' means the folder is there but empty, which is what a
         # copied symlink produces. Check the exported IPA itself.
@@ -580,7 +511,7 @@ jobs:
         id: uploadmode
         run: |
           MODE="$(head -1 .github/asc-upload-mode 2>/dev/null | tr -d '[:space:]')"
-          DISPATCH="${{ inputs.upload }}"
+          DISPATCH="${{ 'upload' }}"
           if [ "$DISPATCH" = "upload" ] || [ "$DISPATCH" = "skip" ]; then
             MODE="$DISPATCH"
           fi
@@ -628,7 +559,7 @@ jobs:
         # that does not match (binary version != record, nothing editable, build
         # still processing) is refused with an annotation and the run keeps its
         # uploaded build.
-        if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
+        if: ${{ steps.uploadmode.outputs.skip != 'true' && 'skip' == 'submit' }}
         continue-on-error: false
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -656,7 +587,7 @@ jobs:
     needs: asc-rename-version
     # The version-rename job is optional. Keep the macOS build runnable when
     # rename_asc_version=skip; see the matching iOS job condition above.
-    if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
+    if: ${{ always() && 'yes' != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && 'ios' != 'ios' }}
     runs-on: xcode-27
     env:
       APP_NAME: KJB Reader
@@ -700,8 +631,8 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
-          if [ -n "${{ inputs.build_number }}" ]; then
-            NEXT="${{ inputs.build_number }}"
+          if [ -n "${{ '' }}" ]; then
+            NEXT="${{ '' }}"
           else
             python3 -m venv /tmp/ascvenv
             /tmp/ascvenv/bin/pip install pyjwt requests cryptography
@@ -716,7 +647,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          REQUESTED: ${{ inputs.marketing_version || inputs.asc_version_name || needs.asc-rename-version.outputs.version || format('2.{0}', steps.nextbuild.outputs.next) }}
+          REQUESTED: ${{ '' || '' || needs.asc-rename-version.outputs.version || format('2.{0}', steps.nextbuild.outputs.next) }}
         run: |
           python3 -m venv /tmp/ascvenv 2>/dev/null || true
           /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
@@ -729,15 +660,15 @@ jobs:
         # The header and the AI footer are added by the script, so the dispatch
         # input only carries the bullets. release_notes_macos wins over the
         # shared release_notes, so iOS and macOS can ship different notes.
-        if: ${{ inputs.release_notes_macos != '' || inputs.release_notes != '' }}
+        if: ${{ '' != '' || '' != '' }}
         continue-on-error: true
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_RELEASE_NOTES: ${{ inputs.release_notes_macos || inputs.release_notes }}
+          ASC_RELEASE_NOTES: ${{ '' || '' }}
           TARGET: ${{ steps.nextver.outputs.version }}
-          LOCALE: ${{ inputs.release_notes_locale }}
+          LOCALE: ${{ 'en-GB' }}
         run: |
           set -o pipefail
           /tmp/ascvenv/bin/pip install -q pyjwt requests cryptography
@@ -904,7 +835,7 @@ jobs:
         id: uploadmode
         run: |
           MODE="$(head -1 .github/asc-upload-mode 2>/dev/null | tr -d '[:space:]')"
-          DISPATCH="${{ inputs.upload }}"
+          DISPATCH="${{ 'upload' }}"
           if [ "$DISPATCH" = "upload" ] || [ "$DISPATCH" = "skip" ]; then
             MODE="$DISPATCH"
           fi
@@ -987,7 +918,7 @@ jobs:
         # and that is not a build failure. The pkg is already uploaded, so the
         # run warns and keeps it instead of painting the whole release red; the
         # version can be created and the build attached once that review lands.
-        if: ${{ steps.uploadmode.outputs.skip != 'true' && inputs.submit_for_review == 'submit' }}
+        if: ${{ steps.uploadmode.outputs.skip != 'true' && 'skip' == 'submit' }}
         continue-on-error: true
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -1018,7 +949,7 @@ jobs:
   # version is under review ASC refuses locale deletions app-wide (409);
   # the next run after the review clears performs the cleanup.
   asc-uk-only-metadata:
-    if: ${{ inputs.confirm != 'no' }}
+    if: ${{ 'yes' != 'no' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
