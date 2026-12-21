@@ -1,15 +1,38 @@
 import SwiftUI
+import WatchKit
+import CoreText
 
 /// Use SwiftUI's native search interface (and Apple's own watch keyboard)
 /// rather than presenting a TextField editor from a row inside the List.
 struct SearchView: View {
+    @Environment(\.readerScale) private var readerScale
+    @ScaledMetric(relativeTo: .body) private var promptBaseSize: CGFloat = 16
     @State private var query = ""
     @State private var submittedQuery = ""
     @State private var requestID = 0
 
+    // Measure the native system font rather than truncating the prompt by
+    // character count. Reserve room for the system search icon, input
+    // affordances, list margins and a small safety inset.
+    private var searchPrompt: String {
+        let available = max(0, WKInterfaceDevice.current().screenBounds.width
+                            - 64 * max(1, readerScale) - 6)
+        let pointSize = max(13, promptBaseSize * readerScale)
+        let font = CTFontCreateUIFontForLanguage(.system, pointSize, nil)
+            ?? CTFontCreateWithName("Helvetica" as CFString, pointSize, nil)
+        let fontKey = NSAttributedString.Key(rawValue: kCTFontAttributeName as String)
+        for candidate in ["Search the Bible", "Search Bible", "Search"] {
+            let text = NSAttributedString(string: candidate, attributes: [fontKey: font])
+            let line = CTLineCreateWithAttributedString(text as CFAttributedString)
+            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+            if ceil(width) <= available { return candidate }
+        }
+        return "Search"
+    }
+
     var body: some View {
         WatchSearchResults(query: $query, submittedQuery: submittedQuery, requestID: requestID)
-            .searchable(text: $query, placement: .automatic, prompt: "Search")
+            .searchable(text: $query, placement: .automatic, prompt: searchPrompt)
             .onSubmit(of: .search) {
                 let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !term.isEmpty else { return }
