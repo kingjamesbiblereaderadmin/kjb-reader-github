@@ -2254,6 +2254,7 @@ private struct TVTextSettingsView: View {
     @FocusState private var focusedSample: Bool
     @FocusState private var focusedFontOption: String?
     @FocusState private var focusedSize: Int?
+    @State private var resizingFocus: Int?
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
@@ -2268,11 +2269,6 @@ private struct TVTextSettingsView: View {
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
             TVSidePageHeader(title: TVPage.text.title, icon: TVPage.text.icon, close: close)
-            // App size belongs to the fixed chrome: the preview and typeface
-            // cards may grow, but the focused controls never scroll or clip.
-            sizeControls
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
             ScrollViewReader { proxy in
             ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -2304,9 +2300,16 @@ private struct TVTextSettingsView: View {
                 .focusEffectDisabled()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("TYPEFACE")
-                        .kjbFont(17, bold: true)
-                        .tracking(1.5)
+                    // Restore the original combined Typeface / App size row.
+                    HStack(alignment: .center, spacing: 12) {
+                        Text("TYPEFACE")
+                            .kjbFont(17, bold: true)
+                            .tracking(1.5)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                        Spacer(minLength: 12)
+                        sizeControls
+                    }
 
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2),
@@ -2355,12 +2358,22 @@ private struct TVTextSettingsView: View {
             }
             .padding(24)
         }
-        .padding(.top, 8)
-        .onChange(of: fontStep) { _, _ in
-            guard focusedSize != nil else { return }
+        .padding(.top, 20)
+        .task(id: fontStep) {
+            guard let target = resizingFocus else { return }
+            let step = fontStep
+            // Let the globally scaled preview, header and cards lay out
+            // before revealing the whole font section, not just the button.
+            await Task.yield()
+            guard !Task.isCancelled, fontStep == step, resizingFocus == target else { return }
+            defer { resizingFocus = nil }
+            if focusedSize == nil && (focusedFontOption != nil || focusedSample) { return }
             var transaction = Transaction(animation: nil)
             transaction.disablesAnimations = true
-            withTransaction(transaction) { proxy.scrollTo("tv-settings-typeface", anchor: .top) }
+            withTransaction(transaction) {
+                proxy.scrollTo("tv-settings-typeface", anchor: .top)
+                if focusedSize == nil { focusedSize = target }
+            }
         }
         .onChange(of: faceRaw) { _, newFace in
             guard focusedFontOption == newFace else { return }
@@ -2394,7 +2407,7 @@ private struct TVTextSettingsView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
             Button { changeSize(1) } label: {
                 Image(systemName: "textformat.size.larger")
@@ -2406,7 +2419,7 @@ private struct TVTextSettingsView: View {
             .disabled(fontStep >= 6)
             .accessibilityLabel("Increase app size")
         }
-        .frame(maxWidth: .infinity)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func changeSize(_ step: Int) {
@@ -2415,9 +2428,10 @@ private struct TVTextSettingsView: View {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            // At the limit keep focus within the fixed size row.
-            if next == -2 { focusedSize = 1 }
-            if next == 6 { focusedSize = -1 }
+            // At the limit keep focus within the original size row.
+            let target = next == -2 ? 1 : (next == 6 ? -1 : step)
+            resizingFocus = target
+            if focusedSize != target { focusedSize = target }
             fontStep = next
         }
     }
