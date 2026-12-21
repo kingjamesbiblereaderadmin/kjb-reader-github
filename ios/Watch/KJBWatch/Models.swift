@@ -262,6 +262,18 @@ enum SearchText {
     /// space; a hyphen or a dash joins the words either side of it; the printed
     /// apostrophes become the plain one.
     static func pieces(_ ch: Character) -> String {
+        #if os(watchOS)
+        let raw = String(ch)
+        if raw.utf8.count == 1, let byte = raw.utf8.first {
+            switch byte {
+            case 65...90: return String(UnicodeScalar(byte + 32))
+            case 91, 93: return " "
+            case 45: return ""
+            case 96: return "'"
+            default: return raw
+            }
+        }
+        #endif
         var out = ""
         for c in String(ch).folding(options: fold, locale: locale) {
             switch c {
@@ -281,7 +293,7 @@ enum SearchText {
         // Unicode folding once per letter on those verses. Keep the existing
         // character-by-character path for every non-ASCII line, including
         // ligatures, accented letters and printed punctuation.
-        #if os(visionOS)
+        #if os(visionOS) || os(watchOS)
         if text.utf8.allSatisfy({ $0 < 128 }) {
             var bytes: [UInt8] = []
             bytes.reserveCapacity(text.utf8.count)

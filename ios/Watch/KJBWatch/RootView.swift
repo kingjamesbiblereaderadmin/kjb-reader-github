@@ -131,40 +131,15 @@ struct WatchPressStyle: ButtonStyle {
     }
 }
 
-/// Keep the release visible even when the destination opens without animation.
+/// The native touch-down style gives immediate feedback; do not delay
+/// navigation to wait for an artificial release animation.
 private struct HomeCardButton<Label: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var activated = false
-    @State private var compressed = false
     let action: () -> Void
     @ViewBuilder let label: () -> Label
 
     var body: some View {
-        Button {
-            guard !activated else { return }
-            compressed = true
-            activated = true
-        } label: {
-            label()
-                .scaleEffect(compressed && !reduceMotion ? 0.92 : 1)
-                .opacity(compressed ? 0.65 : 1)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(WatchPressStyle())
-        .task(id: activated) {
-            guard activated else { return }
-            do {
-                try await Task.sleep(for: .milliseconds(25))
-                withAnimation(.easeOut(duration: 0.055)) { compressed = false }
-                try await Task.sleep(for: .milliseconds(55))
-            } catch { return }
-            activated = false
-            action()
-        }
-        .onDisappear {
-            compressed = false
-            activated = false
-        }
+        Button(action: action, label: label)
+            .buttonStyle(WatchPressStyle())
     }
 }
 
