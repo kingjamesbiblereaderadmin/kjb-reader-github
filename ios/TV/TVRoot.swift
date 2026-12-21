@@ -917,6 +917,7 @@ private struct TVReader: View {
     // The Listen controls get a stable default focus whenever a chapter opens.
     @FocusState private var focusedControl: String?
     @Namespace private var playerFocusScope
+    @State private var playerLandingRequest = 0
     @Environment(\.resetFocus) private var resetPlayerFocus
     @State private var automaticFocusLanding: Place?
     private var readingCanFocus: Bool {
@@ -1157,16 +1158,16 @@ private struct TVReader: View {
         // stop cut Matthew off a moment after it began.
         .onChange(of: speech.playing) { playing in
             guard playing, !testamentPage else { return }
-            focusedVerse = nil
-            focusedBlock = nil
-            focusedControl = "listen-play"
-            DispatchQueue.main.async {
-                guard speech.playing, !testamentPage else { return }
-                focusedControl = "listen-play"
+            // Starting narration from the reading area returns to Play, but
+            // changing speed or navigating the controls must not steal focus.
+            if focusedControl == nil || focusedControl == "listen-play" {
+                requestPlayerLanding()
             }
         }
         .onChange(of: testamentPage) { showing in
-            guard !showing, resumeAfterPage else { return }
+            guard !showing else { return }
+            requestPlayerLanding()
+            guard resumeAfterPage else { return }
             resumeAfterPage = false
             // Owner 2026-12-05: only if nothing is already speaking. A chapter
             // opened from a title page can be started by both hand-overs, and a
@@ -1174,10 +1175,6 @@ private struct TVReader: View {
             let landing = place
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                 guard place == landing, !testamentPage else { return }
-                focusedVerse = nil
-                focusedBlock = nil
-                resetPlayerFocus(in: playerFocusScope)
-                focusedControl = "listen-play"
                 if !speech.active { listen(from: nil) }
             }
         }
@@ -1185,9 +1182,7 @@ private struct TVReader: View {
             // The Listen Play control is the default landing point. Do not
             // also focus verse 1: competing focus assignments caused long
             // chapters such as Psalm 119 to steal the remote from Play.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                focusedControl = "listen-play"
-            }
+            if !testamentPage { requestPlayerLanding() }
             // Owner 2026-12-04: coming from a title page with Continue on, the
             // chapter speaks by itself rather than waiting for Play. Only once:
             // the hand-over is used up, so a paused chapter, or one opened after
@@ -1220,28 +1215,8 @@ private struct TVReader: View {
             psalmReadingFocused = false
             manualNavigationGeneration &+= 1
             rows.removeAll()
-            focusedControl = "listen-play"
-            let landing = place
-            DispatchQueue.main.async {
-                guard place == landing, !testamentPage else { return }
-                focusedControl = "listen-play"
-            }
-            if automaticFocusLanding == landing {
-                // The focus engine can recalculate after the chapter's fade,
-                // long after the first FocusState assignment. Reset the scoped
-                // player only once after the transition has actually settled.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-                    guard place == landing, !testamentPage,
-                          automaticFocusLanding == landing else { return }
-                    focusedVerse = nil
-                    focusedBlock = nil
-                    resetPlayerFocus(in: playerFocusScope)
-                    focusedControl = "listen-play"
-                    automaticFocusLanding = nil
-                }
-            } else {
-                automaticFocusLanding = nil
-            }
+            if !testamentPage { requestPlayerLanding() }
+            if automaticFocusLanding != place { automaticFocusLanding = nil }
         }
         .onAppear {
             laidOut = false
@@ -1252,15 +1227,17 @@ private struct TVReader: View {
         }
         .opacity(laidOut ? 1 : 0)
         .onChange(of: laidOut) { ready in
-            guard ready else { return }
-            // A restored verse focus can win over the player on long chapters.
-            // Clear both reading focus targets and explicitly land on Play once
-            // the reader has completed its first layout pass.
-            focusedVerse = nil
-            focusedBlock = nil
-            DispatchQueue.main.async {
-                focusedControl = "listen-play"
+            guard ready, !testamentPage else { return }
+            requestPlayerLanding()
+        }
+        .onChange(of: readyChapter) { _, ready in
+            guard !testamentPage, ready == chapterIdentity else { return }
+            // The actual incoming reading surface is mounted now, including
+            // automatic chapter advance. Do not let it restore verse focus.
+            if automaticFocusLanding != nil || focusedControl == nil || focusedControl == "listen-play" {
+                requestPlayerLanding()
             }
+            automaticFocusLanding = nil
         }
         // Owner 2026-12-04: leaving the chapter, by Main Menu or otherwise,
         // stops the voice that belonged to it.
@@ -1272,6 +1249,16 @@ private struct TVReader: View {
              readerVisit &+= 1
              speech.stop()
          }
+    }
+
+    /// Every new reader destination (manual or automatic) owns one player
+    /// landing. The column reveals Play before the focus engine selects it.
+    private func requestPlayerLanding() {
+        focusedVerse = nil
+        focusedBlock = nil
+        psalmReadingFocused = false
+        focusedControl = "listen-play"
+        playerLandingRequest &+= 1
     }
 
     private var chapter: some View {
@@ -1574,6 +1561,7 @@ private struct TVReader: View {
     /// Owner 2026-12-04: the remote's left column is three separate panels, so
     /// going back to the menu is never mixed in with the player's controls.
     private var controlColumn: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 playerPanel("Navigate") {
@@ -1689,6 +1677,7 @@ private struct TVReader: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                      .focused($focusedControl, equals: "listen-play")
+                     .id("reader-play-control")
                     Button {
                         // Stop leaves the reading viewport unchanged.
                         speech.stop()
@@ -1779,6 +1768,20 @@ private struct TVReader: View {
         // the button nested inside its scroll view. This keeps Psalm 119's first
         // verse from winning initial focus over Play.
          .defaultFocus($focusedControl, "listen-play")
+         .task(id: playerLandingRequest) {
+             let request = playerLandingRequest
+             await Task.yield()
+             guard !Task.isCancelled, !testamentPage, request == playerLandingRequest,
+                   focusedControl == nil || focusedControl == "listen-play" else { return }
+             var transaction = Transaction(animation: nil)
+             transaction.disablesAnimations = true
+             withTransaction(transaction) {
+                 proxy.scrollTo("reader-play-control", anchor: .center)
+                 resetPlayerFocus(in: playerFocusScope)
+                 focusedControl = "listen-play"
+             }
+         }
+        }
     }
 
     /// Owner 2026-12-04: the book name centred, the chapter under it, and no
@@ -2517,6 +2520,9 @@ private struct TVTestamentPageView: View {
     @EnvironmentObject var speech: SpeechController
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: String?
+    @Namespace private var playerFocusScope
+    @Environment(\.resetFocus) private var resetPlayerFocus
+    @State private var playerLandingRequest = 0
     @AppStorage("tvSpeechSpeed") private var speed = 2
     @AppStorage(Pref.continueOn) private var continueReading = true
     @AppStorage(Pref.fontStep) private var fontStep = 0
@@ -2547,6 +2553,7 @@ private struct TVTestamentPageView: View {
         // page is read and heard from the same controls as a chapter.
         HStack(alignment: .top, spacing: 28) {
             playerColumn
+                .focusScope(playerFocusScope)
                 .focusSection()
             pageText
                 .focusSection()
@@ -2557,19 +2564,22 @@ private struct TVTestamentPageView: View {
             // Owner 2026-12-04: the focus is set again once the page is on
             // screen, so the first press reaches the player instead of being
             // swallowed by the transition.
-            DispatchQueue.main.async { focus = "listen-play" }
+            focus = "listen-play"
+            playerLandingRequest &+= 1
             guard autoPlay else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { play() }
         }
-        .onChange(of: speech.active) { active in
-            if active {
+        .onChange(of: speech.playing) { playing in
+            if playing && (focus == nil || focus == "listen-play") {
                 focus = "listen-play"
+                playerLandingRequest &+= 1
             }
         }
         .onDisappear { if !handedOver { speech.stop() } }
     }
 
     private var playerColumn: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 playerPanel("Navigate") {
@@ -2621,7 +2631,7 @@ private struct TVTestamentPageView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .focused($focus, equals: "listen-play")
-                    .focusEffectDisabled()
+                    .id("testament-play-control")
 
                     Button {
                         speech.stop()
@@ -2712,6 +2722,21 @@ private struct TVTestamentPageView: View {
         .frame(width: 300 * ReaderType.controlScale(readerScale), alignment: .leading)
         .padding(.leading, 10)
         .padding(.top, 20)
+        .defaultFocus($focus, "listen-play")
+        .task(id: playerLandingRequest) {
+            let request = playerLandingRequest
+            await Task.yield()
+            guard !Task.isCancelled, request == playerLandingRequest,
+                  focus == nil || focus == "listen-play" else { return }
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                proxy.scrollTo("testament-play-control", anchor: .center)
+                resetPlayerFocus(in: playerFocusScope)
+                focus = "listen-play"
+            }
+        }
+        }
     }
 
     private var pageText: some View {
