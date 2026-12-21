@@ -1,116 +1,6 @@
 import AVFoundation
 import SwiftUI
 
-#if os(visionOS)
-/// Render one local utterance to a temporary PCM file. The synthesizer's
-/// callbacks describe generation, not audible playback, so keep them off the UI.
-private final class VisionSpeechRender: @unchecked Sendable {
-    struct Word {
-        let time: TimeInterval
-        let range: NSRange
-    }
-    struct Audio {
-        let url: URL
-        let words: [Word]
-    }
-    enum Result {
-        case ready(Audio)
-        case failed
-    }
-
-    private let lock = NSLock()
-    private let url = FileManager.default.temporaryDirectory
-        .appendingPathComponent(UUID().uuidString).appendingPathExtension("caf")
-    private var file: AVAudioFile?
-    private var bytesPerSecond: Double = 0
-    private var hasSignal = false
-    private var markers: [(offset: Int, range: NSRange)] = []
-    private var result: Result?
-    private var cancelled = false
-
-    func append(_ buffer: AVAudioBuffer) {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !cancelled, result == nil else { return }
-        guard let pcm = buffer as? AVAudioPCMBuffer else {
-            file = nil
-            result = .failed
-            return
-        }
-        if pcm.frameLength == 0 {
-            file = nil
-            guard hasSignal, bytesPerSecond > 0 else {
-                result = .failed
-                return
-            }
-            let words = markers.sorted { $0.offset < $1.offset }.map {
-                Word(time: Double($0.offset) / bytesPerSecond, range: $0.range)
-            }
-            result = .ready(Audio(url: url, words: words))
-            return
-        }
-        do {
-            if file == nil {
-                let format = pcm.format
-                file = try AVAudioFile(forWriting: url, settings: format.settings,
-                                       commonFormat: format.commonFormat,
-                                       interleaved: format.isInterleaved)
-                bytesPerSecond = Double(format.streamDescription.pointee.mBytesPerFrame)
-                    * format.sampleRate
-            }
-            if !hasSignal {
-                // Detect an empty/all-zero render before claiming playback.
-                for audio in UnsafeMutableAudioBufferListPointer(pcm.mutableAudioBufferList) {
-                    guard let data = audio.mData else { continue }
-                    let bytes = UnsafeRawBufferPointer(start: data, count: Int(audio.mDataByteSize))
-                    if bytes.contains(where: { $0 != 0 }) { hasSignal = true; break }
-                }
-            }
-            try file?.write(from: pcm)
-        } catch {
-            file = nil
-            result = .failed
-        }
-    }
-
-    func appendMarkers(_ values: [AVSpeechSynthesisMarker]) {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !cancelled, result == nil else { return }
-        for marker in values where marker.mark == .word && marker.byteSampleOffset >= 0 {
-            markers.append((marker.byteSampleOffset, marker.textRange))
-        }
-    }
-
-    func snapshot() -> Result? {
-        lock.lock()
-        defer { lock.unlock() }
-        return result
-    }
-
-    func cancel() {
-        lock.lock()
-        defer { lock.unlock() }
-        cancelled = true
-        file = nil
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    deinit { cancel() }
-}
-
-@MainActor
-private final class VisionAudioCompletion: NSObject, AVAudioPlayerDelegate {
-    var finished: Bool?
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        finished = flag
-    }
-    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
-        finished = false
-    }
-}
-#endif
-
 /// Isolated progress channel: verse text can animate without redrawing the
 /// entire reader for every synthesizer callback.
 final class SpeechMeter: ObservableObject {
@@ -208,8 +98,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #if os(visionOS)
     private lazy var synthesizer: AVSpeechSynthesizer = {
         let engine = AVSpeechSynthesizer()
-        // This engine only renders local buffers. AVAudioPlayer owns output.
-        engine.usesApplicationAudioSession = true
+        // Let visionOS own the audible speech route. Buffer rendering and a
+        // second player could stall on the first line before any sound.
+        engine.usesApplicationAudioSession = false
+        engine.delegate = self
         return engine
     }()
     #else
@@ -228,13 +120,11 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #if os(visionOS)
     private var visionSegments: [AVSpeechUtterance] = []
     private var visionVoiceIDs: (narrator: String?, woman: String?)?
-    private let visionAudioQueue = DispatchQueue(label: "KJB.Vision.AudioSession", qos: .userInitiated)
     private var visionWarmupAttempted = false
     private var visionSubmittedID: ObjectIdentifier?
     private var visionStartedID: ObjectIdentifier?
-    private var visionPlayer: AVAudioPlayer?
-    private var visionRender: VisionSpeechRender?
-    private var visionRenderIndex: Int?
+    private var visionRetriedSegment = false
+    private var visionStartWatchdog: Task<Void, Never>?
     @Published private(set) var visionPlaybackError: String?
     #endif
     private func owns(_ utterance: AVSpeechUtterance) -> Bool {
@@ -1013,6 +903,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionPlaybackError = nil
         visionSubmittedID = nil
         visionStartedID = nil
+        visionStartWatchdog?.cancel()
+        visionStartWatchdog = nil
+        visionRetriedSegment = false
         #endif
         // Invalidate the previous playback synchronously before constructing a
         // new plan. Late callbacks can no longer affect the new chapter.
@@ -1288,174 +1181,71 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #endif
 
     #if os(visionOS)
-    // Serialise changes so Stop followed by Play cannot deactivate the new session.
-    private func activateVisionAudio() async -> String? {
-        await withCheckedContinuation { continuation in
-            visionAudioQueue.async {
-                do {
-                    let session = AVAudioSession.sharedInstance()
-                    try session.setCategory(.playback, mode: .default, options: [])
-                    try session.setActive(true)
-                    continuation.resume(returning: nil)
-                } catch {
-                    continuation.resume(returning: error.localizedDescription)
-                }
-            }
-        }
-    }
-
-    private func releaseVisionAudio() {
-        visionAudioQueue.async {
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        }
-    }
-
-    private func beginVisionRender(_ index: Int, fallback: Bool = false) -> VisionSpeechRender {
-        let source = visionSegments[index]
-        let attributes = source.attributedSpeechString
-        var hasAttributes = false
-        attributes.enumerateAttributes(in: NSRange(location: 0, length: attributes.length)) { values, _, stop in
-            if !values.isEmpty { hasAttributes = true; stop.pointee = true }
-        }
-        let utterance = hasAttributes
-            ? AVSpeechUtterance(attributedString: attributes)
-            : AVSpeechUtterance(string: source.speechString)
-        utterance.voice = fallback ? nil : source.voice
-        utterance.rate = source.rate
-        utterance.pitchMultiplier = source.pitchMultiplier
-        utterance.volume = 1
-        // Timing is applied to audible playback, not to buffer generation.
-        utterance.preUtteranceDelay = 0
-        utterance.postUtteranceDelay = 0
-        let render = VisionSpeechRender()
-        visionRender = render
-        visionRenderIndex = index
-        synthesizer.write(utterance, toBufferCallback: { @Sendable buffer in
-            render.append(buffer)
-        }, toMarkerCallback: { @Sendable markers in
-            render.appendMarkers(markers)
-        })
-        return render
-    }
-
-    private func waitForVisionRender(_ render: VisionSpeechRender, request: UInt64) async -> VisionSpeechRender.Audio? {
-        let deadline = Date().addingTimeInterval(12)
-        while generation == request && active && Date() < deadline {
-            if let result = render.snapshot() {
-                if case .ready(let audio) = result { return audio }
-                return nil
-            }
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-        return nil
-    }
-
-    private func waitVisionDelay(_ seconds: TimeInterval, request: UInt64) async -> Bool {
-        var remaining = max(0, seconds)
-        while generation == request && active && (paused || remaining > 0) {
-            let wasPaused = paused
-            let interval = wasPaused ? 0.02 : min(remaining, 0.02)
-            try? await Task.sleep(for: .seconds(interval))
-            if !wasPaused && !paused { remaining -= interval }
-        }
-        return generation == request && active
-    }
-
-    private func speakVisionSegment(_ index: Int, request: UInt64) {
+    /// Submit only the current cue to the system speech service. Completion,
+    /// not a synthetic timer or buffer render, advances the highlight.
+    private func speakVisionSegment(_ index: Int, request: UInt64, retry: Bool = false) {
+        visionStartWatchdog?.cancel()
+        visionStartWatchdog = nil
+        visionRetriedSegment = retry
         Task { @MainActor [weak self] in
             guard let self, self.generation == request, self.active,
                   self.visionSegments.indices.contains(index) else { return }
-            if index == 0 {
-                let problem = await self.activateVisionAudio()
+            while self.paused {
+                try? await Task.sleep(for: .milliseconds(20))
                 guard self.generation == request, self.active else { return }
-                if let problem {
-                    self.failVisionPlayback("Audio could not start. " + problem)
-                    return
-                }
             }
-            let source = self.visionSegments[index]
-            let id = ObjectIdentifier(source)
-            guard let base = self.utteranceBases[id] else { return }
+            let utterance = self.visionSegments[index]
+            let id = ObjectIdentifier(utterance)
+            guard self.utteranceBases[id] != nil else { return }
             self.visionSubmittedID = id
             self.visionStartedID = nil
-            var render = self.visionRenderIndex == index ? self.visionRender : nil
-            if render == nil { render = self.beginVisionRender(index) }
-            guard var currentRender = render else { return }
-            defer { currentRender.cancel() }
-            var audio = await self.waitForVisionRender(currentRender, request: request)
-            guard self.generation == request, self.active else { return }
-            if audio == nil {
-                // Retry once with the system-default voice if an installed
-                // voice asset fails or produces silence.
-                self.synthesizer.stopSpeaking(at: .immediate)
-                currentRender.cancel()
-                currentRender = self.beginVisionRender(index, fallback: true)
-                audio = await self.waitForVisionRender(currentRender, request: request)
-            }
-            guard self.generation == request, self.active else { return }
-            guard let audio else {
-                self.failVisionPlayback("The device voice returned no audio. Check the installed speech voice and try again.")
-                return
-            }
-            self.visionRender = nil
-            self.visionRenderIndex = nil
-            do {
-                let player = try AVAudioPlayer(contentsOf: audio.url)
-                let completion = VisionAudioCompletion()
-                player.delegate = completion
-                player.volume = 1
-                guard player.duration > 0, player.prepareToPlay() else {
-                    self.failVisionPlayback("Speech audio could not be prepared.")
-                    return
+            self.synthesizer.speak(utterance)
+            // A missing start callback should not leave the UI frozen on
+            // Pause. A paused request does not consume its startup timeout.
+            self.visionStartWatchdog = Task { @MainActor [weak self] in
+                var remaining = 4.0
+                while remaining > 0 {
+                    do { try await Task.sleep(for: .milliseconds(100)) }
+                    catch { return }
+                    guard let self, self.generation == request, self.active,
+                          self.visionSubmittedID == id, self.visionStartedID != id else { return }
+                    if !self.paused { remaining -= 0.1 }
                 }
-                // Prefetch only the next cue while this cue plays; never render
-                // the entire chapter before the first audio can be heard.
-                if index + 1 < self.visionSegments.count {
-                    _ = self.beginVisionRender(index + 1)
-                }
-                guard await self.waitVisionDelay(source.preUtteranceDelay, request: request) else { return }
-                self.visionPlayer = player
-                guard player.play() else {
-                    self.failVisionPlayback("The audio output could not start.")
-                    return
-                }
-                self.visionStartedID = id
-                var markerIndex = 0
-                var lastTime: TimeInterval = 0
-                var lastProgress = Date()
-                while self.generation == request && self.active && completion.finished == nil {
-                    if self.paused {
-                        lastProgress = Date()
-                    } else {
-                        let time = player.currentTime
-                        if time > lastTime {
-                            lastTime = time
-                            lastProgress = Date()
-                        }
-                        while markerIndex < audio.words.count && audio.words[markerIndex].time <= time {
-                            self.apply(audio.words[markerIndex].range, base: base)
-                            markerIndex += 1
-                        }
-                        if Date().timeIntervalSince(lastProgress) > 3 {
-                            self.failVisionPlayback("Audio output stopped progressing. Press Play to try again.")
-                            return
-                        }
-                    }
-                    try? await Task.sleep(for: .milliseconds(20))
-                }
-                guard self.generation == request, self.active else { return }
-                guard completion.finished == true else {
-                    self.failVisionPlayback("Audio playback was interrupted. Press Play to try again.")
-                    return
-                }
-                self.visionPlayer = nil
-                guard await self.waitVisionDelay(source.postUtteranceDelay, request: request) else { return }
-                self.completeUtterance(id)
-            } catch {
-                guard self.generation == request, self.active else { return }
-                self.failVisionPlayback("Audio could not be played. " + error.localizedDescription)
+                guard let self, self.generation == request, self.active,
+                      self.visionSubmittedID == id, self.visionStartedID != id else { return }
+                self.retryVisionSegment(id, reason: "Speech did not start")
             }
         }
+    }
+
+    /// A voice asset that cannot start is retried once with the device's
+    /// default voice on the same cue. Old callbacks cannot advance it.
+    private func retryVisionSegment(_ id: ObjectIdentifier, reason: String) {
+        guard active, visionSubmittedID == id,
+              let index = visionSegments.firstIndex(where: { ObjectIdentifier($0) == id }),
+              let base = utteranceBases[id] else { return }
+        guard !visionRetriedSegment else {
+            failVisionPlayback(reason + ". Check the installed speech voice and try again.")
+            return
+        }
+        let source = visionSegments[index]
+        let fallback = AVSpeechUtterance(attributedString: source.attributedSpeechString)
+        fallback.voice = nil
+        fallback.rate = source.rate
+        fallback.pitchMultiplier = source.pitchMultiplier
+        fallback.volume = 1
+        fallback.preUtteranceDelay = source.preUtteranceDelay
+        fallback.postUtteranceDelay = source.postUtteranceDelay
+        let newID = ObjectIdentifier(fallback)
+        utteranceBases.removeValue(forKey: id)
+        utteranceBases[newID] = base
+        if utteranceID == id { utteranceID = newID }
+        visionSegments[index] = fallback
+        visionSubmittedID = nil
+        visionStartedID = nil
+        visionStartWatchdog?.cancel()
+        synthesizer.stopSpeaking(at: .immediate)
+        speakVisionSegment(index, request: generation, retry: true)
     }
 
     private func failVisionPlayback(_ message: String) {
@@ -1471,7 +1261,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         pauseOnStart = true
         paused = true
         playing = false
-        visionPlayer?.pause()
+        if synthesizer.isSpeaking { synthesizer.pauseSpeaking(at: .word) }
     }
     #endif
 
@@ -1484,14 +1274,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             pauseOnStart = false
             paused = false
             playing = true
-            if let player = visionPlayer, !player.play() {
-                failVisionPlayback("Audio could not resume. Press Play to try again.")
-            }
+            if synthesizer.isPaused { synthesizer.continueSpeaking() }
         } else {
             pauseOnStart = true
             paused = true
             playing = false
-            visionPlayer?.pause()
+            if synthesizer.isSpeaking { synthesizer.pauseSpeaking(at: .word) }
         }
         return
         #else
@@ -1545,11 +1333,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         sections.removeAll()
         sectionDelays.removeAll()
         #elseif os(visionOS)
-        visionPlayer?.stop()
-        visionPlayer = nil
-        visionRender?.cancel()
-        visionRender = nil
-        visionRenderIndex = nil
+        visionStartWatchdog?.cancel()
+        visionStartWatchdog = nil
+        visionRetriedSegment = false
         visionSegments.removeAll()
         visionSubmittedID = nil
         visionStartedID = nil
@@ -1564,9 +1350,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if hadQueuedSpeech || synthesizer.isSpeaking || synthesizer.isPaused {
             synthesizer.stopSpeaking(at: .immediate)
         }
-        #if os(visionOS)
-        if clearHandover { releaseVisionAudio() }
-        #endif
         playing = false
         paused = false
         active = false
@@ -1681,6 +1464,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if Thread.isMainThread {
             MainActor.assumeIsolated {
                 guard self.utteranceBases[id] != nil, self.active else { return }
+                #if os(visionOS)
+                guard self.visionSubmittedID == id else { return }
+                self.visionStartedID = id
+                self.visionStartWatchdog?.cancel()
+                self.visionStartWatchdog = nil
+                #endif
                 self.apply(characterRange,
                            base: self.utteranceBases[id] ?? 0)
             }
@@ -1699,6 +1488,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let pending = self.callbackMailbox.take(),
                       self.utteranceBases[pending.utterance] != nil,
                       self.active else { return }
+                #if os(visionOS)
+                guard self.visionSubmittedID == pending.utterance else { return }
+                self.visionStartedID = pending.utterance
+                self.visionStartWatchdog?.cancel()
+                self.visionStartWatchdog = nil
+                #endif
                 self.apply(pending.range,
                            base: self.utteranceBases[pending.utterance] ?? 0)
             }
@@ -1713,7 +1508,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard let self else { return }
                 guard self.utteranceBases[id] != nil else { return }
                 #if os(visionOS)
+                guard self.visionSubmittedID == id else { return }
                 self.visionStartedID = id
+                self.visionStartWatchdog?.cancel()
+                self.visionStartWatchdog = nil
                 #endif
                 if self.pauseOnStart {
                     self.synthesizer.pauseSpeaking(at: .word)
@@ -1760,7 +1558,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 }
                 #if os(visionOS)
                 if self.active {
-                    self.failVisionPlayback("Speech was interrupted. Press Play to try again.")
+                    self.retryVisionSegment(id, reason: "Speech was interrupted")
                 }
                 #endif
             }
@@ -1769,17 +1567,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        didFinish utterance: AVSpeechUtterance) {
-        #if !os(visionOS)
         let id = ObjectIdentifier(utterance)
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 self?.completeUtterance(id)
             }
         }
-        #endif
     }
 
-    /// Vision calls this only after AVAudioPlayer reports a successful finish.
+    /// Only a completion from the currently owned system utterance advances a cue.
     private func completeUtterance(_ id: ObjectIdentifier) {
         #if os(tvOS) || os(watchOS)
         guard self.active, self.sections.indices.contains(self.sectionIndex),
@@ -1837,11 +1633,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         self.utteranceID = nil
         self.utteranceBases.removeAll()
         #if os(visionOS)
-        self.releaseVisionAudio()
-        self.visionPlayer = nil
-        self.visionRender?.cancel()
-        self.visionRender = nil
-        self.visionRenderIndex = nil
+        self.visionStartWatchdog?.cancel()
+        self.visionStartWatchdog = nil
+        self.visionRetriedSegment = false
         self.visionSegments.removeAll()
         self.visionSubmittedID = nil
         self.visionStartedID = nil
