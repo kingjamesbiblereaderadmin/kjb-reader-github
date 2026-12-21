@@ -314,6 +314,14 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    ReaderSettingsPreview(size: WatchReadingTypography.verseSize(fontStep, typeSize: typeSize),
+                                          face: face, alignment: .center)
+                        .padding(.vertical, 4)
+                } header: {
+                    sectionHeading("Preview", systemImage: "eye")
+                }
+
+                Section {
                     adjustment("Speed", value: "\(min(4, max(1, speed))) of 4",
                                step: $speed, limits: 1...4,
                                decrease: "Slower", increase: "Faster")
@@ -324,14 +332,6 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity)
                 } header: {
                     sectionHeading("Listen", systemImage: "headphones")
-                }
-
-                Section {
-                    ReaderSettingsPreview(size: WatchReadingTypography.verseSize(fontStep, typeSize: typeSize),
-                                          face: face, alignment: .center)
-                        .padding(.vertical, 4)
-                } header: {
-                    sectionHeading("Preview", systemImage: "eye")
                 }
             }
             .multilineTextAlignment(.center)
