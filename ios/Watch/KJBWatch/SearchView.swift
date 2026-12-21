@@ -14,8 +14,6 @@ struct SearchView: View {
     @FocusState private var editingQuery: Bool
     @State private var submittedQuery = ""
     @State private var editorOpen = false
-    @State private var editorFocusedOnce = false
-    @State private var editorSession = 0
     @State private var pinned = false
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
@@ -26,7 +24,7 @@ struct SearchView: View {
     @State private var scope: TestamentScope = .all
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var coverForm: Bool { editorOpen || keyboardSearch }
+    private var coverForm: Bool { editingQuery || editorOpen || keyboardSearch }
     private var loading: Bool { startingSearch || model.searching }
     private var readyKeyboardRun: Int? {
         keyboardSearch && !loading && !editingQuery ? searchRun : nil
@@ -71,65 +69,44 @@ struct SearchView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ZStack {
-                // Remove the original form from the visible hierarchy before
-                // asking watchOS to present its full-screen keyboard.
+                // Keep the native text field and list mounted throughout the
+                // system keyboard's dismissal, even for a very fast search.
                 resultsList
-                    .opacity(coverForm ? 0 : 1)
-                    .accessibilityHidden(coverForm)
-                    .allowsHitTesting(!coverForm)
+                    .accessibilityHidden(keyboardSearch)
+                    .allowsHitTesting(!keyboardSearch)
 
-                if editorOpen || keyboardSearch {
+                // Pre-cover the form while the editor is open. Cancellation
+                // has no spinner; only a confirmed Search displays loading.
+                ZStack {
                     Color.black.ignoresSafeArea()
-                }
-
-                // The native editor is independent of the List. It stays
-                // mounted until keyboard dismissal and result positioning end.
-                if editorOpen || keyboardSearch {
-                    nativeEditor
-                        .opacity(keyboardSearch ? 0 : 1)
-                        .accessibilityHidden(keyboardSearch)
-                        .allowsHitTesting(!keyboardSearch)
-                }
-
-                if keyboardSearch {
                     searchStatus
                         .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.black.ignoresSafeArea())
-                        .transition(.identity)
+                        .opacity(keyboardSearch ? 1 : 0)
                 }
-            }
-            .transaction { transaction in
-                if coverForm {
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .opacity(coverForm ? 1 : 0)
+                .allowsHitTesting(keyboardSearch)
+                .accessibilityHidden(!keyboardSearch)
+                .transaction { transaction in
                     transaction.animation = nil
                     transaction.disablesAnimations = true
                 }
             }
-            .task(id: editorSession) {
-                guard editorOpen, !keyboardSearch else { return }
-                let session = editorSession
-                // Commit the isolated editor's first frame before opening
-                // native input. This avoids presenting it over the old form.
-                do { try await Task.sleep(for: .milliseconds(80)) }
-                catch { return }
-                guard !Task.isCancelled, editorOpen, !keyboardSearch,
-                      editorSession == session else { return }
-                editingQuery = true
-            }
             .onChange(of: editingQuery) { _, focused in
-                guard editorOpen, !keyboardSearch else { return }
-                if focused { editorFocusedOnce = true }
+                guard focused, !keyboardSearch else { return }
+                withoutMotion { editorOpen = true }
             }
-            .task(id: editorOpen && editorFocusedOnce && !editingQuery && !keyboardSearch) {
-                // Focus loss can precede native Search submission. Cancel
-                // only after allowing that callback to claim the session.
-                guard editorOpen, editorFocusedOnce, !editingQuery, !keyboardSearch else { return }
-                let session = editorSession
+            .task(id: editorOpen && !editingQuery && !keyboardSearch) {
+                // watchOS may deliver focus loss before the submit callback.
+                // Keep the form covered until a cancel can be distinguished.
+                guard editorOpen, !editingQuery, !keyboardSearch else { return }
                 do { try await Task.sleep(for: .milliseconds(350)) }
                 catch { return }
-                guard !Task.isCancelled, editorOpen, editorFocusedOnce,
-                      !editingQuery, !keyboardSearch, editorSession == session else { return }
-                cancelEditor()
+                guard !Task.isCancelled, editorOpen, !editingQuery, !keyboardSearch else { return }
+                withoutMotion {
+                    query = submittedQuery
+                    editorOpen = false
+                }
             }
             .task(id: searchRun) {
                 guard keyboardSearch, startingSearch else { return }
@@ -167,7 +144,6 @@ struct SearchView: View {
                 guard !Task.isCancelled, readyKeyboardRun == run else { return }
                 withoutMotion {
                     editorOpen = false
-                    editorFocusedOnce = false
                     keyboardSearch = false
                     keyboardSubmittedAt = nil
                 }
@@ -193,59 +169,6 @@ struct SearchView: View {
         // opened on its own carries no verse, so it never lights up.
     }
 
-    private func openEditor() {
-        guard !coverForm else { return }
-        withoutMotion {
-            query = submittedQuery
-            editorFocusedOnce = false
-            editorOpen = true
-            editorSession += 1
-        }
-    }
-
-    private func cancelEditor() {
-        guard !keyboardSearch else { return }
-        withoutMotion {
-            query = submittedQuery
-            editingQuery = false
-            editorFocusedOnce = false
-            editorOpen = false
-        }
-    }
-
-    private func submitEditor() {
-        guard editorOpen, !keyboardSearch else { return }
-        let term = trimmedQuery
-        guard !term.isEmpty else { cancelEditor(); return }
-        withoutMotion {
-            keyboardSearch = true
-            startingSearch = true
-            keyboardSubmittedAt = ContinuousClock().now
-            submittedQuery = term
-            query = term
-            run(fromKeyboard: true)
-            // Loading is set before the native editor is asked to dismiss.
-            editingQuery = false
-        }
-    }
-
-    private var nativeEditor: some View {
-        VStack(spacing: 10) {
-            // Remain focusable even while the native keyboard is showing.
-            // If automatic focus is unavailable, this is a tappable fallback.
-            TextField("Search the Bible", text: $query)
-                .focused($editingQuery)
-                .submitLabel(.search)
-                .onSubmit { submitEditor() }
-                .opacity(editorFocusedOnce ? 0.02 : 1)
-            Button("Cancel", action: cancelEditor)
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
     private var resultsList: some View {
         VStack(spacing: 0) {
             if showCount && pinned {
@@ -255,19 +178,40 @@ struct SearchView: View {
                     .padding(.vertical, 2)
             }
             List {
-                Button(action: openEditor) {
-                    HStack {
-                        Text(submittedQuery.isEmpty ? "Search the Bible" : submittedQuery)
-                            .foregroundStyle(submittedQuery.isEmpty ? Color.secondary : Color.primary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(.secondary)
+                // Some keyboard paths commit the binding before the focus callback.
+                TextField("Search the Bible", text: Binding(
+                    get: { query },
+                    set: { draft in
+                        withoutMotion {
+                            if !keyboardSearch { editorOpen = true }
+                            query = draft
+                        }
                     }
-                }
-                .buttonStyle(.plain)
-                .id("pageTop")
-                .accessibilityLabel("Search the Bible")
-                .accessibilityValue(submittedQuery)
+                ))
+                    .id("pageTop")
+                    .focused($editingQuery)
+                    .submitLabel(.search)
+                    .onSubmit {
+                        withoutMotion {
+                            let term = trimmedQuery
+                            guard !term.isEmpty else {
+                                query = submittedQuery
+                                editorOpen = false
+                                editingQuery = false
+                                return
+                            }
+                            // Cover first, then commit the draft. The system
+                            // keyboard owns its own dismissal animation.
+                            keyboardSearch = true
+                            startingSearch = true
+                            keyboardSubmittedAt = ContinuousClock().now
+                            submittedQuery = term
+                            query = term
+                            editorOpen = false
+                            run(fromKeyboard: true)
+                            editingQuery = false
+                        }
+                    }
                 // Owner 2026-12-04: All, the Old Testament or the New, and whole
                 // words on their own rather than inside longer ones.
                 Picker("Testament", selection: $scope) {
