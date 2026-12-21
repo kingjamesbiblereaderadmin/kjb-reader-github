@@ -1,17 +1,15 @@
 # KJB Reader listening review
 
-Pair each two-chapter narration review with the next alphabetical pronunciation batch.
+## Current policy — 2026-12-21
 
-- Follow the vocabulary list in alphabetical order. Test each new word in biblical verse context. Skip approved words as targets unless explicitly retesting them. Preserve approved readings in the surrounding text.
-- Provide complete, copyable SSML with the speak root, namespace, language and voice. Track listening approval separately from narration review.
-- Check all speaker transitions automatically, then review the wording and attribution independently. Show only unresolved cases with a recommendation. Check continued speech, embedded quotations, returns to narration and changes between speakers sharing a voice.
-- Use 🎙️ Ryan for narration, 👨 Thomas for male speech, 👧 Sonia for female speech, 🟡 Elliot for divine speech and 🐍 Oliver for the serpent.
+The user superseded the former multi-speaker narration policy. Use Ryan throughout: narrator, male and female speech, divine speech, serpent, and every other speaker. Prefer the approved Ryan Dragon HD testing voice where compatible; use standard Ryan otherwise. No speaker-based voices, explicit speaker/tone prosody, or narration-driven recording revisions. Natural punctuation remains intact.
 
-- Run `node scripts/check-lord-speech.mjs` with Node 22.18+ for each narration review. Check each scanned verse individually against the original text and neighbouring verses. Keep automated results separate from individual review and actual playback.
-- Identify the speaker, the addressee and the quoted source separately. Preserve original capitalisation. Inspect the exact start and end of every speech, especially nested quotations, "Thus saith the LORD", human masters, and returns to narration. Do not assign an entire verse to Jesus based on a title. Acts 9 records direct speech. Acts 22 and 26 record Paul quoting Jesus.
-- Backtrack previous approvals for words that change sound with meaning, stress or grammatical use. Present contrasting verse samples for unresolved readings in each batch. Keep prior approvals unless explicitly revised.
-
-- Check speaker review progress with each batch. Distinguish completed automated scans from individual review, flagged issues and listener approvals.
+- Review pronunciation only, including contextual, historical and supplementary text.
+- Follow the vocabulary list in alphabetical order. Test new words in biblical verse context. Skip previously approved targets unless retesting and preserve their approved readings in surrounding text.
+- Provide complete, copyable SSML with the speak root, namespace, language and one Ryan voice.
+- Backtrack previous approvals for words that change sound with meaning, stress or grammar. Present contrasting verse samples for unresolved readings.
+- Retain historical speaker/tone reports and classifier as archival evidence only. Do not continue speaker or tone audits, or treat historical assignments as current narration instructions.
+- No production audio regeneration, deployment or native playback; keep system/device TTS policies and the independent RP evidence gate unchanged.
 
 ## Checkpoint after C group 6
 

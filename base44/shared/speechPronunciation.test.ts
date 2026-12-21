@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { speechText, IPA_NAMES } from './speechText.ts';
-import { buildSsml } from './speechSsml.ts';
+import { buildSsml, RYAN_VOICE, RYAN_HD_VOICE } from './speechSsml.ts';
 import { normalizeSpeechText } from './normalizeSpeechText.ts';
 import { SPOKEN_NAME_CORRECTIONS, needsWholeWordRepair } from './spokenNameCorrections.ts';
 import { possessiveIpa } from './speechPossessives.ts';
@@ -242,23 +242,43 @@ test('only the Revelation introductions take the first-person IPA', () => {
   }
 });
 
-test('Ryan gives the question in 1 Peter 2:20 a rise without an extra timed pause', () => {
+test('Ryan reads questions naturally with the approved contextual IPA intact', () => {
   const source = 'For what glory [is] [it,] if, when ye be buffeted for your faults, ye shall take it patiently? but if, when ye do well, and suffer [for] [it,] ye take it patiently, this [is] acceptable with God.';
-  const result = buildSsml(speechText(source).text, 'en-GB-RyanNeural', IPA_NAMES);
-  assert.match(result, /<prosody contour="[^"]*100%,\+3st\)">For what glory/);
-  assert.ok(result.includes(phoneme('buffeted','ˈbʌfɪtɪd')));
-  assert.match(result, /patiently\?<\/prosody> <prosody [^>]+>but if/);
-  assert.doesNotMatch(result, /<break|<s>/);
+  const text = speechText(source).text;
+  for (const voice of [RYAN_VOICE, RYAN_HD_VOICE]) {
+    const result = buildSsml(text, voice, IPA_NAMES, '1PE:2:20');
+    assert.ok(result.includes(phoneme('buffeted','ˈbʌfɪtɪd')));
+    assert.deepEqual([...result.matchAll(/<voice name='([^']+)'/g)].map(m=>m[1]),[voice]);
+    assert.doesNotMatch(result, /<prosody|<break|<emphasis|<s>/);
+    assert.equal(result,buildSsml(text,voice,IPA_NAMES));
+    assert.match(result,/patiently\? but if/);
+  }
 });
 
-test('Ryan keeps whole-verse IPA, natural narration and distinct non-question cues', () => {
-  const render = (text) => buildSsml(speechText(text).text, 'en-GB-RyanNeural', IPA_NAMES);
-  assert.doesNotMatch(render('In the beginning God created the heaven and the earth.'), /<prosody/);
-  assert.match(render('And he said, Fear not.'), /<prosody rate="-4%">Fear not/);
-  assert.match(render('Woe unto you!'), /<prosody pitch="-1st" rate="-4%">/);
-  assert.match(render('Arise, and go.'), /<prosody pitch="\+1st">Arise/);
-  assert.equal(render('Is it I? Is it I?').split('<prosody ').length - 1, 2);
-  assert.doesNotMatch(speak('Is it I?'), /<prosody/);
+test('both Ryan variants retain one voice and never inject role or tone controls', () => {
+  for (const text of ['In the beginning God created the heaven and the earth.','And he said, Fear not.','Woe unto you!','Arise, and go.','Is it I? Is it I?','And God said, Let there be light: and there was light.']) {
+    const plain = speechText(text).text;
+    const standard = buildSsml(plain,RYAN_VOICE,IPA_NAMES,'GEN:1:3');
+    const hd = buildSsml(plain,RYAN_HD_VOICE,IPA_NAMES,'GEN:1:3');
+    assert.equal(hd,standard.replace(RYAN_VOICE,RYAN_HD_VOICE));
+    assert.equal((standard.match(/<voice name=/g)||[]).length,1);
+    assert.doesNotMatch(standard,/<prosody|<emphasis|<break/);
+  }
+  for (const other of ['en-GB-SoniaNeural','en-GB-ThomasNeural','en-GB-ElliotNeural','en-GB-OliverNeural']) {
+    assert.throws(()=>buildSsml('Let there be light.',other),/Only Ryan/);
+  }
+});
+
+test('former tone-only verses do not enter the pronunciation recording queue', () => {
+  for (const [text,ref] of [
+    ['Is it I?', 'MAT:26:22'], ['Fear not.', 'GEN:15:1'],
+    ['Woe unto you!', 'MAT:23:13'], ['Arise, and go.', 'GEN:35:1'],
+    ['And God said, Let there be light.', 'GEN:1:3'],
+  ]) {
+    assert.ok(verseTone(text,ref).length,ref);
+    assert.equal(pinnedIn(text,ref),false,ref);
+  }
+  assert.equal(pinnedIn('Ye were buffeted for your faults.','1PE:2:20'),true);
 });
 
 test('the speaker can change within a verse, even when the reply quotes the first speaker', () => {
@@ -286,26 +306,19 @@ test('questions, exclamations and statements have independent boundaries', () =>
   assert.equal(verseTone('And it came to pass.', 'EXO:20:18').length,0);
 });
 
-test('British voices change only on the spoken words and add no pauses', () => {
-  const read = (book, chapter, verse) => {
+test('all former multi-speaker verses retain exactly one Ryan voice and intact pronunciation', () => {
+  const refs = [['JHN',4,9],['JHN',4,15],['JHN',4,16],['JHN',4,17],['GEN',24,18],['RUT',1,11],['LUK',1,46],['LUK',1,47],['LUK',1,48],['GEN',3,1],['GEN',3,4],['GEN',3,5],['EXO',4,25],['EXO',4,26],['ACT',9,4]];
+  for (const [book,chapter,verse] of refs) {
     const bible = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book+'.json', import.meta.url),'utf8'));
     const text = speechText(bible[chapter-1].find(v=>v.n===verse).t).text;
-    const ssml = buildSsml(text,'en-GB-RyanNeural',IPA_NAMES,[book,chapter,verse,'p66'].join(':'));
-    assert.doesNotMatch(ssml,/<break/);
-    return [...ssml.matchAll(/<voice name='en-GB-(\w+)Neural'>(.*?)<\/voice>/gs)]
-      .map(([,name,body])=>[name,body.replace(/<[^>]*>/g,'').trim(),body]);
-  };
-  const reply = read('JHN',4,17);
-  assert.deepEqual(reply.map(r=>r[0]),['Ryan','Sonia','Ryan']);
-  assert.equal(reply[1][1],'I have no husband.');
-  assert.match(reply[2][1],/^Jesus said unto her,/);
-  assert.match(read('JHN',4,9)[1][2],/100%,\+2st/);
-  assert.deepEqual(read('JHN',4,15).map(r=>r[0]),['Ryan','Sonia']);
-  assert.deepEqual(read('JHN',4,16).map(r=>r[0]),['Ryan']);
-  assert.equal(read('GEN',24,18)[1][1],'Drink, my lord:');
-  assert.equal(read('RUT',1,11)[1][1].split('?').length,3);
-  assert.deepEqual(read('LUK',1,46).map(r=>r[0]),['Ryan','Sonia']);
-  for (const v of [47,48]) assert.deepEqual(read('LUK',1,v).map(r=>r[0]),['Sonia']);
+    const ref = [book,chapter,verse,'p66'].join(':');
+    for (const voice of [RYAN_VOICE, RYAN_HD_VOICE]) {
+      const markup = buildSsml(text,voice,IPA_NAMES,ref);
+      assert.deepEqual([...markup.matchAll(/<voice name='([^']+)'/g)].map(m=>m[1]),[voice],ref);
+      assert.doesNotMatch(markup,/<prosody|<emphasis|<break/,ref);
+      assert.equal(markup,buildSsml(text,voice,IPA_NAMES),ref);
+    }
+  }
 });
 
 test('implied speakers, quoted replies and narrative returns use the verse context', () => {
@@ -328,7 +341,7 @@ test('implied speakers, quoted replies and narrative returns use the verse conte
   assert.doesNotMatch(lines('1KI',3,26),/the other said/);
 });
 
-test('Song of Solomon listening review preserves all 22 speaker decisions', () => {
+test('all 22 historically reviewed Song of Solomon verses now use Ryan', () => {
   const song = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/SNG.json', import.meta.url),'utf8'));
   const decisions = {
     female: '1:4 1:17 3:6 3:7 3:8 3:9 3:10 3:11 8:6 8:7 8:11 8:12',
@@ -341,25 +354,23 @@ test('Song of Solomon listening review preserves all 22 speaker decisions', () =
       const [chapter,verse] = ref.split(':').map(Number);
       const text = speechText(song[chapter-1].find(v=>v.n===verse).t).text;
       const ssml = buildSsml(text,'en-GB-RyanNeural',IPA_NAMES,'SNG:'+ref+':p66');
-      const voices = [...ssml.matchAll(/<voice name='en-GB-(\w+)Neural'>(.*?)<\/voice>/gs)];
-      assert.deepEqual(voices.map(v=>v[1]),role==='split' ? ['Ryan','Sonia','Ryan'] :
-        [role==='female' ? 'Sonia' : 'Ryan'],ref);
-      if (role==='split') assert.equal(voices[1][2].replace(/<[^>]+>/g,'').trim(),'What will ye see in the Shulamite?');
+      const voices = [...ssml.matchAll(/<voice name='([^']+)'/g)];
+      assert.deepEqual(voices.map(v=>v[1]),[RYAN_VOICE],ref+' '+role);
+      assert.doesNotMatch(ssml,/<prosody|<break|<emphasis/,ref);
+      assert.equal(ssml,buildSsml(text,RYAN_VOICE,IPA_NAMES),ref);
     }
   }
 });
 
-test('Eve speaks only her words, returning to the narrator for said she', () => {
+test('Eve and the narrator use the same Ryan voice without losing the intervening words', () => {
   const chapter = JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/GEN.json', import.meta.url),'utf8'))[3];
   for (const n of [1,25]) {
     const text = speechText(chapter[n-1].t).text;
-    const ssml = buildSsml(text,'en-GB-RyanNeural',IPA_NAMES,'GEN:4:'+n);
-    const parts = [...ssml.matchAll(/<voice name='en-GB-(\w+)Neural'>(.*?)<\/voice>/gs)];
-    assert.deepEqual(parts.map(m=>m[1]),n===1 ? ['Ryan','Sonia'] : ['Ryan','Sonia','Ryan','Sonia']);
-    assert.deepEqual(parts.slice(1).map(m=>m[2].replace(/<[^>]+>/g,'').trim()),n===1 ?
-      ['I have gotten a man from the Lord.'] :
-      ['For God,','said she,','hath appointed me another seed instead of Abel, whom Cain slew.']);
-    assert.doesNotMatch(ssml,/<break/);
+    const ssml = buildSsml(text,RYAN_VOICE,IPA_NAMES,'GEN:4:'+n);
+    assert.deepEqual([...ssml.matchAll(/<voice name='([^']+)'/g)].map(m=>m[1]),[RYAN_VOICE]);
+    assert.equal(ssml,buildSsml(text,RYAN_HD_VOICE,IPA_NAMES).replace(RYAN_HD_VOICE,RYAN_VOICE));
+    assert.doesNotMatch(ssml,/<prosody|<break|<emphasis/);
+    if (n===25) assert.match(ssml.replace(/<[^>]+>/g,''),/For God, said she, hath appointed/);
   }
 });
 

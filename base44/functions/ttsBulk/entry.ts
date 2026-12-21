@@ -16,7 +16,7 @@ import { secrets } from 'base44:runtime';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { clipName, clipUrl, loadClipRelease, uploadClip } from '../../shared/githubClips.ts';
 import { githubHeaders } from '../../shared/audioArchive.ts';
-import { buildSsml } from '../../shared/speechSsml.ts';
+import { buildSsml, isRyanVoice } from '../../shared/speechSsml.ts';
 import { recordingHoldCheck, heldRecordingResult } from '../../shared/recordingHold.ts';
 
 const ENGINE = 'azure';
@@ -275,6 +275,7 @@ export default async function (req) {
   // Owner-only batch voicing (plain Azure, no pronunciation overrides).
   const items = Array.isArray(body.items) ? body.items : [];
   if (!voice) return json({ error: 'no_voice' }, 400);
+  if (!isRyanVoice(voice)) return json({ error: 'ryan_only', detail: 'New Azure narration must use Ryan.' }, 400);
   if (!items.length) return json({ error: 'no_items' }, 400);
   if (items.length > MAX_ITEMS) return json({ error: 'too_many_items', max: MAX_ITEMS }, 400);
 

@@ -1,5 +1,4 @@
 // Pure SSML construction, shared by synthesis and the no-spend name audit.
-import { verseTone, TONE_VOICE, WOMAN_VOICE } from './verseTone.ts';
 import { splitPossessive, possessiveIpa, POSSESSIVE_ROOT_IPA } from './speechPossessives.ts';
 import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { LIVE_ADJECTIVE_IPA, LIVE_ADJECTIVE_SPOKEN } from './liveAdjectiveRepair.ts';
@@ -31,7 +30,14 @@ function ssmlBody(text: string, ipa: Record<string, string>, context = text, off
   return out + xmlEscape(text.slice(last));
 }
 
-export function buildSsml(text: string, voice: string, ipa: Record<string, string> = {}, ref = '') {
+// Ryan remains the sole Azure narration identity. Dragon HD and standard
+// Ryan are two supported variants of that voice; never choose by speaker.
+export const RYAN_VOICE = 'en-GB-RyanNeural';
+export const RYAN_HD_VOICE = 'en-GB-Ryan:DragonHDLatestNeural';
+export const isRyanVoice = (voice: string) => voice === RYAN_VOICE || voice === RYAN_HD_VOICE;
+
+export function buildSsml(text: string, voice: string, ipa: Record<string, string> = {}, _ref = '') {
+  if (!isRyanVoice(voice)) throw new Error('Only Ryan is enabled for Azure narration');
   const clean = text.replace(/[\u2018\u2019\u02BC]/g, "'");
   const key = clean.trim().toLowerCase();
   const stanza = Object.values(STANZA_PRONUNCIATIONS).find(entry => entry.spoken === key);
@@ -39,30 +45,7 @@ export function buildSsml(text: string, voice: string, ipa: Record<string, strin
   // separate syllable clips, and always the printed English name.
   const reading = stanza?.spokenIpa || stanza?.ipa;
   const pins = reading ? { ...ipa, [key]: reading.replace(/\u0361/g, '').replace(/ɹ/g, 'r') } : ipa;
-  // Resolve IPA against the complete verse even when a tone boundary falls
-  // between a word and the context used by its pronunciation rule.
-  let body = '', cursor = 0, current = '';
-  const render = (start: number, end: number) => ssmlBody(clean.slice(start, end), pins, clean, start);
-  function append(name: string, markup: string) {
-    if (!markup) return;
-    if (current !== name && markup.trim()) {
-      if (current) body += '</voice>';
-      const opening = `<voice name='${xmlEscape(name)}'>`;
-      body = current ? body + opening : opening + body;
-      current = name;
-    }
-    body += markup;
-  }
-  if (voice === TONE_VOICE) {
-    for (const {start, end, attributes, role} of verseTone(clean, ref)) {
-      append(voice, render(cursor, start));
-      const words = render(start, end);
-      append(role === 'woman' ? WOMAN_VOICE : voice,
-        attributes ? '<prosody ' + attributes + '>' + words + '</prosody>' : words);
-      cursor = end;
-    }
-  }
-  append(voice, render(cursor, clean.length));
-  if (!current) return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${body}</voice></speak>`;
-  return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'>${body}</voice></speak>`;
+  // Keep the complete verse for contextual IPA. No speaker-derived voice
+  // switching, pitch, rate, emphasis or extra pauses.
+  return `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'><voice name='${xmlEscape(voice)}'>${ssmlBody(clean, pins)}</voice></speak>`;
 }

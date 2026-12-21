@@ -1,76 +1,44 @@
-// Run with Node 22 --experimental-strip-types from the repository root.
-// Pass --csv for per-verse results on stdout. No synthesis or network access.
+// Legacy command name retained for CI compatibility. The 2026-12-21
+// Ryan-only policy supersedes active speaker/tone reviews. Historical
+// analyses and classifier remain preserved in repository history.
+// Run from repository root. No synthesis, network access or playback.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {BOOK_CODES} from '../base44/shared/bibleBookCodes.ts';
 import {speechText, IPA_NAMES} from '../base44/shared/speechText.ts';
-import {buildSsml} from '../base44/shared/speechSsml.ts';
-import {verseTone,TONE_VOICE,DIVINE_OPENINGS} from '../base44/shared/verseTone.ts';
-import {normalizeSpeechText} from '../base44/shared/normalizeSpeechText.ts';
+import {buildSsml, RYAN_VOICE, RYAN_HD_VOICE} from '../base44/shared/speechSsml.ts';
+
 const csv=process.argv.includes('--csv');
 const review=process.argv.includes('--review');
 const row=(...values)=>console.log(values.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(','));
-if(csv) row('Reference','Delivery cues','Review flags','Verse');
-const summary={books:0,verses:0,adjusted:0,questions:0,exclamations:0,multipleSentences:0,roles:{},cues:{},review:{},perBook:{}};
-const openings = new Set();
-// Examine both neighbours even across a chapter break. A review flag is
-// evidence for listening, never an automatic assignment based on style.
-const woman = /\b(?:she|her|women|woman|mother|daughter|wife|maid|sister|queen|wives|daughters|damsel|widow|handmaid|mistress|prophetess|Mary|Martha|Rachel|Sarah|Rebekah|Ruth|Naomi|Deborah|Leah|Hannah|Esther|Elisabeth|Jezebel|Abigail|Delilah|Bathsheba|Tamar|Rahab|Miriam|Hagar|Sarai|Zeresh|Michal|Huldah|Zipporah|Athaliah|Lydia|Sapphira)\b/i;
-const speech = /\b(?:saith|said|spake|answered|saying|cried|sang|speaketh|prayed|say|called)\b/i;
-const firstPerson = /\b(?:I|my|mine|we|our|me|us)\b/i;
+if(csv) row('Reference','Ryan voices verified','Verse');
+const summary={books:0,verses:0,ryanStandard:0,ryanHD:0,perBook:{}};
+const decodeXml = s => s.replace(/&(?:amp|lt|gt|quot|apos);/g,entity=>({
+  '&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'"
+})[entity]);
 
 for(const book of BOOK_CODES){
   const chapters=JSON.parse(readFileSync('ios/Watch/KJBWatch/bible/'+(book==='JUD'?'JDE':book)+'.json','utf8'));
   summary.books++;
-  const stats=summary.perBook[book]={verses:0,adjusted:0};
-  chapters.forEach((chapter,i)=>chapter.forEach(({n,t},index)=>{
-    if(chapter[index+1] && /^(?:¶ )?(?:(?:And|Then|Now) )?(?:the LORD(?: God)?|God|Jesus) (?:spake|said|answered|called)\b[^.!?]*\bsaying,$/i.test(t))
-      openings.add([book,i+1,chapter[index+1].n].join(':'));
+  const stats=summary.perBook[book]={verses:0};
+  chapters.forEach((chapter,i)=>chapter.forEach(({n,t})=>{
     const ref=[book,i+1,n].join(':');
-    const previous = chapter[index-1]?.t ?? chapters[i-1]?.at(-1)?.t ?? '';
-    const next = chapter[index+1]?.t ?? chapters[i+1]?.[0]?.t ?? '';
     const spoken=speechText(t).text;
-    const spans=verseTone(spoken,ref);
-    const ssml=buildSsml(spoken,TONE_VOICE,IPA_NAMES,ref);
-    const plain=buildSsml(spoken,'plain',IPA_NAMES).replace("name='plain'","name='"+TONE_VOICE+"'");
-    const stripVoices = s => s.replace(/<\/?voice\b[^>]*>/g,'');
-    assert.equal(ssml.includes('en-GB-SoniaNeural'),spans.some(s=>s.role==='woman'),ref);
-    const voiced = [...ssml.matchAll(/<voice name='en-GB-SoniaNeural'>(.*?)<\/voice>/gs)].map(m=>m[1].replace(/<[^>]+>/g,'').replaceAll('&apos;', "'").trim());
-    const expected = spans.filter(s=>s.role==='woman').map(s=>spoken.slice(s.start,s.end));
-    assert.equal(voiced.join(' ').trim(),expected.join(' ').trim(),ref);
-    const toneCount=spans.filter(s=>s.attributes).length;
-    assert.equal(stripVoices(ssml).replace(/<\/?prosody\b[^>]*>/g,''),stripVoices(plain),ref);
-    assert.equal(ssml.split('<prosody ').length-1,toneCount,ref);
-    assert.equal(ssml.split('</prosody>').length-1,toneCount,ref);
-    assert.equal(!!spans.length,!!verseTone(normalizeSpeechText(t),ref).length,ref);
-    summary.verses++;stats.verses++;
-    if(spans.length){summary.adjusted++;stats.adjusted++}
-    for(const mark of ['?','!'])assert.equal(spoken.split(mark).length,t.split(mark).length,ref);
-    if(t.includes('?')) summary.questions++;
-    if(t.includes('!')) summary.exclamations++;
-    const cues=[...new Set(spans.map(x=>x.cue))],flags=[];
-    if(spoken.split(/[.!?]+/).filter(s=>/[A-Za-z]/.test(s)).length>1)summary.multipleSentences++;
-    for(const role of new Set(spans.map(s=>s.role).filter(Boolean)))summary.roles[role]=(summary.roles[role]||0)+1;
-    for(const mark of spoken.matchAll(/[?!]/g)){
-      assert.ok(spans.some(s=>s.start<=mark.index && mark.index<s.end),ref+' unmarked punctuation');
+    const standard=buildSsml(spoken,RYAN_VOICE,IPA_NAMES,ref);
+    const hd=buildSsml(spoken,RYAN_HD_VOICE,IPA_NAMES,ref);
+    for(const [voice,ssml] of [[RYAN_VOICE,standard],[RYAN_HD_VOICE,hd]]) {
+      assert.deepEqual([...ssml.matchAll(/<voice name='([^']+)'/g)].map(m=>m[1]),[voice],ref);
+      assert.equal((ssml.match(/<\/voice>/g)||[]).length,1,ref);
+      assert.doesNotMatch(ssml,/<prosody|<break|<emphasis/,ref);
+      assert.equal(ssml,buildSsml(spoken,voice,IPA_NAMES),ref+' reference must not alter delivery');
+      assert.equal(decodeXml(ssml.replace(/<[^>]+>/g,'')),spoken.replace(/[\u2018\u2019\u02BC]/g,"'"),ref+' spoken words');
     }
-    if((t.match(/[?!]/g)||[]).length>1)flags.push('multiple questions or exclamations');
-    if(/\b(?:saith|said|saying|cried|answered|spake)\b/i.test(t)&&!spans.length)flags.push('possible speech change');
-    if(/[;:,]\]?\s*$/.test(t)&&chapter.at(-1).n!==n)flags.push('possible continuation');
-    if(/\b(?:weep|wept|rejoice|mourn|lament|sorrow|joy|anger|wrath|praise)\b/i.test(t))flags.push('emotion needs context');
-    for(const cue of cues)summary.cues[cue]=(summary.cues[cue]||0)+1;
-    if(!spans.some(s=>s.role==='woman')) {
-      if(woman.test(t) && speech.test(t)) flags.push('check female speaker or addressee');
-      if(firstPerson.test(t) && [previous,next].some(line=>woman.test(line) && speech.test(line)))
-        flags.push('check surrounding dialogue');
-    }
-    for(const flag of flags)summary.review[flag]=(summary.review[flag]||0)+1;
-    // Include every verse, even with zero cues, so listeners can find omissions.
-    if(review) console.log(JSON.stringify({ref,text:t,spoken,spans,flags,ssml}));
-    if(csv)row(ref,spans.map(s=>[s.start,s.end,s.role,s.cue].join(' ')).join(' / ')||'Natural',flags.join(' / '),t);
-
+    assert.equal(hd,standard.replace(RYAN_VOICE,RYAN_HD_VOICE),ref+' same IPA and text');
+    for(const mark of ['?','!']) assert.equal(spoken.split(mark).length,t.split(mark).length,ref);
+    summary.verses++;stats.verses++;summary.ryanStandard++;summary.ryanHD++;
+    if(review) console.log(JSON.stringify({ref,text:t,spoken,ssml:standard,hd}));
+    if(csv) row(ref,'standard and Dragon HD',t);
   }));
 }
-assert.deepEqual(DIVINE_OPENINGS,openings);
 assert.equal(summary.books,66);assert.equal(summary.verses,31102);
 if(!csv && !review)console.log(JSON.stringify(summary,null,2));
