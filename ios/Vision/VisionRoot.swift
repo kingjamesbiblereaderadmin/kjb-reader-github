@@ -32,7 +32,7 @@ struct VisionRoot: View {
 
     private func chooseBook(_ selected: BookInfo) {
         page = nil
-        openingBook = selected.abbr
+        openingBook = nil
         pauseForMenu()
         testament = nil
         testamentCarry = false
@@ -130,13 +130,7 @@ struct VisionRoot: View {
                 Group {
                     if page == nil {
                     Group {
-                    if let book, openingBook == book.abbr {
-                        VisionLoading(message: "Loading \(book.name) chapters…")
-                            .task(id: book.abbr) {
-                                await Task.yield()
-                                if !Task.isCancelled, openingBook == book.abbr { openingBook = nil }
-                            }
-                    } else if let book {
+                    if let book {
                         VisionChapterPicker(book: book, open: { picked in
                             place = picked
                             testament = nil
@@ -179,8 +173,8 @@ struct VisionRoot: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(.easeInOut(duration: 0.25), value: book?.abbr)
-                .animation(.easeInOut(duration: 0.25), value: testament)
+                .animation(nil, value: book?.abbr)
+                .animation(nil, value: testament)
                     .transition(.identity)
                     } else if let item = page {
                         VStack(spacing: 0) {
@@ -780,21 +774,21 @@ struct VisionSearchView: View {
                                 .onChange(of: wholeWords) { _, _ in rerun() }
                         }
                         .padding(.horizontal, 24)
-                        VisionSearchResults(search: search, submittedQuery: submittedQuery)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .opacity(keyboardVisible ? 0 : 1)
-                            .allowsHitTesting(!keyboardVisible)
-                            .accessibilityHidden(keyboardVisible)
-                            .overlay {
-                                if keyboardVisible {
-                                    GeometryReader { geometry in
-                                        VisionSearchKeyboard(draft: draft,
-                                                             submit: submitDraft,
-                                                             hide: { keyboardVisible = false },
-                                                             size: geometry.size)
-                                    }
+                        // Avoid laying out and observing a hidden results list
+                        // while its space is occupied by the in-app keyboard.
+                        Group {
+                            if keyboardVisible {
+                                GeometryReader { geometry in
+                                    VisionSearchKeyboard(draft: draft,
+                                                         submit: submitDraft,
+                                                         hide: { keyboardVisible = false },
+                                                         size: geometry.size)
                                 }
+                            } else {
+                                VisionSearchResults(search: search, submittedQuery: submittedQuery)
                             }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {
                     VisionLoading(message: "Loading…")
@@ -922,29 +916,35 @@ struct VisionTestamentView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 4)
             }
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
-                        Text(AttributedString.verse(line,
-                                                          size: 20 * ReaderType.scale(fontStep),
-                                                          face: face))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(speech.spoken == .frontLine(index)
-                                          ? Color.accentColor.opacity(0.28) : Color.clear)
-                            )
-                            .padding(.top, sectionGapBefore(index))
-                            .id(index)
+            GeometryReader { viewport in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(visibleLines.enumerated()), id: \.offset) { index, line in
+                            Text(AttributedString.verse(line,
+                                                              size: 20 * ReaderType.scale(fontStep),
+                                                              face: face))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(speech.spoken == .frontLine(index)
+                                              ? Color.accentColor.opacity(0.28) : Color.clear)
+                                )
+                                .padding(.top, sectionGapBefore(index))
+                                .id(index)
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 24)
+                    // Centre the entire printed block in the available reading
+                    // space, below the fixed player. If a larger app size or
+                    // smaller window needs more room, keep it fully scrollable.
+                    .frame(minHeight: max(0, viewport.size.height), alignment: .center)
                 }
-                .frame(maxWidth: .infinity)
-                .padding([.horizontal, .bottom], 24)
-                .padding(.top, 6)
+                .scrollIndicators(.visible)
             }
-            .scrollIndicators(.visible)
             .onChange(of: speech.spoken) { _, spoken in
                 guard !speech.paused, case .frontLine(let index) = spoken else { return }
                 proxy.scrollTo(index)
@@ -957,12 +957,12 @@ struct VisionTestamentView: View {
         .navigationTitle("Title Page")
         // Owner 2026-12-05: a page the reading was handed to speaks its own
         // lines, so each line lights and is followed as it is said.
-        .onAppear {
+        .task {
             guard carryOn else { return }
             carryDone()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                if !speech.active { read() }
-            }
+            await Task.yield()
+            guard !Task.isCancelled, !speech.active else { return }
+            read()
         }
         .onChange(of: menuOpen) { _, opened in
 
@@ -1406,7 +1406,7 @@ struct VisionReader: View {
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
-                .animation(.easeInOut(duration: 0.12), value: loadedChapterKey)
+                .animation(nil, value: loadedChapterKey)
                 .id(chapterKey)
             }
             .coordinateSpace(name: "page")
@@ -1483,14 +1483,14 @@ struct VisionReader: View {
             .overlay {
                 if isLoadingChapter || loadedChapterKey != chapterKey {
                     VisionLoading(message: "Loading \(store.reference(place.abbr, place.chapter))…")
-                        .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.12))))
+                        .transition(.identity)
                 } else if verses.isEmpty {
                     Text("Chapter text could not be loaded.")
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
-            .animation(.easeOut(duration: 0.12), value: isLoadingChapter)
+            .animation(nil, value: isLoadingChapter)
             .onChange(of: speech.spoken) { followSpeech(proxy) }
             .onChange(of: speech.playing) { _, playing in
                 // Resume can keep the same spoken cue after a manual scroll.
@@ -1754,7 +1754,7 @@ struct VisionGospelView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            LazyVStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(store.gospel.enumerated()), id: \.offset) { index, block in
                     if index > 0 { Divider() }
                     // Owner 2026-12-04: the supplied words stay italic.
