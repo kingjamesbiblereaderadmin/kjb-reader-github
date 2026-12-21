@@ -112,6 +112,8 @@ struct TVRoot: View {
     /// remote on the row that opened it.
     @State private var lastPage: TVPage?
     @State private var lastHomeFocus: TVFocus = .page(.gospel)
+    @State private var contentsReturnAnchor: TVContentsReturnAnchor?
+    @State private var contentsReturnRequest = 0
     /// Owner 2026-12-04: true when a title page is reading on into a chapter.
     @State private var autoPlayChapter = false
     /// Owner 2026-12-04: true when a title page is read on arrival, as after
@@ -130,6 +132,10 @@ struct TVRoot: View {
         let destination = target ?? .page(.gospel)
         lastHomeFocus = destination
         focus = destination
+        switch destination {
+        case .book, .page: contentsReturnRequest &+= 1
+        case .chapter, .menu: break
+        }
     }
 
     private func selectSidePage(_ item: TVPage?) {
@@ -145,11 +151,6 @@ struct TVRoot: View {
     private func closeSidePageToMenu() {
         selectSidePage(nil)
         land(lastPage.map { .page($0) })
-    }
-
-    private var homeDefaultFocus: TVFocus {
-        if sidePage != nil { return .page(lastPage ?? .gospel) }
-        return lastHomeFocus
     }
 
     private func showChapterMenu() {
@@ -179,7 +180,9 @@ struct TVRoot: View {
                 HStack(alignment: .top, spacing: 36) {
                     // Owner 2026-12-04: each column is its own focus section,
                     // so left and right always step between them.
-                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage, focus: $focus, open: { item in
+                    TVBookList(selected: book?.abbr, selectedPage: lastPage, activePage: sidePage,
+                                focus: $focus, returnAnchor: $contentsReturnAnchor,
+                                returnRequest: contentsReturnRequest, open: { item in
                         lastPage = item
                         lastHomeFocus = .page(item)
                         if case .testament = item {
@@ -255,7 +258,7 @@ struct TVRoot: View {
             .padding(.top, 20)
             // Gospel is the initial home focus; directional presses now move
             // through the visible menu rows and book list normally.
-            .defaultFocus($focus, homeDefaultFocus)
+            .defaultFocus($focus, lastHomeFocus)
             .navigationDestination(item: $searchPlace) { result in
                 TVReader(place: result, highlightVerse: result.verse, markTerm: searchTerm,
                          onMainMenu: {
@@ -312,7 +315,9 @@ struct TVRoot: View {
         }
         .onChange(of: focus) { previous, target in
             guard page == nil, open == nil, searchPlace == nil else { return }
-            if let target { lastHomeFocus = target }
+            // Default focus is an entry destination, not a binding to every
+            // remote movement. Updating it here makes tvOS re-evaluate and
+            // scroll the contents when the adjacent panel changes focus.
             guard sidePage == nil, let book else { return }
             switch previous {
             case .chapter?, .menu?: break
@@ -323,7 +328,7 @@ struct TVRoot: View {
             // book rather than whichever row is at the chapter button's height.
             switch target {
             case .book?, .page?:
-                if target != .book(book.abbr) { land(.book(book.abbr)) }
+                land(.book(book.abbr))
             default:
                 break
             }
@@ -335,6 +340,7 @@ struct TVRoot: View {
             if let previous, let book, previous.abbr == book.abbr, sidePage == nil {
                 selectedChapter = previous.chapter
                 land(.chapter(selectedChapter))
+                contentsReturnRequest &+= 1
             }
             skipTestamentPage = false
         }
@@ -370,6 +376,28 @@ private struct TVMenuHeaderTops: PreferenceKey {
     }
 }
 
+/// Store the clicked row's relative vertical location rather than its ID
+/// as a continuously bound scroll position. Restore only on explicit return.
+private struct TVContentsReturnAnchor {
+    let target: TVFocus
+    let fraction: CGFloat
+    let wasAtTop: Bool
+}
+
+private struct TVContentsRowFrames: PreferenceKey {
+    static var defaultValue: [TVFocus: CGRect] = [:]
+    static func reduce(value: inout [TVFocus: CGRect], nextValue: () -> [TVFocus: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, latest in latest })
+    }
+}
+
+// Geometry samples are not observable: scrolling must not invalidate every row.
+private final class TVContentsLayout {
+    var frames: [TVFocus: CGRect] = [:]
+    var viewportHeight: CGFloat = 0
+    var menuTop: CGFloat = 0
+}
+
 private struct TVBookList: View {
     @EnvironmentObject var store: BibleStore
     @Environment(\.readerScale) private var readerScale
@@ -377,9 +405,12 @@ private struct TVBookList: View {
     let selectedPage: TVPage?
     let activePage: TVPage?
     var focus: FocusState<TVFocus?>.Binding
+    @Binding var returnAnchor: TVContentsReturnAnchor?
+    let returnRequest: Int
     let open: (TVPage) -> Void
     let pick: (BookInfo) -> Void
     @State private var dockedHeader: TVMenuHeaderViewport.Docked?
+    @State private var layout = TVContentsLayout()
 
     var body: some View {
         // Keep the eager rows and native directional focus. The sticky
@@ -393,8 +424,9 @@ private struct TVBookList: View {
             let headerHeight = min(42, max(32, geometry.size.height * 0.041)) * readerScale
             let sectionGap = min(84, max(64, geometry.size.height * 0.065))
 
-            // Leave the mounted scroll view at its current offset. Binding a
-            // row ID here can realign it as focus moves among visible rows.
+            // Native focus still owns ordinary scrolling. The proxy is only
+            // used for an explicit return to the row that opened a page.
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: rowGap) {
                     measuredSectionHeader(.menu, height: headerHeight)
@@ -402,6 +434,7 @@ private struct TVBookList: View {
                         let isFocused = focus.wrappedValue == .page(item)
                         let isActive = isFocused || activePage == item
                         Button {
+                            remember(.page(item))
                             open(item)
                         } label: {
                             HStack(spacing: 8) {
@@ -432,6 +465,7 @@ private struct TVBookList: View {
                         .contentShape(Rectangle())
                         .focused(focus, equals: .page(item))
                         .id(TVFocus.page(item))
+                        .background(measureRow(.page(item)))
                         .buttonStyle(TVMenuRowStyle())
                         .focusEffectDisabled()
                     }
@@ -455,9 +489,52 @@ private struct TVBookList: View {
                 .padding(.horizontal, 8)
                 .padding(.top, 18)
                 .padding(.bottom, 40)
+                .id("tvContentsTop")
             }
             .coordinateSpace(name: "tvContentsScroll")
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                layout.viewportHeight = height
+            }
+            .onPreferenceChange(TVContentsRowFrames.self) { frames in
+                layout.frames = frames
+            }
+            .task(id: returnRequest) {
+                guard returnRequest > 0, let saved = returnAnchor,
+                      canRestore(saved) else { return }
+                // Wait for the returning panel and focus layout, then correct
+                // the offset once, without another focus assignment.
+                await Task.yield()
+                guard !Task.isCancelled, canRestore(saved) else { return }
+                var transaction = Transaction(animation: nil)
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    if saved.wasAtTop {
+                        proxy.scrollTo("tvContentsTop", anchor: .top)
+                    } else {
+                        proxy.scrollTo(saved.target, anchor: UnitPoint(x: 0.5, y: saved.fraction))
+                    }
+                }
+            }
+            .task(id: readerScale) {
+                // Resizing Settings also resizes the left column. Keep its
+                // last selected row in the same relative place while the
+                // remote remains on the fixed size controls.
+                guard activePage == .text, let saved = returnAnchor,
+                      saved.target == .page(.text) else { return }
+                await Task.yield()
+                guard !Task.isCancelled, activePage == .text else { return }
+                var transaction = Transaction(animation: nil)
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    if saved.wasAtTop {
+                        proxy.scrollTo("tvContentsTop", anchor: .top)
+                    } else {
+                        proxy.scrollTo(saved.target, anchor: UnitPoint(x: 0.5, y: saved.fraction))
+                    }
+                }
+            }
             .onPreferenceChange(TVMenuHeaderTops.self) { tops in
+                if let top = tops[.menu] { layout.menuTop = top }
                 let next = TVMenuHeaderViewport.docked(
                     tops: tops.mapValues { Double($0) },
                     height: Double(headerHeight + 30)
@@ -477,8 +554,33 @@ private struct TVBookList: View {
             .padding(.top, 12)
             .frame(maxHeight: .infinity)
             .scrollIndicators(.visible)
+            }
         }
         .frame(maxHeight: .infinity)
+    }
+
+    private func measureRow(_ target: TVFocus) -> some View {
+        GeometryReader { geometry in
+            Color.clear.preference(key: TVContentsRowFrames.self,
+                value: [target: geometry.frame(in: .named("tvContentsScroll"))])
+        }
+    }
+
+    private func canRestore(_ saved: TVContentsReturnAnchor) -> Bool {
+        if focus.wrappedValue == saved.target { return true }
+        // Returning from a reader focuses its chapter on the right, while
+        // the left column must still remember the selected book's position.
+        if case .chapter? = focus.wrappedValue, let selected {
+            return saved.target == .book(selected) && activePage == nil
+        }
+        return false
+    }
+
+    private func remember(_ target: TVFocus) {
+        guard let frame = layout.frames[target], layout.viewportHeight > frame.height else { return }
+        let fraction = min(1, max(0, frame.minY / (layout.viewportHeight - frame.height)))
+        returnAnchor = TVContentsReturnAnchor(target: target, fraction: fraction,
+                                            wasAtTop: layout.menuTop >= -1)
     }
 
     private func measuredSectionHeader(_ section: TVMenuSection, height: CGFloat) -> some View {
@@ -508,6 +610,7 @@ private struct TVBookList: View {
     private func titleRow(_ key: String, _ label: String, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
         let isFocused = focus.wrappedValue == .page(.testament(key))
         return Button {
+            remember(.page(.testament(key)))
             open(.testament(key))
         } label: {
             Label(label, systemImage: "book.closed")
@@ -530,6 +633,7 @@ private struct TVBookList: View {
         .contentShape(Rectangle())
         .focused(focus, equals: .page(.testament(key)))
         .id(TVFocus.page(.testament(key)))
+        .background(measureRow(.page(.testament(key))))
         .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
@@ -543,6 +647,7 @@ private struct TVBookList: View {
     private func row(_ b: BookInfo, rowHeight: CGFloat, verticalInset: CGFloat) -> some View {
         let isFocused = focus.wrappedValue == .book(b.abbr)
         return Button {
+            remember(.book(b.abbr))
             pick(b)
         } label: {
             HStack(spacing: 8) {
@@ -578,6 +683,7 @@ private struct TVBookList: View {
         .contentShape(Rectangle())
         .focused(focus, equals: .book(b.abbr))
         .id(TVFocus.book(b.abbr))
+        .background(measureRow(.book(b.abbr)))
         .buttonStyle(TVMenuRowStyle())
         .focusEffectDisabled()
     }
@@ -2147,20 +2253,28 @@ private struct TVTextSettingsView: View {
     @AppStorage(Pref.face) private var faceRaw = ""
     @FocusState private var focusedSample: Bool
     @FocusState private var focusedFontOption: String?
+    @FocusState private var focusedSize: Int?
 
     private var face: ReaderFont { ReaderFont(rawValue: faceRaw) ?? ReaderFont.saved }
 
     @EnvironmentObject var store: BibleStore
 
     private var sampleSize: CGFloat { 22 * readerScale }
+    private var controlScale: CGFloat { ReaderType.controlScale(readerScale) }
 
     var body: some View {
         // Owner 2026-12-05: Main Menu sits above the page in its own space, so
         // pressing up always finds it and pressing down enters the page and
         // scrolls it, with no text passing under the button.
         VStack(alignment: .leading, spacing: 0) {
-TVSidePageHeader(title: TVPage.text.title, icon: TVPage.text.icon, close: close)
-ScrollView {
+            TVSidePageHeader(title: TVPage.text.title, icon: TVPage.text.icon, close: close)
+            // App size belongs to the fixed chrome: the preview and typeface
+            // cards may grow, but the focused controls never scroll or clip.
+            sizeControls
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+            ScrollViewReader { proxy in
+            ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("PLAYBACK").kjbFont(17, bold: true).tracking(1.5)
@@ -2190,42 +2304,9 @@ ScrollView {
                 .focusEffectDisabled()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .center, spacing: 12) {
-                        Text("TYPEFACE")
-                            .kjbFont(17, bold: true)
-                            .tracking(1.5)
-                        Spacer(minLength: 12)
-                        HStack(alignment: .center, spacing: 14) {
-                            Button {
-                                changeSize(-1)
-                            } label: {
-                                Image(systemName: "textformat.size.smaller")
-                                    .tvSymbolFont(22)
-                                    .frame(width: 44 * max(1, readerScale), height: 40 * max(1, readerScale))
-                                    .contentShape(Rectangle())
-                            }
-                            .disabled(fontStep <= -2)
-                            .accessibilityLabel("Decrease app size")
-                            Text("App size \(min(9, max(1, fontStep + 3))) of 9")
-                                .kjbFont(15, bold: true)
-                                .monospacedDigit()
-                                .foregroundStyle(.primary)
-                                .fixedSize()
-                                .accessibilityLabel("App size \(min(9, max(1, fontStep + 3))) of 9")
-                            Button {
-                                changeSize(1)
-                            } label: {
-                                Image(systemName: "textformat.size.larger")
-                                    .tvSymbolFont(22)
-                                    .frame(width: 44 * max(1, readerScale), height: 40 * max(1, readerScale))
-                                    .contentShape(Rectangle())
-                            }
-                            .disabled(fontStep >= 6)
-                            .saturation(fontStep >= 6 ? 0 : 1)
-                            .opacity(fontStep >= 6 ? 0.45 : 1)
-                            .accessibilityLabel("Increase app size")
-                        }
-                    }
+                    Text("TYPEFACE")
+                        .kjbFont(17, bold: true)
+                        .tracking(1.5)
 
                     LazyVGrid(
                         columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2),
@@ -2262,6 +2343,7 @@ ScrollView {
                             .buttonStyle(TVMenuRowStyle())
                             .foregroundStyle(isFocused ? Color.black : Color.primary)
                             .focused($focusedFontOption, equals: option.rawValue)
+                            .id("tv-typeface-\(option.rawValue)")
                             .focusEffectDisabled()
                         }
                     }
@@ -2269,11 +2351,25 @@ ScrollView {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
+                .id("tv-settings-typeface")
             }
             .padding(24)
         }
-        .padding(.top, 20)
-}
+        .padding(.top, 8)
+        .onChange(of: fontStep) { _, _ in
+            guard focusedSize != nil else { return }
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { proxy.scrollTo("tv-settings-typeface", anchor: .top) }
+        }
+        .onChange(of: faceRaw) { _, newFace in
+            guard focusedFontOption == newFace else { return }
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { proxy.scrollTo("tv-typeface-\(newFace)", anchor: .center) }
+        }
+            }
+        }
         .padding(.horizontal, 24)
         .padding(.top, 12)
         // Owner 2026-12-05: the scroll bar stays on screen in every list and page,
@@ -2282,8 +2378,48 @@ ScrollView {
         .navigationTitle("")
     }
 
+    private var sizeControls: some View {
+        HStack(spacing: 14) {
+            Button { changeSize(-1) } label: {
+                Image(systemName: "textformat.size.smaller")
+                    .tvSymbolFont(22)
+                    .frame(width: 44 * controlScale, height: 40 * controlScale)
+                    .contentShape(Rectangle())
+            }
+            .focused($focusedSize, equals: -1)
+            .disabled(fontStep <= -2)
+            .accessibilityLabel("Decrease app size")
+            Text("App size \(min(9, max(1, fontStep + 3))) of 9")
+                .kjbFont(15, bold: true)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+                .layoutPriority(1)
+            Button { changeSize(1) } label: {
+                Image(systemName: "textformat.size.larger")
+                    .tvSymbolFont(22)
+                    .frame(width: 44 * controlScale, height: 40 * controlScale)
+                    .contentShape(Rectangle())
+            }
+            .focused($focusedSize, equals: 1)
+            .disabled(fontStep >= 6)
+            .accessibilityLabel("Increase app size")
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     private func changeSize(_ step: Int) {
-        fontStep = min(6, max(-2, fontStep + step))
+        let next = min(6, max(-2, fontStep + step))
+        guard next != fontStep else { return }
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            // At the limit keep focus within the fixed size row.
+            if next == -2 { focusedSize = 1 }
+            if next == 6 { focusedSize = -1 }
+            fontStep = next
+        }
     }
 }
 
