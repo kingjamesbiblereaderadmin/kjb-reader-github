@@ -1,30 +1,39 @@
-name: Apple TV — Build and Package Xcode Project
+name: Build tvOS app — ASC upload only
 
+# Builds the tvOS app from ios/TV/project.yml.
+#
+# tvOS lives on the MAIN App Store Connect record (6813352869) as its own
+# platform, so the build carries that record's bundle id
+# (com.kingjamesbiblereader.twa) and uploads to the same app id as iOS and
+# macOS. Its version record is 1.0, so the marketing version defaults to 1.0 and
+# only the build number moves.
 on:
   push:
-    branches: [main]
+    branches: [release/tvos-upload-20261221-e8ade414]
     paths:
-      - 'ios/TV/**'
-      - 'ios/Watch/**'
-      - 'ios/SharedFonts/**'
-      - 'scripts/make-tv-icon.py'
-      - 'scripts/test-tv-menu-header.swift'
       - '.github/workflows/build-tvos.yml'
-  workflow_dispatch:
 
-# Supersede automatic builds on the same branch without cancelling manual releases.
 concurrency:
-  group: kjb-tvos-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: kjb-tvos-release-upload
+  cancel-in-progress: false
 
 jobs:
-  build-apple-tv:
-    name: Build Apple TV app (tvOS Simulator)
-    # Use the Intel macOS pool to avoid the recurring ARM hosted-runner
-    # provisioning failures that cancel jobs before any build step starts.
-    runs-on: macos-15-intel
+  tvos:
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
+
+      - name: Select Xcode 27.0 (GM)
+        # App Store Connect refuses a tvOS/visionOS build made with an older SDK:
+        # "This app was built with the tvOS 18.5 SDK. tvOS apps must be built with
+        # the tvOS 26 SDK or later." The hosted macos-15 image only carries 18.5,
+        # so these jobs run on the same Xcode 27 machine the main app uses.
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.0"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
       - name: Test Psalm 119 stanza viewport
         run: |
@@ -36,82 +45,179 @@ jobs:
           swiftc ios/TV/TVMenuHeaderViewport.swift scripts/test-tv-menu-header.swift -o "$RUNNER_TEMP/tv-menu-test"
           "$RUNNER_TEMP/tv-menu-test"
 
-      - name: Verify pinned p10 pronunciation bundles
+      - name: Verify pinned pronunciation bundles
         run: python3 scripts/build-pronunciation-bundle.py --check
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Apple TV artwork
+      - name: Generate current Apple TV artwork
         run: |
           set -euo pipefail
-          python3 -m venv "$RUNNER_TEMP/tv-artwork-venv"
-          source "$RUNNER_TEMP/tv-artwork-venv/bin/activate"
-          python -m pip install --upgrade pip Pillow
+          python3 -m venv "$RUNNER_TEMP/tv-release-venv"
+          source "$RUNNER_TEMP/tv-release-venv/bin/activate"
+          python -m pip install --quiet Pillow pyjwt requests cryptography
           python scripts/make-tv-icon.py
 
-      - name: Generate Apple TV Xcode project
+      - name: Resolve collision-free ASC version and build
+        id: ver
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
-          stage="KJB-Reader-TV-Xcode"
-          rm -rf "$stage" "$stage.zip"
-          mkdir -p "$stage/ios"
-          cp -RL ios/TV "$stage/ios/TV"
-          cp -RL ios/Watch "$stage/ios/Watch"
-          cp -RL ios/SharedFonts "$stage/ios/SharedFonts"
-          rm -rf "$stage"/ios/*/build
-          ( cd "$stage/ios/TV" && xcodegen generate )
+          source "$RUNNER_TEMP/tv-release-venv/bin/activate"
+          BUILD=$(python scripts/asc-next-build.py)
+          # Reuse the repository version resolver with TV_OS enabled, on the
+          # runner only. Do not rename or create any App Store version record.
+          python -c 'import sys; from pathlib import Path; s=Path("scripts/asc-next-version.py").read_text(); old="choices=[\"IOS\", \"MAC_OS\", \"all\"]"; assert old in s; Path(sys.argv[1]).write_text(s.replace(old, "choices=[\"IOS\", \"MAC_OS\", \"TV_OS\", \"all\"]"))' "$RUNNER_TEMP/asc-next-tv-version.py"
+          V=$(python "$RUNNER_TEMP/asc-next-tv-version.py" --app 6813352869 --platform TV_OS --requested 1.0)
+          echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tvOS app $V (build $BUILD)"
 
-      - name: Compile Apple TV app for tvOS Simulator
+      - name: Generate project
+        run: cd ios/TV && xcodegen generate
+
+      - name: Write App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
         run: |
           set -euo pipefail
-          if ! xcodebuild \
-            -project "KJB-Reader-TV-Xcode/ios/TV/KJBTV.xcodeproj" \
-            -scheme KJBTV \
-            -configuration Debug \
-            -destination 'generic/platform=tvOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/KJBTVDerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            build > "$RUNNER_TEMP/tv-build.log" 2>&1; then
-            tail -n 160 "$RUNNER_TEMP/tv-build.log"
-            exit 1
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          # The secret may be the PEM itself or base64 of it; writing the base64
+          # straight to disk is what made xcodebuild fail with
+          # CryptoKitASN1Error.invalidPEMDocument.
+          if printf '%s' "$ASC_KEY_P8" | head -c 5 | grep -q 'BEGIN'; then
+            printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 -d > "$KEY"
+            printf '\n' >> "$KEY"
           fi
-          tail -n 40 "$RUNNER_TEMP/tv-build.log"
+          chmod 600 "$KEY"
+          echo "ASC authentication key written"
 
-      - name: Package Xcode project
-        if: success()
+      - name: Build (unsigned) and assemble xcarchive
+        # Development signing cannot work here: the account has no registered
+        # devices, so automatic signing asks Apple for a development profile and
+        # fails with "Your team has no devices from which to generate a
+        # provisioning profile". Build unsigned, assemble the archive by hand,
+        # and let -exportArchive sign it with an Apple Distribution certificate
+        # and an App Store profile, which is what the main app does.
         run: |
           set -euo pipefail
-          stage="KJB-Reader-TV-Xcode"
-          cat > "$stage/README.txt" <<'TXT'
-          KJB Reader for Apple TV - Xcode project
+          xcodebuild -project ios/TV/KJBTV.xcodeproj -scheme KJBTV \
+            -configuration Release -sdk appletvos \
+            -destination 'generic/platform=tvOS' \
+            -derivedDataPath build/kjbtv-derived \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          APP=build/kjbtv-derived/Build/Products/Release-appletvos/KJBTV.app
+          [ -d "$APP" ] || { echo "no KJBTV.app produced"; find build -name 'KJBTV.app' | head; exit 1; }
+          VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
+          BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+          mkdir -p build/KJBTV.xcarchive/Products/Applications
+          cp -R "$APP" build/KJBTV.xcarchive/Products/Applications/
+          ARC=build/KJBTV.xcarchive/Products/Applications/KJBTV.app
+          codesign --force --sign - "$ARC"
+          cat > build/KJBTV.xcarchive/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>ApplicationProperties</key>
+            <dict>
+              <key>ApplicationPath</key><string>Applications/KJBTV.app</string>
+              <key>CFBundleIdentifier</key><string>com.kingjamesbiblereader.twa</string>
+              <key>CFBundleShortVersionString</key><string>$VER</string>
+              <key>CFBundleVersion</key><string>$BUILD</string>
+              <key>SigningIdentity</key><string></string>
+              <key>Team</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            </dict>
+            <key>ArchiveVersion</key><integer>2</integer>
+            <key>CreationDate</key><date>$(date -u +%Y-%m-%dT%H:%M:%SZ)</date>
+            <key>Name</key><string>KJBTV</string>
+            <key>SchemeName</key><string>KJBTV</string>
+            <key>Project</key><dict><key>Name</key><string>KJBTV</string></dict>
+          </dict>
+          </plist>
+          EOF
+          find build/KJBTV.xcarchive -maxdepth 3
 
-          This project has passed the tvOS Simulator build in GitHub Actions.
-          1. Unzip this folder somewhere permanent.
-          2. Open ios/TV/KJBTV.xcodeproj in Xcode on your Mac.
-          3. Select the KJBTV scheme, choose your Apple TV destination,
-             then build or run. Set your development team under Signing & Capabilities.
+      - name: Verify the archive is a tvOS app with the record's bundle id
+        run: |
+          set -euo pipefail
+          APP=$(find build/KJBTV.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "no .app in the archive"; exit 1; }
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          echo "bundle=$BUNDLE build=$BUILD"
+          [ "$BUNDLE" = "com.kingjamesbiblereader.twa" ] || { echo "bundle id must match the ASC record"; exit 1; }
+          [ "$BUILD" = "$BUILD_NUMBER" ] || { echo "build number mismatch"; exit 1; }
+          grep -q '<string>tvOS</string>\|<string>tvos</string>' "$APP/Info.plist" \
+            || echo "note: platform key not spelled out in Info.plist; the SDK stamps it"
 
-          Keep ios/TV, ios/Watch and ios/SharedFonts together; the TV project
-          compiles shared Bible data and speech sources from ios/Watch.
-          TXT
-          ditto -c -k --sequesterRsrc --keepParent "$stage" "$stage.zip"
-          ls -lh "$stage.zip"
+      - name: Show what the bundle actually carries
+        run: |
+          # Diagnostics must never fail the job: GitHub runs this as bash -e, and
+          # a missing key or file here used to abort the step before the upload.
+          set +e
+          APP=build/KJBTV.xcarchive/Products/Applications/KJBTV.app
+          echo "--- bundle contents:"; ls -la "$APP"
+          echo "--- asset catalog:"; ls -la "$APP/Assets.car" 2>&1
+          echo "--- icons in Info.plist:"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons' "$APP/Info.plist" 2>&1
+          /usr/libexec/PlistBuddy -c 'Print :TVTopShelfImage' "$APP/Info.plist" 2>&1
+          echo "--- assetutil summary:"
+          xcrun --sdk appletvos assetutil --info "$APP/Assets.car" 2>&1 | grep -i -m 8 'Name\|Icon' || true
 
-      - name: Upload compiled Xcode project
-        if: success()
+      - name: Export ipa
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          cat > build/exportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/KJBTV.xcarchive \
+            -exportOptionsPlist build/exportOptions.plist -exportPath build/tv-export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > /tmp/xcode-export.log 2>&1 || {
+              grep -E "error" /tmp/xcode-export.log | head -20
+              tail -30 /tmp/xcode-export.log
+              exit 1
+            }
+          ls -la build/tv-export
+
+      - name: Upload archive (opens in Xcode, runs in the simulator)
         uses: actions/upload-artifact@v4
         with:
-          name: KJB-Reader-TV-Xcode
-          path: KJB-Reader-TV-Xcode.zip
+          name: KJBTV-xcarchive
+          path: build/KJBTV.xcarchive
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Apple TV build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: KJB-Reader-TV-Build-Log
-          path: ${{ runner.temp }}/tv-build.log
-          if-no-files-found: ignore
-          retention-days: 14
+      - name: Upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          IPA=$(find build/tv-export -name '*.ipa' | head -1)
+          [ -n "$IPA" ] || { echo "no ipa exported"; exit 1; }
+          xcrun altool --upload-app -f "$IPA" -t appletvos \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+
