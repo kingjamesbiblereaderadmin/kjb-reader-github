@@ -261,6 +261,9 @@ struct ReaderView: View {
     /// Manual top command; kept separate from verse-follow requests so it
     /// cannot interfere with stanza tracking or narration auto-scroll.
     @State private var jumpToTopRequest = 0
+    @State private var jumpingPsalmTop = false
+    @State private var frozenJumpStanza: String?
+    @State private var jumpScrollSettled = false
     @State private var showingReaderActions = false
     /// Invalidates completion callbacks when manual navigation cancels narration.
     @State private var narrationGeneration = 0
@@ -726,6 +729,10 @@ struct ReaderView: View {
         geometry.rowTops = tops
         let candidate = crossing?.number ?? visible?.number
         if candidate != topVerse { topVerse = candidate }
+        if jumpingPsalmTop {
+            finishPsalmTopIfAnchored()
+            return
+        }
         updateStanzaHeadingVisibility()
     }
 
@@ -743,6 +750,7 @@ struct ReaderView: View {
     }
 
     private var stripStanza: String? {
+        if jumpingPsalmTop { return frozenJumpStanza }
         if speech.playing, let n = promotingStanza {
             return verses.first { $0.n == n }?.h
         }
@@ -750,6 +758,7 @@ struct ReaderView: View {
     }
 
     private func finishStanzaPromotion() {
+        guard !jumpingPsalmTop else { return }
         guard let n = promotingStanza, topVerse == n,
               let bottom = geometry.stanzaBottoms[n], bottom <= 0 else { return }
         promotingStanza = nil
@@ -759,6 +768,10 @@ struct ReaderView: View {
     /// Until row geometry arrives, treat it as visible to avoid a duplicate
     /// strip label during the first render.
     private func updateStanzaHeadingVisibility() {
+        guard !jumpingPsalmTop else {
+            finishPsalmTopIfAnchored()
+            return
+        }
         let visible: Bool
         if let headingVerse = currentStanzaVerse {
             if let bottom = geometry.stanzaBottoms[headingVerse.n] {
@@ -770,6 +783,29 @@ struct ReaderView: View {
             visible = true
         }
         if currentStanzaHeadingVisible != visible { currentStanzaHeadingVisible = visible }
+    }
+
+    /// The strip stays unchanged throughout the explicit jump; only reveal
+    /// ALEPH when verse 1 is actually at the top and its printed name is above it.
+    private func finishPsalmTopIfAnchored() {
+        guard jumpingPsalmTop, jumpScrollSettled,
+              let first = verses.first, first.h != nil, topVerse == first.n,
+              let bottom = geometry.stanzaBottoms[first.n], bottom <= 0,
+              let top = geometry.rowTops[first.n], top <= 4,
+              top + (geometry.rowHeights[first.n] ?? 0) > 0 else { return }
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            currentStanzaHeadingVisible = false
+            promotingStanza = nil
+            clearPsalmTopJump()
+        }
+    }
+
+    private func clearPsalmTopJump() {
+        jumpingPsalmTop = false
+        frozenJumpStanza = nil
+        jumpScrollSettled = false
     }
 
     /// The testament title page: read it, or carry on into its first chapter.
@@ -1164,6 +1200,8 @@ struct ReaderView: View {
                 followRequest &+= 1
             }
             .onChange(of: followRequest) { _ in
+                clearPsalmTopJump()
+                updateStanzaHeadingVisibility()
                 // A Play press is an explicit reposition request. On Watch,
                 // animated scrolls queue behind one another and feel very slow;
                 // use a single immediate alignment, then one short layout settle.
@@ -1333,8 +1371,51 @@ struct ReaderView: View {
                 }
             }
             .onChange(of: jumpToTopRequest) { _ in
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    proxy.scrollTo(0, anchor: .top)
+                guard testamentPage == nil else { return }
+                guard place.abbr == "PSA", place.chapter == 119,
+                      let first = verses.first, first.h != nil else {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        proxy.scrollTo(0, anchor: .top)
+                    }
+                    return
+                }
+                let request = jumpToTopRequest
+                let landing = place
+                let previous = stripStanza
+                var transaction = Transaction(animation: nil)
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    frozenJumpStanza = previous
+                    jumpingPsalmTop = true
+                    jumpScrollSettled = false
+                    promotingStanza = nil
+                }
+                withAnimation(.easeInOut(duration: 0.3), completionCriteria: .removed) {
+                    proxy.scrollTo("verse-text-\(first.n)", anchor: .top)
+                } completion: {
+                    guard jumpingPsalmTop, place == landing, jumpToTopRequest == request else { return }
+                    jumpScrollSettled = true
+                    finishPsalmTopIfAnchored()
+                    if jumpingPsalmTop {
+                        // Retry once after SwiftUI's final geometry pass if the
+                        // nested verse target was not fully aligned.
+                        withTransaction(transaction) {
+                            proxy.scrollTo("verse-text-\(first.n)", anchor: .top)
+                        }
+                    }
+                }
+            }
+            .task(id: jumpingPsalmTop ? jumpToTopRequest : nil) {
+                guard jumpingPsalmTop else { return }
+                // Do not strand the strip if a Crown gesture interrupts the
+                // native animation or the reader disappears before layout.
+                let request = jumpToTopRequest
+                do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
+                guard !Task.isCancelled, jumpingPsalmTop, request == jumpToTopRequest else { return }
+                finishPsalmTopIfAnchored()
+                if jumpingPsalmTop {
+                    clearPsalmTopJump()
+                    updateStanzaHeadingVisibility()
                 }
             }
             // When a stanza name moves into the fixed strip, the following
@@ -1768,6 +1849,7 @@ struct ReaderView: View {
     /// changes chapter or leaves the reader. Pause/resume deliberately does
     /// not call this, so the current stanza remains stable while paused.
     private func resetStanzaTracking() {
+        clearPsalmTopJump()
         promotingStanza = nil
         topVerse = nil
         currentStanzaHeadingVisible = true
