@@ -916,7 +916,7 @@ jobs:
         id: uploadmode
         run: |
           MODE="$(head -1 .github/asc-upload-mode 2>/dev/null | tr -d '[:space:]')"
-          DISPATCH="${{ 'skip' }}"
+          DISPATCH="${{ 'upload' }}"
           if [ "$DISPATCH" = "upload" ] || [ "$DISPATCH" = "skip" ]; then
             MODE="$DISPATCH"
           fi
