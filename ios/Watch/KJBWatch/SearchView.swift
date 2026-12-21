@@ -13,6 +13,9 @@ struct SearchView: View {
     @State private var busy = false
     @State private var busyRun = 0
     @State private var keyboardSearch = false
+    @FocusState private var editingQuery: Bool
+    @State private var submittedQuery = ""
+    @State private var editorOpen = false
     @State private var pinned = false
     @State private var query = ""
     // Owner 2026-12-04: the term is kept, so the reader marks it too.
@@ -22,6 +25,7 @@ struct SearchView: View {
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var loading: Bool { busy || model.searching }
     private var showCount: Bool { model.searched && !loading }
 
@@ -34,7 +38,7 @@ struct SearchView: View {
 
     private var searchStatus: some View {
         VStack(spacing: 4) {
-            if loading || keyboardSearch {
+            if loading || keyboardSearch || editorOpen {
                 ProgressView().controlSize(.small).tint(Color.orange)
                 Text("Searching…").multilineTextAlignment(.center)
             } else {
@@ -86,12 +90,31 @@ struct SearchView: View {
                             withoutMotion { keyboardSearch = false }
                         }
                 }
-                if keyboardSearch {
-                    searchStatus
-                        .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .transition(.identity)
+                // Keep the panel mounted so submission only changes visibility.
+                // A cancelled editor never sets keyboardSearch or starts a search.
+                ZStack {
+                    Color.black.ignoresSafeArea()
+                    if keyboardSearch || editorOpen {
+                        searchStatus
+                            .padding(.horizontal, 8)
+                            .opacity(keyboardSearch ? 1 : 0)
+                            .transition(.identity)
+                    }
                 }
+                .opacity(keyboardSearch || editorOpen ? 1 : 0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(!keyboardSearch)
+                .transaction { $0.animation = nil }
+            }
+            .onChange(of: editingQuery) { _, focused in
+                if focused { withoutMotion { editorOpen = true } }
+            }
+            .task(id: editingQuery) {
+                guard !editingQuery, editorOpen else { return }
+                // Let a submit delivered with focus loss take ownership first.
+                await Task.yield()
+                guard !Task.isCancelled, !editingQuery, editorOpen else { return }
+                withoutMotion { editorOpen = false }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -125,9 +148,17 @@ struct SearchView: View {
             List {
                 TextField("Search the Bible", text: $query)
                     .id("pageTop")
+                    .focused($editingQuery)
                     .submitLabel(.search)
                     .onSubmit {
                         withoutMotion {
+                            editorOpen = false
+                            guard !trimmedQuery.isEmpty else {
+                                query = submittedQuery
+                                return
+                            }
+                            submittedQuery = trimmedQuery
+                            query = submittedQuery
                             run(fromKeyboard: true)
                         }
                     }
@@ -181,7 +212,7 @@ struct SearchView: View {
                             // so the word itself is never cut off.
                             // Owner 2026-12-04: the result wraps to its whole
                             // length, so no part of the verse is clipped.
-                            Text(AttributedString.marked(hit.text, query))
+                            Text(AttributedString.marked(hit.text, submittedQuery))
                                 .kjbFont(11)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -205,7 +236,8 @@ struct SearchView: View {
 
     private func run(fromKeyboard: Bool = false) {
         keyboardSearch = fromKeyboard
-        lastSearch = query
+        let term = submittedQuery
+        lastSearch = term
         pinned = fromKeyboard
         busyRun += 1
         let thisRun = busyRun
@@ -216,7 +248,7 @@ struct SearchView: View {
         Task { @MainActor in
             await Task.yield()
             guard thisRun == busyRun else { return }
-            model.run(query, books: store.books, front: store.front,
+            model.run(term, books: store.books, front: store.front,
                       wholeWords: wholeWords, scope: scope)
             // Keep the indicator visible briefly even when cached results
             // return almost immediately.
@@ -228,7 +260,7 @@ struct SearchView: View {
     /// A change of option searches again, so the list matches the options
     /// without the reader having to type the words a second time.
     private func rerun() {
-        guard !query.isEmpty else { return }
+        guard !submittedQuery.isEmpty else { return }
         run()
     }
 }

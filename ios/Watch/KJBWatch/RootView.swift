@@ -131,6 +131,43 @@ struct WatchPressStyle: ButtonStyle {
     }
 }
 
+/// Keep the release visible even when the destination opens without animation.
+private struct HomeCardButton<Label: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var activated = false
+    @State private var compressed = false
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button {
+            guard !activated else { return }
+            compressed = true
+            activated = true
+        } label: {
+            label()
+                .scaleEffect(compressed && !reduceMotion ? 0.92 : 1)
+                .opacity(compressed ? 0.65 : 1)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(WatchPressStyle())
+        .task(id: activated) {
+            guard activated else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(25))
+                withAnimation(.easeOut(duration: 0.055)) { compressed = false }
+                try await Task.sleep(for: .milliseconds(55))
+            } catch { return }
+            activated = false
+            action()
+        }
+        .onDisappear {
+            compressed = false
+            activated = false
+        }
+    }
+}
+
 struct RootView: View {
     @Environment(\.readerScale) private var readerScale
     private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
@@ -162,15 +199,14 @@ struct RootView: View {
                     tileGrid
                         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                         .listRowBackground(Color.clear)
-                    Button { nav.openFromHome(Route.about) } label: {
+                    HomeCardButton { nav.openFromHome(Route.about) } label: {
                         Label(Route.about.title, systemImage: Route.about.icon)
                             .kjbFont(10)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                     }
-                    .buttonStyle(WatchPressStyle())
-                .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
+                    .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
                 }
             }
@@ -238,7 +274,7 @@ struct RootView: View {
     /// The one thing a reader usually wants: carry on where they left off.
     private var continueCard: some View {
         Group {
-            Button {
+            HomeCardButton {
                 // The card displays a chapter, so its destination must be
                 // that same chapter, never a previously visited title page.
                 if !lastTitlePage.isEmpty { lastTitlePage = "" }
@@ -249,7 +285,6 @@ struct RootView: View {
                 continueCardLabel
             }
         }
-        .buttonStyle(WatchPressStyle())
         .tint(.yellow)
     }
 
@@ -313,12 +348,11 @@ struct RootView: View {
     private var tileGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6 * uiScale), GridItem(.flexible(), spacing: 6 * uiScale)], spacing: 6 * uiScale) {
             ForEach(tiles, id: \.self) { route in
-                Button {
+                HomeCardButton {
                     nav.openFromHome(route)
                 } label: {
                     tileLabel(route)
                 }
-                .buttonStyle(WatchPressStyle())
             }
         }
     }
