@@ -1,38 +1,15 @@
 import SwiftUI
-import WatchKit
-import CoreText
 
 /// Use SwiftUI's native search interface (and Apple's own watch keyboard)
 /// rather than presenting a TextField editor from a row inside the List.
 struct SearchView: View {
-    @Environment(\.readerScale) private var readerScale
-    @ScaledMetric(relativeTo: .body) private var promptBaseSize: CGFloat = 16
     @State private var query = ""
     @State private var submittedQuery = ""
     @State private var requestID = 0
 
-    // Measure the native system font rather than truncating the prompt by
-    // character count. Reserve room for the system search icon, input
-    // affordances, list margins and a small safety inset.
-    private var searchPrompt: String {
-        let available = max(0, WKInterfaceDevice.current().screenBounds.width
-                            - 64 * max(1, readerScale) - 6)
-        let pointSize = max(13, promptBaseSize * readerScale)
-        let font = CTFontCreateUIFontForLanguage(.system, pointSize, nil)
-            ?? CTFontCreateWithName("Helvetica" as CFString, pointSize, nil)
-        let fontKey = NSAttributedString.Key(rawValue: kCTFontAttributeName as String)
-        for candidate in ["Search the Bible", "Search Bible", "Search"] {
-            let text = NSAttributedString(string: candidate, attributes: [fontKey: font])
-            let line = CTLineCreateWithAttributedString(text as CFAttributedString)
-            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-            if ceil(width) <= available { return candidate }
-        }
-        return "Search"
-    }
-
     var body: some View {
         WatchSearchResults(query: $query, submittedQuery: submittedQuery, requestID: requestID)
-            .searchable(text: $query, placement: .automatic, prompt: searchPrompt)
+            .searchable(text: $query, placement: .automatic, prompt: "Search")
             .onSubmit(of: .search) {
                 let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !term.isEmpty else { return }
@@ -109,26 +86,29 @@ private struct WatchSearchResults: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ZStack {
-                resultsList
-                    .accessibilityHidden(keyboardSearch)
-                    .allowsHitTesting(!keyboardSearch)
-                // Cover the content for the entire native search interaction.
-                // Only a confirmed, nonempty submission shows the spinner.
-                if coverForm {
-                    Color.black.ignoresSafeArea()
-                        .allowsHitTesting(keyboardSearch)
-                    if keyboardSearch {
-                        searchStatus
-                            .padding(.horizontal, 8)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            resultsList
+                .accessibilityHidden(keyboardSearch)
+                .allowsHitTesting(!keyboardSearch)
+                .overlay {
+                    // Keep the native search host and its layout stable during
+                    // first-tap keyboard presentation. This cover changes
+                    // visibility only; it never takes touches before Search.
+                    ZStack {
+                        Color.black.ignoresSafeArea()
+                        if keyboardSearch {
+                            searchStatus
+                                .padding(.horizontal, 8)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                    }
+                    .opacity(coverForm ? 1 : 0)
+                    .allowsHitTesting(keyboardSearch)
+                    .accessibilityHidden(!keyboardSearch)
+                    .transaction { transaction in
+                        transaction.animation = nil
+                        transaction.disablesAnimations = true
                     }
                 }
-            }
-            .transaction { transaction in
-                transaction.animation = nil
-                transaction.disablesAnimations = true
-            }
             .task(id: requestID) {
                 guard requestID != launchedRequest else { return }
                 let run = requestID
@@ -161,7 +141,7 @@ private struct WatchSearchResults: View {
                 query = submittedQuery
             }
             .onChange(of: isSearching) { _, active in
-                if active { withoutMotion { nativeInteraction = true } }
+                if active { nativeInteraction = true }
             }
             .task(id: nativeInteraction && !isSearching && !keyboardSearch) {
                 guard nativeInteraction, !isSearching, !keyboardSearch else { return }
@@ -186,7 +166,7 @@ private struct WatchSearchResults: View {
                         Label("Top", systemImage: "arrow.up")
                     }
                     .accessibilityLabel("Jump to top of search")
-                    .disabled(speech.playing || coverForm)
+                    .disabled(speech.playing || keyboardSearch)
                 }
             }
         }
