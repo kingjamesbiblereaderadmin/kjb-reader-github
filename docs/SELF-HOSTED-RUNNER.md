@@ -87,3 +87,18 @@ Until the Mac runner is online, those jobs sit in the queue rather than fail.
   leave its artefacts.
 - To go back to GitHub's machines, put the old label back on the job, for example
   `runs-on: macos-26`, or `macos-15-intel` for the TV and Watch jobs.
+
+## The script
+
+`scripts/setup-kjb-runner.sh` does steps 2 to 4 above in one go: it reads the
+latest runner version from GitHub, downloads the right architecture, registers the
+runner with the `kjb-mac` label, and installs the background service.
+
+```bash
+./scripts/setup-kjb-runner.sh kingjamesbiblereaderadmin/kjb-reader-github <TOKEN>
+./scripts/setup-kjb-runner.sh kingjamesbiblereaderadmin/kjb-reader-extension <TOKEN>
+```
+
+With no arguments it asks for the repository and the token. It warns if Xcode is
+missing or not selected, and it is safe to run twice: an already-registered folder
+is left alone and the service is simply restarted.
