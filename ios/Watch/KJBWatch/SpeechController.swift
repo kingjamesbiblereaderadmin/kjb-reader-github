@@ -320,7 +320,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     // The audio framework may invoke this closure on its own thread.
     nonisolated private static func visionWarmupCallback(
         _ continuation: AsyncStream<Bool>.Continuation
-    ) -> AVSpeechSynthesizerBufferCallback {
+    ) -> AVSpeechSynthesizer.BufferCallback {
         { buffer in
             if let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 {
                 continuation.yield(true)
