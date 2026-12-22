@@ -17,9 +17,16 @@ concurrency:
 jobs:
   build-apple-watch:
     name: Build Apple Watch app (watchOS Simulator)
-    runs-on: macos-15
+    # Match the TV simulator build's proven Intel macOS runner pool.
+    # The ARM pool repeatedly cancelled without allocating any runner.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
+
+      - name: Test native search landing and highlighting
+        run: |
+          swiftc ios/Watch/KJBWatch/Models.swift ios/Watch/KJBWatch/BibleStore.swift scripts/test-native-search-target.swift -o "$RUNNER_TEMP/native-search-target-test"
+          "$RUNNER_TEMP/native-search-target-test"
 
       - name: Verify pinned p10 pronunciation bundles
         run: python3 scripts/build-pronunciation-bundle.py --check
