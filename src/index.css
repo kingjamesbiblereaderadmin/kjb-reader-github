@@ -589,11 +589,9 @@
     font-family: 'Dancing Script', cursive !important;
     font-style: italic !important;
     font-weight: 400 !important;
-    color: #777 !important;
-  }
-  .dark .cursive-em-style em,
-  .dark .cursive-em-style *:not(button) em {
-    color: #c4c4c4 !important;
+    /* Owner 2026-12-22: the italic face alone marks the supplied words; the
+       colour is the scripture's own, never a faded grey. */
+    color: inherit !important;
   }
 
   /* Daily verse card: keep the user-chosen text colour for the base text
@@ -603,7 +601,8 @@
     color: inherit !important;
   }
   .kjb-verse-card.cursive-em-style em {
-    color: rgba(255, 255, 255, 0.6) !important;
+    /* Owner 2026-12-22: italic in the card's own colour, not a lighter shade. */
+    color: inherit !important;
   }
 
   .kjb-colophon .pilcrow,

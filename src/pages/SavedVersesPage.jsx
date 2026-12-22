@@ -416,7 +416,7 @@ export default function SavedVersesPage() {
                 <p className="font-sans text-xs font-semibold text-accent tracking-wide uppercase mb-2">
                   {entry.ref} {activeFolder === 'All' && <span className="ml-2 px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground text-[10px] lowercase tracking-normal">{entry.folder || 'Favourites'}</span>}
                 </p>
-                <blockquote className="font-serif text-lg text-foreground leading-relaxed [&_em]:italic [&_em]:text-foreground/75">
+                <blockquote className="font-serif text-lg text-foreground leading-relaxed [&_em]:italic [&_em]:text-foreground">
                   "<ItalicVerseText text={entry.text} />"
                 </blockquote>
               </button>

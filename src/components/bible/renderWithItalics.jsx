@@ -62,12 +62,12 @@ export default function renderWithItalics(text, searchTerm, caseSensitive, whole
     let j = i + 1;
     while (j < clean.length && italicFlags[j] === it && highlightFlags[j] === hl) j++;
     const run = clean.slice(i, j);
-    // Highlighted matches inside [bracketed] italics keep the italic styling
-    // (slanted + muted colour) so they read as italic, not plain highlighted text.
+    // Owner 2026-12-22: a [bracketed] word is italic and nothing else - the same
+    // colour as the scripture around it, never a faded grey.
     let node = hl
-      ? <mark key={key} className={`bg-accent/40 rounded px-[0.15em] mx-[0.04em] box-decoration-clone ${it ? 'italic text-foreground/75' : 'text-foreground'}`}>{run}</mark>
+      ? <mark key={key} className={`bg-accent/40 rounded px-[0.15em] mx-[0.04em] box-decoration-clone ${it ? 'italic text-foreground' : 'text-foreground'}`}>{run}</mark>
       : run;
-    if (it && !hl) node = <em key={key} className="text-foreground/75">{node}</em>;
+    if (it && !hl) node = <em key={key} className="italic">{node}</em>;
     else if (!hl) node = <React.Fragment key={key}>{run}</React.Fragment>;
     nodes.push(node);
     key++;
