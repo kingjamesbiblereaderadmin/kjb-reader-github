@@ -332,12 +332,19 @@ public class MainActivity extends BridgeActivity {
         // attempt) was tried and confirmed, via on-device trace logging, to
         // be the actual regression that broke cold-start lookups. Restored.
         //
+        pendingAppLink = null;
         handleIncomingIntent(getIntent(), true);
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        Intent pending = pendingAppLink;
+        pendingAppLink = null;
+        if (pending != null) {
+            handleIncomingIntent(pending, true);
+            return;
+        }
         // Came back online since we fell back to bundled assets (e.g. user
         // opened the app offline, then reconnected and returned to it) --
         // switch to the live network now rather than waiting for the next
@@ -366,6 +373,18 @@ public class MainActivity extends BridgeActivity {
         super.onDestroy();
     }
 
+    private Intent pendingAppLink;
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && pendingAppLink != null) {
+            Intent pending = pendingAppLink;
+            pendingAppLink = null;
+            handleIncomingIntent(pending, true);
+        }
+    }
+
     @Override
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -387,6 +406,15 @@ public class MainActivity extends BridgeActivity {
         // forceful loadUrl() -- on-device trace logging confirmed that
         // reasoning was wrong and the branching was the actual regression;
         // reverted to always evaluateJavascript() here.
+        if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction())
+                && resolveDestinationUrl(intent) != null) {
+            pendingAppLink = intent;
+            if (hasWindowFocus()) {
+                pendingAppLink = null;
+                handleIncomingIntent(intent, true);
+            }
+            return;
+        }
         handleIncomingIntent(intent, false);
     }
 
@@ -422,7 +450,7 @@ public class MainActivity extends BridgeActivity {
             Uri data = intent.getData();
             if (data.getHost() != null
                 && (data.getHost().equals(REMOTE_HOST) || data.getHost().equals("www." + REMOTE_HOST))) {
-                url = data.toString();
+                url = data.buildUpon().scheme("https").authority(REMOTE_HOST).build().toString();
             }
         }
         return url;
