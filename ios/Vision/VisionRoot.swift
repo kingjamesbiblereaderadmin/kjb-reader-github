@@ -2106,7 +2106,7 @@ private struct VisionLineRenderer: TextRenderer {
             if index == active {
                 let rect = line.typographicBounds.rect.insetBy(dx: -5, dy: -2)
                 context.fill(Path(roundedRect: rect, cornerRadius: 4),
-                             with: .color(Color.white.opacity(0.28)))
+                             with: .color(Color.accentColor.opacity(0.30)))
             }
             context.draw(line)
         }
@@ -2152,7 +2152,7 @@ private struct VisionVerseRow: View, Equatable {
                                               prefixCount: String(number).count + 1)
                                 .accessibilityHidden(true)
                         } else {
-                            Text(text).background(Color.white.opacity(0.28))
+                            Text(text).background(Color.accentColor.opacity(0.30))
                                 .accessibilityHidden(true)
                         }
                     }
