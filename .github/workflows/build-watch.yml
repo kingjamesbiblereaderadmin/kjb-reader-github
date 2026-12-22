@@ -24,6 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Select the newest installed Xcode
+        # A self-hosted Mac can have CommandLineTools selected instead of Xcode,
+        # and then xcodebuild fails with "requires Xcode, but active developer
+        # directory ... is a command line tools instance". Selecting Xcode here
+        # also sets DEVELOPER_DIR for the rest of the job.
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "latest-stable"
+
+
       - name: Test native search landing and highlighting
         run: |
           swiftc ios/Watch/KJBWatch/Models.swift ios/Watch/KJBWatch/BibleStore.swift scripts/test-native-search-target.swift -o "$RUNNER_TEMP/native-search-target-test"
