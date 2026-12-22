@@ -16,6 +16,7 @@ on:
     paths:
       - "ios/Vision/**"
       - "scripts/test-vision-search-draft.swift"
+      - "scripts/test-vision-simulator-launch.py"
       - "scripts/test-native-ligature-speech.swift"
       - "ios/Watch/KJBWatch/**"
       - "ios/SharedFonts/**"
@@ -116,6 +117,11 @@ jobs:
               exit 1
             }
           tail -10 /tmp/xcode-sim.log
+
+      - name: Smoke test the Vision Pro simulator launch
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
+        timeout-minutes: 8
+        run: python3 scripts/test-vision-simulator-launch.py build/vision
 
       - name: Stage the Xcode project so it opens and runs
         # A ready-to-open project: the generated .xcodeproj plus the shared
