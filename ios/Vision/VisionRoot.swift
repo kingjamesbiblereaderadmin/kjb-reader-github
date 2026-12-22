@@ -1246,18 +1246,15 @@ struct VisionReader: View {
 
     private func reveal(_ number: Int, frame: CGRect?, proxy: ScrollViewProxy) {
         if let frame, pageHeight > 0 {
-            // Ignore paragraph spacing and the stanza above the verse. Neither
-            // should move a line that is already visible in the reading area.
-            if frame.minY >= -1, frame.maxY <= pageHeight + 1 { return }
-            if frame.height > pageHeight {
-                if frame.minY < pageHeight, frame.maxY > 0 { return }
-                proxy.scrollTo(number, anchor: .top)
-                return
-            }
+            let bottomThreshold = pageHeight * 0.80
+            // Keep comfortably visible verses stationary. A tall verse already
+            // aligned at the top must not trigger another redundant jump.
+            if frame.minY >= -1, frame.maxY <= bottomThreshold { return }
+            if abs(frame.minY) <= 1 { return }
         }
-        // A lazy row may not have published its frame yet. Let ScrollView
-        // reveal the minimum needed instead of forcing a jump to the top.
-        proxy.scrollTo(number)
+        // Near the bottom, or when a lazy row has not yet been measured,
+        // align the active verse with the top of the reading viewport.
+        proxy.scrollTo(number, anchor: .top)
     }
 
     private var isPsalm119: Bool { place.abbr == "PSA" && place.chapter == 119 }
@@ -1412,7 +1409,7 @@ struct VisionReader: View {
                 // either side and made the page read like a narrow strip.
                 .padding(.horizontal, 20)
                 .padding(.top, 6)
-                .padding(.bottom, 24)
+                .padding(.bottom, max(24, pageHeight))
                 .frame(maxWidth: .infinity)
                 .opacity(loadedChapterKey == chapterKey ? 1 : 0)
                 .animation(nil, value: loadedChapterKey)
