@@ -163,6 +163,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             loadWhenWebViewReady(url: url, attempt: 0)
             return true
         }
+        if userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+           let url = userActivity.webpageURL,
+           url.scheme?.lowercased() == "https",
+           let host = url.host?.lowercased(),
+           host == "kingjamesbiblereader.com" || host == "www.kingjamesbiblereader.com" {
+            loadWhenWebViewReady(url: url, attempt: 0)
+            return true
+        }
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
