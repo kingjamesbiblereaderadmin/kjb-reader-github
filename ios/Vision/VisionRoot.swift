@@ -1355,7 +1355,6 @@ struct VisionReader: View {
                                        number: verse.n,
                                        headingActive: speech.active && speech.spoken == .heading(verse.n),
                                        verseActive: speech.active && speech.spoken == .verse(verse.n),
-                                       measureRows: isPsalm119 || speech.active,
                                        meter: speech.meter)
                             .equatable()
                         .fixedSize(horizontal: false, vertical: true)
@@ -2116,12 +2115,11 @@ private struct VisionVerseRow: View, Equatable {
     let number: Int
     let headingActive: Bool
     let verseActive: Bool
-    let measureRows: Bool
     let meter: SpeechMeter
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.number == rhs.number && lhs.headingActive == rhs.headingActive &&
-        lhs.verseActive == rhs.verseActive && lhs.measureRows == rhs.measureRows && lhs.text == rhs.text &&
+        lhs.verseActive == rhs.verseActive && lhs.text == rhs.text &&
         lhs.heading == rhs.heading && lhs.meter === rhs.meter
     }
 
@@ -2133,7 +2131,7 @@ private struct VisionVerseRow: View, Equatable {
                     .frame(maxWidth: .infinity)
                     .background(RoundedRectangle(cornerRadius: 6)
                         .fill(headingActive ? Color.accentColor.opacity(0.30) : Color.clear))
-                    .background { if measureRows { measure(-number) } }
+                    .background { measure(-number) }
             }
             // Keep the same layout and accessibility text across speech cues.
             // The highlight renderer draws over that footprint without sizing the row.
@@ -2152,7 +2150,7 @@ private struct VisionVerseRow: View, Equatable {
                         }
                     }
                 }
-                .background { if measureRows { measure(number) } }
+                .background { measure(number) }
         }
     }
 
