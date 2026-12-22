@@ -827,7 +827,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func speechRate(_ requested: Int) -> Float {
         #if os(visionOS)
         let speed = min(4, max(1, requested))
-        let table: [Float] = [0.40, 0.45, 0.50, 0.55]
+        // Four progressively distinct paces, with step 1 suitable for normal reading.
+        let table: [Float] = [0.45, 0.50, 0.60, 0.65]
         return min(AVSpeechUtteranceMaximumSpeechRate,
                    max(AVSpeechUtteranceMinimumSpeechRate, table[speed - 1]))
         #elseif os(tvOS)
@@ -1475,6 +1476,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #endif
 
     #if os(visionOS)
+    /// Every new speech segment uses the latest selected pace. AVFoundation
+    /// cannot safely retime an already submitted utterance, so let it finish
+    /// instead of interrupting a verse or losing the current highlight.
+    func setVisionSpeed(_ speed: Int) {
+        visionRate = speechRate(speed)
+    }
+
     /// Navigation must never toggle a paused reader back into playback.
     func pauseForVisionMenu() {
         guard active else { return }
