@@ -34,6 +34,18 @@ jobs:
           xcode-version: "latest-stable"
 
 
+
+      - name: Point the toolchain at Xcode
+        # setup-xcode cannot change the active developer directory on this runner
+        # (it leaves CommandLineTools selected and only exports MD_APPLE_SDK_ROOT),
+        # so xcodebuild then says it requires Xcode. DEVELOPER_DIR reaches every
+        # later step and needs no sudo.
+        run: |
+          app=/Applications/Xcode.app
+          [ -d "$app" ] || app="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)"
+          [ -d "$app" ] || { echo "::error::No Xcode.app found in /Applications"; exit 1; }
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
+          echo "Using $app"
       - name: Test native search landing and highlighting
         run: |
           swiftc ios/Watch/KJBWatch/Models.swift ios/Watch/KJBWatch/BibleStore.swift scripts/test-native-search-target.swift -o "$RUNNER_TEMP/native-search-target-test"
