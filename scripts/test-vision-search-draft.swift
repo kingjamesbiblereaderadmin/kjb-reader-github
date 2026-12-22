@@ -57,6 +57,29 @@ struct VisionSearchDraftTests {
         precondition(displayedStarts == [2, 5, 9])
         precondition(VisionPlaybackTiming.wordStarts("In the beginning") == [0, 3, 7])
         precondition(VisionPlaybackTiming.wordStarts("e\u{301} and") == [0, 3])
+        // The fallback changes voices/routes only before genuine word
+        // progress; no retry may repeat an already-spoken verse.
+        typealias Attempt = VisionPlaybackTiming.AudioAttempt
+        precondition(Attempt.first(applicationReady: true) == .applicationPreferred)
+        precondition(Attempt.first(applicationReady: false) == .systemDefault)
+        precondition(Attempt.applicationPreferred.usesApplicationSession)
+        precondition(Attempt.applicationPreferred.selectsPreferredVoice)
+        precondition(Attempt.applicationPreferred.fallback(afterWordProgress: false) == .applicationDefault)
+        precondition(Attempt.applicationDefault.usesApplicationSession)
+        precondition(!Attempt.applicationDefault.selectsPreferredVoice)
+        precondition(Attempt.applicationDefault.fallback(afterWordProgress: false) == .systemDefault)
+        precondition(!Attempt.systemDefault.usesApplicationSession)
+        precondition(Attempt.systemDefault.fallback(afterWordProgress: false) == nil)
+        for attempt in [Attempt.applicationPreferred, .applicationDefault, .systemDefault] {
+            precondition(attempt.timeoutTicks > 0)
+            precondition(attempt.fallback(afterWordProgress: true) == nil)
+        }
+        precondition(VisionPlaybackTiming.stalledTimeoutTicks > Attempt.systemDefault.timeoutTicks)
+        precondition(!VisionPlaybackTiming.acceptsCompletion(wordProgress: false, didStart: false, elapsed: 5))
+        precondition(!VisionPlaybackTiming.acceptsCompletion(wordProgress: false, didStart: true, elapsed: 0.01))
+        precondition(VisionPlaybackTiming.acceptsCompletion(wordProgress: false, didStart: true, elapsed: 0.25))
+        precondition(VisionPlaybackTiming.acceptsCompletion(wordProgress: true, didStart: false, elapsed: 0.01))
+        print("Vision audio route fallback and silent completion checks passed.")
         print("Vision speech timing and printed-word mapping passed.")
         print("Vision search draft: typing, spaces, punctuation, deletion, clear, programmatic edits and submission passed.")
     }

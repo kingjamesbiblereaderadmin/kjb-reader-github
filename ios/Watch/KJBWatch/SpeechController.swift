@@ -48,6 +48,64 @@ private final class SpeechCallbackMailbox: @unchecked Sendable {
     }
 }
 
+#if os(visionOS)
+/// Serialise playback-route operations off the UI actor. A monotonically
+/// increasing request token prevents a delayed activation from reviving an
+/// audio session after Stop or navigation to another page.
+private final class VisionAudioSessionCoordinator: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "KJB.Vision.AudioSession", qos: .userInitiated)
+    private var latestRequest: UInt64 = 0
+    private var activated = false
+
+    func activate(request: UInt64) async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                guard request >= self.latestRequest else {
+                    continuation.resume(returning: false)
+                    return
+                }
+                self.latestRequest = request
+                do {
+                    let session = AVAudioSession.sharedInstance()
+                    try session.setCategory(.playback, mode: .default, options: [])
+                    try session.setActive(true)
+                    self.activated = true
+                    continuation.resume(returning: true)
+                } catch {
+                    print("KJB Vision: playback session activation failed: \(error.localizedDescription)")
+                    continuation.resume(returning: false)
+                }
+            }
+        }
+    }
+
+    private func deactivateOnQueue(request: UInt64) {
+        guard request >= latestRequest else { return }
+        latestRequest = request
+        guard activated else { return }
+        do {
+            try AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        } catch {
+            print("KJB Vision: playback session deactivation: \(error.localizedDescription)")
+        }
+        activated = false
+    }
+
+    func deactivate(request: UInt64) {
+        queue.async { self.deactivateOnQueue(request: request) }
+    }
+
+    func deactivateAndWait(request: UInt64) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            queue.async {
+                self.deactivateOnQueue(request: request)
+                continuation.resume()
+            }
+        }
+    }
+}
+#endif
+
 /// Watch narration engine.
 ///
 /// Design:
@@ -97,14 +155,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     private let callbackMailbox = SpeechCallbackMailbox()
     #if os(visionOS)
-    // Create a speech engine only on playback, never when opening a page.
+    // Create a speech engine and activate the route only on playback, never
+    // when opening a page. The system-managed route is retained as a fallback.
+    private let visionAudioSession = VisionAudioSessionCoordinator()
     private var visionEngine: AVSpeechSynthesizer?
     private var synthesizer: AVSpeechSynthesizer {
-        if let visionEngine { return visionEngine }
+        let appRoute = visionAudioAttempt.usesApplicationSession
+        if let engine = visionEngine, engine.usesApplicationAudioSession == appRoute { return engine }
+        visionEngine?.delegate = nil
+        visionEngine?.stopSpeaking(at: .immediate)
         let engine = AVSpeechSynthesizer()
-        // visionOS manages the speech output route. Do not race an app-owned
-        // AVAudioSession activation against the synthesizer's own startup.
-        engine.usesApplicationAudioSession = false
+        engine.usesApplicationAudioSession = appRoute
         engine.delegate = self
         visionEngine = engine
         return engine
@@ -143,8 +204,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var visionSubmission: Task<Void, Never>?
     private var visionSubmittedID: ObjectIdentifier?
     private var visionStartedID: ObjectIdentifier?
-    private var visionRetriedSegment = false
-    private var visionForceSystemDefault = false
+    private var visionDidStartID: ObjectIdentifier?
+    private var visionSubmittedAt: TimeInterval = 0
+    private var visionAudioAttempt: VisionPlaybackTiming.AudioAttempt = .applicationPreferred
     private var visionStartWatchdog: Task<Void, Never>?
     @Published private(set) var visionPlaybackError: String?
     #endif
@@ -1170,28 +1232,39 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         scrollMeter.value = 0
         visionNumberedFront = numberedFront
-        visionForceSystemDefault = false
+        visionAudioAttempt = .applicationPreferred
         visionRate = speechRate(speed)
         active = true
         playing = true
         paused = false
         // Let the button and first highlight update before touching audio.
         visionPreparation = Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, !Task.isCancelled, self.generation == request, self.active else { return }
+            // Start the route and prepare text concurrently, off the UI actor.
+            // The serial coordinator rejects late work from cancelled reads.
+            let session = self.visionAudioSession
+            async let applicationReady = session.activate(request: request)
             let plan = await Task.detached(priority: .userInitiated) {
                 self.makePlan(title: title, verses: verses, from: verse,
                               before: before, after: after, numberedFront: numberedFront,
                               colophonLineCount: colophonLineCount)
             }.value
+            let routeReady = await applicationReady
             guard !Task.isCancelled, self.generation == request, self.active else { return }
+            if !routeReady {
+                await session.deactivateAndWait(request: request)
+                guard !Task.isCancelled, self.generation == request, self.active else { return }
+            }
+            self.visionAudioAttempt = .first(applicationReady: routeReady)
+            print("KJB Vision: starting \(self.visionAudioAttempt.label)")
             guard !plan.1.isEmpty else {
                 self.failVisionPlayback("There is no text to read.")
                 return
             }
             self.cues = plan.1
-            // Do not wait for a voice catalogue or an audio-session activation
-            // to finish. The system route and default installed voice can
-            // start immediately. Keep the selected voices fixed for this read.
+            // Do not wait for a voice catalogue: a ready preferred British
+            // voice is used, otherwise the system's default voice can speak.
+            // The playback audio route is ready before the first submission.
             if let ids = self.visionVoiceIDs {
                 if self.visionNarrator == nil, let id = ids.narrator {
                     self.visionNarrator = AVSpeechSynthesisVoice(identifier: id)
@@ -1247,11 +1320,17 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func speakVisionSegment(_ index: Int, request: UInt64, retry: Bool = false) {
         visionStartWatchdog?.cancel()
         visionStartWatchdog = nil
-        visionRetriedSegment = retry
         visionSubmission?.cancel()
         visionSubmission = Task { @MainActor [weak self] in
-            guard let self, self.generation == request, self.active,
+            guard let self, !Task.isCancelled, self.generation == request, self.active,
                   self.visionSegments.indices.contains(index) else { return }
+            let attempt = self.visionAudioAttempt
+            if retry && !attempt.usesApplicationSession {
+                // Do not start a separate system session while the app's
+                // old playback route is still active.
+                await self.visionAudioSession.deactivateAndWait(request: request)
+                guard !Task.isCancelled, self.generation == request, self.active else { return }
+            }
             while self.paused {
                 do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
                 guard self.generation == request, self.active else { return }
@@ -1283,7 +1362,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             } else {
                 utterance = AVSpeechUtterance(string: (cue.spokenText as NSString).substring(with: segment.range))
             }
-            if !retry && !self.visionForceSystemDefault {
+            if attempt.selectsPreferredVoice {
                 utterance.voice = segment.female ? (self.visionWoman ?? self.visionNarrator) : self.visionNarrator
             }
             utterance.rate = self.visionRate
@@ -1300,49 +1379,62 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.utteranceBases = [id: base]
             self.visionSubmittedID = id
             self.visionStartedID = nil
+            self.visionDidStartID = nil
+            self.visionSubmittedAt = ProcessInfo.processInfo.systemUptime
             self.synthesizer.speak(utterance)
-            // didStart alone does not prove the voice is progressing. Require
-            // a word-range callback or a legitimate completion.
+            // didStart alone does not prove that speech is progressing.
+            // Keep monitoring through the whole segment, not just its first
+            // word, so a later stall cannot leave Play active indefinitely.
             self.visionStartWatchdog = Task { @MainActor [weak self] in
-                var remaining = 8.0
+                var remaining = attempt.timeoutTicks
+                var observed: Int?
                 while remaining > 0 {
                     do { try await Task.sleep(for: .milliseconds(100)) }
                     catch { return }
                     guard let self, self.generation == request, self.active,
-                          self.visionSubmittedID == id, self.visionStartedID != id else { return }
-                    if !self.paused { remaining -= 0.1 }
+                          self.visionSubmittedID == id else { return }
+                    if self.visionStartedID == id,
+                       observed != self.lastCallbackLocation {
+                        observed = self.lastCallbackLocation
+                        remaining = VisionPlaybackTiming.stalledTimeoutTicks
+                    } else if !self.paused {
+                        remaining -= 1
+                    }
                 }
                 guard let self, self.generation == request, self.active,
-                      self.visionSubmittedID == id, self.visionStartedID != id else { return }
-                self.retryVisionSegment(id, reason: "Speech did not start")
+                      self.visionSubmittedID == id else { return }
+                self.retryVisionSegment(id, reason: observed == nil ? "Speech did not start" : "Speech stopped progressing")
             }
         }
     }
 
     private func retryVisionSegment(_ id: ObjectIdentifier, reason: String) {
         guard active, visionSubmittedID == id, utteranceBases[id] != nil else { return }
-        guard !visionRetriedSegment, visionStartedID != id else {
+        guard let fallback = visionAudioAttempt.fallback(afterWordProgress: visionStartedID == id) else {
             // Do not replay a partially spoken verse on an interruption.
-            failVisionPlayback(reason + ". Check the installed speech voice and try again.")
+            failVisionPlayback(reason + ". Check Vision Pro audio output and its installed speech voice, then try Play again.")
             return
         }
-        // Retry the same cue on a fresh system-routed engine and default
-        // voice. Discard stale callbacks from the failed engine.
+        print("KJB Vision: \(reason); retrying \(fallback.label)")
+        // Invalidate the old utterance before stopping the engine; its
+        // stale cancellation/completion must not advance or repeat a cue.
         utteranceBases.removeAll()
         visionSubmittedID = nil
         visionStartedID = nil
+        visionDidStartID = nil
         visionStartWatchdog?.cancel()
         visionEngine?.delegate = nil
         visionEngine?.stopSpeaking(at: .immediate)
         visionEngine = nil
-        // A voice that failed to start must not be selected again for every
-        // remaining verse in this reading session.
-        visionForceSystemDefault = true
+        visionAudioAttempt = fallback
         speakVisionSegment(visionIndex, request: generation, retry: true)
     }
 
     private func failVisionPlayback(_ message: String) {
         stopPlayback(clearHandover: true)
+        // A failed engine must not be reused by the next manual Play action.
+        visionEngine?.delegate = nil
+        visionEngine = nil
         visionPlaybackError = message
     }
     #endif
@@ -1428,7 +1520,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #elseif os(visionOS)
         visionStartWatchdog?.cancel()
         visionStartWatchdog = nil
-        visionRetriedSegment = false
         visionPreparation?.cancel()
         visionPreparation = nil
         visionSubmission?.cancel()
@@ -1437,6 +1528,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionCurrentUtterance = nil
         visionSubmittedID = nil
         visionStartedID = nil
+        visionDidStartID = nil
         #endif
         let hadQueuedSpeech = !utteranceBases.isEmpty
         utteranceBases.removeAll()
@@ -1451,6 +1543,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if let engine = visionEngine, hadQueuedSpeech || engine.isSpeaking || engine.isPaused {
             engine.stopSpeaking(at: .immediate)
         }
+        visionAudioSession.deactivate(request: generation)
         #else
         if hadQueuedSpeech || synthesizer.isSpeaking || synthesizer.isPaused {
             synthesizer.stopSpeaking(at: .immediate)
@@ -1573,8 +1666,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 #if os(visionOS)
                 guard self.visionSubmittedID == id else { return }
                 self.visionStartedID = id
-                self.visionStartWatchdog?.cancel()
-                self.visionStartWatchdog = nil
                 #endif
                 self.apply(characterRange,
                            base: self.utteranceBases[id] ?? 0)
@@ -1597,8 +1688,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 #if os(visionOS)
                 guard self.visionSubmittedID == pending.utterance else { return }
                 self.visionStartedID = pending.utterance
-                self.visionStartWatchdog?.cancel()
-                self.visionStartWatchdog = nil
                 #endif
                 self.apply(pending.range,
                            base: self.utteranceBases[pending.utterance] ?? 0)
@@ -1615,6 +1704,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard self.utteranceBases[id] != nil else { return }
                 #if os(visionOS)
                 guard self.visionSubmittedID == id else { return }
+                self.visionDidStartID = id
                 #endif
                 if self.pauseOnStart {
                     self.synthesizer.pauseSpeaking(at: .word)
@@ -1706,12 +1796,21 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // a stale or duplicate completion must not schedule it twice.
         guard self.active, self.visionSubmittedID == id,
               self.utteranceBases[id] != nil else { return }
+        guard VisionPlaybackTiming.acceptsCompletion(
+            wordProgress: visionStartedID == id,
+            didStart: visionDidStartID == id,
+            elapsed: ProcessInfo.processInfo.systemUptime - visionSubmittedAt
+        ) else {
+            retryVisionSegment(id, reason: "Speech completed without starting")
+            return
+        }
         visionStartWatchdog?.cancel()
         visionStartWatchdog = nil
         if visionIndex + 1 < visionSegments.count {
             utteranceBases.removeValue(forKey: id)
             visionSubmittedID = nil
             visionStartedID = nil
+            visionDidStartID = nil
             speakVisionSegment(visionIndex + 1, request: generation)
             return
         }
@@ -1726,12 +1825,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #if os(visionOS)
         self.visionStartWatchdog?.cancel()
         self.visionStartWatchdog = nil
-        self.visionRetriedSegment = false
         self.visionSubmission = nil
         self.visionSegments.removeAll()
         self.visionCurrentUtterance = nil
         self.visionSubmittedID = nil
         self.visionStartedID = nil
+        self.visionDidStartID = nil
+        self.visionAudioSession.deactivate(request: generation)
         #endif
         self.cues.removeAll(keepingCapacity: false)
         self.current = nil
