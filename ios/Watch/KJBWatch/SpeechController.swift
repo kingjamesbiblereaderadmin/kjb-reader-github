@@ -273,8 +273,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     #if os(visionOS)
-    // Resolve voice identifiers in the background once the first UI is up,
-    // without activating an audio session or creating a synthesizer.
+    // Resolve and instantiate the installed British voice during the loading
+    // screen, then synthesize a short sample into discarded buffers. Nothing
+    // is played and the app does not take over the audio output during launch.
     func prewarmVisionVoice() async {
         if visionVoiceIDs != nil { return }
         let lookup: Task<(String?, String?), Never>
@@ -290,6 +291,42 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let ids = await lookup.value
         visionVoiceIDs = (ids.0, ids.1)
         visionVoiceLookup = nil
+        if let id = ids.0 { visionNarrator = AVSpeechSynthesisVoice(identifier: id) }
+        if let id = ids.1 { visionWoman = AVSpeechSynthesisVoice(identifier: id) }
+        guard !active, !Task.isCancelled else { return }
+
+        // Reuse this same engine on the first Play. The stream also bounds an
+        // unavailable speech service so startup cannot hang indefinitely.
+        let engine = synthesizer
+        let sample = AVSpeechUtterance(string: "Ready.")
+        sample.voice = visionNarrator
+        let (events, continuation) = AsyncStream<Bool>.makeStream()
+        let timeout = Task {
+            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            continuation.yield(false)
+            continuation.finish()
+        }
+        engine.write(sample, toBufferCallback: Self.visionWarmupCallback(continuation))
+        var iterator = events.makeAsyncIterator()
+        let warmed = await iterator.next() ?? false
+        timeout.cancel()
+        continuation.finish()
+        if !warmed {
+            engine.stopSpeaking(at: .immediate)
+            print("KJB Vision: silent voice preparation timed out")
+        }
+    }
+
+    // The audio framework may invoke this closure on its own thread.
+    nonisolated private static func visionWarmupCallback(
+        _ continuation: AsyncStream<Bool>.Continuation
+    ) -> AVSpeechSynthesizerBufferCallback {
+        { buffer in
+            if let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength == 0 {
+                continuation.yield(true)
+                continuation.finish()
+            }
+        }
     }
 
     #endif
@@ -1265,14 +1302,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Do not wait for a voice catalogue: a ready preferred British
             // voice is used, otherwise the system's default voice can speak.
             // The playback audio route is ready before the first submission.
-            if let ids = self.visionVoiceIDs {
-                if self.visionNarrator == nil, let id = ids.narrator {
-                    self.visionNarrator = AVSpeechSynthesisVoice(identifier: id)
-                }
-                if self.visionWoman == nil, let id = ids.woman {
-                    self.visionWoman = AVSpeechSynthesisVoice(identifier: id)
-                }
-            } else {
+            // Normally already populated during the startup screen. Do not
+            // create voice objects or enumerate voices on the first Play.
+            // If startup was interrupted, the built-in default remains usable.
+            if self.visionVoiceIDs == nil {
                 Task { @MainActor [weak self] in await self?.prewarmVisionVoice() }
             }
             let paragraphs = Set(verses.filter { $0.startsParagraph }.map(\.n))
@@ -1386,7 +1419,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             // Keep monitoring through the whole segment, not just its first
             // word, so a later stall cannot leave Play active indefinitely.
             self.visionStartWatchdog = Task { @MainActor [weak self] in
-                var remaining = attempt.timeoutTicks
+                // Allow a cold system speech service to finish starting before
+                // invalidating an otherwise healthy first utterance.
+                var remaining = index == 0 ? max(80, attempt.timeoutTicks) : attempt.timeoutTicks
                 var observed: Int?
                 while remaining > 0 {
                     do { try await Task.sleep(for: .milliseconds(100)) }
