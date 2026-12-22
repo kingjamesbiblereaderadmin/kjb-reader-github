@@ -3,7 +3,11 @@ import { useBackToSite } from '@/hooks/useBackToSite';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 
-const LAST_UPDATED = 'December 18th, 2026';
+// Owner 2026-12-22: the store review asked for a policy that clearly details data
+// collection and use, and could not read this page at all because it is drawn by
+// JavaScript. public/privacy.html carries the same policy as plain HTML at a URL
+// that needs no JavaScript; keep the two in step when either changes.
+const LAST_UPDATED = 'December 22nd, 2026';
 
 function AIDisclaimer() {
   return (
@@ -56,6 +60,16 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <AIDisclaimer />
+
+        <Section title="In Short">
+        <ul className="list-disc pl-5 space-y-1">
+          <li>KJB Reader needs no account, and the Bible reads fully without one.</li>
+          <li>I do not sell, rent or share your personal information, and there is no advertising or behavioural tracking anywhere in the app.</li>
+          <li>Your settings, saved verses and reading position are kept on your own device.</li>
+          <li>Nothing is uploaded anywhere unless you choose to create an optional account.</li>
+          <li>The browser extension reads the text of the page you are on, on your machine, only to find Bible references. That text is never sent anywhere.</li>
+        </ul>
+      </Section>
 
         <Section title="Overview">
         <p>
@@ -274,6 +288,34 @@ export default function PrivacyPolicyPage() {
           The Listen voice recordings are pre-generated audio made once from the verse text with
           Microsoft Azure AI Speech, then stored and played back inside the app. The app does not send your reading,
           searches or any personal information to Azure.
+        </p>
+      </Section>
+
+      <Section title="How Long Data Is Kept">
+        <p>
+          Data on your device stays until you clear it. If you create an account, your
+          email address and saved verses are kept until you ask for them to be deleted,
+          and are removed when you do. Search requests are not retained in a form that
+          identifies you.
+        </p>
+      </Section>
+
+      <Section title="Your Choices and Rights">
+        <p>
+          You can use KJB Reader entirely without an account. You can clear everything
+          stored on your device at any time from the browser's site settings or by
+          deleting the app. If you have an account, you can ask for a copy of what is
+          stored, or ask for it to be corrected or deleted, by emailing the address
+          below. I will act on the request and confirm when it is done, and you do not
+          need to give a reason.
+        </p>
+      </Section>
+
+      <Section title="Where Data Is Processed">
+        <p>
+          Data stored on your device stays in your country. If you create an account, its
+          records are held by the hosting provider, which may store them in another
+          country and is bound to protect them to the standard described here.
         </p>
       </Section>
 

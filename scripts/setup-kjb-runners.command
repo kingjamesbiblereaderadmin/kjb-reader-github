@@ -57,10 +57,23 @@ for ENTRY in "${REPOS[@]}"; do
   say "=== $REPO"
   dim "Runner name: $NAME   folder: $DIR"
   open "https://github.com/$REPO/settings/actions/runners/new" 2>/dev/null || true
-  dim "Your browser just opened the page with this repo's token. Copy it, then paste here."
-  printf 'Token: '
-  read -r TOKEN
-  TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
+  dim "On that page: leave macOS and ARM64 selected, scroll to the Configure box,"
+  dim "and copy the whole ./config.sh line. Paste it here, or copy just the token"
+  dim "after --token. Pressing Enter with nothing typed reads your clipboard."
+  TOKEN=""
+  for _try in 1 2 3; do
+    printf 'Token or config line: '
+    read -r RAW
+    if [[ -z "${RAW//[[:space:]]/}" ]]; then
+      RAW="$(pbpaste 2>/dev/null || true)"
+      [[ -n "${RAW//[[:space:]]/}" ]] && dim "Read from the clipboard."
+    fi
+    # accept the whole copied command, or a bare token
+    TOKEN="$(printf '%s' "$RAW" | sed -n 's/.*--token[=[:space:]]\+\([A-Za-z0-9_.-]\{10,\}\).*/\1/p' | head -1)"
+    [[ -z "$TOKEN" ]] && TOKEN="$(printf '%s' "$RAW" | tr -d '[:space:]')"
+    [[ -n "$TOKEN" ]] && break
+    warn "Nothing there yet. On the GitHub page the token sits at the end of the ./config.sh line, under Configure."
+  done
   if [[ -z "$TOKEN" ]]; then
     bad "No token given, skipping $REPO."
     FAILED=1
