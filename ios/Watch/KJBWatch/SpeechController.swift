@@ -1223,7 +1223,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             self.visionUsesApplicationSession = self.visionAudioReady == true
             self.visionEngine = nil
             let paragraphs = Set(verses.filter { $0.startsParagraph }.map(\.n))
-            self.visionSegments = []
+            var segments: [VisionSegment] = []
             for (index, cue) in self.cues.enumerated() {
                 let kind: VisionPlaybackTiming.Kind
                 switch cue.kind {
@@ -1243,7 +1243,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                     guard end > cursor else { return }
                     let timing = VisionPlaybackTiming.delays(for: kind,
                         firstPiece: cursor == 0, lastPiece: end == cue.range.length)
-                    self.visionSegments.append(VisionSegment(cue: index,
+                    segments.append(VisionSegment(cue: index,
                         range: NSRange(location: cursor, length: end - cursor),
                         female: female, pre: timing.pre, post: timing.post))
                     cursor = end
@@ -1258,6 +1258,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 }
                 appendPiece(until: cue.range.length, female: false)
             }
+            self.visionSegments = segments
             self.visionPreparation = nil
             self.speakVisionSegment(0, request: request)
         }
