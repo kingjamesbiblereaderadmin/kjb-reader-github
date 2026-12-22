@@ -53,6 +53,11 @@ struct KJBVisionApp: App {
                 guard !Task.isCancelled else { return }
                 storeReady = true
                 _ = await initialChapter
+                // No audio work gates the first interactive frame. Resolve
+                // standard British voice identifiers during subsequent idle time.
+                try? await Task.sleep(for: .milliseconds(750))
+                guard !Task.isCancelled else { return }
+                await speech.prewarmVisionVoice()
             }
         }
         .defaultSize(width: 1280, height: 860)

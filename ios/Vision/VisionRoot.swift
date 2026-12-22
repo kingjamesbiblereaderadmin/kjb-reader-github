@@ -12,38 +12,28 @@ struct VisionRoot: View {
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
-    @State private var openingPage: VisionPage?
-    @State private var openingBook: String?
-
     private func openMenu(_ item: VisionPage) {
         guard page != item else { return }
-        openingBook = nil
-        openingPage = item
-        page = item
+        // Light menu pages need no artificial intermediate layout pass.
+        withTransaction(Transaction(animation: nil)) { page = item }
     }
 
     private func chooseBook(_ selected: BookInfo) {
-        page = nil
-        openingPage = nil
-        openingBook = selected.abbr
-        testament = nil
-        testamentCarry = false
-        carryOnOpen = false
-        book = selected
+        withTransaction(Transaction(animation: nil)) {
+            page = nil
+            testament = nil
+            testamentCarry = false
+            carryOnOpen = false
+            book = selected
+        }
     }
 
-    private func navigationLabel(_ title: String, loading: Bool) -> some View {
-        HStack {
-            Text(title)
-                .visionAppFont(17)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-            Spacer(minLength: 4)
-            if loading {
-                ProgressView().controlSize(.small).accessibilityLabel("Loading")
-            }
-        }
-        .frame(minHeight: 28 * ReaderType.controlScale(readerScale))
+    private func navigationLabel(_ title: String) -> some View {
+        Text(title)
+            .visionAppFont(17)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: 28 * ReaderType.controlScale(readerScale), alignment: .leading)
     }
 
     /// Owner 2026-12-05: a testament title page opens in the reading column
@@ -68,47 +58,47 @@ struct VisionRoot: View {
                         // Keep menu actions above the books so they are found first.
                         Section {
                             Button { openMenu(.gospel) } label: {
-                                navigationLabel("Gospel", loading: openingPage == .gospel)
+                                navigationLabel("Gospel")
                             }
                             .keyboardShortcut("g", modifiers: .command)
                             Button { openMenu(.resources) } label: {
-                                navigationLabel("Resources", loading: openingPage == .resources)
+                                navigationLabel("Resources")
                             }
                             .keyboardShortcut("r", modifiers: .command)
                             Button { openMenu(.search) } label: {
-                                navigationLabel("Search", loading: openingPage == .search)
+                                navigationLabel("Search")
                             }
                             .keyboardShortcut("f", modifiers: .command)
                             Button { openMenu(.about) } label: {
-                                navigationLabel("About", loading: openingPage == .about)
+                                navigationLabel("About")
                             }
                             .keyboardShortcut("i", modifiers: .command)
                             Button { openMenu(.settings) } label: {
-                                navigationLabel("Settings", loading: openingPage == .settings)
+                                navigationLabel("Settings")
                             }
                             .keyboardShortcut(",", modifiers: .command)
                         } header: {
                             Text("Menu").visionAppFont(15, bold: true)
                         }
                         Section {
-                            Button { page = nil; openingPage = nil; openingBook = nil; book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                            Button { page = nil; book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page").visionAppFont(17)
                             }
                             ForEach(store.books.filter { $0.ot }) { b in
                                 Button { chooseBook(b) } label: {
-                                    navigationLabel(b.name, loading: openingBook == b.abbr)
+                                    navigationLabel(b.name)
                                 }
                             }
                         } header: {
                             Text("Old Testament").visionAppFont(15, bold: true)
                         }
                         Section {
-                            Button { page = nil; openingPage = nil; openingBook = nil; book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                            Button { page = nil; book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page").visionAppFont(17)
                             }
                             ForEach(store.books.filter { !$0.ot }) { b in
                                 Button { chooseBook(b) } label: {
-                                    navigationLabel(b.name, loading: openingBook == b.abbr)
+                                    navigationLabel(b.name)
                                 }
                             }
                         } header: {
@@ -120,13 +110,7 @@ struct VisionRoot: View {
                 .frame(width: 280)
                 Divider()
                 Group {
-                    // Commit the navigation state and a lightweight loading
-                    // view before mounting a new page's controls and layout.
-                    if openingPage != nil || openingBook != nil {
-                        VisionLoading(message: "Loading…")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .transition(.identity)
-                    } else if page == nil {
+                    if page == nil {
                     Group {
                     if let book {
                         VisionChapterPicker(book: book, open: { picked in
@@ -135,7 +119,7 @@ struct VisionRoot: View {
                             testamentCarry = false
                             carryOnOpen = false
                             self.book = nil
-                        }, close: { openingBook = nil; self.book = nil })
+                        }, close: { self.book = nil })
                         .id(book.abbr)
                         .transition(.identity)
                     } else if let key = testament {
@@ -214,18 +198,7 @@ struct VisionRoot: View {
 
             }
             .navigationTitle("KJB Reader")
-            .task(id: openingPage) {
-                guard let pending = openingPage else { return }
-                await Task.yield()
-                guard !Task.isCancelled, openingPage == pending else { return }
-                openingPage = nil
-            }
-            .task(id: openingBook) {
-                guard let pending = openingBook else { return }
-                await Task.yield()
-                guard !Task.isCancelled, openingBook == pending else { return }
-                openingBook = nil
-            }
+
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
@@ -415,7 +388,7 @@ struct VisionSettingsView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Preview", systemImage: "eye").visionAppFont(20, bold: true)
-                    ReaderSettingsPreview(size: 20 * ReaderType.scale(fontStep), face: face)
+                    VisionSettingsPreview(size: 20 * ReaderType.scale(fontStep), face: face)
                 }
                 .modifier(VisionSettingsGroup())
             }
@@ -435,6 +408,44 @@ struct VisionSettingsView: View {
             .visionAppFont(17, bold: true)
             .frame(width: 44 * uiScale, height: max(44, 44 * uiScale))
             .modifier(VisionSettingsControl(radius: 10))
+    }
+}
+
+/// Read the preview from the cached Bible data instead of synchronously
+/// decoding two books on the main actor as Settings opens.
+private struct VisionSettingsPreview: View {
+    let size: CGFloat
+    let face: ReaderFont
+    @State private var first: [Verse] = []
+    @State private var second: [Verse] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if first.isEmpty && second.isEmpty {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+            ForEach(Array([("1 Corinthians 15:1-4", first), ("Romans 3:25", second)].enumerated()), id: \.offset) { _, passage in
+                if !passage.1.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(passage.1) { verse in
+                            Text(AttributedString.verse(verse.t, size: size, face: face))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text("- " + passage.0).font(face.font(size, bold: true))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .task {
+            async let corinthians = VisionBibleLoader.shared.verses("1CO", chapter: 15)
+            async let romans = VisionBibleLoader.shared.verses("ROM", chapter: 3)
+            let (a, b) = await (corinthians, romans)
+            guard !Task.isCancelled else { return }
+            first = a.filter { (1...4).contains($0.n) }
+            second = b.filter { $0.n == 25 }
+        }
     }
 }
 
@@ -746,7 +757,6 @@ struct VisionSearchView: View {
     // Hold a stable engine without subscribing the parent/editor to every
     // progress or result publication. Only VisionSearchResults observes it.
     @State private var search = BibleSearch()
-    @State private var searchPageReady = false
     @State private var submittedQuery = ""
     @State private var draft = VisionSearchDraft()
     @State private var keyboardVisible = false
@@ -762,11 +772,8 @@ struct VisionSearchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // The header and close control use the same readiness state as
-            // the search content. Done is absent during the initial load.
-            VisionMenuPageHeader(title: "Search", showsDone: searchPageReady, done: done)
+            VisionMenuPageHeader(title: "Search", done: done)
             Group {
-                if searchPageReady {
                     VStack(spacing: 0) {
                         VisionSearchField(draft: draft, keyboardVisible: $keyboardVisible)
                         VStack(alignment: .leading, spacing: 8) {
@@ -800,19 +807,10 @@ struct VisionSearchView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                } else {
-                    VisionLoading(message: "Loading…")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
-            await Task.yield()
-            guard !Task.isCancelled else { return }
-            searchPageReady = true
-        }
         .onDisappear {
             // Page switches discard both the unsubmitted draft and the
             // submitted term/results, and cancel any in-flight search.
@@ -834,7 +832,7 @@ struct VisionSearchView: View {
         submittedQuery = query
         lastSearch = query
         search.run(query, books: store.books, front: store.front,
-                   wholeWords: wholeWords, scope: scope, progressive: true)
+                   wholeWords: wholeWords, scope: scope, progressive: false)
     }
 
     /// A change of option searches again, so the list matches the options
@@ -1210,7 +1208,7 @@ struct VisionReader: View {
             case .heading(let n), .verse(let n):
                 let stanza = ((n - 1) / 8) * 8 + 1
                 if visibleStanza != stanza {
-                    withAnimation(.easeInOut(duration: 0.25)) { visibleStanza = stanza }
+                    withTransaction(Transaction(animation: nil)) { visibleStanza = stanza }
                 }
             default: break
             }
@@ -1423,7 +1421,7 @@ struct VisionReader: View {
             .coordinateSpace(name: "page")
             .onPreferenceChange(PageRows.self) { rows in
                 viewport.rows = rows
-                guard isPsalm119, resumeTask == nil,
+                guard isPsalm119, !speech.playing, resumeTask == nil,
                       let first = rows.filter({ $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) })
                         .min(by: { $0.value.minY < $1.value.minY })?.key else { return }
                 let stanza = ((abs(first) - 1) / 8) * 8 + 1
@@ -2077,7 +2075,7 @@ private struct VisionSpokenVerse: View {
             }
             let chunk = AttributedString(text[start..<end])
             result = result + Text(chunk).customAttribute(VisionWordOffset(offset: offset))
-            offset += String(chunk.characters).utf16.count
+            offset += chunk.characters.count
             start = end
         }
         return result
@@ -2111,7 +2109,7 @@ private struct VisionLineRenderer: TextRenderer {
             if index == active {
                 let rect = line.typographicBounds.rect.insetBy(dx: -5, dy: -2)
                 context.fill(Path(roundedRect: rect, cornerRadius: 4),
-                             with: .color(Color.accentColor.opacity(0.28)))
+                             with: .color(Color.white.opacity(0.28)))
             }
             context.draw(line)
         }
@@ -2155,8 +2153,10 @@ private struct VisionVerseRow: View, Equatable {
                         if #available(visionOS 2.0, *) {
                             VisionSpokenVerse(text: text, meter: meter,
                                               prefixCount: String(number).count + 1)
+                                .accessibilityHidden(true)
                         } else {
-                            Text(text).background(Color.accentColor.opacity(0.28))
+                            Text(text).background(Color.white.opacity(0.28))
+                                .accessibilityHidden(true)
                         }
                     }
                 }

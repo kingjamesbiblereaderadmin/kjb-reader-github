@@ -98,11 +98,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     #if os(visionOS)
     // Create a speech engine only on playback, never when opening a page.
     private var visionEngine: AVSpeechSynthesizer?
-    private var visionUsesApplicationSession = true
     private var synthesizer: AVSpeechSynthesizer {
         if let visionEngine { return visionEngine }
         let engine = AVSpeechSynthesizer()
-        engine.usesApplicationAudioSession = visionUsesApplicationSession
+        // visionOS manages the speech output route. Do not race an app-owned
+        // AVAudioSession activation against the synthesizer's own startup.
+        engine.usesApplicationAudioSession = false
         engine.delegate = self
         visionEngine = engine
         return engine
@@ -137,12 +138,12 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var visionWoman: AVSpeechSynthesisVoice?
     private var visionRate: Float = AVSpeechUtteranceDefaultSpeechRate
     private var visionNumberedFront = false
-    private let visionAudioQueue = DispatchQueue(label: "KJB.Vision.AudioSession", qos: .userInitiated)
     private var visionPreparation: Task<Void, Never>?
-    private var visionAudioReady: Bool?
+    private var visionSubmission: Task<Void, Never>?
     private var visionSubmittedID: ObjectIdentifier?
     private var visionStartedID: ObjectIdentifier?
     private var visionRetriedSegment = false
+    private var visionForceSystemDefault = false
     private var visionStartWatchdog: Task<Void, Never>?
     @Published private(set) var visionPlaybackError: String?
     #endif
@@ -209,15 +210,15 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     #if os(visionOS)
-    // Do not touch the voice catalogue or audio route while launching or
-    // navigating. Resolve British standard voice identifiers only on Play.
-    private func prepareVisionSpeech() async {
+    // Resolve voice identifiers in the background once the first UI is up,
+    // without activating an audio session or creating a synthesizer.
+    func prewarmVisionVoice() async {
         if visionVoiceIDs != nil { return }
         let lookup: Task<(String?, String?), Never>
         if let existing = visionVoiceLookup {
             lookup = existing
         } else {
-            lookup = Task.detached(priority: .userInitiated) {
+            lookup = Task.detached(priority: .utility) {
                 let voices = Self.readerVoices()
                 return (voices.narrator?.identifier, voices.woman?.identifier)
             }
@@ -228,20 +229,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionVoiceLookup = nil
     }
 
-    private func activateVisionAudio() async -> Bool {
-        await withCheckedContinuation { continuation in
-            visionAudioQueue.async {
-                do {
-                    let session = AVAudioSession.sharedInstance()
-                    try session.setCategory(.playback, mode: .default, options: [])
-                    try session.setActive(true)
-                    continuation.resume(returning: true)
-                } catch {
-                    continuation.resume(returning: false)
-                }
-            }
-        }
-    }
     #endif
 
     /// Returns the best available British voice when one is installed.
@@ -762,14 +749,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     /// UTF-16 offsets are required for AVSpeechSynthesizer callback ranges.
-    #if os(visionOS)
-    nonisolated private static let visionWords = try? NSRegularExpression(pattern: #"\S+"#)
-    #endif
-
     nonisolated private func wordStarts(_ text: String) -> [Int] {
         #if os(visionOS)
-        let length = (text as NSString).length
-        guard length > 0, let regex = Self.visionWords else { return [] }
+        return VisionPlaybackTiming.wordStarts(text)
         #else
         #if os(watchOS)
         // Match spoken tokens in both strings. A printed ¶ or standalone
@@ -781,9 +763,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let length = (text as NSString).length
         guard length > 0,
               let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-        #endif
         return regex.matches(in: text, range: NSRange(location: 0, length: length))
             .map { $0.range.location }
+        #endif
     }
 
     /// Text.Layout counts Swift Characters, not UTF-16 code units. Keep the
@@ -917,9 +899,13 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 .replacingOccurrences(of: "[", with: "")
                 .replacingOccurrences(of: "]", with: "")
                 .replacingOccurrences(of: "\u{00B6}", with: "\u{00B6} ")
+            #if os(visionOS)
+            let normalizedDisplay = VisionPlaybackTiming.displayVerse(item.t)
+            #else
             let normalizedDisplay = display
                 .replacingOccurrences(of: "  ", with: " ")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+            #endif
             let endsStanza = index + 1 < verses.count && verses[index + 1].h != nil
             append(item.t.plainVerse, kind: .verse(item.n), display: normalizedDisplay,
                    stanzaBoundary: endsStanza)
@@ -1180,6 +1166,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         scrollMeter.value = 0
         visionNumberedFront = numberedFront
+        visionForceSystemDefault = false
         visionRate = speechRate(speed)
         active = true
         playing = true
@@ -1198,30 +1185,19 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 return
             }
             self.cues = plan.1
-            self.litCue = 0
-            self.light(plan.1[0].kind)
-            // Configure the real app playback route off the UI actor. If the
-            // route cannot be activated, allow the system speech route instead.
-            // Voice enumeration can itself be slow on Vision Pro. Start it
-            // concurrently, and bound how long it gates the first utterance.
-            Task { @MainActor [weak self] in await self?.prepareVisionSpeech() }
-            self.visionAudioReady = nil
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                let ready = await self.activateVisionAudio()
-                guard self.generation == request, self.active else { return }
-                self.visionAudioReady = ready
+            // Do not wait for a voice catalogue or an audio-session activation
+            // to finish. The system route and default installed voice can
+            // start immediately. Keep the selected voices fixed for this read.
+            if let ids = self.visionVoiceIDs {
+                if self.visionNarrator == nil, let id = ids.narrator {
+                    self.visionNarrator = AVSpeechSynthesisVoice(identifier: id)
+                }
+                if self.visionWoman == nil, let id = ids.woman {
+                    self.visionWoman = AVSpeechSynthesisVoice(identifier: id)
+                }
+            } else {
+                Task { @MainActor [weak self] in await self?.prewarmVisionVoice() }
             }
-            // Neither a slow route nor a slow voice catalogue may hold Play
-            // indefinitely. Let the system route/voice take over if necessary.
-            for step in 0..<30 {
-                if self.visionAudioReady != nil && (self.visionVoiceIDs != nil || step >= 12) { break }
-                do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
-                guard self.generation == request, self.active else { return }
-            }
-            guard !Task.isCancelled, self.generation == request, self.active else { return }
-            self.visionUsesApplicationSession = self.visionAudioReady == true
-            self.visionEngine = nil
             let paragraphs = Set(verses.filter { $0.startsParagraph }.map(\.n))
             var segments: [VisionSegment] = []
             for (index, cue) in self.cues.enumerated() {
@@ -1248,9 +1224,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                         female: female, pre: timing.pre, post: timing.post))
                     cursor = end
                 }
-                // Preserve the speaker map even if the catalogue is not ready
-                // yet; the default voice is used until an installed one exists.
-                if self.visionVoiceIDs == nil || self.visionVoiceIDs?.woman != nil {
+                // Only split a cue for a female voice if that voice is ready.
+                // The default narrator reads continuously otherwise.
+                if self.visionWoman != nil {
                     for range in cue.femaleRanges {
                         appendPiece(until: range.location, female: false)
                         appendPiece(until: NSMaxRange(range), female: true)
@@ -1268,7 +1244,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionStartWatchdog?.cancel()
         visionStartWatchdog = nil
         visionRetriedSegment = retry
-        Task { @MainActor [weak self] in
+        visionSubmission?.cancel()
+        visionSubmission = Task { @MainActor [weak self] in
             guard let self, self.generation == request, self.active,
                   self.visionSegments.indices.contains(index) else { return }
             while self.paused {
@@ -1277,6 +1254,23 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             }
             let segment = self.visionSegments[index]
             let cue = self.cues[segment.cue]
+            // Publish the cue and reset its line BEFORE submitting audio.
+            // Explicit lead time does not rely on the system honouring an
+            // utterance's pre-delay on the first use of a voice.
+            if segment.cue != self.litCue || retry {
+                self.litCue = segment.cue
+                self.meter.characterOffset = 0
+                self.meter.value = 0
+                self.light(cue.kind)
+            }
+            if segment.pre > 0 {
+                do { try await Task.sleep(for: .seconds(segment.pre)) } catch { return }
+            }
+            while self.paused {
+                do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
+                guard self.generation == request, self.active else { return }
+            }
+            guard !Task.isCancelled, self.generation == request, self.active else { return }
             let needsPins = !self.visionNumberedFront &&
                 (cue.spokenText.localizedCaseInsensitiveContains("bow") ||
                  cue.spokenText.localizedCaseInsensitiveContains("trieth"))
@@ -1287,32 +1281,28 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             } else {
                 utterance = AVSpeechUtterance(string: (cue.spokenText as NSString).substring(with: segment.range))
             }
-            if !retry {
-                // A late catalogue result can be used for subsequent cues.
-                if self.visionNarrator == nil, let id = self.visionVoiceIDs?.narrator {
-                    self.visionNarrator = AVSpeechSynthesisVoice(identifier: id)
-                }
-                if self.visionWoman == nil, let id = self.visionVoiceIDs?.woman {
-                    self.visionWoman = AVSpeechSynthesisVoice(identifier: id)
-                }
+            if !retry && !self.visionForceSystemDefault {
                 utterance.voice = segment.female ? (self.visionWoman ?? self.visionNarrator) : self.visionNarrator
             }
             utterance.rate = self.visionRate
             utterance.volume = 1
-            utterance.preUtteranceDelay = segment.pre
+            utterance.preUtteranceDelay = 0
             utterance.postUtteranceDelay = segment.post
             let id = ObjectIdentifier(utterance)
             self.visionIndex = index
             self.visionCurrentUtterance = utterance
             self.utteranceID = id
-            self.utteranceBases = [id: cue.range.location + segment.range.location]
+            let base = cue.range.location + segment.range.location
+            self.lastCallbackLocation = base
+            self.callbackMailbox.reset()
+            self.utteranceBases = [id: base]
             self.visionSubmittedID = id
             self.visionStartedID = nil
             self.synthesizer.speak(utterance)
             // didStart alone does not prove the voice is progressing. Require
             // a word-range callback or a legitimate completion.
             self.visionStartWatchdog = Task { @MainActor [weak self] in
-                var remaining = 4.0
+                var remaining = 8.0
                 while remaining > 0 {
                     do { try await Task.sleep(for: .milliseconds(100)) }
                     catch { return }
@@ -1329,7 +1319,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     private func retryVisionSegment(_ id: ObjectIdentifier, reason: String) {
         guard active, visionSubmittedID == id, utteranceBases[id] != nil else { return }
-        guard !visionRetriedSegment else {
+        guard !visionRetriedSegment, visionStartedID != id else {
+            // Do not replay a partially spoken verse on an interruption.
             failVisionPlayback(reason + ". Check the installed speech voice and try again.")
             return
         }
@@ -1342,19 +1333,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionEngine?.delegate = nil
         visionEngine?.stopSpeaking(at: .immediate)
         visionEngine = nil
-        visionUsesApplicationSession = false
+        // A voice that failed to start must not be selected again for every
+        // remaining verse in this reading session.
+        visionForceSystemDefault = true
         speakVisionSegment(visionIndex, request: generation, retry: true)
-    }
-
-    private func releaseVisionAudioWhenIdle() {
-        let request = generation
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            guard let self, self.generation == request, !self.active else { return }
-            self.visionAudioQueue.async {
-                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-            }
-        }
     }
 
     private func failVisionPlayback(_ message: String) {
@@ -1421,8 +1403,8 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     func stop() {
         #if os(visionOS)
-        visionPlaybackError = nil
-        guard active || !utteranceBases.isEmpty else { return }
+        guard active || !utteranceBases.isEmpty || visionPlaybackError != nil else { return }
+        if visionPlaybackError != nil { visionPlaybackError = nil }
         #endif
         if let deadline = handoverDeadline, Date() < deadline {
             handoverDeadline = nil
@@ -1447,14 +1429,14 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionRetriedSegment = false
         visionPreparation?.cancel()
         visionPreparation = nil
+        visionSubmission?.cancel()
+        visionSubmission = nil
         visionSegments.removeAll()
         visionCurrentUtterance = nil
         visionSubmittedID = nil
         visionStartedID = nil
         #endif
-        #if !os(visionOS)
         let hadQueuedSpeech = !utteranceBases.isEmpty
-        #endif
         utteranceBases.removeAll()
         cues.removeAll(keepingCapacity: false)
         litCue = -1
@@ -1462,14 +1444,10 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         meter.value = 0
         meter.characterOffset = 0
         #if os(visionOS)
-        // Avoid creating the engine during navigation or cancelled preparation.
-        if let engine = visionEngine {
-            engine.delegate = nil
-            visionEngine = nil
-            Task { @MainActor in
-                await Task.yield()
-                engine.stopSpeaking(at: .immediate)
-            }
+        // Keep the warmed synthesizer. Cancel only owned speech; never
+        // create or destroy a speech engine just to open another page.
+        if let engine = visionEngine, hadQueuedSpeech || engine.isSpeaking || engine.isPaused {
+            engine.stopSpeaking(at: .immediate)
         }
         #else
         if hadQueuedSpeech || synthesizer.isSpeaking || synthesizer.isPaused {
@@ -1485,9 +1463,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         #endif
         current = nil
         spoken = nil
-        #if os(visionOS)
-        releaseVisionAudioWhenIdle()
-        #endif
     }
 
     private func light(_ kind: Spoken) {
@@ -1529,7 +1504,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let cue = cues[low]
         let offset = max(0, range.location - cue.range.location)
         let word = cue.spokenWords.lastIndex(where: { $0 <= offset }) ?? 0
-        #if os(watchOS)
+        #if os(watchOS) || os(visionOS)
         // Lead the wrapped-line transition by one word within the same
         // verse only. Never anticipate the next verse or skip a cue's start.
         let displayWord: Int
@@ -1732,16 +1707,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         visionStartWatchdog?.cancel()
         visionStartWatchdog = nil
         if visionIndex + 1 < visionSegments.count {
-            let next = visionSegments[visionIndex + 1]
             utteranceBases.removeValue(forKey: id)
             visionSubmittedID = nil
             visionStartedID = nil
-            if next.cue != litCue {
-                litCue = next.cue
-                meter.characterOffset = 0
-                meter.value = 0
-                light(cues[next.cue].kind)
-            }
             speakVisionSegment(visionIndex + 1, request: generation)
             return
         }
@@ -1757,6 +1725,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         self.visionStartWatchdog?.cancel()
         self.visionStartWatchdog = nil
         self.visionRetriedSegment = false
+        self.visionSubmission = nil
         self.visionSegments.removeAll()
         self.visionCurrentUtterance = nil
         self.visionSubmittedID = nil
@@ -1771,9 +1740,6 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         self.playing = false
         self.paused = false
         self.active = false
-        #if os(visionOS)
-        releaseVisionAudioWhenIdle()
-        #endif
         finished?()
     }
 }

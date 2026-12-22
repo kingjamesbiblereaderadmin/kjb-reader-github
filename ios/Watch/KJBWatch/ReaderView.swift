@@ -1629,6 +1629,8 @@ struct ReaderView: View {
 
     private func verseRow(_ verse: Verse) -> some View {
         let mark = store.mark(place.abbr, place.chapter, verse.n)
+        let searchSelected = place.verse != nil &&
+            searchTarget?.selectsVerse(in: place, verse: verse.n) == true
         // Owner 2026-12-05: the stanza's name is lit on its own while it is said.
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
         // Keep verse 1's line renderer alive from the initial chapter layout.
@@ -1703,7 +1705,7 @@ struct ReaderView: View {
                 }
                 .background(
                     RoundedRectangle(cornerRadius: 5)
-                        .fill(mark?.color.opacity(0.32) ?? Color.clear)
+                        .fill(searchSelected ? Color.gray.opacity(0.28) : (mark?.color.opacity(0.32) ?? Color.clear))
                 )
         }
         .contentShape(Rectangle())

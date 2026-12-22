@@ -233,6 +233,12 @@ struct SearchReaderTarget: Hashable {
         kind = hit.kind
     }
 
+    /// The landing wash is independent of remote focus, saved highlights and
+    /// speech. Only the exact selected Bible verse receives it.
+    func selectsVerse(in current: Place, verse: Int) -> Bool {
+        term(for: .verse, in: current, verse: verse) != nil
+    }
+
     func term(for section: SearchHit.Kind, in current: Place, verse: Int? = nil) -> String? {
         guard current.abbr == place.abbr, current.chapter == place.chapter,
               section == kind, !query.isEmpty else { return nil }

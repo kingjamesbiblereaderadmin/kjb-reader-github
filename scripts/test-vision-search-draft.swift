@@ -40,16 +40,24 @@ struct VisionSearchDraftTests {
         precondition(large.keyHeight > compact.keyHeight && large.keyFont > compact.keyFont)
         print("Vision fixed keyboard scales to the full results area.")
         let normal = VisionPlaybackTiming.delays(for: .verse, firstPiece: true, lastPiece: true)
-        precondition(normal.pre == 0.06 && normal.post == 0.03)
+        precondition(normal.pre == 0.12 && normal.post == 0.03)
         let paragraph = VisionPlaybackTiming.delays(for: .paragraph, firstPiece: true, lastPiece: true)
         precondition(paragraph.pre > normal.pre)
         let structural = VisionPlaybackTiming.delays(for: .structural, firstPiece: true, lastPiece: true)
         precondition(structural.pre > normal.pre)
         let title = VisionPlaybackTiming.delays(for: .titleLine, firstPiece: true, lastPiece: true)
-        precondition(title.pre == 0.06 && title.post == 0)
+        precondition(title.pre == 0.12 && title.post == 0)
         let middle = VisionPlaybackTiming.delays(for: .verse, firstPiece: false, lastPiece: false)
         precondition(middle.pre == 0 && middle.post == 0)
-        print("Vision speech timing: normal verse, paragraph, structural and title cues passed.")
+        // A printed pilcrow must never shift speech by one word. The
+        // displayed positions remain correct with italic and Unicode text.
+        let displayed = VisionPlaybackTiming.displayVerse("¶  [In] the beginning")
+        precondition(displayed == "¶ In the beginning")
+        let displayedStarts = VisionPlaybackTiming.wordStarts(displayed)
+        precondition(displayedStarts == [2, 5, 9])
+        precondition(VisionPlaybackTiming.wordStarts("In the beginning") == [0, 3, 7])
+        precondition(VisionPlaybackTiming.wordStarts("e\u{301} and") == [0, 3])
+        print("Vision speech timing and printed-word mapping passed.")
         print("Vision search draft: typing, spaces, punctuation, deletion, clear, programmatic edits and submission passed.")
     }
 }

@@ -1938,6 +1938,8 @@ private struct TVReader: View {
 
     private func verseRow(_ verse: Verse) -> some View {
         let speaking = speech.active && speech.current == verse.n && !speech.onHeading
+        let searchSelected = !enteredAnotherChapter &&
+            searchTarget?.selectsVerse(in: place, verse: verse.n) == true
         return VStack(alignment: .leading, spacing: 0) {
             // Only the verse body is focusable and owns the scroll target.
             VStack(alignment: .leading, spacing: 0) {
@@ -1954,9 +1956,10 @@ private struct TVReader: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill((speech.playing || arrivingWash) ? Color.clear
-                          : ((isPsalm119 ? psalmReadingFocused && psalmSelectedVerse == verse.n : focusedVerse == verse.n)
-                              ? Color.white.opacity(0.12) : Color.clear))
+                    .fill(searchSelected ? Color.gray.opacity(0.28)
+                          : ((speech.playing || arrivingWash) ? Color.clear
+                             : ((isPsalm119 ? psalmReadingFocused && psalmSelectedVerse == verse.n : focusedVerse == verse.n)
+                                 ? Color.white.opacity(0.12) : Color.clear)))
             )
             .focusable(readingCanFocus && !isPsalm119)
             .focused($focusedVerse, equals: verse.n)

@@ -11,6 +11,9 @@ struct NativeSearchTargetTests {
                             text: "For God so loved the world")
         let target = SearchReaderTarget(hit, query: " God ")
         precondition(target.place == place)
+        precondition(target.selectsVerse(in: place, verse: 16))
+        precondition(!target.selectsVerse(in: place, verse: 17))
+        precondition(!target.selectsVerse(in: Place(abbr: "JHN", chapter: 4, verse: 16), verse: 16))
         precondition(target.term(for: .verse, in: place, verse: 16) == "God")
         precondition(target.term(for: .verse, in: place, verse: 17) == nil)
         precondition(target.term(for: .verse, in: Place(abbr: "JHN", chapter: 4, verse: 16), verse: 16) == nil)
@@ -36,12 +39,14 @@ struct NativeSearchTargetTests {
         let heading = SearchReaderTarget(subtitle, query: "David")
         precondition(heading.term(for: .superscription, in: subtitle.place) == "David")
         precondition(heading.term(for: .verse, in: subtitle.place, verse: 1) == nil)
+        precondition(!heading.selectsVerse(in: subtitle.place, verse: 1))
         let colophon = SearchHit(place: Place(abbr: "ROM", chapter: 16, verse: 27),
                                 reference: "Romans 16", text: "Written to the Romans",
                                 kind: .colophon)
         let ending = SearchReaderTarget(colophon, query: "Romans")
         precondition(ending.term(for: .colophon, in: colophon.place) == "Romans")
         precondition(ending.term(for: .verse, in: colophon.place, verse: 27) == nil)
+        precondition(!ending.selectsVerse(in: colophon.place, verse: 27))
         print("Native search landing: query ownership, matching-only highlight, section and chapter isolation passed.")
     }
 }
