@@ -38,7 +38,9 @@ jobs:
           "$RUNNER_TEMP/native-ligature-speech-test" ios/Watch/KJBWatch/bible/pronunciation.json
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
 
       - name: Generate Watch Xcode project
         run: |

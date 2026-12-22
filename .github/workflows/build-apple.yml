@@ -199,6 +199,7 @@ jobs:
           # Carry the Apple Watch app too, with its project generated in place, so
           # the delivered zip can run the watch scheme in a watch simulator as well.
           cp -RL ios/Watch /tmp/xcstage/ios/Watch
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
           if command -v xcodegen >/dev/null 2>&1 || brew install xcodegen >/dev/null 2>&1; then
             ( cd /tmp/xcstage/ios/Watch && xcodegen generate ) || echo "::warning::watch project not generated in the staged artifact"
           fi
@@ -354,7 +355,8 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
-          brew install xcodegen >/dev/null 2>&1 || true
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen >/dev/null 2>&1 || true
           ( cd ios/Watch && xcodegen generate )
           # Archive, not build: a plain build with automatic signing is
           # development-signed and refuses an Apple Distribution identity, while

@@ -109,3 +109,16 @@ is left alone and the service is simply restarted.
 each repository's runner page so the token is a copy and paste, downloads the runner,
 registers it, installs the service, and prints the status. Double-click it in Finder,
 or run it from Terminal.
+
+## Homebrew
+
+The Apple jobs install XcodeGen themselves, but a self-hosted runner's shell does not
+read your login PATH, so `/opt/homebrew/bin` is not on it by default. The workflows now
+add it before calling `brew`. Homebrew itself still has to be installed once:
+
+```bash
+command -v brew || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+The first Watch build after the move failed at exactly this point, on a runner that
+otherwise worked: it was picked up as `kjb-mac` with labels `self-hosted, macOS`.
