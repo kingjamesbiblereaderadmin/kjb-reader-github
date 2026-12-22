@@ -91,6 +91,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let displayWords: [Int]
         let displayLength: Int
         let spokenText: String
+        let requiresDevicePins: Bool
         let femaleRanges: [NSRange]
     }
 
@@ -810,7 +811,9 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
             let corrected = Pronunciation.narrationText(trimmed)
             #endif
             guard !corrected.isEmpty else { return }
-            let spoken = numberedFront ? trimmed : corrected
+            // Title pages remain free of IPA, but still read expanded
+            // ligatures rather than sending the unusual glyph to the voice.
+            let spoken = numberedFront ? Pronunciation.expandLigatures(trimmed) : corrected
             let mappedDisplayWords = displayWordStarts(shown)
 
             if !text.isEmpty { text += " " }
@@ -823,6 +826,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 displayWords: mappedDisplayWords,
                 displayLength: shown.count,
                 spokenText: spoken,
+                requiresDevicePins: !numberedFront && Pronunciation.requiresDevicePins(spoken),
                 femaleRanges: Self.femaleRanges(kind, shown: shown, spoken: spoken)
             ))
 
@@ -1271,9 +1275,7 @@ final class SpeechController: NSObject, ObservableObject, AVSpeechSynthesizerDel
                 guard self.generation == request, self.active else { return }
             }
             guard !Task.isCancelled, self.generation == request, self.active else { return }
-            let needsPins = !self.visionNumberedFront &&
-                (cue.spokenText.localizedCaseInsensitiveContains("bow") ||
-                 cue.spokenText.localizedCaseInsensitiveContains("trieth"))
+            let needsPins = !self.visionNumberedFront && cue.requiresDevicePins
             let utterance: AVSpeechUtterance
             if needsPins {
                 let pinned = Pronunciation.pinPrepared(cue.spokenText)

@@ -16,6 +16,7 @@ on:
     paths:
       - "ios/Vision/**"
       - "scripts/test-vision-search-draft.swift"
+      - "scripts/test-native-ligature-speech.swift"
       - "ios/Watch/KJBWatch/**"
       - "ios/SharedFonts/**"
       - ".github/workflows/build-visionos.yml"
@@ -81,6 +82,11 @@ jobs:
         run: |
           swiftc ios/Vision/VisionSearchDraft.swift ios/Vision/VisionKeyboardLayout.swift ios/Vision/VisionPlaybackTiming.swift scripts/test-vision-search-draft.swift -o /tmp/vision-search-draft
           /tmp/vision-search-draft
+
+      - name: Test native ligature speech exceptions
+        run: |
+          swiftc -D KJB_NATIVE_SPEECH_TEST ios/Watch/KJBWatch/Pronunciation.swift scripts/test-native-ligature-speech.swift -o "$RUNNER_TEMP/native-ligature-speech-test"
+          "$RUNNER_TEMP/native-ligature-speech-test" ios/Watch/KJBWatch/bible/pronunciation.json
 
       - name: Install XcodeGen
         run: brew install xcodegen

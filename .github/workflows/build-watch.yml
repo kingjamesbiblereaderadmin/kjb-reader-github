@@ -6,6 +6,7 @@ on:
     paths:
       - 'ios/Watch/**'
       - 'ios/SharedFonts/**'
+      - 'scripts/test-native-ligature-speech.swift'
       - '.github/workflows/build-watch.yml'
   workflow_dispatch:
 
@@ -30,6 +31,11 @@ jobs:
 
       - name: Verify pinned p10 pronunciation bundles
         run: python3 scripts/build-pronunciation-bundle.py --check
+
+      - name: Test native ligature speech exceptions
+        run: |
+          swiftc -D KJB_NATIVE_SPEECH_TEST ios/Watch/KJBWatch/Pronunciation.swift scripts/test-native-ligature-speech.swift -o "$RUNNER_TEMP/native-ligature-speech-test"
+          "$RUNNER_TEMP/native-ligature-speech-test" ios/Watch/KJBWatch/bible/pronunciation.json
 
       - name: Install XcodeGen
         run: brew install xcodegen

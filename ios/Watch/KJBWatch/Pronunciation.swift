@@ -1,11 +1,11 @@
 import Foundation
 import AVFoundation
 
-/// Keep the shared tables intact. On Watch, TV and Vision the device reads
-/// original spelling without pronunciation overrides.
+/// Keep the shared tables intact. Watch, TV and Vision use natural device
+/// speech except for the explicitly permitted ligature, trieth and bow pins.
 enum Pronunciation {
-    // Keep native device speech unmodified on Watch, TV and Vision until pronunciation review is approved.
-    #if os(watchOS) || os(tvOS) || os(visionOS)
+    // Do not enable the general pronunciation table on these devices.
+    #if os(watchOS) || os(tvOS) || os(visionOS) || KJB_NATIVE_SPEECH_TEST
     private static let naturalDeviceSpeech = true
     #else
     private static let naturalDeviceSpeech = false
@@ -33,6 +33,15 @@ enum Pronunciation {
     /// The tables travel with the Bible text, so all three apps load the same
     /// corrections from one file.
     private static let tables: Tables = {
+        #if KJB_NATIVE_SPEECH_TEST
+        // The command-line regression reads the exact shipped bundle. This
+        // path is compiled out of every production application.
+        if CommandLine.arguments.count > 1,
+           let data = try? Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])),
+           let decoded = try? JSONDecoder().decode(Tables.self, from: data) {
+            return decoded
+        }
+        #endif
         for folder in ["bible", nil] as [String?] {
             guard let url = Bundle.main.url(forResource: "pronunciation",
                                             withExtension: "json",
@@ -91,11 +100,58 @@ enum Pronunciation {
         return false
     }
 
+    // Every lexical form printed with æ in the bundled PCE corpus.
+    // The regression inventories all 66 books and checks every form against
+    // the unchanged canonical bundle. No unrelated words receive IPA.
+    private static let deviceLigatureWords: Set<String> = [
+        "aeneas", "aenon", "alphaeus", "arimathaea",
+        "bartimaeus", "caesar", "caesarea", "chaldaeans",
+        "epaenetus", "galilaean", "galilaeans", "hymenaeus",
+        "idumaea", "ituraea", "judaea", "lebbaeus",
+        "praetorium", "thaddaeus", "timaeus", "zacchaeus"
+    ]
+
+    private static func isDeviceLigatureWord(_ word: String) -> Bool {
+        if deviceLigatureWords.contains(word) { return true }
+        if word.hasSuffix("'s") { return deviceLigatureWords.contains(String(word.dropLast(2))) }
+        if word.hasSuffix("s'") { return deviceLigatureWords.contains(String(word.dropLast())) }
+        return false
+    }
+
+    /// This changes only the string passed to AVSpeechSynthesizer, never a
+    /// displayed Bible verse, search result or source text.
+    static func expandLigatures(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: {
+            $0.value == 0x00E6 || $0.value == 0x00C6 || $0.value == 0x0153 || $0.value == 0x0152
+        }) else { return text }
+        return text
+            .replacingOccurrences(of: "æ", with: "ae")
+            .replacingOccurrences(of: "Æ", with: "Ae")
+            .replacingOccurrences(of: "œ", with: "oe")
+            .replacingOccurrences(of: "Œ", with: "Oe")
+    }
+
+    // Vision can use a plain utterance for all other cues. Check once while
+    // preparing each cue off-main, using a cached, case-insensitive expression.
+    private static let devicePinTrigger: NSRegularExpression? = {
+        let words = deviceLigatureWords.union(["trieth", "bow"]).sorted().joined(separator: "|")
+        return try? NSRegularExpression(
+            pattern: "(?<![A-Za-z'-])(?:\(words))(?:'s|')?(?![A-Za-z'-])",
+            options: [.caseInsensitive])
+    }()
+
+    static func requiresDevicePins(_ text: String) -> Bool {
+        guard let devicePinTrigger else { return false }
+        return devicePinTrigger.firstMatch(in: text,
+            range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
     // MARK: - The words handed to the engine
 
     /// The verse as the voice should say it.
     static func spoken(_ text: String) -> String {
-        guard !naturalDeviceSpeech, !text.isEmpty else { return text }
+        guard !text.isEmpty else { return text }
+        if naturalDeviceSpeech { return expandLigatures(text) }
         var out = text
         // The Authorised Version hyphenates compound names ("Beth-lehem",
         // "En-gedi"). A hyphen makes the voice read two words, so it is dropped
@@ -112,11 +168,7 @@ enum Pronunciation {
         // keyed by ("judaea" is joo-DEE-uh).
         // Swift spells a character escape with braces; the ligature is written
         // out plainly here, which is also easier to read.
-        out = out
-            .replacingOccurrences(of: "æ", with: "ae")
-            .replacingOccurrences(of: "Æ", with: "Ae")
-            .replacingOccurrences(of: "œ", with: "oe")
-            .replacingOccurrences(of: "Œ", with: "Oe")
+        out = expandLigatures(out)
 
         let tokens = tokenise(out)
         let words = tokens.filter { $0.word }.map { $0.text.lowercased() }
@@ -160,7 +212,7 @@ enum Pronunciation {
 
     /// Bypass historical respellings and automatic -eth/-est splits on device.
     static func narrationText(_ text: String) -> String {
-        if naturalDeviceSpeech { return text }
+        if naturalDeviceSpeech { return expandLigatures(text) }
         let nonVerbs = Set(tables.nonVerbs ?? [])
         return tokenise(spoken(text)).map { token -> String in
             guard token.word else { return token.text }
@@ -189,15 +241,23 @@ enum Pronunciation {
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
             if naturalDeviceSpeech {
-                guard word == "trieth" || word == "bow" else { continue }
+                guard word == "trieth" || word == "bow" || isDeviceLigatureWord(word) else { continue }
                 let before = ns.substring(to: match.range.location)
                 let after = ns.substring(from: NSMaxRange(match.range))
-                let reading = word == "trieth" ? "ˈtraɪəθ" :
-                    rulesByWord[word]?.first { rule in
+                let reading: String?
+                if word == "trieth" {
+                    reading = "ˈtraɪəθ"
+                } else if word == "bow" {
+                    reading = rulesByWord[word]?.first { rule in
                         (!rule.before.isEmpty || !rule.after.isEmpty)
                         && (rule.before.isEmpty || before.range(of: rule.before, options: [.regularExpression, .caseInsensitive]) != nil)
                         && (rule.after.isEmpty || after.range(of: rule.after, options: [.regularExpression, .caseInsensitive]) != nil)
                     }?.ipa
+                } else {
+                    // The canonical rules take precedence, then the existing
+                    // name IPA (including correctly inflected possessives).
+                    reading = approvedIPA(word, before, after) ?? legacyIPA(word)
+                }
                 if let reading {
                     attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute), value: reading, range: match.range)
                 }
@@ -212,20 +272,26 @@ enum Pronunciation {
                 continue
             }
             if naturalDeviceSpeech || !includeLegacyIPA || isOriginalCalveWord(word) { continue }
-            var reading = word == "lighve" ? "laɪv" : (tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")])
-            if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
-                let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :
-                    (["p", "t", "k", "f", "θ"].contains(where: { base.hasSuffix($0) }) ? "s" : "z")
-                reading = base + ending
-            } else if reading == nil, word.hasSuffix("s'") {
-                reading = tables.ipa[String(word.dropLast())]
-            }
-            if let reading {
+            if let reading = legacyIPA(word) {
                 attributed.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
                                         value: reading, range: match.range)
             }
         }
         return attributed
+    }
+
+    // The existing bundle lookup is also used for the narrow ligature
+    // exception; keep its possessive pronunciation consistent.
+    private static func legacyIPA(_ word: String) -> String? {
+        var reading = word == "lighve" ? "laɪv" : (tables.ipa[word] ?? tables.ipa[word.replacingOccurrences(of: "-", with: "")])
+        if reading == nil, word.hasSuffix("'s"), let base = tables.ipa[String(word.dropLast(2))] {
+            let ending = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"].contains(where: { base.hasSuffix($0) }) ? "ɪz" :
+                (["p", "t", "k", "f", "θ"].contains(where: { base.hasSuffix($0) }) ? "s" : "z")
+            reading = base + ending
+        } else if reading == nil, word.hasSuffix("s'") {
+            reading = tables.ipa[String(word.dropLast())]
+        }
+        return reading
     }
 
     // MARK: - Helpers
