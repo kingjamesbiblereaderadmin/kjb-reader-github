@@ -332,6 +332,12 @@ struct VisionSettingsView: View {
                 }
                 .modifier(VisionSettingsGroup())
 
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Preview", systemImage: "eye").visionAppFont(20, bold: true)
+                    VisionSettingsPreview(size: 20 * ReaderType.scale(fontStep), face: face)
+                }
+                .modifier(VisionSettingsGroup())
+
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Reading speed", systemImage: "speedometer").visionAppFont(20, bold: true)
                     HStack(spacing: 10) {
@@ -385,12 +391,6 @@ struct VisionSettingsView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Continue to next chapter")
                 .accessibilityValue(continueOn ? "On" : "Off")
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Preview", systemImage: "eye").visionAppFont(20, bold: true)
-                    VisionSettingsPreview(size: 20 * ReaderType.scale(fontStep), face: face)
-                }
-                .modifier(VisionSettingsGroup())
             }
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -963,6 +963,7 @@ struct VisionTestamentView: View {
         }
         }
         .navigationTitle("Title Page")
+        .onChange(of: speed) { _, value in speech.setVisionSpeed(value) }
         // Owner 2026-12-05: a page the reading was handed to speaks its own
         // lines, so each line lights and is followed as it is said.
         .task {
@@ -1504,6 +1505,7 @@ struct VisionReader: View {
                     }
                 }
             }
+            .onChange(of: speed) { _, value in speech.setVisionSpeed(value) }
             .onChange(of: fontStep) { textCache.values.removeAll() }
             .onChange(of: faceRaw) { textCache.values.removeAll() }
             .onChange(of: menuOpen) { _, opened in
