@@ -216,6 +216,8 @@ struct ReaderView: View {
     /// Keep a search result separate from a saved verse or ordinary reader
     /// destination. No persistent or stale search term can leak into it.
     let searchTarget: SearchReaderTarget?
+    /// A manual home resume must never consume a stale title-page handoff.
+    let resumeFromHome: Bool
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
     /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
     /// chapter being read rather than resuming another one.
@@ -284,11 +286,13 @@ struct ReaderView: View {
     @State private var pageCarry = false
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
-    init(place: Place, carryOn: Bool = false, searchTarget: SearchReaderTarget? = nil) {
+    init(place: Place, carryOn: Bool = false, searchTarget: SearchReaderTarget? = nil,
+         resumeFromHome: Bool = false) {
         _place = State(initialValue: place)
         _jump = State(initialValue: place.verse)
         self.carryOn = carryOn
         self.searchTarget = searchTarget
+        self.resumeFromHome = resumeFromHome
     }
 
     private var size: CGFloat { WatchReadingTypography.verseSize(fontStep, typeSize: typeSize) }
@@ -335,7 +339,16 @@ struct ReaderView: View {
         .navigationBarBackButtonHidden(true)
         // Owner 2026-12-04: leaving the reader, by the back button or by the
         // swipe, stops the voice. Opening the verse sheet is not leaving.
-        .onAppear { readerVisible = true }
+        .onAppear {
+            readerVisible = true
+            if resumeFromHome && !startedCarry {
+                startedCarry = true
+                // The native destination has arrived; only now clear old
+                // title-page state rather than invalidating the home push.
+                if nav.carryOn { nav.carryOn = false }
+                if nav.handover { nav.handover = false }
+            }
+        }
         // A fresh Play request can reach its layout task just before SwiftUI
         // marks this reader visible. If that task exits on the visibility
         // guard, retry the same pending request as soon as the reader appears;
@@ -1138,7 +1151,7 @@ struct ReaderView: View {
                 load()
                 // A chapter opened by Continue on a title page waits for the
                 // navigation animation to finish before the Watch starts speaking.
-                if (carryOn || nav.carryOn), !startedCarry {
+                if !resumeFromHome, (carryOn || nav.carryOn), !startedCarry {
                     startedCarry = true
                     nav.carryOn = false
                     speech.beginHandover()
@@ -1875,9 +1888,12 @@ struct ReaderView: View {
     }
 
     private func load() {
-        lastTitlePage = ""
+        if !lastTitlePage.isEmpty { lastTitlePage = "" }
         verses = store.verses(place.abbr, chapter: place.chapter)
-        store.last = Place(abbr: place.abbr, chapter: place.chapter)
+        let chapter = Place(abbr: place.abbr, chapter: place.chapter)
+        // Resuming an already saved chapter must not republish the very
+        // destination the home stack is currently opening.
+        if store.last != chapter { store.last = chapter }
     }
 
     private func showTestamentPage(_ key: String) {

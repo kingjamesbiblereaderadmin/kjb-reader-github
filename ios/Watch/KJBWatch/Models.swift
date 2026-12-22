@@ -44,6 +44,23 @@ struct Place: Codable, Hashable {
     var verse: Int? = nil
 }
 
+/// The Watch home card owns a validated, chapter-only navigation snapshot.
+/// A stale saved verse, book code or chapter cannot open an invalid reader.
+struct WatchResumeTarget: Hashable {
+    let place: Place
+
+    init(saved: Place?, books: [BookInfo]) {
+        let code = saved?.abbr.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if let saved, let book = books.first(where: { $0.abbr.uppercased() == code && $0.chapters > 0 }) {
+            place = Place(abbr: book.abbr, chapter: min(book.chapters, max(1, saved.chapter)))
+        } else {
+            let fallback = books.first(where: { $0.abbr == "GEN" && $0.chapters > 0 })
+                ?? books.first(where: { $0.chapters > 0 })
+            place = Place(abbr: fallback?.abbr ?? "GEN", chapter: 1)
+        }
+    }
+}
+
 /// The same five highlighter colours the phone app offers.
 enum Mark: String, Codable, CaseIterable, Identifiable {
     case yellow, green, blue, pink, purple

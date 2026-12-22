@@ -148,13 +148,13 @@ struct RootView: View {
     private var uiScale: CGFloat { ReaderType.controlScale(readerScale) }
     @EnvironmentObject var store: BibleStore
     @EnvironmentObject private var nav: Nav
-    @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
 
     /// The pages shown as tiles, two to a row. About stays a small link at the
     /// foot of the screen so the tiles keep their size.
     private let tiles: [Route] = [.contents, .search, .saved, .gospel, .resources, .settings]
 
-    private var resume: Place { store.last ?? Place(abbr: "GEN", chapter: 1) }
+    private var resumeTarget: WatchResumeTarget { WatchResumeTarget(saved: store.last, books: store.books) }
+    private var resume: Place { resumeTarget.place }
 
     var body: some View {
         NavigationStack(path: $nav.path) {
@@ -221,6 +221,9 @@ struct RootView: View {
             .navigationDestination(for: Place.self) { place in
                 ReaderView(place: place)
             }
+            .navigationDestination(for: WatchResumeTarget.self) { target in
+                ReaderView(place: target.place, resumeFromHome: true)
+            }
             .navigationDestination(for: SearchReaderTarget.self) { target in
                 ReaderView(place: target.place, searchTarget: target)
             }
@@ -251,18 +254,12 @@ struct RootView: View {
 
     /// The one thing a reader usually wants: carry on where they left off.
     private var continueCard: some View {
-        Group {
-            HomeCardButton {
-                // The card displays a chapter, so its destination must be
-                // that same chapter, never a previously visited title page.
-                if !lastTitlePage.isEmpty { lastTitlePage = "" }
-                if nav.carryOn { nav.carryOn = false }
-                if nav.handover { nav.handover = false }
-                nav.openFromHome(resume)
-            } label: {
-                continueCardLabel
-            }
+        // Use the same native value-based navigation as the working chapter
+        // selector. Do not publish changes to saved state during a home push.
+        NavigationLink(value: resumeTarget) {
+            continueCardLabel
         }
+        .buttonStyle(WatchPressStyle())
         .tint(.yellow)
     }
 

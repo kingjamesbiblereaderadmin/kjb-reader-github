@@ -48,5 +48,23 @@ struct NativeSearchTargetTests {
         precondition(ending.term(for: .verse, in: colophon.place, verse: 27) == nil)
         precondition(!ending.selectsVerse(in: colophon.place, verse: 27))
         print("Native search landing: query ownership, matching-only highlight, section and chapter isolation passed.")
+
+        // Cold launch restores a canonical chapter, not an invalid destination,
+        // title page, or the verse selected on the last reading session.
+        let books = [
+            BookInfo(abbr: "GEN", name: "Genesis", chapters: 50, ot: true, full: nil),
+            BookInfo(abbr: "JHN", name: "John", chapters: 21, ot: false, full: nil)
+        ]
+        let genesis = Place(abbr: "GEN", chapter: 1)
+        let john = Place(abbr: "JHN", chapter: 3)
+        precondition(WatchResumeTarget(saved: nil, books: books).place == genesis)
+        precondition(WatchResumeTarget(saved: place, books: books).place == john)
+        precondition(WatchResumeTarget(saved: Place(abbr: " jhn ", chapter: 3, verse: 16), books: books).place == john)
+        precondition(WatchResumeTarget(saved: Place(abbr: "old", chapter: 0), books: books).place == genesis)
+        precondition(WatchResumeTarget(saved: Place(abbr: "JHN", chapter: 0), books: books).place == Place(abbr: "JHN", chapter: 1))
+        precondition(WatchResumeTarget(saved: Place(abbr: "JHN", chapter: 99), books: books).place == Place(abbr: "JHN", chapter: 21))
+        precondition(WatchResumeTarget(saved: nil, books: []).place == genesis)
+        precondition(WatchResumeTarget(saved: place, books: books) == WatchResumeTarget(saved: john, books: books))
+        print("Watch resume: default, restored chapter, legacy code, invalid chapter and immutable target passed.")
     }
 }
