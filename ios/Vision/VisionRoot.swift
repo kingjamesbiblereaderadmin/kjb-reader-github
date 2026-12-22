@@ -9,7 +9,6 @@ import UIKit
 struct VisionRoot: View {
     @Environment(\.readerScale) private var readerScale
     @EnvironmentObject var store: BibleStore
-    @Environment(\.visionMenuPause) private var pauseForMenu
     @State private var place = Place(abbr: "GEN", chapter: 1)
     @State private var book: BookInfo?
     @State private var page: VisionPage?
@@ -18,22 +17,15 @@ struct VisionRoot: View {
 
     private func openMenu(_ item: VisionPage) {
         guard page != item else { return }
-        let wasReading = page == nil
+        openingBook = nil
+        openingPage = item
         page = item
-        openingPage = nil
-        if wasReading {
-            Task { @MainActor in
-                await Task.yield()
-                guard page != nil else { return }
-                pauseForMenu()
-            }
-        }
     }
 
     private func chooseBook(_ selected: BookInfo) {
         page = nil
-        openingBook = nil
-        pauseForMenu()
+        openingPage = nil
+        openingBook = selected.abbr
         testament = nil
         testamentCarry = false
         carryOnOpen = false
@@ -99,7 +91,7 @@ struct VisionRoot: View {
                             Text("Menu").visionAppFont(15, bold: true)
                         }
                         Section {
-                            Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
+                            Button { page = nil; openingPage = nil; openingBook = nil; book = nil; testamentCarry = false; carryOnOpen = false; testament = "old" } label: {
                                 Text("Title Page").visionAppFont(17)
                             }
                             ForEach(store.books.filter { $0.ot }) { b in
@@ -111,7 +103,7 @@ struct VisionRoot: View {
                             Text("Old Testament").visionAppFont(15, bold: true)
                         }
                         Section {
-                            Button { page = nil; openingBook = nil; pauseForMenu(); book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
+                            Button { page = nil; openingPage = nil; openingBook = nil; book = nil; testamentCarry = false; carryOnOpen = false; testament = "new" } label: {
                                 Text("Title Page").visionAppFont(17)
                             }
                             ForEach(store.books.filter { !$0.ot }) { b in
@@ -128,7 +120,13 @@ struct VisionRoot: View {
                 .frame(width: 280)
                 Divider()
                 Group {
-                    if page == nil {
+                    // Commit the navigation state and a lightweight loading
+                    // view before mounting a new page's controls and layout.
+                    if openingPage != nil || openingBook != nil {
+                        VisionLoading(message: "Loading…")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .transition(.identity)
+                    } else if page == nil {
                     Group {
                     if let book {
                         VisionChapterPicker(book: book, open: { picked in
@@ -216,6 +214,18 @@ struct VisionRoot: View {
 
             }
             .navigationTitle("KJB Reader")
+            .task(id: openingPage) {
+                guard let pending = openingPage else { return }
+                await Task.yield()
+                guard !Task.isCancelled, openingPage == pending else { return }
+                openingPage = nil
+            }
+            .task(id: openingBook) {
+                guard let pending = openingBook else { return }
+                await Task.yield()
+                guard !Task.isCancelled, openingBook == pending else { return }
+                openingBook = nil
+            }
         }
         // Keep enough width for both the permanent book list and reading page.
         .frame(minWidth: 960, minHeight: 640)
@@ -1352,6 +1362,7 @@ struct VisionReader: View {
                                        number: verse.n,
                                        headingActive: speech.active && speech.spoken == .heading(verse.n),
                                        verseActive: speech.active && speech.spoken == .verse(verse.n),
+                                       measureRows: isPsalm119 || speech.active,
                                        meter: speech.meter)
                             .equatable()
                         .fixedSize(horizontal: false, vertical: true)
@@ -2115,11 +2126,12 @@ private struct VisionVerseRow: View, Equatable {
     let number: Int
     let headingActive: Bool
     let verseActive: Bool
+    let measureRows: Bool
     let meter: SpeechMeter
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.number == rhs.number && lhs.headingActive == rhs.headingActive &&
-        lhs.verseActive == rhs.verseActive && lhs.text == rhs.text &&
+        lhs.verseActive == rhs.verseActive && lhs.measureRows == rhs.measureRows && lhs.text == rhs.text &&
         lhs.heading == rhs.heading && lhs.meter === rhs.meter
     }
 
@@ -2131,7 +2143,7 @@ private struct VisionVerseRow: View, Equatable {
                     .frame(maxWidth: .infinity)
                     .background(RoundedRectangle(cornerRadius: 6)
                         .fill(headingActive ? Color.accentColor.opacity(0.30) : Color.clear))
-                    .background(measure(-number))
+                    .background { if measureRows { measure(-number) } }
             }
             // Keep the same layout and accessibility text across speech cues.
             // The highlight renderer draws over that footprint without sizing the row.
@@ -2148,7 +2160,7 @@ private struct VisionVerseRow: View, Equatable {
                         }
                     }
                 }
-                .background(measure(number))
+                .background { if measureRows { measure(number) } }
         }
     }
 

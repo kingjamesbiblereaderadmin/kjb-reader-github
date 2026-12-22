@@ -46,11 +46,13 @@ struct KJBVisionApp: App {
             .environment(\.visionMenuPause, { speech.pauseForVisionMenu() })
             .task {
                 guard !storeReady else { return }
+                // Warm the initial chapter concurrently with the small menu
+                // index, but do not hold the window waiting for speech services.
+                async let initialChapter = VisionBibleLoader.shared.verses("GEN", chapter: 1)
                 await store.loadInitialData()
                 guard !Task.isCancelled else { return }
                 storeReady = true
-                // The reader can open while the system discovers installed voices.
-                await speech.prepareVisionSpeech()
+                _ = await initialChapter
             }
         }
         .defaultSize(width: 1280, height: 860)
