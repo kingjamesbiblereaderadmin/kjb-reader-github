@@ -213,8 +213,9 @@ struct ReaderView: View {
     var carryOn: Bool = false
     @State private var startedCarry = false
     @State private var readerVisible = false
-    /// Owner 2026-12-04: the search term, marked in the verses it matched.
-    @AppStorage(Pref.search) private var lastSearch = ""
+    /// Keep a search result separate from a saved verse or ordinary reader
+    /// destination. No persistent or stale search term can leak into it.
+    let searchTarget: SearchReaderTarget?
     @AppStorage("watch.lastTitlePage") private var lastTitlePage = ""
     /// Owner 2026-12-04: which chapter the voice is on, so Play always plays the
     /// chapter being read rather than resuming another one.
@@ -283,10 +284,11 @@ struct ReaderView: View {
     @State private var pageCarry = false
     /// Owner 2026-12-05: the hand-written initializer has to take the carry flag
     /// too, or the title page's Continue cannot hand the reading on.
-    init(place: Place, carryOn: Bool = false) {
+    init(place: Place, carryOn: Bool = false, searchTarget: SearchReaderTarget? = nil) {
         _place = State(initialValue: place)
         _jump = State(initialValue: place.verse)
         self.carryOn = carryOn
+        self.searchTarget = searchTarget
     }
 
     private var size: CGFloat { WatchReadingTypography.verseSize(fontStep, typeSize: typeSize) }
@@ -654,7 +656,8 @@ struct ReaderView: View {
             // instead of scrolling away, and the body of the text does not
             // repeat it. Bracketed words stay italic.
             if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                Text(AttributedString.frontMatter(sub, size: detailHeaderSize, face: face))
+                Text(searchMarked(AttributedString.frontMatter(sub, size: detailHeaderSize, face: face),
+                                  kind: .superscription))
                     // Apply the wash to the text itself, just like the book
                     // title above; layout and top spacing must not enlarge it.
                     .background(
@@ -1008,7 +1011,8 @@ struct ReaderView: View {
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
                         VStack(spacing: 3) {
                             ForEach(Array(colophonLines(colophon).enumerated()), id: \.offset) { index, line in
-                                Text(AttributedString.frontMatter(line, size: size, face: face))
+                                Text(searchMarked(AttributedString.frontMatter(line, size: size, face: face),
+                                                  kind: .colophon))
                                     .background(
                                         RoundedRectangle(cornerRadius: 3)
                                             .fill(speech.active && speech.spoken == .endLine(index)
@@ -1778,22 +1782,27 @@ struct ReaderView: View {
     private func verseText(_ verse: Verse) -> Text {
         // Format each verse once per chapter/font/search configuration instead
         // of rebuilding the attributed text for every speech/scroll update.
-        let identity = "\(chapterIdentity)|\(size)|\(face.rawValue)|\(place.verse ?? 0)|\(lastSearch)"
+        let identity = "\(chapterIdentity)|\(size)|\(face.rawValue)|\(place.verse ?? 0)|\(searchTarget?.query ?? "")"
         if textCache.identity != identity {
             textCache.identity = identity
             textCache.values.removeAll(keepingCapacity: true)
         }
         if let cached = textCache.values[verse.n] { return cached }
-        let words = AttributedString.numberedVerseText(verse, size: size,
-                                                      numberSize: size * 0.6, face: face)
-        let result: Text
-        if let chosen = place.verse, verse.n == chosen, !lastSearch.isEmpty {
-            result = Text(words.marking(lastSearch))
-        } else {
-            result = Text(words)
-        }
+        var number = AttributedString("\(verse.n) ")
+        number.font = face.font(size * 0.6, bold: true)
+        number.foregroundColor = .red
+        let words = AttributedString.verse(verse.t, size: size, face: face)
+        let result = Text(number + searchMarked(words, kind: .verse, verse: verse.n))
         textCache.values[verse.n] = result
         return result
+    }
+
+    private func searchMarked(_ text: AttributedString, kind: SearchHit.Kind, verse: Int? = nil) -> AttributedString {
+        // Leaving the result chapter drops the search landing, even when a
+        // later chapter has a verse with the same number.
+        guard place.verse != nil,
+              let term = searchTarget?.term(for: kind, in: place, verse: verse) else { return text }
+        return text.marking(term)
     }
 
     /// The first chapters have a Previous destination: their testament title page.

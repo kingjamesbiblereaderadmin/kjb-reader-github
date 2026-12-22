@@ -221,6 +221,9 @@ struct RootView: View {
             .navigationDestination(for: Place.self) { place in
                 ReaderView(place: place)
             }
+            .navigationDestination(for: SearchReaderTarget.self) { target in
+                ReaderView(place: target.place, searchTarget: target)
+            }
             .navigationDestination(for: TitleTarget.self) { target in
                 TitlePageView(target: target)
             }

@@ -104,8 +104,7 @@ struct TVRoot: View {
     @State private var open: Place?
     @State private var page: TVPage?
     @State private var sidePage: TVPage?
-    @State private var searchPlace: Place?
-    @State private var searchTerm = ""
+    @State private var searchDestination: SearchReaderTarget?
     // Changing the session identity discards the query, results and selected row.
     @State private var searchSession = 0
     /// Owner 2026-12-04: which page was opened last, so coming back lands the
@@ -141,7 +140,6 @@ struct TVRoot: View {
     private func selectSidePage(_ item: TVPage?) {
         if (sidePage == .search) != (item == .search) {
             searchSession &+= 1
-            searchTerm = ""
             // Remove the old persistent keyword from earlier TV builds.
             UserDefaults.standard.removeObject(forKey: Pref.search)
         }
@@ -219,8 +217,7 @@ struct TVRoot: View {
                             case .gospel: TVGospelView(close: closeSidePageToMenu)
                             case .search:
                                 TVSearchView(goHome: closeSidePageToMenu) { hit, term in
-                                    searchTerm = term
-                                    searchPlace = hit
+                                    searchDestination = SearchReaderTarget(hit, query: term)
                                 }
                                 .id(searchSession)
                             case .text: TVTextSettingsView(close: closeSidePageToMenu)
@@ -259,10 +256,10 @@ struct TVRoot: View {
             // Gospel is the initial home focus; directional presses now move
             // through the visible menu rows and book list normally.
             .defaultFocus($focus, lastHomeFocus)
-            .navigationDestination(item: $searchPlace) { result in
-                TVReader(place: result, highlightVerse: result.verse, markTerm: searchTerm,
+            .navigationDestination(item: $searchDestination) { result in
+                TVReader(place: result.place, searchTarget: result,
                          onMainMenu: {
-                             searchPlace = nil
+                             searchDestination = nil
                              selectSidePage(nil)
                              book = nil
                              lastPage = .search
@@ -270,7 +267,7 @@ struct TVRoot: View {
                          }, onSearchResults: {
                              // Return to the existing session and result row,
                              // rather than treating Back to Search as a fresh visit.
-                             searchPlace = nil
+                             searchDestination = nil
                          })
             }
             .navigationDestination(item: $open) { place in
@@ -314,7 +311,7 @@ struct TVRoot: View {
             land(lastPage.map { .page($0) })
         }
         .onChange(of: focus) { previous, target in
-            guard page == nil, open == nil, searchPlace == nil else { return }
+            guard page == nil, open == nil, searchDestination == nil else { return }
             // Default focus is an entry destination, not a binding to every
             // remote movement. Updating it here makes tvOS re-evaluate and
             // scroll the contents when the adjacent panel changes focus.
@@ -874,12 +871,10 @@ private struct TVReader: View {
     /// Owner 2026-12-04: true when a title page has just been read aloud, so
     /// the chapter does not read it a second time.
     var skipTestamentPage = false
-    /// Owner 2026-12-04: the verse a search result opened. It alone is washed,
-    /// and the column offers the way back to the results.
-    var highlightVerse: Int? = nil
-    /// Owner 2026-12-04: the words that were searched for, so the reader marks
-    /// the term itself rather than washing the whole verse.
-    var markTerm: String? = nil
+    /// Only the selected result owns the search mark. The query, chapter,
+    /// verse and result kind arrive together as one navigation value.
+    var searchTarget: SearchReaderTarget? = nil
+    private var highlightVerse: Int? { searchTarget?.place.verse }
     /// Owner 2026-12-04: how Main Menu leaves, when the reader was opened on top
     /// of the search results rather than straight from the home.
     var onMainMenu: (() -> Void)? = nil
@@ -1292,7 +1287,8 @@ private struct TVReader: View {
                     .frame(height: stanzaLine + 12)
                 }
                 if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                    Text(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face))
+                    Text(searchMarked(AttributedString.frontMatter(sub, size: textSize * 0.85, face: face),
+                                      kind: .superscription))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 8)
@@ -1326,7 +1322,8 @@ private struct TVReader: View {
                     }
 
                     if let colophon = store.front.colophonText(place.abbr, place.chapter) {
-                        Text(AttributedString.frontMatter(colophon, size: textSize, face: face))
+                        Text(searchMarked(AttributedString.frontMatter(colophon, size: textSize, face: face),
+                                          kind: .colophon))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
@@ -1435,7 +1432,9 @@ private struct TVReader: View {
                     var transaction = Transaction(animation: nil)
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        if !enteredAnotherChapter, let chosen = highlightVerse {
+                        if !enteredAnotherChapter, searchTarget?.kind == .colophon {
+                            proxy.scrollTo("colophon", anchor: .center)
+                        } else if !enteredAnotherChapter, let chosen = highlightVerse {
                             proxy.scrollTo("verse-body-\(chosen)", anchor: .center)
                         } else {
                             proxy.scrollTo(chapterTopID, anchor: .top)
@@ -1981,21 +1980,16 @@ private struct TVReader: View {
         var number = AttributedString("\(verse.n) ")
         number.font = face.font(textSize * 0.66, bold: true)
         number.foregroundColor = .primary
-        let words = number + AttributedString.verse(verse.t, size: textSize, face: face)
-        // Owner 2026-12-04: from search, only the chosen verse is washed, so the
-        // reader shows the verse that was clicked rather than every match.
-        if let chosen = highlightVerse {
-            guard verse.n == chosen else { return Text(words) }
-            // Owner 2026-12-04: in the reader only the search term is marked,
-            // the same way the results mark it, instead of the whole verse.
-            if let term = markTerm, !term.isEmpty { return Text(words.marking(term)) }
-            // Owner 2026-12-05: the keyword is the mark. With no term to mark,
-            // the verse stays plain rather than being washed whole.
-            return Text(words)
-        }
-        // Owner 2026-12-04: nothing is washed outside a search, so a term left
-        // over from an earlier search never lights the chapter up again.
-        return Text(words)
+        let words = AttributedString.verse(verse.t, size: textSize, face: face)
+        // Keep the reference number in its normal colour; only matching Bible
+        // words in the exact selected result get a yellow background.
+        return Text(number + searchMarked(words, kind: .verse, verse: verse.n))
+    }
+
+    private func searchMarked(_ text: AttributedString, kind: SearchHit.Kind, verse: Int? = nil) -> AttributedString {
+        guard !enteredAnotherChapter,
+              let term = searchTarget?.term(for: kind, in: place, verse: verse) else { return text }
+        return text.marking(term)
     }
 
     private func changeSpeed(_ step: Int) {
@@ -3106,7 +3100,7 @@ private struct TVSearchView: View {
     @FocusState private var searchFieldFocused: Bool
     @FocusState private var focusedResult: String?
     let goHome: () -> Void
-    let openResult: (Place, String) -> Void
+    let openResult: (SearchHit, String) -> Void
     @State private var selectedReference: String?
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
@@ -3248,7 +3242,7 @@ private struct TVSearchView: View {
                             ForEach(search.hits) { hit in
                                 Button {
                                     selectedReference = hit.reference
-                                    openResult(hit.place, submittedQuery)
+                                    openResult(hit, submittedQuery)
                                 } label: {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(hit.reference)

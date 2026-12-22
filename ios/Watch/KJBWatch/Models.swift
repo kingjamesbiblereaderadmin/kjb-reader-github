@@ -220,6 +220,29 @@ struct SearchHit: Identifiable, Hashable {
     }
 }
 
+/// An immutable navigation value: the submitted query must travel with the
+/// selected destination, not be read from a separate view state or UserDefaults.
+struct SearchReaderTarget: Hashable {
+    let place: Place
+    let query: String
+    let kind: SearchHit.Kind
+
+    init(_ hit: SearchHit, query: String) {
+        place = hit.place
+        self.query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        kind = hit.kind
+    }
+
+    func term(for section: SearchHit.Kind, in current: Place, verse: Int? = nil) -> String? {
+        guard current.abbr == place.abbr, current.chapter == place.chapter,
+              section == kind, !query.isEmpty else { return nil }
+        if section == .verse {
+            guard let selected = place.verse, verse == selected else { return nil }
+        }
+        return query
+    }
+}
+
 /// Owner 2026-12-04: the printed text and the typed query are compared in one
 /// plain form, so the letters a reader cannot easily type still find their
 /// words. "Judea" finds "Judæa", "Aeneas" finds "Æneas", "Beersheba" finds

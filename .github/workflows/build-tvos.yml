@@ -9,6 +9,7 @@ on:
       - 'ios/SharedFonts/**'
       - 'scripts/make-tv-icon.py'
       - 'scripts/test-tv-menu-header.swift'
+      - 'scripts/test-native-search-target.swift'
       - '.github/workflows/build-tvos.yml'
   workflow_dispatch:
 
@@ -35,6 +36,11 @@ jobs:
         run: |
           swiftc ios/TV/TVMenuHeaderViewport.swift scripts/test-tv-menu-header.swift -o "$RUNNER_TEMP/tv-menu-test"
           "$RUNNER_TEMP/tv-menu-test"
+
+      - name: Test native search landing and highlighting
+        run: |
+          swiftc ios/Watch/KJBWatch/Models.swift ios/Watch/KJBWatch/BibleStore.swift scripts/test-native-search-target.swift -o "$RUNNER_TEMP/native-search-target-test"
+          "$RUNNER_TEMP/native-search-target-test"
 
       - name: Verify pinned p10 pronunciation bundles
         run: python3 scripts/build-pronunciation-bundle.py --check

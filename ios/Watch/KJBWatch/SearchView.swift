@@ -39,7 +39,6 @@ private struct WatchSearchResults: View {
     @State private var completedRequest = 0
     @State private var pinned = false
     @State private var nativeInteraction = false
-    @AppStorage(Pref.search) private var lastSearch = ""
     @State private var wholeWords = false
     @State private var scope: TestamentScope = .all
 
@@ -114,7 +113,6 @@ private struct WatchSearchResults: View {
                 let run = requestID
                 withoutMotion {
                     pinned = true
-                    lastSearch = submittedQuery
                     model.run(submittedQuery, books: store.books, front: store.front,
                               wholeWords: wholeWords, scope: scope)
                     launchedRequest = run
@@ -207,7 +205,7 @@ private struct WatchSearchResults: View {
                         .id("noHits")
                 }
                 ForEach(model.hits) { hit in
-                    NavigationLink(value: hit.place) {
+                    NavigationLink(value: SearchReaderTarget(hit, query: submittedQuery)) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(hit.reference)
                                 .kjbFont(11, bold: true)
