@@ -49,15 +49,14 @@ struct KJBVisionApp: App {
                 // Warm the initial chapter concurrently with the small menu
                 // index, but do not hold the window waiting for speech services.
                 async let initialChapter = VisionBibleLoader.shared.verses("GEN", chapter: 1)
+                async let voiceReady: Void = speech.prewarmVisionVoice()
                 await store.loadInitialData()
+                _ = await initialChapter
+                // Finish the silent voice warm-up while the splash is visible.
+                // First Play can now reuse an already initialized synthesizer.
+                await voiceReady
                 guard !Task.isCancelled else { return }
                 storeReady = true
-                _ = await initialChapter
-                // No audio work gates the first interactive frame. Resolve
-                // standard British voice identifiers during subsequent idle time.
-                try? await Task.sleep(for: .milliseconds(750))
-                guard !Task.isCancelled else { return }
-                await speech.prewarmVisionVoice()
             }
         }
         .defaultSize(width: 1280, height: 860)
