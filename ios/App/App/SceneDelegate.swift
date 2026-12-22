@@ -33,5 +33,19 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         w.rootViewController = bridgeVC
         w.makeKeyAndVisible()
         window = w
+        // Cold launch: the scene owns incoming activities, not AppDelegate.
+        for activity in connectionOptions.userActivities {
+            forward(activity)
+        }
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        forward(userActivity)
+    }
+
+    private func forward(_ activity: NSUserActivity) {
+        guard let delegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        _ = delegate.application(UIApplication.shared, continue: activity,
+                                 restorationHandler: { _ in })
     }
 }
