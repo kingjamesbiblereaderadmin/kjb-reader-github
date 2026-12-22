@@ -102,3 +102,10 @@ runner with the `kjb-mac` label, and installs the background service.
 With no arguments it asks for the repository and the token. It warns if Xcode is
 missing or not selected, and it is safe to run twice: an already-registered folder
 is left alone and the service is simply restarted.
+
+### Both runners in one file
+
+`scripts/setup-kjb-runners.command` does both repositories in one sitting. It opens
+each repository's runner page so the token is a copy and paste, downloads the runner,
+registers it, installs the service, and prints the status. Double-click it in Finder,
+or run it from Terminal.
