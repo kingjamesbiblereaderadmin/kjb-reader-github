@@ -20,7 +20,7 @@ jobs:
     name: Build Apple Watch app (watchOS Simulator)
     # Match the TV simulator build's proven Intel macOS runner pool.
     # The ARM pool repeatedly cancelled without allocating any runner.
-    runs-on: macos-15-intel
+    runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v5
 

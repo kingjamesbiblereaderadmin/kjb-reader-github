@@ -14,7 +14,7 @@ on:
 
 jobs:
   sim:
-    runs-on: xcode-27
+    runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v5
         with:

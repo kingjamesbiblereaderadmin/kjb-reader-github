@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   metadata:
-    runs-on: macos-26
+    runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v5
 
