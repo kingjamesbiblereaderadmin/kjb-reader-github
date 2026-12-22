@@ -53,8 +53,18 @@ jobs:
 
       - name: Install XcodeGen
         run: |
+          # A self-hosted runner's shell does not read the login PATH, and a PATH
+          # export inside one step does not reach the next one, so publish the
+          # Homebrew directories to GITHUB_PATH as well as using them here.
+          for p in /opt/homebrew/bin /usr/local/bin; do
+            [ -d "$p" ] && echo "$p" >> "$GITHUB_PATH"
+          done
           export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            BREW="$(command -v brew || echo /opt/homebrew/bin/brew)"
+            "$BREW" install xcodegen
+          fi
+          command -v xcodegen
 
       - name: Generate Apple TV artwork
         run: |
