@@ -1223,13 +1223,11 @@ struct VisionReader: View {
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            // With no anchor SwiftUI reveals only the clipped part of a target
-            // and leaves a fully visible title, subscript or end note in place.
+            // The chapter announcement and superscription are pinned above
+            // the viewport. Return the verses to the top while they are read.
             switch speech.spoken {
-            case .announcement:
-                proxy.scrollTo("chapter-top")
-            case .front:
-                proxy.scrollTo("chapter-subscript")
+            case .announcement, .front:
+                proxy.scrollTo("chapter-top", anchor: .top)
             case .heading(let number):
                 reveal(number, frame: viewport.rows[-number], proxy: proxy)
             case .verse(let number):
@@ -1287,6 +1285,21 @@ struct VisionReader: View {
         .padding(.bottom, 6)
     }
 
+    /// Select the first actually visible verse, never a lazy-stack row
+    /// outside the viewport. Manual browsing changes only the pinned stanza.
+    private func updateVisibleStanza(from rows: [Int: CGRect]) {
+        guard isPsalm119, !speech.playing, resumeTask == nil,
+              loadedChapterKey == chapterKey, pageHeight > 0,
+              let first = rows.filter({
+                  $0.key > 0 && $0.value.maxY > 1 && $0.value.minY < pageHeight
+              }).keys.min() else { return }
+        let stanza = ((first - 1) / 8) * 8 + 1
+        guard stanza != visibleStanza else { return }
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { visibleStanza = stanza }
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             // Owner 2026-12-05: the bar sits above the page in its own space
@@ -1304,10 +1317,10 @@ struct VisionReader: View {
                         .padding(.horizontal, 16)
                         .padding(.bottom, 4)
                 }
-                // Keep the Psalm 119 title outside the scrolling area. Each
-                // printed stanza now lands directly beneath the chapter number.
-                if isPsalm119 {
-                    chapterHeading
+                // Fixed header on every chapter, not only Psalm 119. The
+                // reading viewport starts below the complete pinned header.
+                chapterHeading
+                if isPsalm119, loadedChapterKey == chapterKey {
                     if let stanza = verses.first(where: { $0.n == visibleStanza }), let heading = stanza.h {
                         Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                             .frame(maxWidth: .infinity)
@@ -1325,30 +1338,24 @@ struct VisionReader: View {
                             }
                     }
                 }
+                if let sub = store.front.subscriptText(place.abbr, place.chapter) {
+                    Text(AttributedString.frontMatter(sub, size: textSize, face: face))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 4)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(speech.active && speech.spoken == .front
+                                      ? Color.accentColor.opacity(0.30) : Color.clear)
+                        )
+                }
                 ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-
-                    if isPsalm119 {
-                        Color.clear.frame(height: 1).id("chapter-top")
-                    } else {
-                        chapterHeading.id("chapter-top")
-                    }
-
-                    if let sub = store.front.subscriptText(place.abbr, place.chapter) {
-                        Text(AttributedString.frontMatter(sub, size: textSize, face: face))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            // Owner 2026-12-05: the Psalm's superscription lights
-                            // while the voice reads it, the way the stanza name
-                            // and the verse do, so the reading always has one
-                            // light on the page.
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(speech.active && speech.spoken == .front
-                                          ? Color.accentColor.opacity(0.30) : Color.clear)
-                            )
-                            .id("chapter-subscript")
-                    }
+                    // Scroll target for chapter entry, Jump to Top and the
+                    // pinned title/superscription speech cues.
+                    Color.clear.frame(height: 1).id("chapter-top")
 
                     ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
                         VisionVerseRow(text: cachedVerse(verse),
@@ -1416,15 +1423,7 @@ struct VisionReader: View {
             .coordinateSpace(name: "page")
             .onPreferenceChange(PageRows.self) { rows in
                 viewport.rows = rows
-                guard isPsalm119, !speech.playing, resumeTask == nil,
-                      let first = rows.filter({ $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) })
-                        .min(by: { $0.value.minY < $1.value.minY })?.key else { return }
-                let stanza = ((abs(first) - 1) / 8) * 8 + 1
-                if stanza != visibleStanza {
-                    withTransaction(Transaction(animation: nil)) {
-                        visibleStanza = stanza
-                    }
-                }
+                updateVisibleStanza(from: rows)
             }
             .background(
                 GeometryReader { g in
@@ -1498,11 +1497,8 @@ struct VisionReader: View {
                 // Resume can keep the same spoken cue after a manual scroll.
                 if playing {
                     followSpeech(proxy)
-                } else if isPsalm119, resumeTask == nil,
-                          let first = viewport.rows.filter({ $0.key > 0 && $0.value.maxY > 0 && $0.value.minY < max(1, pageHeight) }).min(by: { $0.value.minY < $1.value.minY })?.key {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        visibleStanza = ((first - 1) / 8) * 8 + 1
-                    }
+                } else {
+                    updateVisibleStanza(from: viewport.rows)
                 }
             }
             .onChange(of: speed) { _, value in speech.setVisionSpeed(value) }
@@ -1593,8 +1589,7 @@ struct VisionReader: View {
                         case .verse(let n), .heading(let n):
                             if isPsalm119 { visibleStanza = ((n - 1) / 8) * 8 + 1 }
                             proxy.scrollTo(n, anchor: .top)
-                        case .announcement: proxy.scrollTo("chapter-top", anchor: .top)
-                        case .front: proxy.scrollTo("chapter-subscript", anchor: .top)
+                        case .announcement, .front: proxy.scrollTo("chapter-top", anchor: .top)
                         case .endLine(let n): proxy.scrollTo("colophon-\(n)", anchor: .top)
                         case .end: proxy.scrollTo("end", anchor: .top)
                         default: break
