@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useBackToSite } from '@/hooks/useBackToSite';
 import { base44 } from '@/api/base44Client';
 import { ArrowLeft, ArrowRight, Download, ExternalLink, Puzzle, ShieldCheck, Smartphone } from 'lucide-react';
 import { InstallOptionCards } from '@/components/GetAppOptions';
@@ -63,13 +64,11 @@ const EXTENSION_LINKS = [
 ];
 
 export default function DownloadPage() {
-  const navigate = useNavigate();
   const [urls, setUrls] = useState(DEFAULT_URLS);
 
-  const goBack = () => {
-    if (window.history.length > 1) navigate(-1);
-    else navigate('/');
-  };
+  // Owner 2026-12-22: window.history.length counts other documents, so a link
+  // from outside made this leave the site; the shared hook goes back inside it.
+  const goBack = useBackToSite();
 
   useEffect(() => {
     let cancelled = false;

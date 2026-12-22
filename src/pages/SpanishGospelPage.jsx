@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useBackToSite } from '@/hooks/useBackToSite';
 import { Heart, ExternalLink, PlayCircle, ArrowLeft } from 'lucide-react';
 import SpanishGospelActions from '@/components/SpanishGospelActions';
 
@@ -18,14 +18,7 @@ function Verse({ children }) {
 }
 
 export default function SpanishGospelPage() {
-  const navigate = useNavigate();
-  const handleBack = () => {
-    if (window.history.state && window.history.state.idx > 0) {
-      navigate(-1);
-    } else {
-      navigate('/espanol');
-    }
-  };
+  const handleBack = useBackToSite('/espanol');
 
   return (
     <div

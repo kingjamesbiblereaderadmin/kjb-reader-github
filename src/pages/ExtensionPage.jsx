@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useBackToSite } from '@/hooks/useBackToSite';
 import { base44 } from '@/api/base44Client';
 import { Globe, ArrowLeft, Search, BookOpen, Sparkles, MousePointer2, Heart, Download, Chrome, Link2, Shield, Puzzle, FileText, Scale, History } from 'lucide-react';
 
@@ -90,14 +91,9 @@ const FEATURES = [
 ];
 
 export default function ExtensionPage() {
-  const navigate = useNavigate();
-  const goBack = () => {
-    // Return to wherever the visitor came from (e.g. /download); fall back to
-    // Resources when this page was opened directly.
-    const idx = window.history.state?.idx;
-    if (typeof idx === 'number' && idx > 0) navigate(-1);
-    else navigate('/resources');
-  };
+  // Owner 2026-12-22: back to wherever the visitor came from (e.g. /download),
+  // and to Resources when this page was opened on its own.
+  const goBack = useBackToSite('/resources');
   const [urls, setUrls] = useState(DEFAULT_URLS);
   const [version, setVersion] = useState(DEFAULT_VERSION);
   const [showInstructions, setShowInstructions] = useState(true);

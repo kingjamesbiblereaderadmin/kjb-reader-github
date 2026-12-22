@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useBackToSite } from '@/hooks/useBackToSite';
 import { Accessibility as AccessibilityIcon, ArrowLeft, Check } from 'lucide-react';
 import { getAccessibilityFont, setAccessibilityFont } from '@/lib/accessibilityFont';
 
@@ -62,13 +63,7 @@ function Section({ title, children }) {
 }
 
 export default function AccessibilityPage() {
-  const navigate = useNavigate();
-  const goBack = () => {
-    // history.length includes other documents and preview-frame entries; only
-    // React Router's index confirms that there is an in-app page to return to.
-    if (window.history.state?.idx > 0) navigate(-1);
-    else navigate('/', { replace: true });
-  };
+  const goBack = useBackToSite();
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/5 to-background">
       <div className="w-full max-w-3xl mx-auto px-5 sm:px-8 lg:px-12 py-10 pb-24">

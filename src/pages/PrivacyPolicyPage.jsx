@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useBackToSite } from '@/hooks/useBackToSite';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 
@@ -31,8 +31,7 @@ function Section({ title, children }) {
 }
 
 export default function PrivacyPolicyPage() {
-  const navigate = useNavigate();
-  const goBack = () => navigate(-1);
+  const goBack = useBackToSite();
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-accent/5 to-background">
     <div className="w-full max-w-3xl mx-auto px-5 sm:px-8 lg:px-12 py-10 pb-24">
