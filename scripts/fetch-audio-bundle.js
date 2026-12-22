@@ -76,7 +76,9 @@ async function retry(label, operation, attempts = 5) {
     catch (err) {
       last = err;
       if (err.permanent || i === attempts) break;
-      const wait = Math.min(16000, 2000 * 2 ** (i - 1));
+      // A rate-limited endpoint says how long to wait; honour it rather than
+      // climbing a short backoff that gives up inside the same window.
+      const wait = Math.min(65000, err.retryAfter || 2000 * 2 ** (i - 1));
       console.warn(`${label}: attempt ${i} failed (${err.message}); retrying in ${wait / 1000}s`);
       await new Promise(resolve => setTimeout(resolve, wait));
     }
@@ -171,11 +173,21 @@ print("Recovered", len(seen), "original note clips from successful release")
 // Every chapter note the reader can ask for, keyed "<BOOK>:<chapter>:<label>".
 async function loadNotes(tmp) {
   try {
+    // The index pages the whole clip table, so a cold build can be told to wait:
+    // "Rate limit exceeded: entity_list allows 140 requests per 60s ... Retry
+    // after 37s." Read that hint and keep trying well past one window.
     const body = await retry('audioIndex', async () => {
       const res = await fetch(`${APP_URL}/functions/audioIndex`, { signal: AbortSignal.timeout(90000) });
-      checkResponse(res, 'audioIndex');
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        const err = new Error(`audioIndex -> HTTP ${res.status}`);
+        err.permanent = res.status < 500 && ![408, 429].includes(res.status);
+        const hint = /retry after (\d+)\s*s/i.exec(text);
+        if (hint) err.retryAfter = (Number(hint[1]) + 5) * 1000;
+        throw err;
+      }
       return res.json();
-    });
+    }, 10);
     const entries = [];
     for (const [key, url] of Object.entries(body.notes || {})) {
       const [book, chapter, label] = key.split(':');
