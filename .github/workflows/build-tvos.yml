@@ -56,7 +56,7 @@ jobs:
     # Build on GitHub's Xcode 27 arm64 image so the tvOS binary carries the
     # tvOS 27 SDK Apple requires from April 2027 (ITMS-90725). The Xcode 27
     # image is arm64 only, so the old Intel pool cannot be used here.
-    runs-on: xcode-27
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
