@@ -146,6 +146,8 @@ struct VisionRoot: View {
                                          testamentCarry = true
                                      },
                                      showTestament: { key in
+                                         testamentCarry = false
+                                         carryOnOpen = false
                                          testament = key == "old" ? "old" : "new"
                                      },
                                      carryOn: carryOnOpen,
@@ -1573,6 +1575,9 @@ struct VisionReader: View {
         // per button, so the bar answers a pinch at once.
         let previous = store.neighbour(of: place, step: -1)
         let next = store.neighbour(of: place, step: 1)
+        let previousTestament: String? = place.chapter == 1
+            ? (place.abbr == "GEN" ? "old" : (place.abbr == "MAT" ? "new" : nil))
+            : nil
         return HStack(spacing: 8) {
             Button { chapters(place.abbr) } label: { barIcon("list.bullet") }
                 .help("Chapters")
@@ -1582,20 +1587,20 @@ struct VisionReader: View {
             Divider().frame(height: 16)
 
             Button {
-                // Owner 2026-12-05: back from Matthew 1 returns to the New Testament
-                // title page, the page Malachi 4 leads to, so going forward and going
-                // back pass the same page. That page does not read itself here.
-                if place.abbr == "MAT", place.chapter == 1 {
+                // The first chapter of either testament returns to its title
+                // page without automatically starting speech.
+                if let previousTestament {
+                    resumeTask?.cancel()
                     speech.stop()
-                    showTestament("new")
+                    showTestament(previousTestament)
                     return
                 }
                 guard let previous = previous else { return }
                 speech.stop()
                 place = previous
             } label: { barIcon("chevron.left") }
-                .disabled(previous == nil)
-                .help("Previous chapter")
+                .disabled(previous == nil && previousTestament == nil)
+                .help(previousTestament == nil ? "Previous chapter" : "Previous title page")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(.leftArrow, modifiers: .command)
 
@@ -1906,7 +1911,7 @@ struct VisionResourcesView: View {
                                 Link(destination: url) {
                                     Text(VisionResourcesView.label(address))
                                         .visionAppFont(15)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.accentColor)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .contentShape(Rectangle())
                                 }
@@ -1924,19 +1929,17 @@ struct VisionResourcesView: View {
                     if let url = URL(string: item.2) {
                         Link(destination: url) {
                             VStack(alignment: .leading, spacing: 2) {
-                                // Owner 2026-12-04: a link's label takes the tint
-                                // colour, which turned the whole Resources page
-                                // blue. Each line is set in the page's own colours
-                                // and the address in a quiet grey.
+                                // Keep the name and description in reading colours,
+                                // and show the clickable URL in the link accent.
                                 Text(item.0)
                                     .visionAppFont(17, bold: true)
                                     .foregroundStyle(.primary)
                                 Text(item.1)
                                     .visionAppFont(13)
                                     .foregroundStyle(.secondary)
-                                Text(item.2.replacingOccurrences(of: "mailto:", with: ""))
+                                Text(VisionResourcesView.label(item.2))
                                     .visionAppFont(12)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.accentColor)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
