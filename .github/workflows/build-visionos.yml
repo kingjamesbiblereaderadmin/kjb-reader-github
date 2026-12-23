@@ -61,7 +61,7 @@ concurrency:
 
 jobs:
   visionos:
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-26
     env:
       BUILD_NUMBER: ${{ github.event.inputs.build_number != '' && github.event.inputs.build_number || github.run_number }}
     steps:
@@ -71,29 +71,17 @@ jobs:
         run: python3 scripts/build-pronunciation-bundle.py --check
 
       - name: Select the newest installed Xcode
-        # App Store Connect refuses a tvOS/visionOS build made with an older SDK:
-        # "This app was built with the tvOS 18.5 SDK. tvOS apps must be built with
-        # the tvOS 26 SDK or later." The hosted macos-15 image only carries 18.5,
-        # so these jobs run on the same Xcode 27 machine the main app uses.
-        # latest-stable rather than a pinned 27.0: the runner Mac carries one
-        # Xcode (27.3 GM today), and a pin that does not match it fails the job
-        # with "Could not find Xcode version that satisfied version spec".
+        # Use the current stable Xcode on GitHub's macOS 26 image.
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: "latest-stable"
 
 
-      - name: Point the toolchain at Xcode
-        # setup-xcode cannot change the active developer directory on this runner
-        # (it leaves CommandLineTools selected and only exports MD_APPLE_SDK_ROOT),
-        # so xcodebuild then says it requires Xcode. DEVELOPER_DIR reaches every
-        # later step and needs no sudo.
+      - name: Verify selected Xcode
         run: |
-          app=/Applications/Xcode.app
-          [ -d "$app" ] || app="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)"
-          [ -d "$app" ] || { echo "::error::No Xcode.app found in /Applications"; exit 1; }
-          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
-          echo "Using $app"
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks
       - name: Test visionOS search keyboard draft
         run: |
           swiftc ios/Vision/VisionSearchDraft.swift ios/Vision/VisionKeyboardLayout.swift ios/Vision/VisionPlaybackTiming.swift scripts/test-vision-search-draft.swift -o /tmp/vision-search-draft
@@ -134,7 +122,7 @@ jobs:
         if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         run: |
           set -o pipefail
-          caffeinate -i xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
+          xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
             -destination 'generic/platform=visionOS Simulator' \
             -derivedDataPath build/vision \
             CODE_SIGNING_ALLOWED=NO build > /tmp/xcode-sim.log 2>&1 || {
@@ -201,7 +189,7 @@ jobs:
       - name: Smoke test the Vision Pro simulator launch
         if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         timeout-minutes: 8
-        run: caffeinate -i python3 -u scripts/test-vision-simulator-launch.py build/vision
+        run: python3 -u scripts/test-vision-simulator-launch.py build/vision
 
       - name: Write App Store Connect API key
         if: ${{ github.event.inputs.mode == 'device' }}
