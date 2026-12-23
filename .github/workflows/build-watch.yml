@@ -18,9 +18,9 @@ concurrency:
 jobs:
   build-apple-watch:
     name: Build Apple Watch app (watchOS Simulator)
-    # Match the TV simulator build's proven Intel macOS runner pool.
-    # The ARM pool repeatedly cancelled without allocating any runner.
-    runs-on: macos-26-intel
+    # Match the TV build's runner image: GitHub's Xcode 27 arm64 image, so the
+    # watchOS slices embedded in the iOS build carry the watchOS 27 SDK.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
 

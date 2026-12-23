@@ -53,9 +53,10 @@ concurrency:
 jobs:
   build-apple-tv:
     name: Build Apple TV app (tvOS Simulator)
-    # Use the Intel macOS pool to avoid the recurring ARM hosted-runner
-    # provisioning failures that cancel jobs before any build step starts.
-    runs-on: macos-26-intel
+    # Build on GitHub's Xcode 27 arm64 image so the tvOS binary carries the
+    # tvOS 27 SDK Apple requires from April 2027 (ITMS-90725). The Xcode 27
+    # image is arm64 only, so the old Intel pool cannot be used here.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
 
