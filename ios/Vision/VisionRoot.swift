@@ -1358,6 +1358,21 @@ struct VisionReader: View {
                     Color.clear.frame(height: 1).id("chapter-top")
 
                     ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
+                        // Psalm 119 has a fixed current-stanza strip, plus
+                        // printed boundaries for the other stanzas. Keep those
+                        // boundaries in the layout even while the current name
+                        // is hidden, so scrolling never changes row geometry.
+                        // The first stanza is already introduced by the strip.
+                        if isPsalm119, verse.n > 1, let heading = verse.h {
+                            Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                                .opacity(visibleStanza == verse.n ? 0 : 1)
+                                .accessibilityHidden(visibleStanza == verse.n)
+                                .transaction { $0.animation = nil }
+                                .id("stanza-\(verse.n)")
+                        }
+
                         VisionVerseRow(text: cachedVerse(verse),
                                        heading: isPsalm119 ? nil : verse.h.map { AttributedString.verse($0.uppercased(), size: textSize, face: face) },
                                        number: verse.n,
