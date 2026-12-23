@@ -1067,20 +1067,26 @@ struct VisionChapterPicker: View {
     let close: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                // Owner 2026-12-04: the whole book name, shown in the panel
-                // itself rather than only in the shrunken window title.
+        VStack(spacing: 0) {
+            // Like the reader and all menu pages, the chapter selector has
+            // a fixed header outside its scrolling content.
+            VStack(spacing: 8) {
                 Text(book.fullName)
                     .visionAppFont(22, bold: true)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Choose a chapter")
                     .visionAppFont(15)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+
+            ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64 * uiScale), spacing: 10 * uiScale)], spacing: 10 * uiScale) {
                     ForEach(1...max(book.chapters, 1), id: \.self) { chapter in
                         Button { open(Place(abbr: book.abbr, chapter: chapter)) } label: {
@@ -1089,15 +1095,17 @@ struct VisionChapterPicker: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                         }
-                            .buttonStyle(.bordered)
-                            .frame(maxWidth: .infinity, minHeight: max(44, 44 * uiScale))
-                            .contentShape(Rectangle())
+                        .buttonStyle(.bordered)
+                        .frame(maxWidth: .infinity, minHeight: max(44, 44 * uiScale))
+                        .contentShape(Rectangle())
                     }
                 }
-                .padding(.top, 16)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
-            .padding()
+            .scrollIndicators(.visible)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .navigationTitle(book.name)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
