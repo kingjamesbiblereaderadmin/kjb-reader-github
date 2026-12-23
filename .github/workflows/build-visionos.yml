@@ -134,7 +134,7 @@ jobs:
         if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         run: |
           set -o pipefail
-          xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
+          caffeinate -i xcodebuild -project ios/Vision/KJBVision.xcodeproj -scheme KJBVision \
             -destination 'generic/platform=visionOS Simulator' \
             -derivedDataPath build/vision \
             CODE_SIGNING_ALLOWED=NO build > /tmp/xcode-sim.log 2>&1 || {
@@ -144,11 +144,6 @@ jobs:
               exit 1
             }
           tail -10 /tmp/xcode-sim.log
-
-      - name: Smoke test the Vision Pro simulator launch
-        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
-        timeout-minutes: 8
-        run: python3 scripts/test-vision-simulator-launch.py build/vision
 
       - name: Stage the Xcode project so it opens and runs
         # A ready-to-open project: the generated .xcodeproj plus the shared
@@ -200,6 +195,13 @@ jobs:
           path: build/vision/**/*.app
           if-no-files-found: error
           retention-days: 14
+
+      # Upload the ready-to-open project before launching the simulator.
+      # A stalled or disconnected simulator must not prevent artifact delivery.
+      - name: Smoke test the Vision Pro simulator launch
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
+        timeout-minutes: 8
+        run: caffeinate -i python3 -u scripts/test-vision-simulator-launch.py build/vision
 
       - name: Write App Store Connect API key
         if: ${{ github.event.inputs.mode == 'device' }}
