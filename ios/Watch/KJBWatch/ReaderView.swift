@@ -744,7 +744,12 @@ struct ReaderView: View {
         }
         geometry.rowTops = tops
         let candidate = crossing?.number ?? visible?.number
+        #if os(visionOS)
+        // Lazy layout can briefly publish no rows during a scroll.
+        if let candidate, candidate != topVerse { topVerse = candidate }
+        #else
         if candidate != topVerse { topVerse = candidate }
+        #endif
         if jumpingPsalmTop {
             finishPsalmTopIfAnchored()
             return
@@ -767,10 +772,20 @@ struct ReaderView: View {
 
     private var stripStanza: String? {
         if jumpingPsalmTop { return frozenJumpStanza }
+        #if os(visionOS)
+        // Keep the previous stanza until the new printed heading has fully
+        // crossed the top of the reading viewport, even during narration.
+        guard let current = currentStanzaVerse else { return nil }
+        if currentStanzaHeadingVisible {
+            return verses.last { $0.n < current.n && $0.h != nil }?.h
+        }
+        return current.h
+        #else
         if speech.playing, let n = promotingStanza {
             return verses.first { $0.n == n }?.h
         }
         return currentStanzaHeadingVisible ? nil : currentStanzaVerse?.h
+        #endif
     }
 
     private func finishStanzaPromotion() {
@@ -1470,8 +1485,10 @@ struct ReaderView: View {
                     guard verses.first(where: { $0.n == verse })?.h != nil else { return }
                     followed = 0
                     // Do not wait for the scrolling preferences to catch up.
+                    #if !os(visionOS)
                     promotingStanza = verse
                     finishStanzaPromotion()
+                    #endif
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
