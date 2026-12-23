@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 
 /// Keep the shared tables intact. Watch, TV and Vision use natural device
-/// speech except for the explicitly permitted ligature, trieth and bow pins.
+/// speech except for the explicitly permitted ligature, maketh, leadeth, trieth and bow pins.
 enum Pronunciation {
     // Do not enable the general pronunciation table on these devices.
     #if os(watchOS) || os(tvOS) || os(visionOS) || KJB_NATIVE_SPEECH_TEST
@@ -134,7 +134,7 @@ enum Pronunciation {
     // Vision can use a plain utterance for all other cues. Check once while
     // preparing each cue off-main, using a cached, case-insensitive expression.
     private static let devicePinTrigger: NSRegularExpression? = {
-        let words = deviceLigatureWords.union(["trieth", "bow"]).sorted().joined(separator: "|")
+        let words = deviceLigatureWords.union(["maketh", "leadeth", "trieth", "bow"]).sorted().joined(separator: "|")
         return try? NSRegularExpression(
             pattern: "(?<![A-Za-z'-])(?:\(words))(?:'s|')?(?![A-Za-z'-])",
             options: [.caseInsensitive])
@@ -241,11 +241,15 @@ enum Pronunciation {
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let word = ns.substring(with: match.range).lowercased()
             if naturalDeviceSpeech {
-                guard word == "trieth" || word == "bow" || isDeviceLigatureWord(word) else { continue }
+                guard ["maketh", "leadeth", "trieth", "bow"].contains(word) || isDeviceLigatureWord(word) else { continue }
                 let before = ns.substring(to: match.range.location)
                 let after = ns.substring(from: NSMaxRange(match.range))
                 let reading: String?
-                if word == "trieth" {
+                if word == "maketh" {
+                    reading = "ˈmeɪkəθ"
+                } else if word == "leadeth" {
+                    reading = "ˈliːdəθ"
+                } else if word == "trieth" {
                     reading = "ˈtraɪəθ"
                 } else if word == "bow" {
                     reading = rulesByWord[word]?.first { rule in
