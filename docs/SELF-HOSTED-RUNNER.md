@@ -1,3 +1,5 @@
+> **Archived setup (23 December 2026):** Automatic macOS workflows now run on GitHub-hosted `macos-26` or `macos-26-intel`, not the owner's Mac. The following instructions are retained only for an explicitly requested future self-hosted setup. The existing runner service can be stopped locally when idle.
+
 # Running the macOS jobs on Shawn's own Mac
 
 Every macOS job in this repo now asks for a self-hosted runner:
