@@ -1358,17 +1358,15 @@ struct VisionReader: View {
                     Color.clear.frame(height: 1).id("chapter-top")
 
                     ForEach(loadedChapterKey == chapterKey ? verses : []) { verse in
-                        // Psalm 119 has a fixed current-stanza strip, plus
-                        // printed boundaries for the other stanzas. Keep those
-                        // boundaries in the layout even while the current name
-                        // is hidden, so scrolling never changes row geometry.
-                        // The first stanza is already introduced by the strip.
+                        // Keep printed stanza boundaries visible independently
+                        // of the speech cue and pinned strip, even when the user
+                        // browses away from the spoken verse during playback.
+                        // Following speech scrolls directly to the verse below
+                        // its heading. The first stanza starts in the strip.
                         if isPsalm119, verse.n > 1, let heading = verse.h {
                             Text(AttributedString.verse(heading.uppercased(), size: textSize, face: face))
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
-                                .opacity(visibleStanza == verse.n ? 0 : 1)
-                                .accessibilityHidden(visibleStanza == verse.n)
                                 .transaction { $0.animation = nil }
                                 .id("stanza-\(verse.n)")
                         }
