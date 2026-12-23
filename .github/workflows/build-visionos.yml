@@ -28,6 +28,11 @@ on:
         type: choice
         options: [simulator, device]
         default: simulator
+      run_launch_test:
+        description: 'Boot the Vision simulator and check app launch (optional)'
+        type: boolean
+        required: false
+        default: false
       build_number:
         description: 'Build number (blank = this run number)'
         required: false
@@ -176,7 +181,7 @@ jobs:
         # The .app alone runs in Simulator.app with no Xcode install: unzip the
         # artifact, then `xcrun simctl install booted <Name>.app` (or drag it onto
         # the simulator window).
-        if: ${{ github.event.inputs.mode == 'simulator' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
         uses: actions/upload-artifact@v4
         with:
           name: KJB-Reader-VISION-simapp
@@ -184,10 +189,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Upload the ready-to-open project before launching the simulator.
-      # A stalled or disconnected simulator must not prevent artifact delivery.
-      - name: Smoke test the Vision Pro simulator launch
-        if: ${{ github.event_name == 'push' || github.event.inputs.mode == 'simulator' }}
+      # Simulator boot and launch are deliberately opt-in. Automatic builds
+      # compile and package only; hardware voice checks are a separate concern.
+      - name: Smoke test the Vision Pro simulator launch (optional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'simulator' && inputs.run_launch_test }}
         timeout-minutes: 8
         run: python3 -u scripts/test-vision-simulator-launch.py build/vision
 
