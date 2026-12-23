@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
