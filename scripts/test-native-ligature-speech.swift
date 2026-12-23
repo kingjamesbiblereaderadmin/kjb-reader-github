@@ -70,6 +70,14 @@ struct NativeLigatureSpeechTests {
             if value != nil { accidentalPins = true }
         }
         precondition(!accidentalPins, "Other IPA overrides must remain disabled")
+        for (word, ipa) in [("maketh", "ˈmeɪkəθ"), ("leadeth", "ˈliːdəθ")] {
+            precondition(Pronunciation.requiresDevicePins(word))
+            precondition(Pronunciation.narrationText(word) == word)
+            let pinned = Pronunciation.pinPrepared(word)
+            precondition(pinned.string == word)
+            precondition(pinned.attribute(ipaKey, at: 0, effectiveRange: nil) as? String == ipa)
+        }
+        precondition(!Pronunciation.requiresDevicePins("makethx leadethx"))
         let exceptions = Pronunciation.pinPrepared("trieth bow down")
         precondition(exceptions.attribute(ipaKey, at: 0, effectiveRange: nil) as? String == "ˈtraɪəθ")
         precondition(exceptions.attribute(ipaKey, at: 7, effectiveRange: nil) as? String == "baʊ")
