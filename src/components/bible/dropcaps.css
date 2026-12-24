@@ -111,4 +111,7 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
 }
 /* Keep the opening verse number beside the capital even under reader font overrides. */
 .kjb-verse-text > .kjb-dropcap-group { flex-direction: row; flex-wrap: nowrap; }
-.kjb-verse-text > .kjb-dropcap-group > .kjb-dropcap-num { position: static; flex: 0 0 auto; align-self: flex-start; }
+.kjb-verse-text > .kjb-dropcap-group > .kjb-dropcap-num { position: relative; top: 0.55em; flex: 0 0 auto; align-self: flex-start; }
+
+/* Superscript is aligned to the opening text line, not the float's top edge. */
+.kjb-verse-text > .kjb-dropcap-group > sup.kjb-dropcap-num { line-height: 1; vertical-align: baseline; }
