@@ -14,7 +14,7 @@ on:
         required: false
         default: 'yes'
         type: choice
-        options: [no, yes]
+        options: ['no', 'yes']
       upload:
         description: 'Override the .github/asc-upload-mode repo toggle'
         required: false
