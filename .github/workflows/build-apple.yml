@@ -161,19 +161,24 @@ jobs:
     # when a need is skipped, so always() is required for rename_asc_version=skip
     # to still proceed with the actual app build.
     if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'macos' }}
-    runs-on: xcode-27
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
       - name: Select the newest installed Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "27.x"
+          xcode-version: "latest-stable"
 
       - name: Verify selected Xcode
         run: |
           xcode-select -p
           xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 27([.]|$)' || { echo "Xcode 27 is required"; exit 1; }
+          MAJOR=$(xcodebuild -version | awk 'NR==1 {split($2,v,"."); print v[1]}')
+          if [ "$MAJOR" -lt 27 ]; then
+            echo "::warning::Xcode 27 unavailable; using installed stable Xcode before April 2027 deadline"
+            if [ "$(date -u +%Y%m%d)" -ge 20270401 ]; then exit 1; fi
+          fi
+          { echo "### Apple toolchain"; xcodebuild -version; xcodebuild -showsdks; } >> "$GITHUB_STEP_SUMMARY"
           xcodebuild -showsdks
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
@@ -719,7 +724,7 @@ jobs:
     # The version-rename job is optional. Keep the macOS build runnable when
     # rename_asc_version=skip; see the matching iOS job condition above.
     if: ${{ always() && inputs.confirm != 'no' && !cancelled() && needs.asc-rename-version.result != 'failure' && inputs.platform != 'ios' }}
-    runs-on: xcode-27
+    runs-on: macos-26
     env:
       APP_NAME: KJB Reader
       BUNDLE_ID: com.kingjamesbiblereader.twa
@@ -730,14 +735,19 @@ jobs:
       - name: Select the newest installed Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "27.x"
+          xcode-version: "latest-stable"
 
 
       - name: Verify selected Xcode
         run: |
           xcode-select -p
           xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 27([.]|$)' || { echo "Xcode 27 is required"; exit 1; }
+          MAJOR=$(xcodebuild -version | awk 'NR==1 {split($2,v,"."); print v[1]}')
+          if [ "$MAJOR" -lt 27 ]; then
+            echo "::warning::Xcode 27 unavailable; using installed stable Xcode before April 2027 deadline"
+            if [ "$(date -u +%Y%m%d)" -ge 20270401 ]; then exit 1; fi
+          fi
+          { echo "### Apple toolchain"; xcodebuild -version; xcodebuild -showsdks; } >> "$GITHUB_STEP_SUMMARY"
           xcodebuild -showsdks
       - uses: actions/setup-node@v5
         with:
