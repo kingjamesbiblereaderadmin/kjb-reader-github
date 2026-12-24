@@ -83,10 +83,10 @@ jobs:
           }
 
           case "$PLATFORMS" in
-            ios)    start build-apple.yml -f confirm=yes -f platform=ios -f upload="$CHILD_UPLOAD" \
+            ios)    start build-apple.yml -f confirm=true -f platform=ios -f upload="$CHILD_UPLOAD" \
                       -f submit_for_review="$REVIEW" -f release_notes="$BULLETS" \
                       -f build_number="$BUILD_NUMBER" -f marketing_version="$MARKETING_VERSION" ;;
-            macos)  start build-apple.yml -f confirm=yes -f platform=macos -f upload="$CHILD_UPLOAD" \
+            macos)  start build-apple.yml -f confirm=true -f platform=macos -f upload="$CHILD_UPLOAD" \
                       -f submit_for_review="$REVIEW" -f release_notes="$BULLETS" \
                       -f build_number="$BUILD_NUMBER" -f marketing_version="$MARKETING_VERSION" ;;
             tv)     start build-tvos.yml -f mode=device -f upload="$CHILD_UPLOAD" \
@@ -97,7 +97,7 @@ jobs:
                       -f marketing_version="$MARKETING_VERSION" ;;
             watch)  start build-watch.yml ;;
             all)
-              start build-apple.yml -f confirm=yes -f platform=all -f upload="$CHILD_UPLOAD" \
+              start build-apple.yml -f confirm=true -f platform=all -f upload="$CHILD_UPLOAD" \
                 -f submit_for_review="$REVIEW" -f release_notes="$BULLETS" \
                 -f build_number="$BUILD_NUMBER" -f marketing_version="$MARKETING_VERSION"
               start build-tvos.yml -f mode=device -f upload="$CHILD_UPLOAD" \
