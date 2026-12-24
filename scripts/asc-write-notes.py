@@ -40,7 +40,7 @@ EDITABLE_STATES = {
     "METADATA_REJECTED",
     "INVALID_BINARY",
 }
-PLATFORMS = {"all": ["IOS", "MAC_OS"], "IOS": ["IOS"], "MAC_OS": ["MAC_OS"]}
+PLATFORMS = {"all": ["IOS", "MAC_OS"], "IOS": ["IOS"], "MAC_OS": ["MAC_OS"], "TV_OS": ["TV_OS"], "VISION_OS": ["VISION_OS"]}
 FOOTER = "- Release note generated with Ai."
 LIMIT = 4000
 
@@ -92,12 +92,12 @@ def build_text(version, raw, platform="IOS"):
     """
     lines = [ln.strip() for ln in raw.replace("\\n", "\n").splitlines()]
     lines = [ln for ln in lines if ln]
-    name = "macOS" if platform == "MAC_OS" else "iOS"
+    name = {"MAC_OS": "macOS", "IOS": "iOS", "TV_OS": "tvOS", "VISION_OS": "visionOS"}[platform]
     header = f"{name} App Version: {version}"
     bullets = []
     for ln in lines:
         if ln.lower().startswith("ios/macos app version") or ln.lower().startswith("ios app version") \
-                or ln.lower().startswith("macos app version"):
+                or ln.lower().startswith(("macos app version", "tvos app version", "visionos app version")):
             continue
         if ln == FOOTER:
             continue
