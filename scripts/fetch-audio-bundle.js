@@ -187,7 +187,7 @@ async function loadNotes(tmp) {
         throw err;
       }
       return res.json();
-    }, 10);
+    }, process.env.KJB_ALLOW_ARCHIVED_NOTES === '1' ? 2 : 10);
     const entries = [];
     for (const [key, url] of Object.entries(body.notes || {})) {
       const [book, chapter, label] = key.split(':');
