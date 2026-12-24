@@ -28,7 +28,7 @@ jobs:
                 if (run.status !== 'completed' || run.conclusion !== 'failure' || run.run_attempt >= 3) continue;
                 if (Date.now() - Date.parse(run.updated_at) > 2 * 3600000) continue;
                 const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {owner, repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100});
-                if (!jobs.length || !jobs.every(j => j.conclusion === 'failure' && !j.runner_id && !j.runner_name && !(j.steps || []).length)) continue;
+                if (!jobs.length || !jobs.every(j => ['failure', 'cancelled'].includes(j.conclusion) && !j.runner_id && !j.runner_name && !(j.steps || []).length)) continue;
                 // Never retry a run that executed any step, including uploads.
                 // Leave queued jobs alone; cancelling them loses their queue position.
                 try {
