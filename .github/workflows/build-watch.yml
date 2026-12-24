@@ -20,7 +20,7 @@ jobs:
     name: Build Apple Watch app (watchOS Simulator)
     # Match the TV build's runner image: GitHub's Xcode 27 arm64 image, so the
     # watchOS slices embedded in the iOS build carry the watchOS 27 SDK.
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
 
