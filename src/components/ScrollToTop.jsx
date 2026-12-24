@@ -13,7 +13,7 @@ export default function ScrollToTop({ targetId }) {
   useEffect(() => {
     const scroller = (targetId && document.getElementById(targetId)) || document.getElementById('kjb-scroll');
     const target = scroller || window;
-    const getY = () => (scroller ? scroller.scrollTop : window.scrollY);
+    const getY = () => ((document.getElementById(targetId || 'kjb-scroll') || scroller)?.scrollTop ?? window.scrollY);
     // Hidden while the page is moving; it returns once scrolling has settled.
     let settleTimer = 0;
     const handleScroll = () => {
@@ -22,7 +22,9 @@ export default function ScrollToTop({ targetId }) {
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => setScrolling(false), 900);
     };
+    setVisible(getY() > 300);
     target.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
 
     // Calculate footer height based on nav mode
     const updateFooterHeight = () => {
@@ -45,11 +47,12 @@ export default function ScrollToTop({ targetId }) {
 
     return () => {
       target.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('storage', updateFooterHeight);
       clearInterval(interval);
       window.clearTimeout(settleTimer);
     };
-  }, []);
+  }, [targetId]);
 
   const scrollToTop = () => {
     const scroller = (targetId && document.getElementById(targetId)) || document.getElementById('kjb-scroll');
