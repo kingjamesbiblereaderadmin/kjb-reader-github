@@ -1213,16 +1213,6 @@ struct VisionReader: View {
 
     private func followSpeech(_ proxy: ScrollViewProxy) {
         guard speech.playing, loadedChapterKey == chapterKey, !isLoadingChapter else { return }
-        if isPsalm119 {
-            switch speech.spoken {
-            case .heading(let n), .verse(let n):
-                let stanza = ((n - 1) / 8) * 8 + 1
-                if visibleStanza != stanza {
-                    withTransaction(Transaction(animation: nil)) { visibleStanza = stanza }
-                }
-            default: break
-            }
-        }
         // Every Psalm 119 stanza starts at the top of the reading viewport.
         if isPsalm119, case .heading(let number) = speech.spoken {
             withTransaction(Transaction(animation: nil)) {
@@ -1298,12 +1288,17 @@ struct VisionReader: View {
     /// Select the first actually visible verse, never a lazy-stack row
     /// outside the viewport. Manual browsing changes only the pinned stanza.
     private func updateVisibleStanza(from rows: [Int: CGRect]) {
-        guard isPsalm119, !speech.playing, resumeTask == nil,
+        guard isPsalm119, resumeTask == nil,
               loadedChapterKey == chapterKey, pageHeight > 0,
               let first = rows.filter({
                   $0.key > 0 && $0.value.maxY > 1 && $0.value.minY < pageHeight
               }).keys.min() else { return }
-        let stanza = ((first - 1) / 8) * 8 + 1
+        var stanza = ((first - 1) / 8) * 8 + 1
+        // A visible printed heading still belongs below the pinned strip.
+        // Promote only after its bottom crosses the viewport's top edge.
+        if stanza > 1, let heading = rows[-stanza], heading.maxY > 0 {
+            stanza -= 8
+        }
         guard stanza != visibleStanza else { return }
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
@@ -1379,6 +1374,10 @@ struct VisionReader: View {
                                 .frame(maxWidth: .infinity)
                                 .transaction { $0.animation = nil }
                                 .id("stanza-\(verse.n)")
+                                .background(GeometryReader { g in
+                                    Color.clear.preference(key: PageRows.self,
+                                        value: [-verse.n: g.frame(in: .named("page"))])
+                                })
                         }
 
                         VisionVerseRow(text: cachedVerse(verse),
@@ -1911,7 +1910,7 @@ struct VisionResourcesView: View {
                                 Link(destination: url) {
                                     Text(VisionResourcesView.label(address))
                                         .visionAppFont(15)
-                                        .foregroundStyle(Color.accentColor)
+                                        .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .contentShape(Rectangle())
                                 }
@@ -1930,7 +1929,7 @@ struct VisionResourcesView: View {
                         Link(destination: url) {
                             VStack(alignment: .leading, spacing: 2) {
                                 // Keep the name and description in reading colours,
-                                // and show the clickable URL in the link accent.
+                                // and keep the clickable URL in readable grey.
                                 Text(item.0)
                                     .visionAppFont(17, bold: true)
                                     .foregroundStyle(.primary)
@@ -1939,7 +1938,7 @@ struct VisionResourcesView: View {
                                     .foregroundStyle(.secondary)
                                 Text(VisionResourcesView.label(item.2))
                                     .visionAppFont(12)
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(.secondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
