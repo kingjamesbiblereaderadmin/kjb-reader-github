@@ -18,7 +18,8 @@ import RunningHead from '@/components/bible/RunningHead';
 import AnchoredReaderBand from '@/components/bible/AnchoredReaderBand';
 import { useHeaderHide } from '@/lib/HeaderHideContext';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Accessibility, ArrowUp } from 'lucide-react';
+import { Accessibility } from 'lucide-react';
+import ScrollToTop from '@/components/ScrollToTop';
 import { base44 } from '@/api/base44Client';
 import { getAccessibilityFont, setAccessibilityFont, applyReaderFont } from '@/lib/accessibilityFont';
 import { getSearchNav, setSearchNav, setSearchIndex, clearSearchNav, getGospelNav, setGospelNav, setGospelIndex, clearGospelNav } from '@/lib/searchNav';
@@ -80,7 +81,6 @@ export default function BibleReader() {
   // Only switching from the scrolling reader uses a landing verse. App resume
   // is restored by FlipBook from its independent, page-level bookmark.
   const [landVerse, setLandVerse] = useState(null);
-  const [showJumpTop, setShowJumpTop] = useState(false);
   const readTopVerse = () => {
     const scroller = document.getElementById('kjb-scroll');
     const top = (scroller ? scroller.getBoundingClientRect().top : 0) + (stickyTop || 0) + 4;
@@ -1483,15 +1483,6 @@ export default function BibleReader() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [loading, highlightSection, verses, colophon, pos.abbr, pos.chapter]);
 
-  useEffect(() => {
-    if (loading || isViewingTitlePage || flipbookOpen) { setShowJumpTop(false); return; }
-    const scroller = document.getElementById('kjb-scroll');
-    const target = scroller || window;
-    const sync = () => setShowJumpTop((scroller ? scroller.scrollTop : window.scrollY) > 240);
-    sync();
-    target.addEventListener('scroll', sync, { passive: true });
-    return () => target.removeEventListener('scroll', sync);
-  }, [loading, isViewingTitlePage, flipbookOpen, pos.abbr, pos.chapter]);
 
   useEffect(() => {
     if (loading || isViewingTitlePage) return;
@@ -2073,6 +2064,7 @@ export default function BibleReader() {
           it IS the slim bar, so the player it carries is never unmounted and the
           reading keeps going when the header is minimised. */}
       {!flipbookOpen && toolbarNode}
+      {!flipbookOpen && !isViewingTitlePage && !loading && <ScrollToTop targetId="kjb-scroll" />}
 
       <PersistentReaderPlayer target={playerTarget}>{ttsPlayerNode}</PersistentReaderPlayer>
 
@@ -2252,13 +2244,7 @@ export default function BibleReader() {
         <div className="hidden print:block mt-8 pt-4 border-t border-border text-sm text-muted-foreground text-center">Printed on {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}</div>
       )}
 
-      {!flipbookOpen && !isViewingTitlePage && !loading && showJumpTop && (
-        <button type="button" aria-label="Jump to top" title="Jump to top" data-testid="jump-to-top-btn"
-          onClick={() => (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0, behavior: 'auto' })}
-          className="mx-auto mt-6 print:hidden flex items-center justify-center w-11 h-11 rounded-full bg-blue-600 text-white hover:bg-blue-700 shadow-sm touch-manipulation">
-          <ArrowUp className="w-5 h-5" />
-        </button>
-      )}
+
 
       {!loading && !error && (
         <div className="print:hidden flex flex-nowrap justify-between gap-2 mt-8 pt-6 border-t border-border pb-2">
