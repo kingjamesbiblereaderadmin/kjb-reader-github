@@ -19,7 +19,6 @@ import AnchoredReaderBand from '@/components/bible/AnchoredReaderBand';
 import { useHeaderHide } from '@/lib/HeaderHideContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Accessibility } from 'lucide-react';
-import ScrollToTop from '@/components/ScrollToTop';
 import { base44 } from '@/api/base44Client';
 import { getAccessibilityFont, setAccessibilityFont, applyReaderFont } from '@/lib/accessibilityFont';
 import { getSearchNav, setSearchNav, setSearchIndex, clearSearchNav, getGospelNav, setGospelNav, setGospelIndex, clearGospelNav } from '@/lib/searchNav';
@@ -2064,8 +2063,6 @@ export default function BibleReader() {
           it IS the slim bar, so the player it carries is never unmounted and the
           reading keeps going when the header is minimised. */}
       {!flipbookOpen && toolbarNode}
-      {/* Original shared scroll control, including footer-aware placement. */}
-      {!flipbookOpen && !isViewingTitlePage && !loading && <ScrollToTop targetId="kjb-scroll" />}
 
       <PersistentReaderPlayer target={playerTarget}>{ttsPlayerNode}</PersistentReaderPlayer>
 
