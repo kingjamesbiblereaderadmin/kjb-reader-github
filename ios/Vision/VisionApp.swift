@@ -24,7 +24,6 @@ struct KJBVisionApp: App {
     @StateObject private var services = VisionServices()
     @Environment(\.scenePhase) private var scenePhase
     @State private var storeReady = false
-    @State private var startupPresented = false
     @AppStorage(Pref.face) private var faceRaw = ""
     @AppStorage(Pref.fontStep) private var fontStep = 0
 
@@ -36,10 +35,8 @@ struct KJBVisionApp: App {
             Group {
                 if storeReady {
                     VisionLaunch()
-                } else if startupPresented {
-                    VisionStartupScreen()
                 } else {
-                    Color.clear.accessibilityHidden(true)
+                    VisionStartupScreen()
                 }
             }
             .environmentObject(store)
@@ -51,11 +48,8 @@ struct KJBVisionApp: App {
             .frame(minWidth: 960, minHeight: 640)
             .task(id: scenePhase) {
                 guard scenePhase == .active, !storeReady else { return }
-                // Let the system complete its Home View launch transition before
-                // revealing the branded splash in the existing app window.
-                do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeIn(duration: 0.2)) { startupPresented = true }
+                // Keep the branded loading screen present from the first app frame.
+                // Start loading once the scene is active, without a blank interval.
                 // Warm the initial chapter concurrently with the small menu
                 // index, but do not hold the window waiting for speech services.
                 async let initialChapter = VisionBibleLoader.shared.verses("GEN", chapter: 1)
