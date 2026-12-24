@@ -888,11 +888,11 @@ html[data-kjb-listening] [data-kjb-app-footer] {
 [data-kjb-toolbar-divider],
 .kjb-heading-rule {
   height: 1px;
-  background-color: hsl(var(--border) / 0.65);
+  background-color: hsl(var(--border) / 0.35);
 }
 .dark [data-kjb-toolbar-divider],
 .dark .kjb-heading-rule {
-  background-color: hsl(var(--muted-foreground) / 0.22);
+  background-color: hsl(var(--muted-foreground) / 0.10);
 }
 
 /* ── Thicker panel edge lines in dark mode ──
