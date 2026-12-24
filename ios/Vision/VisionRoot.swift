@@ -569,6 +569,7 @@ private struct VisionSearchKeyboard: View {
                     draft.deleteLast()
                 } label: {
                     Image(systemName: "delete.left")
+                        .font(.system(size: 28, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .frame(height: keyHeight)
                 }
