@@ -2064,6 +2064,7 @@ export default function BibleReader() {
           it IS the slim bar, so the player it carries is never unmounted and the
           reading keeps going when the header is minimised. */}
       {!flipbookOpen && toolbarNode}
+      {/* Original shared scroll control, including footer-aware placement. */}
       {!flipbookOpen && !isViewingTitlePage && !loading && <ScrollToTop targetId="kjb-scroll" />}
 
       <PersistentReaderPlayer target={playerTarget}>{ttsPlayerNode}</PersistentReaderPlayer>
