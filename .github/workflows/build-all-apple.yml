@@ -75,6 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Start the builds
+        id: dispatch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -160,3 +161,35 @@ jobs:
             gh run list --repo "$REPO" --workflow "$workflow" --limit 1 \
               --json workflowName,status,url --jq '.[] | "  \(.workflowName) | \(.status) | \(.url)"' || true
           done
+
+      - name: Release summary
+        if: ${{ always() }}
+        env:
+          PLATFORM: "Apple dispatcher"
+          JOB_RESULT: "${{ job.status }}"
+          PLATFORMS: "${{ inputs.platforms }}"
+          UPLOAD_REQUEST: "${{ inputs.upload }}"
+          REVIEW_REQUEST: "${{ inputs.submit }}"
+          VERSION_REQUEST: "${{ inputs.marketing_version || 'automatic' }}"
+          BUILD_NUMBER_REQUEST: "${{ inputs.build_number || 'automatic' }}"
+          DISPATCH: "${{ steps.dispatch.outcome }}"
+          STORE_RESULT: "See individual child workflow summaries"
+          LOCALE: "${{ inputs.release_notes_locale }}"
+          RELEASE_NOTES: "${{ format('Shared: {0}\n iOS: {1}\n macOS: {2}\n tvOS: {3}\n visionOS: {4}\n watchOS: {5}', inputs.notes, inputs.notes_ios, inputs.notes_macos, inputs.notes_tv, inputs.notes_vision, inputs.notes_watch) }}"
+        run: |
+          {
+            printf '## %s — release summary\n\n' "$PLATFORM"
+            printf '**Job result:** %s\n\n' "$JOB_RESULT"
+            printf '| Item | Result |\n| --- | --- |\n'
+            printf '| platforms | %s |\n' "${PLATFORMS:-not reached}"
+            printf '| upload request | %s |\n' "${UPLOAD_REQUEST:-not reached}"
+            printf '| review request | %s |\n' "${REVIEW_REQUEST:-not reached}"
+            printf '| version request | %s |\n' "${VERSION_REQUEST:-not reached}"
+            printf '| build number request | %s |\n' "${BUILD_NUMBER_REQUEST:-not reached}"
+            printf '| dispatch | %s |\n' "${DISPATCH:-not reached}"
+            printf '| store result | %s |\n' "${STORE_RESULT:-not reached}"
+            printf '| locale | %s |\n' "${LOCALE:-not reached}"
+            printf '\n### Requested release notes\n\n'
+            if [ -n "$RELEASE_NOTES" ]; then printf '%s\n' "$RELEASE_NOTES"; else echo 'No new notes supplied.'; fi
+            printf '\nStep success records the workflow operation, not store approval or publication.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
