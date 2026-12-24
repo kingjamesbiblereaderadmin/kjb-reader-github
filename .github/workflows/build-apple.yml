@@ -301,6 +301,7 @@ jobs:
           echo "Next marketing version: $NEXT (requested: $REQUESTED)"
 
       - name: Write App Store release notes (iOS)
+        id: store_notes
         # The App Store counterpart of the Build Android release_notes option.
         # The header and the AI footer are added by the script, so the dispatch
         # input only carries the bullets. release_notes_ios wins over the shared
@@ -497,6 +498,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: /tmp/ascvenv/bin/python scripts/asc-ensure-app-groups.py
       - name: Export IPA (signs with Apple Distribution)
+        id: release_build
         run: |
           # Retry once: xcodebuild -exportArchive intermittently fails with
           # "data couldn't be read" when the App Store Connect profile
@@ -615,6 +617,7 @@ jobs:
             echo "Upload mode: UPLOAD"
           fi
       - name: Upload to App Store Connect
+        id: store_upload
         if: steps.uploadmode.outputs.skip != 'true'
         run: |
           # Keep fastlane's output and surface the reason as a run annotation +
@@ -643,6 +646,7 @@ jobs:
         if: steps.uploadmode.outputs.skip == 'true'
         run: echo "Skipped the App Store Connect upload per .github/asc-upload-mode (or the dispatch input). The build+export still validated this commit."
       - name: Submit to App Store review (iOS)
+        id: store_review
         # Owner 2026-12-04: off unless submit is chosen, so an upload run stops at
         # the upload. When chosen, this syncs
         # the What's New header to the version being submitted, attaches the
@@ -674,6 +678,42 @@ jobs:
             build/App.xcarchive
           if-no-files-found: warn
           retention-days: 14
+      - name: Release summary
+        if: ${{ always() }}
+        env:
+          PLATFORM: "iOS/iPadOS (including Watch)"
+          JOB_RESULT: "${{ job.status }}"
+          VERSION: "${{ steps.nextver.outputs.version }}"
+          BUILD_NUMBER: "${{ steps.nextbuild.outputs.next }}"
+          UPLOAD_REQUEST: "${{ inputs.upload }}"
+          REVIEW_REQUEST: "${{ inputs.submit_for_review }}"
+          BUILD: "${{ steps.release_build.outcome }}"
+          UPLOAD: "${{ steps.store_upload.outcome }}"
+          REVIEW_SUBMISSION: "${{ steps.store_review.outcome }}"
+          NOTES_WRITE: "${{ steps.store_notes.outcome }}"
+          LOCALE: "${{ inputs.release_notes_locale }}"
+          WATCH_EMBED_REQUEST: "${{ inputs.include_watch }}"
+          RELEASE_NOTES: "${{ inputs.release_notes_ios || inputs.release_notes }}"
+        run: |
+          {
+            printf '## %s — release summary\n\n' "$PLATFORM"
+            printf '**Job result:** %s\n\n' "$JOB_RESULT"
+            printf '| Item | Result |\n| --- | --- |\n'
+            printf '| version | %s |\n' "${VERSION:-not reached}"
+            printf '| build number | %s |\n' "${BUILD_NUMBER:-not reached}"
+            printf '| upload request | %s |\n' "${UPLOAD_REQUEST:-not reached}"
+            printf '| review request | %s |\n' "${REVIEW_REQUEST:-not reached}"
+            printf '| build | %s |\n' "${BUILD:-not reached}"
+            printf '| upload | %s |\n' "${UPLOAD:-not reached}"
+            printf '| review submission | %s |\n' "${REVIEW_SUBMISSION:-not reached}"
+            printf '| notes write | %s |\n' "${NOTES_WRITE:-not reached}"
+            printf '| locale | %s |\n' "${LOCALE:-not reached}"
+            printf '| watch embed request | %s |\n' "${WATCH_EMBED_REQUEST:-not reached}"
+            printf '\n### Requested release notes\n\n'
+            if [ -n "$RELEASE_NOTES" ]; then printf '%s\n' "$RELEASE_NOTES"; else echo 'No new notes supplied.'; fi
+            printf '\nStep success records the workflow operation, not store approval or publication.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   macos:
     needs: asc-rename-version
     # The version-rename job is optional. Keep the macOS build runnable when
@@ -754,6 +794,7 @@ jobs:
           echo "Next marketing version: $NEXT (requested: $REQUESTED)"
 
       - name: Write App Store release notes (macOS)
+        id: store_notes
         # The App Store counterpart of the Build Android release_notes option.
         # The header and the AI footer are added by the script, so the dispatch
         # input only carries the bullets. release_notes_macos wins over the
@@ -861,6 +902,7 @@ jobs:
         run: node scripts/fetch-audio-bundle.js ios
 
       - name: Build signed macOS archive
+        id: release_build
         env:
           BUILD_NUMBER: ${{ steps.nextbuild.outputs.next }}
         run: |
@@ -976,6 +1018,7 @@ jobs:
           find build/macos-export -maxdepth 2 -type f -print
 
       - name: Upload macOS package to App Store Connect
+        id: store_upload
         if: steps.uploadmode.outputs.skip != 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -1008,6 +1051,7 @@ jobs:
           exit $rc
 
       - name: Submit to App Store review (macOS)
+        id: store_review
         # The App Store counterpart of the Play upload's completed status and on
         # by default: the upload step only puts the binary in ASC, so this syncs
         # the What's New header to the version being submitted, attaches the
@@ -1048,6 +1092,40 @@ jobs:
   # currently allows it. Best-effort and never fails the build -- while a
   # version is under review ASC refuses locale deletions app-wide (409);
   # the next run after the review clears performs the cleanup.
+      - name: Release summary
+        if: ${{ always() }}
+        env:
+          PLATFORM: "macOS"
+          JOB_RESULT: "${{ job.status }}"
+          VERSION: "${{ steps.nextver.outputs.version }}"
+          BUILD_NUMBER: "${{ steps.nextbuild.outputs.next }}"
+          UPLOAD_REQUEST: "${{ inputs.upload }}"
+          REVIEW_REQUEST: "${{ inputs.submit_for_review }}"
+          BUILD: "${{ steps.release_build.outcome }}"
+          UPLOAD: "${{ steps.store_upload.outcome }}"
+          REVIEW_SUBMISSION: "${{ steps.store_review.outcome }}"
+          NOTES_WRITE: "${{ steps.store_notes.outcome }}"
+          LOCALE: "${{ inputs.release_notes_locale }}"
+          RELEASE_NOTES: "${{ inputs.release_notes_macos || inputs.release_notes }}"
+        run: |
+          {
+            printf '## %s — release summary\n\n' "$PLATFORM"
+            printf '**Job result:** %s\n\n' "$JOB_RESULT"
+            printf '| Item | Result |\n| --- | --- |\n'
+            printf '| version | %s |\n' "${VERSION:-not reached}"
+            printf '| build number | %s |\n' "${BUILD_NUMBER:-not reached}"
+            printf '| upload request | %s |\n' "${UPLOAD_REQUEST:-not reached}"
+            printf '| review request | %s |\n' "${REVIEW_REQUEST:-not reached}"
+            printf '| build | %s |\n' "${BUILD:-not reached}"
+            printf '| upload | %s |\n' "${UPLOAD:-not reached}"
+            printf '| review submission | %s |\n' "${REVIEW_SUBMISSION:-not reached}"
+            printf '| notes write | %s |\n' "${NOTES_WRITE:-not reached}"
+            printf '| locale | %s |\n' "${LOCALE:-not reached}"
+            printf '\n### Requested release notes\n\n'
+            if [ -n "$RELEASE_NOTES" ]; then printf '%s\n' "$RELEASE_NOTES"; else echo 'No new notes supplied.'; fi
+            printf '\nStep success records the workflow operation, not store approval or publication.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   asc-uk-only-metadata:
     if: ${{ inputs.confirm != 'no' }}
     runs-on: ubuntu-latest
