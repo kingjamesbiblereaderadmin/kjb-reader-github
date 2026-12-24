@@ -17,12 +17,12 @@ export default function ScrollToTop({ targetId }) {
     // Hidden while the page is moving; it returns once scrolling has settled.
     let settleTimer = 0;
     const handleScroll = () => {
-      setVisible(getY() > 300);
+      setVisible(getY() > 0);
       setScrolling(true);
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => setScrolling(false), 900);
     };
-    setVisible(getY() > 300);
+    setVisible(getY() > 0);
     target.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
 
@@ -45,7 +45,7 @@ export default function ScrollToTop({ targetId }) {
     // Also check periodically in case localStorage changes
     const interval = setInterval(() => {
       updateFooterHeight();
-      setVisible(getY() > 300);
+      setVisible(getY() > 0);
     }, 250);
 
     return () => {
