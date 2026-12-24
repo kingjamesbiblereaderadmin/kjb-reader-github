@@ -33,7 +33,7 @@ export default function ScrollToTop({ targetId }) {
         // button always sits fully inside the reading area, above the footer.
         const nav = document.querySelector('[data-kjb-bottom-nav]');
         const navHeight = nav ? nav.getBoundingClientRect().height : 0;
-        setFooterHeight(Math.round(navHeight) + 12);
+        setFooterHeight(Math.round(navHeight) + 44);
       } catch {
         setFooterHeight(80);
       }
