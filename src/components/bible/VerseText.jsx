@@ -133,7 +133,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
       const groupClass = `kjb-dropcap-group${paragraphMode ? ' kjb-dropcap-group-para' : ''}${needsOwnTint ? ` ${highlightBg}` : hoverClass}${italic ? ' italic' : ''}`;
       const groupStyle = matchColor ? `background-color:${matchColor};` : '';
       const groupAttrs = `${groupStyle ? ` style="${groupStyle}"` : ''}${needsOwnTint ? ' data-cap-tint=""' : ''}${matchColor ? ' data-cap-match=""' : ''}${matchOccurrence !== null ? ` data-cap-occ="${matchOccurrence}"` : ''}`;
-      const number = paragraphMode ? `<span class="kjb-dropcap-num">${verse.verse}</span>` : '';
+      const number = paragraphMode ? `<sup class="kjb-dropcap-num text-accent font-sans font-bold text-[0.65em] mr-2 select-none">${verse.verse}</sup>` : '';
       return `<span class="${groupClass}"${groupAttrs}>${number}<span class="kjb-dropcap-letter">${first}</span></span>`;
     }, copyClass);
   }
@@ -511,8 +511,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
           data-kjb-verse-body onClick={handleVerseClick}
           className="flex items-start leading-relaxed rounded cursor-pointer px-[0.4em] py-[0.15em] gap-[0.6em] w-full"
         >
-          {/* Spacer matching the verse-number column so verse 1's text column
-              lines up with verses 2+. The actual number lives in the drop-cap. */}
+          {/* Same verse-number column as ordinary line-mode verses. */}
           <sup className="text-accent font-sans font-bold text-[0.6em] shrink-0 select-none mt-[0.2em] mr-[0.3em] inline-block text-right w-[1.6em]">{verse.verse}</sup>
           <span className={`flex-1 min-w-0 flex items-start gap-[0.6em] ${selectMode && isSelected ? 'kjb-select-dropcap-box' : ''}`}>
             {selectMode && (
