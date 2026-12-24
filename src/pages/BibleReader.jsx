@@ -2073,13 +2073,7 @@ export default function BibleReader() {
           it IS the slim bar, so the player it carries is never unmounted and the
           reading keeps going when the header is minimised. */}
       {!flipbookOpen && toolbarNode}
-      {!flipbookOpen && !isViewingTitlePage && !loading && showJumpTop && (
-        <button type="button" aria-label="Jump to top" title="Jump to top" data-testid="jump-to-top-btn"
-          onClick={() => (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0, behavior: 'auto' })}
-          className="fixed right-5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 print:hidden flex items-center justify-center w-11 h-11 rounded-full border border-border bg-background text-foreground shadow-sm touch-manipulation">
-          <ArrowUp className="w-5 h-5" />
-        </button>
-      )}
+
       <PersistentReaderPlayer target={playerTarget}>{ttsPlayerNode}</PersistentReaderPlayer>
 
 
@@ -2256,6 +2250,14 @@ export default function BibleReader() {
 
       {!loading && !error && (
         <div className="hidden print:block mt-8 pt-4 border-t border-border text-sm text-muted-foreground text-center">Printed on {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}</div>
+      )}
+
+      {!flipbookOpen && !isViewingTitlePage && !loading && showJumpTop && (
+        <button type="button" aria-label="Jump to top" title="Jump to top" data-testid="jump-to-top-btn"
+          onClick={() => (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0, behavior: 'auto' })}
+          className="mx-auto mt-6 print:hidden flex items-center justify-center w-11 h-11 rounded-full bg-blue-600 text-white hover:bg-blue-700 shadow-sm touch-manipulation">
+          <ArrowUp className="w-5 h-5" />
+        </button>
       )}
 
       {!loading && !error && (
