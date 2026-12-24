@@ -1,4 +1,4 @@
-name: Apple runner recovery
+name: Workflow runner recovery
 on:
   schedule:
     - cron: '17,47 * * * *'
@@ -19,7 +19,10 @@ jobs:
         with:
           script: |
             const {owner, repo} = context.repo;
-            for (const workflow_id of ['build-visionos.yml', 'build-tvos.yml', 'build-watch.yml', 'build-apple.yml']) {
+            const workflows = await github.paginate(github.rest.actions.listRepoWorkflows, {owner, repo, per_page: 100});
+            for (const workflow of workflows) {
+              if (workflow.state !== 'active' || workflow.path === '.github/workflows/apple-runner-recovery.yml') continue;
+              const workflow_id = workflow.id;
               const {data} = await github.rest.actions.listWorkflowRuns({owner, repo, workflow_id, branch: 'main', per_page: 20});
               for (const run of data.workflow_runs) {
                 if (run.status !== 'completed' || run.conclusion !== 'failure' || run.run_attempt >= 3) continue;
