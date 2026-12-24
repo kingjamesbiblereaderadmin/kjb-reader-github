@@ -19,7 +19,7 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
     display: flex;
     align-items: flex-start;
     height: var(--kjb-dc-height, auto);
-    padding-right: 0.14em;
+    padding-right: 0.32em;
     /* Playback uses the verse body behind the float. Saved highlights use
        the same palette class as the adjacent copy, not a second mixed tint. */
     background-color: transparent;
@@ -43,7 +43,7 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
   }
   .kjb-dropcap-col { container-type: inline-size; }
   .cursive-em-style .kjb-dropcap-group {
-    padding: 0.12em 0.26em 0.18em 0.1em;
+    padding: 0.12em 0.44em 0.18em 0.1em;
     margin: -0.12em -0.12em -0.18em -0.1em;
   }
   .kjb-dropcap-letter {
@@ -74,7 +74,7 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
 
   /* One word, not an extra word-space after an italic capital. */
   em > .kjb-dropcap-group,
-  em > .kjb-fb-dropcap-group { padding-right: 0.14em; }
+  em > .kjb-fb-dropcap-group { padding-right: 0.32em; }
 
   .kjb-select-dropcap-box {
     background: hsl(var(--primary) / 0.1);
