@@ -88,7 +88,7 @@ jobs:
         # Use the current stable Xcode on GitHub-hosted macOS image.
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "latest-stable"
+          xcode-version: "27.x"
 
 
       - name: Verify selected Xcode
@@ -97,8 +97,8 @@ jobs:
           xcodebuild -version
           MAJOR=$(xcodebuild -version | awk 'NR==1 {split($2,v,"."); print v[1]}')
           if [ "$MAJOR" -lt 27 ]; then
-            echo "::warning::Xcode 27 unavailable; using installed stable Xcode before April 2027 deadline"
-            if [ "$(date -u +%Y%m%d)" -ge 20270401 ]; then exit 1; fi
+            echo "::error::Xcode 27 is mandatory; older toolchains are not permitted"
+            exit 1
           fi
           { echo "### Apple toolchain"; xcodebuild -version; xcodebuild -showsdks; } >> "$GITHUB_STEP_SUMMARY"
           xcodebuild -showsdks
