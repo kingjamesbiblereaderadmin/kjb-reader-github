@@ -59,9 +59,10 @@ on:
         options: [skip, attach, submit]
         default: skip
 
-# Supersede automatic builds on the same branch without cancelling manual releases.
+# Supersede automatic builds; keep only the newest pending device release.
+# Never interrupt an active device archive or ASC upload.
 concurrency:
-  group: kjb-visionos-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || github.run_id }}
+  group: kjb-visionos-${{ github.ref }}-${{ github.event_name == 'push' && 'auto' || (inputs.mode == 'device' && 'release' || github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
