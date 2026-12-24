@@ -88,13 +88,14 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
     flex: 0 0 auto;
     align-self: flex-start;
     position: static;
-    font-size: 0.62em;
+    font-size: 0.65em;
     font-weight: 700;
     line-height: 1;
-    margin-right: 0.18em;
-    margin-top: 0.1em;
+    margin-right: 0.5rem;
+    margin-top: 0;
+    user-select: none;
     color: hsl(var(--accent));
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans, ui-sans-serif), system-ui, sans-serif;
     background-color: transparent !important;
   }
 }
