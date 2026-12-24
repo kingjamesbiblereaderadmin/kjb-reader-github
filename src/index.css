@@ -550,6 +550,9 @@
     display: none;
   }
   /* Use the surrounding text's exact colour in every theme and reading mode. */
+  .kjb-reader-content .kjb-verse-text .pilcrow {
+    margin-inline-end: 0.32em;
+  }
   :root .pilcrow {
     color: inherit;
     opacity: 1;
