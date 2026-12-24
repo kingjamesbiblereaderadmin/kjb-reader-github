@@ -1687,6 +1687,8 @@ private struct TVReader: View {
                     }
                     .focused($focusedControl, equals: "listen-stop")
                     .disabled(!speech.active)
+                    .foregroundStyle(speech.active ? Color.primary : Color.gray)
+                    .opacity(speech.active ? 1 : 0.45)
                     Button {
                         continueReading.toggle()
                     } label: {
@@ -2037,7 +2039,7 @@ private struct TVReader: View {
                      before: before, after: after, colophonLineCount: closing == nil ? 0 : 1) {
             // Owner 2026-12-04: keep reading when a chapter ends, through the
             // book and on into the next one, instead of stopping.
-            guard continueReading else { return }
+            guard (UserDefaults.standard.object(forKey: Pref.continueOn) as? Bool ?? true) else { return }
             // Owner 2026-12-04: the end of Malachi goes to the New Testament
             // title page, which reads itself and then carries on into Matthew.
             if place.abbr == "MAL", place.chapter == 4 {
@@ -2640,6 +2642,8 @@ private struct TVTestamentPageView: View {
                     .focused($focus, equals: "listen-stop")
                     .focusEffectDisabled()
                     .disabled(!speech.active)
+                    .foregroundStyle(speech.active ? Color.primary : Color.gray)
+                    .opacity(speech.active ? 1 : 0.45)
 
                     Button {
                         continueReading.toggle()
@@ -2825,8 +2829,9 @@ private struct TVTestamentPageView: View {
         // Owner 2026-12-05: every line of the page is its own part of the reading,
         // so each line is lit as it is said and followed down the page.
         speech.read(lines: lines, speed: speed, numbered: true) {
-            guard continueReading else { return }
+            guard (UserDefaults.standard.object(forKey: Pref.continueOn) as? Bool ?? true) else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                guard (UserDefaults.standard.object(forKey: Pref.continueOn) as? Bool ?? true), !speech.active else { return }
                 // Owner 2026-12-05: the page is leaving as the chapter starts, and
                 // its own stop would cut the new reading off after a few words.
                 handedOver = true
