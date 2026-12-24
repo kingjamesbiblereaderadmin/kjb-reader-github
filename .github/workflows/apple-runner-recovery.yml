@@ -12,13 +12,16 @@ concurrency:
 jobs:
   recover:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - name: Retry only failures before runner execution
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require('fs');
             const {owner, repo} = context.repo;
+            fs.mkdirSync('recovered-xcode', {recursive: true});
+            const copied = new Set();
             const workflows = await github.paginate(github.rest.actions.listRepoWorkflows, {owner, repo, per_page: 100});
             const summary = core.summary.addHeading('Recovered builds and artifacts');
             for (const workflow of workflows) {
@@ -32,6 +35,13 @@ jobs:
                     const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {owner, repo, run_id: run.id, per_page: 100});
                     for (const artifact of artifacts.filter(a => !a.expired)) {
                       summary.addLink(artifact.name, run.html_url + '/artifacts/' + artifact.id).addBreak();
+                      if (/xcode/i.test(artifact.name) && !copied.has(artifact.name)) {
+                        try {
+                          const zip = await github.rest.actions.downloadArtifact({owner, repo, artifact_id: artifact.id, archive_format: 'zip'});
+                          fs.writeFileSync('recovered-xcode/' + artifact.name.replace(/[^a-zA-Z0-9_.-]/g, '_') + '.zip', Buffer.from(zip.data));
+                          copied.add(artifact.name);
+                        } catch (e) { core.warning('Artifact copy failed: ' + e.message); }
+                      }
                     }
                     if (!artifacts.some(a => !a.expired)) summary.addRaw('No downloadable artifact published by original workflow.').addBreak();
                   }
@@ -52,3 +62,10 @@ jobs:
               }
             }
             await summary.write();
+      - name: Publish recovered Xcode projects
+        uses: actions/upload-artifact@v4
+        with:
+          name: Recovered-Xcode-projects
+          path: recovered-xcode/*.zip
+          if-no-files-found: warn
+          retention-days: 14
