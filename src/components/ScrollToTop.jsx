@@ -43,7 +43,10 @@ export default function ScrollToTop({ targetId }) {
     window.addEventListener('storage', updateFooterHeight);
     
     // Also check periodically in case localStorage changes
-    const interval = setInterval(updateFooterHeight, 1000);
+    const interval = setInterval(() => {
+      updateFooterHeight();
+      setVisible(getY() > 300);
+    }, 250);
 
     return () => {
       target.removeEventListener('scroll', handleScroll);
@@ -60,12 +63,12 @@ export default function ScrollToTop({ targetId }) {
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (!visible || scrolling || reading) return null;
+  if (!visible || reading) return null;
 
   return (
     <button
       onClick={scrollToTop}
-      className="fixed right-3 sm:right-5 lg:right-8 z-[55] p-1.5 rounded-full bg-primary/90 text-primary-foreground shadow-lg hover:bg-primary transition-all duration-300 opacity-80 hover:opacity-100 backdrop-blur-sm"
+      className="fixed right-3 sm:right-5 lg:right-8 z-[55] p-1.5 rounded-full bg-sky-600 text-white shadow-lg hover:bg-sky-500 transition-all duration-300 opacity-80 hover:opacity-100 backdrop-blur-sm"
       aria-label="Scroll to top"
       style={{ bottom: `${footerHeight}px` }}
     >
