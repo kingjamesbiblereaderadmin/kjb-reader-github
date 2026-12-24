@@ -39,6 +39,14 @@ on:
         type: choice
         options: [upload, skip]
         default: upload
+      release_notes:
+        description: 'App Store release notes (blank = unchanged)'
+        type: string
+        default: ''
+      release_notes_locale:
+        description: 'Release notes locale'
+        type: string
+        default: 'en-GB'
       submit_for_review:
         description: 'After upload: skip, attach the build only, or attach and submit to App Review'
         type: choice
@@ -328,6 +336,22 @@ jobs:
           [ -n "$IPA" ] || { echo "no ipa exported"; exit 1; }
           xcrun altool --upload-app -f "$IPA" -t appletvos \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+
+      - name: Write App Store release notes
+        if: ${{ inputs.mode == 'device' && inputs.release_notes != '' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_RELEASE_NOTES: ${{ inputs.release_notes }}
+          TARGET: ${{ steps.ver.outputs.version }}
+          LOCALE: ${{ inputs.release_notes_locale }}
+          APP_ID: ${{ inputs.asc_app_id }}
+        run: |
+          set -o pipefail
+          python3 -m venv /tmp/ascnotes
+          /tmp/ascnotes/bin/pip install -q pyjwt requests cryptography
+          /tmp/ascnotes/bin/python scripts/asc-write-notes.py --app "$APP_ID" --platform TV_OS --version "$TARGET" --locale "$LOCALE" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Attach or submit to App Review
         if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' && (github.event.inputs.submit_for_review == 'submit' || github.event.inputs.submit_for_review == 'attach') }}
