@@ -133,6 +133,7 @@ jobs:
         run: node scripts/fetch-audio-bundle.js android
 
       - name: Build signed release (APK + AAB)
+        id: release_build
         working-directory: android
         env:
           KJB_AUDIO_PACKS: '1'
@@ -240,6 +241,7 @@ jobs:
           echo "Release notes for $LOCALE ($LEN chars):"
           cat "$DIR/whatsnew-$LOCALE"
       - name: Upload to Play track
+        id: store_upload
         if: ${{ inputs.play_track != 'none' && inputs.play_track != '' }}
         uses: r0adkll/upload-google-play@v1
         with:
@@ -262,3 +264,37 @@ jobs:
         with:
           name: android-aab
           path: android/app/build/outputs/bundle/release/kjbreader.aab
+
+      - name: Release summary
+        if: ${{ always() }}
+        env:
+          PLATFORM: "Android"
+          JOB_RESULT: "${{ job.status }}"
+          VERSION: "${{ env.VERSION_NAME }}"
+          VERSION_CODE: "${{ github.run_number }}"
+          TRACK: "${{ inputs.play_track }}"
+          REQUESTED_STATUS: "${{ inputs.play_status }}"
+          BUILD: "${{ steps.release_build.outcome }}"
+          PLAY_UPLOAD_AND_EDIT_COMMIT: "${{ steps.store_upload.outcome }}"
+          REVIEW_REQUEST: "${{ inputs.play_track != 'none' && inputs.play_status == 'completed' && 'requested with upload' || 'not requested' }}"
+          NOTES_PREPARATION: "${{ steps.notes.outcome }}"
+          LOCALE: "${{ inputs.release_notes_locale }}"
+          RELEASE_NOTES: "${{ inputs.release_notes }}"
+        run: |
+          {
+            printf '## %s — release summary\n\n' "$PLATFORM"
+            printf '**Job result:** %s\n\n' "$JOB_RESULT"
+            printf '| Item | Result |\n| --- | --- |\n'
+            printf '| version | %s |\n' "${VERSION:-not reached}"
+            printf '| version code | %s |\n' "${VERSION_CODE:-not reached}"
+            printf '| track | %s |\n' "${TRACK:-not reached}"
+            printf '| requested status | %s |\n' "${REQUESTED_STATUS:-not reached}"
+            printf '| build | %s |\n' "${BUILD:-not reached}"
+            printf '| play upload and edit commit | %s |\n' "${PLAY_UPLOAD_AND_EDIT_COMMIT:-not reached}"
+            printf '| review request | %s |\n' "${REVIEW_REQUEST:-not reached}"
+            printf '| notes preparation | %s |\n' "${NOTES_PREPARATION:-not reached}"
+            printf '| locale | %s |\n' "${LOCALE:-not reached}"
+            printf '\n### Requested release notes\n\n'
+            if [ -n "$RELEASE_NOTES" ]; then printf '%s\n' "$RELEASE_NOTES"; else echo 'No new notes supplied.'; fi
+            printf '\nStep success records the workflow operation, not store approval or publication.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
