@@ -163,9 +163,6 @@ export default function RunningHead({ bookName, chapter, baseFontRem, isCursive 
           </span>
         </div>
       </div>
-      <div className="pt-1.5">
-        <div className="border-b border-border" />
-      </div>
     </div>
   );
 }
