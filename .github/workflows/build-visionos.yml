@@ -290,6 +290,7 @@ jobs:
             || echo "note: platform key not spelled out in Info.plist; the SDK stamps it"
 
       - name: Export ipa
+        id: release_build
         if: ${{ github.event.inputs.mode == 'device' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -330,6 +331,7 @@ jobs:
           retention-days: 14
 
       - name: Upload to App Store Connect
+        id: store_upload
         if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -342,6 +344,7 @@ jobs:
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
 
       - name: Write App Store release notes
+        id: store_notes
         if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.release_notes != '' }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -358,6 +361,7 @@ jobs:
           /tmp/ascnotes/bin/python scripts/asc-write-notes.py --app "$APP_ID" --platform VISION_OS --version "$TARGET" --locale "$LOCALE" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Submit to App Review
+        id: store_review
         if: ${{ github.event.inputs.mode == 'device' && github.event.inputs.upload == 'upload' && (github.event.inputs.submit_for_review == 'submit' || github.event.inputs.submit_for_review == 'attach') }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -372,3 +376,39 @@ jobs:
             --version "${{ steps.ver.outputs.version }}" --build "$BUILD_NUMBER" \
             --wait-minutes 45 \
             ${{ github.event.inputs.submit_for_review == 'attach' && '--attach-only' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Release summary
+        if: ${{ always() }}
+        env:
+          PLATFORM: "visionOS"
+          JOB_RESULT: "${{ job.status }}"
+          MODE: "${{ inputs.mode || 'simulator' }}"
+          VERSION: "${{ steps.ver.outputs.version }}"
+          BUILD_NUMBER: "${{ env.BUILD_NUMBER }}"
+          UPLOAD_REQUEST: "${{ inputs.upload || 'not requested' }}"
+          REVIEW_REQUEST: "${{ inputs.submit_for_review || 'skip' }}"
+          DEVICE_EXPORT: "${{ steps.release_build.outcome }}"
+          UPLOAD: "${{ steps.store_upload.outcome }}"
+          ATTACH_OR_SUBMIT: "${{ steps.store_review.outcome }}"
+          NOTES_WRITE: "${{ steps.store_notes.outcome }}"
+          LOCALE: "${{ inputs.release_notes_locale }}"
+          RELEASE_NOTES: "${{ inputs.release_notes }}"
+        run: |
+          {
+            printf '## %s — release summary\n\n' "$PLATFORM"
+            printf '**Job result:** %s\n\n' "$JOB_RESULT"
+            printf '| Item | Result |\n| --- | --- |\n'
+            printf '| mode | %s |\n' "${MODE:-not reached}"
+            printf '| version | %s |\n' "${VERSION:-not reached}"
+            printf '| build number | %s |\n' "${BUILD_NUMBER:-not reached}"
+            printf '| upload request | %s |\n' "${UPLOAD_REQUEST:-not reached}"
+            printf '| review request | %s |\n' "${REVIEW_REQUEST:-not reached}"
+            printf '| device export | %s |\n' "${DEVICE_EXPORT:-not reached}"
+            printf '| upload | %s |\n' "${UPLOAD:-not reached}"
+            printf '| attach or submit | %s |\n' "${ATTACH_OR_SUBMIT:-not reached}"
+            printf '| notes write | %s |\n' "${NOTES_WRITE:-not reached}"
+            printf '| locale | %s |\n' "${LOCALE:-not reached}"
+            printf '\n### Requested release notes\n\n'
+            if [ -n "$RELEASE_NOTES" ]; then printf '%s\n' "$RELEASE_NOTES"; else echo 'No new notes supplied.'; fi
+            printf '\nStep success records the workflow operation, not store approval or publication.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
