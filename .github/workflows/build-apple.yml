@@ -167,12 +167,13 @@ jobs:
       - name: Select the newest installed Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "latest-stable"
+          xcode-version: "27.x"
 
       - name: Verify selected Xcode
         run: |
           xcode-select -p
           xcodebuild -version
+          xcodebuild -version | grep -Eq '^Xcode 27([.]|$)' || { echo "Xcode 27 is required"; exit 1; }
           xcodebuild -showsdks
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
@@ -689,13 +690,14 @@ jobs:
       - name: Select the newest installed Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "latest-stable"
+          xcode-version: "27.x"
 
 
       - name: Verify selected Xcode
         run: |
           xcode-select -p
           xcodebuild -version
+          xcodebuild -version | grep -Eq '^Xcode 27([.]|$)' || { echo "Xcode 27 is required"; exit 1; }
           xcodebuild -showsdks
       - uses: actions/setup-node@v5
         with:
