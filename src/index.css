@@ -884,19 +884,15 @@ html[data-kjb-listening] [data-kjb-app-footer] {
   display: none !important;
 }
 
-/* The reader's horizontal rules: the line under the toolbar and the line under
-   the chapter heading / superscription / stanza names. Defined once so both
-   stay equally visible. In light mode the border colour is a hairline on paper;
-   in dark mode that same hairline all but vanishes against the near-black page,
-   so the line is lifted with the muted foreground colour instead. */
+/* Subtle reader hairlines in both colour schemes. */
 [data-kjb-toolbar-divider],
 .kjb-heading-rule {
   height: 1px;
-  background-color: hsl(var(--border));
+  background-color: hsl(var(--border) / 0.65);
 }
 .dark [data-kjb-toolbar-divider],
 .dark .kjb-heading-rule {
-  background-color: hsl(var(--muted-foreground) / 0.6);
+  background-color: hsl(var(--muted-foreground) / 0.22);
 }
 
 /* ── Thicker panel edge lines in dark mode ──
