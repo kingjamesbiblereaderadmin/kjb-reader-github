@@ -244,7 +244,9 @@ async function main() {
   const release = rels.find((r) => r.tag_name === TAG);
   if (!release) die(`release ${TAG} not found`);
   const assets = release.assets.filter((a) => a.name.endsWith('.zip'));
-  if (!assets.length) die(`release ${TAG} has no zip assets`);
+  if (assets.length !== EXPECTED_BOOKS) die(`expected 66 book archives, found ${assets.length}`);
+  const names = new Set(assets.map(a => a.name));
+  if (names.size !== EXPECTED_BOOKS) die('duplicate book archives');
 
   // Wipe whatever a previous run left behind so a stale book can't linger.
   const roots = platform === 'ios' ? [IOS_DEST] : platform === 'apk' ? [APK_DEST] : ANDROID_PACKS;
@@ -330,6 +332,10 @@ async function main() {
     fs.mkdirSync(bookDir, { recursive: true });
     extractZip(zipPath, bookDir);
     const n = fs.readdirSync(bookDir).filter((f) => f.endsWith('.mp3')).length;
+    if (!n) die(`${book}: archive contains no audio clips`);
+    for (const f of fs.readdirSync(bookDir).filter(f => f.endsWith('.mp3'))) {
+      if (fs.statSync(path.join(bookDir, f)).size === 0) die(`${book}/${f}: empty audio clip`);
+    }
     clips += n;
     const bookNotes = notesByBook.get(book) || [];
     const noteBytes = await writeNotes(bookDir, bookNotes);
