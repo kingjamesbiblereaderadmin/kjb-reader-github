@@ -78,6 +78,7 @@ jobs:
           ( cd "$stage/ios/Watch" && xcodegen generate )
 
       - name: Compile Watch app for watchOS Simulator
+        id: release_build
         run: |
           set -euo pipefail
           if ! xcodebuild \
@@ -130,3 +131,22 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 # Re-run Watch build for the latest main branch state.
+
+      - name: Release summary
+        if: ${{ always() }}
+        env:
+          PLATFORM: "watchOS"
+          JOB_RESULT: "${{ job.status }}"
+          SIMULATOR_BUILD: "${{ steps.release_build.outcome }}"
+          STORE_UPLOAD: "Not applicable — distributed with iOS"
+          REVIEW: "See iOS release summary"
+        run: |
+          {
+            printf '## %s — release summary\n\n' "$PLATFORM"
+            printf '**Job result:** %s\n\n' "$JOB_RESULT"
+            printf '| Item | Result |\n| --- | --- |\n'
+            printf '| simulator build | %s |\n' "${SIMULATOR_BUILD:-not reached}"
+            printf '| store upload | %s |\n' "${STORE_UPLOAD:-not reached}"
+            printf '| review | %s |\n' "${REVIEW:-not reached}"
+            printf '\nStep success records the workflow operation, not store approval or publication.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
