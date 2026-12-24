@@ -17,6 +17,8 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
   .kjb-dropcap-group {
     float: left;
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: flex-start;
     height: var(--kjb-dc-height, auto);
     padding-right: 0.32em;
@@ -83,6 +85,9 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
     padding: 0.2em 0.3em;
   }
   .kjb-dropcap-num {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    position: static;
     font-size: 0.62em;
     font-weight: 700;
     line-height: 1;
@@ -93,3 +98,6 @@ html[data-reader-font="times"] .kjb-reader-content:not(.cursive-em-style) .kjb-v
     background-color: transparent !important;
   }
 }
+/* Keep the opening verse number beside the capital even under reader font overrides. */
+.kjb-verse-text > .kjb-dropcap-group { flex-direction: row; flex-wrap: nowrap; }
+.kjb-verse-text > .kjb-dropcap-group > .kjb-dropcap-num { position: static; flex: 0 0 auto; align-self: flex-start; }
