@@ -247,12 +247,8 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   useEffect(() => () => window.clearTimeout(continueWatchRef.current), []);
 
   const handleChapterEnd = useCallback(() => {
-    // A cover page has nothing after it, so the reading always rolls into the
-    // book it opens, whatever the Continue switch says: it is a title, not a
-    // chapter to stop on. The book's name is spoken there, on that first
-    // chapter, instead of over the cover.
-    const cover = !!titleText;
-    autoContinuingRef.current = !!onNextChapter && (autoContinueRef.current || cover);
+    // Honour the live Continue switch for title pages as well as chapters.
+    autoContinuingRef.current = !!onNextChapter && autoContinueRef.current;
     if (!autoContinuingRef.current) return;
     endedVersesRef.current = verses;
     endedChapterRef.current = chapterKey;
