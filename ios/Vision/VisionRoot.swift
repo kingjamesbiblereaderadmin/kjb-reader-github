@@ -996,6 +996,8 @@ struct VisionTestamentView: View {
                 .help(speech.playing ? "Pause" : "Play")
             Button { speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
+                .foregroundStyle(speech.active ? Color.primary : Color.gray)
+                .opacity(speech.active ? 1 : 0.45)
                 .help("Stop")
             Button { speech.stop(); open(first, false) } label: { barIcon("chevron.right") }
                 .help("Next chapter")
@@ -1034,7 +1036,7 @@ struct VisionTestamentView: View {
         // stopping and restarting the page from its first line.
         if speech.active { speech.toggle(); return }
         speech.read(lines: visibleLines, speed: speed, numbered: true) {
-            guard continueOn else { return }
+            guard (UserDefaults.standard.object(forKey: Pref.continueOn) as? Bool ?? true) else { return }
             close()
             open(first, true)
         }
@@ -1637,6 +1639,8 @@ struct VisionReader: View {
 
             Button { resumeTask?.cancel(); speech.stop() } label: { barIcon("stop.fill") }
                 .disabled(!speech.active)
+                .foregroundStyle(speech.active ? Color.primary : Color.gray)
+                .opacity(speech.active ? 1 : 0.45)
                 .help("Stop")
                 .hoverEffect(.highlight)
                 .keyboardShortcut(".", modifiers: .command)
@@ -1744,7 +1748,7 @@ struct VisionReader: View {
                      before: before, after: after,
                      colophonLineCount: lines.count) {
             // Owner 2026-12-04: keep reading when a chapter ends.
-            guard continueOn, let next = store.neighbour(of: place, step: 1) else { return }
+            guard (UserDefaults.standard.object(forKey: Pref.continueOn) as? Bool ?? true), let next = store.neighbour(of: place, step: 1) else { return }
             // Owner 2026-12-05: the end of Malachi hands over to the New
             // Testament's title page rather than to Matthew.
             if place.abbr == "MAL", next.abbr == "MAT", next.chapter == 1 {
