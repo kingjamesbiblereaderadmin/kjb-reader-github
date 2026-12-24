@@ -16,9 +16,9 @@ on:
         options: [all, ios, macos, tv, vision, watch]
         default: all
       upload:
-        description: 'Upload the builds to App Store Connect'
+        description: 'Upload to App Store Connect, or artifact = build and leave the Xcode project and archive in GitHub'
         type: choice
-        options: [upload, skip]
+        options: [upload, skip, artifact]
         default: upload
       submit:
         description: 'Upload only, or attach and send to App Review'
@@ -68,6 +68,11 @@ jobs:
           REVIEW="skip"
           [ "$SUBMIT" = "submit" ] && REVIEW="submit"
 
+          # artifact is skip spelled as the intent: build, keep the Xcode
+          # project and archive on the run page, send nothing to Apple.
+          CHILD_UPLOAD="$UPLOAD"
+          [ "$UPLOAD" = "artifact" ] && CHILD_UPLOAD="skip"
+
           started=""
 
           start() {
@@ -78,27 +83,27 @@ jobs:
           }
 
           case "$PLATFORMS" in
-            ios)    start build-apple.yml -f confirm=yes -f platform=ios -f upload="$UPLOAD" \
+            ios)    start build-apple.yml -f confirm=yes -f platform=ios -f upload="$CHILD_UPLOAD" \
                       -f submit_for_review="$REVIEW" -f release_notes="$BULLETS" \
                       -f build_number="$BUILD_NUMBER" -f marketing_version="$MARKETING_VERSION" ;;
-            macos)  start build-apple.yml -f confirm=yes -f platform=macos -f upload="$UPLOAD" \
+            macos)  start build-apple.yml -f confirm=yes -f platform=macos -f upload="$CHILD_UPLOAD" \
                       -f submit_for_review="$REVIEW" -f release_notes="$BULLETS" \
                       -f build_number="$BUILD_NUMBER" -f marketing_version="$MARKETING_VERSION" ;;
-            tv)     start build-tvos.yml -f mode=device -f upload="$UPLOAD" \
+            tv)     start build-tvos.yml -f mode=device -f upload="$CHILD_UPLOAD" \
                       -f submit_for_review="$REVIEW" -f build_number="$BUILD_NUMBER" \
                       -f marketing_version="$MARKETING_VERSION" ;;
-            vision) start build-visionos.yml -f mode=device -f upload="$UPLOAD" \
+            vision) start build-visionos.yml -f mode=device -f upload="$CHILD_UPLOAD" \
                       -f submit_for_review="$REVIEW" -f build_number="$BUILD_NUMBER" \
                       -f marketing_version="$MARKETING_VERSION" ;;
             watch)  start build-watch.yml ;;
             all)
-              start build-apple.yml -f confirm=yes -f platform=all -f upload="$UPLOAD" \
+              start build-apple.yml -f confirm=yes -f platform=all -f upload="$CHILD_UPLOAD" \
                 -f submit_for_review="$REVIEW" -f release_notes="$BULLETS" \
                 -f build_number="$BUILD_NUMBER" -f marketing_version="$MARKETING_VERSION"
-              start build-tvos.yml -f mode=device -f upload="$UPLOAD" \
+              start build-tvos.yml -f mode=device -f upload="$CHILD_UPLOAD" \
                 -f submit_for_review="$REVIEW" -f build_number="$BUILD_NUMBER" \
                 -f marketing_version="$MARKETING_VERSION"
-              start build-visionos.yml -f mode=device -f upload="$UPLOAD" \
+              start build-visionos.yml -f mode=device -f upload="$CHILD_UPLOAD" \
                 -f submit_for_review="$REVIEW" -f build_number="$BUILD_NUMBER" \
                 -f marketing_version="$MARKETING_VERSION"
               # The iOS build already embeds the watch app; this run is the
