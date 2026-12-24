@@ -430,7 +430,7 @@ export default function VerseText({ verse, highlight = false, id, bookName, abbr
     // Pilcrow verse: render as a block (new paragraph) with gap above, no indent
     if (hasPilcrow && !isFirstVerse) {
       return (
-        <span id={id} data-kjb-has-stanza={stanzaHeading ? 'true' : undefined} data-pilcrow="true" className="block relative mt-12 scroll-mt-24">
+        <span id={id} data-kjb-has-stanza={stanzaHeading ? 'true' : undefined} data-pilcrow="true" className="block relative mt-[0.65em] scroll-mt-24">
           {stanzaHeading}
           <span
             data-kjb-verse-body onClick={handleVerseClick}
