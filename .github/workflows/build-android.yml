@@ -28,6 +28,10 @@ on:
         required: false
         default: 'en-GB'
         type: string
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   build:
     if: ${{ inputs.confirm == 'yes' }}
@@ -124,6 +128,8 @@ jobs:
         # without the user waiting through a 1.5 GB install.
         env:
           AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          KJB_ALLOW_ARCHIVED_NOTES: '1'
         run: node scripts/fetch-audio-bundle.js android
 
       - name: Build signed release (APK + AAB)
