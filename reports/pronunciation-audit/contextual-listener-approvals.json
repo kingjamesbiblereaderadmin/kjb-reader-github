@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2554,
+  "approved_sample_count": 2553,
   "entries": [
     {
       "word": "a",
@@ -8339,7 +8339,8 @@
       "reference": null,
       "ipa": null,
       "method": "original-spelling",
-      "status": "listener-approved",
+      "status": "superseded",
+      "superseded_by": "listener-approvals-2026-12-25-accursed-accusation.json",
       "approved_on": "2026-12-19",
       "source": null,
       "approval_note": "December 19 A3 original listening reapproval; repository contextual verification pending."

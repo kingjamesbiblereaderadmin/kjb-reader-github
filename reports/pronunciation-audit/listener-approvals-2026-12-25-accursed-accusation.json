@@ -1,7 +1,8 @@
 {
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
-  "status": "listener-approved; canonical integration and regression pending",
+  "status": "listener-approved; canonical Ryan Dragon HD SSML integration",
   "productionAudio": "unchanged",
+  "verificationScope": "Shared SSML renderer, 30 occurrences across 66 books; no new listening or device playback claim. Native device policy and bundles unchanged; existing originals for other voices preserved.",
   "accursed": {
     "total": 20,
     "contextRules": [

@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'base44/shared/**'
+      - 'scripts/verify-contextual-text-approvals.ts'
       - 'scripts/check-p10-baseline.mjs'
       - 'scripts/build-pronunciation-bundle.py'
       - 'scripts/generate-pronunciation-bundle.ts'
@@ -15,6 +16,7 @@ on:
     branches: [main, 'audit/pronunciation-repair-*']
     paths:
       - 'base44/shared/**'
+      - 'scripts/verify-contextual-text-approvals.ts'
       - 'scripts/check-p10-baseline.mjs'
       - 'scripts/build-pronunciation-bundle.py'
       - 'scripts/generate-pronunciation-bundle.ts'

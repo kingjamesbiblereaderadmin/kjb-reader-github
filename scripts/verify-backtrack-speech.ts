@@ -5,6 +5,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { nativePronunciationTables } from '../base44/shared/nativePronunciation.ts';
 import { speechText, IPA_NAMES } from '../base44/shared/speechText.ts';
 import { buildSsml } from '../base44/shared/speechSsml.ts';
+import { verifyContextualTextApprovals } from './verify-contextual-text-approvals.ts';
 
 const read = (path: string) => readFileSync(new URL('../' + path, import.meta.url));
 const backup = read('reports/pronunciation-audit/audio-pronunciation-snapshot-45b6ebea.json');
@@ -41,9 +42,11 @@ for (const {word, text, ipa, method, reference, occurrence} of approved) {
     assert.equal(tags.length, 0, label + ': unexpected IPA');
   }
 }
+const contextualText = verifyContextualTextApprovals();
+console.log('Accursed/Accusation full verse approvals: ' + JSON.stringify(contextualText));
 mkdirSync('audit-output', {recursive: true});
 writeFileSync('audit-output/backtrack-speech.json', JSON.stringify({
   revision: active.revision, ipa: Object.keys(active.ipa).length, approvedSamples: approved.length,
-  preservedP10: true, exactNativeBundleCopies: true, scope: 'Committed listener samples rendered as SSML; no listening or device playback certification',
+  contextualText, preservedP10: true, exactNativeBundleCopies: true, scope: 'Committed listener samples rendered as SSML; no listening or device playback certification',
 }, null, 2) + '\n');
 console.log(`${active.revision}: ${approved.length} approved SSML samples, pinned p10 backup and exact native bundle copies verified.`);

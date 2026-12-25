@@ -399,3 +399,8 @@ test('overlapping approvals retain IPA only within the approved senses', () => {
   assert.ok(speak('That ye present your bodies').includes(phoneme('present', 'prɪˈzɛnt')));
   assert.doesNotMatch(speak('and to be present with the Lord.'), />present<\/phoneme>/i);
 });
+
+test('Accursed and Accusation: all approved per-verse occurrences and surrounding SSML', async () => {
+  const { verifyContextualTextApprovals } = await import('../../scripts/verify-contextual-text-approvals.ts');
+  assert.equal(verifyContextualTextApprovals().total, 30);
+});

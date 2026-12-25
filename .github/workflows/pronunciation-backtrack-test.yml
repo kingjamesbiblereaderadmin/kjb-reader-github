@@ -7,6 +7,8 @@ on:
       - 'base44/shared/**'
       - 'ios/**/pronunciation.json'
       - 'scripts/verify-backtrack-speech.ts'
+      - 'scripts/verify-contextual-text-approvals.ts'
+      - 'reports/pronunciation-audit/listener-approvals-*.json'
       - 'reports/pronunciation-audit/contextual-listener-approvals.json'
       - 'reports/pronunciation-audit/ryan-dragon-hd-backtrack.json'
       - 'reports/pronunciation-audit/reset-chat-approvals-*.json'

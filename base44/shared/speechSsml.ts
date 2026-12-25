@@ -5,11 +5,12 @@ import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { LIVE_ADJECTIVE_IPA, LIVE_ADJECTIVE_SPOKEN } from './liveAdjectiveRepair.ts';
 import { isOriginalCalveWord } from './calveFamilyOriginal.ts';
 import { approvedIpaFor, isApprovedWord } from './approvedContextSsml.ts';
+import { approvedTextActions, SPEECH_TOKEN, ACCURSED_ALIAS, ACCURSED_LITERAL, type ContextTextAction } from './approvedContextText.ts';
 const xmlEscape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-function ssmlBody(text: string, ipa: Record<string, string>, context = text, offset = 0) {
+function ssmlBody(text: string, ipa: Record<string, string>, context = text, offset = 0, actions: ReadonlyMap<number, ContextTextAction> = new Map()) {
   // Match complete tokens, not pieces of a generated hyphenated respelling.
   // Otherwise a name's syllable such as "ben" can inherit another name's IPA.
-  const re = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
+  const re = new RegExp(SPEECH_TOKEN);
   let out = '';
   let last = 0;
   let match;
@@ -25,7 +26,10 @@ function ssmlBody(text: string, ipa: Record<string, string>, context = text, off
     const rootIpa = suffix ? ipa[root.toLowerCase()] || POSSESSIVE_ROOT_IPA[root.toLowerCase()] : undefined;
     const said = isApprovedWord(lower) ? direct : (isOriginalCalveWord(root) ? undefined : (wholeIpa || (rootIpa ? possessiveIpa(rootIpa, suffix) : undefined)));
     out += xmlEscape(text.slice(last, match.index));
-    out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(word)}</phoneme>` : xmlEscape(word);
+    const action = actions.get(offset + match.index);
+    if (action === "sub" && lower === "accursed") out += `<sub alias="${xmlEscape(ACCURSED_ALIAS)}">${xmlEscape(word)}</sub>`;
+    else if (action === "direct-respelling" && lower === "accursed") out += xmlEscape(ACCURSED_LITERAL);
+    else out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(word)}</phoneme>` : xmlEscape(word);
     last = match.index + word.length;
   }
   return out + xmlEscape(text.slice(last));
@@ -42,7 +46,8 @@ export function buildSsml(text: string, voice: string, ipa: Record<string, strin
   // Resolve IPA against the complete verse even when a tone boundary falls
   // between a word and the context used by its pronunciation rule.
   let body = '', cursor = 0, current = '';
-  const render = (start: number, end: number) => ssmlBody(clean.slice(start, end), pins, clean, start);
+  const actions = approvedTextActions(clean, voice, ref);
+  const render = (start: number, end: number) => ssmlBody(clean.slice(start, end), pins, clean, start, actions);
   function append(name: string, markup: string) {
     if (!markup) return;
     if (current !== name && markup.trim()) {
