@@ -5,9 +5,9 @@ import { STANZA_PRONUNCIATIONS } from './stanzaPronunciations.ts';
 import { LIVE_ADJECTIVE_IPA, LIVE_ADJECTIVE_SPOKEN } from './liveAdjectiveRepair.ts';
 import { isOriginalCalveWord } from './calveFamilyOriginal.ts';
 import { approvedIpaFor, isApprovedWord } from './approvedContextSsml.ts';
-import { approvedTextActions, SPEECH_TOKEN, ACCURSED_ALIAS, ACCURSED_LITERAL, type ContextTextAction } from './approvedContextText.ts';
+import { approvedTextActions, SPEECH_TOKEN, type ContextTextReading } from './approvedContextText.ts';
 const xmlEscape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-function ssmlBody(text: string, ipa: Record<string, string>, context = text, offset = 0, actions: ReadonlyMap<number, ContextTextAction> = new Map()) {
+function ssmlBody(text: string, ipa: Record<string, string>, context = text, offset = 0, actions: ReadonlyMap<number, ContextTextReading> = new Map()) {
   // Match complete tokens, not pieces of a generated hyphenated respelling.
   // Otherwise a name's syllable such as "ben" can inherit another name's IPA.
   const re = new RegExp(SPEECH_TOKEN);
@@ -27,8 +27,8 @@ function ssmlBody(text: string, ipa: Record<string, string>, context = text, off
     const said = isApprovedWord(lower) ? direct : (isOriginalCalveWord(root) ? undefined : (wholeIpa || (rootIpa ? possessiveIpa(rootIpa, suffix) : undefined)));
     out += xmlEscape(text.slice(last, match.index));
     const action = actions.get(offset + match.index);
-    if (action === "sub" && lower === "accursed") out += `<sub alias="${xmlEscape(ACCURSED_ALIAS)}">${xmlEscape(word)}</sub>`;
-    else if (action === "direct-respelling" && lower === "accursed") out += xmlEscape(ACCURSED_LITERAL);
+    if (action?.method === 'sub') out += `<sub alias="${xmlEscape(action.text)}">${xmlEscape(word)}</sub>`;
+    else if (action) out += xmlEscape(action.text);
     else out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(word)}</phoneme>` : xmlEscape(word);
     last = match.index + word.length;
   }
