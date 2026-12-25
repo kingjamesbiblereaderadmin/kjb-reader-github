@@ -45,6 +45,9 @@ export const CONTEXT_TEXT_RULES: readonly ContextTextRule[] = [
   { word: 'accursed', readings: ACCURSED_READINGS, verses: ACCURSED_VERSES },
   // Approved for this verse only; other occurrences of Rahab are unchanged.
   { word: 'rahab', readings: { syllabifiedIpa: { method: 'ipa', text: 'ˈreɪ.hæb' } }, verses: { 'JOS:6:17': ['syllabifiedIpa'] } },
+  // The approved Joshua 6:17 sample has no phoneme on "live".
+  { word: 'live', readings: { original: { method: 'original', text: '' } }, verses: { 'JOS:6:17': ['original'] } },
+  { word: 'calleth', readings: { ipa: { method: 'ipa', text: 'ˈkɔːlɪθ' } }, verses: { '1CO:12:3': ['ipa'] } },
 ];
 export const SPEECH_TOKEN = /[A-Za-z]+(?:[-'][A-Za-z]+)*(?:(?<=[sS])'(?=\W|$))?/g;
 

@@ -47,6 +47,21 @@
       "word": "accursed",
       "occurrence": 1,
       "reading": "original"
+    },
+    {
+      "ref": "JOS:6:17",
+      "word": "live",
+      "occurrence": 1,
+      "reading": "original",
+      "note": "Full-verse sample re-approved without a phoneme on live"
+    },
+    {
+      "ref": "1CO:12:3",
+      "word": "calleth",
+      "occurrence": 1,
+      "reading": "ipa",
+      "ipa": "ˈkɔːlɪθ",
+      "note": "Listening approval; constructed from call + -eth, not a Wiktionary transcription"
     }
   ],
   "pending": [

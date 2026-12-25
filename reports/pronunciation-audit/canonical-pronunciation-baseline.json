@@ -3,7 +3,7 @@
   "bundleSha256": "27acabb8ddc93329538b03bbb5e233bcb986bd484ab1fa6b9027494e8998847e",
   "sources": {
     "base44/shared/approvedContextSsml.ts": "9b5bc8fb6b353f8af34f728348da8b5ba7941845",
-    "base44/shared/approvedContextText.ts": "73213ceec92a844d72133d8c58547cbadab293fd",
+    "base44/shared/approvedContextText.ts": "22e4aada18cf5635668d5dacdce71e6def51521c",
     "base44/shared/bibleBookCodes.ts": "7afc2a925f9cfda2ca61f37e77f61936a84a86ea",
     "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
     "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
