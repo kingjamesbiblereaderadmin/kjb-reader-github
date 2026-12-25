@@ -37,7 +37,7 @@ test('one verse can mix syllabified IPA and original spelling for the same word'
 });
 
 test('Joshua 6:17 carries both approved overrides and Rahab is not global', () => {
-  const out = buildSsml('shall be accursed, only Rahab', VOICE, { rahab: 'ˈreɪhəb' }, 'Joshua 6:17');
+  const out = buildSsml('shall be accursed, only Rahab shall live', VOICE, { rahab: 'ˈreɪhəb' }, 'Joshua 6:17');
   assert.match(out, /ph="ə\.ˈkɜː\.sɪd">accursed/);
   assert.match(out, /ph="ˈreɪ\.hæb">Rahab/);
   assert.match(buildSsml('Rahab', VOICE, { rahab: 'ˈreɪhəb' }, 'Joshua 6:23'), /ph="ˈreɪhəb">Rahab/);
