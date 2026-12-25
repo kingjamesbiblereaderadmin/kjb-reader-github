@@ -4,8 +4,8 @@ import { approvedTextActions, CONTEXT_TEXT_VOICE as VOICE, type ContextTextRule 
 import { buildSsml } from './speechSsml.ts';
 
 const rule: ContextTextRule = {
-  word: 'bow', spoken: { sub: 'bough', 'direct-respelling': 'boh' },
-  verses: { 'GEN:1:1': ['sub', 'direct-respelling'] },
+  word: 'bow', readings: { a: { method: 'sub', text: 'bough' }, b: { method: 'direct-respelling', text: 'boh' } },
+  verses: { 'GEN:1:1': ['a', 'b'] },
 };
 const read = (text: string, rules = [rule], ref = 'Genesis 1:1', voice = VOICE) =>
   [...approvedTextActions(text, voice, ref, rules).values()].map(a => a.text);
@@ -20,7 +20,7 @@ test('only whole words match', () => {
 
 test('a wrong count, a missing reading and overlapping rules are rejected', () => {
   assert.throws(() => read('one bow only'), /count mismatch/);
-  assert.throws(() => read('bow bow', [{ ...rule, spoken: { sub: 'bough' } }]), /no direct-respelling reading/);
+  assert.throws(() => read('bow bow', [{ ...rule, readings: { a: rule.readings.a } }]), /no b reading/);
   assert.throws(() => read('bow bow', [rule, rule]), /Conflicting/);
 });
 
@@ -30,10 +30,15 @@ test('other voices, headings and other verses are untouched', () => {
   assert.deepEqual(read('bow bow', [rule], 'Genesis 1:2'), []);
 });
 
-test('a contextual respelling wins over word-level IPA and leaves the input text alone', () => {
-  const text = 'it became a thing accursed.';
-  const out = buildSsml(text, VOICE, { accursed: 'wrong' }, 'Deuteronomy 21:23');
-  assert.equal(text, 'it became a thing accursed.');
-  assert.match(out, /akurst/);
-  assert.doesNotMatch(out, /accursed|wrong/);
+test('one verse can mix syllabified IPA and original spelling for the same word', () => {
+  const out = buildSsml('the accursed thing: of the accursed thing', VOICE, { accursed: 'wrong' }, 'Joshua 7:1');
+  assert.match(out, /the <phoneme alphabet="ipa" ph="ə\.ˈkɜː\.sɪd">accursed<\/phoneme> thing: of the accursed thing/);
+  assert.doesNotMatch(out, /wrong/);
+});
+
+test('Joshua 6:17 carries both approved overrides and Rahab is not global', () => {
+  const out = buildSsml('shall be accursed, only Rahab', VOICE, { rahab: 'ˈreɪhəb' }, 'Joshua 6:17');
+  assert.match(out, /ph="ə\.ˈkɜː\.sɪd">accursed/);
+  assert.match(out, /ph="ˈreɪ\.hæb">Rahab/);
+  assert.match(buildSsml('Rahab', VOICE, { rahab: 'ˈreɪhəb' }, 'Joshua 6:23'), /ph="ˈreɪhəb">Rahab/);
 });

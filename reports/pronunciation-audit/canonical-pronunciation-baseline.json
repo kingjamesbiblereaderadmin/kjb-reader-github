@@ -3,7 +3,7 @@
   "bundleSha256": "27acabb8ddc93329538b03bbb5e233bcb986bd484ab1fa6b9027494e8998847e",
   "sources": {
     "base44/shared/approvedContextSsml.ts": "9b5bc8fb6b353f8af34f728348da8b5ba7941845",
-    "base44/shared/approvedContextText.ts": "345685c4e5a23de8bf4a65f5af85e72f87270f15",
+    "base44/shared/approvedContextText.ts": "73213ceec92a844d72133d8c58547cbadab293fd",
     "base44/shared/bibleBookCodes.ts": "7afc2a925f9cfda2ca61f37e77f61936a84a86ea",
     "base44/shared/bibleNameReadings.ts": "62152e2ddf12b3fc6260b6764eca17938075e649",
     "base44/shared/bibleNameReadingsRest.ts": "82107b39c0949855454afd2fd4ab166b702f9c2f",
@@ -31,7 +31,7 @@
     "base44/shared/speechPossessives.ts": "12e3aac96a2d3a25b6acf9efc06fb3a7cd520fa3",
     "base44/shared/speechReadingFixes.ts": "aa87362ea04b5eaa6d5dbd74373abbf0c3bfe15a",
     "base44/shared/speechSenseRepairs.ts": "f0a713981e191cfb5ca98f8813d51bbc407e2f4c",
-    "base44/shared/speechSsml.ts": "561ab250978f50e34b4e6e97498cfd7958b1b5d0",
+    "base44/shared/speechSsml.ts": "46d46ae0379e9977285859f83d982042f916b89a",
     "base44/shared/speechText.ts": "fe8b25db5f6a25f7c99b9fc32ad4bb6ff4327e02",
     "base44/shared/spokenNameCorrections.ts": "2c4f35327d8d613dd546fad1182957df24978364",
     "base44/shared/stanzaPronunciations.ts": "417e86bf13daa6c05cb09d4ad0fcb803850e01a5",

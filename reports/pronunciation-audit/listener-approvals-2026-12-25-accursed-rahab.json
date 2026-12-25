@@ -1,0 +1,90 @@
+{
+  "voice": "en-GB-Ryan:DragonHDLatestNeural",
+  "supersedes": "listener-approvals-2026-12-25-accursed-accusation.json (the occurrences listed here)",
+  "intended": {
+    "accursed": "three syllables in every context",
+    "wiktionaryUk": "/əˈkɜː.sɪd/",
+    "wiktionaryPage": "https://en.wiktionary.org/wiki/accursed"
+  },
+  "approved": [
+    {
+      "ref": "JOS:6:17",
+      "word": "accursed",
+      "occurrence": 1,
+      "reading": "syllabifiedIpa",
+      "ipa": "ə.ˈkɜː.sɪd"
+    },
+    {
+      "ref": "JOS:6:17",
+      "word": "rahab",
+      "occurrence": 1,
+      "reading": "syllabifiedIpa",
+      "ipa": "ˈreɪ.hæb",
+      "note": "Listening approval only; Wiktionary gives no English IPA for Rahab"
+    },
+    {
+      "ref": "JOS:7:1",
+      "word": "accursed",
+      "occurrence": 1,
+      "reading": "syllabifiedIpa",
+      "ipa": "ə.ˈkɜː.sɪd"
+    },
+    {
+      "ref": "JOS:7:1",
+      "word": "accursed",
+      "occurrence": 2,
+      "reading": "original"
+    },
+    {
+      "ref": "GAL:1:8",
+      "word": "accursed",
+      "occurrence": 1,
+      "reading": "ipa",
+      "ipa": "əˈkɜːsɪd"
+    },
+    {
+      "ref": "1CO:12:3",
+      "word": "accursed",
+      "occurrence": 1,
+      "reading": "original"
+    }
+  ],
+  "pending": [
+    {
+      "ref": "DEU:21:23",
+      "occurrence": 1,
+      "was": "akurst (two syllables)"
+    },
+    {
+      "ref": "JOS:6:18",
+      "occurrence": 2,
+      "was": "akurst (two syllables)"
+    },
+    {
+      "ref": "JOS:7:12",
+      "occurrence": 1,
+      "was": "akurst (two syllables)"
+    },
+    {
+      "ref": "ISA:65:20",
+      "occurrence": 1,
+      "was": "akurst (two syllables)"
+    },
+    {
+      "ref": "ROM:9:3",
+      "occurrence": 1,
+      "was": "akurst (two syllables)"
+    },
+    {
+      "ref": "GAL:1:9",
+      "occurrence": 1,
+      "was": "akurst (two syllables)"
+    }
+  ],
+  "rejected": [
+    "accur sid",
+    "accursèd",
+    "Rayhab"
+  ],
+  "fullVerseRetest": "Required: canonical SSML adds other approved overrides not present in the tested samples"
+}

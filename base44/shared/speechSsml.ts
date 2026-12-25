@@ -28,7 +28,9 @@ function ssmlBody(text: string, ipa: Record<string, string>, context = text, off
     out += xmlEscape(text.slice(last, match.index));
     const action = actions.get(offset + match.index);
     if (action?.method === 'sub') out += `<sub alias="${xmlEscape(action.text)}">${xmlEscape(word)}</sub>`;
-    else if (action) out += xmlEscape(action.text);
+    else if (action?.method === 'direct-respelling') out += xmlEscape(action.text);
+    else if (action?.method === 'ipa') out += `<phoneme alphabet="ipa" ph="${xmlEscape(action.text)}">${xmlEscape(word)}</phoneme>`;
+    else if (action?.method === 'original') out += xmlEscape(word);
     else out += said ? `<phoneme alphabet="ipa" ph="${xmlEscape(said)}">${xmlEscape(word)}</phoneme>` : xmlEscape(word);
     last = match.index + word.length;
   }
