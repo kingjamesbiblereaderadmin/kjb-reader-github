@@ -661,8 +661,22 @@ export default function PhoneticReader({
   rate = 1,
   showIpa = true,
   onWord,
+  onChangeRule,
   className = "",
 }) {
+  // Click-to-edit: which word's IPA is being edited, and the text in the box.
+  const [editIndex, setEditIndex] = useState(null);
+  const [editValue, setEditValue] = useState("");
+  useEffect(() => {
+    setEditIndex(null);
+  }, [text]);
+
+  const commitEdit = (segment) => {
+    const next = editValue.trim();
+    if (next && next !== segment.ipa) onChangeRule?.(normaliseWord(segment.text), next);
+    setEditIndex(null);
+  };
+
   const segments = useMemo(() => {
     const value = String(text || "");
     if (!value.trim()) return [];
@@ -735,16 +749,61 @@ export default function PhoneticReader({
               >
                 <span>{segment.text}</span>
                 {showIpa && segment.ipa ? (
-                  <span
-                    aria-hidden="true"
-                    className={
-                      activeSegment === index
-                        ? "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-primary sm:text-[12px]"
-                        : "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-muted-foreground/80 sm:text-[12px]"
-                    }
-                  >
-                    {segment.ipa}
-                  </span>
+                  editIndex === index ? (
+                    <input
+                      autoFocus
+                      value={editValue}
+                      onChange={(e) => setEditValue(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      onBlur={() => commitEdit(segment)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                        if (e.key === "Escape") {
+                          setEditValue(segment.ipa);
+                          setEditIndex(null);
+                        }
+                      }}
+                      aria-label={`IPA for ${segment.text}`}
+                      className="absolute left-1/2 top-full z-20 mt-[0.1em] w-28 -translate-x-1/2 rounded border border-primary bg-background px-1 text-center font-sans text-[12px] leading-tight text-foreground outline-none"
+                    />
+                  ) : onChangeRule ? (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      title="Click to change this reading"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditValue(segment.ipa);
+                        setEditIndex(index);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setEditValue(segment.ipa);
+                          setEditIndex(index);
+                        }
+                      }}
+                      className={
+                        activeSegment === index
+                          ? "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 cursor-text whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-primary underline-offset-2 hover:underline sm:text-[12px]"
+                          : "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 cursor-text whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-muted-foreground/80 underline-offset-2 hover:text-primary hover:underline sm:text-[12px]"
+                      }
+                    >
+                      {segment.ipa}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={
+                        activeSegment === index
+                          ? "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-primary sm:text-[12px]"
+                          : "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-muted-foreground/80 sm:text-[12px]"
+                      }
+                    >
+                      {segment.ipa}
+                    </span>
+                  )
                 ) : null}
               </button>
             );

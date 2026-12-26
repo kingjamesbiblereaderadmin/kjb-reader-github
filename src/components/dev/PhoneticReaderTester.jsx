@@ -16,6 +16,16 @@ export default function PhoneticReaderTester() {
     setRules((current) => current.map((rule, i) => (i === index ? { ...rule, [key]: value } : rule)));
   };
 
+  // A reading changed by clicking its IPA under a word: update the plain rule
+  // for that word, or add one if there isn't one yet.
+  const changeRule = (word, ipa) => {
+    setRules((current) => {
+      const plain = current.findIndex((rule) => rule.word.trim().toLowerCase() === word && !rule.context.trim());
+      if (plain >= 0) return current.map((rule, i) => (i === plain ? { ...rule, ipa } : rule));
+      return [...current, { word, ipa, context: '' }];
+    });
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-secondary/60 border border-border">
@@ -126,7 +136,8 @@ export default function PhoneticReaderTester() {
       </div>
 
       <div className="rounded-xl border border-border bg-card p-5">
-        <PhoneticReader text={text} rules={rules} accent={accent} rate={rate} showIpa={showIpa} />
+        <p className="font-sans text-[11px] text-muted-foreground mb-3">Tap a word to hear it. Click any IPA under a word to change it.</p>
+        <PhoneticReader text={text} rules={rules} accent={accent} rate={rate} showIpa={showIpa} onChangeRule={changeRule} />
       </div>
     </div>
   );

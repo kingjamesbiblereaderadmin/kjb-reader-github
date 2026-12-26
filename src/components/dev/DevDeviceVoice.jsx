@@ -14,6 +14,15 @@ const clean = (text) =>
 
 export default function DevDeviceVoice({ verses = [], bookName = '', chapter = null }) {
   const [open, setOpen] = useState(false);
+  const [rules, setRules] = useState([]);
+
+  const changeRule = (word, ipa) => {
+    setRules((current) => {
+      const plain = current.findIndex((rule) => rule.word.trim().toLowerCase() === word && !rule.context.trim());
+      if (plain >= 0) return current.map((rule, i) => (i === plain ? { ...rule, ipa } : rule));
+      return [...current, { word, ipa, context: '' }];
+    });
+  };
 
   const text = useMemo(
     () => (verses || [])
@@ -43,7 +52,7 @@ export default function DevDeviceVoice({ verses = [], bookName = '', chapter = n
           <p className="font-sans text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
             Dev tool · on-device phonetic reading · {bookName}{chapter != null ? ` ${chapter}` : ''}
           </p>
-          <PhoneticReader text={text} accent="uk" rate={1} showIpa />
+          <PhoneticReader text={text} rules={rules} accent="uk" rate={1} showIpa onChangeRule={changeRule} />
         </div>
       )}
     </div>
