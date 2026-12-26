@@ -16,6 +16,8 @@ import usePreviewMode from '@/hooks/usePreviewMode';
 import { TTS_RATES, TTS_STORAGE, readStored, writeStored } from '@/lib/tts/voices';
 import { getBookByAbbr } from '@/lib/bibleData';
 import VoiceInfoPanel from '@/components/bible/VoiceInfoPanel';
+import DevDeviceVoice from '@/components/dev/DevDeviceVoice';
+import { useDevPhoneticReader } from '@/lib/devPhoneticReader';
 import bookAnnouncement from '@/components/bible/bookAnnouncement';
 import '@/components/bible/tts-player.css';
 
@@ -305,6 +307,9 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
   // Nothing downloaded can be kept in the builder's preview frame or a private
   // window, so the download action is not offered there.
   const previewMode = usePreviewMode();
+  // Dev-tools-only: when switched on in Dev Tools, the Listen bar offers the
+  // on-device PhoneticReader as a test option for the open chapter.
+  const devDeviceVoice = useDevPhoneticReader();
   // What to say when the reader asks to listen to a book that is not on this
   // device and there is no connection to download it.
   const [offlineNote, setOfflineNote] = useState('');
@@ -791,6 +796,10 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
           </div>
         </div>
         </div>
+
+        {devDeviceVoice && (
+          <DevDeviceVoice verses={verses} bookName={bookName || label} chapter={chapter} />
+        )}
 
         {tts.error && (
           <p className="border-t border-border pt-1.5 mt-1.5 font-sans text-[11px] text-destructive text-center">{tts.error}</p>

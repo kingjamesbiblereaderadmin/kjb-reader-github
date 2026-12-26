@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
+import { useDevPhoneticReader, setDevPhoneticReader } from '@/lib/devPhoneticReader';
 
 const DEFAULT_TEXT = 'He read the book. And he bowed himself before the LORD.';
 
@@ -9,6 +10,7 @@ export default function PhoneticReaderTester() {
   const [accent, setAccent] = useState('uk');
   const [rate, setRate] = useState(1);
   const [showIpa, setShowIpa] = useState(true);
+  const inReader = useDevPhoneticReader();
 
   const updateRule = (index, key, value) => {
     setRules((current) => current.map((rule, i) => (i === index ? { ...rule, [key]: value } : rule)));
@@ -16,6 +18,24 @@ export default function PhoneticReaderTester() {
 
   return (
     <div className="space-y-5">
+      <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-secondary/60 border border-border">
+        <div>
+          <p className="font-sans text-sm font-medium text-foreground">Device voice option in reader</p>
+          <p className="font-sans text-xs text-muted-foreground">
+            Adds a "Device voice (dev)" option to the reader's Listen bar that reads the open chapter with this reader.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setDevPhoneticReader(!inReader)}
+          className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors shrink-0 ${
+            inReader ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-accent/20'
+          }`}
+        >
+          {inReader ? 'On' : 'Off'}
+        </button>
+      </div>
+
       <div>
         <label className="block font-sans text-xs font-medium text-muted-foreground mb-1.5">Passage</label>
         <textarea
