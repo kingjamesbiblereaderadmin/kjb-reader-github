@@ -668,6 +668,8 @@ export default function PhoneticReader({
   // Click-to-edit: which word's IPA is being edited, and the text in the box.
   const [editIndex, setEditIndex] = useState(null);
   const [editValue, setEditValue] = useState("");
+  // Paste any IPA to hear the device voice say it.
+  const [ipaInput, setIpaInput] = useState("");
   useEffect(() => {
     setEditIndex(null);
   }, [text]);
@@ -709,6 +711,32 @@ export default function PhoneticReader({
       >
         {speaking ? "Stop" : "Read aloud"}
       </button>
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <input
+          value={ipaInput}
+          onChange={(e) => setIpaInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            const ipa = ipaInput.trim();
+            if (ipa) speakWord({ word: true, say: ipaToSay(ipa), text: ipa });
+          }}
+          placeholder="Paste IPA, e.g. lɪv"
+          aria-label="Paste IPA to hear it"
+          className="h-9 w-48 rounded-lg border border-border bg-background px-2.5 font-sans text-sm text-foreground outline-none focus:border-primary"
+        />
+        <button
+          type="button"
+          onClick={() => {
+            const ipa = ipaInput.trim();
+            if (ipa) speakWord({ word: true, say: ipaToSay(ipa), text: ipa });
+          }}
+          disabled={!supported || !ipaInput.trim()}
+          className="h-9 rounded-lg border border-border bg-secondary px-3 font-sans text-xs font-medium text-secondary-foreground hover:bg-accent/20 disabled:opacity-50"
+        >
+          Hear IPA
+        </button>
+      </div>
 
       {onChangeRule && showIpa && segments.length ? (
         <p className="mb-2 font-sans text-xs text-muted-foreground">
