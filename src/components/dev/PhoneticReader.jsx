@@ -464,16 +464,17 @@ function transcribeSegments(segments, text, rules = []) {
       const ipa = contextual?.ipa || rule.fallback;
       if (ipa) return { ...segment, ipa, override: true, say: ipaToSay(ipa) };
     }
-    return { ...segment, ipa: wordToIpa(segment.text) };
+    const ipa = wordToIpa(segment.text);
+    return { ...segment, ipa, say: ipa ? ipaToSay(ipa) : "" };
   });
 }
 
-// A word with a saved pronunciation is spoken as a respelling the voice reads
-// with the right sounds; everything else is spoken as printed.
+// Every word is spoken from its IPA as a respelling the voice reads with the
+// right sounds — so the reading shown under a word (live → lɪv) is the one the
+// voice says, not a guess at the printed spelling. A word with no IPA (a
+// number, a symbol) is spoken as printed.
 const spokenForm = (segment) =>
-  segment?.word && segment?.override && segment?.ipa
-    ? segment.say || ipaToSay(segment.ipa)
-    : segment?.text || "";
+  segment?.word && segment?.say ? segment.say : segment?.text || "";
 
 // ── Reading with the device voice, reporting the word being spoken ──────────
 function useReaderSpeech({ accent = "uk", rate = 1 } = {}) {
