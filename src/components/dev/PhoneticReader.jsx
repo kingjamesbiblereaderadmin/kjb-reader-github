@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { base44 } from "@/api/base44Client";
 
 // ─── PhoneticReader ──────────────────────────────────────────────────────────
 // A self-contained reader: text → IPA (on-device rules plus your manual
@@ -671,8 +672,11 @@ export default function PhoneticReader({
   // Click-to-edit: which word's IPA is being edited, and the text in the box.
   const [editIndex, setEditIndex] = useState(null);
   const [editValue, setEditValue] = useState("");
-  // Paste any IPA to hear the device voice say it.
+  // Paste any IPA to hear it spoken with real phonemes (Azure voice).
   const [ipaInput, setIpaInput] = useState("");
+  const [ipaBusy, setIpaBusy] = useState(false);
+  const ipaAudioRef = useRef(null);
+  useEffect(() => () => { ipaAudioRef.current?.pause?.(); ipaAudioRef.current = null; }, []);
   useEffect(() => {
     setEditIndex(null);
   }, [text]);
@@ -693,6 +697,29 @@ export default function PhoneticReader({
     accent,
     rate,
   });
+
+  // Speak the pasted IPA phoneme by phoneme through the app's speech service;
+  // if that is unavailable, fall back to the device voice's respelling.
+  const hearIpa = async () => {
+    const ipa = ipaInput.trim();
+    if (!ipa || ipaBusy) return;
+    stop();
+    ipaAudioRef.current?.pause?.();
+    ipaAudioRef.current = null;
+    setIpaBusy(true);
+    try {
+      const res = await base44.functions.invoke("speakIpa", { ipa, accent });
+      const data = res?.data ?? res;
+      if (data?.error || !data?.audio) throw new Error(data?.error || "No audio");
+      const audio = new Audio(`data:${data.mime || "audio/mpeg"};base64,${data.audio}`);
+      ipaAudioRef.current = audio;
+      audio.play();
+    } catch {
+      speakWord({ word: true, say: ipaToSay(ipa), text: ipa });
+    } finally {
+      setIpaBusy(false);
+    }
+  };
 
   const onWordRef = useRef(onWord);
   useEffect(() => {
@@ -720,9 +747,7 @@ export default function PhoneticReader({
           value={ipaInput}
           onChange={(e) => setIpaInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
-            const ipa = ipaInput.trim();
-            if (ipa) speakWord({ word: true, say: ipaToSay(ipa), text: ipa });
+            if (e.key === "Enter") hearIpa();
           }}
           placeholder="Paste IPA, e.g. lɪv"
           aria-label="Paste IPA to hear it"
@@ -730,14 +755,11 @@ export default function PhoneticReader({
         />
         <button
           type="button"
-          onClick={() => {
-            const ipa = ipaInput.trim();
-            if (ipa) speakWord({ word: true, say: ipaToSay(ipa), text: ipa });
-          }}
-          disabled={!supported || !ipaInput.trim()}
+          onClick={hearIpa}
+          disabled={ipaBusy || !ipaInput.trim()}
           className="h-9 rounded-lg border border-border bg-secondary px-3 font-sans text-xs font-medium text-secondary-foreground hover:bg-accent/20 disabled:opacity-50"
         >
-          Hear IPA
+          {ipaBusy ? "Loading…" : "Hear IPA"}
         </button>
       </div>
 
