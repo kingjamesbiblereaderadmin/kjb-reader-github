@@ -736,18 +736,27 @@ export default function PhoneticReader({
 
             if (!segment.word) return <span key={index}>{segment.text}</span>;
 
+            // The IPA sits in normal flow under its word (a column), so
+            // neighbouring readings can never overlap one another.
             return (
-              <button
+              <span
                 key={index}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => speakWord(segment)}
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    speakWord(segment);
+                  }
+                }}
                 className={
                   activeSegment === index
-                    ? "relative mx-[0.14em] inline-block rounded-[6px] bg-primary px-[0.08em] align-baseline text-primary-foreground transition-colors duration-150"
-                    : "relative mx-[0.14em] inline-block rounded-[6px] px-[0.08em] align-baseline transition-colors duration-150 hover:bg-primary/10"
+                    ? "mx-[0.14em] inline-flex flex-col items-center rounded-[6px] bg-primary px-[0.22em] align-baseline text-primary-foreground transition-colors duration-150"
+                    : "mx-[0.14em] inline-flex flex-col items-center rounded-[6px] px-[0.22em] align-baseline transition-colors duration-150 hover:bg-primary/10"
                 }
               >
-                <span>{segment.text}</span>
+                <span className="whitespace-nowrap">{segment.text}</span>
                 {showIpa && segment.ipa ? (
                   editIndex === index ? (
                     <input
@@ -764,7 +773,7 @@ export default function PhoneticReader({
                         }
                       }}
                       aria-label={`IPA for ${segment.text}`}
-                      className="absolute left-1/2 top-full z-20 mt-[0.1em] w-28 -translate-x-1/2 rounded border border-primary bg-background px-1 text-center font-sans text-[12px] leading-tight text-foreground outline-none"
+                      className="mt-[0.14em] w-24 rounded border border-primary bg-background px-1 text-center font-sans text-[12px] leading-tight text-foreground outline-none"
                     />
                   ) : onChangeRule ? (
                     <span
@@ -786,8 +795,8 @@ export default function PhoneticReader({
                       }}
                       className={
                         activeSegment === index
-                          ? "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 cursor-text whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-primary underline-offset-2 hover:underline sm:text-[12px]"
-                          : "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 cursor-text whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-muted-foreground/80 underline-offset-2 hover:text-primary hover:underline sm:text-[12px]"
+                          ? "mt-[0.14em] cursor-text whitespace-nowrap font-sans text-[10.5px] leading-none tracking-tight text-primary underline-offset-2 hover:underline sm:text-[12px]"
+                          : "mt-[0.14em] cursor-text whitespace-nowrap font-sans text-[10.5px] leading-none tracking-tight text-muted-foreground/80 underline-offset-2 hover:text-primary hover:underline sm:text-[12px]"
                       }
                     >
                       {segment.ipa}
@@ -797,15 +806,15 @@ export default function PhoneticReader({
                       aria-hidden="true"
                       className={
                         activeSegment === index
-                          ? "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-primary sm:text-[12px]"
-                          : "absolute left-1/2 top-full mt-[0.1em] -translate-x-1/2 whitespace-nowrap px-[0.18em] text-[10.5px] leading-none tracking-tight text-muted-foreground/80 sm:text-[12px]"
+                          ? "mt-[0.14em] whitespace-nowrap font-sans text-[10.5px] leading-none tracking-tight text-primary sm:text-[12px]"
+                          : "mt-[0.14em] whitespace-nowrap font-sans text-[10.5px] leading-none tracking-tight text-muted-foreground/80 sm:text-[12px]"
                       }
                     >
                       {segment.ipa}
                     </span>
                   )
                 ) : null}
-              </button>
+              </span>
             );
           })}
         </p>

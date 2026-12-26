@@ -89,7 +89,9 @@ export default function PhoneticReaderTester() {
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="font-sans text-xs font-medium text-muted-foreground">Manual overrides</label>
+          <label className="font-sans text-xs font-medium text-muted-foreground">
+            Custom lexicon{rules.length ? ` (${rules.length})` : ''}
+          </label>
           <button
             type="button"
             onClick={() => setRules((current) => [...current, { word: '', ipa: '', context: '' }])}
@@ -99,7 +101,7 @@ export default function PhoneticReaderTester() {
           </button>
         </div>
         {rules.length === 0 ? (
-          <p className="font-sans text-xs text-muted-foreground">No overrides yet.</p>
+          <p className="font-sans text-xs text-muted-foreground">No entries yet. Click any IPA under a word to add one.</p>
         ) : (
           <div className="space-y-2">
             {rules.map((rule, index) => (

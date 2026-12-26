@@ -53,6 +53,30 @@ export default function DevDeviceVoice({ verses = [], bookName = '', chapter = n
             Dev tool · on-device phonetic reading · {bookName}{chapter != null ? ` ${chapter}` : ''}
           </p>
           <PhoneticReader text={text} rules={rules} accent="uk" rate={1} showIpa onChangeRule={changeRule} />
+          <div className="mt-3 border-t border-border pt-2">
+            <p className="font-sans text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+              Custom lexicon{rules.length ? ` (${rules.length})` : ''}
+            </p>
+            {rules.length === 0 ? (
+              <p className="font-sans text-[11px] text-muted-foreground">Click any IPA under a word to change it. Changes appear here.</p>
+            ) : (
+              <ul className="space-y-1">
+                {rules.map((rule, index) => (
+                  <li key={`${rule.word}-${index}`} className="flex items-center gap-2 font-sans text-xs text-foreground">
+                    <span className="font-medium">{rule.word}</span>
+                    <span className="text-muted-foreground">→ {rule.ipa}</span>
+                    <button
+                      type="button"
+                      onClick={() => setRules((current) => current.filter((_, i) => i !== index))}
+                      className="ml-auto px-2 py-0.5 rounded bg-secondary hover:bg-accent/20 text-[11px]"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
     </div>
