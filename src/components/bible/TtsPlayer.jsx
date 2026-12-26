@@ -798,7 +798,16 @@ export default function TtsPlayer({ embedded = false, inline = false, vertical =
         </div>
 
         {devDeviceVoice && (
-          <DevDeviceVoice verses={verses} bookName={bookName || label} chapter={chapter} />
+          <DevDeviceVoice
+            verses={verses}
+            bookName={bookName || label}
+            chapter={chapter}
+            subscript={subscript}
+            colophon={colophon}
+            titleText={titleText}
+            titlePageText={titlePageText}
+            endMarker={endMarker}
+          />
         )}
 
         {tts.error && (

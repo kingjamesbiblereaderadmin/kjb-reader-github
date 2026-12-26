@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
-import { fetchChapter } from '@/lib/bibleApi';
+import { fetchChapter, resolveSubscript } from '@/lib/bibleApi';
 
 // Book / chapter / verse picker for the Phonetic Reader tester. Loads the
 // chosen passage from the app's own Bible text and hands it to the parent.
@@ -11,10 +11,29 @@ const cleanVerse = (text) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const toText = (list, which) => {
-  const chosen = which === 'all' ? list : list.filter((v) => String(v.verse) === String(which));
-  return chosen.map((v) => `${v.verse}. ${cleanVerse(v.text)}`).join(' ');
+const headingSpeech = (raw) => {
+  const word = cleanVerse(raw).replace(/\.$/, '');
+  return word ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() : '';
 };
+
+// The whole chapter is read the way the recorded narration reads it: book name,
+// chapter number, the Psalm superscription, each stanza name before its verse,
+// the verses numbered aloud, then the subscription.
+const chapterText = (book, chapter, list, colophon) => {
+  const parts = [`${book.shortName}.`, `Chapter ${chapter}.`];
+  const sub = cleanVerse(resolveSubscript(book.apiName, chapter) || '');
+  if (sub) parts.push(sub);
+  list.forEach((v) => {
+    const head = headingSpeech(v.heading);
+    if (head) parts.push(head);
+    parts.push(`Verse ${v.verse}. ${cleanVerse(v.text)}`);
+  });
+  const col = cleanVerse(colophon);
+  if (col) parts.push(col);
+  return parts.join(' ');
+};
+
+const verseText = (v) => `Verse ${v.verse}. ${cleanVerse(v.text)}`;
 
 const SELECT = 'h-9 rounded-lg border border-border bg-background px-2 font-sans text-sm text-foreground';
 
@@ -23,6 +42,7 @@ export default function BiblePassagePicker({ onLoadText }) {
   const [chapter, setChapter] = useState(1);
   const [verse, setVerse] = useState('all');
   const [verses, setVerses] = useState([]);
+  const [colophon, setColophon] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -36,9 +56,11 @@ export default function BiblePassagePicker({ onLoadText }) {
       .then((data) => {
         if (cancelled) return;
         const list = (data.verses || []).filter((v) => v && v.text);
+        const col = data.colophon || '';
         setVerses(list);
+        setColophon(col);
         setVerse('all');
-        onLoadText(toText(list, 'all'));
+        onLoadText(chapterText(book, chapter, list, col));
       })
       .catch(() => {
         if (!cancelled) setError('Could not load that passage.');
@@ -54,7 +76,12 @@ export default function BiblePassagePicker({ onLoadText }) {
 
   const pickVerse = (value) => {
     setVerse(value);
-    onLoadText(toText(verses, value));
+    if (value === 'all') {
+      onLoadText(chapterText(book, chapter, verses, colophon));
+      return;
+    }
+    const hit = verses.find((v) => String(v.verse) === String(value));
+    if (hit) onLoadText(verseText(hit));
   };
 
   return (

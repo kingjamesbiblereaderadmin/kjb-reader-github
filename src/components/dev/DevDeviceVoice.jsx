@@ -13,7 +13,27 @@ const clean = (text) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export default function DevDeviceVoice({ verses = [], bookName = '', chapter = null }) {
+// A Hebrew stanza name (ALEPH, BETH…) is read as a word, as the recorded
+// narration does.
+const headingSpeech = (raw) => {
+  const word = String(raw || '').replace(/[.¶]/g, '').trim();
+  return word ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() : '';
+};
+
+const sameWords = (a, b) =>
+  String(a || '').replace(/\s+/g, ' ').trim().toLowerCase() ===
+  String(b || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+export default function DevDeviceVoice({
+  verses = [],
+  bookName = '',
+  chapter = null,
+  subscript = '',
+  colophon = '',
+  titleText = '',
+  titlePageText = '',
+  endMarker = '',
+}) {
   const [open, setOpen] = useState(false);
   const [rules, setRules] = usePhoneticLexicon();
 
@@ -25,13 +45,49 @@ export default function DevDeviceVoice({ verses = [], bookName = '', chapter = n
     });
   };
 
-  const text = useMemo(
-    () => (verses || [])
-      .filter((v) => v && v.text)
-      .map((v) => `${v.verse}. ${clean(v.text)}`)
-      .join(' '),
-    [verses],
-  );
+  // The same order the recorded narration reads: title page (or the book name
+  // and chapter number), the Psalm superscription, each stanza name before its
+  // verse, the verses numbered aloud, then the subscription and the closing
+  // line. Each part is the printed words, so the phonetic readings apply.
+  const text = useMemo(() => {
+    const parts = [];
+    const page = clean(titlePageText);
+    const cover = clean(titleText);
+
+    if (page) {
+      parts.push(page);
+    } else if (cover) {
+      parts.push(cover);
+    } else {
+      if (clean(bookName)) parts.push(`${clean(bookName)}.`);
+      if (chapter != null && Number(chapter) >= 1) parts.push(`Chapter ${chapter}.`);
+
+      const sub = clean(subscript);
+      if (sub) parts.push(sub);
+
+      let lastBody = '';
+      (verses || []).forEach((v) => {
+        if (!v) return;
+        const head = headingSpeech(v.heading);
+        if (head) parts.push(head);
+        const body = clean(v.text);
+        if (body) {
+          parts.push(`Verse ${v.verse}. ${body}`);
+          lastBody = body;
+        }
+      });
+
+      const col = clean(colophon);
+      if (col && !sameWords(col, lastBody)) {
+        parts.push(col);
+        lastBody = col;
+      }
+      const end = clean(endMarker);
+      if (end && !sameWords(end, lastBody)) parts.push(end);
+    }
+
+    return parts.join(' ');
+  }, [verses, bookName, chapter, subscript, colophon, titleText, titlePageText, endMarker]);
 
   if (!text) return null;
 
