@@ -428,12 +428,15 @@ function ipaToSay(ipa) {
     }
     if (unit.vowel && hasVowel) flush();
     // "igh" reads as /aɪ/ after a consonant (sigh, night); alone it needs "eye".
-    current += unit.say === "igh" && !current ? "eye" : unit.say;
+    const atWordStart = !current || /\s$/.test(current);
+    current += unit.say === "igh" && atWordStart ? "eye" : unit.say;
     if (unit.vowel) hasVowel = true;
   }
   flush();
 
-  return syllables.join("-") || raw;
+  // A phrase is joined whole (no syllable hyphens) so the voice reads each
+  // word as one run instead of spelling it out syllable by syllable.
+  return syllables.join(/\s/.test(raw) ? "" : "-") || raw;
 }
 
 // ── Applying the manual overrides ───────────────────────────────────────────
