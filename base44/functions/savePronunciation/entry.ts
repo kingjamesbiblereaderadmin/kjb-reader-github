@@ -6,7 +6,7 @@ export default async function(req: Request) {
     const user = await createClientFromRequest(req).auth.me().catch(() => null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'}, {status:403});
     const {word, ipa} = await req.json();
-    if (typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/.test(word) || typeof ipa !== 'string' || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) return Response.json({error:'Invalid word, respelling or IPA'}, {status:400});
+    if (typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/.test(word) || typeof ipa !== 'string' || !/^[a-zɐ-ʯŋθðβχæˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) return Response.json({error:'Invalid word, respelling or IPA'}, {status:400});
     const token = Deno.env.get('GITHUB_TOKEN') || Deno.env.get('GITHUB_PAT');
     if (!token) return Response.json({error:'Server GitHub write token is not configured'}, {status:503});
     const headers = {Authorization:'Bearer '+token, Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'};

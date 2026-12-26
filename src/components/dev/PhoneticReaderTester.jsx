@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
 import BiblePassagePicker from '@/components/dev/BiblePassagePicker';
 import { useDevPhoneticReader, setDevPhoneticReader } from '@/lib/devPhoneticReader';
-import { usePhoneticLexicon, upsertPlainRule } from '@/lib/phoneticLexicon';
+import { usePhoneticLexicon, upsertPlainRule, pushReadingToApp } from '@/lib/phoneticLexicon';
 
 const DEFAULT_TEXT = 'He read the book. And he bowed himself before the LORD.';
 
@@ -22,6 +22,31 @@ export default function PhoneticReaderTester() {
   // for that word, or add one if there isn't one yet.
   const changeRule = (word, ipa) => {
     setRules((current) => upsertPlainRule(current, word, ipa));
+  };
+
+  // "Push to app": sends the reading to the app's approved pronunciation
+  // overrides (the same place the recording pipeline reads from).
+  const [pushState, setPushState] = useState({});
+  const ruleKey = (rule) => `${String(rule.word || '').trim().toLowerCase()}|${String(rule.ipa || '').trim()}`;
+
+  const pushRule = async (rule) => {
+    const word = String(rule.word || '').trim().toLowerCase();
+    const ipa = String(rule.ipa || '').trim();
+    if (!word || !ipa) return;
+    const key = ruleKey(rule);
+    setPushState((s) => ({ ...s, [key]: 'saving' }));
+    try {
+      await pushReadingToApp(word, ipa);
+      setPushState((s) => ({ ...s, [key]: 'saved' }));
+    } catch (err) {
+      setPushState((s) => ({ ...s, [key]: err?.message || 'Push failed' }));
+    }
+  };
+
+  const pushAll = async () => {
+    for (const rule of rules) {
+      if (String(rule.word || '').trim() && String(rule.ipa || '').trim()) await pushRule(rule);
+    }
   };
 
   return (
@@ -92,13 +117,24 @@ export default function PhoneticReaderTester() {
           <label className="font-sans text-xs font-medium text-muted-foreground">
             Custom lexicon{rules.length ? ` (${rules.length})` : ''}
           </label>
-          <button
-            type="button"
-            onClick={() => setRules((current) => [...current, { word: '', ipa: '', context: '' }])}
-            className="px-3 py-1.5 rounded-lg bg-secondary text-foreground hover:bg-accent/20 text-xs font-medium transition-colors"
-          >
-            Add rule
-          </button>
+          <div className="flex items-center gap-2">
+            {rules.some((r) => String(r.word || '').trim() && String(r.ipa || '').trim()) && (
+              <button
+                type="button"
+                onClick={pushAll}
+                className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-95 text-xs font-medium transition-colors"
+              >
+                Push all to app
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setRules((current) => [...current, { word: '', ipa: '', context: '' }])}
+              className="px-3 py-1.5 rounded-lg bg-secondary text-foreground hover:bg-accent/20 text-xs font-medium transition-colors"
+            >
+              Add rule
+            </button>
+          </div>
         </div>
         {rules.length === 0 ? (
           <p className="font-sans text-xs text-muted-foreground">No entries yet. Click any IPA under a word to add one.</p>
@@ -124,6 +160,21 @@ export default function PhoneticReaderTester() {
                   placeholder="context phrase (optional)"
                   className="h-9 flex-1 min-w-[10rem] rounded-lg border border-border bg-background px-2 text-sm text-foreground"
                 />
+                <button
+                  type="button"
+                  onClick={() => pushRule(rule)}
+                  disabled={!String(rule.word || '').trim() || !String(rule.ipa || '').trim() || pushState[ruleKey(rule)] === 'saving'}
+                  className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-95 disabled:opacity-40 text-xs font-medium transition-colors"
+                >
+                  {pushState[ruleKey(rule)] === 'saving'
+                    ? 'Pushing…'
+                    : pushState[ruleKey(rule)] === 'saved'
+                      ? 'Pushed ✓'
+                      : 'Push to app'}
+                </button>
+                {pushState[ruleKey(rule)] && !['saving', 'saved'].includes(pushState[ruleKey(rule)]) && (
+                  <span className="font-sans text-xs text-destructive">{pushState[ruleKey(rule)]}</span>
+                )}
                 <button
                   type="button"
                   onClick={() => setRules((current) => current.filter((_, i) => i !== index))}

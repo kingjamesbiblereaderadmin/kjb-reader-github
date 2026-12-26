@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Mic } from 'lucide-react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
-import { usePhoneticLexicon, upsertPlainRule } from '@/lib/phoneticLexicon';
+import { usePhoneticLexicon, upsertPlainRule, pushReadingToApp } from '@/lib/phoneticLexicon';
 
 // Dev-tools-only option inside the reader's Listen bar: reads the open chapter
 // with the on-device PhoneticReader (device voice + IPA) instead of recorded
@@ -41,6 +41,23 @@ export default function DevDeviceVoice({
 }) {
   const [open, setOpen] = useState(false);
   const [rules, setRules] = usePhoneticLexicon();
+  const [pushState, setPushState] = useState({});
+  const ruleKey = (rule) => `${String(rule.word || '').trim().toLowerCase()}|${String(rule.ipa || '').trim()}`;
+
+  // Sends this reading to the app's approved pronunciation overrides.
+  const pushRule = async (rule) => {
+    const word = String(rule.word || '').trim().toLowerCase();
+    const ipa = String(rule.ipa || '').trim();
+    if (!word || !ipa) return;
+    const key = ruleKey(rule);
+    setPushState((s) => ({ ...s, [key]: 'saving' }));
+    try {
+      await pushReadingToApp(word, ipa);
+      setPushState((s) => ({ ...s, [key]: 'saved' }));
+    } catch (err) {
+      setPushState((s) => ({ ...s, [key]: err?.message || 'Push failed' }));
+    }
+  };
 
   const changeRule = (word, ipa) => {
     setRules((current) => upsertPlainRule(current, word, ipa));
@@ -125,8 +142,20 @@ export default function DevDeviceVoice({
                     <span className="text-muted-foreground">→ {rule.ipa}</span>
                     <button
                       type="button"
+                      onClick={() => pushRule(rule)}
+                      disabled={pushState[ruleKey(rule)] === 'saving'}
+                      className="ml-auto px-2 py-0.5 rounded bg-primary text-primary-foreground hover:opacity-95 disabled:opacity-40 text-[11px]"
+                    >
+                      {pushState[ruleKey(rule)] === 'saving'
+                        ? 'Pushing…'
+                        : pushState[ruleKey(rule)] === 'saved'
+                          ? 'Pushed ✓'
+                          : 'Push to app'}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setRules((current) => current.filter((_, i) => i !== index))}
-                      className="ml-auto px-2 py-0.5 rounded bg-secondary hover:bg-accent/20 text-[11px]"
+                      className="px-2 py-0.5 rounded bg-secondary hover:bg-accent/20 text-[11px]"
                     >
                       Remove
                     </button>

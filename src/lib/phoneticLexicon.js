@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
 
 // The custom lexicon: IPA overrides made by clicking a reading in the
 // PhoneticReader. Shared between the Dev Tools tester and the reader's
@@ -23,6 +24,15 @@ export function saveLexicon(rules) {
     localStorage.setItem(KEY, JSON.stringify(rules || []));
     window.dispatchEvent(new Event(EVENT));
   } catch {}
+}
+
+// Sends one reading to the app's approved pronunciation overrides (the same
+// place the recording pipeline reads from). Admin only.
+export async function pushReadingToApp(word, ipa) {
+  const response = await base44.functions.invoke('savePronunciation', { word, ipa });
+  const data = response?.data ?? response;
+  if (data?.error) throw new Error(data.error);
+  return data;
 }
 
 // Same normalisation the PhoneticReader uses for matching a rule to a word.
