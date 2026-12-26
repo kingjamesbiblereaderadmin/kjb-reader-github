@@ -93,12 +93,11 @@ Example rows:
 
 **Output:** `audio-24khz-48kbitrate-mono-mp3`, `xml:lang="en-GB"`.
 
-**Voices:**
-- Narrator: `en-GB-RyanNeural` (`TONE_VOICE`)
-- Quoted women (Song of Solomon replies, Ruth, Hannah, etc.): `en-GB-SoniaNeural` (`WOMAN_VOICE`)
-- Tone revision `p65`, woman-voice revision `p66` (`base44/shared/verseTone.ts`)
+**Library voice:** every one of the 106,898 stored `TtsClip` rows uses `en-GB-RyanNeural`. There are zero `en-GB-SoniaNeural` clips and zero `p65` / `p66` clips. The newest clip was created 2026-12-10 (recording paused since then), so the whole library is plain single-voice Ryan narration: no tone prosody, no speaker voice switching.
 
-**Recorder:** `base44/functions/voiceToGithub/entry.ts` (called every 30 min by `.github/workflows/record-bible-audio.yml`, 20 lines in flight, 820 ms between GitHub uploads, lock `record_lock`). Also uses `base44/shared/azureSpeech.ts` → `synthesizeSpeech`.
+**Code state (not in the library):** `base44/shared/verseTone.ts` and `speechSsml.ts` still contain clause-level `<prosody>` cues (`TONE_REVISION = 'p65'`) and mid-verse switching to `en-GB-SoniaNeural` for quoted women (`WOMAN_REVISION = 'p66'`). Those landed 2026-12-19, after recording paused, and no clip uses them. `voiceToGithub` also calls `synthesizeSpeech(text, voice, ipa)` without a `ref`, so ref-based speaker switching would not apply there anyway; `ttsBulk` and `pendingRecordings` pass `ref`.
+
+**Recorder:** `base44/functions/voiceToGithub/entry.ts` (called every 30 min by `.github/workflows/record-bible-audio.yml`, 20 lines in flight, 820 ms between GitHub uploads, lock `record_lock`). Uses `base44/shared/azureSpeech.ts` → `synthesizeSpeech`.
 
 **Speech text pipeline** (`base44/shared/speechText.ts` → `speechText()`):
 1. `normalizeSpeechText` — strips `[brackets]`/`¶`, repairs U+FFFD apostrophes and ligatures.
@@ -109,29 +108,16 @@ Example rows:
 
 **SSML builder:** `base44/shared/speechSsml.ts` (`buildSsml(text, voice, ipa, ref)`):
 - wraps pinned words as `<phoneme alphabet="ipa" ph="…">word</phoneme>`
-- splits sentences by tone cues and wraps them in `<prosody contour="…" pitch="…" rate="…">`
-- switches `<voice>` between `en-GB-RyanNeural` and `en-GB-SoniaNeural` mid-verse for direct speech
+- applies approved pronunciation text fixes
 - special `<sub alias="…">accursed</sub>` handling
+- also contains clause-level `<prosody contour="…" pitch="…" rate="…">` tone cues and mid-verse `<voice>` switching to `en-GB-SoniaNeural` for direct speech — none of the stored recordings use these (see "Code state" above)
 
-Template:
-
-```xml
-<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'>
-  <voice name='en-GB-RyanNeural'>
-    <prosody pitch="-0.5st" rate="-4%">
-      And God said, Let there be light: and there was light.
-    </prosody>
-  </voice>
-</speak>
-```
-
-Example with phoneme pins and tone (illustrative):
+Template used for the stored clips (plain Ryan with phoneme pins):
 
 ```xml
 <speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-GB'>
   <voice name='en-GB-RyanNeural'>
-    And <phoneme alphabet="ipa" ph="dʒɪˈhəʊvə">Jehovah</phoneme>
-    <prosody pitch="-0.5st" rate="-4%">said unto Moses,</prosody>
+    And <phoneme alphabet="ipa" ph="dʒɪˈhəʊvə">Jehovah</phoneme> said unto Moses,
   </voice>
 </speak>
 ```
