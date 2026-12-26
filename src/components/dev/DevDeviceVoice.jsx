@@ -20,6 +20,11 @@ const headingSpeech = (raw) => {
   return word ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() : '';
 };
 
+// "1 Samuel" is read as "First Samuel", the way the recorded narration names
+// a numbered book.
+const spokenBook = (name) =>
+  String(name || '').replace(/^([123])\s+/, (m, n) => `${['First', 'Second', 'Third'][Number(n) - 1]} `);
+
 const sameWords = (a, b) =>
   String(a || '').replace(/\s+/g, ' ').trim().toLowerCase() ===
   String(b || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -59,7 +64,7 @@ export default function DevDeviceVoice({
     } else if (cover) {
       parts.push(cover);
     } else {
-      if (clean(bookName)) parts.push(`${clean(bookName)}.`);
+      if (clean(bookName)) parts.push(`${spokenBook(clean(bookName))}.`);
       if (chapter != null && Number(chapter) >= 1) parts.push(`Chapter ${chapter}.`);
 
       const sub = clean(subscript);

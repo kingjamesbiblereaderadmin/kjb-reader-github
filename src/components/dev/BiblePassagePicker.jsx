@@ -19,8 +19,13 @@ const headingSpeech = (raw) => {
 // The whole chapter is read the way the recorded narration reads it: book name,
 // chapter number, the Psalm superscription, each stanza name before its verse,
 // the verses numbered aloud, then the subscription.
+// "1 Samuel" is read as "First Samuel", the way the recorded narration names
+// a numbered book.
+const spokenBook = (name) =>
+  String(name || '').replace(/^([123])\s+/, (m, n) => `${['First', 'Second', 'Third'][Number(n) - 1]} `);
+
 const chapterText = (book, chapter, list, colophon) => {
-  const parts = [`${book.shortName}.`, `Chapter ${chapter}.`];
+  const parts = [`${spokenBook(book.name)}.`, `Chapter ${chapter}.`];
   const sub = cleanVerse(resolveSubscript(book.apiName, chapter) || '');
   if (sub) parts.push(sub);
   list.forEach((v) => {
