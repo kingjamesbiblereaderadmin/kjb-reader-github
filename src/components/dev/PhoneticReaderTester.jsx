@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
+import BiblePassagePicker from '@/components/dev/BiblePassagePicker';
 import { useDevPhoneticReader, setDevPhoneticReader } from '@/lib/devPhoneticReader';
 
 const DEFAULT_TEXT = 'He read the book. And he bowed himself before the LORD.';
@@ -45,6 +46,8 @@ export default function PhoneticReaderTester() {
           {inReader ? 'On' : 'Off'}
         </button>
       </div>
+
+      <BiblePassagePicker onLoadText={setText} />
 
       <div>
         <label className="block font-sans text-xs font-medium text-muted-foreground mb-1.5">Passage</label>
