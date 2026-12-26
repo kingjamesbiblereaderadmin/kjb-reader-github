@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Mic } from 'lucide-react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
-import { usePhoneticLexicon } from '@/lib/phoneticLexicon';
+import { usePhoneticLexicon, upsertPlainRule } from '@/lib/phoneticLexicon';
 
 // Dev-tools-only option inside the reader's Listen bar: reads the open chapter
 // with the on-device PhoneticReader (device voice + IPA) instead of recorded
@@ -43,11 +43,7 @@ export default function DevDeviceVoice({
   const [rules, setRules] = usePhoneticLexicon();
 
   const changeRule = (word, ipa) => {
-    setRules((current) => {
-      const plain = current.findIndex((rule) => rule.word.trim().toLowerCase() === word && !rule.context.trim());
-      if (plain >= 0) return current.map((rule, i) => (i === plain ? { ...rule, ipa } : rule));
-      return [...current, { word, ipa, context: '' }];
-    });
+    setRules((current) => upsertPlainRule(current, word, ipa));
   };
 
   // The same order the recorded narration reads: title page (or the book name

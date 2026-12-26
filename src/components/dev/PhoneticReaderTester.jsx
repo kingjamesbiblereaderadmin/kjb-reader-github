@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
 import BiblePassagePicker from '@/components/dev/BiblePassagePicker';
 import { useDevPhoneticReader, setDevPhoneticReader } from '@/lib/devPhoneticReader';
-import { usePhoneticLexicon } from '@/lib/phoneticLexicon';
+import { usePhoneticLexicon, upsertPlainRule } from '@/lib/phoneticLexicon';
 
 const DEFAULT_TEXT = 'He read the book. And he bowed himself before the LORD.';
 
@@ -21,11 +21,7 @@ export default function PhoneticReaderTester() {
   // A reading changed by clicking its IPA under a word: update the plain rule
   // for that word, or add one if there isn't one yet.
   const changeRule = (word, ipa) => {
-    setRules((current) => {
-      const plain = current.findIndex((rule) => rule.word.trim().toLowerCase() === word && !rule.context.trim());
-      if (plain >= 0) return current.map((rule, i) => (i === plain ? { ...rule, ipa } : rule));
-      return [...current, { word, ipa, context: '' }];
-    });
+    setRules((current) => upsertPlainRule(current, word, ipa));
   };
 
   return (

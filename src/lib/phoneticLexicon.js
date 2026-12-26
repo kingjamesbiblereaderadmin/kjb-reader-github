@@ -25,6 +25,36 @@ export function saveLexicon(rules) {
   } catch {}
 }
 
+// Same normalisation the PhoneticReader uses for matching a rule to a word.
+const normWord = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+
+// A reading changed by clicking its IPA under a word: replaces the word's
+// plain rule in place (dropping any duplicates, whatever casing or punctuation
+// the word was saved with), or adds one if there isn't one yet.
+export function upsertPlainRule(rules, word, ipa) {
+  const key = normWord(word);
+  const next = String(ipa || '').trim();
+  if (!key || !next) return rules || [];
+  let replaced = false;
+  const out = [];
+  for (const rule of rules || []) {
+    const isPlain = !String(rule?.context || '').trim();
+    if (isPlain && normWord(rule?.word) === key) {
+      if (!replaced) {
+        out.push({ ...rule, word: key, ipa: next, context: '' });
+        replaced = true;
+      }
+      continue;
+    }
+    out.push(rule);
+  }
+  if (!replaced) out.push({ word: key, ipa: next, context: '' });
+  return out;
+}
+
 export function usePhoneticLexicon() {
   const [rules, setRules] = useState(readLexicon);
 

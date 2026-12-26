@@ -709,6 +709,12 @@ export default function PhoneticReader({
         {speaking ? "Stop" : "Read aloud"}
       </button>
 
+      {onChangeRule && showIpa && segments.length ? (
+        <p className="mb-2 font-sans text-xs text-muted-foreground">
+          Click the IPA under any word to change its reading. Type the new IPA and press Enter.
+        </p>
+      ) : null}
+
       {segments.length ? (
         <p
           className={
@@ -795,11 +801,11 @@ export default function PhoneticReader({
                       }}
                       className={
                         activeSegment === index
-                          ? "mt-[0.14em] cursor-text whitespace-nowrap font-sans text-[10.5px] leading-none tracking-tight text-primary underline-offset-2 hover:underline sm:text-[12px]"
-                          : "mt-[0.14em] cursor-text whitespace-nowrap font-sans text-[10.5px] leading-none tracking-tight text-muted-foreground/80 underline-offset-2 hover:text-primary hover:underline sm:text-[12px]"
+                          ? "mt-[0.14em] cursor-text whitespace-nowrap rounded-sm border border-dashed border-primary/60 px-[0.25em] font-sans text-[10.5px] leading-none tracking-tight text-primary hover:bg-primary/10 sm:text-[12px]"
+                          : "mt-[0.14em] cursor-text whitespace-nowrap rounded-sm border border-dashed border-border px-[0.25em] font-sans text-[10.5px] leading-none tracking-tight text-muted-foreground/80 hover:border-primary hover:text-primary sm:text-[12px]"
                       }
                     >
-                      {segment.ipa}
+                      {segment.ipa} ✎
                     </span>
                   ) : (
                     <span
