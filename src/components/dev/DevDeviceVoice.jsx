@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Mic } from 'lucide-react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
+import { usePhoneticLexicon } from '@/lib/phoneticLexicon';
 
 // Dev-tools-only option inside the reader's Listen bar: reads the open chapter
 // with the on-device PhoneticReader (device voice + IPA) instead of recorded
@@ -14,7 +15,7 @@ const clean = (text) =>
 
 export default function DevDeviceVoice({ verses = [], bookName = '', chapter = null }) {
   const [open, setOpen] = useState(false);
-  const [rules, setRules] = useState([]);
+  const [rules, setRules] = usePhoneticLexicon();
 
   const changeRule = (word, ipa) => {
     setRules((current) => {

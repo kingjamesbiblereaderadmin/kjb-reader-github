@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import PhoneticReader from '@/components/dev/PhoneticReader';
 import BiblePassagePicker from '@/components/dev/BiblePassagePicker';
 import { useDevPhoneticReader, setDevPhoneticReader } from '@/lib/devPhoneticReader';
+import { usePhoneticLexicon } from '@/lib/phoneticLexicon';
 
 const DEFAULT_TEXT = 'He read the book. And he bowed himself before the LORD.';
 
 export default function PhoneticReaderTester() {
   const [text, setText] = useState(DEFAULT_TEXT);
-  const [rules, setRules] = useState([]);
+  const [rules, setRules] = usePhoneticLexicon();
   const [accent, setAccent] = useState('uk');
   const [rate, setRate] = useState(1);
   const [showIpa, setShowIpa] = useState(true);
