@@ -10,6 +10,7 @@ import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import categories from '@/lib/tts/auditCategories.json';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
+import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 
 const PAGE_SIZE = 20;
 const VIEW='kjb-word-audit-view-v1';
@@ -17,10 +18,21 @@ const readView=()=>{try{return JSON.parse(localStorage.getItem(VIEW))||{};}catch
 const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
 const normalKey = word => word.toLowerCase().replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
+const categoryOptions = [['all','All words'],['names','Bible name inventory'],['candidates','Possible names (review needed)'],['ordinary','Other words'],['contextual','Contextual / heteronym review candidates'],['rare','Rare words (1–3 verses)'],['hyphenated','Hyphenated words'],['custom','Custom word or name list']];
+const matchesCategory = (w, category, list=new Set()) => {
+  const key=normalKey(w.word);
+  if(category==='all')return true;
+  if(category==='custom')return list.has(key);
+  if(category==='rare')return w.count<=3;
+  if(category==='hyphenated')return w.word.includes('-');
+  if(category==='ordinary')return !categorySets.names.has(key)&&!categorySets.candidates.has(key);
+  return !!categorySets[category]?.has(key);
+};
 
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
   const {marks,ready,record,syncStatus,retry}=useWordAuditReview(words);
+  const [auditTab,setAuditTab]=useState(()=>readView().auditTab==='history'?'history':'review');
   const [after, setAfter] = useState(()=>readView().after??'abundantly');
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
@@ -50,8 +62,8 @@ export default function BibleNamePronunciationTester() {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex})); } catch {}
-  }, [after,show,category,custom,page,refIndex]);
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex,auditTab})); } catch {}
+  }, [after,show,category,custom,page,refIndex,auditTab]);
 
   const active = player.state.row;
   useEffect(() => {
@@ -65,16 +77,7 @@ export default function BibleNamePronunciationTester() {
   const rows = useMemo(() => {
     const start = after.trim().toLowerCase();
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
-    const matchesCategory = w => {
-      const key = normalKey(w.word);
-      if (category === 'all') return true;
-      if (category === 'custom') return list.has(key);
-      if (category === 'rare') return w.count <= 3;
-      if (category === 'hyphenated') return w.word.includes('-');
-      if (category === 'ordinary') return !categorySets.names.has(key) && !categorySets.candidates.has(key);
-      return categorySets[category]?.has(key);
-    };
-    return words.filter(w => matchesCategory(w) && (!start || w.word.localeCompare(start) > 0) &&
+    return words.filter(w => matchesCategory(w,category,list) && (!start || w.word.localeCompare(start) > 0) &&
       (show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
   }, [words, after, show, counts, category, custom]);
 
@@ -154,6 +157,14 @@ export default function BibleNamePronunciationTester() {
   };
 
   const changeView = callback => { player.stop(); callback(); };
+  const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey))),[custom]);
+  const openSavedVerse=(word,ref)=>changeView(()=>{
+    const row=words.find(w=>w.word===word);
+    const index=row?.refs.findIndex(v=>v.ref===ref);
+    if(index==null||index<0)return;
+    setAfter('');setCategory('custom');setCustom(word);setShow('all');setPage(0);
+    setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
+  });
 
   return (
     <section className="space-y-4">
@@ -165,6 +176,12 @@ export default function BibleNamePronunciationTester() {
         </p>
       </div>
 
+      <div className="flex flex-wrap gap-2" aria-label="Word audit views">
+        {[['review','Review words'],['history','Audit history & progress']].map(([value,label])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={button+(auditTab===value?' bg-primary text-primary-foreground font-semibold':' bg-background')}>{label}</button>)}
+      </div>
+      <WordAuditProgress words={words} marks={marks} ready={ready}/>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
+      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-xs">Start after
           <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
@@ -183,10 +200,7 @@ export default function BibleNamePronunciationTester() {
         <label className="text-xs">Category
           <select value={category} onChange={e => changeView(() => {setCategory(e.target.value);setAfter('');setPage(0);})}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
-            <option value="all">All words</option><option value="names">Bible name inventory</option>
-            <option value="candidates">Possible names (review needed)</option><option value="ordinary">Other words</option>
-            <option value="contextual">Contextual / heteronym review candidates</option><option value="rare">Rare words (1–3 verses)</option>
-            <option value="hyphenated">Hyphenated words</option><option value="custom">Custom word or name list</option>
+            {categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
@@ -195,7 +209,6 @@ export default function BibleNamePronunciationTester() {
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
-      <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
       <RecordedVersePlayer player={player} />
 
       <div className="divide-y divide-border rounded-xl border border-border">
@@ -246,6 +259,7 @@ export default function BibleNamePronunciationTester() {
         <span>Page {current + 1} of {pageCount} · {rows.length.toLocaleString()} words</span>
         <button onClick={() => changeView(() => setPage(current + 1))} disabled={current >= pageCount - 1} className={button}>Next</button>
       </div>
+      </>}
     </section>
   );
 }
