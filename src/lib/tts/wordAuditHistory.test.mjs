@@ -24,3 +24,11 @@ test('unmatched legacy decisions preserved but do not count',()=>{
  assert.equal(unmatchedReviewRows(words,state).length,2);
  assert.equal(auditProgress(words,state).passed,0);
 });
+
+test('history and progress enumerate two occurrences in the same verse independently',()=>{
+ const row={word:'a',count:2,refs:[{...a,occurrence:1,occurrenceCount:2},{...a,occurrence:2,occurrenceCount:2}]};
+ const state={a:{occurrences:{[a.ref+'#1']:{result:'pass'},[a.ref+'#2']:{result:'fix',ipa:'eɪ'}}}};
+ assert.equal(auditProgress([row],state).passed,1);
+ assert.equal(auditProgress([row],state).fixes,1);
+ assert.deepEqual(savedReviewRows([row],state)[0].refs.map(v=>[v.occurrence,v.decision.result]),[[1,'pass'],[2,'fix']]);
+});

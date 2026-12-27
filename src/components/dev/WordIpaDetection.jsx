@@ -46,7 +46,7 @@ export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revis
 
   const e=result?.evidence;
   const selected=verse.occurrence||1;
-  const expected=e?.savedIpa || (e?.current?.length===e?.printedCount?e.current[selected-1]?.ipa:null);
+  const expected=e?.savedIpa || (e&&e.current?.length===e.printedCount?e.current[selected-1]?.ipa:null);
   const fullIpa=result?phonemesInRange(result.tokens,0,result.duration):'';
   const manualStart=Number(start),manualEnd=Number(end);
   const manualValid=result&&start!==''&&end!==''&&Number.isFinite(manualStart)&&Number.isFinite(manualEnd)&&manualStart>=0&&manualEnd>manualStart&&manualEnd<=result.duration+0.02;

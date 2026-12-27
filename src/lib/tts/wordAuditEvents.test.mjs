@@ -15,3 +15,10 @@ test('older browser migration cannot overwrite an account clear',()=>{
  const {marks}=replayReviewEvents([{id:'x',word:'bow',action:'verse',verse,result:'unmarked'},{id:'y',word:'bow',action:'import',mark:{allPassed:false,verses:{[verse.ref]:{result:'pass'}}}}]);
  assert.equal(verseMark(marks.bow,verse.ref).result,'unmarked');
 });
+
+test('independent repeated occurrences restore after replay and pass verse retains fixes',()=>{
+ const events=[{id:'x',word:'bow',action:'occurrence',verse:{...verse,occurrence:1,occurrenceCount:2},result:'fix',ipa:'baʊ'},{id:'y',word:'bow',action:'occurrence',verse:{...verse,occurrence:2,occurrenceCount:2},result:'pass'},{id:'z',word:'bow',action:'versePass',verse}];
+ const {marks}=replayReviewEvents(events);
+ assert.equal(verseMark(marks.bow,verse.ref,1).ipa,'baʊ');
+ assert.equal(verseMark(marks.bow,verse.ref,2).result,'pass');
+});

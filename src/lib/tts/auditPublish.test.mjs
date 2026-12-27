@@ -40,7 +40,7 @@ test('initial trial is not a publication; apply reuses exact bytes without Azure
   assert.equal(spoken.length,1);
   assert.deepEqual([...uploaded[0]],[1,2,3,4]);
   assert.equal(published[0].ref,'GEN:1:1:p999999');
-  assert.equal(JSON.parse(published[0].audit_ipa).bow,'baʊ');
+  assert.equal(JSON.parse(published[0].audit_ipa)['bow#1'],'baʊ');
   assert.equal((await call(p)).status,200);
   assert.equal(uploaded.length,1);
 });
@@ -48,4 +48,28 @@ test('normal playback without IPA is rejected before synthesis',async()=>{
   const {call,spoken}=mock();
   assert.equal((await call({...base,ipa:''})).status,400);
   assert.equal(spoken.length,0);
+});
+
+test('target only the second repeated word; proof cannot be used for first occurrence',async()=>{
+ const {call,published,spoken}=mock();
+ const request={...base,text:'Bow and bow.',occurrence:2};
+ const trial=await call(request);
+ assert.equal(trial.status,200);
+ assert.match(spoken[0],/Bow and <phoneme alphabet="ipa" ph="baʊ">bow<\/phoneme>/);
+ const apply={...request,action:'apply',audio:trial.data.audio,token:trial.data.token,parent:trial.data.parent};
+ assert.equal((await call({...apply,occurrence:1})).status,400);
+ assert.equal((await call(apply)).status,200);
+ assert.equal(JSON.parse(published[0].audit_ipa)['bow#2'],'baʊ');
+ assert.equal(spoken.length,1);
+ await new Promise(r=>setTimeout(r,1050));
+ const next=await call({...request,occurrence:1,ipa:'bəʊ'});
+ assert.equal(next.status,200);
+ assert.match(spoken[1],/<phoneme alphabet="ipa" ph="bəʊ">Bow<\/phoneme> and <phoneme alphabet="ipa" ph="baʊ">bow<\/phoneme>/);
+});
+test('ambiguous repeated word without occurrence rejected, hyphenated tokens are not substrings',async()=>{
+ const {call,spoken}=mock();
+ assert.equal((await call({...base,text:'Bow bow.'})).status,400);
+ const trial=await call({...base,text:'Bow and bow-string.',occurrence:1});
+ assert.equal(trial.status,200);
+ assert.match(spoken[0],/and bow-string/);
 });
