@@ -1,7 +1,11 @@
 #!/bin/bash
 # Set the audio worker's environment variables on Discloud, then restart it.
 #
-#   bash set_worker_vars.command [app-id]
+#   bash set_worker_vars.command [app-id] [env-file]
+#
+# Pass the file downloaded from Dev Tools > External Audio Worker > Download
+# .env as the second argument and the worker token is read from it, so nothing
+# has to be copied by hand.
 #
 # The app id defaults to the KJB audio worker. Existing variables are read first
 # and kept: Discloud's PUT replaces the whole set, so a blind write would erase
@@ -25,7 +29,17 @@ if [ -z "$TOKEN" ]; then
 fi
 [ -n "$TOKEN" ] || die "no Discloud token supplied"
 
-WJOB="${KJB_WORKER_TOKEN:-}"
+# Read the worker token and run id straight from the downloaded .env file.
+ENVFILE="${2:-${KJB_ENV_FILE:-}}"
+if [ -n "$ENVFILE" ] && [ -f "$ENVFILE" ]; then
+  FROMFILE="$(sed -n 's/^[[:space:]]*KJB_WORKER_TOKEN=//p' "$ENVFILE" | head -n1 | tr -d '\r')"
+  FROMRUN="$(sed -n 's/^[[:space:]]*KJB_RUN_ID=//p' "$ENVFILE" | head -n1 | tr -d '\r')"
+  [ -n "$FROMFILE" ] && WJOB="$FROMFILE"
+  [ -n "$FROMRUN" ] && RUN_ID="$FROMRUN"
+  [ -n "$FROMFILE" ] && echo "worker token read from $ENVFILE"
+fi
+
+WJOB="${WJOB:-${KJB_WORKER_TOKEN:-}}"
 if [ -z "$WJOB" ]; then
   read -r -s -p "Worker token from Dev Tools > External Audio Worker > Credentials: " WJOB
   echo
