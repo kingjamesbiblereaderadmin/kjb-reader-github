@@ -47,6 +47,7 @@ export default function BibleNamePronunciationTester() {
   const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
   const [refIndex, setRefIndex] = useState(()=>readView().refIndex??{});
   const [drafts, setDrafts] = useState({});
+  const [respells, setRespells] = useState({});
   const [status, setStatus] = useState('Loading the PCE text…');
   const player = useRecordedVersePlayer('app');
   const cache = useRef(new Map());

@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
 import { secrets } from 'base44:runtime';
 import { buildSsml } from '../../shared/speechSsml.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
+import { respellToIpa } from '../../shared/respellToIpa.ts';
 
 // Admin-only word audit: voices one PCE verse with Ryan Dragon HD exactly as
 // the shared engine would, optionally trying a different IPA on one word.
@@ -43,11 +44,24 @@ export default async function(req: Request) {
     const client = createClientFromRequest(req);
     const user = await client.auth.me().catch(()=>null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
-    const {ref, text, word = '', ipa = '', action = 'try', audio, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', action = 'try', audio, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     if (typeof ref !== 'string' || !/^[A-Z0-9]{3}:\d{1,3}:[1-9]\d{0,2}$/.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
       || typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/i.test(word)
-      || typeof ipa !== 'string' || !ipa.trim() || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) {
+      || typeof ipa !== 'string' || typeof respell !== 'string') {
       return Response.json({error:'Invalid verse or IPA'},{status:400});
+    }
+    // A reading may be given either as IPA or as an English respelling
+    // ("mel-KIZ-uh-dek"). The respelling is converted here, by the same
+    // function the trial and the approval use, so what is heard, what the field
+    // shows and what gets published are one reading.
+    const typedRespell = respell.trim();
+    if (!ipa.trim() && typedRespell) {
+      if (!/^[A-Za-z][A-Za-z' -]{0,79}$/.test(typedRespell)) return Response.json({error:'Invalid respelling'},{status:400});
+      ipa = respellToIpa(typedRespell);
+      if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
+    }
+    if (!ipa.trim() || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) {
+      return Response.json({error:'Enter IPA or a respelling to try.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
     const occurrence=requestedOccurrence===undefined&&count===1?1:requestedOccurrence;
@@ -106,7 +120,9 @@ export default async function(req: Request) {
     let binary = '';
     for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
     const trialToken = await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,await sha(bytes)]);
-    return Response.json({audio:btoa(binary), ssml, token:trialToken, parent:previousHash});
+    // `ipa` is echoed back: a respelling was converted here, and the client
+    // needs the reading that was actually spoken to replay and publish it.
+    return Response.json({audio:btoa(binary), ssml, ipa, token:trialToken, parent:previousHash});
   } catch (e) {
     return Response.json({error:'Pronunciation synthesis failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
   }
