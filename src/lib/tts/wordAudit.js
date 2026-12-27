@@ -43,8 +43,7 @@ export function verseMark(mark, ref) {
 
 export function markVerse(mark, verse, result, ipa = '') {
   const next = { allPassed: !!mark?.allPassed, verses: { ...mark?.verses } };
-  if (result === 'unmarked' && !next.allPassed) delete next.verses[verse.ref];
-  else next.verses[verse.ref] = { result, ipa, label: displayRef(verse) };
+  next.verses[verse.ref] = { result, ipa, label: displayRef(verse) };
   return next;
 }
 

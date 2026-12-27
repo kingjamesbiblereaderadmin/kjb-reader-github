@@ -3,35 +3,34 @@ import { base44 } from '@/api/base44Client';
 import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync } from '@/lib/bibleApi';
-import { buildWordList, displayRef, migrateMarks, verseMark, markVerse, passAll, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, verseMark, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
+import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import categories from '@/lib/tts/auditCategories.json';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
 
 const PAGE_SIZE = 20;
-const STORE = 'kjb-word-audit';
-const readMarks = () => {
-  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
-};
+const VIEW='kjb-word-audit-view-v1';
+const readView=()=>{try{return JSON.parse(localStorage.getItem(VIEW))||{};}catch{return {};}};
 const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
 const normalKey = word => word.toLowerCase().replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
-  const [marks, setMarks] = useState(readMarks);
-  const [after, setAfter] = useState('abundantly');
-  const [show, setShow] = useState('unmarked');
-  const [category, setCategory] = useState('all');
-  const [custom, setCustom] = useState('');
+  const {marks,ready,record,syncStatus,retry}=useWordAuditReview(words);
+  const [after, setAfter] = useState(()=>readView().after??'abundantly');
+  const [show, setShow] = useState(()=>readView().show??'unmarked');
+  const [category, setCategory] = useState(()=>readView().category??'all');
+  const [custom, setCustom] = useState(()=>readView().custom??'');
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
   const [detecting, setDetecting] = useState('');
   const [audioRevisions,setAudioRevisions]=useState({});
-  const [page, setPage] = useState(0);
-  const [refIndex, setRefIndex] = useState({});
+  const [page, setPage] = useState(()=>readView().page??0);
+  const [refIndex, setRefIndex] = useState(()=>readView().refIndex??{});
   const [drafts, setDrafts] = useState({});
   const [status, setStatus] = useState('Loading the PCE text…');
   const player = useRecordedVersePlayer('app');
@@ -44,7 +43,6 @@ export default function BibleNamePronunciationTester() {
         if (!live) return;
         const list = buildWordList(BIBLE_BOOKS, data, (book, chapter) => fetchChapterSync(book, chapter)?.verses);
         setWords(list);
-        setMarks(prev => migrateMarks(prev, list));
         setStatus('');
       })
       .catch(e => { if (live) setStatus(e.message || 'Could not load the Bible text'); });
@@ -52,9 +50,8 @@ export default function BibleNamePronunciationTester() {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(STORE, JSON.stringify(marks)); }
-    catch { setStatus('Review marks could not be saved in this browser. Keep this page open and copy the Fix list.'); }
-  }, [marks]);
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex})); } catch {}
+  }, [after,show,category,custom,page,refIndex]);
 
   const active = player.state.row;
   useEffect(() => {
@@ -95,12 +92,12 @@ export default function BibleNamePronunciationTester() {
   };
 
   const mark = (row, verse, result, ipa = '') => {
-    setMarks(prev => ({ ...prev, [row.word]: markVerse(prev[row.word], verse, result, ipa) }));
+    if(!record(row.word,'verse',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse},result,ipa}))return;
     setStatus(result === 'fix' ? 'Marked Fix for ' + displayRef(verse) : result === 'pass' ? 'Passed only ' + displayRef(verse) : 'Cleared ' + displayRef(verse));
   };
 
   const approveAll = row => {
-    setMarks(prev => ({ ...prev, [row.word]: passAll(prev[row.word]) }));
+    if(!record(row.word,'all',{}))return;
     setStatus('Passed all verses for ' + row.word + '; existing contextual Fix marks are retained.');
     if (active?.auditWord === row.word) player.stop();
   };
@@ -196,6 +193,7 @@ export default function BibleNamePronunciationTester() {
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
       <RecordedVersePlayer player={player} />
 
       <div className="divide-y divide-border rounded-xl border border-border">
@@ -222,10 +220,10 @@ export default function BibleNamePronunciationTester() {
                 <button onClick={() => player.playAll(row.refs)} className={button}>Play all ({row.count})</button>
                 <button disabled={index === 0} onClick={() => navigateVerse(row, index - 1)} className={button}>Previous verse</button>
                 <button disabled={index + 1 === row.count} onClick={() => navigateVerse(row, index + 1)} className={button}>Next verse</button>
-                <button onClick={() => mark(row, verse, 'pass')} className={button}>Pass this verse</button>
-                <button onClick={() => approveAll(row)} className={button}>Pass all verses</button>
-                <button onClick={() => applyFix(row, verse, ipa.trim())} disabled={!trials[trialKey] || !!applying} className={button}>{applying === trialKey ? 'Publishing…' : 'Apply fix to reader'}</button>
-                {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} className={button}>Clear verse mark</button>}
+                <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass this verse</button>
+                <button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>
+                <button onClick={() => applyFix(row, verse, ipa.trim())} disabled={!ready || !trials[trialKey] || !!applying} className={button}>{applying === trialKey ? 'Publishing…' : 'Apply fix to reader'}</button>
+                {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear verse mark</button>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <input aria-label={'IPA to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="IPA to try" value={ipa}

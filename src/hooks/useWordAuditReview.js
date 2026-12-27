@@ -1,0 +1,119 @@
+import {useCallback,useEffect,useRef,useState} from 'react';
+import {base44} from '@/api/base44Client';
+import {migrateMarks} from '@/lib/tts/wordAudit';
+import {applyReviewEvent,replayReviewEvents} from '@/lib/tts/wordAuditEvents';
+
+const LEGACY='kjb-word-audit';
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
+const pendingKey=id=>'kjb-word-audit-pending:'+id;
+const importedKey=id=>'kjb-word-audit-imported:'+id;
+const newEvent=(word,action,payload={})=>({id:crypto.randomUUID(),word,action,...payload});
+const running=new Map();
+
+// A durable local outbox is updated before any asynchronous request. It is
+// retried on reconnect or returning to the audit, even if the user navigates
+// away before the original save completes.
+async function flush(id,notify){
+  if(running.has(id))return running.get(id);
+  const work=(async()=>{
+    while(true){
+      const pending=read(pendingKey(id),[]);
+      if(!pending.length){notify('Saved to your account');return;}
+      notify('Saving '+pending.length+' decision'+(pending.length===1?'':'s')+'…');
+      const batch=pending.slice(0,25);
+      await base44.entities.WordAuditReview.bulkCreate(batch.map(event=>({owner_id:id,word:event.word,review_json:JSON.stringify(event)})));
+      const sent=new Set(batch.map(e=>e.id));
+      write(pendingKey(id),read(pendingKey(id),[]).filter(e=>!sent.has(e.id)));
+    }
+  })().catch(()=>notify('Saved locally · account sync pending. Select Retry sync.')).finally(()=>running.delete(id));
+  running.set(id,work);
+  return work;
+}
+async function serverEvents(id){
+  const events=[];
+  let cursor;
+  for(let page=0;page<1000;page++){
+    const result=await base44.entities.WordAuditReview.filter({owner_id:id},{sort:'created_date',limit:500,...(cursor?{cursor}:{})});
+    const rows=Array.isArray(result)?result:result?.items||[];
+    for(const item of rows){try{const event=JSON.parse(item.review_json);if(event?.word===item.word)events.push(event);}catch{}}
+    cursor=result?.next_cursor;
+    if(!cursor||!rows.length)return events;
+  }
+  throw new Error('Review history is too large to load safely.');
+}
+
+export default function useWordAuditReview(words){
+  const [marks,setMarks]=useState({});
+  const [ready,setReady]=useState(false);
+  const [syncStatus,setSyncStatus]=useState('Loading account review history…');
+  const [retryCount,setRetryCount]=useState(0);
+  const owner=useRef('');
+  const alive=useRef(true);
+  const notify=useCallback(message=>{if(alive.current)setSyncStatus(message);},[]);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+  useEffect(()=>{
+    if(!words.length)return;
+    let live=true;
+    (async()=>{
+      try{
+        const user=await base44.auth.me();
+        if(!user?.id||user.role!=='admin')throw new Error('Admin sign-in required.');
+        owner.current=user.id;
+        const events=await serverEvents(user.id);
+        if(!live)return;
+        let pending=read(pendingKey(user.id),[]);
+        if(!read(importedKey(user.id),false)){
+          const legacy=migrateMarks(read(LEGACY,{}),words);
+          const imports=Object.entries(legacy).map(([word,mark])=>newEvent(word,'import',{mark}));
+          if(imports.length){
+            pending=[...pending,...imports];
+            if(!write(pendingKey(user.id),pending))throw new Error('Could not save the migration queue.');
+          }
+          write(importedKey(user.id),true);
+        }
+        const {marks:recovered,seen}=replayReviewEvents([...events,...pending]);
+        const outstanding=pending.filter(e=>!new Set(events.map(x=>x.id)).has(e.id));
+        write(pendingKey(user.id),outstanding);
+        write('kjb-word-audit-account:'+user.id,recovered);
+        setMarks(recovered);setReady(true);
+        notify('Review history restored · '+Object.keys(recovered).length+' marked words');
+        flush(user.id,notify);
+      }catch(error){
+        if(!live)return;
+        // If offline, leave the existing scoped copy and queued actions intact.
+        if(owner.current){
+          const saved=read('kjb-word-audit-account:'+owner.current,{});
+          setMarks(saved);setReady(true);
+          notify('Using local account copy · sync unavailable. Select Retry sync.');
+        }else notify('Could not load account review history. Select Retry sync.');
+      }
+    })();
+    return()=>{live=false;};
+  },[words,retryCount,notify]);
+  useEffect(()=>{
+    if(!ready||!owner.current)return;
+    write('kjb-word-audit-account:'+owner.current,marks);
+  },[marks,ready]);
+  useEffect(()=>{
+    const online=()=>{if(owner.current)flush(owner.current,notify);};
+    window.addEventListener('online',online);
+    return()=>window.removeEventListener('online',online);
+  },[notify]);
+
+  const record=(word,action,payload)=>{
+    const id=owner.current;
+    if(!ready||!id)return false;
+    const event=newEvent(word,action,payload);
+    const pending=read(pendingKey(id),[]);
+    if(!write(pendingKey(id),[...pending,event])){
+      notify('Local storage is full; decision not saved. Free space and retry.');
+      return false;
+    }
+    setMarks(prev=>applyReviewEvent(prev,event));
+    flush(id,notify);
+    return true;
+  };
+  const retry=()=>{if(owner.current&&ready){flush(owner.current,notify).then(()=>{setRetryCount(x=>x+1);});}else setRetryCount(x=>x+1);};
+  return {marks,ready,record,syncStatus,retry};
+}

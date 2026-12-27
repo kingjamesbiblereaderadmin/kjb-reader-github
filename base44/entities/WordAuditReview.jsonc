@@ -1,0 +1,16 @@
+{
+  "name": "WordAuditReview",
+  "type": "object",
+  "properties": {
+    "owner_id": {"type":"string","maxLength":100},
+    "word": {"type":"string","maxLength":100},
+    "review_json": {"type":"string","maxLength":500000,"description":"Immutable audit decision event (or legacy mark import), serialized JSON."}
+  },
+  "required":["owner_id","word","review_json"],
+  "rls":{
+    "create":{"$and":[{"user_condition":{"role":"admin"}},{"data.owner_id":"{{user.id}}"}]},
+    "read":{"$and":[{"user_condition":{"role":"admin"}},{"data.owner_id":"{{user.id}}"}]},
+    "update":{"$and":[{"user_condition":{"role":"admin"}},{"data.owner_id":"{{user.id}}"}]},
+    "delete":{"$and":[{"user_condition":{"role":"admin"}},{"data.owner_id":"{{user.id}}"}]}
+  }
+}
