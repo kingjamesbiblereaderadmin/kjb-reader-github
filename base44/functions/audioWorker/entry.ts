@@ -624,6 +624,15 @@ async function sequenceFor(db, body) {
 // ── handler ─────────────────────────────────────────────────────────────────
 
 const WORKER_ACTIONS = {
+  // Which run to work on. The worker asks this instead of trusting its own
+  // KJB_RUN_ID, so a run queued from Dev Tools is picked up by the next start
+  // without waiting for the container's environment to catch up.
+  activeRun: async (db) => {
+    const { items } = await db.entities.WorkerRun.filter({ state: 'running' }, { sort: '-created_date', limit: 1 });
+    const run = (items || [])[0] || null;
+    return json({ run_id: run?.id || null, state: run?.state || null, voice: run?.voice || null,
+      total_units: run?.total_units || 0, cursor_index: run?.cursor_index || 0 });
+  },
   register: async () => json({ ok: true, audio: AUDIO_SPEC, staging_only: true,
     voices: STAGING_VOICES, limits: { claim: MAX_CLAIM, upload_bytes: MAX_UPLOAD_BYTES, words: MAX_WORDS,
       results: MAX_RESULTS, rate_per_minute: 120 } }),

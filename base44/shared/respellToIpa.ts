@@ -87,6 +87,12 @@ function syllableToIpa(syllable: string, markStress: boolean) {
   // Only a consonant before the final e makes it silent. Stripping it after a
   // vowel turned "eye" into "ey" and read it "ee" instead of "eye".
   if (s.length > 2 && s.endsWith('e') && /[bcdfgklmnprstvz]$/.test(s.slice(0, -1)) && /[aeiou]/.test(s.slice(0, -1))) s = s.slice(0, -1);
+  // A y before the final e is already the vowel ("lye", "bye", "dye"), so that
+  // e is silent. Left in, it became a second, wrong vowel: "e-LYE-juh" was
+  // "ɪˈlaɪedʒə" instead of "ɪˈlaɪdʒə".
+  // Only when a consonant comes before the y: "eye" and "keye" open with a
+  // vowel, and their e belongs to the vowel the table already reads.
+  if (s.length > 2 && s.endsWith('ye') && /[bcdfgklmnprstvz]$/.test(s.slice(0, -2))) s = s.slice(0, -1);
 
   let out = '';
   let i = 0;
@@ -115,7 +121,12 @@ function syllableToIpa(syllable: string, markStress: boolean) {
       // A y before a vowel opens the syllable ("yuh", "yoo"); anywhere else it
       // is the vowel itself, long when stressed ("NY", "JY") and short when not
       // ("ly", "ny").
-      if (i === 0 && isVowelLetter(rest[1] ?? '')) out += 'j';
+      // Also after a consonant ("nyoo", "kyoo"): a y that opens a syllable
+      // with a vowel is the consonant /j/, and reading it as the vowel gave
+      // "naɪuː" for "njuː".
+      // The next letter must actually exist: an empty string counts as a
+      // vowel in JS, which turned a syllable-final y ("ly") into /j/.
+      if (rest[1] && isVowelLetter(rest[1]) && (i === 0 || !isVowelLetter(s[i - 1]))) out += 'j';
       else out += markStress ? 'aɪ' : 'i';
       i += 1;
       continue;
