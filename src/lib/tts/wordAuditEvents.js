@@ -2,7 +2,7 @@ import {markVerse,passAll} from './wordAudit.js';
 
 // Append-only events: retries of the same operation and simultaneous browser
 // tabs cannot overwrite an older word-wide record with a stale snapshot.
-export function applyReviewEvent(marks,event) {
+export function applyReviewEvent(marks,event,mutable=false) {
   if(!event?.word|| !['verse','all','import'].includes(event.action))return marks;
   const prev=marks[event.word];
   let next;
@@ -15,6 +15,7 @@ export function applyReviewEvent(marks,event) {
     else if(old.verses)next={allPassed:!!(prev.allPassed||old.allPassed),verses:{...old.verses,...prev.verses}};
     else next=prev;
   }
+  if(mutable){marks[event.word]=next;return marks;}
   return {...marks,[event.word]:next};
 }
 export function replayReviewEvents(events) {
@@ -25,7 +26,7 @@ export function replayReviewEvents(events) {
   for(const event of [...events.filter(e=>e.action==='import'),...events.filter(e=>e.action!=='import')]){
     if(!event.id||seen.has(event.id))continue;
     seen.add(event.id);
-    marks=applyReviewEvent(marks,event);
+    marks=applyReviewEvent(marks,event,true);
   }
   return {marks,seen};
 }

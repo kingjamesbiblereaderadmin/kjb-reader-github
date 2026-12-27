@@ -23,7 +23,7 @@ export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revis
   useEffect(()=>()=>{
     if(pending.current)stop();
   },[key]);
-  useEffect(()=>{setResult(null);setStatus('');setError('');},[revision]);
+  useEffect(()=>{if(pending.current)stop();setResult(null);setStatus('');setError('');},[revision]);
 
   const detect=async()=>{
     if(busy)return;

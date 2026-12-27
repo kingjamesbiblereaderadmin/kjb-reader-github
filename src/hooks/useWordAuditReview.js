@@ -24,7 +24,7 @@ async function flush(id,notify){
       const batch=pending.slice(0,25);
       await base44.entities.WordAuditReview.bulkCreate(batch.map(event=>({owner_id:id,word:event.word,review_json:JSON.stringify(event)})));
       const sent=new Set(batch.map(e=>e.id));
-      write(pendingKey(id),read(pendingKey(id),[]).filter(e=>!sent.has(e.id)));
+      if(!write(pendingKey(id),read(pendingKey(id),[]).filter(e=>!sent.has(e.id))))throw new Error('Could not update pending queue');
     }
   })().catch(()=>notify('Saved locally · account sync pending. Select Retry sync.')).finally(()=>running.delete(id));
   running.set(id,work);
@@ -55,6 +55,7 @@ export default function useWordAuditReview(words){
   useEffect(()=>{
     if(!words.length)return;
     let live=true;
+    setReady(false);
     (async()=>{
       try{
         const user=await base44.auth.me();
@@ -72,8 +73,9 @@ export default function useWordAuditReview(words){
           }
           write(importedKey(user.id),true);
         }
-        const {marks:recovered,seen}=replayReviewEvents([...events,...pending]);
-        const outstanding=pending.filter(e=>!new Set(events.map(x=>x.id)).has(e.id));
+        const {marks:recovered}=replayReviewEvents([...events,...pending]);
+        const syncedIds=new Set(events.map(x=>x.id));
+        const outstanding=pending.filter(e=>!syncedIds.has(e.id));
         write(pendingKey(user.id),outstanding);
         write('kjb-word-audit-account:'+user.id,recovered);
         setMarks(recovered);setReady(true);
@@ -83,8 +85,10 @@ export default function useWordAuditReview(words){
         if(!live)return;
         // If offline, leave the existing scoped copy and queued actions intact.
         if(owner.current){
-          const saved=read('kjb-word-audit-account:'+owner.current,{});
-          setMarks(saved);setReady(true);
+          const cached=read('kjb-word-audit-account:'+owner.current,null);
+          const saved=cached??migrateMarks(read(LEGACY,{}),words);
+          const pending=read(pendingKey(owner.current),[]);
+          setMarks(pending.reduce((m,e)=>applyReviewEvent(m,e),saved));setReady(true);
           notify('Using local account copy · sync unavailable. Select Retry sync.');
         }else notify('Could not load account review history. Select Retry sync.');
       }
@@ -110,7 +114,7 @@ export default function useWordAuditReview(words){
       notify('Local storage is full; decision not saved. Free space and retry.');
       return false;
     }
-    setMarks(prev=>applyReviewEvent(prev,event));
+    setMarks(prev=>{const next=applyReviewEvent(prev,event);write('kjb-word-audit-account:'+id,next);return next;});
     flush(id,notify);
     return true;
   };

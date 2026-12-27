@@ -75,7 +75,7 @@ export default function BibleNamePronunciationTester() {
       return categorySets[category]?.has(key);
     };
     return words.filter(w => matchesCategory(w) && (!start || w.word.localeCompare(start) > 0) &&
-      (show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
+      (show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
   }, [words, after, show, counts, category, custom]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
@@ -175,6 +175,8 @@ export default function BibleNamePronunciationTester() {
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
             <option value="unmarked">Not fully reviewed</option>
             <option value="fix">Marked Fix</option>
+            <option value="passed">Fully passed</option>
+            <option value="partial">Partly reviewed</option>
             <option value="all">All words</option>
           </select>
         </label>
