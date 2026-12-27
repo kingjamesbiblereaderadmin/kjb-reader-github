@@ -38,6 +38,7 @@ export default function BibleNamePronunciationTester() {
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
   const [custom, setCustom] = useState(()=>readView().custom??'');
+  const [find, setFind] = useState('');
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
   const [detecting, setDetecting] = useState('');
@@ -80,10 +81,11 @@ export default function BibleNamePronunciationTester() {
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
   const rows = useMemo(() => {
     const start = after.trim().toLowerCase();
+    const term = find.trim().toLowerCase();
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
-    return words.filter(w => matchesCategory(w,category,list) && (!start || w.word.localeCompare(start) >= 0) &&
-      (show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
-  }, [words, after, show, counts, category, custom]);
+    return words.filter(w => matchesCategory(w,category,list) && (!term || w.word.includes(term)) && (!start || w.word.localeCompare(start) >= 0) &&
+      (!!term || show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
+  }, [words, after, show, counts, category, custom, find]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -201,6 +203,10 @@ export default function BibleNamePronunciationTester() {
         <label className="text-xs">Start at
           <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+        </label>
+        <label className="text-xs">Find word
+          <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
+            placeholder="bless" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Show
           <select value={show} onChange={e => changeView(() => { setShow(e.target.value); setPage(0); })}
