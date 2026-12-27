@@ -94,8 +94,8 @@ export default async function(req: Request) {
     const bytes = new Uint8Array(await response.arrayBuffer());
     let binary = '';
     for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
-    const token = await proof(key,[user.id,ref,text,word,ipa,previousHash,await sha(bytes)]);
-    return Response.json({audio:btoa(binary), ssml, token, parent:previousHash});
+    const trialToken = await proof(key,[user.id,ref,text,word,ipa,previousHash,await sha(bytes)]);
+    return Response.json({audio:btoa(binary), ssml, token:trialToken, parent:previousHash});
   } catch (e) {
     return Response.json({error:'Pronunciation synthesis failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
   }
