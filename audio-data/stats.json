@@ -1,0 +1,83 @@
+[
+  {
+    "key": "file_sweep",
+    "updated": "2026-12-10T11:34:48.779Z",
+    "book": "1JN:4:11:p6"
+  },
+  {
+    "key": "record_lock",
+    "updated": "1970-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "gh_quota",
+    "updated": "2026-12-10T11:31:35.000Z"
+  },
+  {
+    "key": "names_remaining",
+    "verses": 30,
+    "updated": "2026-12-10T11:38:24.985Z"
+  },
+  {
+    "key": "notes_queue",
+    "updated": "2026-12-10T11:21:19.970Z",
+    "book": ""
+  },
+  {
+    "key": "notes_lock",
+    "updated": "1970-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "record_waiting",
+    "updated": "1970-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "pins_queue",
+    "updated": "2026-12-10T11:38:18.966Z",
+    "book": "1TI"
+  },
+  {
+    "key": "record_pause",
+    "updated": "2026-12-10T11:38:15.411Z",
+    "book": "1"
+  },
+  {
+    "key": "names_queue",
+    "updated": "2026-12-08T20:32:19.098Z",
+    "book": "EXO"
+  },
+  {
+    "key": "plain_queue",
+    "updated": "2026-12-09T12:07:13.324Z",
+    "book": ""
+  },
+  {
+    "key": "repair_lock",
+    "updated": "2026-12-08T13:59:03.795Z"
+  },
+  {
+    "key": "push",
+    "verses": 0,
+    "chars": 0,
+    "recentChars": 0,
+    "updated": "2026-12-10T05:45:41.135Z"
+  },
+  {
+    "key": "bundle_refresh",
+    "verses": 46,
+    "recentChars": 66,
+    "updated": "2026-12-10T10:47:24.908Z"
+  },
+  {
+    "key": "spend",
+    "verses": 7,
+    "updated": "2026-12-07T14:00:00.000Z"
+  },
+  {
+    "key": "library",
+    "verses": 31072,
+    "chars": 4114802,
+    "recentChars": 86306,
+    "hourChars": 519706,
+    "updated": "2026-11-27T07:39:00.875Z"
+  }
+]
