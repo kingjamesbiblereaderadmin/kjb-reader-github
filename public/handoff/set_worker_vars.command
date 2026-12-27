@@ -30,7 +30,13 @@ fi
 [ -n "$TOKEN" ] || die "no Discloud token supplied"
 
 # Read the worker token and run id straight from the downloaded .env file.
+# If the path given does not exist (or none was given), use the newest matching
+# file in Downloads, since browsers rename downloads ("kjb-worker (1).env.txt").
 ENVFILE="${2:-${KJB_ENV_FILE:-}}"
+if [ -z "$ENVFILE" ] || [ ! -f "$ENVFILE" ]; then
+  FOUND="$(ls -t "$HOME/Downloads"/kjb-worker* 2>/dev/null | head -n1)"
+  [ -n "$FOUND" ] && ENVFILE="$FOUND"
+fi
 if [ -n "$ENVFILE" ] && [ -f "$ENVFILE" ]; then
   FROMFILE="$(sed -n 's/^[[:space:]]*KJB_WORKER_TOKEN=//p' "$ENVFILE" | head -n1 | tr -d '\r')"
   FROMRUN="$(sed -n 's/^[[:space:]]*KJB_RUN_ID=//p' "$ENVFILE" | head -n1 | tr -d '\r')"
