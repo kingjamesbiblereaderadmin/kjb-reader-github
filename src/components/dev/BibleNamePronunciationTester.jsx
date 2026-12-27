@@ -8,6 +8,7 @@ import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import categories from '@/lib/tts/auditCategories.json';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
+import WordIpaDetection from '@/components/dev/WordIpaDetection';
 
 const PAGE_SIZE = 20;
 const STORE = 'kjb-word-audit';
@@ -27,6 +28,8 @@ export default function BibleNamePronunciationTester() {
   const [custom, setCustom] = useState('');
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
+  const [detecting, setDetecting] = useState('');
+  const [audioRevisions,setAudioRevisions]=useState({});
   const [page, setPage] = useState(0);
   const [refIndex, setRefIndex] = useState({});
   const [drafts, setDrafts] = useState({});
@@ -133,6 +136,7 @@ export default function BibleNamePronunciationTester() {
       const data = response.data ?? response;
       if (!data.url || data.ref !== verse.ref) throw new Error(data.error || 'Recording was not published');
       rememberAuditRecording(verse.ref,data.url);
+      setAudioRevisions(prev=>({...prev,[verse.ref]:data.url}));
       mark(row,verse,'fix',ipa);
       setStatus('Published the tested recording to the main reader: ' + displayRef(verse));
       for (const k of cache.current.keys()) if (k.startsWith(verse.ref+'|')) cache.current.delete(k);
@@ -230,6 +234,7 @@ export default function BibleNamePronunciationTester() {
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
                 {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready — listen, then apply if correct.</span>}
               </div>
+              <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />
             </div>
           );
         })}

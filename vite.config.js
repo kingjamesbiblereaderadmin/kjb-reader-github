@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  worker: { format: 'es' },
   logLevel: 'error', // Suppress warnings, only show errors
   // Force a single copy of React/ReactDOM so `react-dom/client`'s createRoot
   // always returns a root with a real `.render` (a duplicate/corrupt
