@@ -2,7 +2,7 @@
 import { verseAudioRef } from './recordedVerseLookup.js';
 
 export const occurrenceKey=(row)=>row.ref+'#'+(row.occurrence||1);
-export const displayRef = row => row.book + ' ' + row.chapter + ':' + row.verse;
+export const displayRef = row => row.label || row.book + ' ' + row.chapter + ':' + row.verse;
 export const occurrenceLabel=row=>displayRef(row)+(row.occurrenceCount>1?' · occurrence '+row.occurrence+'/'+row.occurrenceCount:'');
 export const printedText=text=>text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F](?=[A-Za-z]|[^A-Za-z]|$)/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'");
 export const printedWordRoot=word=>word.toLowerCase().replace(/æ/g,'ae').replace(/'s$/,'');
@@ -10,26 +10,33 @@ export function wordTokens(text) {
   const plain=printedText(text);
   return Array.from(plain.matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g),m=>({word:printedWordRoot(m[0]),start:m.index,end:m.index+m[0].length}));
 }
-export function buildWordList(books,bible,versesForChapter){
+// One spoken unit's words are added to the inventory. A verse and a note (a
+// chapter announcement, superscription, stanza name, colophon…) are counted the
+// same way, so every unit's words are reviewed and re-voiced alike.
+function addUnit(words,unit){
+  const {ref,label,book,chapter,verse,text}=unit;
+  const tokens=wordTokens(text), totals=new Map(), seen=new Map();
+  for(const t of tokens)totals.set(t.word,(totals.get(t.word)||0)+1);
+  for(const t of tokens){
+    const occurrence=(seen.get(t.word)||0)+1;seen.set(t.word,occurrence);
+    const entry=words.get(t.word)||{word:t.word,count:0,verseCount:0,refs:[]};
+    if(occurrence===1)entry.verseCount++;
+    entry.refs.push({ref,label,book,chapter,verse,text,auditWord:t.word,occurrence,occurrenceCount:totals.get(t.word),verseIndex:entry.verseCount,start:t.start,end:t.end});
+    entry.count++;words.set(t.word,entry);
+  }
+}
+export function buildWordList(books,bible,versesForChapter,noteUnits){
   const words=new Map();
   for(const book of books){
     const chapters=bible[book.apiName]||{};
     for(const chapter of Object.keys(chapters).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b)){
       for(const {verse,text} of (versesForChapter?.(book.apiName,chapter)??chapters[chapter])){
         if(!Number.isInteger(Number(verse))||Number(verse)<1)continue;
-        const tokens=wordTokens(text), totals=new Map(), seen=new Map();
-        for(const t of tokens)totals.set(t.word,(totals.get(t.word)||0)+1);
-        const ref=verseAudioRef(book.abbr,chapter,Number(verse));
-        for(const t of tokens){
-          const occurrence=(seen.get(t.word)||0)+1;seen.set(t.word,occurrence);
-          const entry=words.get(t.word)||{word:t.word,count:0,verseCount:0,refs:[]};
-          if(occurrence===1)entry.verseCount++;
-          entry.refs.push({ref,book:book.shortName,chapter,verse:Number(verse),text,auditWord:t.word,occurrence,occurrenceCount:totals.get(t.word),verseIndex:entry.verseCount,start:t.start,end:t.end});
-          entry.count++;words.set(t.word,entry);
-        }
+        addUnit(words,{ref:verseAudioRef(book.abbr,chapter,Number(verse)),book:book.shortName,chapter,verse:Number(verse),text});
       }
     }
   }
+  for(const unit of noteUnits||[])addUnit(words,unit);
   return [...words.values()].sort((a,b)=>a.word.localeCompare(b.word));
 }
 export function migrateMarks(marks,words){

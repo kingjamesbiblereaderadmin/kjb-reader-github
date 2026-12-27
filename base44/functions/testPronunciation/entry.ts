@@ -10,6 +10,11 @@ const VOICE = 'en-GB-Ryan:DragonHDLatestNeural';
 const escapeXml = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]!));
 let lastRequest = 0;
 const AUDIT_SUFFIX = ':p999999';
+// A verse ("JHN:3:16") or one of a chapter's other spoken units: its
+// announcement, a Psalm superscription, a stanza name, a colophon, a closing
+// line, a testament title page or a book name. The audit voices both kinds.
+const VERSE_REF = /^[A-Z0-9]{3}:[1-9]\d{0,2}:[1-9]\d{0,2}$/;
+const AUDIT_REF = /^[A-Z0-9]{3}:\d{1,3}:[A-Za-z0-9-]{1,24}$/;
 const encoder = new TextEncoder();
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function sha(value: Uint8Array) { return hex(await crypto.subtle.digest('SHA-256', value)); }
@@ -45,7 +50,7 @@ export default async function(req: Request) {
     const user = await client.auth.me().catch(()=>null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
     let {ref, text, word = '', ipa = '', respell = '', action = 'try', audio, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
-    if (typeof ref !== 'string' || !/^[A-Z0-9]{3}:\d{1,3}:[1-9]\d{0,2}$/.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
+    if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
       || typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/i.test(word)
       || typeof ipa !== 'string' || typeof respell !== 'string') {
       return Response.json({error:'Invalid verse or IPA'},{status:400});
@@ -97,7 +102,8 @@ export default async function(req: Request) {
     if (Date.now() - lastRequest < 1000) return Response.json({error:'Wait a second between requests'},{status:429});
     lastRequest = Date.now();
 
-    let ssml = buildSsml(speechText(text).text, VOICE, IPA_NAMES, ref);
+    // Verse tone is mapped by verse reference; a note has no verse of its own.
+    let ssml = buildSsml(speechText(text).text, VOICE, IPA_NAMES, VERSE_REF.test(ref) ? ref : '');
     // Legacy word-wide fixes go first, then exact overrides. Each trial
     // keeps every previously approved contextual pronunciation.
     for (const [target, reading] of Object.entries(overrides).sort(([a],[b])=>Number(a.includes('#'))-Number(b.includes('#')))) {

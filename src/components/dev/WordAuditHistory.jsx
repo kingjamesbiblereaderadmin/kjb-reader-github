@@ -39,7 +39,7 @@ function SavedWord({row,onOpen}){
   const {passed,fixes,remaining}=row.counts;
   return <div className="space-y-2 p-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><h4 className="font-semibold text-sm">{row.word}</h4><p className="text-xs text-muted-foreground">{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(remaining)} remaining of {fmt(row.count)}</p></div>
+      <div><h4 className="font-semibold text-sm">{row.word}</h4><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(row.count)} in all</span>{remaining === 0 && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>}</p></div>
       <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className={button}>{expanded?'Hide occurrences':'View '+fmt(row.refs.length)+' saved occurrence'+(row.refs.length===1?'':'s')}</button>
     </div>
     {expanded&&<div className="space-y-2 border-t border-border pt-2">

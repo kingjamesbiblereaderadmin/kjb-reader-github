@@ -4,6 +4,7 @@ import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync } from '@/lib/bibleApi';
 import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
+import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
@@ -57,7 +58,8 @@ export default function BibleNamePronunciationTester() {
     getBibleData()
       .then(data => {
         if (!live) return;
-        const list = buildWordList(BIBLE_BOOKS, data, (book, chapter) => fetchChapterSync(book, chapter)?.verses);
+        const versesForChapter = (book, chapter) => fetchChapterSync(book, chapter)?.verses;
+        const list = buildWordList(BIBLE_BOOKS, data, versesForChapter, auditNoteUnits(BIBLE_BOOKS, data, versesForChapter));
         const saved=readView();
         if(saved.legacyPosition){setRefIndex(Object.fromEntries(Object.entries(saved.refIndex||{}).map(([word,index])=>[word,Math.max(0,list.find(w=>w.word===word)?.refs.findIndex(v=>v.verseIndex===index+1)??0)])));}
         setWords(list);
@@ -227,6 +229,7 @@ export default function BibleNamePronunciationTester() {
         <p className="mt-1 text-sm text-muted-foreground">
           Listen to the app’s existing verse recordings. Only Try IPA synthesises audio with Azure Ryan Dragon HD. Apply fix to reader publishes that exact tested recording.
           Review every individual occurrence or pass a verse or all occurrences; contextual fixes remain separate.
+          The list also covers the spoken units that are not verses: testament title pages, book names, chapter announcements, superscriptions, stanza names, colophons and closing lines.
         </p>
       </div>
 
@@ -292,7 +295,10 @@ export default function BibleNamePronunciationTester() {
           return (
             <div key={row.word} className="space-y-2 p-3">
               <p className="text-sm font-semibold text-foreground">
-                {row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix · {tally.remaining} remaining</span>
+                {row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
+                {tally.remaining === 0
+                  ? <span className="ml-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>
+                  : <span className="font-normal text-muted-foreground"> · {tally.remaining} remaining</span>}
               </p>
               <p className="text-xs font-medium text-foreground" aria-live="polite">
                 Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount} · overall {index+1}/{row.count}{result === 'pass' ? ' · Passed' : result === 'fix' ? ' · Fix' : ''}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
@@ -328,7 +334,7 @@ export default function BibleNamePronunciationTester() {
                   disabled={!(respells[draftKey] || '').trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try respell</button>
                 <span className="self-center text-xs text-muted-foreground">The respelling is converted to IPA, shown in the field above, and spoken the same way.</span>
               </div>
-              <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />
+              {verse.verse > 0 && <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />}
             </div>
           );
         })}
