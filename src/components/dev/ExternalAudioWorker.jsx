@@ -103,7 +103,7 @@ export default function ExternalAudioWorker() {
       <WorkerReview review={data?.review} busy={busy} signedUrl={signedUrl}
         onApprove={(job, approved, note) => act(() => call('approve', { job_id: job.id, approved, note }))} />
 
-      <WorkerCredentials credentials={data?.credentials} token={token} busy={busy}
+      <WorkerCredentials credentials={data?.credentials} token={token} busy={busy} runId={data?.run?.id}
         onCreate={(label) => act(async () => {
           const created = await call('credentialCreate', { label });
           setToken(created.token);

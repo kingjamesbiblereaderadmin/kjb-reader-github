@@ -1,16 +1,40 @@
 import React, { useState } from 'react';
-import { KeyRound, Copy } from 'lucide-react';
+import { KeyRound, Copy, Download } from 'lucide-react';
 
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 
 // Worker credentials. The token is shown once, at creation, and only its hash is
 // stored. Revoking a row refuses every later request from that worker.
-export default function WorkerCredentials({ credentials, token, busy, onCreate, onRevoke }) {
+export default function WorkerCredentials({ credentials, token, busy, onCreate, onRevoke, runId }) {
   const [label, setLabel] = useState('Discloud VibeVoice worker');
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(token); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
+  };
+
+  // One-time file with the token already in place, so it can be pasted into the
+  // Discloud app's Variables panel without a copy/paste step going wrong. The
+  // token exists only in this browser tab and this download — it is never stored.
+  const download = () => {
+    const text = [
+      'KJB Reader audio worker - paste these into the app Variables panel',
+      '',
+      'KJB_WORKER_TOKEN=' + token,
+      'KJB_RUN_ID=' + (runId || ''),
+      'KJB_WORKER_URL=https://kingjamesbiblereader.base44.app/functions/audioWorker',
+      'KJB_VOICE=vibevoice-realtime-0.5b-baseline-mike',
+      'VIBEVOICE_MODEL=microsoft/VibeVoice-Realtime-0.5B',
+      'VIBEVOICE_PRESET=en-Mike_man',
+      '',
+      'Revoke this token in Worker credentials if the file is ever exposed.',
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'kjb-worker.env.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -31,7 +55,9 @@ export default function WorkerCredentials({ credentials, token, busy, onCreate, 
           <div className="flex items-center gap-2">
             <code className="flex-1 break-all rounded bg-background px-2 py-1 text-[11px]">{token}</code>
             <button className={button} onClick={copy}><Copy className="w-3 h-3" /> {copied ? 'Copied' : 'Copy'}</button>
+            <button className={button} onClick={download}><Download className="w-3 h-3" /> Download .env</button>
           </div>
+          <p className="text-[11px] text-muted-foreground">The download holds this token, the run id and the worker defaults. It is written once and never stored here.</p>
         </div>
       )}
       <ul className="divide-y divide-border text-xs">
