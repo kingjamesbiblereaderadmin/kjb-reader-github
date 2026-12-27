@@ -29,12 +29,17 @@ export default function WorkerCredentials({ credentials, token, busy, onCreate, 
       '',
       'Revoke this token in Worker credentials if the file is ever exposed.',
     ].join('\n');
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    // A data URL rather than a blob: a blob download is refused inside the
+    // editor's sandboxed preview frame and on some iOS builds, which is why the
+    // button appeared to do nothing. The anchor is also attached to the page
+    // before the click, which Safari requires.
     const link = document.createElement('a');
-    link.href = url;
+    link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
     link.download = 'kjb-worker.env.txt';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() => link.remove(), 0);
   };
 
   return (
