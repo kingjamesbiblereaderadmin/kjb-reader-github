@@ -1,6 +1,6 @@
 {
   "revision": "listener-2026-12-19-r3",
-  "bundleSha256": "27acabb8ddc93329538b03bbb5e233bcb986bd484ab1fa6b9027494e8998847e",
+  "bundleSha256": "7ad6fb234ed852a71843759c2385928dd751d942b9db2ea70629a80b24a97e67",
   "sources": {
     "base44/shared/approvedContextSsml.ts": "9b5bc8fb6b353f8af34f728348da8b5ba7941845",
     "base44/shared/approvedContextText.ts": "04719de4863e9ce49170863f7a67e216c4e57da7",
