@@ -39,6 +39,7 @@ export default function BibleNamePronunciationTester() {
   const [category, setCategory] = useState(()=>readView().category??'all');
   const [custom, setCustom] = useState(()=>readView().custom??'');
   const [find, setFind] = useState('');
+  const [sort, setSort] = useState(()=>readView().sort??'az');
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
   const [detecting, setDetecting] = useState('');
@@ -67,8 +68,8 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(() => {
     if(!words.length)return;
-    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex,auditTab})); } catch {}
-  }, [after,show,category,custom,page,refIndex,auditTab,words.length]);
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex,auditTab,sort})); } catch {}
+  }, [after,show,category,custom,page,refIndex,auditTab,sort,words.length]);
 
   const active = player.state.row;
   useEffect(() => {
@@ -80,12 +81,15 @@ export default function BibleNamePronunciationTester() {
 
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
   const rows = useMemo(() => {
-    const start = after.trim().toLowerCase();
+    const start = sort === 'az' ? after.trim().toLowerCase() : '';
     const term = find.trim().toLowerCase();
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
-    return words.filter(w => matchesCategory(w,category,list) && (!term || w.word.includes(term)) && (!start || w.word.localeCompare(start) >= 0) &&
+    const matched = words.filter(w => matchesCategory(w,category,list) && (!term || w.word.includes(term)) && (!!term || !start || w.word.localeCompare(start) >= 0) &&
       (!!term || show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
-  }, [words, after, show, counts, category, custom, find]);
+    // A–Z is the order the inventory is built in; the count orders rank the
+    // heaviest (or lightest) words first, with ties kept alphabetical.
+    return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
+  }, [words, after, show, counts, category, custom, find, sort]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -224,7 +228,15 @@ export default function BibleNamePronunciationTester() {
             {categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setCategory('all');setShow('unmarked');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <label className="text-xs">Sort
+          <select value={sort} onChange={e => changeView(() => { setSort(e.target.value); setPage(0); })}
+            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            <option value="az">A to Z</option>
+            <option value="count-desc">Most occurrences first</option>
+            <option value="count-asc">Fewest occurrences first</option>
+          </select>
+        </label>
+        <button onClick={()=>changeView(()=>{setAfter('');setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
