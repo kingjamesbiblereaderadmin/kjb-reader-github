@@ -131,6 +131,14 @@ export default function BibleNamePronunciationTester() {
     });
   };
 
+  // Replay a trial already synthesised, without asking Azure again.
+  const replayTrial = (row, verse, ipa) => {
+    const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
+    const trial = trials[key];
+    if (!trial) return;
+    return player.playTrial(verse, async () => trial.url);
+  };
+
   const applyFix = async (row, verse, ipa) => {
     const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
     const trial = trials[key];
@@ -256,7 +264,8 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
-                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready — listen, then apply if correct.</span>}
+                {trials[trialKey] && <button onClick={() => replayTrial(row, verse, ipa.trim())} className={button}>Play trial</button>}
+                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready — “Play trial” replays the Azure take; “Play verse” plays the saved recording.</span>}
               </div>
               <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />
             </div>
