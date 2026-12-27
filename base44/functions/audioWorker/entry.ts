@@ -121,6 +121,9 @@ function validVoice(voice) {
 // 0 done" and the worker exited at once on every restart because it found no
 // work. A claim older than this window is treated as abandoned and requeued.
 const LEASE_MS = 20 * 60 * 1000;
+// Every unfinished status a killed worker can leave behind. The audio and timing
+// uploads move a unit off 'claimed', so those have to be reclaimed too.
+const IN_FLIGHT = ['claimed', 'audio', 'aligned'];
 const staleBefore = () => new Date(Date.now() - LEASE_MS).toISOString();
 
 async function claimJobs(db, body) {
@@ -142,10 +145,19 @@ async function claimJobs(db, body) {
   // resumes instead of moving the cursor past work that was never done.
   if (jobs.length < limit) {
     const stale = await db.entities.WorkerJob.filter(
-      { run_id: run.id, status: 'claimed', claimed_at: { $lt: staleBefore() } },
+      { run_id: run.id, status: { $in: IN_FLIGHT }, claimed_at: { $lt: staleBefore() } },
       { limit: limit - jobs.length },
     );
-    const abandoned = (stale.items || []).filter((job) => (job.attempts || 1) < (run.retry_limit || 3));
+    const retryLimit = run.retry_limit || RETRY_DEFAULT;
+    // Out of attempts: mark it failed so it shows in Dev Tools and Retry failed
+    // can pick it up, instead of sitting unfinished for good.
+    const exhausted = (stale.items || []).filter((job) => (job.attempts || 1) >= retryLimit);
+    if (exhausted.length) {
+      await db.entities.WorkerJob.bulkUpdate(exhausted.map((job) => ({
+        id: job.id, status: 'failed', error: job.error || 'abandoned by the worker; no attempts left',
+      })));
+    }
+    const abandoned = (stale.items || []).filter((job) => (job.attempts || 1) < retryLimit);
     if (abandoned.length) {
       const renewed = abandoned.map((job) => ({
         id: job.id, status: 'claimed', claimed_at: nowIso(), attempts: (job.attempts || 1) + 1,
