@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clipUrl } from '@/lib/tts/offlineAudio';
 import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
+import { lookupGithubRecording } from '@/lib/tts/githubRecordings';
 
-export default function useRecordedVersePlayer() {
+// source: 'app' (live clip table) or 'github' (audio-data export in the repo).
+export default function useRecordedVersePlayer(source = 'app') {
+  const sourceRef = useRef(source);
+  sourceRef.current = source;
   const audioRef = useRef(null);
   const pending = useRef(null);
   const generation = useRef(0);
@@ -42,10 +46,15 @@ export default function useRecordedVersePlayer() {
     setState({ phase: 'loading', row });
     const timeLimit = setTimeout(() => request.abort(), 15000);
     try {
-      const recording = await lookupRecordedVerse(row.ref, { buildUrl: clipUrl, signal: request.signal });
+      const fromGithub = sourceRef.current === 'github';
+      const recording = fromGithub
+        ? await lookupGithubRecording(row.ref, { signal: request.signal })
+        : await lookupRecordedVerse(row.ref, { buildUrl: clipUrl, signal: request.signal });
       if (generation.current !== id) return;
       if (!recording) {
-        setState({ phase: 'error', row, message: 'No saved recording for this verse. No audio was generated.' });
+        setState({ phase: 'error', row, message: fromGithub
+          ? 'No recording for this verse in the GitHub audio-data export. No audio was generated.'
+          : 'No saved recording for this verse. No audio was generated.' });
         return;
       }
       const audio = audioRef.current;

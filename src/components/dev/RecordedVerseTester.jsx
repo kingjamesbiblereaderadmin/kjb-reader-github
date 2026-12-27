@@ -21,7 +21,8 @@ export default function RecordedVerseTester() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
-  const player = useRecordedVersePlayer();
+  const [source, setSource] = useState('app');
+  const player = useRecordedVersePlayer(source);
   const book = getBookByAbbr(view.abbr) || BIBLE_BOOKS[0];
 
   useEffect(() => {
@@ -130,6 +131,17 @@ export default function RecordedVerseTester() {
         <p className="mt-1 text-sm text-muted-foreground">Listen to the website's saved verse MP3s, not newly synthesised speech. Missing recordings are reported without generating audio.</p>
       </div>
       <div className="space-y-3 rounded-xl border border-border p-4">
+        <label className="block text-xs font-medium">Recording source
+          <select value={source} onChange={e => setSource(e.target.value)} className={field}>
+            <option value="app">App database (live)</option>
+            <option value="github">GitHub repo (audio-data export)</option>
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted-foreground">
+            {source === 'github'
+              ? 'Looks up each verse in audio-data/clips on the kjb-reader-github repo.'
+              : 'Looks up each verse in the app\u2019s clip table, the same lookup Listen uses.'}
+          </span>
+        </label>
         <form onSubmit={openReference} className="space-y-1">
           <label htmlFor="recorded-ref" className="text-sm font-medium">Jump to a verse</label>
           <div className="flex gap-2"><input id="recorded-ref" value={reference} onChange={e => setReference(e.target.value)}
