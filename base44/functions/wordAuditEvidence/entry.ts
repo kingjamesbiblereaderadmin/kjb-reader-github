@@ -1,0 +1,57 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
+import { buildSsml } from '../../shared/speechSsml.ts';
+import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
+import { WIKTIONARY_IPA } from '../../shared/wiktionaryIpa.ts';
+import { WIKTIONARY_ARCHAIC } from '../../shared/wiktionaryArchaic.ts';
+import { WIKTIONARY_REVIEWED_NAMES } from '../../shared/wiktionaryReviewedNames.ts';
+import { WIKTIONARY_GREEK_NAMES } from '../../shared/wiktionaryGreekNames.ts';
+
+const items = value => Array.isArray(value) ? value : value?.items || [];
+const canonical = value => String(value || '').replace(/^JUD:/,'JDE:');
+const plainRef = value => canonical(value).replace(/:[ph]\d+$/,'');
+const root = value => String(value || '').toLowerCase().replace(/[\u2019\u02bc]/g,"'").replace(/[^a-z'-]/g,'').replace(/'s$/,'');
+const score = ref => {const suffix=String(ref).match(/:([ph])(\d+)$/);return suffix ? (suffix[1]==='p'?1000:0)+Number(suffix[2]):0;};
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+// Inspect only the exact stored recording that the caller has looked up. Never
+// call Azure, reconstruct a historical SSML, or infer acoustic IPA from text.
+export default async function(req) {
+  try {
+    const client = createClientFromRequest(req);
+    const user=await client.auth.me().catch(()=>null);
+    if(user?.role!=='admin') return Response.json({error:'Forbidden'},{status:403});
+    const {ref,word,text,recordingRef,url}=await req.json().catch(()=>({}));
+    if(typeof ref!=='string'|| !/^[A-Z0-9]{3}:[1-9]\d{0,2}:[1-9]\d{0,2}$/.test(ref) ||
+      typeof word!=='string'|| !/^[a-z][a-z'-]{0,79}$/i.test(word) ||
+      typeof text!=='string'|| !text.trim()||text.length>1500||
+      typeof recordingRef!=='string'||plainRef(recordingRef)!==canonical(ref)||
+      typeof url!=='string'||url.length>1024||!/^https:\/\//.test(url))
+      return Response.json({error:'Invalid verse or stored recording'},{status:400});
+    const db=client.asServiceRole;
+    const candidates = [...new Set([ref,ref.startsWith('JDE:')?'JUD:'+ref.slice(4):ref.startsWith('JUD:')?'JDE:'+ref.slice(4):ref])];
+    const pages=await Promise.all(candidates.map(v=>db.entities.TtsClip.filter({ref:{$regex:'^'+escapeRegex(v)+'(:[ph]\\d+)?$'}},{sort:'-created_date',limit:20})));
+    const rows=pages.flatMap(items).filter(r=>r.url);
+    rows.sort((a,b)=>score(b.ref)-score(a.ref)||String(b.created_date).localeCompare(String(a.created_date)));
+    const clip=rows[0];
+    if(!clip||clip.url!==url||canonical(clip.ref)!==canonical(recordingRef))
+      return Response.json({error:'The recording has changed. Detect IPA again.'},{status:409});
+    const timings=items(await db.entities.AudioTiming.filter({audio_url:clip.url,voice:clip.voice},{sort:'-created_date',limit:10}));
+    const timing=timings.find(r=>plainRef(r.ref)===canonical(ref) && Array.isArray(r.words));
+    const printed=Array.from(text.replace(/[\[\]¶]/g,'').matchAll(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/g)).filter(m=>root(m[0])===root(word));
+    const target= (timing?.words || []).filter(w=>root(w.text)===root(word)&&Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.end>w.start&&w.start>=0)
+      .map(w=>({word:w.text,start:w.start,end:w.end}));
+    // Do not silently identify the wrong repeated occurrence if the existing
+    // alignment transcribed one of them as a different word.
+    const ranges=printed.length && target.length===printed.length?target:[];
+    let savedIpa=null;
+    try {savedIpa=JSON.parse(clip.audit_ipa||'{}')[word.toLowerCase()]||null;} catch {}
+    const ssml=buildSsml(speechText(text).text,'en-GB-Ryan:DragonHDLatestNeural',IPA_NAMES,ref);
+    const current=Array.from(ssml.matchAll(/<phoneme\b[^>]*\bph="([^"]+)"[^>]*>([^<]+)<\/phoneme>/g))
+      .filter(m=>root(m[2])===root(word)).map(m=>({word:m[2],ipa:m[1]}));
+    const lookup=word.toLowerCase(),joined=lookup.replace(/-/g,'');
+    const sources=[WIKTIONARY_ARCHAIC,WIKTIONARY_IPA,WIKTIONARY_REVIEWED_NAMES,WIKTIONARY_GREEK_NAMES];
+    const source=sources.map(s=>s[lookup]||s[joined]).find(Boolean);
+    const dictionary=source?{ipa:source.ipa,entry:source.entry,accent:source.accent||'English (accent not asserted here)',url:'https://en.wiktionary.org/w/index.php?title='+encodeURIComponent(source.entry)+'&oldid='+source.revision+'#English'}:null;
+    return Response.json({ref:clip.ref,voice:clip.voice,ranges,printedCount:printed.length,savedIpa,current,dictionary,timingAvailable:!!timing});
+  } catch(error) {return Response.json({error:'Evidence lookup failed: '+String(error.message||error).slice(0,200)},{status:500});}
+}
