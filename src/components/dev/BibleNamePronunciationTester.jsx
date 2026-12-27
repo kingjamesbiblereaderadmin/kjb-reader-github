@@ -84,8 +84,19 @@ export default function BibleNamePronunciationTester() {
     const start = sort === 'az' ? after.trim().toLowerCase() : '';
     const term = find.trim().toLowerCase();
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
-    const matched = words.filter(w => matchesCategory(w,category,list) && (!term || w.word.includes(term)) && (!!term || !start || w.word.localeCompare(start) >= 0) &&
-      (!!term || show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
+    const matched = words.filter(w => {
+      // A typed find always searches the whole inventory, so no saved
+      // category, review filter or Start-at position can hide a word.
+      if (term) return w.word.includes(term);
+      if (!matchesCategory(w,category,list)) return false;
+      if (start && w.word.localeCompare(start) < 0) return false;
+      if (show === 'all') return true;
+      const tally = counts.get(w.word);
+      if (show === 'fix') return (tally?.fixes || 0) > 0;
+      if (show === 'passed') return tally?.passed === w.count;
+      if (show === 'partial') return (tally?.passed || 0) + (tally?.fixes || 0) > 0 && (tally?.remaining ?? w.count) > 0;
+      return (tally?.remaining ?? w.count) > 0;
+    });
     // A–Z is the order the inventory is built in; the count orders rank the
     // heaviest (or lightest) words first, with ties kept alphabetical.
     return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
@@ -239,6 +250,7 @@ export default function BibleNamePronunciationTester() {
         <button onClick={()=>changeView(()=>{setAfter('');setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
+      {find.trim() && <p className="text-xs text-muted-foreground">Searching every word for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'}, ignoring the filters above.</p>}
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
