@@ -1,0 +1,45 @@
+{
+  "description": "Every five minutes, starts the VibeVoice worker again if a run is going and its container fell asleep, so the run carries on by itself.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "interval",
+      "cron_expression": null,
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": 5,
+      "interval_unit": "minutes",
+      "interval_anchor": "2026-12-27T11:40:00Z",
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Wake Audio Worker",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "wake_audio_worker",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "wake_worker": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "wakeAudioWorker",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Wake the worker",
+            "description": "Only when a run is going and the container slept"
+          }
+        }
+      }
+    ]
+  }
+}
