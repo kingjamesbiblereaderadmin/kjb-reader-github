@@ -1,20 +1,15 @@
 #!/bin/bash
-# One shot: build a correctly-shaped archive, then create (or update) the
-# Discloud application and deploy it.
+# One shot: re-zip the worker folder with clean root names, then create (or
+# commit to) the Discloud application and deploy it.
 #
-#   bash deploy_create.command /path/to/KJB_Reader_Discloud_Worker
-#   bash deploy_create.command /path/to/KJB_Reader_Discloud_Worker <app-id>
+#   bash deploy_create.command .            -> create a new application
+#   bash deploy_create.command . <app-id>   -> commit to that application
 #
-# Discloud reads discloud.config from the ROOT of the zip. The published archive
-# wraps every file in a KJB_Reader_Discloud_Worker/ folder, so the config is one
-# level too deep and the upload never completes. This script re-zips the folder's
-# CONTENTS, so the config sits at the root.
-#
-# With no app id it creates a new application. With an app id (argument 2 or
-# $DISCLOUD_APP_ID) it commits to that application instead of making a duplicate.
+# The archive is built with python3's zipfile so every entry is a plain relative
+# path ("discloud.config", "worker/engine.py"). `zip -r . ` stores "./discloud.config"
+# instead, which Discloud does not accept as the config at the archive root.
 #
 # The Discloud token comes from $DISCLOUD_TOKEN, or is asked for without echo.
-# It is never written to disk.
 
 set -uo pipefail
 
@@ -26,8 +21,8 @@ TOKEN="${DISCLOUD_TOKEN:-}"
 die() { echo "error: $*" >&2; exit 1; }
 
 [ -f "$SRC/discloud.config" ] || die "no discloud.config in '$SRC' - pass the worker folder as the first argument"
-command -v zip >/dev/null || die "zip is required"
 command -v python3 >/dev/null || die "python3 is required"
+command -v unzip >/dev/null || die "unzip is required"
 
 if [ -z "$TOKEN" ]; then
   read -r -s -p "Discloud API token (not stored): " TOKEN
@@ -38,17 +33,32 @@ fi
 ZIP="$(mktemp -t kjbevoice).zip"
 trap 'rm -f "$ZIP"' EXIT
 
-( cd "$SRC" && zip -qrX "$ZIP" . \
-    -x '.git/*' '*.zip' '.venv/*' 'venv/*' '__pycache__/*' '*.pyc' '.DS_Store' 'models/*' ) \
-  || die "zip failed"
+python3 - "$SRC" "$ZIP" <<'PY' || die "could not build the archive"
+import os, sys, zipfile
 
-ROOT_CONFIG="no"
-unzip -Z1 "$ZIP" | grep -qx 'discloud.config' && ROOT_CONFIG="yes"
-echo "source   : $SRC"
-echo "archive  : $(wc -c < "$ZIP" | tr -d ' ') bytes"
-echo "entries  : $(unzip -Z1 "$ZIP" | grep -c .)"
-echo "config at root: $ROOT_CONFIG"
-[ "$ROOT_CONFIG" = "yes" ] || die "discloud.config is still not at the archive root"
+src, out = sys.argv[1], sys.argv[2]
+skip_dirs = {'.git', '.venv', 'venv', '__pycache__', 'node_modules', 'models'}
+skip_ext = ('.pyc', '.zip')
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for root, dirs, files in os.walk(src):
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs)
+        for name in sorted(files):
+            if name == '.DS_Store' or name.endswith(skip_ext):
+                continue
+            full = os.path.join(root, name)
+            rel = os.path.relpath(full, src).replace(os.sep, '/')
+            z.write(full, rel)
+names = zipfile.ZipFile(out).namelist()
+print('entries:', len(names))
+print('first  :', ', '.join(names[:5]))
+PY
+
+ROOT="no"
+unzip -Z1 "$ZIP" | grep -qx 'discloud.config' && ROOT="yes"
+echo "source : $SRC"
+echo "archive: $(wc -c < "$ZIP" | tr -d ' ') bytes"
+echo "config at root: $ROOT"
+[ "$ROOT" = "yes" ] || die "discloud.config is not at the archive root"
 
 parse_id() {
   python3 - "$1" <<'PY'
@@ -65,8 +75,6 @@ if isinstance(a, dict):
 PY
 }
 
-# --- create ------------------------------------------------------------------
-
 if [ -z "$APP_ID" ]; then
   echo "--- creating a new application"
   BODY=""; CODE=""
@@ -78,20 +86,17 @@ if [ -z "$APP_ID" ]; then
     CODE="$(printf '%s' "$RESP" | tail -n 1)"
     BODY="$(printf '%s' "$RESP" | sed '$d')"
     echo "attempt $attempt -> HTTP $CODE"
-    [ "$CODE" = "200" ] || [ "$CODE" = "201" ] || [ "$CODE" = "202" ] && break
+    if [ "$CODE" = "200" ] || [ "$CODE" = "201" ] || [ "$CODE" = "202" ]; then break; fi
     printf '%s\n' "$BODY" | head -c 400; echo
-    [ "$attempt" -lt 3 ] && { echo "retrying in $((attempt * 15))s"; sleep $((attempt * 15)); }
+    if [ "$attempt" -lt 3 ]; then echo "retrying in $((attempt * 15))s"; sleep $((attempt * 15)); fi
   done
-  [ "$CODE" = "200" ] || [ "$CODE" = "201" ] || [ "$CODE" = "202" ] \
-    || die "upload still failing (HTTP $CODE). Upload the re-zipped file from the dashboard, then re-run with the app id."
-
+  if [ "$CODE" != "200" ] && [ "$CODE" != "201" ] && [ "$CODE" != "202" ]; then
+    die "upload failed (HTTP $CODE). Upload the archive from the dashboard, then re-run with the app id."
+  fi
   APP_ID="$(parse_id "$BODY")"
-  [ -n "$APP_ID" ] || die "upload succeeded but no app id was in the reply: $(printf '%s' "$BODY" | head -c 400)"
-  echo "created  : $APP_ID"
-  echo "$BODY" | python3 -m json.tool 2>/dev/null | head -30 || true
-
-# --- update an existing application -------------------------------------------
-
+  [ -n "$APP_ID" ] || die "no app id in the reply: $(printf '%s' "$BODY" | head -c 400)"
+  echo "created: $APP_ID"
+  printf '%s' "$BODY" | python3 -m json.tool 2>/dev/null | head -30
 else
   echo "--- committing to existing application $APP_ID"
   RESP="$(curl -sS -m 240 -X PUT "$API/app/$APP_ID/commit" \
@@ -100,15 +105,12 @@ else
     -w $'\n%{http_code}')"
   CODE="$(printf '%s' "$RESP" | tail -n 1)"
   BODY="$(printf '%s' "$RESP" | sed '$d')"
-  echo "commit   -> HTTP $CODE"
+  echo "commit -> HTTP $CODE"
   printf '%s\n' "$BODY" | head -c 400; echo
 fi
 
-# --- report -------------------------------------------------------------------
-
 echo "--- status"
 curl -sS -m 60 "$API/app/$APP_ID/status" -H "api-token: $TOKEN" -H "Accept: application/json"; echo
-
 echo "--- app settings"
 curl -sS -m 60 "$API/app/$APP_ID" -H "api-token: $TOKEN" -H "Accept: application/json"; echo
 
@@ -117,16 +119,11 @@ cat <<EOF
 App id : $APP_ID
 URL    : https://$APP_ID.discloud.app
 
-Set these in the app's panel (Variables), then restart:
+Set these in the app panel (Variables), then restart:
   KJB_WORKER_URL=https://kingjamesbiblereader.base44.app/functions/audioWorker
   KJB_WORKER_TOKEN=<the kjbw_ token from Dev Tools>
   KJB_RUN_ID=6b30d78c542dacff1c08c00f
   KJB_VOICE=vibevoice-realtime-0.5b-baseline-mike
   VIBEVOICE_MODEL=microsoft/VibeVoice-Realtime-0.5B
   VIBEVOICE_PRESET=en-Mike_man
-
-Restart once the variables are saved:
-  curl -X PUT "$API/app/$APP_ID/restart" -H "api-token: <token>"
-Logs:
-  curl "$API/app/$APP_ID/logs" -H "api-token: <token>"
 EOF
