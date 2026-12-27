@@ -44,7 +44,9 @@ export default function ExternalAudioWorker() {
   };
 
   const signedUrl = async (fileUri) => {
-    const res = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: fileUri });
+    const res = fileUri.startsWith('r2:')
+      ? await base44.functions.invoke('audioWorker', { action: 'audioUrl', uri: fileUri })
+      : await base44.integrations.Core.CreateFileSignedUrl({ file_uri: fileUri });
     const url = res?.signed_url || res?.data?.signed_url;
     if (!url) throw new Error('Could not create a signed link for the recording');
     return url;

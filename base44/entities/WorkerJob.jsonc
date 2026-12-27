@@ -71,7 +71,7 @@
     "audio_uri": {
       "type": "string",
       "maxLength": 1024,
-      "description": "Private staging storage URI. Signed URLs are minted on demand for review only."
+      "description": "Private staging storage URI (r2:<key> for Cloudflare R2). Signed URLs are minted on demand for review only."
     },
     "sha256": {
       "type": "string",

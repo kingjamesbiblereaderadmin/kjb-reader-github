@@ -11,6 +11,7 @@
 // pronunciation approvals or the PCE source text, and it never calls Azure.
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
+import { AwsClient } from 'npm:aws4fetch@1.0.20';
 import { baselineTargets, scopeTargets, STAGING_VOICES, AUDIO_SPEC } from '../../shared/workerTargets.ts';
 
 const CORS = {
@@ -218,6 +219,47 @@ async function renewLeases(db, body) {
 
 // ── worker: audio ───────────────────────────────────────────────────────────
 
+// Staged audio goes to a private Cloudflare R2 bucket when its four secrets are
+// set, which costs no Base44 integration credits. An audio_uri of "r2:<key>"
+// points there; anything else is Base44 private storage.
+function r2Store() {
+  const [account, bucket, accessKeyId, secretAccessKey] = ['R2_ACCOUNT_ID', 'R2_BUCKET',
+    'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'].map((name) => String(Deno.env.get(name) || '').trim());
+  if (!account || !bucket || !accessKeyId || !secretAccessKey) return null;
+  return {
+    aws: new AwsClient({ accessKeyId, secretAccessKey, service: 's3', region: 'auto', retries: 2 }),
+    url: (key) => `https://${account}.r2.cloudflarestorage.com/${bucket}/${key}`,
+  };
+}
+
+// Returns the stored URI, or '' so the caller falls back to Base44 storage: a
+// wrong secret must not stop a run that takes weeks.
+async function putR2(key, bytes) {
+  const r2 = r2Store();
+  if (!r2) return '';
+  try {
+    const res = await r2.aws.fetch(r2.url(key), { method: 'PUT', body: bytes,
+      headers: { 'Content-Type': 'audio/mpeg' } });
+    if (res.ok) return 'r2:' + key;
+    console.error('R2 upload failed', res.status, (await res.text()).slice(0, 300));
+  } catch (error) {
+    console.error('R2 upload failed', error.message);
+  }
+  return '';
+}
+
+// Admin only: a one-hour link for listening to a recording held in R2.
+async function audioUrl(_db, body) {
+  const uri = String(body.uri || '');
+  const r2 = r2Store();
+  if (!uri.startsWith('r2:')) return json({ error: 'r2_uri_required' }, 400);
+  if (!r2) return json({ error: 'r2_not_configured' }, 409);
+  const url = new URL(r2.url(uri.slice(3)));
+  url.searchParams.set('X-Amz-Expires', '3600');
+  const signed = await r2.aws.sign(url.toString(), { method: 'GET', aws: { signQuery: true } });
+  return json({ signed_url: signed.url });
+}
+
 async function uploadAudio(db, body) {
   const run = await getRun(db, body.run_id);
   if (!run) return json({ error: 'run_not_found' }, 404);
@@ -247,11 +289,15 @@ async function uploadAudio(db, body) {
   }
 
   const name = 'kjb-voice-' + String(job.ref).replace(/[^A-Za-z0-9]+/g, '-') + '-' + digest.slice(0, 12) + '.mp3';
-  const file = new File([bytes], name, { type: 'audio/mpeg' });
-  const upload = await db.integrations.Core.UploadPrivateFile({ file });
-  if (!upload?.file_uri) throw new Error('Staging upload did not return a file_uri');
+  let audioUri = await putR2(`worker/${run.id}/${name}`, bytes);
+  if (!audioUri) {
+    const file = new File([bytes], name, { type: 'audio/mpeg' });
+    const upload = await db.integrations.Core.UploadPrivateFile({ file });
+    if (!upload?.file_uri) throw new Error('Staging upload did not return a file_uri');
+    audioUri = upload.file_uri;
+  }
   const updated = await db.entities.WorkerJob.update(job.id, {
-    audio_uri: upload.file_uri,
+    audio_uri: audioUri,
     sha256: digest,
     bytes: bytes.length,
     duration,
@@ -688,6 +734,7 @@ const ADMIN_ACTIONS = {
   dashboard,
   review: reviewJobs,
   approve: approveJob,
+  audioUrl,
   sequence: sequenceFor,
 };
 
