@@ -5,7 +5,7 @@ import {cancelPhonemeDetection,detectStoredIpa} from '@/lib/tts/phonemeDetect';
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 
 export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revision}) {
-  const key=word+'|'+verse.ref;
+  const key=word+'|'+verse.ref+'#'+(verse.occurrence||1);
   const [result,setResult]=useState(null);
   const [status,setStatus]=useState('');
   const [error,setError]=useState('');
@@ -36,15 +36,17 @@ export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revis
       const detected=await detectStoredIpa(verse,word,msg=>{if(!controller.signal.aborted)setStatus(msg);},controller.signal);
       if(controller.signal.aborted)return;
       setResult(detected);
-      setStart('0');
-      setEnd(String(Math.min(1,detected.duration).toFixed(2)));
+      const range=detected.evidence?.ranges?.[(verse.occurrence||1)-1];
+      setStart(String(range?.start??0));
+      setEnd(String((range?.end??Math.min(1,detected.duration)).toFixed(2)));
       setStatus('');
     }catch(e){if(!controller.signal.aborted){setError(e.response?.data?.error||e.message||'Detection failed.');setStatus('');}}
     finally{if(pending.current===controller){pending.current=null;setBusy(old=>old===key?'':old);}}
   };
 
   const e=result?.evidence;
-  const expected=e?.savedIpa || (e?.current?.length===1&&e.printedCount===1?e.current[0].ipa:null);
+  const selected=verse.occurrence||1;
+  const expected=e?.savedIpa || (e?.current?.length===e?.printedCount?e.current[selected-1]?.ipa:null);
   const fullIpa=result?phonemesInRange(result.tokens,0,result.duration):'';
   const manualStart=Number(start),manualEnd=Number(end);
   const manualValid=result&&start!==''&&end!==''&&Number.isFinite(manualStart)&&Number.isFinite(manualEnd)&&manualStart>=0&&manualEnd>manualStart&&manualEnd<=result.duration+0.02;
@@ -62,12 +64,13 @@ export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revis
     {result&&<div className="space-y-2 text-xs">
       <p className="text-muted-foreground break-all">Saved take: {e.ref} · {e.voice || 'voice not recorded'}</p>
       {e.savedIpa?<p><strong>Recorded IPA instruction (approved fix):</strong> /{e.savedIpa}/</p>:<p className="text-muted-foreground">Original synthesis IPA was not retained for this take.</p>}
-      {e.current?.length>0?<div><strong>Current engine IPA:</strong> {e.current.map(x=>'/'+x.ipa+'/').join(' · ')}</div>:<p className="text-muted-foreground">No explicit current IPA was found for this word in this verse; the engine may use original spelling or a respelling.</p>}
+      {e.current?.length>0?<div><strong>Current engine IPA (matching word readings):</strong> {e.current.map(x=>'/'+x.ipa+'/').join(' · ')}</div>:<p className="text-muted-foreground">No explicit current IPA was found for this word in this verse; the engine may use original spelling or a respelling.</p>}
       {e.dictionary&&<p><strong>Dictionary reference:</strong> /{e.dictionary.ipa}/ · {e.dictionary.accent} · <a className="underline" href={e.dictionary.url} target="_blank" rel="noreferrer">Wiktionary</a></p>}
       {expected&&<button type="button" className={button} onClick={()=>onUseIpa(expected)}>Use prescribed IPA in Try IPA</button>}
       {e.ranges?.length>0?e.ranges.map((r,i)=>{
+        if(i+1!==selected)return null;
         const detected=phonemesInRange(result.tokens,r.start,r.end);
-        const prescribed=e.savedIpa||(e.current?.length===e.ranges.length?e.current[i]?.ipa:null);
+        const prescribed=expected;
         const hint=compareIpa(detected,prescribed);
         return <div key={i} className="space-y-1 rounded border border-border p-2">
           <p><strong>{r.word} · occurrence {i+1}/{e.ranges.length}</strong> · {r.start.toFixed(2)}–{r.end.toFixed(2)}s</p>
@@ -87,7 +90,7 @@ export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revis
         </div>
         <p className="mt-2"><strong>Selected range:</strong> {manualValid?(manualIpa?'['+manualIpa+']':'No phonemes in range'):'Enter a valid range'}</p>
       </details>
-      <p className="text-muted-foreground">Acoustic phoneme recognition is approximate, especially for biblical names, short vowels, stress and connected speech. Detection never changes the recording or marks a verse as passed.</p>
+      <p className="text-muted-foreground">Acoustic phoneme recognition is approximate, especially for biblical names, short vowels, stress and connected speech. Detection never changes the recording or marks an occurrence as passed.</p>
     </div>}
   </div>;
 }

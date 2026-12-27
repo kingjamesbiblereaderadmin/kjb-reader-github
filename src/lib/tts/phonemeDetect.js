@@ -55,7 +55,7 @@ export async function detectStoredIpa(verse,word,notify=()=>{},signal){
   const recording=await lookupRecordedVerse(verse.ref,{buildUrl:clipUrl,signal});
   if(!recording)throw new Error('No stored recording. Nothing was synthesised.');
   if(signal?.aborted)throw new Error('Detection cancelled.');
-  const response=await base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,text:verse.text,recordingRef:recording.ref,url:recording.url});
+  const response=await base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,occurrence:verse.occurrence||1,text:verse.text,recordingRef:recording.ref,url:recording.url});
   const evidence=response.data??response;
   if(evidence.error)throw new Error(evidence.error);
   if(signal?.aborted)throw new Error('Detection cancelled.');
