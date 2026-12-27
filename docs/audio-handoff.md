@@ -124,7 +124,7 @@ Template used for the stored clips (plain Ryan with phoneme pins):
 
 **Admin pronunciation audition:** `testPronunciation` uses `en-US-RyanMultilingualNeural` at rate `0.85` with `<lang xml:lang="en-GB">` — a different voice from the recorded library.
 
-**IPA paste tester:** `speakIpa` sends each whitespace token in `<phoneme alphabet="ipa">`, voice `en-GB-RyanNeural` (uk) / `en-US-GuyNeural` (us), same region and output format.
+**IPA paste tester:** removed on 2026-12-27 together with the Phonetic Reader Dev Tools tester and the `speakIpa` function.
 
 ## 4. Errors noticed
 
@@ -143,7 +143,7 @@ Known defects and open items:
 5. **Damaged-source clips:** verses voiced from mis-decoded text (æ ligature in Cæsar/Judæa, colophon swallowed at book ends) are listed in `SPEECH_FIX_REFS` in `ttsVerse/entry.ts` and need re-voicing; Psalm 38:1 was heard as "hottest".
 6. **Stale clip URLs:** some `TtsClip` rows point at the retired external clip host; `clipUrlUsable()` treats them as cache misses.
 7. **GitHub release 1,000-asset limit** was hit for Matthew, Luke and Acts before multi-release parts were added; some clips failed silently under the old scheme.
-8. **Device-voice tester (PhoneticReader):** browser `speechSynthesis` cannot read IPA; it uses respelling approximations. "live goat" was read "laive", and pasted IPA sounded spelled out. Pasted IPA now uses Azure `speakIpa` phonemes; word-by-word device voice still relies on the respelling.
+8. **Device-voice tester (PhoneticReader):** removed on 2026-12-27 along with the Dev Tools tab, the custom lexicon, and the `speakIpa` function.
 9. **Admin audition voice mismatch:** `testPronunciation` uses `en-US-RyanMultilingualNeural`, not `en-GB-RyanNeural`.
 10. **Audit voice/format note:** `ttsVerse` generation is disabled (410); playback uses only the stored library.
 11. **Workspace integration credits** were noted as exhausted until 2026-12-18; status after that date has not been re-checked.
