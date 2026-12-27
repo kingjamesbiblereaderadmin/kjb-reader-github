@@ -71,6 +71,13 @@ export default function ExternalAudioWorker() {
 
       {error && <p role="status" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
 
+      <WorkerCredentials credentials={data?.credentials} token={token} busy={busy} runId={data?.run?.id}
+        onCreate={(label) => act(async () => {
+          const created = await call('credentialCreate', { label });
+          setToken(created.token);
+        })}
+        onRevoke={(row) => act(() => call('credentialRevoke', { id: row.id }))} />
+
       <div className="rounded-xl border border-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -103,12 +110,6 @@ export default function ExternalAudioWorker() {
       <WorkerReview review={data?.review} busy={busy} signedUrl={signedUrl}
         onApprove={(job, approved, note) => act(() => call('approve', { job_id: job.id, approved, note }))} />
 
-      <WorkerCredentials credentials={data?.credentials} token={token} busy={busy} runId={data?.run?.id}
-        onCreate={(label) => act(async () => {
-          const created = await call('credentialCreate', { label });
-          setToken(created.token);
-        })}
-        onRevoke={(row) => act(() => call('credentialRevoke', { id: row.id }))} />
     </section>
   );
 }
