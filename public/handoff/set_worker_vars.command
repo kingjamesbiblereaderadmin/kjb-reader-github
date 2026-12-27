@@ -17,7 +17,7 @@
 set -uo pipefail
 
 API="https://api.discloud.app/v2"
-APP_ID="${1:-1798364514538}"
+APP_ID="${1:-1798364840743}"
 RUN_ID="${KJB_RUN_ID:-6b30d78c542dacff1c08c00f}"
 
 die() { echo "error: $*" >&2; exit 1; }
@@ -59,6 +59,9 @@ echo "--- current variables on $APP_ID"
 CURRENT="$(curl -sS -m 60 "$API/env/app/$APP_ID" \
   -H "api-token: $TOKEN" -H "Accept: application/json")"
 [ -n "$CURRENT" ] || die "could not read the app's variables"
+case "$CURRENT" in
+  *appNotFound*|*'"status":"error"'*) die "Discloud does not know app $APP_ID - nothing was changed. Pass the right app id (see the address of the app's page on discloud.app)." ;;
+esac
 printf '%s\n' "$CURRENT" | head -c 900
 echo
 
