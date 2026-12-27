@@ -53,9 +53,18 @@ print('entries:', len(names))
 print('first  :', ', '.join(names[:5]))
 PY
 
-ROOT="no"
-unzip -Z1 "$ZIP" | grep -qx 'discloud.config' && ROOT="yes"
+# The archive's own entry list is the only reliable check: unzip -Z1 can
+# misreport a freshly written zip, which made this check say "no" on an
+# archive that was in fact correct.
+ROOT="$(python3 - "$ZIP" <<'PY'
+import sys, zipfile
+print('yes' if 'discloud.config' in zipfile.ZipFile(sys.argv[1]).namelist() else 'no')
+PY
+)"
+KEEP="$SRC/kjb-worker-flat.zip"
+cp "$ZIP" "$KEEP" 2>/dev/null || true
 echo "source : $SRC"
+echo "copy   : $KEEP"
 echo "archive: $(wc -c < "$ZIP" | tr -d ' ') bytes"
 echo "config at root: $ROOT"
 [ "$ROOT" = "yes" ] || die "discloud.config is not at the archive root"
@@ -91,7 +100,7 @@ if [ -z "$APP_ID" ]; then
     if [ "$attempt" -lt 3 ]; then echo "retrying in $((attempt * 15))s"; sleep $((attempt * 15)); fi
   done
   if [ "$CODE" != "200" ] && [ "$CODE" != "201" ] && [ "$CODE" != "202" ]; then
-    die "upload failed (HTTP $CODE). Upload the archive from the dashboard, then re-run with the app id."
+    die "upload failed (HTTP $CODE). Discloud's upload API is unreachable, so upload $KEEP from the dashboard, then re-run with the app id."
   fi
   APP_ID="$(parse_id "$BODY")"
   [ -n "$APP_ID" ] || die "no app id in the reply: $(printf '%s' "$BODY" | head -c 400)"
