@@ -182,7 +182,7 @@ export default function BibleNamePronunciationTester() {
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
             <option value="all">All words</option><option value="names">Bible name inventory</option>
             <option value="candidates">Possible names (review needed)</option><option value="ordinary">Other words</option>
-            <option value="contextual">Contextual / heteronyms</option><option value="rare">Rare words (1–3 verses)</option>
+            <option value="contextual">Contextual / heteronym review candidates</option><option value="rare">Rare words (1–3 verses)</option>
             <option value="hyphenated">Hyphenated words</option><option value="custom">Custom word or name list</option>
           </select>
         </label>

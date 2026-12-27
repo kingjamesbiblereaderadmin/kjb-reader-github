@@ -101,10 +101,12 @@ function refreshAuditUrls() {
   })().catch(()=>{}).finally(()=>{auditRequest=null;});
   return auditRequest;
 }
+export function isAuditRecordingUrl(ref,url) { return !!url && auditUrls[auditRef(ref)] === url; }
 export async function auditAudioUrlFor(ref) {
   if (!/^[A-Z0-9]{3}:\d+:[1-9]\d*(?::[ph]\d+)?$/.test(String(ref)) || navigator.onLine === false) return null;
   const key = auditRef(ref);
-  if (!auditChecked) await refreshAuditUrls();
+  if (auditRequest && !auditUrls[key]) await auditRequest;
+  else if (!auditChecked) await refreshAuditUrls();
   else if (Date.now()-auditChecked > 60000) refreshAuditUrls();
   return auditUrls[key] || null;
 }
