@@ -16,7 +16,7 @@ const PAGE_SIZE = 20;
 const VIEW='kjb-word-audit-view-v2';
 const readView=()=>{try{return JSON.parse(localStorage.getItem(VIEW))||{...JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}'),legacyPosition:true};}catch{return {};}};
 const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
-const normalKey = word => word.toLowerCase().replace(/-/g,'').replace(/'s$/,'');
+const normalKey = word => word.toLowerCase().replace(/æ/g,'ae').replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 const categoryOptions = [['all','All words'],['names','Bible name inventory'],['candidates','Possible names (review needed)'],['ordinary','Other words'],['contextual','Contextual / heteronym review candidates'],['rare','Rare words (1–3 occurrences)'],['hyphenated','Hyphenated words'],['custom','Custom word or name list']];
 const matchesCategory = (w, category, list=new Set()) => {
@@ -41,7 +41,7 @@ export default function BibleNamePronunciationTester() {
   const [applying, setApplying] = useState('');
   const [detecting, setDetecting] = useState('');
   const [audioRevisions,setAudioRevisions]=useState({});
-  const [page, setPage] = useState(()=>readView().page??0);
+  const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
   const [refIndex, setRefIndex] = useState(()=>readView().refIndex??{});
   const [drafts, setDrafts] = useState({});
   const [status, setStatus] = useState('Loading the PCE text…');

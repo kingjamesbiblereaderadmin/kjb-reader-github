@@ -9,7 +9,7 @@ import { WIKTIONARY_GREEK_NAMES } from '../../shared/wiktionaryGreekNames.ts';
 const items = value => Array.isArray(value) ? value : value?.items || [];
 const canonical = value => String(value || '').replace(/^JUD:/,'JDE:');
 const plainRef = value => canonical(value).replace(/:[ph]\d+$/,'');
-const root = value => String(value || '').toLowerCase().replace(/[\u2019\u02bc]/g,"'").replace(/[^a-z'-]/g,'').replace(/'s$/,'');
+const root = value => String(value || '').toLowerCase().replace(/æ/g,'ae').replace(/[\u2019\u02bc]/g,"'").replace(/[^a-z'-]/g,'').replace(/'s$/,'');
 const score = ref => {const suffix=String(ref).match(/:([ph])(\d+)$/);return suffix ? (suffix[1]==='p'?1000:0)+Number(suffix[2]):0;};
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
@@ -37,7 +37,7 @@ export default async function(req) {
       return Response.json({error:'The recording has changed. Detect IPA again.'},{status:409});
     const timings=items(await db.entities.AudioTiming.filter({audio_url:clip.url,voice:clip.voice},{sort:'-created_date',limit:10}));
     const timing=timings.find(r=>plainRef(r.ref)===canonical(ref) && Array.isArray(r.words));
-    const printed=Array.from(text.replace(/[\[\]¶]/g,'').replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'").matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)).filter(m=>root(m[0])===root(word));
+    const printed=Array.from(text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'").matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g)).filter(m=>root(m[0])===root(word));
     const target= (timing?.words || []).filter(w=>root(w.text)===root(word)&&Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.end>w.start&&w.start>=0)
       .map(w=>({word:w.text,start:w.start,end:w.end}));
     // Do not silently identify the wrong repeated occurrence if the existing

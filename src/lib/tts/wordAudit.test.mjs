@@ -44,3 +44,10 @@ test('A and I are included, printed token positions align after bracket markup',
  assert.equal(printedText(a.refs[0].text).slice(a.refs[0].start,a.refs[0].end),'A');
  assert.equal(printedText(a.refs[1].text).slice(a.refs[1].start,a.refs[1].end),'a');
 });
+
+test('PCE ligatures and legacy replacement characters remain one token',()=>{
+ const list=buildWordList(books,{Genesis:{1:[{verse:1,text:'¶ Ænon, �non, Cæsar and wife�s.'}]}});
+ assert.equal(list.find(w=>w.word==='aenon').count,2);
+ assert.equal(list.find(w=>w.word==='caesar').count,1);
+ assert.equal(list.find(w=>w.word==='wife').count,1);
+});

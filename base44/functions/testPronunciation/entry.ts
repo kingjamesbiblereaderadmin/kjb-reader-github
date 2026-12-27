@@ -21,12 +21,12 @@ async function latestAudit(db, ref) {
   return rows(await db.entities.TtsClip.filter({ref:ref + AUDIT_SUFFIX},{sort:'-created_date',limit:1}))[0] || null;
 }
 
-const root = (value: string) => value.replace(/&apos;|&#39;|&#x27;/gi,"'").replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'").toLowerCase().replace(/'s$/,'');
-const printedCount = (text: string, word: string) => Array.from(text.replace(/[[\]¶]/g,'').replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'").matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g)).filter(m=>root(m[0])===word).length;
+const root = (value: string) => value.replace(/&apos;|&#39;|&#x27;/gi,"'").replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'").toLowerCase().replace(/æ/g,'ae').replace(/'s$/,'');
+const printedCount = (text: string, word: string) => Array.from(text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'").matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g)).filter(m=>root(m[0])===word).length;
 // Recognise complete spoken tokens, never a substring of a hyphenated name.
 // Refuse ambiguous respellings rather than changing the wrong occurrence.
 function overrideWord(ssml: string, word: string, ipa: string, occurrence: number|null) {
-  const token = /[A-Za-z]+(?:(?:-|'|&apos;|&#39;|&#x27;)[A-Za-z]+)*|&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi;
+  const token = /[A-Za-zÆæ]+(?:(?:-|'|&apos;|&#39;|&#x27;)[A-Za-zÆæ]+)*|&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi;
   const wrap = (w: string) => '<phoneme alphabet="ipa" ph="' + escapeXml(ipa) + '">' + w + '</phoneme>';
   let hits=0;
   const select=(w: string)=>{if(root(w)!==word)return false;hits++;return occurrence===null||hits===occurrence;};
