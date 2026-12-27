@@ -563,8 +563,10 @@ async function sequenceFor(db, body) {
   const targets = await scopeTargets({ scope: 'chapter', book, chapter });
   if (!targets.length) return json({ error: 'chapter_not_found' }, 404);
   const ordered = [];
+  // Every situation announces the chapter number; only a fresh start, a jump
+  // into another book, or a start after Stop also names the book in full.
   if (mode === 'fresh' || mode === 'cross-book') ordered.push(targets.find((t) => t.kind === 'bookTitle'));
-  if (mode !== 'testament') ordered.push(targets.find((t) => t.kind === 'chapter'));
+  ordered.push(targets.find((t) => t.kind === 'chapter'));
   for (const target of targets) {
     if (['titlePage', 'bookTitle', 'bookName', 'chapter'].includes(target.kind)) continue;
     ordered.push(target);
