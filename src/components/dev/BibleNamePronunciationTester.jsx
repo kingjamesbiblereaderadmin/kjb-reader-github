@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync } from '@/lib/bibleApi';
-import { buildWordList, displayRef, verseMark, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
@@ -13,12 +13,12 @@ import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 
 const PAGE_SIZE = 20;
-const VIEW='kjb-word-audit-view-v1';
-const readView=()=>{try{return JSON.parse(localStorage.getItem(VIEW))||{};}catch{return {};}};
+const VIEW='kjb-word-audit-view-v2';
+const readView=()=>{try{return JSON.parse(localStorage.getItem(VIEW))||{...JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}'),legacyPosition:true};}catch{return {};}};
 const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
 const normalKey = word => word.toLowerCase().replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
-const categoryOptions = [['all','All words'],['names','Bible name inventory'],['candidates','Possible names (review needed)'],['ordinary','Other words'],['contextual','Contextual / heteronym review candidates'],['rare','Rare words (1–3 verses)'],['hyphenated','Hyphenated words'],['custom','Custom word or name list']];
+const categoryOptions = [['all','All words'],['names','Bible name inventory'],['candidates','Possible names (review needed)'],['ordinary','Other words'],['contextual','Contextual / heteronym review candidates'],['rare','Rare words (1–3 occurrences)'],['hyphenated','Hyphenated words'],['custom','Custom word or name list']];
 const matchesCategory = (w, category, list=new Set()) => {
   const key=normalKey(w.word);
   if(category==='all')return true;
@@ -33,7 +33,7 @@ export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
   const {marks,ready,record,syncStatus,retry}=useWordAuditReview(words);
   const [auditTab,setAuditTab]=useState(()=>readView().auditTab==='history'?'history':'review');
-  const [after, setAfter] = useState(()=>readView().after??'abundantly');
+  const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
   const [custom, setCustom] = useState(()=>readView().custom??'');
@@ -54,6 +54,8 @@ export default function BibleNamePronunciationTester() {
       .then(data => {
         if (!live) return;
         const list = buildWordList(BIBLE_BOOKS, data, (book, chapter) => fetchChapterSync(book, chapter)?.verses);
+        const saved=readView();
+        if(saved.legacyPosition){setRefIndex(Object.fromEntries(Object.entries(saved.refIndex||{}).map(([word,index])=>[word,Math.max(0,list.find(w=>w.word===word)?.refs.findIndex(v=>v.verseIndex===index+1)??0)])));}
         setWords(list);
         setStatus('');
       })
@@ -62,14 +64,15 @@ export default function BibleNamePronunciationTester() {
   }, []);
 
   useEffect(() => {
+    if(!words.length)return;
     try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex,auditTab})); } catch {}
-  }, [after,show,category,custom,page,refIndex,auditTab]);
+  }, [after,show,category,custom,page,refIndex,auditTab,words.length]);
 
   const active = player.state.row;
   useEffect(() => {
     if (!active?.auditWord) return;
     const row = words.find(w => w.word === active.auditWord);
-    const index = row?.refs.findIndex(v => v.ref === active.ref) ?? -1;
+    const index = row?.refs.findIndex(v => v.ref === active.ref && v.occurrence === active.occurrence) ?? -1;
     if (index >= 0) setRefIndex(prev => ({ ...prev, [row.word]: index }));
   }, [active, words]);
 
@@ -85,20 +88,23 @@ export default function BibleNamePronunciationTester() {
   const current = Math.min(page, pageCount - 1);
   const visible = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
+  const uniqueVerses=row=>row.refs.filter(v=>v.occurrence===1);
   const navigateVerse = (row, index) => {
     if (!row.refs[index]) return;
     setRefIndex(prev => ({ ...prev, [row.word]: index }));
     if (active?.auditWord === row.word && !player.state.trial) {
-      if (player.queue?.active) player.playAll(row.refs, index);
+      if(active.ref===row.refs[index].ref)return;
+      if (player.queue?.active) player.playAll(uniqueVerses(row), row.refs[index].verseIndex-1);
       else player.play(row.refs[index]);
     } else if (active?.auditWord === row.word) player.stop();
   };
 
   const mark = (row, verse, result, ipa = '') => {
-    if(!record(row.word,'verse',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse},result,ipa}))return;
-    setStatus(result === 'fix' ? 'Marked Fix for ' + displayRef(verse) : result === 'pass' ? 'Passed only ' + displayRef(verse) : 'Cleared ' + displayRef(verse));
+    if(!record(row.word,'occurrence',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse,occurrence:verse.occurrence,occurrenceCount:verse.occurrenceCount},result,ipa}))return;
+    setStatus(result === 'fix' ? 'Marked Fix for ' + occurrenceLabel(verse) : result === 'pass' ? 'Passed only ' + occurrenceLabel(verse) : 'Cleared ' + occurrenceLabel(verse));
   };
 
+  const approveVerse=(row,verse)=>{if(record(row.word,'versePass',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse}}))setStatus('Passed all occurrences of '+row.word+' in '+displayRef(verse)+'; saved fixes retained.');};
   const approveAll = row => {
     if(!record(row.word,'all',{}))return;
     setStatus('Passed all verses for ' + row.word + '; existing contextual Fix marks are retained.');
@@ -108,9 +114,9 @@ export default function BibleNamePronunciationTester() {
   const tryIpa = (row, verse, ipa) => {
     if (!ipa) return;
     return player.playTrial(verse, async () => {
-      const key = verse.ref + '|' + row.word + '|' + ipa;
+      const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
       if (cache.current.has(key)) { const trial = cache.current.get(key); setTrials(prev => ({...prev,[key]:trial})); return trial.url; }
-      const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, ipa });
+      const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ipa });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
       const url = 'data:audio/mpeg;base64,' + data.audio;
@@ -125,13 +131,13 @@ export default function BibleNamePronunciationTester() {
   };
 
   const applyFix = async (row, verse, ipa) => {
-    const key = verse.ref + '|' + row.word + '|' + ipa;
+    const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
     const trial = trials[key];
     if (!trial || applying) return;
     setApplying(key);
     setStatus('Publishing tested recording for ' + displayRef(verse) + '…');
     try {
-      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, ipa,
+      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, occurrence:verse.occurrence, ipa,
         audio:trial.audio, token:trial.token, parent:trial.parent});
       const data = response.data ?? response;
       if (!data.url || data.ref !== verse.ref) throw new Error(data.error || 'Recording was not published');
@@ -139,8 +145,8 @@ export default function BibleNamePronunciationTester() {
       setAudioRevisions(prev=>({...prev,[verse.ref]:data.url}));
       mark(row,verse,'fix',ipa);
       setStatus('Published the tested recording to the main reader: ' + displayRef(verse));
-      for (const k of cache.current.keys()) if (k.startsWith(verse.ref+'|')) cache.current.delete(k);
-      setTrials(prev => Object.fromEntries(Object.entries(prev).filter(([k])=>!k.startsWith(verse.ref+'|'))));
+      for (const k of cache.current.keys()) if (k.startsWith(verse.ref+'#')) cache.current.delete(k);
+      setTrials(prev => Object.fromEntries(Object.entries(prev).filter(([k])=>!k.startsWith(verse.ref+'#'))));
     } catch (e) {
       setStatus(e.response?.data?.error || e.message || 'Could not publish the recording');
       cache.current.delete(key);
@@ -158,9 +164,9 @@ export default function BibleNamePronunciationTester() {
 
   const changeView = callback => { player.stop(); callback(); };
   const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey))),[custom]);
-  const openSavedVerse=(word,ref)=>changeView(()=>{
+  const openSavedVerse=(word,ref,occurrence)=>changeView(()=>{
     const row=words.find(w=>w.word===word);
-    const index=row?.refs.findIndex(v=>v.ref===ref);
+    const index=row?.refs.findIndex(v=>v.ref===ref&&v.occurrence===occurrence);
     if(index==null||index<0)return;
     setAfter('');setCategory('custom');setCustom(word);setShow('all');setPage(0);
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
@@ -172,7 +178,7 @@ export default function BibleNamePronunciationTester() {
         <h2 className="font-serif text-xl font-bold text-foreground">Word Audit</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Listen to the app’s existing verse recordings. Only Try IPA synthesises audio with Azure Ryan Dragon HD. Apply fix to reader publishes that exact tested recording.
-          Review every matching verse or pass all; contextual fixes remain separate.
+          Review every individual occurrence or pass a verse or all occurrences; contextual fixes remain separate.
         </p>
       </div>
 
@@ -203,6 +209,7 @@ export default function BibleNamePronunciationTester() {
             {categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
+        <button onClick={()=>changeView(()=>{setAfter('');setCategory('all');setShow('unmarked');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
@@ -215,30 +222,33 @@ export default function BibleNamePronunciationTester() {
         {visible.map(row => {
           const index = Math.min(refIndex[row.word] || 0, row.refs.length - 1);
           const verse = row.refs[index];
-          const result = verseMark(marks[row.word], verse.ref)?.result;
-          const draftKey = row.word + '|' + verse.ref;
-          const ipa = drafts[draftKey] ?? verseMark(marks[row.word], verse.ref)?.ipa ?? '';
-          const trialKey = verse.ref + '|' + row.word + '|' + ipa.trim();
+          const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
+          const draftKey = row.word + '|' + occurrenceKey(verse);
+          const ipa = drafts[draftKey] ?? verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa ?? '';
+          const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
           const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
           const isActive = active?.auditWord === row.word && active.ref === verse.ref;
           return (
             <div key={row.word} className="space-y-2 p-3">
               <p className="text-sm font-semibold text-foreground">
-                {row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix · {tally.remaining} remaining</span>
+                {row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix · {tally.remaining} remaining</span>
               </p>
               <p className="text-xs font-medium text-foreground" aria-live="polite">
-                Verse {index + 1}/{row.count} · {displayRef(verse)}{result === 'pass' ? ' · Passed' : result === 'fix' ? ' · Fix' : ''}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
+                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount} · overall {index+1}/{row.count}{result === 'pass' ? ' · Passed' : result === 'fix' ? ' · Fix' : ''}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
               </p>
-              <p className="text-sm text-foreground">{verse.text.replace(/[[\]]/g, '')}</p>
+              <p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => player.play(verse)} className={button}>Play verse</button>
-                <button onClick={() => player.playAll(row.refs)} className={button}>Play all ({row.count})</button>
-                <button disabled={index === 0} onClick={() => navigateVerse(row, index - 1)} className={button}>Previous verse</button>
-                <button disabled={index + 1 === row.count} onClick={() => navigateVerse(row, index + 1)} className={button}>Next verse</button>
-                <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass this verse</button>
+                <button onClick={() => player.playAll(uniqueVerses(row))} className={button}>Play all verses ({row.verseCount})</button>
+                <button disabled={index === 0} onClick={() => navigateVerse(row, index - 1)} className={button}>Previous occurrence</button>
+                <button disabled={index + 1 === row.count} onClick={() => navigateVerse(row, index + 1)} className={button}>Next occurrence</button>
+                <button disabled={verse.verseIndex===1} onClick={()=>navigateVerse(row,row.refs.findIndex(v=>v.verseIndex===verse.verseIndex-1))} className={button}>Previous verse</button>
+                <button disabled={verse.verseIndex===row.verseCount} onClick={()=>navigateVerse(row,row.refs.findIndex(v=>v.verseIndex===verse.verseIndex+1))} className={button}>Next verse</button>
+                <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
+                <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
                 <button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>
                 <button onClick={() => applyFix(row, verse, ipa.trim())} disabled={!ready || !trials[trialKey] || !!applying} className={button}>{applying === trialKey ? 'Publishing…' : 'Apply fix to reader'}</button>
-                {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear verse mark</button>}
+                {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear occurrence mark</button>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <input aria-label={'IPA to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="IPA to try" value={ipa}

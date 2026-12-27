@@ -1,72 +1,93 @@
-// Word audit uses every matching printed verse, never a sample cap.
+// Every printed word token, including one-letter words and repeats in a verse.
 import { verseAudioRef } from './recordedVerseLookup.js';
 
-export function buildWordList(books, bible, versesForChapter) {
-  const words = new Map();
-  for (const book of books) {
-    const chapters = bible[book.apiName] || {};
-    for (const chapter of Object.keys(chapters).map(Number).filter(n => Number.isInteger(n) && n > 0).sort((a,b) => a-b)) {
-      for (const { verse, text } of (versesForChapter?.(book.apiName, chapter) ?? chapters[chapter])) {
-        if (!Number.isInteger(Number(verse)) || Number(verse) < 1) continue;
-        const plain = text.replace(/[[\]¶]/g, '').replace(/[\u2019\uFFFD\u000F]/g, "'");
-        const tokens = plain.match(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g) || [];
-        for (const word of new Set(tokens.map(t => t.toLowerCase().replace(/'s$/, '')))) {
-          const entry = words.get(word) || { word, count: 0, refs: [] };
-          entry.refs.push({ ref: verseAudioRef(book.abbr, chapter, Number(verse)), book: book.shortName,
-            chapter, verse: Number(verse), text, auditWord: word });
-          entry.count++;
-          words.set(word, entry);
+export const occurrenceKey=(row)=>row.ref+'#'+(row.occurrence||1);
+export const displayRef = row => row.book + ' ' + row.chapter + ':' + row.verse;
+export const occurrenceLabel=row=>displayRef(row)+(row.occurrenceCount>1?' · occurrence '+row.occurrence+'/'+row.occurrenceCount:'');
+export const printedText=text=>text.replace(/[[\]¶]/g,'').replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'");
+export const printedWordRoot=word=>word.toLowerCase().replace(/'s$/,'');
+export function wordTokens(text) {
+  const plain=printedText(text);
+  return Array.from(plain.matchAll(/[A-Za-z]+(?:[-'][A-Za-z]+)*/g),m=>({word:printedWordRoot(m[0]),start:m.index,end:m.index+m[0].length}));
+}
+export function buildWordList(books,bible,versesForChapter){
+  const words=new Map();
+  for(const book of books){
+    const chapters=bible[book.apiName]||{};
+    for(const chapter of Object.keys(chapters).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b)){
+      for(const {verse,text} of (versesForChapter?.(book.apiName,chapter)??chapters[chapter])){
+        if(!Number.isInteger(Number(verse))||Number(verse)<1)continue;
+        const tokens=wordTokens(text), totals=new Map(), seen=new Map();
+        for(const t of tokens)totals.set(t.word,(totals.get(t.word)||0)+1);
+        const ref=verseAudioRef(book.abbr,chapter,Number(verse));
+        for(const t of tokens){
+          const occurrence=(seen.get(t.word)||0)+1;seen.set(t.word,occurrence);
+          const entry=words.get(t.word)||{word:t.word,count:0,verseCount:0,refs:[]};
+          if(occurrence===1)entry.verseCount++;
+          entry.refs.push({ref,book:book.shortName,chapter,verse:Number(verse),text,auditWord:t.word,occurrence,occurrenceCount:totals.get(t.word),verseIndex:entry.verseCount,start:t.start,end:t.end});
+          entry.count++;words.set(t.word,entry);
         }
       }
     }
   }
-  return [...words.values()].sort((a,b) => a.word.localeCompare(b.word));
+  return [...words.values()].sort((a,b)=>a.word.localeCompare(b.word));
 }
-
-export const displayRef = row => row.book + ' ' + row.chapter + ':' + row.verse;
-
-// Old marks were made while listening to a single verse. Never assume that
-// those passes applied to every verse. Preserve the exact recorded context.
-export function migrateMarks(marks, words) {
-  const index = new Map(words.map(row => [row.word, row]));
-  return Object.fromEntries(Object.entries(marks).map(([word, mark]) => {
-    if (!mark?.result || mark.verses) return [word, mark];
-    const verse = index.get(word)?.refs.find(r => r.ref === mark.ref || displayRef(r) === mark.ref);
-    if (!verse) return [word, mark];
-    return [word, { allPassed: false, verses: { [verse.ref]: { result: mark.result, ipa: mark.ipa || '', label: displayRef(verse) } } }];
+export function migrateMarks(marks,words){
+  const index=new Map(words.map(row=>[row.word,row]));
+  return Object.fromEntries(Object.entries(marks).map(([word,mark])=>{
+    if(!mark?.result||mark.verses)return [word,mark];
+    const verse=index.get(word)?.refs.find(r=>r.ref===mark.ref||displayRef(r)===mark.ref);
+    if(!verse)return [word,mark];
+    return [word,{allPassed:false,verses:{[verse.ref]:{result:mark.result,ipa:mark.ipa||'',label:displayRef(verse)}}}];
   }));
 }
-
-export function verseMark(mark, ref) {
-  return mark?.verses?.[ref] ?? (mark?.allPassed ? { result: 'pass' } : undefined);
+export function verseMark(mark,ref,occurrence=1){
+  return mark?.occurrences?.[ref+'#'+occurrence]??mark?.verses?.[ref]??(mark?.allPassed?{result:'pass'}:undefined);
 }
-
-export function markVerse(mark, verse, result, ipa = '') {
-  const next = { allPassed: !!mark?.allPassed, verses: { ...mark?.verses } };
-  next.verses[verse.ref] = { result, ipa, label: displayRef(verse) };
+export function markVerse(mark,verse,result,ipa=''){
+  const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses}};
+  next.verses[verse.ref]={result,ipa,label:displayRef(verse)};
+  // A legacy verse-wide decision precedes the new granular decisions in replay.
+  if(mark?.occurrences)next.occurrences=Object.fromEntries(Object.entries(mark.occurrences).filter(([key])=>!key.startsWith(verse.ref+'#')));
   return next;
 }
-
-export function passAll(mark) {
-  // Retain explicit contextual fixes; they must be resolved individually.
-  return { allPassed: true, verses: Object.fromEntries(Object.entries(mark?.verses || {}).filter(([, m]) => m.result === 'fix')) };
+export function markOccurrence(mark,verse,result,ipa=''){
+  return {...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences,[occurrenceKey(verse)]:{result,ipa,label:occurrenceLabel(verse)}}};
 }
-
-export function reviewCounts(row, mark) {
-  if (!mark?.allPassed && !mark?.verses) return { passed: 0, fixes: 0, remaining: row.count };
-  let passed = 0, fixes = 0;
-  for (const verse of row.refs) {
-    const result = verseMark(mark, verse.ref)?.result;
-    if (result === 'pass') passed++;
-    if (result === 'fix') fixes++;
+export function passVerse(mark,verse){
+  const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences}};
+  // Retain published fixes, including legacy all-occurrence IPA instructions.
+  if(next.verses[verse.ref]?.result!=='fix')next.verses[verse.ref]={result:'pass',label:displayRef(verse)};
+  for(const [k,m] of Object.entries(next.occurrences)){
+    if(!k.startsWith(verse.ref+'#')||m.result==='fix')continue;
+    if(next.verses[verse.ref]?.result==='fix')next.occurrences[k]={...m,result:'pass',ipa:''};
+    else delete next.occurrences[k];
   }
-  return { passed, fixes, remaining: row.count - passed - fixes };
+  return next;
 }
-
-export function fixLines(marks) {
-  return Object.entries(marks).sort(([a], [b]) => a.localeCompare(b)).flatMap(([word, mark]) => {
-    if (mark?.result === 'fix' && !mark.verses) return [word + ' | ' + mark.ref + ' | ' + (mark.ipa || 'no IPA yet')];
-    return Object.entries(mark?.verses || {}).filter(([, m]) => m.result === 'fix')
-      .map(([ref, m]) => word + ' | ' + (m.label || ref) + ' | ' + (m.ipa || 'no IPA yet'));
+export function passAll(mark){
+  const verses=Object.fromEntries(Object.entries(mark?.verses||{}).filter(([,m])=>m.result==='fix'));
+  const occurrences={};
+  for(const [key,m] of Object.entries(mark?.occurrences||{})){
+    if(m.result==='fix')occurrences[key]=m;
+    else if(verses[key.split('#')[0]])occurrences[key]={...m,result:'pass',ipa:''};
+  }
+  return {allPassed:true,verses,occurrences};
+}
+export function reviewCounts(row,mark){
+  if(!mark?.allPassed&&!mark?.verses&&!mark?.occurrences)return {passed:0,fixes:0,remaining:row.count};
+  let passed=0,fixes=0;
+  for(const verse of row.refs){
+    const result=verseMark(mark,verse.ref,verse.occurrence)?.result;
+    if(result==='pass')passed++;
+    if(result==='fix')fixes++;
+  }
+  return {passed,fixes,remaining:row.count-passed-fixes};
+}
+export function fixLines(marks){
+  return Object.entries(marks).sort(([a],[b])=>a.localeCompare(b)).flatMap(([word,mark])=>{
+    if(mark?.result==='fix'&&!mark.verses)return [word+' | '+mark.ref+' | '+(mark.ipa||'no IPA yet')];
+    return [...Object.entries(mark?.verses||{}),...Object.entries(mark?.occurrences||{})].filter(([,m])=>m.result==='fix')
+      .map(([ref,m])=>word+' | '+(m.label||ref)+' | '+(m.ipa||'no IPA yet'));
   });
 }

@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {auditProgress,savedReviewRows,unmatchedReviewRows} from '@/lib/tts/wordAuditHistory';
-import {displayRef} from '@/lib/tts/wordAudit';
+import {occurrenceLabel,occurrenceKey,printedText} from '@/lib/tts/wordAudit';
 
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 const input='mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm';
@@ -25,8 +25,8 @@ export function WordAuditProgress({words,marks,ready,title='Overall audit progre
     <h3 className="text-sm font-semibold">{title}</h3>
     {!ready?<p className="text-sm text-muted-foreground">Loading saved review history…</p>:<>
       <Progress label="Words fully reviewed" total={p.words} segments={[{label:'complete',count:p.complete,colour:'bg-emerald-600'}]} description={fmt(p.partial)+' partly reviewed · '+fmt(p.untouched)+' not started'}/>
-      <Progress label="Word–verse reviews" total={p.occurrences} segments={[{label:'passed',count:p.passed,colour:'bg-emerald-600'},{label:'fix saved',count:p.fixes,colour:'bg-blue-500'}]} description={fmt(p.remaining)+' remaining'}/>
-      <p className="text-xs text-muted-foreground">Each word in each verse counts separately. Repeated uses of the same word within one verse count once.</p>
+      <Progress label="Individual occurrences" total={p.occurrences} segments={[{label:'passed',count:p.passed,colour:'bg-emerald-600'},{label:'fix saved',count:p.fixes,colour:'bg-blue-500'}]} description={fmt(p.remaining)+' remaining'}/>
+      <p className="text-xs text-muted-foreground">Every printed occurrence counts separately, including repeated words and one-letter words. Earlier verse-wide passes and fixes are retained.</p>
     </>}
   </div>;
 }
@@ -40,14 +40,14 @@ function SavedWord({row,onOpen}){
   return <div className="space-y-2 p-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h4 className="font-semibold text-sm">{row.word}</h4><p className="text-xs text-muted-foreground">{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(remaining)} remaining of {fmt(row.count)}</p></div>
-      <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className={button}>{expanded?'Hide verses':'View '+fmt(row.refs.length)+' saved verse'+(row.refs.length===1?'':'s')}</button>
+      <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className={button}>{expanded?'Hide occurrences':'View '+fmt(row.refs.length)+' saved occurrence'+(row.refs.length===1?'':'s')}</button>
     </div>
     {expanded&&<div className="space-y-2 border-t border-border pt-2">
-      {row.refs.slice(current*VERSE_PAGE,(current+1)*VERSE_PAGE).map(v=><div key={v.ref} className="rounded-lg border border-border p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><span className="text-xs font-semibold">{displayRef(v)}</span><span className={'rounded-full px-2 py-0.5 text-xs font-medium '+(v.decision.result==='pass'?'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400':'bg-blue-500/10 text-blue-600 dark:text-blue-400')}>{v.decision.result==='pass'?'Passed':'Fix saved'}</span>{v.decision.ipa&&<span className="text-xs font-medium">/{v.decision.ipa}/</span>}</div><button type="button" className={button} onClick={()=>onOpen(row.word,v.ref)}>Open in audit</button></div>
-        <p className="mt-2 text-sm">{v.text.replace(/[[\]]/g,'')}</p>
+      {row.refs.slice(current*VERSE_PAGE,(current+1)*VERSE_PAGE).map(v=><div key={occurrenceKey(v)} className="rounded-lg border border-border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><span className="text-xs font-semibold">{occurrenceLabel(v)}</span><span className={'rounded-full px-2 py-0.5 text-xs font-medium '+(v.decision.result==='pass'?'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400':'bg-blue-500/10 text-blue-600 dark:text-blue-400')}>{v.decision.result==='pass'?'Passed':'Fix saved'}</span>{v.decision.ipa&&<span className="text-xs font-medium">/{v.decision.ipa}/</span>}</div><button type="button" className={button} onClick={()=>onOpen(row.word,v.ref,v.occurrence||1)}>Open in audit</button></div>
+        <p className="mt-2 text-sm">{printedText(v.text).slice(0,v.start)}<mark className="rounded bg-yellow-200 text-black">{printedText(v.text).slice(v.start,v.end)}</mark>{printedText(v.text).slice(v.end)}</p>
       </div>)}
-      {max>1&&<div className="flex items-center justify-between text-xs text-muted-foreground"><button className={button} disabled={current===0} onClick={()=>setPage(current-1)}>Previous verses</button><span>Page {current+1} of {max}</span><button className={button} disabled={current>=max-1} onClick={()=>setPage(current+1)}>Next verses</button></div>}
+      {max>1&&<div className="flex items-center justify-between text-xs text-muted-foreground"><button className={button} disabled={current===0} onClick={()=>setPage(current-1)}>Previous occurrences</button><span>Page {current+1} of {max}</span><button className={button} disabled={current>=max-1} onClick={()=>setPage(current+1)}>Next occurrences</button></div>}
     </div>}
   </div>;
 }
@@ -67,7 +67,7 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
     </div>
     {scope!=='all'&&<WordAuditProgress words={scoped} marks={marks} ready={ready} title="Category progress"/>}
     {!ready?<p className="text-sm text-muted-foreground">Loading saved decisions…</p>:<>
-      <p className="text-sm text-muted-foreground">{fmt(rows.length)} matching words · {fmt(matched)} saved word–verse reviews</p>
+      <p className="text-sm text-muted-foreground">{fmt(rows.length)} matching words · {fmt(matched)} saved occurrences</p>
       <div className="divide-y divide-border rounded-xl border border-border">
         {rows.slice(current*WORD_PAGE,(current+1)*WORD_PAGE).map(row=><SavedWord key={row.word+'|'+scope+'|'+filter+'|'+query} row={row} onOpen={onOpen}/>)}
         {!rows.length&&<p className="p-6 text-center text-sm text-muted-foreground">No saved reviews match these filters.</p>}
