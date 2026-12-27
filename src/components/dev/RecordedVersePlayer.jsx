@@ -29,11 +29,12 @@ export default function RecordedVersePlayer({ player }) {
         </div>
       </div>
       {state.row && <p className="font-serif text-base leading-relaxed text-foreground">{state.row.text.replace(/[\[\]]/g, '')}</p>}
-      {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Finding saved MP3…</p>}
+      {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Preparing IPA trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}
-      {state.phase === 'ready' && <a href={state.recording.url} target="_blank" rel="noreferrer"
+      {state.trial && <p className="text-xs text-muted-foreground">IPA trial · Azure Ryan Dragon HD</p>}
+      {state.phase === 'ready' && state.recording && <a href={state.recording.url} target="_blank" rel="noreferrer"
         className="text-xs text-primary underline break-words">Open the stored MP3</a>}
     </section>
   );

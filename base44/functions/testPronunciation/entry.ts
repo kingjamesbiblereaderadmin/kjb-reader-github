@@ -30,8 +30,8 @@ export default async function(req: Request) {
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
     const {ref, text, word = '', ipa = ''} = await req.json();
     if (typeof ref !== 'string' || ref.length > 60 || typeof text !== 'string' || !text.trim() || text.length > 1000
-      || typeof word !== 'string' || (word && !/^[a-z][a-z'-]{0,79}$/i.test(word))
-      || typeof ipa !== 'string' || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{0,120}$/u.test(ipa)) {
+      || typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/i.test(word)
+      || typeof ipa !== 'string' || !ipa.trim() || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) {
       return Response.json({error:'Invalid verse or IPA'},{status:400});
     }
     const key = secrets.get('Azure');

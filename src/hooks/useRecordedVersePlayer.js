@@ -85,11 +85,33 @@ export default function useRecordedVersePlayer(source = 'app') {
     return playRecording(row);
   };
 
-  const playAll = rows => {
-    if (!rows.length) return;
-    sequence.current = { rows: [...rows], index: 0 };
-    setQueue({ index: 0, total: rows.length, active: true });
-    return playRecording(rows[0]);
+  const playAll = (rows, index = 0) => {
+    if (!rows[index]) return;
+    sequence.current = { rows: [...rows], index };
+    setQueue({ index, total: rows.length, active: true });
+    return playRecording(rows[index]);
+  };
+
+  // Explicit user-requested IPA experiment. No automatic queue continuation,
+  // and late synthesis results cannot interrupt a newer recording.
+  const playTrial = async (row, loadTrial) => {
+    sequence.current = null;
+    setQueue(null);
+    clear();
+    const id = generation.current;
+    setState({ phase: 'loading', row, trial: true });
+    try {
+      const url = await loadTrial();
+      if (generation.current !== id || !audioRef.current) return;
+      const audio = audioRef.current;
+      audio.src = url;
+      audio.playbackRate = rateRef.current;
+      setState({ phase: 'ready', row, trial: true, message: '' });
+      await audio.play();
+    } catch (error) {
+      if (generation.current === id) setState({ phase: 'error', row, trial: true,
+        message: error?.response?.data?.error || error?.message || 'IPA playback failed.' });
+    }
   };
 
   const advance = () => {
@@ -122,5 +144,5 @@ export default function useRecordedVersePlayer(source = 'app') {
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
       ? { ...current, message: 'The saved audio could not be played. Try looking it up again.' } : current);
   };
-  return { audioRef, state, rate, play, playAll, queue, next: advance, ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, play, playAll, playTrial, queue, next: advance, ended, stop, changeRate, mediaError };
 }
