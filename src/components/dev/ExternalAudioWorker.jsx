@@ -76,7 +76,12 @@ export default function ExternalAudioWorker() {
           const created = await call('credentialCreate', { label });
           setToken(created.token);
         })}
-        onRevoke={(row) => act(() => call('credentialRevoke', { id: row.id }))} />
+        onRevoke={(row) => act(() => call('credentialRevoke', { id: row.id }))}
+        onRotate={(row) => act(async () => {
+          const created = await call('credentialCreate', { label: row.label });
+          await call('credentialRevoke', { id: row.id });
+          setToken(created.token);
+        })} />
 
       <div className="rounded-xl border border-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

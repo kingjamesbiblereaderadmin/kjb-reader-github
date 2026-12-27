@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { KeyRound, Copy, Download } from 'lucide-react';
+import { KeyRound, Copy, Download, RefreshCw } from 'lucide-react';
 
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 
 // Worker credentials. The token is shown once, at creation, and only its hash is
 // stored. Revoking a row refuses every later request from that worker.
-export default function WorkerCredentials({ credentials, token, busy, onCreate, onRevoke, runId }) {
+export default function WorkerCredentials({ credentials, token, busy, onCreate, onRevoke, onRotate, runId }) {
   const [label, setLabel] = useState('Discloud VibeVoice worker');
   const [copied, setCopied] = useState(false);
 
@@ -77,12 +77,21 @@ export default function WorkerCredentials({ credentials, token, busy, onCreate, 
               {row.requests ? ' · ' + row.requests + ' requests' : ''}
             </span>
             {row.active !== false && (
-              <button className={button} disabled={busy} onClick={() => onRevoke(row)}>Revoke</button>
+              <>
+                <button className={button} disabled={busy} onClick={() => onRotate(row)}>
+                  <RefreshCw className="w-3 h-3" /> New token
+                </button>
+                <button className={button} disabled={busy} onClick={() => onRevoke(row)}>Revoke</button>
+              </>
             )}
           </li>
         ))}
         {!credentials?.length && <li className="py-2 text-muted-foreground">No credentials yet.</li>}
       </ul>
+      <p className="text-[11px] text-muted-foreground">
+        A token is stored only as a hash, so an existing one can never be shown or downloaded again. New token
+        replaces that row with a fresh one and shows it once, ready to download.
+      </p>
     </section>
   );
 }
