@@ -1,0 +1,62 @@
+{
+  "name": "WorkerTranscript",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "ref": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "voice": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "engine": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "ASR model that produced this transcript, e.g. vibevoice-asr-bitnet"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Independent transcript of the generated MP3. Never copied from the input text."
+    },
+    "duration": {
+      "type": "number"
+    },
+    "word_count": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run_id",
+    "ref",
+    "engine",
+    "text"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

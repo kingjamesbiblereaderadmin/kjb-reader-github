@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
-import { Wrench, BookOpen, Smartphone, LogOut, Loader2, Puzzle, Volume2 } from 'lucide-react';
+import { Wrench, BookOpen, Smartphone, LogOut, Loader2, Puzzle, Volume2, Radio } from 'lucide-react';
 import BibleTextEditor from '@/components/dev/BibleTextEditor';
 import ManifestEditor from '@/components/dev/ManifestEditor';
 import ExtensionLinksEditor from '@/components/dev/ExtensionLinksEditor';
@@ -10,6 +10,7 @@ import DevToolErrorBoundary from '@/components/dev/DevToolErrorBoundary';
 import DevToolsSignIn from '@/components/dev/DevToolsSignIn';
 import RecordedVerseTester from '@/components/dev/RecordedVerseTester';
 import BibleNamePronunciationTester from '@/components/dev/BibleNamePronunciationTester';
+import ExternalAudioWorker from '@/components/dev/ExternalAudioWorker';
 
 // NOTE: The page is protected by admin authentication (base44.auth.me() +
 // role === 'admin'). Backend saves also require a real admin session.
@@ -20,6 +21,7 @@ const TABS = [
   { id: 'images', label: 'Extension Images', icon: Puzzle },
   { id: 'recorded-verses', label: 'Recorded Verse Tester', icon: Volume2 },
   { id: 'word-audit', label: 'Word Audit', icon: Volume2 },
+  { id: 'audio-worker', label: 'External Audio Worker', icon: Radio },
 ];
 
 export default function DevToolsPage() {
@@ -112,6 +114,7 @@ export default function DevToolsPage() {
         {tab === 'images' && <ExtensionImagesEditor />}
         {tab === 'recorded-verses' && <RecordedVerseTester />}
         {tab === 'word-audit' && <BibleNamePronunciationTester />}
+        {tab === 'audio-worker' && <ExternalAudioWorker />}
       </DevToolErrorBoundary>
     </div>
   );

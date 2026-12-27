@@ -1,0 +1,145 @@
+{
+  "name": "WorkerJob",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "ref": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "Staging speech reference, e.g. GEN:1:1, PSA:119:h1, REV:22:end"
+    },
+    "kind": {
+      "type": "string",
+      "maxLength": 24,
+      "description": "verse, titlePage, bookTitle, bookName, chapter, superscription, stanza, colophon, ending"
+    },
+    "book": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "chapter": {
+      "type": "integer"
+    },
+    "verse": {
+      "type": "integer"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Printed PCE text exactly as the reader shows it"
+    },
+    "speech": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Baseline speech text: formatting removed, no IPA, no respelling, no aliases"
+    },
+    "voice": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "claimed",
+        "audio",
+        "aligned",
+        "done",
+        "pending",
+        "failed"
+      ],
+      "default": "claimed",
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "attempts": {
+      "type": "integer",
+      "default": 1
+    },
+    "error": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "audio_uri": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Private staging storage URI. Signed URLs are minted on demand for review only."
+    },
+    "sha256": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "duration": {
+      "type": "number"
+    },
+    "bytes": {
+      "type": "integer"
+    },
+    "transcribed": {
+      "type": "boolean"
+    },
+    "aligned": {
+      "type": "boolean"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "approved": {
+      "type": "boolean",
+      "description": "Set only by a listener in Dev Tools. Staging is never promoted automatically."
+    },
+    "approved_at": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "approved_note": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "claimed_at": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "finished_at": {
+      "type": "string",
+      "maxLength": 40
+    }
+  },
+  "required": [
+    "run_id",
+    "ref",
+    "kind",
+    "voice",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

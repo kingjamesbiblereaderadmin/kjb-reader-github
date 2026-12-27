@@ -1,0 +1,147 @@
+{
+  "name": "WorkerRun",
+  "type": "object",
+  "properties": {
+    "voice": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Staging voice id (e.g. vibevoice-realtime-0.5b-baseline-mike)"
+    },
+    "engine": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "vibevoice"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "all",
+        "book",
+        "chapter"
+      ],
+      "default": "all",
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink"
+      ]
+    },
+    "book": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "chapter": {
+      "type": "integer"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "paused",
+        "stopped",
+        "completed"
+      ],
+      "default": "queued",
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow",
+        "red",
+        "blue"
+      ]
+    },
+    "cursor_index": {
+      "type": "integer",
+      "description": "How far the run has handed out units from the deterministic target list"
+    },
+    "total_units": {
+      "type": "integer"
+    },
+    "retry_limit": {
+      "type": "integer",
+      "default": 3
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "heartbeat": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "worker_version": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "audio_done": {
+      "type": "integer"
+    },
+    "transcribed": {
+      "type": "integer"
+    },
+    "verified": {
+      "type": "integer"
+    },
+    "aligned": {
+      "type": "integer"
+    },
+    "uploaded": {
+      "type": "integer"
+    },
+    "failed": {
+      "type": "integer"
+    },
+    "speed": {
+      "type": "number",
+      "description": "Units per minute reported by the worker"
+    },
+    "eta_minutes": {
+      "type": "integer"
+    },
+    "cpu_percent": {
+      "type": "number"
+    },
+    "ram_mb": {
+      "type": "number"
+    },
+    "storage_mb": {
+      "type": "number"
+    },
+    "started": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "finished": {
+      "type": "string",
+      "maxLength": 40
+    }
+  },
+  "required": [
+    "voice",
+    "scope",
+    "state"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

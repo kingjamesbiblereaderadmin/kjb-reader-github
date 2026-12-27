@@ -1,0 +1,86 @@
+{
+  "name": "WorkerWordTiming",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "ref": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "voice": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "audio_hash": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "SHA-256 of the MP3 these timestamps were measured from"
+    },
+    "duration": {
+      "type": "number"
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "forced-alignment",
+      "description": "How the timestamps were measured, never estimated"
+    },
+    "words": {
+      "type": "array",
+      "maxItems": 250,
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ]
+      }
+    }
+  },
+  "required": [
+    "run_id",
+    "ref",
+    "voice",
+    "audio_hash",
+    "duration",
+    "words"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

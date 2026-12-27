@@ -1,0 +1,51 @@
+{
+  "name": "WorkerCheckpoint",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "cursor_index": {
+      "type": "integer"
+    },
+    "last_ref": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "stats_json": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "Worker-side counters and notes, serialized JSON. Used to resume after a restart."
+    },
+    "updated": {
+      "type": "string",
+      "maxLength": 40
+    }
+  },
+  "required": [
+    "run_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
