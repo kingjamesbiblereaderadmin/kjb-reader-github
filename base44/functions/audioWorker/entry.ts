@@ -116,6 +116,13 @@ function validVoice(voice) {
 
 // ── worker: claim work ──────────────────────────────────────────────────────
 
+// A container that is killed or restarted leaves its units claimed with no
+// worker behind them. Nothing handed them back, so a run sat at "35 claimed,
+// 0 done" and the worker exited at once on every restart because it found no
+// work. A claim older than this window is treated as abandoned and requeued.
+const LEASE_MS = 20 * 60 * 1000;
+const staleBefore = () => new Date(Date.now() - LEASE_MS).toISOString();
+
 async function claimJobs(db, body) {
   const run = await getRun(db, body.run_id);
   if (!run) return json({ error: 'run_not_found' }, 404);
@@ -130,6 +137,26 @@ async function claimJobs(db, body) {
     await db.entities.WorkerJob.bulkUpdate(retried.map((job) => ({ id: job.id, status: 'claimed', claimed_at: nowIso() })));
   }
   const jobs = retried.map((job) => ({ ...job, status: 'claimed' }));
+
+  // Abandoned claims come back before new units, so a run killed mid-unit
+  // resumes instead of moving the cursor past work that was never done.
+  if (jobs.length < limit) {
+    const stale = await db.entities.WorkerJob.filter(
+      { run_id: run.id, status: 'claimed', claimed_at: { $lt: staleBefore() } },
+      { limit: limit - jobs.length },
+    );
+    const abandoned = (stale.items || []).filter((job) => (job.attempts || 1) < (run.retry_limit || 3));
+    if (abandoned.length) {
+      const renewed = abandoned.map((job) => ({
+        id: job.id, status: 'claimed', claimed_at: nowIso(), attempts: (job.attempts || 1) + 1,
+      }));
+      await db.entities.WorkerJob.bulkUpdate(renewed);
+      for (const job of renewed) {
+        const row = abandoned.find((item) => item.id === job.id);
+        jobs.push({ ...row, status: 'claimed', attempts: job.attempts });
+      }
+    }
+  }
 
   const want = limit - jobs.length;
   const targets = await scopeTargets(run);
