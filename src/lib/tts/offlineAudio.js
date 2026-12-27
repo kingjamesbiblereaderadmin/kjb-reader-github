@@ -70,6 +70,45 @@ export function clipUrl(ref) {
   return `/api/apps/${appParams.appId}/functions/audioClip${query}&app_id=${appParams.appId}`;
 }
 
+// A small override manifest lets explicitly approved audit fixes take effect
+// without waiting for the large library index or replaying an old download.
+const auditStorageKey = 'kjb-audit-recordings-v1';
+let auditUrls = {};
+try { auditUrls = JSON.parse(localStorage.getItem(auditStorageKey) || '{}') || {}; } catch {}
+let auditChecked = 0;
+let auditRequest = null;
+const auditRef = ref => String(ref || '').replace(/^JUD:/,'JDE:').replace(/:[ph]\d+$/,'');
+function saveAuditUrls() {
+  try { localStorage.setItem(auditStorageKey, JSON.stringify(auditUrls)); } catch {}
+}
+export function rememberAuditRecording(ref, url) {
+  if (!/^https:\/\//.test(url || '')) return;
+  auditUrls[auditRef(ref)] = url;
+  saveAuditUrls();
+}
+function refreshAuditUrls() {
+  if (auditRequest) return auditRequest;
+  auditChecked = Date.now();
+  auditRequest = (async () => {
+    const url = clipUrl('GEN:1:1') + '&audit=1';
+    const res = await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(2000)});
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.clips && typeof data.clips === 'object') {
+      auditUrls = {...auditUrls,...data.clips};
+      saveAuditUrls();
+    }
+  })().catch(()=>{}).finally(()=>{auditRequest=null;});
+  return auditRequest;
+}
+export async function auditAudioUrlFor(ref) {
+  if (!/^[A-Z0-9]{3}:\d+:[1-9]\d*(?::[ph]\d+)?$/.test(String(ref)) || navigator.onLine === false) return null;
+  const key = auditRef(ref);
+  if (!auditChecked) await refreshAuditUrls();
+  else if (Date.now()-auditChecked > 60000) refreshAuditUrls();
+  return auditUrls[key] || null;
+}
+
 // A clip recorded after this device downloaded the index is not in that list
 // yet, and waiting for the list to be rebuilt meant a freshly voiced book title
 // or verse stayed silent for up to an hour. Asking for that one reference

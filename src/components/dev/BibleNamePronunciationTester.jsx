@@ -5,6 +5,8 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync } from '@/lib/bibleApi';
 import { buildWordList, displayRef, migrateMarks, verseMark, markVerse, passAll, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
+import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
+import categories from '@/lib/tts/auditCategories.json';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 
 const PAGE_SIZE = 20;
@@ -12,6 +14,8 @@ const STORE = 'kjb-word-audit';
 const readMarks = () => {
   try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
 };
+const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
+const normalKey = word => word.toLowerCase().replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 
 export default function BibleNamePronunciationTester() {
@@ -19,6 +23,10 @@ export default function BibleNamePronunciationTester() {
   const [marks, setMarks] = useState(readMarks);
   const [after, setAfter] = useState('abundantly');
   const [show, setShow] = useState('unmarked');
+  const [category, setCategory] = useState('all');
+  const [custom, setCustom] = useState('');
+  const [trials, setTrials] = useState({});
+  const [applying, setApplying] = useState('');
   const [page, setPage] = useState(0);
   const [refIndex, setRefIndex] = useState({});
   const [drafts, setDrafts] = useState({});
@@ -56,9 +64,19 @@ export default function BibleNamePronunciationTester() {
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
   const rows = useMemo(() => {
     const start = after.trim().toLowerCase();
-    return words.filter(w => (!start || w.word.localeCompare(start) > 0) &&
+    const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
+    const matchesCategory = w => {
+      const key = normalKey(w.word);
+      if (category === 'all') return true;
+      if (category === 'custom') return list.has(key);
+      if (category === 'rare') return w.count <= 3;
+      if (category === 'hyphenated') return w.word.includes('-');
+      if (category === 'ordinary') return !categorySets.names.has(key) && !categorySets.candidates.has(key);
+      return categorySets[category]?.has(key);
+    };
+    return words.filter(w => matchesCategory(w) && (!start || w.word.localeCompare(start) > 0) &&
       (show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
-  }, [words, after, show, counts]);
+  }, [words, after, show, counts, category, custom]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -88,15 +106,42 @@ export default function BibleNamePronunciationTester() {
     if (!ipa) return;
     return player.playTrial(verse, async () => {
       const key = verse.ref + '|' + row.word + '|' + ipa;
-      if (cache.current.has(key)) return cache.current.get(key);
+      if (cache.current.has(key)) { const trial = cache.current.get(key); setTrials(prev => ({...prev,[key]:trial})); return trial.url; }
       const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, ipa });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
       const url = 'data:audio/mpeg;base64,' + data.audio;
-      if (cache.current.size >= 20) cache.current.delete(cache.current.keys().next().value);
-      cache.current.set(key, url);
+      if (!data.token) throw new Error('IPA trial has no approval token. Please retry.');
+      const trial = {url, audio:data.audio, token:data.token, parent:data.parent};
+      const evicted = cache.current.size >= 20 ? cache.current.keys().next().value : null;
+      if (evicted) cache.current.delete(evicted);
+      cache.current.set(key, trial);
+      setTrials(prev => { const next = {...prev,[key]:trial}; if (evicted) delete next[evicted]; return next; });
       return url;
     });
+  };
+
+  const applyFix = async (row, verse, ipa) => {
+    const key = verse.ref + '|' + row.word + '|' + ipa;
+    const trial = trials[key];
+    if (!trial || applying) return;
+    setApplying(key);
+    setStatus('Publishing tested recording for ' + displayRef(verse) + '…');
+    try {
+      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, ipa,
+        audio:trial.audio, token:trial.token, parent:trial.parent});
+      const data = response.data ?? response;
+      if (!data.url || data.ref !== verse.ref) throw new Error(data.error || 'Recording was not published');
+      rememberAuditRecording(verse.ref,data.url);
+      mark(row,verse,'fix',ipa);
+      setStatus('Published the tested recording to the main reader: ' + displayRef(verse));
+      for (const k of cache.current.keys()) if (k.startsWith(verse.ref+'|')) cache.current.delete(k);
+      setTrials(prev => Object.fromEntries(Object.entries(prev).filter(([k])=>!k.startsWith(verse.ref+'|'))));
+    } catch (e) {
+      setStatus(e.response?.data?.error || e.message || 'Could not publish the recording');
+      cache.current.delete(key);
+      setTrials(prev => {const next={...prev};delete next[key];return next;});
+    } finally { setApplying(''); }
   };
 
   const copyFixes = async () => {
@@ -114,7 +159,7 @@ export default function BibleNamePronunciationTester() {
       <div>
         <h2 className="font-serif text-xl font-bold text-foreground">Word Audit</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Listen to the app’s existing verse recordings. Only Try IPA calls Azure Ryan Dragon HD.
+          Listen to the app’s existing verse recordings. Only Try IPA synthesises audio with Azure Ryan Dragon HD. Apply fix to reader publishes that exact tested recording.
           Review every matching verse or pass all; contextual fixes remain separate.
         </p>
       </div>
@@ -132,8 +177,20 @@ export default function BibleNamePronunciationTester() {
             <option value="all">All words</option>
           </select>
         </label>
+        <label className="text-xs">Category
+          <select value={category} onChange={e => changeView(() => {setCategory(e.target.value);setAfter('');setPage(0);})}
+            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            <option value="all">All words</option><option value="names">Bible name inventory</option>
+            <option value="candidates">Possible names (review needed)</option><option value="ordinary">Other words</option>
+            <option value="contextual">Contextual / heteronyms</option><option value="rare">Rare words (1–3 verses)</option>
+            <option value="hyphenated">Hyphenated words</option><option value="custom">Custom word or name list</option>
+          </select>
+        </label>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
+      {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
+        <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+      </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
       <RecordedVersePlayer player={player} />
 
@@ -144,6 +201,7 @@ export default function BibleNamePronunciationTester() {
           const result = verseMark(marks[row.word], verse.ref)?.result;
           const draftKey = row.word + '|' + verse.ref;
           const ipa = drafts[draftKey] ?? verseMark(marks[row.word], verse.ref)?.ipa ?? '';
+          const trialKey = verse.ref + '|' + row.word + '|' + ipa.trim();
           const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
           const isActive = active?.auditWord === row.word && active.ref === verse.ref;
           return (
@@ -162,7 +220,7 @@ export default function BibleNamePronunciationTester() {
                 <button disabled={index + 1 === row.count} onClick={() => navigateVerse(row, index + 1)} className={button}>Next verse</button>
                 <button onClick={() => mark(row, verse, 'pass')} className={button}>Pass this verse</button>
                 <button onClick={() => approveAll(row)} className={button}>Pass all verses</button>
-                <button onClick={() => mark(row, verse, 'fix', ipa.trim())} className={button}>Fix this verse</button>
+                <button onClick={() => applyFix(row, verse, ipa.trim())} disabled={!trials[trialKey] || !!applying} className={button}>{applying === trialKey ? 'Publishing…' : 'Apply fix to reader'}</button>
                 {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} className={button}>Clear verse mark</button>}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -170,6 +228,7 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
+                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready — listen, then apply if correct.</span>}
               </div>
             </div>
           );

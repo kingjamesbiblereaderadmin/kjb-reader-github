@@ -95,7 +95,7 @@ function harness({ continuous = false, effects = false, autoContinue = false, ve
     readStored: (_, fallback) => fallback, writeStored: () => {}, TTS_STORAGE: {},
     publishProgress: () => {}, publishWordMark: () => {},
     localAudioUrlFor: async (reference) => `local:${reference}`, cachedUrl: async () => null,
-    serverAudioUrlFor: async () => null, directAudioUrlFor: async () => null,
+    serverAudioUrlFor: async () => null, directAudioUrlFor: async () => null, auditAudioUrlFor: async () => null,
     createClipBuffer: createBuffer, createPlaybackAudio: playback, watchClipEnd: () => () => {}, createVersePause: makePause,
     completedWordsAt: () => null, speakingWordAt: () => -1, pronunciationRevision: () => '',
     localStorage: { getItem: () => null }, document: { hidden: false, addEventListener() {}, removeEventListener() {} }, navigator: { onLine: true },

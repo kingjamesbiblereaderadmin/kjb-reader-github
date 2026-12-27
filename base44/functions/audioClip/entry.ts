@@ -31,14 +31,31 @@ export default async function (req) {
     return Response.json({ error: 'method_not_allowed' }, { status: 405, headers: CORS_HEADERS });
   }
 
-  const ref = new URL(req.url).searchParams.get('ref') || '';
-  if (!REF.test(ref)) return Response.json({ error: 'bad_ref' }, { status: 400, headers: CORS_HEADERS });
+  const params = new URL(req.url).searchParams;
+  const ref = params.get('ref') || '';
+  const audit = params.get('audit') === '1';
+  if (!audit && !REF.test(ref)) return Response.json({ error: 'bad_ref' }, { status: 400, headers: CORS_HEADERS });
 
   try {
     const base44 = createClientFromRequest(req);
     // The clip table is admin-only to read and this endpoint is public, so it is
     // read with the service role and only the public URL is returned.
     const db = base44.asServiceRole || base44;
+    if (audit) {
+      const clips = {};
+      let cursor = null;
+      for (let page = 0; page < 100; page++) {
+        const res = await db.entities.TtsClip.filter({ref:{$regex:'^[A-Z0-9]{3}:\\d+:\\d+:p999999$'}}, {sort:'-created_date',limit:500,...(cursor ? {cursor} : {})});
+        const items = Array.isArray(res) ? res : res?.items || [];
+        for (const row of items) {
+          const key = String(row.ref).replace(/:p999999$/, '').replace(/^JUD:/,'JDE:');
+          if (!clips[key] && /^https:\/\//.test(row.url || '')) clips[key] = row.url;
+        }
+        cursor = res?.next_cursor;
+        if (!cursor || !items.length) break;
+      }
+      return Response.json({clips},{headers:OK_HEADERS});
+    }
     // Jude's clips are recorded under JUD while the app asks for them as JDE
     // (its own book code), the same mapping the full index applies. Without it
     // this one book had no single-clip answer at all.
@@ -56,7 +73,7 @@ export default async function (req) {
       return (Array.isArray(page) ? page : page?.items || []).filter((row: any) => row?.url);
     };
     let rows = await rowsFor(ref);
-    if (!rows.length && alternate) rows = await rowsFor(alternate);
+    if (alternate) rows = [...rows, ...await rowsFor(alternate)];
 
     let best: any = null;
     let bestScore = -1;

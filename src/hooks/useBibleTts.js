@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_TTS_VOICE, normalizeVoice, readStored, writeStored, TTS_STORAGE } from '@/lib/tts/voices';
 import { publishProgress, publishWordMark } from '@/lib/tts/speaking';
 import { localAudioUrlFor } from '@/lib/tts/localAudio';
-import { cachedUrl, serverAudioUrlFor, directAudioUrlFor } from '@/lib/tts/offlineAudio';
+import { cachedUrl, serverAudioUrlFor, directAudioUrlFor, auditAudioUrlFor } from '@/lib/tts/offlineAudio';
 import createClipBuffer from '@/lib/tts/createClipBuffer';
 import createPlaybackAudio from '@/lib/tts/createPlaybackAudio';
 import watchClipEnd from '@/lib/tts/watchClipEnd';
@@ -158,6 +158,9 @@ async function audioUrlFor(clip, voice) {
   // or the already-generated Base44 audio index. Never synthesize on demand.
   const local = await localAudioUrlFor(clip.ref);
   if (local) return local;
+
+  const audit = await auditAudioUrlFor(clip.ref);
+  if (audit) return audit;
 
   const stored = await cachedUrl(clip.ref);
   if (stored) return stored;

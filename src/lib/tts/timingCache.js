@@ -67,6 +67,6 @@ export async function wordTimingFor(clip, voice, url, bytes) {
   // single timing row for the verse there is no second take to confuse it with,
   // so the row is used as it stands.
   const record = direct || candidates.find((row) => hash && row.audio_hash === hash)
-    || (candidates.length === 1 ? candidates[0] : null);
+    || (candidates.length === 1 && !hash && !url?.startsWith('https:') ? candidates[0] : null);
   return record ? buildWordClock(clip.text, record) : null;
 }
