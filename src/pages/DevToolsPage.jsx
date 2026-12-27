@@ -9,6 +9,7 @@ import ExtensionImagesEditor from '@/components/dev/ExtensionImagesEditor';
 import DevToolErrorBoundary from '@/components/dev/DevToolErrorBoundary';
 import DevToolsSignIn from '@/components/dev/DevToolsSignIn';
 import RecordedVerseTester from '@/components/dev/RecordedVerseTester';
+import BibleNamePronunciationTester from '@/components/dev/BibleNamePronunciationTester';
 
 // NOTE: The page is protected by admin authentication (base44.auth.me() +
 // role === 'admin'). Backend saves also require a real admin session.
@@ -18,6 +19,7 @@ const TABS = [
   { id: 'links', label: 'Extension Links', icon: Puzzle },
   { id: 'images', label: 'Extension Images', icon: Puzzle },
   { id: 'recorded-verses', label: 'Recorded Verse Tester', icon: Volume2 },
+  { id: 'word-audit', label: 'Word Audit', icon: Volume2 },
 ];
 
 export default function DevToolsPage() {
@@ -109,6 +111,7 @@ export default function DevToolsPage() {
         {tab === 'links' && <ExtensionLinksEditor />}
         {tab === 'images' && <ExtensionImagesEditor />}
         {tab === 'recorded-verses' && <RecordedVerseTester />}
+        {tab === 'word-audit' && <BibleNamePronunciationTester />}
       </DevToolErrorBoundary>
     </div>
   );
