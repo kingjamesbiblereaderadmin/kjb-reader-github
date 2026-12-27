@@ -33,6 +33,11 @@
     "timing_error": {
       "type": "string",
       "maxLength": 300
+    },
+    "audit_ipa": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "JSON map of explicitly approved audit IPA overrides for this exact verse recording."
     }
   },
   "required": [
