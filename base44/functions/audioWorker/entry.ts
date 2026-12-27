@@ -485,6 +485,9 @@ async function createRun(db, body) {
     cursor_index: 0,
     total_units: targets.length,
     retry_limit: clampInt(body.retry_limit, 1, 10, RETRY_DEFAULT),
+    // The operator's decision to voice every book lives on the run itself, so
+    // the worker does not need a panel variable to be told the same thing.
+    allow_full_bible: body.allow_full_bible === true,
     message: 'Run created. Press Start to let the worker claim units.',
   });
   return json({ ok: true, run, total_units: targets.length });
@@ -659,7 +662,8 @@ const WORKER_ACTIONS = {
   state: async (db, body) => {
     const run = await getRun(db, body.run_id);
     if (!run) return json({ error: 'run_not_found' }, 404);
-    return json({ state: run.state, cursor_index: run.cursor_index, total_units: run.total_units });
+    return json({ state: run.state, cursor_index: run.cursor_index, total_units: run.total_units,
+      allow_full_bible: run.allow_full_bible === true });
   },
 };
 

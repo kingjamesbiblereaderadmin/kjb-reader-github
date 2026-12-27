@@ -62,6 +62,11 @@
       "type": "integer",
       "default": 3
     },
+    "allow_full_bible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set only when a run covering every book is created deliberately in Dev Tools. The worker refuses a run this large without it."
+    },
     "message": {
       "type": "string",
       "maxLength": 300

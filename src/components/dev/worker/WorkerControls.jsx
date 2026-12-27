@@ -10,6 +10,7 @@ export default function WorkerControls({ data, busy, onCreateRun, onState, onRet
   const [scope, setScope] = useState('chapter');
   const [book, setBook] = useState('GEN');
   const [chapter, setChapter] = useState(1);
+  const [allowFull, setAllowFull] = useState(false);
   const state = run?.state || '';
   const bookRow = BIBLE_BOOKS.find(b => b.abbr === book);
 
@@ -45,10 +46,18 @@ export default function WorkerControls({ data, busy, onCreateRun, onState, onRet
           </label>
         )}
         <button className={button} disabled={busy}
-          onClick={() => onCreateRun({ voice, scope, book, chapter, retry_limit: 3 })}>
+          onClick={() => onCreateRun({ voice, scope, book, chapter, retry_limit: 3,
+            allow_full_bible: scope === 'all' && allowFull })}>
           Create run
         </button>
       </div>
+      {scope === 'all' && (
+        <label className="flex items-start gap-2 text-xs text-muted-foreground">
+          <input type="checkbox" checked={allowFull} onChange={e => setAllowFull(e.target.checked)}
+            className="mt-0.5" />
+          <span>Allow the whole Bible in this run (all 66 books with titles, chapter announcements, stanzas, superscriptions, colophons and closing lines). Without this the worker refuses a run that large.</span>
+        </label>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button className={button} disabled={!run || busy || state === 'running'}
