@@ -8,7 +8,8 @@ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fa
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
 const pendingKey=id=>'kjb-word-audit-pending:'+id;
 const importedKey=id=>'kjb-word-audit-imported:'+id;
-const newEvent=(word,action,payload={})=>({id:crypto.randomUUID(),word,action,...payload});
+const eventId=()=>{try{if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();}catch{}return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);};
+const newEvent=(word,action,payload={})=>({id:eventId(),word,action,...payload});
 const running=new Map();
 
 // A durable local outbox is updated before any asynchronous request. It is

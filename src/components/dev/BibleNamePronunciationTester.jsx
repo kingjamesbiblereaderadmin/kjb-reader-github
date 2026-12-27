@@ -14,7 +14,8 @@ import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHis
 
 const PAGE_SIZE = 20;
 const VIEW='kjb-word-audit-view-v2';
-const readView=()=>{try{return JSON.parse(localStorage.getItem(VIEW))||{...JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}'),legacyPosition:true};}catch{return {};}};
+const dropOldStart=saved=>(saved&&saved.after==='abundantly'?{...saved,after:''}:saved)||{};
+const readView=()=>{try{const saved=JSON.parse(localStorage.getItem(VIEW));return saved?dropOldStart(saved):{...dropOldStart(JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}')),legacyPosition:true};}catch{return {};}};
 const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
 const normalKey = word => word.toLowerCase().replace(/æ/g,'ae').replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
@@ -80,7 +81,7 @@ export default function BibleNamePronunciationTester() {
   const rows = useMemo(() => {
     const start = after.trim().toLowerCase();
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
-    return words.filter(w => matchesCategory(w,category,list) && (!start || w.word.localeCompare(start) > 0) &&
+    return words.filter(w => matchesCategory(w,category,list) && (!start || w.word.localeCompare(start) >= 0) &&
       (show === 'all' || (show === 'fix' ? (counts.get(w.word)?.fixes || 0) > 0 : show === 'passed' ? counts.get(w.word)?.passed === w.count : show === 'partial' ? (counts.get(w.word)?.passed || 0) + (counts.get(w.word)?.fixes || 0) > 0 && (counts.get(w.word)?.remaining ?? w.count) > 0 : (counts.get(w.word)?.remaining ?? w.count) > 0)));
   }, [words, after, show, counts, category, custom]);
 
@@ -189,7 +190,7 @@ export default function BibleNamePronunciationTester() {
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
       {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs">Start after
+        <label className="text-xs">Start at
           <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
