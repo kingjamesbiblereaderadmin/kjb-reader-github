@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildWordList, migrateMarks, markVerse, markOccurrence, passVerse, passAll, verseMark, reviewCounts, fixLines, printedText } from './wordAudit.js';
+import { buildWordList, migrateMarks, markVerse, markOccurrence, passVerse, passAll, verseMark, verseStatus, reviewCounts, fixLines, printedText } from './wordAudit.js';
 const books = [{ abbr: 'GEN', apiName: 'Genesis', shortName: 'Genesis' }, { abbr: 'REV', apiName: 'Revelation', shortName: 'Revelation' }];
 const bible = { Genesis: { 1: Array.from({length: 7}, (_, i) => ({ verse: i+1, text: 'Bow, bow.' })) },
   Revelation: {22: [{ verse: 21, text: 'Bow.' }]} };
@@ -26,6 +26,14 @@ test('one occurrence can pass while another in same verse has a contextual fix',
   assert.deepEqual(reviewCounts(row,mark),{passed:13,fixes:2,remaining:0});
   mark=markOccurrence(mark,row.refs[0],'unmarked');
   assert.deepEqual(reviewCounts(row,mark),{passed:12,fixes:2,remaining:1});
+});
+test('a verse shows Passed only when every occurrence in it has passed',()=>{
+  const ref=row.refs[0].ref;
+  let mark=markOccurrence(undefined,row.refs[0],'pass');
+  assert.equal(verseStatus(row,mark,ref),'1/2 done');
+  assert.equal(verseStatus(row,markOccurrence(mark,row.refs[1],'pass'),ref),'Passed');
+  assert.equal(verseStatus(row,markOccurrence(mark,row.refs[1],'fix','baʊ'),ref),'Fix');
+  assert.equal(verseStatus(row,undefined,ref),'');
 });
 test('legacy verse-wide decisions survive, then granular overrides take precedence',()=>{
  for(const result of ['pass','fix']){
