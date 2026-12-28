@@ -40,7 +40,7 @@ function SavedWord({row,onOpen}){
   const {passed,fixes,remaining}=row.counts;
   return <div className="space-y-2 p-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><h4 className="font-semibold text-sm">{row.word}</h4><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(row.count)} in all</span>{remaining === 0 && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>}</p></div>
+      <div><h4 className="font-semibold text-sm">{row.word}</h4><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(row.count)} in all</span>{remaining === 0 && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">{passed===row.count?'All passed':'All reviewed'}</span>}</p></div>
       <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className={button}>{expanded?'Hide occurrences':'View '+fmt(row.refs.length)+' saved occurrence'+(row.refs.length===1?'':'s')}</button>
     </div>
     {expanded&&<div className="space-y-2 border-t border-border pt-2">
@@ -61,15 +61,15 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
   const max=Math.max(1,Math.ceil(rows.length/WORD_PAGE)),current=Math.min(page,max-1);
   const matched=rows.reduce((sum,r)=>sum+r.refs.length,0);
   return <div className="space-y-4">
-    <div className="audit-filter-card flex flex-wrap items-end gap-3">
-      <label className="min-w-[160px] flex-1 text-xs">Search saved reviews<input className={input} type="search" placeholder="Word, verse reference or IPA" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
-      <label className="text-xs">Category<select className={input} value={scope} onChange={e=>{setScope(e.target.value);setPage(0);}}>{categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+    <div className="audit-filter-card audit-history-filters">
+      <label className="audit-field audit-history-search">Search saved reviews<input className="audit-input" type="search" placeholder="Word, verse reference or IPA" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
+      <label className="audit-field">Category<select className="audit-input" value={scope} onChange={e=>{setScope(e.target.value);setPage(0);}}>{categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
       <AuditCategoryExclusions value={excludedCategories} onChange={value=>{onExclusionsChange(value);setPage(0);}}/>
-      <label className="text-xs">Decision<select className={input} value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="all">All saved</option><option value="pass">Passed</option><option value="fix">Fix saved</option></select></label>
+      <label className="audit-field">Decision<select className="audit-input" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="all">All saved</option><option value="pass">Passed</option><option value="fix">Fix saved</option></select></label>
     </div>
     {(scope!=='all'||excludedCategories.length>0)&&<WordAuditProgress words={scoped} marks={marks} ready={ready} title="Category progress"/>}
     {!ready?<p className="text-sm text-muted-foreground">Loading saved decisions…</p>:<>
-      <p className="text-sm text-muted-foreground">{fmt(rows.length)} matching words · {fmt(matched)} saved occurrences</p>
+      <p className="text-sm text-muted-foreground">{fmt(rows.length)} matching {rows.length===1?'word':'words'} · {fmt(matched)} saved {matched===1?'occurrence':'occurrences'}</p>
       <div className="divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
         {rows.slice(current*WORD_PAGE,(current+1)*WORD_PAGE).map(row=><SavedWord key={row.word+'|'+scope+'|'+filter+'|'+query} row={row} onOpen={onOpen}/>)}
         {!rows.length&&<p className="p-6 text-center text-sm text-muted-foreground">No saved reviews match these filters.</p>}

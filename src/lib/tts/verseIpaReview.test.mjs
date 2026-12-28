@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase,auditWordSearchTerms,matchesAuditWord,auditWordSearchRefs} from './verseIpaReview.js';
+import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase,auditWordSearchTerms,matchesAuditWord,auditWordSearchRefs,selectedAuditUnit} from './verseIpaReview.js';
 import {buildWordList} from './wordAudit.js';
 const books=[{abbr:'PHM',shortName:'Philemon',apiName:'Philemon',name:'The Epistle of Paul to Philemon'}];
 test('verse explorer retains verse, title, chapter, stanza and end-note units independent of word filters',()=>{
@@ -70,7 +70,7 @@ test('preserveth exact search cannot select presidents, even with a reference or
   const terms=auditWordSearchTerms(' Preserveth ');
   assert.deepEqual(terms,['preserveth']);
   assert.deepEqual(rows.filter(row=>matchesAuditWord(row,terms)).map(row=>row.word),['preserveth']);
-  assert.equal(auditWordSearchRefs(rows,terms,true,null),null);
+  assert.deepEqual([...auditWordSearchRefs(rows,terms,true,null)],['JOB:36:6','PSA:31:23']);
   const scope=new Set(rows.flatMap(row=>row.refs.map(v=>v.ref)));
   assert.deepEqual([...auditWordSearchRefs(rows,terms,true,scope)],['JOB:36:6','PSA:31:23']);
   assert.deepEqual([...auditWordSearchRefs(rows,terms,true,new Set(['DAN:6:2']))],[]);
@@ -90,4 +90,23 @@ test('all-units pagination never splits the matching words of one verse into dif
  assert.deepEqual(first.visible.map(c=>c.row.refs[c.index].ref),['PHM:1:1','PHM:1:1','PHM:1:1']);
  assert.deepEqual(second.visible.map(c=>c.row.refs[c.index].ref),['PHM:1:2','PHM:1:2','PHM:1:2']);
  assert.equal(third.visible.length,5);
+});
+
+test('Jude search includes the book heading and Jude 1:1 in canonical order; list all and explicit selection are both available',()=>{
+ const book={abbr:'JDE',apiName:'Jude',shortName:'Jude',name:'The General Epistle of Jude'};
+ const words=buildWordList([book],{Jude:{1:[{verse:1,text:'JUDE, the servant of Jesus Christ'}]}},null,[{ref:'JDE:0:book-full',book:'Jude',chapter:0,verse:0,text:'The General Epistle of Jude'}]);
+ const units=collectAuditUnits(words,[book]);
+ const refs=auditWordSearchRefs(words,['jude'],true);
+ const matches=orderedAuditMatches(units,refs);
+ assert.deepEqual(matches.map(u=>u.ref),['JDE:0:book-full','JDE:1:1']);
+ assert.equal(selectedAuditUnit(matches,''),null);
+ assert.equal(selectedAuditUnit(matches,'JDE:1:1').ref,'JDE:1:1');
+ assert.equal(selectedAuditUnit(matches,'all'),null);
+ const result=readingAuditPage(words.filter(w=>w.word==='jude'),units,{refs,show:'all'});
+ assert.equal(result.total,2);
+ assert.equal(result.visible[1].row.refs[result.visible[1].index].ref,'JDE:1:1');
+ const marked={jude:{occurrences:{'JDE:0:book-full#1':{result:'pass'}}}};
+ const remaining=readingAuditPage(words.filter(w=>w.word==='jude'),units,{refs,marks:marked,show:'unmarked'});
+ assert.equal(remaining.total,1);
+ assert.equal(remaining.visible[0].row.refs[remaining.visible[0].index].ref,'JDE:1:1');
 });

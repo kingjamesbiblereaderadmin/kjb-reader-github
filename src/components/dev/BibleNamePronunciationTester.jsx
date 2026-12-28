@@ -140,10 +140,11 @@ export default function BibleNamePronunciationTester() {
     const phrase=new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
     return multiMode==='phrase'||phrase.size?phrase:sameUnit;
   },[categoryWords,searchTerms,matchWord,referenceRefs,multiMode,find,units]);
-  const readingOrder=sort==='reading'||(sort==='auto'&&sharedRefs!==null);
+  const singleWordBrowse=searchTerms.length===1&&referenceRefs===null&&pickedRef===''&&(sort==='auto'||sort==='az');
+  const readingOrder=sort==='reading'||(sort==='auto'&&sharedRefs!==null&&!singleWordBrowse);
   const effectiveSort=sort==='auto'?'az':sort;
   const matchedUnits=useMemo(()=>orderedAuditMatches(units,sharedRefs),[units,sharedRefs]);
-  const selectedUnit=sharedRefs?selectedAuditUnit(matchedUnits,pickedRef):null;
+  const selectedUnit=sharedRefs&&!singleWordBrowse?selectedAuditUnit(matchedUnits,pickedRef):null;
   const selectedUnitIndex=selectedUnit?matchedUnits.indexOf(selectedUnit):-1;
   const approvalTarget=selectedUnit||player.state.row;
   const approvalPlan=useMemo(()=>planUnitApproval(words,approvalTarget,marks),[words,approvalTarget,marks]);
@@ -241,7 +242,7 @@ export default function BibleNamePronunciationTester() {
     addTemporary(group.key,card);
   };
 
-  const matchingVerses=row=>matchingAuditVerses(row.refs,coordinatedRefs);
+  const matchingVerses=row=>matchingAuditVerses(row.refs,coordinatedRefs,readingOrder&&show!=='all'&&show!=='partial'?v=>{const result=verseMark(marks[row.word],v.ref,v.occurrence)?.result;return show==='unmarked'?!['pass','fix'].includes(result):show==='fix'?result==='fix':show==='passed'?result==='pass':true;}:null);
   const navigateVerse = (row, index) => {
     if (!row.refs[index]) return;
     if(changedVerse(row.refs[resolveIndex(row,null)]?.ref,row.refs[index].ref))closeTemporaryReview();
@@ -369,7 +370,7 @@ export default function BibleNamePronunciationTester() {
   const approveWholeUnit=(advance=false)=>{
     if(!ready||!approvalTarget||!approvalPlan||applying||player.state.trial||player.state.phase==='loading')return;
     if(!recordBatch(approvalPlan.events))return;
-    setStatus('Approved all '+approvalPlan.total+' word occurrences in '+displayRef(approvalTarget)+'; existing fixes retained.');
+    setStatus('Approved '+approvalPlan.total+' word '+(approvalPlan.total===1?'occurrence':'occurrences')+' in '+displayRef(approvalTarget)+'; existing fixes retained.');
     if(advance&&selectedUnit&&selectedUnitIndex+1<matchedUnits.length)moveSharedUnit(selectedUnitIndex+1);
   };
   const approvalDisabled=!ready||!approvalPlan||!!applying||player.state.trial||player.state.phase==='loading';
@@ -410,10 +411,11 @@ export default function BibleNamePronunciationTester() {
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
           <span className="text-base font-semibold text-foreground">{name}</span>
+          {show==='all'&&tally.remaining===0&&<span className={tally.passed===row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===row.count?'All passed':'All reviewed'}</span>}
           {result==='pass'||result==='fix'?<span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
-          {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
+          {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} {row.count===1?'occurrence':'occurrences'} · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {extra&&<button type="button" title="Remove added word" aria-label={'Remove '+name+' from review'} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" onClick={()=>removeTemporary(temporaryScope,temporaryKey)}><X className="h-4 w-4"/></button>}
@@ -435,7 +437,7 @@ export default function BibleNamePronunciationTester() {
       <details className="audit-word-options">
         <summary>More word options</summary>
         <div className="mt-2 space-y-2">
-          <p>{row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
+          <p>{row.count.toLocaleString()} {row.count===1?'occurrence':'occurrences'} in {row.verseCount.toLocaleString()} {row.verseCount===1?'recording':'recordings'}{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5 text-foreground">
             {(rowKey!==anchorKey)&&<button type="button" className={passButton} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
             {!extra&&<button type="button" className={passButton} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
@@ -479,22 +481,29 @@ export default function BibleNamePronunciationTester() {
     const queueWord=gate?active.auditWord:null;
     const currentApproval=approvalTarget?.ref===unit.ref&&approvalPlan;
     const tally=anchor?(counts.get(anchor.row.word)||{passed:0,fixes:0,remaining:anchor.row.count}):null;
-    const summary=anchor&&<span className="text-xs text-muted-foreground tabular-nums">{anchor.row.word} · {anchor.index+1}/{anchor.row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>;
+    const summary=anchor&&<div className="audit-summary"><span className="text-xs text-muted-foreground tabular-nums">{anchor.row.word} · {anchor.index+1}/{anchor.row.count} {anchor.row.count===1?'occurrence':'occurrences'} · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>{show==='all'&&tally.remaining===0&&<span className={tally.passed===anchor.row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===anchor.row.count?'All passed':'All reviewed'}</span>}</div>;
     const ipaJob=ipaJobsByGroup.get(key);
     const queueUnits=anchor&&!anchor.extra&&!selectedUnit?matchingVerses(anchor.row):[];
     const matchIndex=selectedUnit?selectedUnitIndex:matchedUnits.findIndex(v=>v.ref===unit.ref);
-    const unitNavigation=sharedRefs&&matchIndex>=0&&matchedUnits.length>1;
+    const unitNavigation=sharedRefs&&!singleWordBrowse&&matchIndex>=0&&matchedUnits.length>1;
     const navigation=unitNavigation?<div className="audit-player-nav-row">
       <button type="button" className={button+' audit-action-nav'} disabled={matchIndex===0} onClick={()=>moveSharedUnit(matchIndex-1)} title="Previous matching verse or section"><ChevronLeft className="h-4 w-4"/>Previous</button>
       <span className="audit-nav-count">Unit {matchIndex+1} / {matchedUnits.length}</span>
       <button type="button" className={button+' audit-action-nav'} disabled={matchIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(matchIndex+1)} title="Next matching verse or section">Next<ChevronRight className="h-4 w-4"/></button>
     </div>:!readingOrder?cards.map(card=>renderPlayerNavigation(card,cards.filter(c=>!c.extra).length>1)).filter(Boolean):null;
-    const playback=<div className="space-y-3"><div className="flex flex-wrap items-center gap-2">
+    const playback=<div className="space-y-3">
+      {singleWordBrowse&&anchor&&matchedUnits.length>1&&<label className="audit-field audit-jump-field">Jump to matching verse or section
+        <select className="audit-input" value={unit.ref} onChange={e=>{
+          const index=anchor.row.refs.findIndex(v=>v.ref===e.target.value);
+          if(index>=0)navigateVerse(anchor.row,index);
+        }}>{matchingAuditVerses(anchor.row.refs,sharedRefs).map(v=><option key={v.ref} value={v.ref}>{displayRef(v)}</option>)}</select>
+      </label>}
+      <div className="flex flex-wrap items-center gap-2">
       {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={playButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play '+(unit.verse>0?'verse':'section')}</button>}
       {canPlayAllAuditVerses(queueUnits)&&!(isPlaying&&player.queue?.active)&&<button type="button" className={playButton} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length} {queueUnits.every(v=>v.verse>0)?'verses':'recordings'}</button>}
-      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this verse{cards.length>1?' ('+anchor.row.word+')':''}</button>}
-      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={passButton}>{approvalPlan.remaining?'Approve all words':'All words reviewed'}</button>}
-      {currentApproval&&selectedUnit&&<button type="button" className={passButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>Approve all &amp; next</button>}
+      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
+      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={passButton}>{approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all words'):(approvalPlan.total===1?'Word reviewed':'All words reviewed')}</button>}
+      {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={passButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>{approvalPlan.total===1?'Approve & next':'Approve all & next'}</button>}
     </div>{navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-player-navigation">{navigation}</div>}</div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
       playback={isPlaying?null:playback}
@@ -618,12 +627,12 @@ export default function BibleNamePronunciationTester() {
       {status && <p role="status" className="audit-notice">{status}</p>}
       {sharedRefs && <div className="audit-results-toolbar">
         <label className="audit-field flex-1">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
-          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
-            <option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
+          <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value==='browse'?'':e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
+            {searchTerms.length===1&&referenceRefs===null&&<option value="browse">Browse word (previous / next)</option>}<option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
       </div>}
-      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?'matching occurrences':'matching words'}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span></div></div>
+      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?(total===1?'matching occurrence':'matching occurrences'):(total===1?'matching word':'matching words')}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
 
@@ -634,7 +643,7 @@ export default function BibleNamePronunciationTester() {
 
       <div className="audit-pagination">
         <button onClick={() => changeView(() => setPage(current - 1))} disabled={current === 0} className={button}>Previous</button>
-        <span>Page {current + 1} of {pageCount} · {total.toLocaleString()} {readingOrder?'occurrences':'words'}</span>
+        <span>Page {current + 1} of {pageCount} · {total.toLocaleString()} {readingOrder?(total===1?'occurrence':'occurrences'):(total===1?'word':'words')}</span>
         <button onClick={() => changeView(() => setPage(current + 1))} disabled={current >= pageCount - 1} className={button}>Next</button>
       </div>
       </>}

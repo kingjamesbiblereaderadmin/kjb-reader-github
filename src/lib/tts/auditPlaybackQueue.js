@@ -11,8 +11,8 @@ export function nextReviewQueue(queue,event){
 }
 
 // One recording per spoken unit, independent of repeated word occurrences.
-export function matchingAuditVerses(refs,scope=null){
+export function matchingAuditVerses(refs,scope=null,eligible=null){
   const seen=new Set();
-  return refs.filter(row=>row.occurrence===1&&(!scope||scope.has(row.ref))&&!seen.has(row.ref)&&(seen.add(row.ref),true));
+  return refs.filter(row=>(eligible?eligible(row):row.occurrence===1)&&(!scope||scope.has(row.ref))&&!seen.has(row.ref)&&(seen.add(row.ref),true));
 }
 export const canPlayAllAuditVerses=rows=>rows.length>1;
