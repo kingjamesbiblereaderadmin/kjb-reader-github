@@ -17,8 +17,9 @@ import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, no
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
-import {combinedReviewCorrections,combinedRequest,changedVerse} from '@/lib/tts/auditCombinedReview';
+import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
 import {retainPushCards,pushMethod} from '@/lib/tts/auditPushFeedback';
+import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
 import ExtraVerseWordsPicker from '@/components/dev/ExtraVerseWordsPicker';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
@@ -189,6 +190,7 @@ export default function BibleNamePronunciationTester() {
   }
   const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,matchWord,multiMode,temporaryEpoch]);
   const renderCards=retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
+  const reviewGroups=groupReviewCards(renderCards,selectedUnit);
   const pendingCorrections=(unit,preferred=null)=>combinedReviewCorrections(renderCards,unit.ref,drafts,respells,readingModes,preferred);
   const chooseMode=(key,mode)=>setReadingModes(old=>({...old,[key]:mode}));
   const clearEntered=keys=>{setReadingModes(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));setDrafts(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));setRespells(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));};
@@ -376,8 +378,7 @@ export default function BibleNamePronunciationTester() {
     return <div className="space-y-1">
       <div className="flex flex-wrap gap-2">
         <button type="button" className={button} disabled={!ready||!!applying||(player.state.phase==='loading'&&player.state.trial)} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Regenerate '+noun+' with '+pending.length+' correction'+(pending.length===1?'':'s'):'Regenerate '+noun}</button>
-        {trial&&<><button type="button" className={button} onClick={()=>player.play(unit)}>Replay saved recording</button>
-          <button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay regenerated take</button>
+        {trial&&<><button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay regenerated take</button>
           <button type="button" className={button} disabled={!ready||!trial.token||!!applying||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':trial.corrections.length?'Push '+trial.corrections.length+' tested corrections to reader':'Push regenerated '+noun+' to reader'}</button></>}
       </div>
       {trial?.corrections.length>0&&<p className="text-xs text-muted-foreground">Tested together: {trial.corrections.map(c=>c.word+' #'+c.occurrence+' ('+(c.reading.startsWith('direct:')?c.reading.slice(7):c.reading==='original:'?'original spelling':c.reading)+')').join(' · ')}</p>}
@@ -418,6 +419,106 @@ export default function BibleNamePronunciationTester() {
     setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setPickedRef('');setSort('auto');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
+
+  const renderWordEditor=({row,index:orderedIndex,key:rowKey,extra,temporaryScope,temporaryKey}) => {
+          const eligible=!readingOrder&&coordinatedRefs?row.refs.map((v,i)=>coordinatedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
+          const initialIndex = eligible?.[0] ?? 0;
+          const remembered = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
+          const index = orderedIndex??(eligible&&!eligible.includes(remembered)?initialIndex:remembered);
+          const scope=eligible||null;
+          const nextOccurrence=scope?scope[scope.indexOf(index)+1]:index+1<row.count?index+1:undefined;
+          const prevOccurrence=scope?scope[scope.indexOf(index)-1]:index>0?index-1:undefined;
+          const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
+          const prevVerse=readingOrder?-1:row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==row.refs[index].ref&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
+          const verse = row.refs[index];
+          const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
+          const draftKey = row.word + '|' + occurrenceKey(verse);
+          const combinedPending=pendingCorrections(verse).length>1;
+          const feedback=pushFeedback[draftKey]?.scope===feedbackScope?pushFeedback[draftKey]:null;
+          const feedbackFor=method=>feedback?.method===method?feedback:null;
+          const notice=method=><ReaderPushNotice feedback={feedbackFor(method)} onDismiss={()=>dismissPush(draftKey)}/>;
+          const savedReading = verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa || '';
+          const ipa = drafts[draftKey] ?? (savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading);
+          const originalKey=occurrenceKey(verse)+'|'+row.word+'|original:';
+          const respellValue=respells[draftKey] ?? (savedReading.startsWith('direct:')?savedReading.slice(7):'');
+          const directKey=occurrenceKey(verse)+'|'+row.word+'|direct:'+respellValue;
+          const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
+          const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
+          const verseState = verseStatus(row, marks[row.word], verse.ref);
+          const isActive = active?.auditWord === row.word && active.ref === verse.ref && (!readingOrder||active.occurrence===verse.occurrence);
+          return (
+            <div key={rowKey} className="min-w-0 space-y-2 rounded-lg border border-border bg-background p-3" aria-label={row.word+" pronunciation review"}>
+              {extra&&<div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-muted-foreground">Temporary review · this occurrence only</span><button className={button} onClick={()=>removeTemporary(temporaryScope,temporaryKey)}>Remove</button></div>}
+              <p className="text-sm font-semibold text-foreground">
+                {readingOrder||selectedUnit||extra?printedText(verse.text).slice(verse.start,verse.end):row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
+                {tally.remaining === 0
+                  ? <span className="ml-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>
+                  : <span className="font-normal text-muted-foreground"> · {tally.remaining} remaining</span>}
+              </p>
+              <p className="text-xs font-medium text-foreground" aria-live="polite">
+                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount}{(readingOrder||verse.occurrenceCount > 1) && (result === 'pass' ? ' ✓' : result === 'fix' ? ' (fix)' : '')} · overall {index+1}/{row.count}{verseState && ' · ' + verseState}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {!selectedUnit&&!extra&&<button onClick={() => player.playAll(matchingVerses(row))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?matchingVerses(row).length:row.verseCount})</button>}
+                {!readingOrder&&!selectedUnit&&!extra&&<><button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
+                <button disabled={nextOccurrence==null} onClick={() => navigateVerse(row, nextOccurrence)} className={button}>Next occurrence</button>
+                <button disabled={prevVerse<0} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
+                <button disabled={nextVerse<0} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button></>}
+                <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
+                <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
+                {!extra&&<button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>}
+                <div className="flex flex-col gap-1">
+                  <button onClick={() => applyFix(row, verse, ipa.trim(),rowKey)} disabled={!ready || !trials[trialKey]?.token || !!applying || combinedPending} className={button}>{applying === trialKey ? 'Pushing…' : feedbackFor('ipa')?.phase==='success'?'Pushed to reader ✓':'Apply fix to reader'}</button>
+                  {notice('ipa')}
+                </div>
+                {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear occurrence mark</button>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input aria-label={'IPA to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="IPA to try" value={ipa}
+                  onChange={e => {setDrafts(p => ({ ...p, [draftKey]: e.target.value }));chooseMode(draftKey,'ipa');}}
+                  className="w-full max-w-[24rem] min-w-0 rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+                <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[trialKey]?.pendingToken?'Retry IPA timestamps':'Try IPA'}</button>
+                <button onClick={()=>tryIpa(row,verse,'original:')} disabled={player.state.phase==='loading'&&player.state.trial} className={button}>{trials[originalKey]?.pendingToken?'Retry original timestamps':'Try original spelling (no IPA)'}</button>
+                {trials[originalKey]&&<button onClick={()=>player.playTrial(verse,async()=>trials[originalKey])} className={button}>Replay original spelling trial</button>}
+                {(trials[originalKey]||feedbackFor('original'))&&<div className="flex flex-col gap-1"><button onClick={()=>applyFix(row,verse,'original:',rowKey)} disabled={!ready||!trials[originalKey]?.token||!!applying||combinedPending} className={button}>{applying===originalKey?'Pushing…':feedbackFor('original')?.phase==='success'?'Pushed to reader ✓':'Apply original spelling'}</button>{notice('original')}</div>}
+                {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey])} className={button}>Replay trial</button>}
+                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">{trials[trialKey]?.pendingToken?'Audio ready; timestamps pending. Retry IPA timestamps before applying.':'Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.'}</span>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input aria-label={'Respell to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="Respell to try, e.g. mel-KIZ-uh-dek"
+                  value={respellValue}
+                  onChange={e => {setRespells(p => ({ ...p, [draftKey]: e.target.value }));chooseMode(draftKey,'direct');}}
+                  className="w-full max-w-[24rem] min-w-0 rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+                <button onClick={() => tryRespell(row, verse, respellValue)}
+                  disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[directKey]?.pendingToken?'Retry respell timestamps':'Try respell'}</button>
+                <button onClick={() => tryRespell(row, verse, respellValue, false)}
+                  disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Convert to IPA and try</button>
+                {trials[directKey] && <button type="button" onClick={()=>player.playTrial(verse,async()=>trials[directKey])} className={button}>Replay respell</button>}
+                {(trials[directKey]||feedbackFor('respell'))&&<div className="flex flex-col gap-1"><button type="button" onClick={()=>applyFix(row,verse,'direct:'+respellValue,rowKey)} disabled={!ready||!trials[directKey]?.token||!!applying||combinedPending} className={button}>{applying===directKey?'Pushing…':feedbackFor('respell')?.phase==='success'?'Pushed to reader ✓':'Apply respell to reader'}</button>{notice('respell')}</div>}
+                {trials[directKey]?.pendingToken&&<span className="self-center text-xs text-muted-foreground">Audio ready. Retry respell timestamps before applying.</span>}
+                <span className="self-center text-xs text-muted-foreground">Try respell sends the spelling exactly as entered. All trials measure word timestamps for the highlight preview.</span>
+              </div>
+              {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
+              {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
+              {<WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>{setDrafts(p=>({...p,[draftKey]:value}));chooseMode(draftKey,'ipa');}} />}
+            </div>
+          );
+  };
+
+
+  const renderReviewGroup=(group,shared=false)=>{
+    const {unit,cards,key}=group;
+    const anchor=cards.find(c=>!c.extra)||cards[0];
+    const exclusion=renderCards.filter(c=>!c.extra&&c.row.refs[c.index]?.ref===unit.ref).map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index]));
+    return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
+      playback={!shared&&<div className="flex flex-wrap gap-2">
+        <button type="button" onClick={()=>player.play(unit)} className={button}>Play / replay original recording</button>
+        <button type="button" onClick={()=>changeView(()=>{setIpaRef(unit.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button>
+      </div>}
+      picker={extraPicker(unit,key,exclusion)}
+      regeneration={regenerateControls(unit,anchor?.key)}
+      renderEditor={renderWordEditor}/>;
+  };
 
   return (
     <section className="space-y-4">
@@ -515,7 +616,7 @@ export default function BibleNamePronunciationTester() {
             <button className={button} disabled={selectedUnitIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(selectedUnitIndex+1)}>Next matching unit</button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className={button} onClick={()=>player.play(selectedUnit)}>Play selected recording</button>
+            <button className={button} onClick={()=>player.play(selectedUnit)}>Play / replay original recording</button>
             <button className={button} onClick={()=>changeView(()=>{setIpaRef(selectedUnit.ref);setAuditTab('verse-ipa');})}>View verse / section IPA</button>
           </div>
         </>}
@@ -527,104 +628,13 @@ export default function BibleNamePronunciationTester() {
         </div>
         <p className="text-xs text-muted-foreground">{approvalPlan.remaining} of {approvalPlan.total} word occurrences remaining in this {approvalTarget.verse>0?'verse':'section'}. Whole-unit approval includes words outside the search and category filters; prior fixes are kept.</p>
       </div>}
-      {selectedUnit&&regenerateControls(selectedUnit)}
-      {selectedUnit&&extraPicker(selectedUnit,scopeKey(selectedUnit,'shared'),baseCards.map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])))}
+      {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       </RecordedVersePlayer>
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
 
-      <div className="divide-y divide-border rounded-xl border border-border">
-        {renderCards.map(({row,index:orderedIndex,key:rowKey,extra,temporaryScope,temporaryKey}) => {
-          const eligible=!readingOrder&&coordinatedRefs?row.refs.map((v,i)=>coordinatedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
-          const initialIndex = eligible?.[0] ?? 0;
-          const remembered = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
-          const index = orderedIndex??(eligible&&!eligible.includes(remembered)?initialIndex:remembered);
-          const scope=eligible||null;
-          const nextOccurrence=scope?scope[scope.indexOf(index)+1]:index+1<row.count?index+1:undefined;
-          const prevOccurrence=scope?scope[scope.indexOf(index)-1]:index>0?index-1:undefined;
-          const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
-          const prevVerse=readingOrder?-1:row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==row.refs[index].ref&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
-          const verse = row.refs[index];
-          const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
-          const draftKey = row.word + '|' + occurrenceKey(verse);
-          const combinedPending=pendingCorrections(verse).length>1;
-          const feedback=pushFeedback[draftKey]?.scope===feedbackScope?pushFeedback[draftKey]:null;
-          const feedbackFor=method=>feedback?.method===method?feedback:null;
-          const notice=method=><ReaderPushNotice feedback={feedbackFor(method)} onDismiss={()=>dismissPush(draftKey)}/>;
-          const savedReading = verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa || '';
-          const ipa = drafts[draftKey] ?? (savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading);
-          const originalKey=occurrenceKey(verse)+'|'+row.word+'|original:';
-          const respellValue=respells[draftKey] ?? (savedReading.startsWith('direct:')?savedReading.slice(7):'');
-          const directKey=occurrenceKey(verse)+'|'+row.word+'|direct:'+respellValue;
-          const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
-          const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
-          const verseState = verseStatus(row, marks[row.word], verse.ref);
-          const isActive = active?.auditWord === row.word && active.ref === verse.ref && (!readingOrder||active.occurrence===verse.occurrence);
-          return (
-            <div key={rowKey} className={"space-y-2 p-3"+(extra?" bg-secondary/30 border-l-4 border-primary/40":"")}>
-              {extra&&<div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-muted-foreground">Temporary review · this occurrence only</span><button className={button} onClick={()=>removeTemporary(temporaryScope,temporaryKey)}>Remove</button></div>}
-              <p className="text-sm font-semibold text-foreground">
-                {readingOrder||selectedUnit||extra?printedText(verse.text).slice(verse.start,verse.end):row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
-                {tally.remaining === 0
-                  ? <span className="ml-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>
-                  : <span className="font-normal text-muted-foreground"> · {tally.remaining} remaining</span>}
-              </p>
-              <p className="text-xs font-medium text-foreground" aria-live="polite">
-                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount}{(readingOrder||verse.occurrenceCount > 1) && (result === 'pass' ? ' ✓' : result === 'fix' ? ' (fix)' : '')} · overall {index+1}/{row.count}{verseState && ' · ' + verseState}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
-              </p>
-              {!selectedUnit&&<p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>}
-              <div className="flex flex-wrap gap-2">
-                {!selectedUnit&&<><button onClick={() => player.play(verse)} className={button}>Play verse</button>
-                {!extra&&<button onClick={() => player.playAll(matchingVerses(row))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?matchingVerses(row).length:row.verseCount})</button>}
-                <button onClick={()=>changeView(()=>{setIpaRef(verse.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button></>}
-                {!readingOrder&&!selectedUnit&&!extra&&<><button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
-                <button disabled={nextOccurrence==null} onClick={() => navigateVerse(row, nextOccurrence)} className={button}>Next occurrence</button>
-                <button disabled={prevVerse<0} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
-                <button disabled={nextVerse<0} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button></>}
-                <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
-                <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
-                {!extra&&<button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>}
-                <div className="flex flex-col gap-1">
-                  <button onClick={() => applyFix(row, verse, ipa.trim(),rowKey)} disabled={!ready || !trials[trialKey]?.token || !!applying || combinedPending} className={button}>{applying === trialKey ? 'Pushing…' : feedbackFor('ipa')?.phase==='success'?'Pushed to reader ✓':'Apply fix to reader'}</button>
-                  {notice('ipa')}
-                </div>
-                {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear occurrence mark</button>}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <input aria-label={'IPA to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="IPA to try" value={ipa}
-                  onChange={e => {setDrafts(p => ({ ...p, [draftKey]: e.target.value }));chooseMode(draftKey,'ipa');}}
-                  className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
-                <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[trialKey]?.pendingToken?'Retry IPA timestamps':'Try IPA'}</button>
-                <button onClick={()=>tryIpa(row,verse,'original:')} disabled={player.state.phase==='loading'&&player.state.trial} className={button}>{trials[originalKey]?.pendingToken?'Retry original timestamps':'Try original spelling (no IPA)'}</button>
-                {trials[originalKey]&&<button onClick={()=>player.playTrial(verse,async()=>trials[originalKey])} className={button}>Replay original spelling trial</button>}
-                {(trials[originalKey]||feedbackFor('original'))&&<div className="flex flex-col gap-1"><button onClick={()=>applyFix(row,verse,'original:',rowKey)} disabled={!ready||!trials[originalKey]?.token||!!applying||combinedPending} className={button}>{applying===originalKey?'Pushing…':feedbackFor('original')?.phase==='success'?'Pushed to reader ✓':'Apply original spelling'}</button>{notice('original')}</div>}
-                {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey])} className={button}>Replay trial</button>}
-                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">{trials[trialKey]?.pendingToken?'Audio ready; timestamps pending. Retry IPA timestamps before applying.':'Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.'}</span>}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <input aria-label={'Respell to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="Respell to try, e.g. mel-KIZ-uh-dek"
-                  value={respellValue}
-                  onChange={e => {setRespells(p => ({ ...p, [draftKey]: e.target.value }));chooseMode(draftKey,'direct');}}
-                  className="min-w-[15rem] rounded-lg border border-border bg-background px-2 py-1 text-sm" />
-                <button onClick={() => tryRespell(row, verse, respellValue)}
-                  disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[directKey]?.pendingToken?'Retry respell timestamps':'Try respell'}</button>
-                <button onClick={() => tryRespell(row, verse, respellValue, false)}
-                  disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Convert to IPA and try</button>
-                <button type="button" onClick={()=>player.play(verse)} className={button}>Replay original recording</button>
-                {trials[directKey] && <button type="button" onClick={()=>player.playTrial(verse,async()=>trials[directKey])} className={button}>Replay respell</button>}
-                {(trials[directKey]||feedbackFor('respell'))&&<div className="flex flex-col gap-1"><button type="button" onClick={()=>applyFix(row,verse,'direct:'+respellValue,rowKey)} disabled={!ready||!trials[directKey]?.token||!!applying||combinedPending} className={button}>{applying===directKey?'Pushing…':feedbackFor('respell')?.phase==='success'?'Pushed to reader ✓':'Apply respell to reader'}</button>{notice('respell')}</div>}
-                {trials[directKey]?.pendingToken&&<span className="self-center text-xs text-muted-foreground">Audio ready. Retry respell timestamps before applying.</span>}
-                <span className="self-center text-xs text-muted-foreground">Try respell sends the spelling exactly as entered. All trials measure word timestamps for the highlight preview.</span>
-              </div>
-              {combinedPending&&<p className="text-xs text-muted-foreground">Multiple entered corrections in this verse. Try a reading or regenerate the verse, then push the combined take together.</p>}
-              {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
-              {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
-              {(!selectedUnit||extra)&&regenerateControls(verse,rowKey)}
-              {!selectedUnit&&!extra&&extraPicker(verse,scopeKey(verse,rowKey),[row.word+"|"+occurrenceKey(verse)])}
-              {<WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>{setDrafts(p=>({...p,[draftKey]:value}));chooseMode(draftKey,'ipa');}} />}
-            </div>
-          );
-        })}
-        {!renderCards.length && words.length > 0 && <p className="p-6 text-center text-sm text-muted-foreground">No words to show.</p>}
+      <div className="space-y-3">
+        {!selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group))}
+        {!selectedUnit&&!renderCards.length && words.length > 0 && <p className="p-6 text-center text-sm text-muted-foreground">No words to show.</p>}
       </div>
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">

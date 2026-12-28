@@ -22,3 +22,21 @@ export function combinedReviewCorrections(cards,ref,drafts,respells,modes,prefer
 }
 export const combinedRequest=corrections=>corrections.length?{corrections}:{regenerate:true};
 export const changedVerse=(previous,next)=>!!previous&&!!next&&previous!==next;
+
+
+// Temporary editors belong to their original review panel, even if the
+// main word is temporarily hidden by the review-status filter.
+export function groupReviewCards(cards,selectedUnit=null){
+  if(selectedUnit)return [{key:'shared|'+selectedUnit.ref,unit:selectedUnit,cards}];
+  const groups=new Map();
+  for(const card of cards){
+    const unit=card.row.refs[card.index];
+    if(!unit)continue;
+    const key=card.extra?card.temporaryScope:card.key+'|'+unit.ref;
+    if(!groups.has(key))groups.set(key,{key,unit,cards:[]});
+    const group=groups.get(key);
+    if(!card.extra)group.cards.unshift(card);
+    else group.cards.push(card);
+  }
+  return [...groups.values()];
+}

@@ -10,7 +10,7 @@ export default function ExtraVerseWordsPicker({unit,words,marks,exclude=[],picke
   return <div className="space-y-2">
     <div className="flex flex-wrap gap-2">
       <button type="button" className={button} onClick={()=>setOpen(x=>!x)}>{open?'Close word picker':'Review other words in this '+(unit.verse>0?'verse':'section')}</button>
-      {!!picked.length&&<button type="button" className={button} onClick={onClear}>Remove temporary review cards</button>}
+      {!!picked.length&&<button type="button" className={button} onClick={onClear}>Remove temporary words</button>}
     </div>
     {open&&<div className="flex flex-wrap gap-2 items-end">
       <label className="text-xs">Choose another printed occurrence
@@ -19,7 +19,7 @@ export default function ExtraVerseWordsPicker({unit,words,marks,exclude=[],picke
           {options.map(c=>{const v=c.row.refs[c.index],decision=verseMark(marks[c.row.word],v.ref,v.occurrence)?.result;return <option key={c.key} value={c.key}>{c.label}{decision==='fix'?' · Fixed':decision==='pass'?' · Passed':''}</option>;})}
         </select>
       </label>
-      <button type="button" className={button} disabled={!options.some(c=>c.key===choice)} onClick={()=>{const item=options.find(c=>c.key===choice);if(item){onAdd(item);setChoice('');}}}>Add temporary review</button>
+      <button type="button" className={button} disabled={!options.some(c=>c.key===choice)} onClick={()=>{const item=options.find(c=>c.key===choice);if(item){onAdd(item);setChoice('');}}}>Add word to current review</button>
       {!options.length&&<p className="text-xs text-muted-foreground">Every word is already in the current review.</p>}
     </div>}
   </div>;
