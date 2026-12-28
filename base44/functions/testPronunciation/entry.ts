@@ -52,9 +52,11 @@ export default async function(req: Request) {
     const client = createClientFromRequest(req);
     const user = await client.auth.me().catch(()=>null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, action = 'try', audio, timing, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    const combined=corrections!==undefined;
+    if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
-      || typeof word !== 'string' || (regenerate===true?word!=='':!/^[a-z][a-z'-]{0,79}$/i.test(word))
+      || typeof word !== 'string' || (regenerate===true||combined?word!=='':!/^[a-z][a-z'-]{0,79}$/i.test(word))
       || typeof original !== 'boolean' || typeof regenerate !== 'boolean' || typeof ipa !== 'string' || typeof respell !== 'string' || typeof directRespell !== 'string') {
       return Response.json({error:'Invalid verse or IPA'},{status:400});
     }
@@ -63,7 +65,41 @@ export default async function(req: Request) {
     // function the trial and the approval use, so what is heard, what the field
     // shows and what gets published are one reading.
     const typedRespell = respell.trim().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\s\u2010-\u2015-]+/g, '-').replace(/^-|-$/g, '');
-    if (regenerate === true) {
+    const combinedReadings: {word:string,occurrence:number,reading:string}[]=[];
+    if (combined) {
+      if (regenerate || ipa.trim() || respell.trim() || directRespell || original || requestedOccurrence!==undefined) return Response.json({error:'Choose a combined correction without a separate pronunciation method.'},{status:400});
+      const seen=new Set<string>();
+      for(const c of corrections){
+        if(!c||typeof c.word!=='string'|| !/^[a-z][a-z'-]{0,79}$/i.test(c.word))return Response.json({error:'Invalid word in combined corrections.'},{status:400});
+        const target=c.word.toLowerCase(), occurrence=c.occurrence, count=printedCount(text,target);
+        if(!Number.isInteger(occurrence)||occurrence<1||occurrence>count)return Response.json({error:'Select a valid occurrence of '+target+'.'},{status:400});
+        const id=target+'#'+occurrence;
+        if(seen.has(id))return Response.json({error:'Duplicate combined correction for '+id+'.'},{status:400});
+        seen.add(id);
+        const methods=[c.ipa!==undefined,c.directRespell!==undefined,c.respell!==undefined,c.original===true].filter(Boolean);
+        if(methods.length!==1)return Response.json({error:'Choose only one reading for '+target+'.'},{status:400});
+        let reading='';
+        if(c.original===true)reading='original:';
+        else if(c.directRespell!==undefined){
+          if(typeof c.directRespell!=='string'||!c.directRespell.trim()||!/^[A-Za-z0-9 '\u2018\u2019\u02bc\u2010-\u2015-]{1,120}$/u.test(c.directRespell))return Response.json({error:'Invalid direct respelling for '+target+'.'},{status:400});
+          reading='direct:'+c.directRespell;
+        }else{
+          if(c.respell!==undefined){
+            if(typeof c.respell!=='string')return Response.json({error:'Invalid respelling.'},{status:400});
+            const spelling=c.respell.trim().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\s\u2010-\u2015-]+/g,'-').replace(/^-|-$/g,'');
+            if(!/^[A-Za-z][A-Za-z'-]{0,79}$/.test(spelling))return Response.json({error:'Invalid respelling for '+target+'.'},{status:400});
+            reading=respellToIpa(spelling);
+          }else{
+            if(typeof c.ipa!=='string')return Response.json({error:'Invalid IPA.'},{status:400});
+            reading=c.ipa.trim().replace(/^\/([^/]+)\/$/,'$1').replace(/^\[([^\]]+)\]$/,'$1').trim().normalize('NFC');
+          }
+          if(!/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(reading))return Response.json({error:'Invalid IPA for '+target+'.'},{status:400});
+        }
+        combinedReadings.push({word:target,occurrence,reading});
+      }
+      combinedReadings.sort((a,b)=>a.word.localeCompare(b.word)||a.occurrence-b.occurrence);
+      ipa='combined:'+JSON.stringify(combinedReadings);
+    } else if (regenerate === true) {
       if (ipa.trim() || respell.trim() || directRespell || original || requestedOccurrence!==undefined) return Response.json({error:'Regenerate the verse without selecting a new word reading.'},{status:400});
       ipa='regenerate:';
     } else if (original === true) {
@@ -78,13 +114,13 @@ export default async function(req: Request) {
       ipa = respellToIpa(typedRespell);
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
-    if (!regenerate && !directRespell && !original) ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
-    if (!regenerate && !directRespell && original!==true && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
+    if (!combined && !regenerate && !directRespell && !original) ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
+    if (!combined && !regenerate && !directRespell && original!==true && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
       return Response.json({error:'Enter valid IPA (up to 120 characters). Surrounding slashes or brackets are accepted.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
-    const occurrence=regenerate?0:(requestedOccurrence===undefined&&count===1?1:requestedOccurrence);
-    if(!regenerate&&(!Number.isInteger(occurrence)||occurrence<1||occurrence>count))return Response.json({error:'Select a valid individual occurrence before trying IPA.'},{status:400});
+    const occurrence=regenerate||combined?0:(requestedOccurrence===undefined&&count===1?1:requestedOccurrence);
+    if(!combined&&!regenerate&&(!Number.isInteger(occurrence)||occurrence<1||occurrence>count))return Response.json({error:'Select a valid individual occurrence before trying IPA.'},{status:400});
     const key = secrets.get('Azure');
     if (!key) return Response.json({error:'Configure the Azure backend secret first'},{status:503});
     const db = client.asServiceRole;
@@ -93,12 +129,13 @@ export default async function(req: Request) {
     const overrides = { ...(previous?.audit_ipa ? JSON.parse(previous.audit_ipa) : {}) };
     // Full-unit revoicing preserves all existing word-specific decisions. The
     // signed proof below uses a distinct regeneration marker, not a fake word.
-    if(!regenerate)overrides[targetWord+'#'+occurrence]=ipa;
+    if(combined){for(const c of combinedReadings)overrides[c.word+'#'+c.occurrence]=c.reading;}
+    else if(!regenerate)overrides[targetWord+'#'+occurrence]=ipa;
     // A throttled aligner must not discard a paid synthesis. This pending
     // proof binds the exact bytes and pronunciation to this admin, verse
     // and parent revision. Retrying alignment cannot publish audio.
     const finishTiming = async (encoded, bytes, digest, ssml = '') => {
-      const responseFields = {audio:encoded,ssml,ipa:directRespell||original||regenerate?'':ipa,regenerate:regenerate===true,original:original===true,directRespell:directRespell||undefined,parent:previousHash};
+      const responseFields = {audio:encoded,ssml,ipa:directRespell||original||regenerate||combined?'':ipa,corrections:combined?combinedReadings:undefined,regenerate:regenerate===true,original:original===true,directRespell:directRespell||undefined,parent:previousHash};
       let measured;
       try {
         measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer);
