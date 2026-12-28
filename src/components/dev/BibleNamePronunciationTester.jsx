@@ -328,7 +328,7 @@ export default function BibleNamePronunciationTester() {
     if(wasPlaying)player.play(unit);else player.stop();
   };
   const continueQueue=approve=>{
-    if(!player.queue?.awaitingReview||!active?.auditWord||applying||approve&&!ready)return;
+    if(!player.queue?.awaitingReview||!active?.auditWord||applying||approve&&(!ready||player.queue.unavailable))return;
     if(approve){
       const row=words.find(w=>w.word===active.auditWord);
       if(!row||!record(row.word,'versePass',{verse:{ref:active.ref,book:active.book,chapter:active.chapter,verse:active.verse}}))return;
@@ -404,7 +404,7 @@ export default function BibleNamePronunciationTester() {
           <option value="direct">Respell</option><option value="ipa">IPA</option><option value="convert">Respell → IPA</option><option value="original">Original spelling</option>
         </select>
         {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="min-w-[8rem] flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
-        <button type="button" className={button} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
+        <button type="button" className={button} title="Pass this occurrence only" aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
       <details className="text-xs text-muted-foreground">
@@ -413,7 +413,7 @@ export default function BibleNamePronunciationTester() {
           <p>{tally.passed} passed · {tally.fixes} fixed · {tally.remaining} remaining · {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · occurrence {index+1}/{row.count}{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount===1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
-            <button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this verse</button>
+            {(extra||selectedUnit&&renderCards[0]?.key!==rowKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
             {!extra&&<button type="button" className={button} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
           </div>
@@ -433,6 +433,7 @@ export default function BibleNamePronunciationTester() {
     const playback=<div className="flex flex-wrap items-center gap-2">
       {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={button+' inline-flex items-center gap-1'}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play current '+(unit.verse>0?'verse':'section')}</button>}
       {!selectedUnit&&anchor&&!anchor.extra&&!(isPlaying&&player.queue?.active)&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(anchor.row))}>Play all verses</button>}
+      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={button} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this verse{cards.length>1?' ('+anchor.row.word+')':''}</button>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={button}>{approvalPlan.remaining?'Approve all words':'All words reviewed'}</button>}
       {currentApproval&&selectedUnit&&<button type="button" className={button} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>Approve all &amp; next</button>}
     </div>;
@@ -442,9 +443,9 @@ export default function BibleNamePronunciationTester() {
         ref:unit.ref,candidates:playerReviewCandidates,existingKeys,onAdd:card=>addReviewWord(group,card)
       }}>
         {gate&&<div className="space-y-1 rounded-md bg-muted p-2" role="status">
-          <p className="text-xs font-medium">Review {queueWord} in this verse before continuing.</p>
+          <p className="text-xs font-medium">{player.queue.unavailable?'Recording unavailable. Continue without approval.':'Review '+queueWord+' in this verse before continuing.'}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={!ready||!!applying} className={button+' bg-primary text-primary-foreground'} onClick={()=>continueQueue(true)}>Approve {queueWord} &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
+            <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={button+' bg-primary text-primary-foreground'} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
           </div>
         </div>}

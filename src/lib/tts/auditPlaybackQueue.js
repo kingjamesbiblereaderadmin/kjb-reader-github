@@ -3,7 +3,7 @@
 export function nextReviewQueue(queue,event){
   if(!queue)return null;
   if(queue.reviewGate){
-    if(event==='ended')return queue.awaitingReview?null:{type:'waiting'};
+    if(event==='ended'||event==='unavailable')return queue.awaitingReview?null:{type:'waiting',...(event==='unavailable'?{unavailable:true}:{})};
     if(event!=='reviewed'||!queue.awaitingReview)return null;
   }else if(event!=='ended'&&event!=='next')return null;
   const index=queue.index+1;

@@ -19,3 +19,9 @@ test('ordinary recorded-verse player queues still advance automatically',()=>{
  assert.deepEqual(nextReviewQueue(queue,'next'),{type:'advance',index:1});
  assert.deepEqual(nextReviewQueue({...queue,index:1},'ended'),{type:'complete'});
 });
+
+test('missing audio waits for an explicit skip instead of stalling or auto-advancing',()=>{
+ const queue={rows:['a','b'],index:0,reviewGate:true,awaitingReview:false};
+ assert.deepEqual(nextReviewQueue(queue,'unavailable'),{type:'waiting',unavailable:true});
+ assert.deepEqual(nextReviewQueue({...queue,awaitingReview:true,unavailable:true},'reviewed'),{type:'advance',index:1});
+});

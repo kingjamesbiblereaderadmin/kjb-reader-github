@@ -53,6 +53,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
   };
 
   const playRecording = async row => {
+    if(sequence.current?.unavailable){const current=sequence.current;current.awaitingReview=false;current.unavailable=false;setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:current.reviewGate,awaitingReview:false});}
     clear();
     const id = generation.current;
     const request = new AbortController();
@@ -69,6 +70,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
         setState({ phase: 'error', row, message: fromGithub
           ? 'No recording for this verse in the GitHub audio-data export. No audio was generated.'
           : 'No saved recording for this verse. No audio was generated.' });
+        advance('unavailable');
         return;
       }
       const audio = await findAudio(id,row);
@@ -97,8 +99,11 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
           message: error?.name === 'NotAllowedError' ? 'Recording ready. Press play in the audio controls.' : 'Could not start playback. Try the audio controls or select the verse again.' }));
       }
     } catch (error) {
-      if (generation.current === id) setState({ phase: 'error', row,
-        message: error?.name === 'AbortError' ? 'Recording lookup timed out. Please try again.' : error?.message || 'Recording lookup failed.' });
+      if (generation.current === id) {
+        setState({ phase: 'error', row,
+          message: error?.name === 'AbortError' ? 'Recording lookup timed out. Please try again.' : error?.message || 'Recording lookup failed.' });
+        advance('unavailable');
+      }
     } finally {
       clearTimeout(timeLimit);
       if (generation.current === id) pending.current = null;
@@ -157,8 +162,8 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     const result=nextReviewQueue(current,event);
     if(!result)return;
     if(result.type==='waiting'){
-      current.awaitingReview=true;
-      setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:true,awaitingReview:true});
+      current.awaitingReview=true;current.unavailable=!!result.unavailable;
+      setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:true,awaitingReview:true,unavailable:current.unavailable});
       return;
     }
     if(result.type==='complete'){
@@ -166,7 +171,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       setQueue({index:current.index,total:current.rows.length,active:false,reviewGate:current.reviewGate,awaitingReview:false});
       return;
     }
-    current.index=result.index;current.awaitingReview=false;
+    current.index=result.index;current.awaitingReview=false;current.unavailable=false;
     setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:current.reviewGate,awaitingReview:false});
     return playRecording(current.rows[current.index]);
   };

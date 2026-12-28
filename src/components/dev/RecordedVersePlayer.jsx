@@ -34,8 +34,13 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
   const bySpan=useMemo(()=>new Map((options?.candidates||[]).map(c=>{
     const v=c.row.refs[c.index];return [v.start+':'+v.end,c];
   })),[options?.candidates]);
+  const verseDisplay=row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=>{
+        const candidate=bySpan.get(part.start+':'+part.end),chosen=candidate&&options?.existingKeys.has(candidate.key);
+        return <React.Fragment key={i}>{part.before}<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span></React.Fragment>;
+      })}{parts.tail}</p>;
   return (
     <section className={inline?"min-w-0 space-y-2":"rounded-xl border border-border bg-secondary/40 p-4 space-y-3"}>
+      {inline&&verseDisplay}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-medium text-sm text-foreground">
@@ -59,10 +64,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
           </button>
         </div>
       </div>
-      {row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=>{
-        const candidate=bySpan.get(part.start+':'+part.end),chosen=candidate&&options?.existingKeys.has(candidate.key);
-        return <React.Fragment key={i}>{part.before}<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span></React.Fragment>;
-      })}{parts.tail}</p>}
+      {!inline&&verseDisplay}
       {isCurrent && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?(inline?'Measured word highlighting':'Measured highlighting · numbers or compounds recognised together share one measured span'):(inline?'Measured word highlighting':'Measured word highlighting · listen and check synchronisation')):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} data-audit-audio-key={state.row?[state.row.ref,state.row.auditWord||'',state.row.occurrence||''].join('|'):undefined} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
