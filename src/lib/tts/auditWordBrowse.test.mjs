@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {resolveAuditWordPosition,auditWordNeighbours} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
- assert.equal(resolveAuditWordPosition(rows('city','citizen','clay'),{word:'city',index:0}),0);
- assert.equal(resolveAuditWordPosition(rows('citizen','clay'),{word:'city',index:0}),0);
- assert.equal(resolveAuditWordPosition(rows('city','clay'),{word:'citizen',index:1}),1);
- assert.deepEqual(auditWordNeighbours(rows('citizen','clay'),{word:'city',index:0}),{index:0,present:false,previous:-1,next:0});
+ assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
+ assert.equal(resolveAuditWordPosition(rows('civil','clay'),{word:'city',index:0}),0);
+ assert.equal(resolveAuditWordPosition(rows('city','clay'),{word:'civil',index:1}),1);
+ assert.deepEqual(auditWordNeighbours(rows('civil','clay'),{word:'city',index:0}),{index:0,present:false,previous:-1,next:0});
 });
 test('previous/next word can cross pages and a completed last word never wraps to the beginning',()=>{
  const list=rows(...Array.from({length:40},(_,i)=>'word'+String(i).padStart(2,'0')));

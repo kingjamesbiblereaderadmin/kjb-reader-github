@@ -441,12 +441,12 @@ export default function BibleNamePronunciationTester() {
   };
   const approvalDisabled=!ready||!approvalPlan||!!applying||player.state.trial||player.state.phase==='loading';
   const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,excludedCategories,customList),[excludedCategories,customList]);
-  const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setPage(0);});
+  const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setWordCursor({word:'',index:0});setPage(0);});
   const openSavedVerse=(word,ref,occurrence)=>changeView(()=>{
     const row=words.find(w=>w.word===word);
     const index=row?.refs.findIndex(v=>v.ref===ref&&v.occurrence===occurrence);
     if(index==null||index<0)return;
-    setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setPickedRef('');setSort('auto');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
+    setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setPickedRef('');setSort('auto');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
@@ -565,7 +565,7 @@ export default function BibleNamePronunciationTester() {
       <span className="audit-count-chip audit-count-left">{tally.remaining} left</span>
       {show==='all'&&tally.remaining===0&&<span className={tally.passed===anchor.row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===anchor.row.count?'All passed':'All reviewed'}</span>}
     </div>;
-    const referenceOptions=singleWordBrowse&&anchor?matchingVerses(anchor.row):[];
+    const referenceOptions=(singleWordBrowse||wordByWord)&&anchor?matchingVerses(anchor.row):[];
     const referenceSelector=referenceOptions.length>1?<span className="audit-reference-picker">
       <span aria-hidden="true">{displayRef(unit)}</span><ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true"/>
       <select className="audit-reference-select" aria-label="Jump to matching verse or section" title={'Current reference: '+displayRef(unit)+' — jump to another match'} value={unit.ref} onChange={e=>{
@@ -623,15 +623,15 @@ export default function BibleNamePronunciationTester() {
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
       {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="audit-filter-card">
-        <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
+        <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
 <button onClick={copyFixes} className={button}><Copy className="h-3.5 w-3.5"/>Copy Fix list</button></div></div>
         <div className="audit-search-grid">
         <label className="audit-field">Word or phrase
-          <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setPickedRef('');setPage(0); })}
+          <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0); })}
             placeholder="e.g. preserveth or Paul, Titus" type="search" className="audit-input" />
         </label>
         <label className="audit-field">Bible reference
-          <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="audit-input" />
+          <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="audit-input" />
         </label>
         </div>
         <div className="audit-word-start">
@@ -648,10 +648,10 @@ export default function BibleNamePronunciationTester() {
         </div>
         <div className="audit-inline-filters">
         <label className="audit-check">
-          <input type="checkbox" checked={matchWord} onChange={e=>changeView(()=>{setMatchWord(e.target.checked);setPickedRef('');setPage(0);})} /> Whole word
+          <input type="checkbox" checked={matchWord} onChange={e=>changeView(()=>{setMatchWord(e.target.checked);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} /> Whole word
         </label>
         {searchTerms.length>1&&<label className="audit-field">Multiple-word matching
-          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="audit-input">
+          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} className="audit-input">
             <option value="auto">Automatic (phrase or comma-separated words)</option>
             <option value="phrase">Exact phrase</option>
             <option value="any">Words in the same unit (any order)</option>
@@ -660,7 +660,7 @@ export default function BibleNamePronunciationTester() {
         </div>
         <div className="audit-filter-grid">
         <label className="audit-field">Show
-          <select value={show} onChange={e => changeView(() => { setShow(e.target.value); setPage(0); })}
+          <select value={show} onChange={e => changeView(() => { setShow(e.target.value);setWordCursor({word:'',index:0}); setPage(0); })}
             className="audit-input">
             <option value="unmarked">Not fully reviewed</option>
             <option value="fix">Marked Fix</option>
@@ -670,7 +670,7 @@ export default function BibleNamePronunciationTester() {
           </select>
         </label>
         <label className="audit-field">Category
-          <select value={category} onChange={e => changeView(() => {setCategory(e.target.value);setAfter('');setPage(0);})}
+          <select value={category} onChange={e => changeView(() => {setCategory(e.target.value);setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setPage(0);})}
             className="audit-input">
             {categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
@@ -681,15 +681,15 @@ export default function BibleNamePronunciationTester() {
           <summary><SlidersHorizontal className="h-4 w-4"/> More filters</summary>
           <div className="audit-filter-grid">
         <label className="audit-field">Spoken section
-          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="audit-input">
+          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="audit-input">
             {AUDIT_SECTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <label className="audit-field">Search section text
-          <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="audit-input" />
+          <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="audit-input" />
         </label>
         <label className="audit-field">Sort
-          <select value={sort} onChange={e => changeView(() => { setSort(e.target.value); setPage(0); })}
+          <select value={sort} onChange={e => changeView(() => { setSort(e.target.value);setWordCursor({word:'',index:0}); setPage(0); })}
             className="audit-input">
             <option value="auto">Automatic (reading order for matching units)</option>
             <option value="reading">Reading order (every occurrence)</option>
@@ -703,7 +703,7 @@ export default function BibleNamePronunciationTester() {
       </div>
       {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.{show==='unmarked'&&' Passed or fixed occurrences are hidden; choose Show → All words to include them.'}{!total&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
       {category === 'custom' && <label className="audit-field audit-filter-card">Names or words (one per line, or separated by commas)
-        <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setPickedRef('');setPage(0);})} rows={4} className="audit-input" />
+        <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} rows={4} className="audit-input" />
       </label>}
       <div className="audit-ipa-queue">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -717,7 +717,7 @@ export default function BibleNamePronunciationTester() {
       {status && <p role="status" className="audit-notice">{status}</p>}
       {filteredRefs&&matchedUnits.length>0&&<div className="audit-results-toolbar">
         <label className="audit-field flex-1">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
-          <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value==='browse'?'':e.target.value);if(e.target.value==='browse')setSort('auto');setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
+          <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value==='browse'?'':e.target.value);setWordCursor({word:'',index:0});if(e.target.value==='browse')setSort('auto');setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
             {searchTerms.length===1&&referenceRefs===null&&<option value="browse">{browseReference?displayRef(browseReference)+' — browse word':'Browse word (previous / next)'}</option>}<option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
