@@ -50,15 +50,18 @@ async function pcm16k(bytes){
 }
 
 const recordings=new Map();
-export async function detectStoredIpa(verse,word,notify=()=>{},signal){
+export async function loadStoredIpaEvidence(verse,word,notify=()=>{},signal){
   notify('Finding saved recording…');
   const recording=await lookupRecordedVerse(verse.ref,{buildUrl:clipUrl,signal});
   if(!recording)throw new Error('No stored recording. Nothing was synthesised.');
   if(signal?.aborted)throw new Error('Detection cancelled.');
-  const response=await base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,occurrence:verse.occurrence||1,text:verse.text,recordingRef:recording.ref,url:recording.url});
+  const response=await base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,occurrence:verse.occurrence||1,text:verse.text,recordingRef:recording.ref,url:recording.url,...(!word?{mode:'verse'}:{})});
   const evidence=response.data??response;
   if(evidence.error)throw new Error(evidence.error);
   if(signal?.aborted)throw new Error('Detection cancelled.');
+  return {evidence,recording};
+}
+export async function recognizeStoredIpa(recording,notify=()=>{},signal){
   let result=recordings.get(recording.url);
   if(!result){
     notify('Downloading saved MP3…');
@@ -73,5 +76,9 @@ export async function detectStoredIpa(verse,word,notify=()=>{},signal){
     if(recordings.size>=10)recordings.delete(recordings.keys().next().value);
     recordings.set(recording.url,result);
   }
-  return {...result,evidence,recording};
+  return result;
+}
+export async function detectStoredIpa(verse,word,notify=()=>{},signal){
+  const {recording,evidence}=await loadStoredIpaEvidence(verse,word,notify,signal);
+  return {...await recognizeStoredIpa(recording,notify,signal),evidence,recording};
 }
