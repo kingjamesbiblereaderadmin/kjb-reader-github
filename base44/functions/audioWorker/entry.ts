@@ -202,8 +202,14 @@ async function claimJobs(db, body) {
     cursor = Math.min(cursor + slice.length, targets.length);
     await db.entities.WorkerRun.update(run.id, { cursor_index: cursor, heartbeat: nowIso() });
   }
+  // With presign, each unit carries a day-long upload link, so the worker puts
+  // the MP3 straight into R2 and never needs the R2 keys or an upload call.
+  const out = await Promise.all(jobs.map(async (job) => ({
+    ...publicJob(job), ...(body.presign ? await presignPut(run, job) : {}),
+  })));
   return json({ state: run.state, audio: AUDIO_SPEC, voice: run.voice, cursor_index: cursor,
-    total_units: run.total_units || targets.length, jobs: jobs.map(publicJob) });
+    total_units: run.total_units || targets.length, allow_full_bible: run.allow_full_bible === true,
+    jobs: out });
 }
 
 async function renewLeases(db, body) {
@@ -246,6 +252,26 @@ async function putR2(key, bytes) {
     console.error('R2 upload failed', error.message);
   }
   return '';
+}
+
+const audioKey = (run, job) => `worker/${run.id}/kjb-voice-${String(job.ref).replace(/[^A-Za-z0-9]+/g, '-')}.mp3`;
+
+async function presignPut(run, job) {
+  const r2 = r2Store();
+  if (!r2) return {};
+  const key = audioKey(run, job);
+  const url = new URL(r2.url(key));
+  url.searchParams.set('X-Amz-Expires', '86400');
+  const signed = await r2.aws.sign(url.toString(), { method: 'PUT', aws: { signQuery: true } });
+  return { audio_key: key, put_url: signed.url };
+}
+
+// True only if R2 really holds an object of the size the worker says it sent.
+async function storedInR2(key, bytes) {
+  const r2 = r2Store();
+  if (!r2) return false;
+  const res = await r2.aws.fetch(r2.url(key), { method: 'HEAD' });
+  return res.ok && Number(res.headers.get('content-length')) === bytes;
 }
 
 // Admin only: a one-hour link for listening to a recording held in R2.
@@ -357,6 +383,31 @@ function validateWords(raw, duration) {
   return '';
 }
 
+function cleanWords(raw) {
+  return raw.map((word) => ({
+    text: String(word.text).slice(0, 100),
+    start: Math.round(Number(word.start) * 1000) / 1000,
+    end: Math.round(Number(word.end) * 1000) / 1000,
+  }));
+}
+
+function reviewFields(results, phoneticRows, uncertainty) {
+  const cleaned = (Array.isArray(results) ? results : []).slice(0, MAX_RESULTS).map((row) => ({
+    word: String(row.word || '').slice(0, 100),
+    occurrence: Number(row.occurrence) || 1,
+    result: row.result === 'mismatch' ? 'mismatch' : 'match',
+    confidence: Number(row.confidence) || 0,
+    note: String(row.note || '').slice(0, 200),
+  }));
+  const phonetic = Array.isArray(phoneticRows) ? phoneticRows.slice(0, MAX_RESULTS) : [];
+  const payload = { occurrences: cleaned, phonetic, uncertainty: String(uncertainty || '').slice(0, 500) };
+  return {
+    checked: cleaned.length,
+    mismatches: cleaned.filter((item) => item.result === 'mismatch').length,
+    results_json: JSON.stringify(payload).slice(0, 100000),
+  };
+}
+
 async function saveTiming(db, body) {
   const job = await findJob(db, body.run_id, body.ref);
   if (!job) return json({ error: 'job_not_found' }, 404);
@@ -365,11 +416,7 @@ async function saveTiming(db, body) {
   if (!(duration > 0)) return json({ error: 'duration_required' }, 400);
   const error = validateWords(body.words, duration);
   if (error) return json({ error }, 400);
-  const words = body.words.map((word) => ({
-    text: String(word.text).slice(0, 100),
-    start: Math.round(Number(word.start) * 1000) / 1000,
-    end: Math.round(Number(word.end) * 1000) / 1000,
-  }));
+  const words = cleanWords(body.words);
   const row = {
     run_id: job.run_id,
     ref: job.ref,
@@ -392,22 +439,11 @@ async function saveVerification(db, body) {
   if (!job) return json({ error: 'job_not_found' }, 404);
   const occurrences = Array.isArray(body.results) ? body.results : [];
   if (occurrences.length > MAX_RESULTS) return json({ error: 'too_many_results' }, 400);
-  const phonetic = Array.isArray(body.phonetic) ? body.phonetic.slice(0, MAX_RESULTS) : [];
-  const cleaned = occurrences.map((row) => ({
-    word: String(row.word || '').slice(0, 100),
-    occurrence: Number(row.occurrence) || 1,
-    result: row.result === 'mismatch' ? 'mismatch' : 'match',
-    confidence: Number(row.confidence) || 0,
-    note: String(row.note || '').slice(0, 200),
-  }));
-  const payload = { occurrences: cleaned, phonetic, uncertainty: String(body.uncertainty || '').slice(0, 500) };
   const row = {
     run_id: job.run_id,
     ref: job.ref,
     voice: job.voice,
-    checked: cleaned.length,
-    mismatches: cleaned.filter((item) => item.result === 'mismatch').length,
-    results_json: JSON.stringify(payload).slice(0, 100000),
+    ...reviewFields(occurrences, body.phonetic, body.uncertainty),
   };
   const existing = await db.entities.WorkerWordReview.filter({ run_id: job.run_id, ref: job.ref }, { limit: 1 });
   const saved = existing.items?.[0]
@@ -476,6 +512,99 @@ async function saveCheckpoint(db, body) {
     ? await db.entities.WorkerCheckpoint.update(existing.items[0].id, row)
     : await db.entities.WorkerCheckpoint.create(row);
   return json({ ok: true, id: saved.id, cursor_index: row.cursor_index, updated: row.updated });
+}
+
+// One row per unit: update the ones that exist, create the rest, so a repeated
+// commit changes nothing.
+async function upsertByRef(entity, runId, rows) {
+  if (!rows.length) return;
+  const { items } = await entity.filter({ run_id: runId, ref: { $in: rows.map((row) => row.ref) } },
+    { limit: 200 });
+  const ids = new Map((items || []).map((row) => [row.ref, row.id]));
+  const updates = rows.filter((row) => ids.has(row.ref)).map((row) => ({ ...row, id: ids.get(row.ref) }));
+  const creates = rows.filter((row) => !ids.has(row.ref));
+  if (updates.length) await entity.bulkUpdate(updates);
+  if (creates.length) await entity.bulkCreate(creates);
+}
+
+// A whole batch reported in one call, which is what keeps a run's function
+// invocations (and so its credits) low.
+async function commitBatch(db, body) {
+  const run = await getRun(db, body.run_id);
+  if (!run) return json({ error: 'run_not_found' }, 404);
+  const results = (Array.isArray(body.results) ? body.results : []).slice(0, MAX_CLAIM);
+  if (!results.length) return json({ error: 'results_required' }, 400);
+  const { items } = await db.entities.WorkerJob.filter(
+    { run_id: run.id, ref: { $in: results.map((r) => String(r.ref)) } }, { limit: results.length });
+  const jobs = new Map((items || []).map((job) => [job.ref, job]));
+  const limit = run.retry_limit || RETRY_DEFAULT;
+  const patches = [], transcripts = [], timings = [], reviews = [], rejected = [];
+  const added = { audio_done: 0, uploaded: 0, transcribed: 0, aligned: 0, verified: 0 };
+  let lastRef = '';
+
+  for (const result of results) {
+    const job = jobs.get(String(result.ref));
+    if (!job) continue;
+    let problem = result.error ? String(result.error) : '';
+    const sha256 = String(result.sha256 || '').toLowerCase();
+    const bytes = Number(result.bytes);
+    const duration = Number(result.duration);
+    let audioUri = '';
+    if (!problem) {
+      if (!/^[a-f0-9]{64}$/.test(sha256) || !(duration > 0)) problem = 'bad_audio_details';
+      else if (result.stored) {
+        // Sent through the upload action, which already recorded it.
+        if (job.sha256 === sha256 && job.audio_uri) audioUri = job.audio_uri;
+      } else if (await storedInR2(audioKey(run, job), bytes)) {
+        audioUri = 'r2:' + audioKey(run, job);
+      }
+      if (!problem && !audioUri) problem = 'audio_not_stored';
+    }
+    if (!problem) problem = validateWords(result.words, duration);
+    if (problem) {
+      if (job.status === 'done') continue;
+      const attempts = (job.attempts || 1) + 1;
+      patches.push({ id: job.id, attempts, status: attempts > limit ? 'failed' : 'pending',
+        error: problem.slice(0, 500) });
+      rejected.push(job.ref);
+      continue;
+    }
+    const base = { run_id: run.id, ref: job.ref, voice: job.voice };
+    const text = String(result.transcript?.text || '').trim();
+    if (text) {
+      transcripts.push({ ...base, engine: String(result.transcript.engine || 'vibeasr.cpp').slice(0, 40),
+        text: text.slice(0, 20000), duration, word_count: text.split(/\s+/).length });
+    }
+    timings.push({ ...base, audio_hash: sha256, duration: Math.round(duration * 1000) / 1000,
+      source: 'forced-alignment', words: cleanWords(result.words) });
+    reviews.push({ ...base, ...reviewFields(result.results, result.phonetic, result.uncertainty) });
+    patches.push({ id: job.id, audio_uri: audioUri, sha256, bytes, duration, transcribed: Boolean(text),
+      aligned: true, verified: true, status: 'done', finished_at: nowIso(), error: '' });
+    if (job.status !== 'done') {
+      added.audio_done += 1; added.uploaded += 1; added.aligned += 1; added.verified += 1;
+      if (text) added.transcribed += 1;
+    }
+    lastRef = job.ref;
+  }
+
+  await upsertByRef(db.entities.WorkerTranscript, run.id, transcripts);
+  await upsertByRef(db.entities.WorkerWordTiming, run.id, timings);
+  await upsertByRef(db.entities.WorkerWordReview, run.id, reviews);
+  // Jobs last: a unit is only done once its rows are in.
+  if (patches.length) await db.entities.WorkerJob.bulkUpdate(patches);
+
+  const patch = { heartbeat: nowIso() };
+  for (const [field, count] of Object.entries(added)) patch[field] = (run[field] || 0) + count;
+  if ((run.cursor_index || 0) >= (run.total_units || 0) && run.total_units) {
+    const open = await db.entities.WorkerJob.filter(
+      { run_id: run.id, status: { $in: ['pending', ...IN_FLIGHT] } }, { limit: 1 });
+    if (!(open.items || []).length) { patch.state = 'completed'; patch.finished = nowIso(); }
+  }
+  await db.entities.WorkerRun.update(run.id, patch);
+  if (lastRef) {
+    await saveCheckpoint(db, { run_id: run.id, cursor_index: run.cursor_index, last_ref: lastRef });
+  }
+  return json({ ok: true, done: reviews.length, rejected });
 }
 
 async function resumeRun(db, body) {
@@ -705,6 +834,7 @@ const WORKER_ACTIONS = {
       units: inventory.items.length, chapter_announcements: inventory.chapterAnnouncements, kinds });
   },
   next: claimJobs,
+  commit: commitBatch,
   renew: renewLeases,
   upload: uploadAudio,
   verifyUpload,
