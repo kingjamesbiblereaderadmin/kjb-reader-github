@@ -90,11 +90,10 @@ export default function BibleNamePronunciationTester() {
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
     const matched = words.filter(w => {
-      // A typed find always searches the whole inventory, so no saved
-      // category, review filter or Start-at position can hide a word.
-      if (term) return w.word.includes(term);
-      if (!matchesCategory(w,category,list)) return false;
-      if (start && w.word.localeCompare(start) < 0) return false;
+      // Search bypasses category and start position, but respects review status.
+      if (term && !w.word.includes(term)) return false;
+      if (!term && !matchesCategory(w,category,list)) return false;
+      if (!term && start && w.word.localeCompare(start) < 0) return false;
       if (show === 'all') return true;
       const tally = counts.get(w.word);
       if (show === 'fix') return (tally?.fixes || 0) > 0;
