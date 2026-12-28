@@ -28,3 +28,17 @@ export function compareIpa(detected, expected) {
   const a=comparableIpa(detected), b=comparableIpa(expected);
   return a&&b?(a===b?'similar':'different'):'unknown';
 }
+
+
+// Wav2Vec2 feature extraction normally standardizes each input waveform.
+// The raw ONNX inference bypasses the framework's audio feature extractor.
+export function normalizePhonemeAudio(samples) {
+  if (!samples.length) return samples;
+  let mean=0;
+  for(const v of samples)mean+=v;
+  mean/=samples.length;
+  let variance=0;
+  for(const v of samples)variance+=(v-mean)**2;
+  const scale=Math.sqrt(variance/samples.length+1e-7);
+  return Float32Array.from(samples,v=>(v-mean)/scale);
+}

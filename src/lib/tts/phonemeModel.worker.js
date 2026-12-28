@@ -1,7 +1,7 @@
 import * as ort from 'onnxruntime-web/wasm';
 import wasmPath from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import mjsPath from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
-import { decodeCtc } from './phonemeDecode';
+import { decodeCtc,normalizePhonemeAudio } from './phonemeDecode';
 
 const MODEL = 'https://huggingface.co/KXRM/wav2vec2-lv-60-espeak-cv-ft-onnx/resolve/e778443e0e8b6326c3f3971fabf9105a563b0610/';
 const MODEL_SIZE = 355394026;
@@ -59,7 +59,7 @@ self.onmessage=async({data})=>{
       const chunk=samples.slice(Math.round(from*rate),Math.round(to*rate));
       if(chunk.length<400)continue;
       progress('Analysing recording… '+Math.round(at/total*100)+'%');
-      const result=await session.run({audio:new ort.Tensor('float32',chunk,[1,chunk.length])});
+      const result=await session.run({audio:new ort.Tensor('float32',normalizePhonemeAudio(chunk),[1,chunk.length])});
       const tensor=result.logits;
       if(!tensor||tensor.dims.length!==3)throw new Error('Unexpected phoneme model output.');
       const decoded=decodeCtc(tensor.data,tensor.dims[1],tensor.dims[2],vocabulary);
