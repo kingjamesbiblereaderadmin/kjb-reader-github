@@ -1,11 +1,10 @@
 import React,{useMemo} from 'react';
 import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
-import ExtraVerseWordsPicker from './ExtraVerseWordsPicker';
 import VerseIpaPanel from './VerseIpaPanel';
 
 // Both the dropdown and the printed words open exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,picked,onAdd,onClear,busy,setBusy,revision,epoch,scope}){
+export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,existingKeys,onAdd,busy,setBusy,revision,epoch,scope}){
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
@@ -20,9 +19,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,playback,activeP
     <h3 className="text-sm font-semibold text-foreground">{displayRef(unit)}</h3>
     {activePlayer||<p className="font-serif text-sm text-foreground leading-relaxed">{highlighted}{text.slice(offset)}</p>}
     {playback}
-    <div className="flex flex-wrap gap-2 items-center">
-      <ExtraVerseWordsPicker unit={unit} candidates={candidates} marks={marks} existingKeys={existingKeys} picked={picked} onAdd={onAdd} onClear={onClear}/>
-    </div>
+    <p className="text-xs text-muted-foreground">Click a printed word to add a correction.</p>
     {cards.length>0?<div className="divide-y divide-border border-y border-border">{cards.map(renderEditor)}</div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
     {regeneration}
     <details className="text-xs text-muted-foreground">

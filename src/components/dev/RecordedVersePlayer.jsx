@@ -65,7 +65,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
       })}{parts.tail}</p>}
       {isCurrent && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?(inline?'Measured word highlighting':'Measured highlighting · numbers or compounds recognised together share one measured span'):(inline?'Measured word highlighting':'Measured word highlighting · listen and check synchronisation')):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
-      <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
+      <audio ref={audioRef} data-audit-audio-key={state.row?[state.row.ref,state.row.auditWord||'',state.row.occurrence||''].join('|'):undefined} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
       {children}
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}

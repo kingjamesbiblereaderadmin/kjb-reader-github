@@ -40,14 +40,15 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     setState({ phase: 'idle' });
   }, [clear]);
 
-  const findAudio=async id=>{
+  const findAudio=async (id,row)=>{
     if(!inlinePlayer)return generation.current===id?audioRef.current:null;
     // Let React commit the verse-local player before assigning the recording.
     for(let attempt=0;attempt<100;attempt++){
       await new Promise(resolve=>setTimeout(resolve,25));
       if(generation.current!==id)return null;
-      if(audioRef.current)return audioRef.current;
+      if(audioRef.current?.dataset.auditAudioKey===[row.ref,row.auditWord||'',row.occurrence||''].join('|'))return audioRef.current;
     }
+    if(generation.current===id)throw new Error('The current verse player did not open. Please try again.');
     return null;
   };
 
@@ -70,7 +71,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
           : 'No saved recording for this verse. No audio was generated.' });
         return;
       }
-      const audio = await findAudio(id);
+      const audio = await findAudio(id,row);
       if (!audio) return;
       audio.defaultPlaybackRate = rateRef.current;
       audio.src = recording.url;
@@ -120,8 +121,11 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
   // Explicit user-requested IPA experiment. No automatic queue continuation,
   // and late synthesis results cannot interrupt a newer recording.
   const playTrial = async (row, loadTrial) => {
-    sequence.current = null;
-    setQueue(null);
+    // Trying a correction in a gated play-all verse must not discard the
+    // review queue. A trial in another verse still starts a separate session.
+    const current=sequence.current;
+    if(current?.reviewGate&&current.rows[current.index]?.ref===row.ref)row=current.rows[current.index];
+    else{sequence.current=null;setQueue(null);}
     clear();
     const id = generation.current;
     setState({ phase: 'loading', row, trial: true });
@@ -129,7 +133,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       const loaded = await loadTrial();
       const {url,timing,timingError} = typeof loaded === 'string' ? {url:loaded,timing:null} : loaded;
       if (generation.current !== id) return;
-      const audio = await findAudio(id);
+      const audio = await findAudio(id,row);
       if(!audio)return;
       audio.src = url;
       audio.playbackRate = rateRef.current;
@@ -183,5 +187,5 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
       ? { ...current, message: 'The saved audio could not be played. Try looking it up again.' } : current);
   };
-  return { audioRef, state, rate, play, playAll, playTrial, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, play, playAll, playTrial, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
 }

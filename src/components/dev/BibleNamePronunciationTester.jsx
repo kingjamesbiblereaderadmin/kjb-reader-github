@@ -211,7 +211,6 @@ export default function BibleNamePronunciationTester() {
   const clearEntered=keys=>{setReadingModes(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));setDrafts(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));setRespells(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));};
   const dismissPush=key=>setPushFeedback(old=>{const next={...old};delete next[key];return next;});
   const addTemporary=(scope,card)=>setTemporary(old=>({...old,[scope]:[...(old[scope]||[]).filter(x=>x.key!==card.key),card]}));
-  const clearTemporary=scope=>setTemporary(old=>{const next={...old};delete next[scope];return next;});
   const removeTemporary=(scope,key)=>setTemporary(old=>({...old,[scope]:(old[scope]||[]).filter(x=>x.key!==key)}));
   const addReviewWord=(group,card)=>{
     if(!group||card.row.refs[card.index]?.ref!==group.unit.ref||existingReviewKeys(group.unit.ref).has(card.key))return;
@@ -329,7 +328,7 @@ export default function BibleNamePronunciationTester() {
     if(wasPlaying)player.play(unit);else player.stop();
   };
   const continueQueue=approve=>{
-    if(!player.queue?.awaitingReview||!active?.auditWord||!ready||applying)return;
+    if(!player.queue?.awaitingReview||!active?.auditWord||applying||approve&&!ready)return;
     if(approve){
       const row=words.find(w=>w.word===active.auditWord);
       if(!row||!record(row.word,'versePass',{verse:{ref:active.ref,book:active.book,chapter:active.chapter,verse:active.verse}}))return;
@@ -378,10 +377,11 @@ export default function BibleNamePronunciationTester() {
     const nextOccurrence=eligible?eligible[eligible.indexOf(index)+1]:index+1<row.count?index+1:undefined;
     const prevVerse=readingOrder?-1:row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==verse.ref&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
     const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
+    const queueLocked=player.queue?.active&&active?.auditWord===row.word;
     const navigate=(previous,next,label,position)=><div className="inline-flex items-center gap-1">
-      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={previous==null||previous<0} onClick={()=>navigateVerse(row,previous)} title={'Previous '+label} aria-label={'Previous '+label}><ChevronLeft className="h-4 w-4"/></button>
+      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||previous==null||previous<0} onClick={()=>navigateVerse(row,previous)} title={'Previous '+label} aria-label={'Previous '+label}><ChevronLeft className="h-4 w-4"/></button>
       <span className="text-xs text-muted-foreground whitespace-nowrap">{position}</span>
-      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={next==null||next<0} onClick={()=>navigateVerse(row,next)} title={'Next '+label} aria-label={'Next '+label}><ChevronRight className="h-4 w-4"/></button>
+      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||next==null||next<0} onClick={()=>navigateVerse(row,next)} title={'Next '+label} aria-label={'Next '+label}><ChevronRight className="h-4 w-4"/></button>
     </div>;
     const tally=counts.get(row.word)||{passed:0,fixes:0,remaining:row.count};
     const name=printedText(verse.text).slice(verse.start,verse.end);
@@ -413,7 +413,6 @@ export default function BibleNamePronunciationTester() {
           <p>{tally.passed} passed · {tally.fixes} fixed · {tally.remaining} remaining · {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · occurrence {index+1}/{row.count}{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount===1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
-            {!selectedUnit&&!extra&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(row))}>Play all verses ({matchingVerses(row).length})</button>}
             <button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this verse</button>
             {!extra&&<button type="button" className={button} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
@@ -432,8 +431,8 @@ export default function BibleNamePronunciationTester() {
     const queueWord=gate?active.auditWord:null;
     const currentApproval=approvalTarget?.ref===unit.ref&&approvalPlan;
     const playback=<div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={()=>player.play(unit)} className={button+' inline-flex items-center gap-1'}><Play className="h-3.5 w-3.5"/>Play current {unit.verse>0?'verse':'section'}</button>
-      {!selectedUnit&&anchor&&!anchor.extra&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(anchor.row))}>Play all verses</button>}
+      {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={button+' inline-flex items-center gap-1'}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play current '+(unit.verse>0?'verse':'section')}</button>}
+      {!selectedUnit&&anchor&&!anchor.extra&&!(isPlaying&&player.queue?.active)&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(anchor.row))}>Play all verses</button>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={button}>{approvalPlan.remaining?'Approve all words':'All words reviewed'}</button>}
       {currentApproval&&selectedUnit&&<button type="button" className={button} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>Approve all &amp; next</button>}
     </div>;
@@ -446,12 +445,12 @@ export default function BibleNamePronunciationTester() {
           <p className="text-xs font-medium">Review {queueWord} in this verse before continuing.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={!ready||!!applying} className={button+' bg-primary text-primary-foreground'} onClick={()=>continueQueue(true)}>Approve {queueWord} &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
-            <button type="button" disabled={!ready||!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
+            <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
           </div>
         </div>}
       </RecordedVersePlayer>:null}
-      wordIndex={wordIndex} marks={marks} existingKeys={existingKeys} picked={temporary[key]||[]}
-      onAdd={card=>addReviewWord(group,card)} onClear={()=>clearTemporary(key)}
+      wordIndex={wordIndex} existingKeys={existingKeys}
+      onAdd={card=>addReviewWord(group,card)}
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       regeneration={regenerateControls(unit,anchor?.key)} renderEditor={renderWordEditor}/>;
   };
@@ -461,9 +460,7 @@ export default function BibleNamePronunciationTester() {
       <div>
         <h2 className="font-serif text-xl font-bold text-foreground">Word Audit</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Listen to the app’s existing verse recordings. Only pronunciation trials synthesise audio with Azure Ryan Dragon HD and measure timestamps. Apply fix to reader publishes that exact tested recording.
-          Review every individual occurrence or pass a verse or all occurrences; contextual fixes remain separate.
-          The list also covers the spoken units that are not verses: testament title pages, book names, chapter announcements, superscriptions, stanza names, colophons and closing lines.
+          Review saved recordings, add pronunciation corrections and regenerate with Ryan Dragon HD and measured word timestamps before pushing the tested take to the reader.
         </p>
       </div>
 

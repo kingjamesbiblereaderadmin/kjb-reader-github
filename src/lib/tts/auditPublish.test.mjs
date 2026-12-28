@@ -210,3 +210,18 @@ test('combined trial sends both exact word occurrences in one take and publishes
  assert.equal(timings.length,1);
  assert.deepEqual(JSON.parse(published[0].audit_ipa),{'paul#1':'pɔːl','timothy#1':'direct:TIM-uh-thee'});
 });
+
+
+test('single-word correction uses the same signed verse regenerate and push workflow',async()=>{
+ const {call,spoken,published,timings}=mock();
+ const request={ref:'GEN:5:6',text:'Enos and bow.',corrections:[{word:'enos',occurrence:1,directRespell:'E-nos'}]};
+ const trial=await call(request);
+ assert.equal(trial.status,200);
+ assert.match(spoken[0],/<sub alias="E-nos">Enos<\/sub>/);
+ assert.deepEqual(trial.data.corrections,[{word:'enos',occurrence:1,reading:'direct:E-nos'}]);
+ const result=await call({...request,action:'apply',audio:trial.data.audio,token:trial.data.token,parent:trial.data.parent,timing:trial.data.timing});
+ assert.equal(result.status,200);
+ assert.equal(spoken.length,1);
+ assert.equal(timings.length,1);
+ assert.equal(JSON.parse(published[0].audit_ipa)['enos#1'],'direct:E-nos');
+});
