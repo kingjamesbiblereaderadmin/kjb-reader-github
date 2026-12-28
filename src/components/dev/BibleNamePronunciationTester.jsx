@@ -8,6 +8,7 @@ import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
+import { buildWordClock } from '@/lib/tts/wordClock';
 import categories from '@/lib/tts/auditCategories.json';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
@@ -153,39 +154,39 @@ export default function BibleNamePronunciationTester() {
     if (!ipa) return;
     return player.playTrial(verse, async () => {
       const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
-      if (cache.current.has(key)) { const trial = cache.current.get(key); setTrials(prev => ({...prev,[key]:trial})); return trial.url; }
+      if (cache.current.has(key)) { const trial = cache.current.get(key); setTrials(prev => ({...prev,[key]:trial})); return trial; }
       const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ipa });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
       if (!data.token) throw new Error('IPA trial has no approval token. Please retry.');
       const url = trialUrl(data.audio);
-      const trial = {url, audio:data.audio, token:data.token, parent:data.parent};
+      const trial = {url, audio:data.audio, token:data.token, parent:data.parent, timing:data.timing};
       const evicted = cache.current.size >= 20 ? cache.current.keys().next().value : null;
       if (evicted) cache.current.delete(evicted);
       cache.current.set(key, trial);
       setTrials(prev => { const next = {...prev,[key]:trial}; if (evicted) delete next[evicted]; return next; });
-      return url;
+      return trial;
     });
   };
 
   // A respelling ("mel-KIZ-uh-dek") is converted to IPA by the function that
   // speaks the trial, so the IPA field ends up holding exactly what was heard
   // and "Apply fix to reader" publishes that same reading.
-  const tryRespell = (row, verse, respell) => {
+  const tryRespell = (row, verse, respell, direct=true) => {
     if (!respell) return;
     const draftKey = row.word + '|' + occurrenceKey(verse);
     return player.playTrial(verse, async () => {
-      const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence: verse.occurrence, respell });
+      const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence: verse.occurrence, ...(direct ? {directRespell:respell} : {respell}) });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
-      if (!data.ipa) throw new Error(data.error || 'The respelling produced no reading');
+      if (direct ? data.directRespell!==respell : !data.ipa) throw new Error(data.error || 'The respelling produced no reading');
       if (!data.token) throw new Error('Respell trial has no approval token. Please retry.');
-      const key = occurrenceKey(verse) + '|' + row.word + '|' + data.ipa;
-      const trial = {url:trialUrl(data.audio), audio:data.audio, token:data.token, parent:data.parent};
+      const key = occurrenceKey(verse) + '|' + row.word + '|' + (direct ? 'direct:'+data.directRespell : data.ipa);
+      const trial = {url:trialUrl(data.audio), audio:data.audio, token:data.token, parent:data.parent, timing:data.timing};
       cache.current.set(key, trial);
       setTrials(prev => ({...prev, [key]: trial}));
-      setDrafts(p => ({...p, [draftKey]: data.ipa}));
-      return trial.url;
+      if(!direct)setDrafts(p => ({...p, [draftKey]: data.ipa}));
+      return trial;
     });
   };
 
@@ -193,17 +194,18 @@ export default function BibleNamePronunciationTester() {
     const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
     const trial = trials[key];
     if (!trial || applying) return;
+    if (!trial.timing || !buildWordClock(printedText(verse.text),trial.timing)) {setStatus('Word timestamps could not be matched reliably. Retry the pronunciation before publishing.');return;}
     setApplying(key);
     setStatus('Publishing tested recording for ' + displayRef(verse) + '…');
     try {
-      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, occurrence:verse.occurrence, ipa,
-        audio:trial.audio, token:trial.token, parent:trial.parent});
+      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, occurrence:verse.occurrence, ...(ipa.startsWith('direct:')?{directRespell:ipa.slice(7)}:{ipa}),
+        audio:trial.audio, timing:trial.timing, token:trial.token, parent:trial.parent});
       const data = response.data ?? response;
       if (!data.url || data.ref !== verse.ref) throw new Error(data.error || 'Recording was not published');
       rememberAuditRecording(verse.ref,data.url);
       setAudioRevisions(prev=>({...prev,[verse.ref]:data.url}));
       mark(row,verse,'fix',ipa);
-      setStatus('Published the tested recording to the main reader: ' + displayRef(verse));
+      setStatus('Published the tested recording and its measured word timestamps: ' + displayRef(verse));
       for (const k of cache.current.keys()) if (k.startsWith(verse.ref+'#')) cache.current.delete(k);
       setTrials(prev => Object.fromEntries(Object.entries(prev).filter(([k])=>!k.startsWith(verse.ref+'#'))));
     } catch (e) {
@@ -308,7 +310,10 @@ export default function BibleNamePronunciationTester() {
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
-          const ipa = drafts[draftKey] ?? verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa ?? '';
+          const savedReading = verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa || '';
+          const ipa = drafts[draftKey] ?? (savedReading.startsWith('direct:')?'':savedReading);
+          const respellValue=respells[draftKey] ?? (savedReading.startsWith('direct:')?savedReading.slice(7):'');
+          const directKey=occurrenceKey(verse)+'|'+row.word+'|direct:'+respellValue;
           const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
           const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
           const verseState = verseStatus(row, marks[row.word], verse.ref);
@@ -343,17 +348,21 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
-                {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey].url)} className={button}>Replay trial</button>}
+                {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey])} className={button}>Replay trial</button>}
                 {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.</span>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <input aria-label={'Respell to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="Respell to try, e.g. mel-KIZ-uh-dek"
-                  value={respells[draftKey] || ''}
+                  value={respellValue}
                   onChange={e => setRespells(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="min-w-[15rem] rounded-lg border border-border bg-background px-2 py-1 text-sm" />
-                <button onClick={() => tryRespell(row, verse, (respells[draftKey] || '').trim())}
-                  disabled={!(respells[draftKey] || '').trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try respell</button>
-                <span className="self-center text-xs text-muted-foreground">The respelling is converted to IPA, shown in the field above, and spoken the same way.</span>
+                <button onClick={() => tryRespell(row, verse, respellValue)}
+                  disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try respell</button>
+                <button onClick={() => tryRespell(row, verse, respellValue, false)}
+                  disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Convert to IPA and try</button>
+                {trials[directKey] && <button type="button" onClick={()=>player.playTrial(verse,async()=>trials[directKey])} className={button}>Replay respell</button>}
+                {trials[directKey] && <button type="button" onClick={()=>applyFix(row,verse,'direct:'+respellValue)} disabled={!ready||!!applying} className={button}>{applying===directKey?'Publishing…':'Apply respell to reader'}</button>}
+                <span className="self-center text-xs text-muted-foreground">Try respell sends the spelling exactly as entered. All trials measure word timestamps for the highlight preview.</span>
               </div>
               {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
               {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}

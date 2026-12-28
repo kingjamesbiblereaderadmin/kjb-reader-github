@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { clipUrl } from '@/lib/tts/offlineAudio';
 import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
 import { lookupGithubRecording } from '@/lib/tts/githubRecordings';
+import { base44 } from '@/api/base44Client';
 
 // source: 'app' (live clip table) or 'github' (audio-data export in the repo).
 export default function useRecordedVersePlayer(source = 'app') {
@@ -65,6 +66,10 @@ export default function useRecordedVersePlayer(source = 'app') {
       if ('preservesPitch' in audio) audio.preservesPitch = true;
       else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
       setState({ phase: 'ready', row, recording, message: '' });
+      if (!fromGithub) base44.entities.AudioTiming.filter({audio_url:recording.url},{limit:10}).then(page=>{
+        const timing=(page.items||page).find(t=>t.audio_url===recording.url && String(t.ref).replace(/^JUD:/,'JDE:')===String(row.ref).replace(/^JUD:/,'JDE:'));
+        if(timing && generation.current===id)setState(current=>({...current,timing}));
+      }).catch(()=>{});
       try { await audio.play(); }
       catch (error) {
         if (generation.current === id) setState({ phase: 'ready', row, recording,
@@ -101,17 +106,18 @@ export default function useRecordedVersePlayer(source = 'app') {
     const id = generation.current;
     setState({ phase: 'loading', row, trial: true });
     try {
-      const url = await loadTrial();
+      const loaded = await loadTrial();
+      const {url,timing} = typeof loaded === 'string' ? {url:loaded,timing:null} : loaded;
       if (generation.current !== id || !audioRef.current) return;
       const audio = audioRef.current;
       audio.src = url;
       audio.playbackRate = rateRef.current;
-      setState({ phase: 'ready', row, trial: true, message: '' });
+      setState({ phase: 'ready', row, trial: true, timing, message: '' });
       // Synthesis takes long enough for iOS to drop the tap that started it, so
       // autoplay can be refused even though the recording itself is fine.
       try { await audio.play(); }
       catch (error) {
-        if (generation.current === id) setState({ phase: 'ready', row, trial: true,
+        if (generation.current === id) setState({ phase: 'ready', row, trial: true, timing,
           message: error?.name === 'NotAllowedError' ? 'Trial ready. Press play on it.' : 'Could not play the trial. Try the audio controls.' });
       }
     } catch (error) {

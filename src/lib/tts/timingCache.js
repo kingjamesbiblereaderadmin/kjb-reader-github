@@ -53,6 +53,14 @@ const plainRef = (ref) => String(ref || '').replace(/^([1-3A-Z]{3}:\d{1,3}:[^:]+
 
 export async function wordTimingFor(clip, voice, url, bytes) {
   if (!clip.ref) return null;
+  // The audit records with Dragon HD, even when the reader's library voice
+  // key is RyanNeural. Match the actual URL, not an old chapter timing cache.
+  if (isAuditRecordingUrl(clip.ref, url)) {
+    const page = await base44.entities.AudioTiming.filter({audio_url:url}, {limit:10});
+    const canonical = ref=>plainRef(ref).replace(/^JUD:/,'JDE:');
+    const record = (page.items || page).find(row=>row.audio_url===url && canonical(row.ref)===canonical(clip.ref));
+    return record ? buildWordClock(clip.text, record) : null;
+  }
   const rows = await loadWordTimings(clip.ref.split(':').slice(0, 2).join(':'), voice);
   const candidates = rows.filter((row) => plainRef(row.ref) === plainRef(clip.ref));
   if (!candidates.length) return null;

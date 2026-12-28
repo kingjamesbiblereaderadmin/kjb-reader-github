@@ -1,8 +1,32 @@
-import React from 'react';
+import React, {useEffect,useMemo,useState} from 'react';
+import {buildWordClock,speakingWordAt} from '@/lib/tts/wordClock';
+import {printedText} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 
 export default function RecordedVersePlayer({ player }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
+  const text = state.row ? printedText(state.row.text) : '';
+  const clock=useMemo(()=>state.timing ? buildWordClock(text,state.timing) : null,[text,state.timing]);
+  const [speaking,setSpeaking]=useState(-1);
+  useEffect(()=>{
+    setSpeaking(-1);
+    if(!clock)return;
+    let frame;
+    const tick=()=>{
+      const audio=audioRef.current;
+      setSpeaking(audio && !audio.ended ? speakingWordAt(clock,audio.currentTime) : -1);
+      frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(frame);
+  },[clock,audioRef]);
+  const parts=useMemo(()=>{
+    let offset=0;const result=[];
+    for(const match of text.matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)){
+      result.push({before:text.slice(offset,match.index),word:match[0]});offset=match.index+match[0].length;
+    }
+    return {result,tail:text.slice(offset)};
+  },[text]);
   return (
     <section className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -28,12 +52,13 @@ export default function RecordedVersePlayer({ player }) {
           </button>
         </div>
       </div>
-      {state.row && <p className="font-serif text-base leading-relaxed text-foreground">{state.row.text.replace(/[\[\]]/g, '')}</p>}
-      {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Preparing IPA trial…' : 'Finding saved MP3…'}</p>}
+      {state.row && <p className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span className={clock&&speaking===i?'rounded bg-yellow-200 text-black':''}>{part.word}</span></React.Fragment>)}{parts.tail}</p>}
+      {state.row && <p className="text-xs text-muted-foreground">{clock?'Measured word highlighting · listen and check synchronisation':state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>
+      {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}
-      {state.trial && <p className="text-xs text-muted-foreground">IPA trial · Azure Ryan Dragon HD</p>}
+      {state.trial && <p className="text-xs text-muted-foreground">Pronunciation trial · Azure Ryan Dragon HD</p>}
       {state.phase === 'ready' && state.recording && <a href={state.recording.url} target="_blank" rel="noreferrer"
         className="text-xs text-primary underline break-words">Open the stored MP3</a>}
     </section>
