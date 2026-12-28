@@ -42,6 +42,7 @@ export default function BibleNamePronunciationTester() {
   const [category, setCategory] = useState(()=>readView().category??'all');
   const [custom, setCustom] = useState(()=>readView().custom??'');
   const [find, setFind] = useState('');
+  const [reference,setReference]=useState('');
   const [matchWord, setMatchWord] = useState(true);
   const [sort, setSort] = useState(()=>readView().sort??'az');
   const [trials, setTrials] = useState({});
@@ -87,11 +88,18 @@ export default function BibleNamePronunciationTester() {
 
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
   const searchTerms = useMemo(()=>[...new Set(find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae').split(/[\s,;]+/).filter(Boolean))],[find]);
+  const referenceRefs=useMemo(()=>{
+    if(!reference.trim())return null;
+    const queries=reference.split(/[,;]+/).map(s=>s.trim().toLowerCase()).filter(Boolean).map(s=>s.match(/^(.+?)(?:\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(\d+))?)?)?$/)).filter(Boolean);
+    const refs=new Set();
+    for(const w of words)for(const v of w.refs){if(queries.some(([,book,ch,first,last])=>[String(v.book).toLowerCase(),String(v.ref).split(':')[0].toLowerCase()].includes(book)&&(!ch||Number(ch)===Number(v.chapter))&&(!first||(Number(v.verse)>=Number(first)&&Number(v.verse)<=Number(last||first)))))refs.add(v.ref);}
+    return refs;
+  },[words,reference]);
   const sharedRefs = useMemo(()=>{
-    if(searchTerms.length<2)return null;
+    if(searchTerms.length<2)return referenceRefs;
     const sets=searchTerms.map(term=>new Set(words.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
-    return new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))));
-  },[words,searchTerms,matchWord]);
+    return new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))&&(!referenceRefs||referenceRefs.has(ref))));
+  },[words,searchTerms,matchWord,referenceRefs]);
   const rows = useMemo(() => {
     const start = sort === 'az' ? after.trim().toLowerCase() : '';
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
@@ -101,7 +109,7 @@ export default function BibleNamePronunciationTester() {
       if (term && !searchTerms.some(t=>matchWord?w.word===t:w.word.includes(t))) return false;
       if(sharedRefs && !w.refs.some(v=>sharedRefs.has(v.ref)))return false;
       if (!matchesCategory(w,category,list)) return false;
-      if (!term && start && w.word.localeCompare(start) < 0) return false;
+      if (!term && !referenceRefs && start && w.word.localeCompare(start) < 0) return false;
       if (show === 'all') return true;
       const tally = counts.get(w.word);
       if (show === 'fix') return (tally?.fixes || 0) > 0;
@@ -112,7 +120,7 @@ export default function BibleNamePronunciationTester() {
     // A–Z is the order the inventory is built in; the count orders rank the
     // heaviest (or lightest) words first, with ties kept alphabetical.
     return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
-  }, [words, after, show, counts, category, custom, find, sort, matchWord, searchTerms, sharedRefs]);
+  }, [words, after, show, counts, category, custom, find, sort, matchWord, searchTerms, sharedRefs, referenceRefs]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -245,6 +253,9 @@ export default function BibleNamePronunciationTester() {
           <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
+        <label className="text-xs">Find Bible reference
+          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setRefIndex({});setPage(0);setShow('all');setCategory('all');}} placeholder="Genesis 1:1-5" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+        </label>
         <label className="text-xs">Find word
           <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
             placeholder="Seth, Adam, Enos" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
@@ -276,7 +287,7 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setMatchWord(true);setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setMatchWord(true);setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
       {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} within the selected category and review status.</p>}
