@@ -65,15 +65,23 @@ export default function useRecordedVersePlayer(source = 'app') {
       audio.playbackRate = rateRef.current;
       if ('preservesPitch' in audio) audio.preservesPitch = true;
       else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
-      setState({ phase: 'ready', row, recording, message: '' });
-      if (!fromGithub) base44.entities.AudioTiming.filter({audio_url:recording.url},{limit:10}).then(page=>{
-        const timing=(page.items||page).find(t=>t.audio_url===recording.url && String(t.ref).replace(/^JUD:/,'JDE:')===String(row.ref).replace(/^JUD:/,'JDE:'));
-        if(timing && generation.current===id)setState(current=>({...current,timing}));
-      }).catch(()=>{});
+      const timingPromise = fromGithub ? Promise.resolve(null) : base44.entities.AudioTiming.filter({audio_url:recording.url},{limit:10}).then(page=>{
+        const canonical=ref=>String(ref).replace(/^JUD:/,'JDE:').replace(/^([1-3A-Z]{3}:\d{1,3}:[^:]+):(?:h\d+|v\d+|p\d+)$/, '$1');
+        return (page.items||page).find(t=>t.audio_url===recording.url && canonical(t.ref)===canonical(row.ref))||null;
+      }).catch(()=>null);
+      // Briefly wait for the exact take's timing so the first words are not
+      // missed. Audio still starts when an old recording has no timing or
+      // the network is slow; a late clock can catch up without restarting.
+      let timingTimer;
+      const timing=await Promise.race([timingPromise,new Promise(resolve=>{timingTimer=setTimeout(()=>resolve(null),900);})]);
+      clearTimeout(timingTimer);
+      if(generation.current!==id)return;
+      setState({ phase: 'ready', row, recording, timing, message: '' });
+      if (!timing) timingPromise.then(t=>{if(t&&generation.current===id)setState(current=>({...current,timing:t}));});
       try { await audio.play(); }
       catch (error) {
-        if (generation.current === id) setState({ phase: 'ready', row, recording,
-          message: error?.name === 'NotAllowedError' ? 'Recording ready. Press play in the audio controls.' : 'Could not start playback. Try the audio controls or select the verse again.' });
+        if (generation.current === id) setState(current=>({ ...current, phase: 'ready', row, recording,
+          message: error?.name === 'NotAllowedError' ? 'Recording ready. Press play in the audio controls.' : 'Could not start playback. Try the audio controls or select the verse again.' }));
       }
     } catch (error) {
       if (generation.current === id) setState({ phase: 'error', row,

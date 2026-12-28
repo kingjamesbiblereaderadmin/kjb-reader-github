@@ -512,7 +512,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
     const stepWordMark = () => {
       wordFrame = 0;
       if (finished || !isCurrent() || el.paused) return;
-      if (prepared.wordClock) publishWordMark(clip.ref, speakingWordAt(prepared.wordClock, el.currentTime));
+      if (prepared.wordClock) publishWordMark(clip.ref, speakingWordAt(prepared.wordClock, el.currentTime, el.playbackRate));
       wordFrame = requestAnimationFrame(stepWordMark);
     };
     const startWordMark = () => {
@@ -649,7 +649,7 @@ export default function useBibleTts({ verses, chapterKey, subscript, colophon, t
       const lead = trim?.lead || 0;
       const spokenDuration = el.duration - lead - (trim?.tail || 0);
       const completed = prepared.wordClock ? completedWordsAt(prepared.wordClock, el.currentTime) : null;
-      if (prepared.wordClock) publishWordMark(clip.ref, speakingWordAt(prepared.wordClock, el.currentTime));
+      if (prepared.wordClock) publishWordMark(clip.ref, speakingWordAt(prepared.wordClock, el.currentTime, el.playbackRate));
       publishProgress(spokenDuration > 0 ? (el.currentTime - lead) / spokenDuration : 0, clip.ref, completed);
       if (verseClip && resumePoint) resumePoint.time = el.currentTime;
     };

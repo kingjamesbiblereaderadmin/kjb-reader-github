@@ -1,5 +1,6 @@
-import React, {useEffect,useMemo,useState} from 'react';
-import {buildWordClock,speakingWordAt} from '@/lib/tts/wordClock';
+import React, {useLayoutEffect,useMemo,useRef} from 'react';
+import {buildWordClock,wordClockTokens} from '@/lib/tts/wordClock';
+import watchWordHighlight from '@/lib/tts/watchWordHighlight';
 import {printedText} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 
@@ -7,22 +8,19 @@ export default function RecordedVersePlayer({ player }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
   const text = state.row ? printedText(state.row.text) : '';
   const clock=useMemo(()=>state.timing ? buildWordClock(text,state.timing) : null,[text,state.timing]);
-  const [speaking,setSpeaking]=useState(-1);
-  useEffect(()=>{
-    setSpeaking(-1);
-    if(!clock)return;
-    let frame;
-    const tick=()=>{
-      const audio=audioRef.current;
-      setSpeaking(audio && !audio.ended ? speakingWordAt(clock,audio.currentTime) : -1);
-      frame=requestAnimationFrame(tick);
-    };
-    frame=requestAnimationFrame(tick);
-    return ()=>cancelAnimationFrame(frame);
-  },[clock,audioRef]);
+  const verseTextRef=useRef(null);
+  useLayoutEffect(()=>{
+    const audio=audioRef.current;
+    const words=verseTextRef.current?.querySelectorAll('[data-audit-word]');
+    if(!audio||!clock||!words?.length)return;
+    return watchWordHighlight(audio,clock,index=>{
+      for(const node of verseTextRef.current?.querySelectorAll('[data-audit-word][data-current-word]')||[])node.removeAttribute('data-current-word');
+      if(index>=0)words[index]?.setAttribute('data-current-word','');
+    });
+  },[clock,audioRef,text]);
   const parts=useMemo(()=>{
     let offset=0;const result=[];
-    for(const match of text.matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)){
+    for(const match of wordClockTokens(text)){
       result.push({before:text.slice(offset,match.index),word:match[0]});offset=match.index+match[0].length;
     }
     return {result,tail:text.slice(offset)};
@@ -52,7 +50,7 @@ export default function RecordedVersePlayer({ player }) {
           </button>
         </div>
       </div>
-      {state.row && <p className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span className={clock&&speaking===i?'rounded bg-yellow-200 text-black':''}>{part.word}</span></React.Fragment>)}{parts.tail}</p>}
+      {state.row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span data-audit-word={i} className="data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black">{part.word}</span></React.Fragment>)}{parts.tail}</p>}
       {state.row && <p className="text-xs text-muted-foreground">{clock?'Measured word highlighting · listen and check synchronisation':state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
