@@ -116,7 +116,14 @@ export default async function(req: Request) {
       // it is absent from the printed verse and its spoken count agrees.
       if (result.hits===0 && expected>0) {
         const spoken=root(speechText(spelling).text);
-        if (spoken!==spelling && /^[a-z]+(?:[-'][a-z]+)*$/.test(spoken)
+        // The verse normaliser can join capitalised compound names even
+        // when the lowercase standalone spelling is retained.
+        const joined=spelling.replace(/-/g,'');
+        if (joined!==spelling && printedCount(text,joined)===0) {
+          const candidate=overrideWord(ssml,joined,String(reading),index);
+          if(candidate.hits===expected) result=candidate;
+        }
+        if (result.hits===0 && spoken!==spelling && /^[a-z]+(?:[-'][a-z]+)*$/.test(spoken)
             && printedCount(text,spoken)===0) {
           const candidate=overrideWord(ssml,spoken,String(reading),index);
           if(candidate.hits===expected) result=candidate;
