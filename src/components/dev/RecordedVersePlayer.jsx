@@ -5,7 +5,7 @@ import {printedText,displayRef} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 import AuditIpaWord from './AuditIpaWord';
 
-export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, ipaPreview, inline=false, children }) {
+export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, ipaPreview, reviewActions, inline=false, children }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
   const [elapsed,setElapsed]=useState(0);
   useEffect(()=>{
@@ -64,6 +64,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
   return (
     <section className={inline?"min-w-0 space-y-2":"rounded-xl border border-border bg-secondary/40 p-4 space-y-3"}>
       {inline&&verseDisplay}
+      {inline&&reviewActions}
       <div className={inline?"audit-player-panel":"space-y-2"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">

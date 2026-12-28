@@ -6,7 +6,7 @@ import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,headerControls,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
+export default function VerseWordReviewGroup({unit,cards,shared,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
   const cardRef=useRef(null);
   useEffect(()=>{
     if(!onPrepareRecording||!cardRef.current)return;
@@ -41,7 +41,10 @@ export default function VerseWordReviewGroup({unit,cards,shared,headerControls,r
   return <section ref={cardRef} onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className={"audit-verse-card "+(activePlayer?"audit-verse-active":"")}>
     <div className="audit-verse-header"><h3 className="audit-reference-title">{referenceSelector||displayRef(unit)}</h3>{headerControls}</div>
     <div className="audit-verse-reading">
-      {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>}
+      {activePlayer?React.cloneElement(activePlayer,{ipaPreview,reviewActions}):<>
+        <p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>
+        {reviewActions}
+      </>}
       <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
     </div>
     {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className={"audit-acoustic-status "+(acoustic.phase==='done'?'audit-acoustic-done':'')}><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}

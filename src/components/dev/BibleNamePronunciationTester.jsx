@@ -521,7 +521,8 @@ export default function BibleNamePronunciationTester() {
     const headerControls=<>
       {summary}
       {navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-header-navigation" role="group" aria-label="Verse and occurrence navigation">{navigation}</div>}
-      <div className="audit-header-actions" role="group" aria-label="Playback and review actions">
+    </>;
+    const reviewActions=<div className="audit-header-actions" role="group" aria-label="Playback and review actions">
       <button type="button" onClick={()=>player.play(unit)} className={playButton} title={'Play only this '+(unit.verse>0?'verse':'section')+' (no automatic continuation)'}><Play className="h-3.5 w-3.5"/>Play {unit.verse>0?'verse':'section'}</button>
       {canPlayAllAuditVerses(queueUnits)&&<button type="button" className={playButton+' audit-action-play-all'} title={queueLabel+'; pause for review after each'} aria-label={queueLabel} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
       {isPlaying&&player.state.trial&&player.queue?.active&&<button type="button" className={button} title="Replay the original saved recording without leaving the review queue" onClick={()=>player.replayCurrent()}>Replay original</button>}
@@ -532,10 +533,9 @@ export default function BibleNamePronunciationTester() {
             <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
           </>}
-      </div>
-    </>;
+    </div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
-      headerControls={headerControls} referenceSelector={referenceSelector} onPrepareRecording={player.prepare}
+      headerControls={headerControls} reviewActions={reviewActions} referenceSelector={referenceSelector} onPrepareRecording={player.prepare}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
         ref:unit.ref,candidates:playerReviewCandidates,existingKeys,onAdd:card=>addReviewWord(group,card)
       }}>

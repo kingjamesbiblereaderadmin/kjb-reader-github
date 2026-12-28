@@ -315,3 +315,10 @@
 .audit-header-actions .audit-action-play-all{background:#4338ca;border-color:#4338ca;color:#fff;}
 .audit-header-actions .audit-action-play-all:hover:not(:disabled){background:#3730a3;border-color:#3730a3;color:#fff;}
 .dark .audit-header-actions .audit-action-play-all{background:#4338ca;border-color:#a5b4fc;color:#fff;}
+
+
+/* Two centered toolbars, with verse text between them. Same placement
+   whether the inline audio panel is open or the saved take is idle. */
+.audit-verse-header{justify-content:center;}
+.audit-verse-header>.audit-summary,.audit-header-navigation,.audit-header-navigation .audit-player-nav-row{justify-content:center;}
+.audit-verse-reading .audit-header-actions{justify-content:center;align-items:center;width:100%;margin:0;gap:.4rem;}
