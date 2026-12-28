@@ -142,7 +142,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       if(!audio)return;
       audio.src = url;
       audio.playbackRate = rateRef.current;
-      setState({ phase: 'ready', row, trial: true, timing, message: timingError||'' });
+      setState({ phase: 'ready', row, trial: true, trialUrl:url, timing, message: timingError||'' });
       // Synthesis takes long enough for iOS to drop the tap that started it, so
       // autoplay can be refused even though the recording itself is fine.
       try { await audio.play(); }

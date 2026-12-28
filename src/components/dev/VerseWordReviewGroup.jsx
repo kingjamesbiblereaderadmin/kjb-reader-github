@@ -3,14 +3,21 @@ import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
 import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
+import useAutomaticVerseIpa from '@/hooks/useAutomaticVerseIpa';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope}){
+export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,playbackTake,summary}){
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
-  const ipaPreview=useMemo(()=>previewVerseIpa(unit,marks),[unit.ref,unit.text,marks]);
+  const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks),[unit.ref,unit.text,marks]);
+  const acoustic=useAutomaticVerseIpa({unit,enabled:autoInspect,scope,revision,take:playbackTake,busy,setBusy});
+  const ipaPreview=useMemo(()=>{
+    const readings=new Map(referenceIpa);
+    for(const row of acoustic.rows||[])if(row.ipa)readings.set(row.offset+':'+row.endOffset,{ipa:row.ipa,acoustic:true,source:'Detected from the actual recording (approximate)'});
+    return readings;
+  },[referenceIpa,acoustic.rows]);
   let offset=0;
   const highlighted=candidates.map(c=>{
     const v=c.row.refs[c.index],word=text.slice(v.start,v.end),editing=existingKeys.has(c.key);
@@ -19,10 +26,11 @@ export default function VerseWordReviewGroup({unit,cards,shared,playback,activeP
     return part;
   });
   return <section aria-label={displayRef(unit)+' word review'} className="min-w-0 space-y-2 rounded-xl border border-border p-3">
-    <h3 className="text-sm font-semibold text-foreground">{displayRef(unit)}</h3>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><h3 className="text-sm font-semibold text-foreground">{displayRef(unit)}</h3>{summary}</div>
     {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="font-serif text-sm text-foreground leading-relaxed">{highlighted}{text.slice(offset)}</p>}
     {playback}
-    <p className="text-xs text-muted-foreground">Click a word to correct it. IPA below words: saved fix or reference; — = unavailable.</p>
+    <p className="text-xs text-muted-foreground">Click a word to correct it. [ ] = detected from audio; / / = saved fix or reference; — = unavailable.</p>
+    {autoInspect&&acoustic.status&&<p role="status" className="text-xs text-muted-foreground">{acoustic.status}</p>}
     {cards.length>0?<div className="divide-y divide-border border-y border-border">{cards.map(renderEditor)}</div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
     {regeneration}
     <details className="text-xs text-muted-foreground">

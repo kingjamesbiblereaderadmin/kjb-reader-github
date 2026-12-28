@@ -32,9 +32,9 @@ export function alignedVerseIpa(text,timing,tokens,duration){
   const plain=printedText(text), words=wordClockTokens(plain);
   const clock=buildWordClock(plain,timing);
   return words.map((m,i)=>{
-    if(!clock||clock.groups?.[i]||!Number.isFinite(clock.starts?.[i])||clock[i]<=clock.starts[i]||clock[i]>duration+0.15)return {word:m[0],ipa:null};
+    if(!clock||clock.groups?.[i]||!Number.isFinite(clock.starts?.[i])||clock[i]<=clock.starts[i]||clock[i]>duration+0.15)return {word:m[0],offset:m.index,endOffset:m.index+m[0].length,ipa:null};
     const start=clock.starts[i],end=Math.min(duration,clock[i]);
-    return {word:m[0],start,end,ipa:phonemesInRange(tokens,start,end).replace(/\s+/g,'')||null};
+    return {word:m[0],offset:m.index,endOffset:m.index+m[0].length,start,end,ipa:phonemesInRange(tokens,start,end).replace(/\s+/g,'')||null};
   });
 }
 

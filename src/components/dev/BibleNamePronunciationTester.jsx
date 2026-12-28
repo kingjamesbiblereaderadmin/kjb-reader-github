@@ -58,6 +58,7 @@ export default function BibleNamePronunciationTester() {
   const [regenFeedback,setRegenFeedback]=useState({});
   const regenCache=useRef(new Map());
   const [detecting, setDetecting] = useState('');
+  const [autoAudioIpa,setAutoAudioIpa]=useState(true);
   const [audioRevisions,setAudioRevisions]=useState({});
   const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
   const [refIndex, setRefIndex] = useState(()=>readView().readingOrderVersion===1?readView().refIndex??{}:{});
@@ -392,7 +393,7 @@ export default function BibleNamePronunciationTester() {
           {result==='pass'||result==='fix'?<span className="text-xs text-muted-foreground">{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
-          <span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>
+          {(extra||selectedUnit&&renderCards[0]?.key!==rowKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {!selectedUnit&&!readingOrder&&!extra&&navigate(prevVerse,nextVerse,'verse','Verse '+verse.verseIndex+'/'+row.verseCount)}
@@ -431,6 +432,10 @@ export default function BibleNamePronunciationTester() {
     const gate=isPlaying&&player.queue?.awaitingReview;
     const queueWord=gate?active.auditWord:null;
     const currentApproval=approvalTarget?.ref===unit.ref&&approvalPlan;
+    const tally=anchor?(counts.get(anchor.row.word)||{passed:0,fixes:0,remaining:anchor.row.count}):null;
+    const summary=anchor&&<span className="text-xs text-muted-foreground tabular-nums">{anchor.row.word} · {anchor.index+1}/{anchor.row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>;
+    const isCurrentGroup=(playingGroup?.key||reviewGroups[0]?.key)===key;
+    const playbackTake=isPlaying?{trial:!!player.state.trial,url:player.state.trial?player.state.trialUrl:player.state.recording?.url,timing:player.state.timing}:null;
     const playback=<div className="flex flex-wrap items-center gap-2">
       {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={button+' inline-flex items-center gap-1'}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play current '+(unit.verse>0?'verse':'section')}</button>}
       {!selectedUnit&&anchor&&!anchor.extra&&!(isPlaying&&player.queue?.active)&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(anchor.row))}>Play all verses</button>}
@@ -453,7 +458,8 @@ export default function BibleNamePronunciationTester() {
       </RecordedVersePlayer>:null}
       wordIndex={wordIndex} marks={marks} existingKeys={existingKeys}
       onAdd={card=>addReviewWord(group,card)}
-      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
+      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key} summary={summary}
+      autoInspect={ready&&autoAudioIpa&&isCurrentGroup&&!(isPlaying&&player.state.phase==='loading')} playbackTake={playbackTake}
       regeneration={regenerateControls(unit,anchor?.key)} renderEditor={renderWordEditor}/>;
   };
 
@@ -536,6 +542,7 @@ export default function BibleNamePronunciationTester() {
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
         <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setPickedRef('');setPage(0);})} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
+      <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={autoAudioIpa} onChange={e=>setAutoAudioIpa(e.target.checked)}/> Automatically detect audio IPA for the current verse (first use downloads ~355 MB)</label>
       {status && <p role="status" className="text-sm">{status}</p>}
       {sharedRefs && <div className="space-y-2">
         <label className="block text-xs">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
