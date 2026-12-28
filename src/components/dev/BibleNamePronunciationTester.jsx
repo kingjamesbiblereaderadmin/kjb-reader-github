@@ -6,7 +6,7 @@ import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker }
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import VerseIpaExplorer from '@/components/dev/VerseIpaExplorer';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
@@ -30,7 +30,7 @@ const matchesCategory = createAuditCategoryMatcher(categories);
 
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
-  const {marks,ready,record,syncStatus,retry}=useWordAuditReview(words);
+  const {marks,ready,record,recordBatch,syncStatus,retry}=useWordAuditReview(words);
   const [auditTab,setAuditTab]=useState(()=>['history','verse-ipa'].includes(readView().auditTab)?readView().auditTab:'review');
   const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
   const [show, setShow] = useState(()=>readView().show??'unmarked');
@@ -111,6 +111,8 @@ export default function BibleNamePronunciationTester() {
   const matchedUnits=useMemo(()=>orderedAuditMatches(units,sharedRefs),[units,sharedRefs]);
   const selectedUnit=sharedRefs&&pickedRef!=='all'?(matchedUnits.find(u=>u.ref===pickedRef)||matchedUnits[0]):null;
   const selectedUnitIndex=selectedUnit?matchedUnits.indexOf(selectedUnit):-1;
+  const approvalTarget=selectedUnit||player.state.row;
+  const approvalPlan=useMemo(()=>planUnitApproval(words,approvalTarget,marks),[words,approvalTarget,marks]);
   const coordinatedRefs=useMemo(()=>selectedUnit?new Set([selectedUnit.ref]):sharedRefs,[selectedUnit,sharedRefs]);
   const rows = useMemo(() => {
     const start = effectiveSort === 'az'&&!readingOrder ? after.trim().toLowerCase() : '';
@@ -246,6 +248,13 @@ export default function BibleNamePronunciationTester() {
     setPickedRef(unit.ref);setPage(0);setRefIndex({});
     if(wasPlaying)player.play(unit);else player.stop();
   };
+  const approveWholeUnit=(advance=false)=>{
+    if(!ready||!approvalTarget||!approvalPlan||applying||player.state.trial||player.state.phase==='loading')return;
+    if(!recordBatch(approvalPlan.events))return;
+    setStatus('Approved all '+approvalPlan.total+' word occurrences in '+displayRef(approvalTarget)+'; existing fixes retained.');
+    if(advance&&selectedUnit&&selectedUnitIndex+1<matchedUnits.length)moveSharedUnit(selectedUnitIndex+1);
+  };
+  const approvalDisabled=!ready||!approvalPlan||!!applying||player.state.trial||player.state.phase==='loading';
   const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,excludedCategories,customList),[excludedCategories,customList]);
   const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setPage(0);});
   const openSavedVerse=(word,ref,occurrence)=>changeView(()=>{
@@ -274,12 +283,12 @@ export default function BibleNamePronunciationTester() {
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
       {auditTab==='verse-ipa' ? <VerseIpaExplorer units={units} books={BIBLE_BOOKS} refValue={ipaRef} onRefChange={ref=>{player.stop();setIpaRef(ref);}} player={player} busy={detecting} setBusy={setDetecting} onOpenWord={openSavedVerse} audioRevisions={audioRevisions}/> : auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs">Start at
-          <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
+        <label className="text-xs">Start at (A–Z)
+          <input placeholder="e.g. A" value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Find Bible reference
-          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="Genesis 1:1-5 or GEN:0:title" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Spoken section
           <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
@@ -287,18 +296,18 @@ export default function BibleNamePronunciationTester() {
           </select>
         </label>
         <label className="text-xs">Search section text
-          <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="Epistle of Paul, Chapter One" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+          <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
-        <label className="text-xs">Find word
-          <input value={find} onChange={e => { setFind(e.target.value);setPickedRef('');setPage(0); }}
-            placeholder="Seth, Adam, Enos" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+        <label className="text-xs">Word or phrase
+          <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setPickedRef('');setPage(0); })}
+            placeholder="e.g. Paul, Timothy" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="flex items-center gap-2 text-xs py-2">
           <input type="checkbox" checked={matchWord} onChange={e=>{setMatchWord(e.target.checked);setPage(0);}} /> Match word
         </label>
         {searchTerms.length>1&&<label className="text-xs">Multiple-word matching
           <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
-            <option value="auto">Automatic (phrase first; commas = any order)</option>
+            <option value="auto">Automatic (phrase or comma-separated words)</option>
             <option value="phrase">Exact phrase</option>
             <option value="any">Words in the same unit (any order)</option>
           </select>
@@ -338,7 +347,8 @@ export default function BibleNamePronunciationTester() {
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
-      {sharedRefs && <div className="rounded-xl border border-border bg-secondary/30 p-3 space-y-2">
+      <RecordedVersePlayer player={player} selectedRow={selectedUnit}>
+      {sharedRefs && <div className="space-y-2">
         <label className="block text-xs">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
           <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});}} className="block max-w-full rounded border border-border bg-background p-2">
             <option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
@@ -350,15 +360,21 @@ export default function BibleNamePronunciationTester() {
             <span className="text-xs text-muted-foreground">{selectedUnitIndex+1} / {matchedUnits.length}</span>
             <button className={button} disabled={selectedUnitIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(selectedUnitIndex+1)}>Next matching unit</button>
           </div>
-          {player.state.row?.ref!==selectedUnit.ref&&<><p className="text-sm font-medium">{displayRef(selectedUnit)}</p><p className="font-serif text-base leading-relaxed">{printedText(selectedUnit.text)}</p></>}
           <div className="flex flex-wrap gap-2">
             <button className={button} onClick={()=>player.play(selectedUnit)}>Play selected recording</button>
             <button className={button} onClick={()=>changeView(()=>{setIpaRef(selectedUnit.ref);setAuditTab('verse-ipa');})}>View verse / section IPA</button>
           </div>
         </>}
       </div>}
+      {approvalTarget&&approvalPlan&&<div className="space-y-1 border-t border-border pt-2">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||approvalPlan.remaining===0} className={button+' bg-primary text-primary-foreground'}>{approvalPlan.remaining===0?'All words reviewed':'Approve all words in this '+(approvalTarget.verse>0?'verse':'section')}</button>
+          {selectedUnit&&<button type="button" onClick={()=>approveWholeUnit(true)} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} className={button}>Approve all &amp; next</button>}
+        </div>
+        <p className="text-xs text-muted-foreground">{approvalPlan.remaining} of {approvalPlan.total} word occurrences remaining in this {approvalTarget.verse>0?'verse':'section'}. Whole-unit approval includes words outside the search and category filters; prior fixes are kept.</p>
+      </div>}
+      </RecordedVersePlayer>
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
-      <RecordedVersePlayer player={player} />
 
       <div className="divide-y divide-border rounded-xl border border-border">
         {visible.map(({row,index:orderedIndex,key:rowKey}) => {

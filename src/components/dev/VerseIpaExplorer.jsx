@@ -72,7 +72,7 @@ export default function VerseIpaExplorer({units,books,refValue,onRefChange,playe
   return <div className="space-y-3">
     <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();search();}}>
       <label className="flex-1 min-w-[13rem] text-xs">Go to reference
-        <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Philemon 1:1 or GEN:0:title" className={control}/>
+        <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Philemon 1:1" className={control}/>
       </label>
       <button className={button} type="submit">Go</button>
     </form>

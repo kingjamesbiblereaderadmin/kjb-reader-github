@@ -118,3 +118,23 @@ export function fixLines(marks){
       .map(([ref,m])=>word+' | '+(m.label||ref)+' | '+(m.ipa||'no IPA yet'));
   });
 }
+// Build a complete, reference-scoped approval from the canonical inventory,
+// never the currently searched/filtered rows. Existing fixes are retained
+// through the ordinary versePass event; other references are untouched.
+export function planUnitApproval(words,unit,marks={}){
+  if(!unit)return null;
+  const counts=new Map();
+  for(const token of wordTokens(unit.text))counts.set(token.word,(counts.get(token.word)||0)+1);
+  const byWord=new Map(words.map(w=>[w.word,w]));
+  const events=[];
+  let total=0,remaining=0;
+  for(const [word,count] of counts){
+    const occurrences=byWord.get(word)?.refs.filter(v=>v.ref===unit.ref)||[];
+    if(occurrences.length!==count||occurrences.some((v,i)=>v.occurrence!==i+1))return null;
+    total+=count;
+    const pending=occurrences.filter(v=>!['pass','fix'].includes(verseMark(marks[word],unit.ref,v.occurrence)?.result)).length;
+    remaining+=pending;
+    if(pending)events.push({word,action:'versePass',payload:{verse:{ref:unit.ref,label:unit.label,book:unit.book,chapter:unit.chapter,verse:unit.verse}}});
+  }
+  return {total,remaining,events};
+}

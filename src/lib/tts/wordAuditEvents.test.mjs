@@ -22,3 +22,25 @@ test('independent repeated occurrences restore after replay and pass verse retai
  assert.equal(verseMark(marks.bow,verse.ref,1).ipa,'baʊ');
  assert.equal(verseMark(marks.bow,verse.ref,2).result,'pass');
 });
+
+test('whole-verse approval includes words outside search, repeats, and retains other references and approved fixes',async()=>{
+ const {buildWordList,planUnitApproval}=await import('./wordAudit.js');
+ const books=[{abbr:'GEN',apiName:'Genesis',shortName:'Genesis'}];
+ const words=buildWordList(books,{Genesis:{1:[{verse:1,text:'A bow and bow'},{verse:2,text:'A bow'}]}});
+ const unit=words.find(w=>w.word==='bow').refs[0];
+ const initial=[{id:'old',word:'bow',action:'occurrence',verse:{...verse,occurrence:1,occurrenceCount:2},result:'fix',ipa:'baʊ'}];
+ const {marks}=replayReviewEvents(initial);
+ const plan=planUnitApproval(words,unit,marks);
+ assert.equal(plan.total,4);
+ assert.equal(plan.remaining,3);
+ assert.deepEqual(plan.events.map(e=>e.word),['a','bow','and']);
+ const saved=replayReviewEvents([...initial,...plan.events.map((e,i)=>({id:'new'+i,word:e.word,action:e.action,...e.payload}))]).marks;
+ assert.equal(verseMark(saved.a,verse.ref).result,'pass');
+ assert.equal(verseMark(saved.and,verse.ref).result,'pass');
+ assert.equal(verseMark(saved.bow,verse.ref,1).ipa,'baʊ');
+ assert.equal(verseMark(saved.bow,verse.ref,2).result,'pass');
+ assert.equal(verseMark(saved.a,other.ref),undefined);
+ assert.equal(verseMark(saved.bow,other.ref),undefined);
+ assert.equal(planUnitApproval(words,unit,saved).remaining,0);
+ assert.equal(planUnitApproval(words,{...unit,text:'A bow and bow extra'},marks),null);
+});

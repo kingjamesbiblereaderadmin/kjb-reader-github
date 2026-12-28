@@ -4,10 +4,12 @@ import watchWordHighlight from '@/lib/tts/watchWordHighlight';
 import {printedText,displayRef} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 
-export default function RecordedVersePlayer({ player }) {
+export default function RecordedVersePlayer({ player, selectedRow, children }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
-  const text = state.row ? printedText(state.row.text) : '';
-  const clock=useMemo(()=>state.timing ? buildWordClock(text,state.timing) : null,[text,state.timing]);
+  const row=selectedRow||state.row;
+  const isCurrent=!!state.row&&state.row.ref===row?.ref;
+  const text = row ? printedText(row.text) : '';
+  const clock=useMemo(()=>isCurrent&&state.timing ? buildWordClock(text,state.timing) : null,[text,state.timing,isCurrent]);
   const verseTextRef=useRef(null);
   useLayoutEffect(()=>{
     const audio=audioRef.current;
@@ -33,7 +35,7 @@ export default function RecordedVersePlayer({ player }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-medium text-sm text-foreground">
-            {state.row ? displayRef(state.row) : 'Recording player'}
+            {row ? displayRef(row) : 'Recording player'}
           </h3>
           {queue && <p role="status" className="text-xs text-muted-foreground">{queue.active ? `Verse ${queue.index + 1} of ${queue.total}` : `End of queue (${queue.total} verses)`}</p>}
           {state.recording?.ref && <p className="text-xs text-muted-foreground break-all">Stored clip: {state.recording.ref}</p>}
@@ -53,11 +55,12 @@ export default function RecordedVersePlayer({ player }) {
           </button>
         </div>
       </div>
-      {state.row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span data-audit-word={i} className="data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black">{part.word}</span></React.Fragment>)}{parts.tail}</p>}
-      {state.row && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?'Measured highlighting · numbers or compounds recognised together share one measured span':'Measured word highlighting · listen and check synchronisation'):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
+      {row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span data-audit-word={i} className="data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black">{part.word}</span></React.Fragment>)}{parts.tail}</p>}
+      {isCurrent && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?'Measured highlighting · numbers or compounds recognised together share one measured span':'Measured word highlighting · listen and check synchronisation'):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
+      {children}
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}
       {state.trial && <p className="text-xs text-muted-foreground">Pronunciation trial · Azure Ryan Dragon HD</p>}
       {state.phase === 'ready' && state.recording && <a href={state.recording.url} target="_blank" rel="noreferrer"

@@ -106,19 +106,27 @@ export default function useWordAuditReview(words){
     return()=>window.removeEventListener('online',online);
   },[notify]);
 
-  const record=(word,action,payload)=>{
+  const recordBatch=decisions=>{
     const id=owner.current;
-    if(!ready||!id)return false;
-    const event=newEvent(word,action,payload);
+    if(!ready||!id||!Array.isArray(decisions))return false;
+    if(!decisions.length)return true;
+    const events=decisions.map(({word,action,payload})=>newEvent(word,action,payload));
     const pending=read(pendingKey(id),[]);
-    if(!write(pendingKey(id),[...pending,event])){
-      notify('Local storage is full; decision not saved. Free space and retry.');
+    // All approval events enter the durable outbox together. A failed write
+    // must not partially approve the current verse or advance the player.
+    if(!write(pendingKey(id),[...pending,...events])){
+      notify('Local storage is full; decisions not saved. Free space and retry.');
       return false;
     }
-    setMarks(prev=>{const next=applyReviewEvent(prev,event);write('kjb-word-audit-account:'+id,next);return next;});
+    setMarks(prev=>{
+      const next=events.reduce((m,event)=>applyReviewEvent(m,event,true),{...prev});
+      write('kjb-word-audit-account:'+id,next);
+      return next;
+    });
     flush(id,notify);
     return true;
   };
+  const record=(word,action,payload)=>recordBatch([{word,action,payload}]);
   const retry=()=>{if(owner.current&&ready){flush(owner.current,notify).then(()=>{setRetryCount(x=>x+1);});}else setRetryCount(x=>x+1);};
-  return {marks,ready,record,syncStatus,retry};
+  return {marks,ready,record,recordBatch,syncStatus,retry};
 }
