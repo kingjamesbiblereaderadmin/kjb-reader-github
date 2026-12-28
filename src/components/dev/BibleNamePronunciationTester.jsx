@@ -39,6 +39,7 @@ const primaryButton=button+' audit-button-primary';
 const playButton=button+' audit-action-play';
 const tryButton=button+' audit-action-try';
 const passButton=button+' audit-action-pass';
+const approveButton=button+' audit-action-approve';
 const pushButton=button+' audit-action-push';
 const matchesCategory = createAuditCategoryMatcher(categories);
 
@@ -474,9 +475,9 @@ export default function BibleNamePronunciationTester() {
     const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
     const queueLocked=player.queue?.active&&active?.auditWord===row.word;
     const navigate=(previous,next,label,position)=><div className="inline-flex items-center gap-1">
-      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||previous==null||previous<0} onClick={()=>navigateVerse(row,previous)} title={'Previous '+label} aria-label={'Previous '+label}><ChevronLeft className="h-4 w-4"/></button>
-      <span className="text-xs text-muted-foreground whitespace-nowrap">{position}</span>
-      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||next==null||next<0} onClick={()=>navigateVerse(row,next)} title={'Next '+label} aria-label={'Next '+label}><ChevronRight className="h-4 w-4"/></button>
+      <button type="button" className="audit-nav-arrow" disabled={queueLocked||previous==null||previous<0} onClick={()=>navigateVerse(row,previous)} title={'Previous '+label} aria-label={'Previous '+label}><ChevronLeft className="h-4 w-4"/></button>
+      <span className="audit-nav-counter">{position}</span>
+      <button type="button" className="audit-nav-arrow" disabled={queueLocked||next==null||next<0} onClick={()=>navigateVerse(row,next)} title={'Next '+label} aria-label={'Next '+label}><ChevronRight className="h-4 w-4"/></button>
     </div>;
     if(row.verseCount<=1&&row.count<=1)return null;
     return <div key={key} className="audit-player-nav-row">
@@ -494,7 +495,14 @@ export default function BibleNamePronunciationTester() {
     const queueWord=gate?active.auditWord:null;
     const currentApproval=approvalTarget?.ref===unit.ref&&approvalPlan;
     const tally=anchor?(counts.get(anchor.row.word)||{passed:0,fixes:0,remaining:anchor.row.count}):null;
-    const summary=anchor&&<div className="audit-summary"><span className="text-xs text-muted-foreground tabular-nums">{anchor.row.word} · {anchor.index+1}/{anchor.row.count} {anchor.row.count===1?'occurrence':'occurrences'} · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>{show==='all'&&tally.remaining===0&&<span className={tally.passed===anchor.row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===anchor.row.count?'All passed':'All reviewed'}</span>}</div>;
+    const summary=anchor&&<div className="audit-summary" aria-label={anchor.row.word+' review progress'}>
+      <span className="audit-summary-word">{anchor.row.word}</span>
+      <span className="audit-count-chip audit-count-occurrence">{anchor.index+1}/{anchor.row.count} {anchor.row.count===1?'occurrence':'occurrences'}</span>
+      <span className="audit-count-chip audit-count-pass">{tally.passed} passed</span>
+      <span className="audit-count-chip audit-count-fix">{tally.fixes} fixed</span>
+      <span className="audit-count-chip audit-count-left">{tally.remaining} left</span>
+      {show==='all'&&tally.remaining===0&&<span className={tally.passed===anchor.row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===anchor.row.count?'All passed':'All reviewed'}</span>}
+    </div>;
     const ipaJob=ipaJobsByGroup.get(key);
     const queueUnits=anchor&&!anchor.extra&&!selectedUnit?matchingVerses(anchor.row):[];
     const matchIndex=selectedUnit?selectedUnitIndex:matchedUnits.findIndex(v=>v.ref===unit.ref);
@@ -504,7 +512,7 @@ export default function BibleNamePronunciationTester() {
       <span className="audit-nav-count">Unit {matchIndex+1} / {matchedUnits.length}</span>
       <button type="button" className={button+' audit-action-nav'} disabled={matchIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(matchIndex+1)} title="Next matching verse or section">Next<ChevronRight className="h-4 w-4"/></button>
     </div>:!readingOrder?cards.map(card=>renderPlayerNavigation(card,cards.filter(c=>!c.extra).length>1)).filter(Boolean):null;
-    const playback=<div className="audit-player-review-controls">
+    const headerControls=<div className="audit-player-review-controls audit-header-controls">
       <div className="audit-player-actionbar" role="group" aria-label="Occurrence navigation and review actions">
         <div className="audit-player-position">
           {summary}
@@ -514,16 +522,15 @@ export default function BibleNamePronunciationTester() {
 
       {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={playButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play '+(unit.verse>0?'verse':'section')}</button>}
       {canPlayAllAuditVerses(queueUnits)&&!(isPlaying&&player.queue?.active)&&<button type="button" className={playButton} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length} {queueUnits.every(v=>v.verse>0)?'verses':'recordings'}</button>}
-      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
-      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={passButton}>{approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all words'):(approvalPlan.total===1?'Word reviewed':'All words reviewed')}</button>}
-      {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={passButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>{approvalPlan.total===1?'Approve & next':'Approve all & next'}</button>}
+      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass this {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
+      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={approveButton}><Check className="w-4 h-4"/>{approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all words'):(approvalPlan.total===1?'Word reviewed':'All words reviewed')}</button>}
+      {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={approveButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}><Check className="w-4 h-4"/>{approvalPlan.total===1?'Approve & next':'Approve all & next'}</button>}
           {gate&&<>
             <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
           </>}
         </div>
       </div>
-      {gate&&<p className="audit-queue-review-status" role="status">{player.queue.unavailable?'Recording unavailable. Continue without approval.':'Review '+queueWord+' in this verse before continuing.'}</p>}
       {singleWordBrowse&&anchor&&matchedUnits.length>1&&<label className="audit-field audit-jump-field">Jump to matching verse or section
         <select className="audit-input" value={unit.ref} onChange={e=>{
           const index=anchor.row.refs.findIndex(v=>v.ref===e.target.value);
@@ -532,11 +539,11 @@ export default function BibleNamePronunciationTester() {
       </label>}
     </div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
-      playback={isPlaying?null:playback}
+      headerControls={headerControls}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
         ref:unit.ref,candidates:playerReviewCandidates,existingKeys,onAdd:card=>addReviewWord(group,card)
       }}>
-        <div className="audit-playback-actions">{playback}</div>
+        {gate&&<p className="audit-queue-review-status" role="status">{player.queue.unavailable?'Recording unavailable. Continue without approval.':'Review '+queueWord+' in this verse before continuing.'}</p>}
       </RecordedVersePlayer>:null}
       wordIndex={wordIndex} marks={marks} existingKeys={existingKeys}
       onAdd={card=>addReviewWord(group,card)}
