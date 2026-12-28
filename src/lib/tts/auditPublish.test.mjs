@@ -5,7 +5,7 @@ import ts from 'typescript';
 const code = readFileSync(new URL('../../../base44/functions/testPronunciation/entry.ts', import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)');
 const js = ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-function mock({failTiming=false,throttleOnce=false}={}) {
+function mock({failTiming=false,throttleOnce=false,markup=null}={}) {
   let measuredCount=0;
   const published = [];
   const uploaded = [];
@@ -16,7 +16,7 @@ function mock({failTiming=false,throttleOnce=false}={}) {
   const handler = new Function('createClientFromRequest','secrets','buildSsml','speechText','IPA_NAMES','fetch','measureRecordedWords','respellToIpa',js+'\nreturn handler;')(
     ()=>({auth:{me:async()=>({id:'admin-1',role:'admin'})},asServiceRole:db}),
     {get:()=> 'test-only-secret'},
-    text=>'<speak><voice>'+text+'</voice></speak>',
+    markup|| (text=>'<speak><voice>'+text+'</voice></speak>'),
     text=>({text}),{},
     async (_url,options)=>{spoken.push(options.body);return new Response(new Uint8Array([1,2,3,4]));},
     async (row,_key,bytes)=>{
@@ -132,4 +132,21 @@ test('throttled timestamps keep exact trial audio and retry without synthesising
   const applied=await call({...base,action:'apply',audio:measured.data.audio,token:measured.data.token,parent:measured.data.parent,timing:measured.data.timing});
   assert.equal(applied.status,200);
   assert.equal(published.length,1);assert.equal(timings.length,1);assert.equal(spoken.length,1);
+});
+
+test('original spelling removes only the selected IPA wrapper and keeps a previously saved respell',async()=>{
+  const {call,published,spoken}=mock({markup:text=>'<speak><voice><phoneme alphabet="ipa" ph="pɔːl">Paul</phoneme> and fellowlabourer.</voice></speak>'});
+  const base={ref:'PHM:1:1',text:'Paul and fellowlabourer.',word:'fellowlabourer',directRespell:'fellow-labourer'};
+  const first=await call(base);
+  assert.equal(first.status,200);
+  assert.equal((await call({...base,action:'apply',audio:first.data.audio,token:first.data.token,parent:first.data.parent,timing:first.data.timing})).status,200);
+  await new Promise(r=>setTimeout(r,1050));
+  const request={ref:base.ref,text:base.text,word:'paul',occurrence:1,original:true};
+  const original=await call(request);
+  assert.equal(original.status,200);
+  assert.equal(original.data.original,true);
+  assert.match(spoken[1],/<voice>Paul and <sub alias="fellow-labourer">fellowlabourer<\/sub>/);
+  assert.equal((await call({...request,action:'apply',audio:original.data.audio,token:original.data.token,parent:original.data.parent,timing:original.data.timing})).status,200);
+  assert.equal(JSON.parse(published[1].audit_ipa)['paul#1'],'original:');
+  assert.equal(JSON.parse(published[1].audit_ipa)['fellowlabourer#1'],'direct:fellow-labourer');
 });

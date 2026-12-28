@@ -68,6 +68,6 @@ export default async function(req) {
     const current=explicit.filter(m=>root(m.word)===root(word));
     const dictionary=dictionaryFor(word.toLowerCase());
     const savedRespell=typeof savedIpa==='string'&&savedIpa.startsWith('direct:')?savedIpa.slice(7):null;
-    return Response.json({ref:clip.ref,voice:clip.voice,ranges,occurrence:requestedOccurrence,printedCount:printed.length,savedIpa:savedRespell!==null?null:savedIpa,savedRespell,current,dictionary,timingAvailable:!!timing});
+    return Response.json({ref:clip.ref,voice:clip.voice,ranges,occurrence:requestedOccurrence,printedCount:printed.length,savedIpa:savedRespell!==null||savedIpa==='original:'?null:savedIpa,savedOriginal:savedIpa==='original:',savedRespell,current,dictionary,timingAvailable:!!timing});
   } catch(error) {return Response.json({error:'Evidence lookup failed: '+String(error.message||error).slice(0,200)},{status:500});}
 }

@@ -125,12 +125,13 @@ export default function BibleNamePronunciationTester() {
   const visible = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
   const uniqueVerses=row=>row.refs.filter(v=>v.occurrence===1);
+  const matchingVerses=row=>uniqueVerses(row).filter(v=>!sharedRefs||sharedRefs.has(v.ref));
   const navigateVerse = (row, index) => {
     if (!row.refs[index]) return;
     setRefIndex(prev => ({ ...prev, [row.word]: index }));
     if (active?.auditWord === row.word && !player.state.trial) {
       if(active.ref===row.refs[index].ref)return;
-      if (player.queue?.active) player.playAll(uniqueVerses(row), row.refs[index].verseIndex-1);
+      if (player.queue?.active) {const queue=matchingVerses(row);player.playAll(queue,Math.max(0,queue.findIndex(v=>v.ref===row.refs[index].ref)));}
       else player.play(row.refs[index]);
     } else if (active?.auditWord === row.word) player.stop();
   };
@@ -153,10 +154,11 @@ export default function BibleNamePronunciationTester() {
       let key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
       const cached=cache.current.get(key);
       // Try again requests a new recording; Replay trial is the cached playback.
-      const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ipa, ...(cached?.pendingToken?{action:'measure',audio:cached.audio,token:cached.pendingToken,parent:cached.parent}:{}) });
+      const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ...(ipa==='original:'?{original:true}:{ipa}), ...(cached?.pendingToken?{action:'measure',audio:cached.audio,token:cached.pendingToken,parent:cached.parent}:{}) });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
       if (!data.token&&!data.pendingToken) throw new Error('IPA trial has no approval or pending timing token. Please retry.');
+      if(ipa==='original:'&&!data.original)throw new Error('Original spelling trial was not accepted.');
       if(data.ipa && data.ipa!==ipa){key=occurrenceKey(verse)+'|'+row.word+'|'+data.ipa;setDrafts(p=>({...p,[row.word+'|'+occurrenceKey(verse)]:data.ipa}));}
       const url = cached?.pendingToken?cached.url:trialUrl(data.audio);
       const trial = {url, audio:data.audio, token:data.token, pendingToken:data.pendingToken, timingError:data.timingError, parent:data.parent, timing:data.timing};
@@ -197,7 +199,7 @@ export default function BibleNamePronunciationTester() {
     setApplying(key);
     setStatus('Publishing tested recording for ' + displayRef(verse) + '…');
     try {
-      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, occurrence:verse.occurrence, ...(ipa.startsWith('direct:')?{directRespell:ipa.slice(7)}:{ipa}),
+      const response = await base44.functions.invoke('testPronunciation', {action:'apply', ref:verse.ref, text:verse.text, word:row.word, occurrence:verse.occurrence, ...(ipa==='original:'?{original:true}:ipa.startsWith('direct:')?{directRespell:ipa.slice(7)}:{ipa}),
         audio:trial.audio, timing:trial.timing, token:trial.token, parent:trial.parent});
       const data = response.data ?? response;
       if (!data.url || data.ref !== verse.ref) throw new Error(data.error || 'Recording was not published');
@@ -318,13 +320,14 @@ export default function BibleNamePronunciationTester() {
           const scope=eligible||null;
           const nextOccurrence=scope?scope[scope.indexOf(index)+1]:index+1<row.count?index+1:undefined;
           const prevOccurrence=scope?scope[scope.indexOf(index)-1]:index>0?index-1:undefined;
-          const nextVerse=(scope||row.refs.map((_,i)=>i)).find(i=>i>index&&row.refs[i].ref!==row.refs[index].ref);
-          const prevVerse=[...(scope||row.refs.map((_,i)=>i))].reverse().find(i=>i<index&&row.refs[i].ref!==row.refs[index].ref);
+          const nextVerse=row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!sharedRefs||sharedRefs.has(v.ref)));
+          const prevVerse=row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==row.refs[index].ref&&(!sharedRefs||sharedRefs.has(v.ref)));
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
           const savedReading = verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa || '';
-          const ipa = drafts[draftKey] ?? (savedReading.startsWith('direct:')?'':savedReading);
+          const ipa = drafts[draftKey] ?? (savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading);
+          const originalKey=occurrenceKey(verse)+'|'+row.word+'|original:';
           const respellValue=respells[draftKey] ?? (savedReading.startsWith('direct:')?savedReading.slice(7):'');
           const directKey=occurrenceKey(verse)+'|'+row.word+'|direct:'+respellValue;
           const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
@@ -345,12 +348,12 @@ export default function BibleNamePronunciationTester() {
               <p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => player.play(verse)} className={button}>Play verse</button>
-                <button onClick={() => player.playAll(uniqueVerses(row).filter(v=>!sharedRefs||sharedRefs.has(v.ref)))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?uniqueVerses(row).filter(v=>sharedRefs.has(v.ref)).length:row.verseCount})</button>
+                <button onClick={() => player.playAll(matchingVerses(row))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?matchingVerses(row).length:row.verseCount})</button>
                 <button onClick={()=>changeView(()=>{setIpaRef(verse.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button>
                 <button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
                 <button disabled={nextOccurrence==null} onClick={() => navigateVerse(row, nextOccurrence)} className={button}>Next occurrence</button>
-                <button disabled={prevVerse==null} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
-                <button disabled={nextVerse==null} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button>
+                <button disabled={prevVerse<0} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
+                <button disabled={nextVerse<0} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button>
                 <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
                 <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
                 <button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>
@@ -362,6 +365,9 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[trialKey]?.pendingToken?'Retry IPA timestamps':'Try IPA'}</button>
+                <button onClick={()=>tryIpa(row,verse,'original:')} disabled={player.state.phase==='loading'&&player.state.trial} className={button}>{trials[originalKey]?.pendingToken?'Retry original timestamps':'Try original spelling (no IPA)'}</button>
+                {trials[originalKey]&&<button onClick={()=>player.playTrial(verse,async()=>trials[originalKey])} className={button}>Replay original</button>}
+                {trials[originalKey]&&<button onClick={()=>applyFix(row,verse,'original:')} disabled={!ready||!trials[originalKey]?.token||!!applying} className={button}>Apply original spelling</button>}
                 {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey])} className={button}>Replay trial</button>}
                 {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">{trials[trialKey]?.pendingToken?'Audio ready; timestamps pending. Retry IPA timestamps before applying.':'Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.'}</span>}
               </div>

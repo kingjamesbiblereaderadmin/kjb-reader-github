@@ -32,9 +32,9 @@ const root = (value: string) => value.replace(/&apos;|&#39;|&#x27;/gi,"'").repla
 const printedCount = (text: string, word: string) => Array.from(text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'").matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g)).filter(m=>root(m[0])===word).length;
 // Recognise complete spoken tokens, never a substring of a hyphenated name.
 // Refuse ambiguous respellings rather than changing the wrong occurrence.
-function overrideWord(ssml: string, word: string, ipa: string, occurrence: number|null) {
+function overrideWord(ssml: string, word: string, ipa: string, occurrence: number|null, originalWord=word) {
   const token = /[A-Za-zÆæ]+(?:(?:-|'|&apos;|&#39;|&#x27;)[A-Za-zÆæ]+)*|&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi;
-  const wrap = (w: string) => ipa.startsWith('direct:')
+  const wrap = (w: string) => ipa === 'original:' ? escapeXml(w[0]===w[0].toUpperCase()?originalWord[0].toUpperCase()+originalWord.slice(1):originalWord) : ipa.startsWith('direct:')
     ? '<sub alias="' + escapeXml(ipa.slice(7)) + '">' + w + '</sub>'
     : '<phoneme alphabet="ipa" ph="' + escapeXml(ipa) + '">' + w + '</phoneme>';
   let hits=0;
@@ -52,10 +52,10 @@ export default async function(req: Request) {
     const client = createClientFromRequest(req);
     const user = await client.auth.me().catch(()=>null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', action = 'try', audio, timing, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, action = 'try', audio, timing, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
       || typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/i.test(word)
-      || typeof ipa !== 'string' || typeof respell !== 'string' || typeof directRespell !== 'string') {
+      || typeof original !== 'boolean' || typeof ipa !== 'string' || typeof respell !== 'string' || typeof directRespell !== 'string') {
       return Response.json({error:'Invalid verse or IPA'},{status:400});
     }
     // A reading may be given either as IPA or as an English respelling
@@ -63,7 +63,10 @@ export default async function(req: Request) {
     // function the trial and the approval use, so what is heard, what the field
     // shows and what gets published are one reading.
     const typedRespell = respell.trim().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\s\u2010-\u2015-]+/g, '-').replace(/^-|-$/g, '');
-    if (directRespell) {
+    if (original === true) {
+      if (ipa.trim() || respell.trim() || directRespell) return Response.json({error:'Choose only one pronunciation method.'},{status:400});
+      ipa='original:';
+    } else if (directRespell) {
       // Preserve exactly the entered speech spelling, including dashes and capitals.
       if (ipa.trim() || respell.trim() || !directRespell.trim() || !/^[A-Za-z0-9 '\u2018\u2019\u02bc\u2010-\u2015-]{1,120}$/u.test(directRespell)) return Response.json({error:'Enter a direct respelling using letters, numbers, spaces, dashes or apostrophes.'},{status:400});
       ipa = 'direct:' + directRespell;
@@ -72,8 +75,8 @@ export default async function(req: Request) {
       ipa = respellToIpa(typedRespell);
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
-    if (!directRespell) ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
-    if (!directRespell && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
+    if (!directRespell && !original) ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
+    if (!directRespell && original!==true && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
       return Response.json({error:'Enter valid IPA (up to 120 characters). Surrounding slashes or brackets are accepted.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
@@ -89,7 +92,7 @@ export default async function(req: Request) {
     // proof binds the exact bytes and pronunciation to this admin, verse
     // and parent revision. Retrying alignment cannot publish audio.
     const finishTiming = async (encoded, bytes, digest, ssml = '') => {
-      const responseFields = {audio:encoded,ssml,ipa:directRespell?'':ipa,directRespell:directRespell||undefined,parent:previousHash};
+      const responseFields = {audio:encoded,ssml,ipa:directRespell||original?'':ipa,original:original===true,directRespell:directRespell||undefined,parent:previousHash};
       let measured;
       try {
         measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer);
@@ -157,12 +160,12 @@ export default async function(req: Request) {
         // when the lowercase standalone spelling is retained.
         const joined=spelling.replace(/-/g,'');
         if (joined!==spelling && printedCount(text,joined)===0) {
-          const candidate=overrideWord(ssml,joined,String(reading),index);
+          const candidate=overrideWord(ssml,joined,String(reading),index,spelling);
           if(candidate.hits===expected) result=candidate;
         }
         if (result.hits===0 && spoken!==spelling && /^[a-z]+(?:[-'][a-z]+)*$/.test(spoken)
             && printedCount(text,spoken)===0) {
-          const candidate=overrideWord(ssml,spoken,String(reading),index);
+          const candidate=overrideWord(ssml,spoken,String(reading),index,spelling);
           if(candidate.hits===expected) result=candidate;
         }
       }

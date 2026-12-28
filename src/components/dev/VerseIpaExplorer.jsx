@@ -6,7 +6,7 @@ import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 const control='block w-full rounded-lg border border-border bg-background px-2 py-2 text-sm';
-const reading=value=>!value?'—':value.startsWith('direct:')?'Respell: '+value.slice(7):'/'+value+'/';
+const reading=value=>!value?'—':value==='original:'?'Original spelling':value.startsWith('direct:')?'Respell: '+value.slice(7):'/'+value+'/';
 
 export default function VerseIpaExplorer({units,books,refValue,onRefChange,player,busy,setBusy,onOpenWord,audioRevisions}){
   const selected=units.find(u=>u.ref===refValue)||units[0];
