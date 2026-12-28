@@ -111,7 +111,17 @@ export default async function(req: Request) {
       const [spelling,ordinal]=target.split('#');
       const index=ordinal===undefined?null:Number(ordinal);
       const expected=printedCount(text,spelling);
-      const result=overrideWord(ssml,spelling,String(reading),index);
+      let result=overrideWord(ssml,spelling,String(reading),index);
+      // A deterministic single-token respelling can be mapped only when
+      // it is absent from the printed verse and its spoken count agrees.
+      if (result.hits===0 && expected>0) {
+        const spoken=root(speechText(spelling).text);
+        if (spoken!==spelling && /^[a-z]+(?:[-'][a-z]+)*$/.test(spoken)
+            && printedCount(text,spoken)===0) {
+          const candidate=overrideWord(ssml,spoken,String(reading),index);
+          if(candidate.hits===expected) result=candidate;
+        }
+      }
       if(!expected||result.hits!==expected||(index!==null&&(!Number.isInteger(index)||index<1||index>expected)))
         return Response.json({error:'"'+spelling+'" cannot be mapped safely from the printed verse to the spoken tokens. No audio was generated.'},{status:422});
       ssml=result.out;
