@@ -871,6 +871,15 @@ async function sequenceFor(db, body) {
     ? await db.entities.WorkerJob.filter({ run_id: run.id, ref: { $in: refs } }, { limit: refs.length })
     : { items: [] };
   const byRef = new Map((items || []).map((job) => [job.ref, job]));
+  const { items: timings } = refs.length
+    ? await db.entities.WorkerWordTiming.filter({ run_id: run.id, ref: { $in: refs } }, { limit: refs.length })
+    : { items: [] };
+  const timingByRef = new Map((timings || []).map((row) => [row.ref, row]));
+  // A timing only counts for the exact audio file it was measured from.
+  const wordsFor = (ref) => {
+    const row = timingByRef.get(ref);
+    return row && row.audio_hash === byRef.get(ref)?.sha256 ? row.words : [];
+  };
   const label = (clip) => clip.kind === 'verse' ? book + ' ' + chapter + ':' + clip.verse
     : clip.kind === 'chapter' ? 'Chapter ' + chapter
     : clip.kind === 'stanza' ? 'Stanza ' + clip.ref.split(':')[2]
@@ -883,7 +892,8 @@ async function sequenceFor(db, body) {
     clips: clips.map((clip) => {
       const job = byRef.get(clip.ref) || null;
       return { ref: clip.ref, kind: clip.kind, label: label(clip), speech: clip.speech,
-        audio_uri: job?.audio_uri || null, sha256: job?.sha256 || null, duration: job?.duration || null };
+        audio_uri: job?.audio_uri || null, sha256: job?.sha256 || null, duration: job?.duration || null,
+        words: wordsFor(clip.ref) };
     }),
   });
 }
