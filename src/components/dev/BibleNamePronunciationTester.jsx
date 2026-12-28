@@ -400,17 +400,6 @@ export default function BibleNamePronunciationTester() {
       if(mode==='ipa')setDrafts(old=>({...old,[draftKey]:value}));
       else setRespells(old=>({...old,[draftKey]:value}));
     };
-    const eligible=!readingOrder&&coordinatedRefs?row.refs.map((v,i)=>coordinatedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
-    const prevOccurrence=eligible?eligible[eligible.indexOf(index)-1]:index>0?index-1:undefined;
-    const nextOccurrence=eligible?eligible[eligible.indexOf(index)+1]:index+1<row.count?index+1:undefined;
-    const prevVerse=readingOrder?-1:row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==verse.ref&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
-    const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
-    const queueLocked=player.queue?.active&&active?.auditWord===row.word;
-    const navigate=(previous,next,label,position)=><div className="inline-flex items-center gap-1">
-      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||previous==null||previous<0} onClick={()=>navigateVerse(row,previous)} title={'Previous '+label} aria-label={'Previous '+label}><ChevronLeft className="h-4 w-4"/></button>
-      <span className="text-xs text-muted-foreground whitespace-nowrap">{position}</span>
-      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||next==null||next<0} onClick={()=>navigateVerse(row,next)} title={'Next '+label} aria-label={'Next '+label}><ChevronRight className="h-4 w-4"/></button>
-    </div>;
     const tally=counts.get(row.word)||{passed:0,fixes:0,remaining:row.count};
     const name=printedText(verse.text).slice(verse.start,verse.end);
     return <div key={rowKey} className="audit-word-editor" aria-label={row.word+' pronunciation review'}>
@@ -423,8 +412,6 @@ export default function BibleNamePronunciationTester() {
           {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {!selectedUnit&&!readingOrder&&!extra&&navigate(prevVerse,nextVerse,'verse','Verse '+verse.verseIndex+'/'+row.verseCount)}
-          {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount>1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
           {extra&&<button type="button" title="Remove added word" aria-label={'Remove '+name+' from review'} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" onClick={()=>removeTemporary(temporaryScope,temporaryKey)}><X className="h-4 w-4"/></button>}
         </div>
       </div>
@@ -446,7 +433,6 @@ export default function BibleNamePronunciationTester() {
         <div className="mt-2 space-y-2">
           <p>{row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5 text-foreground">
-            {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount===1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
             {(rowKey!==anchorKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
             {!extra&&<button type="button" className={button} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
@@ -456,6 +442,27 @@ export default function BibleNamePronunciationTester() {
 
         </div>
       </details>
+    </div>;
+  };
+
+  const renderPlayerNavigation=({row,index,key,extra},multi=false)=>{
+    if(selectedUnit||readingOrder||extra)return null;
+    const verse=row.refs[index];
+    const eligible=!readingOrder&&coordinatedRefs?row.refs.map((v,i)=>coordinatedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
+    const prevOccurrence=eligible?eligible[eligible.indexOf(index)-1]:index>0?index-1:undefined;
+    const nextOccurrence=eligible?eligible[eligible.indexOf(index)+1]:index+1<row.count?index+1:undefined;
+    const prevVerse=readingOrder?-1:row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==verse.ref&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
+    const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!coordinatedRefs||coordinatedRefs.has(v.ref)));
+    const queueLocked=player.queue?.active&&active?.auditWord===row.word;
+    const navigate=(previous,next,label,position)=><div className="inline-flex items-center gap-1">
+      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||previous==null||previous<0} onClick={()=>navigateVerse(row,previous)} title={'Previous '+label} aria-label={'Previous '+label}><ChevronLeft className="h-4 w-4"/></button>
+      <span className="text-xs text-muted-foreground whitespace-nowrap">{position}</span>
+      <button type="button" className="rounded-md border border-border p-1.5 disabled:opacity-30" disabled={queueLocked||next==null||next<0} onClick={()=>navigateVerse(row,next)} title={'Next '+label} aria-label={'Next '+label}><ChevronRight className="h-4 w-4"/></button>
+    </div>;
+    return <div key={key} className="audit-player-nav-row">
+      {multi&&<span className="text-xs font-semibold">{row.word}</span>}
+      {navigate(prevVerse,nextVerse,'verse','Verse '+verse.verseIndex+'/'+row.verseCount)}
+      {navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
     </div>;
   };
 
@@ -469,13 +476,18 @@ export default function BibleNamePronunciationTester() {
     const tally=anchor?(counts.get(anchor.row.word)||{passed:0,fixes:0,remaining:anchor.row.count}):null;
     const summary=anchor&&<span className="text-xs text-muted-foreground tabular-nums">{anchor.row.word} · {anchor.index+1}/{anchor.row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>;
     const ipaJob=ipaJobsByGroup.get(key);
-    const playback=<div className="flex flex-wrap items-center gap-2">
+    const navigation=selectedUnit?<div className="audit-player-nav-row">
+      <button type="button" className={button} disabled={selectedUnitIndex===0} onClick={()=>moveSharedUnit(selectedUnitIndex-1)} title="Previous matching verse or section"><ChevronLeft className="h-4 w-4"/>Previous</button>
+      <span className="text-xs text-muted-foreground tabular-nums">Unit {selectedUnitIndex+1} / {matchedUnits.length}</span>
+      <button type="button" className={button} disabled={selectedUnitIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(selectedUnitIndex+1)} title="Next matching verse or section">Next<ChevronRight className="h-4 w-4"/></button>
+    </div>:!readingOrder?cards.map(card=>renderPlayerNavigation(card,cards.filter(c=>!c.extra).length>1)):null;
+    const playback=<div className="space-y-3"><div className="flex flex-wrap items-center gap-2">
       {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={primaryButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play current '+(unit.verse>0?'verse':'section')}</button>}
       {!selectedUnit&&anchor&&!anchor.extra&&!(isPlaying&&player.queue?.active)&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(anchor.row))}>Play all verses</button>}
       {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={button} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this verse{cards.length>1?' ('+anchor.row.word+')':''}</button>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={button}>{approvalPlan.remaining?'Approve all words':'All words reviewed'}</button>}
       {currentApproval&&selectedUnit&&<button type="button" className={button} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>Approve all &amp; next</button>}
-    </div>;
+    </div>{navigation&&<div className="audit-player-navigation">{navigation}</div>}</div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
       playback={playback}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
@@ -601,13 +613,6 @@ export default function BibleNamePronunciationTester() {
             <option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
-        {selectedUnit&&<>
-          <div className="flex flex-wrap items-center gap-2">
-            <button className={button} disabled={selectedUnitIndex===0} onClick={()=>moveSharedUnit(selectedUnitIndex-1)}>Previous matching unit</button>
-            <span className="text-xs text-muted-foreground">{selectedUnitIndex+1} / {matchedUnits.length}</span>
-            <button className={button} disabled={selectedUnitIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(selectedUnitIndex+1)}>Next matching unit</button>
-          </div>
-        </>}
       </div>}
       <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?'matching occurrences':'matching words'}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
