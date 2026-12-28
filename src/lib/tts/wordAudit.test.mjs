@@ -57,5 +57,11 @@ test('PCE ligatures and legacy replacement characters remain one token',()=>{
  const list=buildWordList(books,{Genesis:{1:[{verse:1,text:'¶ Ænon, �non, Cæsar and wife�s.'}]}});
  assert.equal(list.find(w=>w.word==='aenon').count,2);
  assert.equal(list.find(w=>w.word==='caesar').count,1);
- assert.equal(list.find(w=>w.word==='wife').count,1);
+ assert.equal(list.find(w=>w.word==="wife's").count,1);
+});
+
+test('possessives are independent audit entries with straight and curly apostrophes',()=>{
+ const list=buildWordList(books,{Genesis:{1:[{verse:1,text:"Christ Christ's Christ’s"}]}});
+ assert.equal(list.find(w=>w.word==='christ').count,1);
+ assert.equal(list.find(w=>w.word==="christ's").count,2);
 });

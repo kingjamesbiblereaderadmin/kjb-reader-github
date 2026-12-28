@@ -153,12 +153,13 @@ export default function BibleNamePronunciationTester() {
   const tryIpa = (row, verse, ipa) => {
     if (!ipa) return;
     return player.playTrial(verse, async () => {
-      const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
+      let key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
       if (cache.current.has(key)) { const trial = cache.current.get(key); setTrials(prev => ({...prev,[key]:trial})); return trial; }
       const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ipa });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
       if (!data.token) throw new Error('IPA trial has no approval token. Please retry.');
+      if(data.ipa && data.ipa!==ipa){key=occurrenceKey(verse)+'|'+row.word+'|'+data.ipa;setDrafts(p=>({...p,[row.word+'|'+occurrenceKey(verse)]:data.ipa}));}
       const url = trialUrl(data.audio);
       const trial = {url, audio:data.audio, token:data.token, parent:data.parent, timing:data.timing};
       const evicted = cache.current.size >= 20 ? cache.current.keys().next().value : null;
@@ -169,9 +170,7 @@ export default function BibleNamePronunciationTester() {
     });
   };
 
-  // A respelling ("mel-KIZ-uh-dek") is converted to IPA by the function that
-  // speaks the trial, so the IPA field ends up holding exactly what was heard
-  // and "Apply fix to reader" publishes that same reading.
+  // Direct respelling is the default; optional conversion returns the IPA used.
   const tryRespell = (row, verse, respell, direct=true) => {
     if (!respell) return;
     const draftKey = row.word + '|' + occurrenceKey(verse);
@@ -238,7 +237,7 @@ export default function BibleNamePronunciationTester() {
       <div>
         <h2 className="font-serif text-xl font-bold text-foreground">Word Audit</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Listen to the app’s existing verse recordings. Only Try IPA synthesises audio with Azure Ryan Dragon HD. Apply fix to reader publishes that exact tested recording.
+          Listen to the app’s existing verse recordings. Only pronunciation trials synthesise audio with Azure Ryan Dragon HD and measure timestamps. Apply fix to reader publishes that exact tested recording.
           Review every individual occurrence or pass a verse or all occurrences; contextual fixes remain separate.
           The list also covers the spoken units that are not verses: testament title pages, book names, chapter announcements, superscriptions, stanza names, colophons and closing lines.
         </p>

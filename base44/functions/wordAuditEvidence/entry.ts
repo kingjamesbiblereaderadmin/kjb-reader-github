@@ -53,6 +53,7 @@ export default async function(req) {
     const sources=[WIKTIONARY_ARCHAIC,WIKTIONARY_IPA,WIKTIONARY_REVIEWED_NAMES,WIKTIONARY_GREEK_NAMES];
     const source=sources.map(s=>s[lookup]||s[joined]).find(Boolean);
     const dictionary=source?{ipa:source.ipa,entry:source.entry,accent:source.accent||'English (accent not asserted here)',url:'https://en.wiktionary.org/w/index.php?title='+encodeURIComponent(source.entry)+'&oldid='+source.revision+'#English'}:null;
-    return Response.json({ref:clip.ref,voice:clip.voice,ranges,occurrence:requestedOccurrence,printedCount:printed.length,savedIpa,current,dictionary,timingAvailable:!!timing});
+    const savedRespell=typeof savedIpa==='string'&&savedIpa.startsWith('direct:')?savedIpa.slice(7):null;
+    return Response.json({ref:clip.ref,voice:clip.voice,ranges,occurrence:requestedOccurrence,printedCount:printed.length,savedIpa:savedRespell!==null?null:savedIpa,savedRespell,current,dictionary,timingAvailable:!!timing});
   } catch(error) {return Response.json({error:'Evidence lookup failed: '+String(error.message||error).slice(0,200)},{status:500});}
 }

@@ -63,7 +63,7 @@ export default function WordIpaDetection({verse,word,busy,setBusy,onUseIpa,revis
     {error&&<p role="alert" className="text-xs text-destructive">{error}</p>}
     {result&&<div className="space-y-2 text-xs">
       <p className="text-muted-foreground break-all">Saved take: {e.ref} · {e.voice || 'voice not recorded'}</p>
-      {e.savedIpa?<p><strong>Recorded IPA instruction (approved fix):</strong> /{e.savedIpa}/</p>:<p className="text-muted-foreground">Original synthesis IPA was not retained for this take.</p>}
+      {e.savedRespell!==null&&e.savedRespell!==undefined?<p><strong>Recorded direct respelling:</strong> {e.savedRespell}</p>:e.savedIpa?<p><strong>Recorded IPA instruction (approved fix):</strong> /{e.savedIpa}/</p>:<p className="text-muted-foreground">Original synthesis IPA was not retained for this take.</p>}
       {e.current?.length>0?<div><strong>Current engine IPA (matching word readings):</strong> {e.current.map(x=>'/'+x.ipa+'/').join(' · ')}</div>:<p className="text-muted-foreground">No explicit current IPA was found for this word in this verse; the engine may use original spelling or a respelling.</p>}
       {e.dictionary&&<p><strong>Dictionary reference:</strong> /{e.dictionary.ipa}/ · {e.dictionary.accent} · <a className="underline" href={e.dictionary.url} target="_blank" rel="noreferrer">Wiktionary</a></p>}
       {expected&&<button type="button" className={button} onClick={()=>onUseIpa(expected)}>Use prescribed IPA in Try IPA</button>}

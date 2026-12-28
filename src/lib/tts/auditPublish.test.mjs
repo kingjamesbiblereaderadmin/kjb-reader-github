@@ -5,41 +5,51 @@ import ts from 'typescript';
 const code = readFileSync(new URL('../../../base44/functions/testPronunciation/entry.ts', import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)');
 const js = ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-function mock() {
+function mock({failTiming=false}={}) {
   const published = [];
   const uploaded = [];
+  const timings = [];
   const spoken = [];
-  const db = {entities:{TtsClip:{filter:async ({ref})=>published.filter(x=>x.ref===ref).slice().reverse(),create:async row=>{published.push(row);return row;}}},
+  const db = {entities:{TtsClip:{filter:async ({ref})=>published.filter(x=>x.ref===ref).slice().reverse(),create:async row=>{published.push(row);return row;}},AudioTiming:{create:async row=>{timings.push(row);return row;}}},
     integrations:{Core:{UploadPublicFile:async ({file})=>{uploaded.push(new Uint8Array(await file.arrayBuffer()));return {file_url:'https://example.test/'+file.name};}}}};
-  const handler = new Function('createClientFromRequest','secrets','buildSsml','speechText','IPA_NAMES','fetch',js+'\nreturn handler;')(
+  const handler = new Function('createClientFromRequest','secrets','buildSsml','speechText','IPA_NAMES','fetch','measureRecordedWords','respellToIpa',js+'\nreturn handler;')(
     ()=>({auth:{me:async()=>({id:'admin-1',role:'admin'})},asServiceRole:db}),
     {get:()=> 'test-only-secret'},
     text=>'<speak><voice>'+text+'</voice></speak>',
     text=>({text}),{},
-    async (_url,options)=>{spoken.push(options.body);return new Response(new Uint8Array([1,2,3,4]));}
+    async (_url,options)=>{spoken.push(options.body);return new Response(new Uint8Array([1,2,3,4]));},
+    async (row,_key,bytes)=>{
+      if(failTiming)throw new Error('Alignment failed');
+      const audio_hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      return {ref:row.ref.replace(/:p999999$/,''),chapter_key:row.ref.split(':').slice(0,2).join(':'),voice:row.voice,audio_hash,audio_url:'',duration:1,words:[{text:'Bow',start:0,end:0.3},{text:'and',start:0.3,end:0.5},{text:'lead',start:0.5,end:1}]};
+    },
+    value=>value==='E-nos'?'ˈenəs':'baʊ'
   );
   const call = async body => {
     const response = await handler(new Request('https://example.test',{method:'POST',body:JSON.stringify(body)}));
     return {status:response.status,data:await response.json()};
   };
-  return {call,published,uploaded,spoken};
+  return {call,published,uploaded,spoken,timings};
 }
 const base={ref:'GEN:1:1',text:'Bow and lead.',word:'bow',ipa:'baʊ'};
 test('initial trial is not a publication; apply reuses exact bytes without Azure',async()=>{
-  const {call,published,uploaded,spoken}=mock();
+  const {call,published,uploaded,spoken,timings}=mock();
   const tried=await call(base);
   assert.equal(tried.status,200);
   assert.equal(published.length,0);
   assert.equal(spoken.length,1);
-  const p={...base,action:'apply',audio:tried.data.audio,token:tried.data.token,parent:tried.data.parent};
+  const p={...base,action:'apply',audio:tried.data.audio,token:tried.data.token,parent:tried.data.parent,timing:tried.data.timing};
   assert.equal((await call({...p,ref:'GEN:1:2'})).status,400);
   assert.equal((await call({...p,audio:'AAAA'})).status,400);
+  assert.equal((await call({...p,timing:{...p.timing,duration:99}})).status,400);
   assert.equal(published.length,0);
   const applied=await call(p);
   assert.equal(applied.status,200);
   assert.equal(spoken.length,1);
   assert.deepEqual([...uploaded[0]],[1,2,3,4]);
   assert.equal(published[0].ref,'GEN:1:1:p999999');
+  assert.equal(published[0].timing_version,1);
+  assert.equal(timings[0].audio_url,published[0].url);
   assert.equal(JSON.parse(published[0].audit_ipa)['bow#1'],'baʊ');
   assert.equal((await call(p)).status,200);
   assert.equal(uploaded.length,1);
@@ -56,7 +66,7 @@ test('target only the second repeated word; proof cannot be used for first occur
  const trial=await call(request);
  assert.equal(trial.status,200);
  assert.match(spoken[0],/Bow and <phoneme alphabet="ipa" ph="baʊ">bow<\/phoneme>/);
- const apply={...request,action:'apply',audio:trial.data.audio,token:trial.data.token,parent:trial.data.parent};
+ const apply={...request,action:'apply',audio:trial.data.audio,token:trial.data.token,parent:trial.data.parent,timing:trial.data.timing};
  assert.equal((await call({...apply,occurrence:1})).status,400);
  assert.equal((await call(apply)).status,200);
  assert.equal(JSON.parse(published[0].audit_ipa)['bow#2'],'baʊ');
@@ -72,4 +82,31 @@ test('ambiguous repeated word without occurrence rejected, hyphenated tokens are
  const trial=await call({...base,text:'Bow and bow-string.',occurrence:1});
  assert.equal(trial.status,200);
  assert.match(spoken[0],/and bow-string/);
+});
+
+test('direct spelling keeps exact dashes, capitals and apostrophes; later IPA retains it',async()=>{
+ const {call,published,spoken,timings}=mock();
+ const request={ref:'GEN:5:6',text:"Enos and bow.",word:'enos',directRespell:"E-nos"};
+ const trial=await call(request);
+ assert.equal(trial.status,200);
+ assert.match(spoken[0],/<sub alias="E-nos">Enos<\/sub>/);
+ assert.equal(trial.data.ipa,'');
+ assert.equal(trial.data.directRespell,'E-nos');
+ const apply={...request,action:'apply',audio:trial.data.audio,token:trial.data.token,parent:trial.data.parent,timing:trial.data.timing};
+ assert.equal((await call({...apply,directRespell:"En-os"})).status,400);
+ assert.equal((await call(apply)).status,200);
+ assert.equal(JSON.parse(published[0].audit_ipa)['enos#1'],'direct:E-nos');
+ assert.equal(timings.length,1);
+ await new Promise(r=>setTimeout(r,1050));
+ const next=await call({ref:request.ref,text:request.text,word:'bow',ipa:'bəʊ'});
+ assert.equal(next.status,200);
+ assert.match(spoken[1],/<sub alias="E-nos">Enos<\/sub>/);
+ assert.match(spoken[1],/<phoneme alphabet="ipa" ph="bəʊ">bow<\/phoneme>/);
+});
+test('alignment failure cannot create a published recording',async()=>{
+ const {call,published,timings}=mock({failTiming:true});
+ const trial=await call(base);
+ assert.equal(trial.status,500);
+ assert.equal(published.length,0);
+ assert.equal(timings.length,0);
 });
