@@ -65,7 +65,7 @@ export default async function(req: Request) {
       ipa = respellToIpa(typedRespell);
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
-    if (!ipa.trim() || !/^[a-zɐ-ʯˈˌːˑ. ̩̃]{1,120}$/u.test(ipa)) {
+    if (!ipa.trim() || !/^[a-zæðθŋɐ-ʯˈˌːˑ. ̩̃͡]{1,120}$/u.test(ipa)) {
       return Response.json({error:'Enter IPA or a respelling to try.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
