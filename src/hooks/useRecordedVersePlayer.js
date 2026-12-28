@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clipUrl } from '@/lib/tts/offlineAudio';
 import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
+import {getSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
 import { lookupGithubRecording } from '@/lib/tts/githubRecordings';
 import { base44 } from '@/api/base44Client';
 import {nextReviewQueue} from '@/lib/tts/auditPlaybackQueue';
@@ -65,7 +66,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       const fromGithub = sourceRef.current === 'github';
       const recording = fromGithub
         ? await lookupGithubRecording(row.ref, { signal: request.signal })
-        : await lookupRecordedVerse(row.ref, { buildUrl: clipUrl, signal: request.signal });
+        : inlinePlayer ? await getSavedAuditRecording(row.ref) : await lookupRecordedVerse(row.ref, { buildUrl: clipUrl, signal: request.signal });
       if (generation.current !== id) return;
       if (!recording) {
         setState({ phase: 'error', row, message: fromGithub
@@ -107,6 +108,11 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       if (generation.current === id) pending.current = null;
     }
   };
+
+  const prepare=useCallback(ref=>{
+    if(inlinePlayer&&sourceRef.current==='app')return getSavedAuditRecording(ref).catch(()=>null);
+    return Promise.resolve(null);
+  },[inlinePlayer]);
 
   const play = row => {
     sequence.current = null;
@@ -190,5 +196,5 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
       ? { ...current, message: 'The saved audio could not be played. Try looking it up again.' } : current);
   };
-  return { audioRef, state, rate, play, playAll, playTrial, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, prepare, play, playAll, playTrial, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
 }

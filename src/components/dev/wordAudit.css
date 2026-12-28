@@ -311,3 +311,7 @@
 .audit-header-navigation .audit-action-nav{background:#4338ca;border-color:#3730a3;color:white;}
 .audit-header-navigation .audit-action-nav:hover:not(:disabled){background:#3730a3;color:white;}
 @media(max-width:620px){.audit-header-actions{margin-left:0;}.audit-verse-header{gap:.4rem;padding:.5rem;}}
+/* Distinguish the single-verse action from starting the whole review queue. */
+.audit-header-actions .audit-action-play-all{background:#4338ca;border-color:#4338ca;color:#fff;}
+.audit-header-actions .audit-action-play-all:hover:not(:disabled){background:#3730a3;border-color:#3730a3;color:#fff;}
+.dark .audit-header-actions .audit-action-play-all{background:#4338ca;border-color:#a5b4fc;color:#fff;}

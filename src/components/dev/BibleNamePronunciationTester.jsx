@@ -14,6 +14,7 @@ import {auditIpaJob,orderAuditIpaJobs} from '@/lib/tts/auditIpaQueue';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
+import {invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
 import { buildWordClock } from '@/lib/tts/wordClock';
 import categories from '@/lib/tts/auditCategories.json';
 import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, normalCategoryKey, validExcludedCategories } from '@/lib/tts/auditCategoryFilters';
@@ -327,7 +328,7 @@ export default function BibleNamePronunciationTester() {
       const response=await base44.functions.invoke('testPronunciation',{action:'apply',...trial.request,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent});
       const data=response.data??response;
       if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
-      rememberAuditRecording(ref,data.url);setAudioRevisions(old=>({...old,[ref]:data.url}));
+      rememberAuditRecording(ref,data.url);invalidateSavedAuditRecording(ref);setAudioRevisions(old=>({...old,[ref]:data.url}));
       // A plain regeneration changes no review decisions. A combined take
       // records the precise normalized readings only after the audio is saved.
       const decisions=trial.corrections.map(c=>({word:c.word,action:'occurrence',payload:{verse:{ref,book:unit.book,chapter:unit.chapter,verse:unit.verse,occurrence:c.occurrence},result:'fix',ipa:c.reading}}));
@@ -521,8 +522,9 @@ export default function BibleNamePronunciationTester() {
       {summary}
       {navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-header-navigation" role="group" aria-label="Verse and occurrence navigation">{navigation}</div>}
       <div className="audit-header-actions" role="group" aria-label="Playback and review actions">
-      {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={playButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play '+(unit.verse>0?'verse':'section')}</button>}
-      {canPlayAllAuditVerses(queueUnits)&&!(isPlaying&&player.queue?.active)&&<button type="button" className={playButton} title={queueLabel} aria-label={queueLabel} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
+      <button type="button" onClick={()=>player.play(unit)} className={playButton} title={'Play only this '+(unit.verse>0?'verse':'section')+' (no automatic continuation)'}><Play className="h-3.5 w-3.5"/>Play {unit.verse>0?'verse':'section'}</button>
+      {canPlayAllAuditVerses(queueUnits)&&<button type="button" className={playButton+' audit-action-play-all'} title={queueLabel+'; pause for review after each'} aria-label={queueLabel} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
+      {isPlaying&&player.state.trial&&player.queue?.active&&<button type="button" className={button} title="Replay the original saved recording without leaving the review queue" onClick={()=>player.replayCurrent()}>Replay original</button>}
       {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={approveButton} title={approvalPlan.total===1?'Approve word':'Approve all words in this section'} aria-label={approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all words'):(approvalPlan.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all'):(approvalPlan.total===1?'Word reviewed':'All reviewed')}</button>}
       {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={approveButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}><Check className="w-4 h-4"/>{approvalPlan.total===1?'Approve & next':'Approve all & next'}</button>}
@@ -533,7 +535,7 @@ export default function BibleNamePronunciationTester() {
       </div>
     </>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
-      headerControls={headerControls} referenceSelector={referenceSelector}
+      headerControls={headerControls} referenceSelector={referenceSelector} onPrepareRecording={player.prepare}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
         ref:unit.ref,candidates:playerReviewCandidates,existingKeys,onAdd:card=>addReviewWord(group,card)
       }}>

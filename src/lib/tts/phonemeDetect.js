@@ -1,5 +1,4 @@
-import { clipUrl } from '@/lib/tts/offlineAudio';
-import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
+import {getSavedAuditRecording} from './savedAuditRecording';
 import {base44} from '@/api/base44Client';
 import {lookupExactRecordedTiming} from '@/lib/tts/recordedTimingLookup';
 import {ipaDeadline} from './ipaDeadline';
@@ -55,7 +54,7 @@ async function pcm16k(bytes){
 const recordings=new Map();
 export async function loadStoredIpaEvidence(verse,word,notify=()=>{},signal){
   notify('Finding saved recording…');
-  const recording=await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(verse.ref,{buildUrl:clipUrl,signal:s}));
+  const recording=await ipaDeadline('Saved recording lookup',15000,signal,()=>getSavedAuditRecording(verse.ref));
   if(!recording)throw new Error('No stored recording. Nothing was synthesised.');
   if(signal?.aborted)throw new Error('Detection cancelled.');
   const response=await ipaDeadline('Saved IPA evidence lookup',25000,signal,()=>base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,occurrence:verse.occurrence||1,text:verse.text,recordingRef:recording.ref,url:recording.url,...(!word?{mode:'verse'}:{})}));
@@ -74,7 +73,7 @@ export async function loadSavedOverrideEvidence(unit,recording,signal){
   if(cached)return cached;
   let actual=recording;
   if(!actual.ref){
-    actual=await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(unit.ref,{buildUrl:clipUrl,signal:s}));
+    actual=await ipaDeadline('Saved recording lookup',15000,signal,()=>getSavedAuditRecording(unit.ref));
     if(!actual||actual.url!==recording.url||!actual.ref)throw new Error('Exact recording metadata unavailable.');
   }
   const response=await ipaDeadline('Saved override lookup',20000,signal,()=>base44.functions.invoke('wordAuditEvidence',{mode:'overrides',ref:unit.ref,text:unit.text,recordingRef:actual.ref,url:actual.url}));
@@ -90,7 +89,7 @@ export async function loadSavedOverrideEvidence(unit,recording,signal){
 // the player, including shared chapter-announcement timing.
 export async function loadRecordingForIpa(unit,knownUrl,notify=()=>{},signal){
   notify('Finding saved recording…');
-  const recording=knownUrl?{url:knownUrl}:await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(unit.ref,{buildUrl:clipUrl,signal:s}));
+  const recording=knownUrl?{url:knownUrl}:await ipaDeadline('Saved recording lookup',15000,signal,()=>getSavedAuditRecording(unit.ref));
   if(!recording)throw new Error('No stored recording. Nothing was synthesised.');
   notify('Finding exact word timestamps…');
   const timing=await ipaDeadline('Word timestamp lookup',20000,signal,()=>lookupExactRecordedTiming(base44.entities.AudioTiming,unit.ref,recording.url));

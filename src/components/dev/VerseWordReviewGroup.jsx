@@ -1,4 +1,4 @@
-import React,{useMemo} from 'react';
+import React,{useEffect,useMemo,useRef} from 'react';
 import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
@@ -6,7 +6,21 @@ import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,headerControls,referenceSelector,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
+export default function VerseWordReviewGroup({unit,cards,shared,headerControls,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
+  const cardRef=useRef(null);
+  useEffect(()=>{
+    if(!onPrepareRecording||!cardRef.current)return;
+    // Preload the visible/nearby review card, not the entire Bible or even
+    // every result on the page. The Play button stays available immediately.
+    if(typeof IntersectionObserver==='undefined'){onPrepareRecording(unit.ref);return;}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){
+        observer.disconnect();onPrepareRecording(unit.ref);
+      }
+    },{rootMargin:'180px'});
+    observer.observe(cardRef.current);
+    return ()=>observer.disconnect();
+  },[onPrepareRecording,unit.ref,revision]);
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
@@ -24,7 +38,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,headerControls,r
     offset=v.end;
     return part;
   });
-  return <section onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className={"audit-verse-card "+(activePlayer?"audit-verse-active":"")}>
+  return <section ref={cardRef} onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className={"audit-verse-card "+(activePlayer?"audit-verse-active":"")}>
     <div className="audit-verse-header"><h3 className="audit-reference-title">{referenceSelector||displayRef(unit)}</h3>{headerControls}</div>
     <div className="audit-verse-reading">
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>}
