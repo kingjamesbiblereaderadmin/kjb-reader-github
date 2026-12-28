@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync } from '@/lib/bibleApi';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
@@ -14,6 +14,8 @@ import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 
 const PAGE_SIZE = 20;
+// A blob: URL, because iOS Safari and WKWebView often refuse to play data: audio.
+const trialUrl = base64 => URL.createObjectURL(new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type: 'audio/mpeg' }));
 const VIEW='kjb-word-audit-view-v2';
 const dropOldStart=saved=>(saved&&saved.after==='abundantly'?{...saved,after:''}:saved)||{};
 const readView=()=>{try{const saved=JSON.parse(localStorage.getItem(VIEW));return saved?dropOldStart(saved):{...dropOldStart(JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}')),legacyPosition:true};}catch{return {};}};
@@ -140,8 +142,8 @@ export default function BibleNamePronunciationTester() {
       const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ipa });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
-      const url = 'data:audio/mpeg;base64,' + data.audio;
       if (!data.token) throw new Error('IPA trial has no approval token. Please retry.');
+      const url = trialUrl(data.audio);
       const trial = {url, audio:data.audio, token:data.token, parent:data.parent};
       const evicted = cache.current.size >= 20 ? cache.current.keys().next().value : null;
       if (evicted) cache.current.delete(evicted);
@@ -149,14 +151,6 @@ export default function BibleNamePronunciationTester() {
       setTrials(prev => { const next = {...prev,[key]:trial}; if (evicted) delete next[evicted]; return next; });
       return url;
     });
-  };
-
-  // Replay a trial already synthesised, without asking Azure again.
-  const replayTrial = (row, verse, ipa) => {
-    const key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
-    const trial = trials[key];
-    if (!trial) return;
-    return player.playTrial(verse, async () => trial.url);
   };
 
   // A respelling ("mel-KIZ-uh-dek") is converted to IPA by the function that
@@ -172,7 +166,7 @@ export default function BibleNamePronunciationTester() {
       if (!data.ipa) throw new Error(data.error || 'The respelling produced no reading');
       if (!data.token) throw new Error('Respell trial has no approval token. Please retry.');
       const key = occurrenceKey(verse) + '|' + row.word + '|' + data.ipa;
-      const trial = {url:'data:audio/mpeg;base64,' + data.audio, audio:data.audio, token:data.token, parent:data.parent};
+      const trial = {url:trialUrl(data.audio), audio:data.audio, token:data.token, parent:data.parent};
       cache.current.set(key, trial);
       setTrials(prev => ({...prev, [key]: trial}));
       setDrafts(p => ({...p, [draftKey]: data.ipa}));
@@ -291,6 +285,7 @@ export default function BibleNamePronunciationTester() {
           const ipa = drafts[draftKey] ?? verseMark(marks[row.word], verse.ref,verse.occurrence)?.ipa ?? '';
           const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
           const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
+          const verseState = verseStatus(row, marks[row.word], verse.ref);
           const isActive = active?.auditWord === row.word && active.ref === verse.ref;
           return (
             <div key={row.word} className="space-y-2 p-3">
@@ -301,7 +296,7 @@ export default function BibleNamePronunciationTester() {
                   : <span className="font-normal text-muted-foreground"> · {tally.remaining} remaining</span>}
               </p>
               <p className="text-xs font-medium text-foreground" aria-live="polite">
-                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount} · overall {index+1}/{row.count}{result === 'pass' ? ' · Passed' : result === 'fix' ? ' · Fix' : ''}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
+                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount}{verse.occurrenceCount > 1 && (result === 'pass' ? ' ✓' : result === 'fix' ? ' (fix)' : '')} · overall {index+1}/{row.count}{verseState && ' · ' + verseState}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
               </p>
               <p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>
               <div className="flex flex-wrap gap-2">
@@ -322,8 +317,9 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
-                {trials[trialKey] && <button onClick={() => replayTrial(row, verse, ipa.trim())} className={button}>Play trial</button>}
-                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready — “Play trial” replays the Azure take; “Play verse” plays the saved recording.</span>}
+                {trials[trialKey] && <audio key={trials[trialKey].url} src={trials[trialKey].url} controls playsInline preload="auto" aria-label={'Trial recording for ' + row.word}
+                  onPlay={e => { player.stop(); e.currentTarget.playbackRate = player.rate; }} className="block w-full" />}
+                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready: press play above to hear the Azure take. “Play verse” plays the saved recording.</span>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <input aria-label={'Respell to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="Respell to try, e.g. mel-KIZ-uh-dek"
