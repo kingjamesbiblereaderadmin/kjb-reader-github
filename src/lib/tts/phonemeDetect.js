@@ -64,6 +64,27 @@ export async function loadStoredIpaEvidence(verse,word,notify=()=>{},signal){
   if(signal?.aborted)throw new Error('Detection cancelled.');
   return {evidence,recording};
 }
+const overrideEvidenceCache=new Map();
+// Read-only exact-recording evidence, not a new Azure request. When old
+// recordings lack metadata the UI must distinguish the audit decision from
+// confirmed synthesis instructions.
+export async function loadSavedOverrideEvidence(unit,recording,signal){
+  const key=JSON.stringify([unit.ref,recording.url]);
+  const cached=overrideEvidenceCache.get(key);
+  if(cached)return cached;
+  let actual=recording;
+  if(!actual.ref){
+    actual=await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(unit.ref,{buildUrl:clipUrl,signal:s}));
+    if(!actual||actual.url!==recording.url||!actual.ref)throw new Error('Exact recording metadata unavailable.');
+  }
+  const response=await ipaDeadline('Saved override lookup',20000,signal,()=>base44.functions.invoke('wordAuditEvidence',{mode:'overrides',ref:unit.ref,text:unit.text,recordingRef:actual.ref,url:actual.url}));
+  const evidence=response.data??response;
+  if(evidence.error||evidence.url!==actual.url)throw new Error(evidence.error||'Exact recording metadata unavailable.');
+  const result={overrides:evidence.overrides||{},metadataAvailable:evidence.metadataAvailable===true};
+  if(overrideEvidenceCache.size>=150)overrideEvidenceCache.delete(overrideEvidenceCache.keys().next().value);
+  overrideEvidenceCache.set(key,result);
+  return result;
+}
 // The automatic queue needs only the actual saved MP3 and its exact timing,
 // not the dictionary/SSML evidence for every word. Use the same lookup as
 // the player, including shared chapter-announcement timing.

@@ -22,7 +22,7 @@ export default async function(req) {
     if(user?.role!=='admin') return Response.json({error:'Forbidden'},{status:403});
     const {ref,word,text,recordingRef,url,mode='word',occurrence:requestedOccurrence=1}=await req.json().catch(()=>({}));
     if(typeof ref!=='string'|| !/^[A-Z0-9]{3}:\d{1,3}:(?:[1-9]\d{0,2}|title|book-full|chapter|sub|col|h\d+|end)$/.test(ref) ||
-      (mode!=='verse'&&(typeof word!=='string'|| !/^[a-z][a-z'-]{0,79}$/i.test(word))) ||
+      (mode!=='verse'&&mode!=='overrides'&&(typeof word!=='string'|| !/^[a-z][a-z'-]{0,79}$/i.test(word))) ||
       typeof text!=='string'|| !text.trim()||text.length>1500||
       typeof recordingRef!=='string'||!sameRef(recordingRef,ref)||
       typeof url!=='string'||url.length>1024||!/^https:\/\//.test(url))
@@ -35,6 +35,17 @@ export default async function(req) {
     const clip=rows[0];
     if(!clip||clip.url!==url||canonical(clip.ref)!==canonical(recordingRef))
       return Response.json({error:'The recording has changed. Detect IPA again.'},{status:409});
+    // Only the exact stored take's override metadata can establish that a
+    // custom reading was used. Current engine rules are references, not proof.
+    let overrides={},metadataAvailable=false;
+    try{
+      const parsed=JSON.parse(clip.audit_ipa||'null');
+      if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){
+        overrides=Object.fromEntries(Object.entries(parsed).filter(([,reading])=>typeof reading==='string'));
+        metadataAvailable=true;
+      }
+    }catch{}
+    if(mode==='overrides')return Response.json({ref:clip.ref,url:clip.url,overrides,metadataAvailable});
     const timingPages=await Promise.all(candidates.map(candidate=>db.entities.AudioTiming.filter({ref:candidate,audio_url:clip.url,voice:clip.voice},{sort:'-created_date',limit:10})));
     const timings=timingPages.flatMap(items);
     const timing=timings.find(r=>sameRef(r.ref,ref) && Array.isArray(r.words));
@@ -46,7 +57,7 @@ export default async function(req) {
       const source=sources.map(s=>s[lookup]||s[lookup.replace(/-/g,'')]).find(Boolean);
       return source?{ipa:source.ipa,entry:source.entry,accent:source.accent||'English (accent not asserted here)',url:'https://en.wiktionary.org/w/index.php?title='+encodeURIComponent(source.entry)+'&oldid='+source.revision+'#English'}:null;
     };
-    let overrides={};try{overrides=JSON.parse(clip.audit_ipa||'{}')||{};}catch{}
+
     if(mode==='verse'){
       const seen=new Map(), totals=new Map();
       for(const m of allPrinted)totals.set(root(m[0]),(totals.get(root(m[0]))||0)+1);

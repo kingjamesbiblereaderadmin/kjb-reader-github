@@ -220,3 +220,13 @@
 .audit-decision-pass{border:1px solid #86efac;font-size:.73rem;}
 @media(min-width:640px){.audit-history-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(min-width:1000px){.audit-history-filters{grid-template-columns:minmax(13rem,1.5fr) repeat(3,minmax(0,1fr));}}
+.audit-override-word{border-bottom:2px solid #8b5cf6;border-radius:.2rem;}
+.audit-override-tag{display:inline-block;width:fit-content;font-family:system-ui,sans-serif;font-size:.62rem;line-height:1.2;font-weight:700;padding:.12rem .25rem;border-radius:.25rem;color:#5b21b6;background:#ede9fe;white-space:nowrap;}
+.audit-override-tag.audit-override-recorded{background:#e9d5ff;color:#581c87;}
+.audit-override-word.audit-override-trial{border-bottom-color:#2563eb;}
+.audit-override-tag.audit-override-trial{background:#dbeafe;color:#1e40af;}
+.audit-override-word.audit-override-audit{border-bottom-style:dotted;}
+.audit-override-tag.audit-override-audit{background:#f3e8ff;color:#6b21a8;}
+.dark .audit-override-tag{background:#57318d;color:#f3e8ff;}
+.dark .audit-override-tag.audit-override-trial{background:#1e40af;color:#dbeafe;}
+.dark .audit-override-tag.audit-override-audit{background:#422667;color:#e9d5ff;}

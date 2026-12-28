@@ -7,10 +7,11 @@ import {WIKTIONARY_ARCHAIC} from '../../../base44/shared/wiktionaryArchaic';
 import {WIKTIONARY_REVIEWED_NAMES} from '../../../base44/shared/wiktionaryReviewedNames';
 import {WIKTIONARY_GREEK_NAMES} from '../../../base44/shared/wiktionaryGreekNames';
 import {wordTokens,verseMark} from './wordAudit.js';
+import {auditOverrideIndicator} from './auditOverrideIndicator.js';
 
 const sources=[WIKTIONARY_ARCHAIC,WIKTIONARY_IPA,WIKTIONARY_REVIEWED_NAMES,WIKTIONARY_GREEK_NAMES];
 const root=(word:string)=>word.toLowerCase().replace(/æ/g,'ae').replace(/&apos;|&#39;|&#x27;/g,"'").replace(/[’‘ʼ]/g,"'").replace(/[^a-z'-]/g,'');
-export function previewVerseIpa(unit,marks){
+export function previewVerseIpa(unit,marks,overrideEvidence=null,trialCorrections=[]){
   const tokens=wordTokens(unit.text),totals=new Map(),seen=new Map(),explicit=new Map();
   for(const token of tokens)totals.set(token.word,(totals.get(token.word)||0)+1);
   // SSML may respell or combine words. Only assign explicit IPA if its
@@ -25,13 +26,14 @@ export function previewVerseIpa(unit,marks){
   for(const t of tokens){
     const n=(seen.get(t.word)||0)+1;seen.set(t.word,n);
     const decision=verseMark(marks[t.word],unit.ref,n);
-    const saved=decision?.result==='fix'?decision.ipa:null;
+    const override=auditOverrideIndicator(t.word,n,decision,overrideEvidence,trialCorrections);
+    const saved=override?.reading||null;
     const engine=explicit.get(t.word);
     const dict=sources.map(source=>source[t.word]||source[t.word.replace(/-/g,'')]).find(Boolean);
     const reference=engine?.length===totals.get(t.word)?engine[n-1]:dict?.ipa;
     const referenceSource=engine?.length===totals.get(t.word)?'Current engine IPA (reference)':'Wiktionary IPA (reference)';
-    const data=saved&&saved!=='original:'&&!saved.startsWith('direct:')?{ipa:saved,source:'Saved audit IPA override'}:reference?{ipa:reference,source:referenceSource+(saved?' · recorded correction uses '+(saved==='original:'?'original spelling':'respell '+saved.slice(7)):'')}:{ipa:null,source:saved?'Saved correction uses '+(saved==='original:'?'original spelling':'respell '+saved.slice(7)):'No explicit IPA reference available'};
-    result.set(t.start+':'+t.end,data);
+    const data=saved&&saved!=='original:'&&!saved.startsWith('direct:')?{ipa:saved,source:override?.description||'Saved audit IPA override'}:reference?{ipa:reference,source:referenceSource+(saved?' · recorded correction uses '+(saved==='original:'?'original spelling':'respell '+saved.slice(7)):'')}:{ipa:null,source:saved?'Saved correction uses '+(saved==='original:'?'original spelling':'respell '+saved.slice(7)):'No explicit IPA reference available'};
+    result.set(t.start+':'+t.end,{...data,override});
   }
   return result;
 }

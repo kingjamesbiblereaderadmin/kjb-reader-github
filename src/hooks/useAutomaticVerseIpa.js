@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {loadRecordingForIpa,recognizeStoredIpa,cancelPhonemeDetection} from '@/lib/tts/phonemeDetect';
+import {loadRecordingForIpa,loadSavedOverrideEvidence,recognizeStoredIpa,cancelPhonemeDetection} from '@/lib/tts/phonemeDetect';
 import {alignedVerseIpa} from '@/lib/tts/verseIpaReview';
 import {auditIpaQueueCounts,nextAuditIpaJob,rememberAuditIpaResult} from '@/lib/tts/auditIpaQueue';
 
@@ -47,26 +47,33 @@ export default function useAutomaticVerseIpa({jobs=[],enabled,busy,setBusy}){
       if(alive.current&&!signal.aborted)setCompleted(old=>rememberAuditIpaResult(old,job.key,result,new Set(jobsRef.current.map(j=>j.key))));
     };
     (async()=>{
+      let overrideEvidence=null;
       try{
         let recording,timing;
         if(job.take?.trial){recording={url:job.take.url};timing=job.take.timing;}
-        else if(job.take?.url&&job.take.timing){recording={url:job.take.url};timing=job.take.timing;}
+        else if(job.take?.url&&job.take.timing){recording={url:job.take.url,ref:job.take.recordingRef};timing=job.take.timing;}
         else{
           const loaded=await loadRecordingForIpa(job.unit,job.take?.url,notify,signal);
           recording=loaded.recording;timing=loaded.timing;
         }
         if(signal.aborted)return;
-        if(!timing){store({status:'No measured word timestamps; audio IPA cannot be aligned safely.',phase:'unavailable',rows:[]});return;}
+        if(!job.take?.trial){
+          notify('Checking saved pronunciation overrides…');
+          try{overrideEvidence=await loadSavedOverrideEvidence(job.unit,recording,signal);}catch{}
+          if(alive.current&&!signal.aborted&&taskRef.current===task)setActive(old=>old?.key===job.key?{...old,overrideEvidence}:old);
+        }
+        if(signal.aborted)return;
+        if(!timing){store({status:'No measured word timestamps; audio IPA cannot be aligned safely.',phase:'unavailable',rows:[],overrideEvidence});return;}
         task.recognizing=true;
         const detected=await recognizeStoredIpa(recording,notify,signal);
         if(signal.aborted)return;
         const rows=alignedVerseIpa(job.unit.text,timing,detected.tokens,detected.duration);
         const count=rows.filter(row=>row.ipa).length;
-        store({rows,phase:count?'done':'unavailable',status:count?'Audio IPA detected for '+count+'/'+rows.length+' words.':'No reliable word-level IPA could be aligned.'});
+        store({rows,overrideEvidence,phase:count?'done':'unavailable',status:count?'Audio IPA detected for '+count+'/'+rows.length+' '+(rows.length===1?'word.':'words.'):'No reliable word-level IPA could be aligned.'});
       }catch(e){
         if(!signal.aborted&&alive.current){
           const message=e.response?.data?.error||e.message||'Audio IPA unavailable.';
-          store({phase:'error',rows:[],status:message});
+          store({phase:'error',rows:[],status:message,overrideEvidence});
           // Do not attempt a failing 355 MB model download for every result.
           if(e.code==='IPA_MODEL_UNAVAILABLE')setBlocker(message);
         }
@@ -89,7 +96,7 @@ export default function useAutomaticVerseIpa({jobs=[],enabled,busy,setBusy}){
   },[]);
   const resultFor=job=>{
     if(!job)return {};
-    if(active?.key===job.key)return {phase:'running',status:active.status+' ('+elapsed+'s)',rows:null};
+    if(active?.key===job.key)return {phase:'running',status:active.status+' ('+elapsed+'s)',rows:null,overrideEvidence:active.overrideEvidence};
     const result=completed.get(job.key);
     if(result)return result;
     if(!enabled)return {};

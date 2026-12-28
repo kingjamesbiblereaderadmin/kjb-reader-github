@@ -35,3 +35,12 @@ test('stanza references are not mistaken for recording revision suffixes',async(
   assert.equal(word.data.savedOriginal,true);
   assert.equal(word.data.savedIpa,null);
 });
+test('lightweight override inspection is tied to the exact saved recording',async()=>{
+ const call=mock('PHM:1:1',{'paul#2':'direct:Pawl','paul#1':'pɔːl'});
+ const result=await call({mode:'overrides'});
+ assert.equal(result.status,200);
+ assert.equal(result.data.metadataAvailable,true);
+ assert.deepEqual(result.data.overrides,{'paul#2':'direct:Pawl','paul#1':'pɔːl'});
+ assert.equal(result.data.timing,undefined);
+ assert.equal((await call({mode:'overrides',url:'https://example.test/old.mp3'})).status,409);
+});

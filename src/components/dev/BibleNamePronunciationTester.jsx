@@ -11,6 +11,7 @@ import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import {matchingAuditVerses,canPlayAllAuditVerses} from '@/lib/tts/auditPlaybackQueue';
 import useAutomaticVerseIpa from '@/hooks/useAutomaticVerseIpa';
 import {auditIpaJob,orderAuditIpaJobs} from '@/lib/tts/auditIpaQueue';
+import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import { buildWordClock } from '@/lib/tts/wordClock';
@@ -72,6 +73,7 @@ export default function BibleNamePronunciationTester() {
   const [autoAudioIpa,setAutoAudioIpa]=useState(true);
   const [ipaFocus,setIpaFocus]=useState('');
   const [audioRevisions,setAudioRevisions]=useState({});
+  const [activeOverrideEvidence,setActiveOverrideEvidence]=useState(null);
   const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
   const [refIndex, setRefIndex] = useState(()=>readView().readingOrderVersion===1?readView().refIndex??{}:{});
   const [drafts, setDrafts] = useState({});
@@ -222,12 +224,23 @@ export default function BibleNamePronunciationTester() {
   const playbackTakeFor=group=>{
     if(active?.ref!==group.unit.ref)return null;
     if(player.state.trial)return playingGroup?.key===group.key?{trial:true,url:player.state.trialUrl,timing:player.state.timing}:null;
-    return {trial:false,url:player.state.recording?.url,timing:player.state.timing};
+    return {trial:false,url:player.state.recording?.url,recordingRef:player.state.recording?.ref,timing:player.state.timing};
   };
   const ipaEntries=reviewGroups.map(group=>({...auditIpaJob(group.unit,audioRevisions[group.unit.ref],playbackTakeFor(group)),groupKey:group.key}));
   const ipaJobsByGroup=new Map(ipaEntries.map(job=>[job.groupKey,job]));
   const ipaJobs=orderAuditIpaJobs(ipaEntries,active?.ref?playingGroup?.key:ipaFocus||reviewGroups[0]?.key);
   const ipaQueue=useAutomaticVerseIpa({jobs:ipaJobs,enabled:ready&&autoAudioIpa&&auditTab==='review',busy:detecting,setBusy:setDetecting});
+  // Fetch the active saved take's verified override metadata even if
+  // automatic acoustic analysis is disabled or its model is still loading.
+  useEffect(()=>{
+    if(!ready||auditTab!=='review'||player.state.trial||!player.state.recording?.url||!active?.ref)return;
+    const controller=new AbortController(),recording=player.state.recording,unit=active;
+    loadSavedOverrideEvidence(unit,recording,controller.signal).then(evidence=>{
+      if(!controller.signal.aborted)setActiveOverrideEvidence({ref:unit.ref,url:recording.url,evidence});
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  },[ready,auditTab,active?.ref,player.state.trial,player.state.recording?.url,audioRevisions[active?.ref]]);
+
 
   useEffect(()=>{if(active?.ref&&!playingGroup)player.stop();},[active?.ref,playingGroup?.key,player.stop]);
   const playerReviewCandidates=useMemo(()=>unitReviewCandidates(wordIndex,playerReviewUnit),[wordIndex,playerReviewUnit?.ref,playerReviewUnit?.text]);
@@ -411,7 +424,7 @@ export default function BibleNamePronunciationTester() {
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
           <span className="text-base font-semibold text-foreground">{name}</span>
-          {show==='all'&&tally.remaining===0&&<span className={tally.passed===row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===row.count?'All passed':'All reviewed'}</span>}
+          {show==='all'&&rowKey!==anchorKey&&tally.remaining===0&&<span className={tally.passed===row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===row.count?'All passed':'All reviewed'}</span>}
           {result==='pass'||result==='fix'?<span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
@@ -522,7 +535,10 @@ export default function BibleNamePronunciationTester() {
       wordIndex={wordIndex} marks={marks} existingKeys={existingKeys}
       onAdd={card=>addReviewWord(group,card)}
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key} summary={summary}
-      acoustic={ipaQueue.resultFor(ipaJob)} autoInspect={autoAudioIpa} onFocus={()=>setIpaFocus(key)} onRetryIpa={()=>ipaQueue.retry(ipaJob?.key)}
+      acoustic={ipaQueue.resultFor(ipaJob)}
+      overrideEvidence={isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url?activeOverrideEvidence.evidence:null}
+      trialCorrections={isPlaying&&player.state.trial&&regenerated[unit.ref]?.url===player.state.trialUrl?regenerated[unit.ref]?.corrections:undefined}
+      autoInspect={autoAudioIpa} onFocus={()=>setIpaFocus(key)} onRetryIpa={()=>ipaQueue.retry(ipaJob?.key)}
       regeneration={regenerateControls(unit,anchor?.key)} renderEditor={card=>renderWordEditor(card,anchor?.key)}/>;
   };
 
@@ -627,12 +643,12 @@ export default function BibleNamePronunciationTester() {
       {status && <p role="status" className="audit-notice">{status}</p>}
       {sharedRefs && <div className="audit-results-toolbar">
         <label className="audit-field flex-1">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
-          <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value==='browse'?'':e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
+          <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value==='browse'?'':e.target.value);if(e.target.value==='browse')setSort('auto');setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
             {searchTerms.length===1&&referenceRefs===null&&<option value="browse">Browse word (previous / next)</option>}<option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
       </div>}
-      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?(total===1?'matching occurrence':'matching occurrences'):(total===1?'matching word':'matching words')}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span></div></div>
+      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?(total===1?'matching occurrence':'matching occurrences'):(total===1?'matching word':'matching words')}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span><span className="audit-override-tag audit-override-recorded">Custom saved</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
 

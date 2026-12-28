@@ -6,14 +6,15 @@ import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},onFocus,onRetryIpa,summary}){
+export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa,summary}){
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
-  const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks),[unit.ref,unit.text,marks]);
+  const evidence=overrideEvidence||acoustic.overrideEvidence;
+  const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks,evidence,trialCorrections||[]),[unit.ref,unit.text,marks,evidence,trialCorrections]);
   const ipaPreview=useMemo(()=>{
     const readings=new Map(referenceIpa);
-    for(const row of acoustic.rows||[])if(row.ipa)readings.set(row.offset+':'+row.endOffset,{ipa:row.ipa,acoustic:true,source:'Detected from the actual recording (approximate)'});
+    for(const row of acoustic.rows||[])if(row.ipa)readings.set(row.offset+':'+row.endOffset,{...readings.get(row.offset+':'+row.endOffset),ipa:row.ipa,acoustic:true,source:'Detected from the actual recording (approximate)'});
     return readings;
   },[referenceIpa,acoustic.rows]);
   let offset=0;
