@@ -27,7 +27,7 @@ async function latestAudit(db, ref) {
   return rows(await db.entities.TtsClip.filter({ref:ref + AUDIT_SUFFIX},{sort:'-created_date',limit:1}))[0] || null;
 }
 
-const root = (value: string) => value.replace(/&apos;|&#39;|&#x27;/gi,"'").replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'").toLowerCase().replace(/æ/g,'ae').replace(/'s$/,'');
+const root = (value: string) => value.replace(/&apos;|&#39;|&#x27;/gi,"'").replace(/[\u2019\u2018\u02bc\uFFFD\u000F]/g,"'").toLowerCase().replace(/æ/g,'ae');
 const printedCount = (text: string, word: string) => Array.from(text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'").matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g)).filter(m=>root(m[0])===word).length;
 // Recognise complete spoken tokens, never a substring of a hyphenated name.
 // Refuse ambiguous respellings rather than changing the wrong occurrence.
