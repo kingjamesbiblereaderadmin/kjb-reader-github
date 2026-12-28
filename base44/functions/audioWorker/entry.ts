@@ -504,10 +504,11 @@ async function saveCheckpoint(db, body) {
     run_id: run.id,
     cursor_index: clampInt(body.cursor_index, 0, 1000000, run.cursor_index || 0),
     last_ref: String(body.last_ref || '').slice(0, 32),
-    stats_json: String(body.stats_json || '{}').slice(0, 8000),
+    stats_json: String(body.stats_json || '').slice(0, 8000),
     updated: nowIso(),
   };
   const existing = await db.entities.WorkerCheckpoint.filter({ run_id: run.id }, { limit: 1 });
+  if (!row.stats_json) row.stats_json = existing.items?.[0]?.stats_json || '{}';
   const saved = existing.items?.[0]
     ? await db.entities.WorkerCheckpoint.update(existing.items[0].id, row)
     : await db.entities.WorkerCheckpoint.create(row);
@@ -525,6 +526,75 @@ async function upsertByRef(entity, runId, rows) {
   const creates = rows.filter((row) => !ids.has(row.ref));
   if (updates.length) await entity.bulkUpdate(updates);
   if (creates.length) await entity.bulkCreate(creates);
+}
+
+// Housekeeping that rides on each batch report, so it costs no extra runs.
+// 1. Recordings still in Base44 storage are copied to R2. A job is repointed
+//    only after R2 holds bytes with the recorded SHA-256; the original stays.
+// 2. Then superseded R2 files are deleted: the older hash-named ones that no
+//    job points at. Current names and referenced files are never touched.
+const MOVE_PER_BATCH = 30;
+const HASH_NAME = /-[a-f0-9]{12}\.mp3$/;
+
+async function tidyStorage(db, run) {
+  const r2 = r2Store();
+  if (!r2) return null;
+  const checkpoint = (await db.entities.WorkerCheckpoint.filter({ run_id: run.id }, { limit: 1 })).items?.[0];
+  if (String(checkpoint?.stats_json || '').includes('"tidied":true')) return null;
+
+  const { items } = await db.entities.WorkerJob.filter({ run_id: run.id, status: 'done' },
+    { limit: 500, sort: 'created_date' });
+  const outside = (items || []).filter((job) => job.audio_uri && !job.audio_uri.startsWith('r2:'));
+  let moved = 0;
+  for (const job of outside.slice(0, MOVE_PER_BATCH)) {
+    try {
+      const { signed_url: link } = await db.integrations.Core.CreateFileSignedUrl(
+        { file_uri: job.audio_uri, expires_in: 300 });
+      const source = await fetch(link);
+      if (!source.ok) throw new Error('download ' + source.status);
+      const bytes = new Uint8Array(await source.arrayBuffer());
+      if (await sha256Hex(bytes) !== job.sha256) throw new Error('sha256 differs');
+      const uri = await putR2(audioKey(run, job), bytes);
+      if (!uri || !(await storedInR2(audioKey(run, job), bytes.length))) throw new Error('not stored in R2');
+      await db.entities.WorkerJob.update(job.id, { audio_uri: uri });
+      moved += 1;
+    } catch (error) {
+      console.error('move failed', job.ref, error.message);
+    }
+  }
+  if (outside.length > moved) return { moved, left: outside.length - moved };
+
+  const keys = [];
+  let token = '';
+  do {
+    const url = new URL(r2.url(''));
+    url.searchParams.set('list-type', '2');
+    url.searchParams.set('prefix', `worker/${run.id}/`);
+    if (token) url.searchParams.set('continuation-token', token);
+    const res = await r2.aws.fetch(url.toString());
+    if (!res.ok) throw new Error('R2 list failed ' + res.status);
+    const xml = await res.text();
+    keys.push(...[...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]));
+    token = /<NextContinuationToken>([^<]+)</.exec(xml)?.[1] || '';
+  } while (token);
+
+  const old = keys.filter((key) => HASH_NAME.test(key));
+  const used = new Set();
+  for (let i = 0; i < old.length; i += 100) {
+    const found = await db.entities.WorkerJob.filter(
+      { run_id: run.id, audio_uri: { $in: old.slice(i, i + 100).map((key) => 'r2:' + key) } }, { limit: 100 });
+    for (const job of found.items || []) used.add(job.audio_uri.slice(3));
+  }
+  let removed = 0;
+  for (const key of old.filter((k) => !used.has(k))) {
+    const res = await r2.aws.fetch(r2.url(key), { method: 'DELETE' });
+    if (res.ok) removed += 1;
+  }
+  // Finished once nothing unfinished can still leave an old file behind.
+  const open = await db.entities.WorkerJob.filter(
+    { run_id: run.id, status: { $in: ['pending', 'failed', ...IN_FLIGHT] } }, { limit: 200 });
+  const tidied = !(open.items || []).some((job) => HASH_NAME.test(job.audio_uri || ''));
+  return { moved, left: 0, removed, tidied };
 }
 
 // A whole batch reported in one call, which is what keeps a run's function
@@ -602,10 +672,16 @@ async function commitBatch(db, body) {
     if (!(open.items || []).length) { patch.state = 'completed'; patch.finished = nowIso(); }
   }
   await db.entities.WorkerRun.update(run.id, patch);
+  // Never let housekeeping fail a report that is already saved.
+  const tidy = await tidyStorage(db, run).catch((error) => {
+    console.error('tidy failed', error.message);
+    return null;
+  });
   if (lastRef) {
-    await saveCheckpoint(db, { run_id: run.id, cursor_index: run.cursor_index, last_ref: lastRef });
+    await saveCheckpoint(db, { run_id: run.id, cursor_index: run.cursor_index, last_ref: lastRef,
+      ...(tidy ? { stats_json: JSON.stringify(tidy) } : {}) });
   }
-  return json({ ok: true, done: reviews.length, rejected });
+  return json({ ok: true, done: reviews.length, rejected, tidy });
 }
 
 async function resumeRun(db, body) {
