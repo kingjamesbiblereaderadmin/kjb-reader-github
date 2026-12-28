@@ -6,14 +6,14 @@ import {cancelPhonemeDetection,loadStoredIpaEvidence,recognizeStoredIpa} from '@
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 const reading=value=>!value?'—':value==='original:'?'Original spelling':value.startsWith('direct:')?'Respell: '+value.slice(7):'/'+value+'/';
 
-export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,isInReview,revision}){
+export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,reviewState,revision,scope}){
   const selectedRef=selected?.ref;
   const [status,setStatus]=useState('');
   const [error,setError]=useState('');
   const [loaded,setLoaded]=useState(null);
   const [acoustic,setAcoustic]=useState(null);
   const pending=useRef(null);
-  const key='verse-ipa|'+selectedRef;
+  const key='verse-ipa|'+scope;
   const cancel=()=>{
     const task=pending.current;
     if(!task)return;
@@ -73,8 +73,8 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
         <table className="w-full text-left text-xs">
           <thead className="bg-muted"><tr><th className="p-2">Printed word</th><th className="p-2">Saved override</th><th className="p-2">Current engine</th><th className="p-2">Dictionary</th><th className="p-2">Detected sounds</th><th className="p-2"><span className="sr-only">Review</span></th></tr></thead>
           <tbody>{loaded.evidence.readings.map((row,i)=>{
-            const measured=detected.get(row.key+'#'+row.occurrence);
-            return <tr key={i} className="border-t border-border align-top"><td className="p-2 font-medium">{row.word}{row.occurrence>1?' · '+row.occurrence:''}</td><td className="p-2">{reading(row.saved)}</td><td className="p-2">{reading(row.current)}</td><td className="p-2">{row.dictionary?<a href={row.dictionary.url} target="_blank" rel="noreferrer" className="underline" title={row.dictionary.accent}>{reading(row.dictionary.ipa)}</a>:'—'}</td><td className="p-2">{measured?.ipa?<><span>[{measured.ipa}]</span><span className="block text-muted-foreground">{measured.start.toFixed(2)}–{measured.end.toFixed(2)}s</span></>:acoustic?'Uncertain / unavailable':'—'}</td><td className="p-2"><button type="button" className={button} disabled={isInReview(row.key,row.occurrence)} onClick={()=>onReviewWord(row.key,row.occurrence)}>{isInReview(row.key,row.occurrence)?'In review':'Add to review'}</button></td></tr>;
+            const measured=detected.get(row.key+'#'+row.occurrence),state=reviewState(row.key,row.occurrence);
+            return <tr key={i} className="border-t border-border align-top"><td className="p-2 font-medium">{row.word}{row.occurrence>1?' · '+row.occurrence:''}</td><td className="p-2">{reading(row.saved)}</td><td className="p-2">{reading(row.current)}</td><td className="p-2">{row.dictionary?<a href={row.dictionary.url} target="_blank" rel="noreferrer" className="underline" title={row.dictionary.accent}>{reading(row.dictionary.ipa)}</a>:'—'}</td><td className="p-2">{measured?.ipa?<><span>[{measured.ipa}]</span><span className="block text-muted-foreground">{measured.start.toFixed(2)}–{measured.end.toFixed(2)}s</span></>:acoustic?'Uncertain / unavailable':'—'}</td><td className="p-2"><button type="button" className={button} disabled={state!=='available'} onClick={()=>onReviewWord(row.key,row.occurrence)}>{state==='editing'?'In review':state==='available'?'Add to review':'Unavailable'}</button></td></tr>;
           })}</tbody>
         </table>
       </div>

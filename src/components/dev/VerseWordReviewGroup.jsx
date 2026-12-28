@@ -5,7 +5,7 @@ import VerseIpaPanel from './VerseIpaPanel';
 
 // Both the dropdown and the printed words open exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,playback,regeneration,renderEditor,wordIndex,marks,existingKeys,picked,onAdd,onClear,busy,setBusy,revision,epoch}){
+export default function VerseWordReviewGroup({unit,cards,shared,playback,regeneration,renderEditor,wordIndex,marks,existingKeys,picked,onAdd,onClear,busy,setBusy,revision,epoch,scope}){
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
@@ -23,8 +23,8 @@ export default function VerseWordReviewGroup({unit,cards,shared,playback,regener
       {playback}
     </>}
     <ExtraVerseWordsPicker unit={unit} candidates={candidates} marks={marks} existingKeys={existingKeys} picked={picked} onAdd={onAdd} onClear={onClear}/>
-    <VerseIpaPanel key={unit.ref+'|'+epoch} unit={unit} busy={busy} setBusy={setBusy} revision={revision}
-      isInReview={(word,occurrence)=>{const c=byKey.get(word+'#'+occurrence);return !c||existingKeys.has(c.key);}}
+    <VerseIpaPanel key={unit.ref+'|'+epoch} unit={unit} busy={busy} setBusy={setBusy} revision={revision} scope={scope}
+      reviewState={(word,occurrence)=>{const c=byKey.get(word+'#'+occurrence);return !c?'unavailable':existingKeys.has(c.key)?'editing':'available';}}
       onReviewWord={(word,occurrence)=>{const c=byKey.get(word+'#'+occurrence);if(c&&!existingKeys.has(c.key))onAdd(c);}}/>
     {cards.length>0?<div className={cards.length>1?'grid grid-cols-1 gap-3 lg:grid-cols-2':'grid grid-cols-1 gap-3'}>{cards.map(renderEditor)}</div>:<p className="text-sm text-muted-foreground">No matching word occurrences remaining. Select a word above to review it.</p>}
     <div className="border-t border-border pt-3">{regeneration}</div>

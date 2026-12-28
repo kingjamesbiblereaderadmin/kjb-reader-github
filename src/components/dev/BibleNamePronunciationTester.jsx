@@ -520,7 +520,7 @@ export default function BibleNamePronunciationTester() {
       </div>}
       wordIndex={wordIndex} marks={marks} existingKeys={existingKeys} picked={temporary[key]||[]}
       onAdd={card=>addReviewWord(group,card)} onClear={()=>clearTemporary(key)}
-      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch}
+      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       regeneration={regenerateControls(unit,anchor?.key)}
       renderEditor={renderWordEditor}/>;
   };
