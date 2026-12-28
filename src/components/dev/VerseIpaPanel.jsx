@@ -9,6 +9,7 @@ const reading=value=>!value?'—':value==='original:'?'Original spelling':value.
 export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,reviewState,revision,scope,autoInspect=false}){
   const selectedRef=selected?.ref;
   const [status,setStatus]=useState('');
+  const [working,setWorking]=useState(false);
   const [error,setError]=useState('');
   const [loaded,setLoaded]=useState(null);
   const [acoustic,setAcoustic]=useState(null);
@@ -19,7 +20,7 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
     if(!task)return;
     task.controller.abort();
     if(task.acoustic)cancelPhonemeDetection();
-    pending.current=null;
+    pending.current=null;setWorking(false);
     setBusy(previous=>previous===task.key?'':previous);
   };
   useEffect(()=>{
@@ -29,7 +30,7 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
   const inspect=async(withAcoustic)=>{
     if(!selected||pending.current||(withAcoustic&&busy))return;
     const controller=new AbortController();
-    const task={controller,key,acoustic:withAcoustic};pending.current=task;
+    const task={controller,key,acoustic:withAcoustic};pending.current=task;setWorking(true);
     if(withAcoustic)setBusy(key);setStatus('Finding saved recording…');setError('');
     const notify=value=>{if(!controller.signal.aborted)setStatus(value);};
     try{
@@ -44,7 +45,7 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
       }
       setStatus('');
     }catch(e){if(!controller.signal.aborted){setError(e.response?.data?.error||e.message||'IPA inspection failed.');setStatus('');}}
-    finally{if(pending.current===task){pending.current=null;setBusy(previous=>previous===key?'':previous);}}
+    finally{if(pending.current===task){pending.current=null;setWorking(false);setBusy(previous=>previous===key?'':previous);}}
   };
   const detected=useMemo(()=>{
     if(!acoustic||!loaded||!selected)return new Map();
@@ -58,9 +59,9 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
   return <section className="space-y-3" aria-label="Verse IPA">
       <div className="flex flex-wrap items-center gap-2">
         
-        <button className={button} disabled={!!status} onClick={()=>inspect(false)}>{loaded?'Refresh IPA instructions':'Show IPA instructions'}</button>
-        <button className={button} disabled={!!busy||!!status} onClick={()=>inspect(true)}>Detect saved audio manually</button>
-        {!!status&&pending.current&&<button className={button} onClick={()=>{cancel();setStatus('Inspection cancelled.');}}>Cancel</button>}
+        <button className={button} disabled={working} onClick={()=>inspect(false)}>{loaded?'Refresh IPA instructions':'Show IPA instructions'}</button>
+        <button className={button} disabled={!!busy||working} onClick={()=>inspect(true)}>Detect saved audio manually</button>
+        {working&&<button className={button} onClick={()=>{cancel();setStatus('Inspection cancelled.');}}>Cancel</button>}
       </div>
       {!loaded&&<p className="text-xs text-muted-foreground">Instructions and dictionary references are read-only. Acoustic detection runs locally and is approximate; the first use downloads about 355 MB. No Azure synthesis.</p>}
       {status&&<p className="text-xs text-muted-foreground" role="status">{status}</p>}

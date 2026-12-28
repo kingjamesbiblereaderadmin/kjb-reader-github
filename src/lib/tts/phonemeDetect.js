@@ -10,7 +10,7 @@ let active=null;
 const modelError=message=>Object.assign(new Error(message),{code:'IPA_MODEL_UNAVAILABLE'});
 function localRecognition(samples,notify) {
   if(active) throw new Error('Another recognition is running.');
-  if(!worker)worker=new Worker(new URL('./phonemeModel.worker.js',import.meta.url),{type:'module'});
+  if(!worker){try{worker=new Worker(new URL('./phonemeModel.worker.js',import.meta.url),{type:'module'});}catch(e){throw modelError(e.message||'Local phoneme worker could not start.');}}
   const id=++sequence;
   return new Promise((resolve,reject)=>{
     const finish=()=>{clearTimeout(timer);active=null;worker.onmessage=null;worker.onerror=null;};
@@ -65,8 +65,8 @@ export async function loadStoredIpaEvidence(verse,word,notify=()=>{},signal){
   return {evidence,recording};
 }
 // The automatic queue needs only the actual saved MP3 and its exact timing,
- // not the dictionary/SSML evidence for every word. Use the same lookup as
- // the player, including shared chapter-announcement timing.
+// not the dictionary/SSML evidence for every word. Use the same lookup as
+// the player, including shared chapter-announcement timing.
 export async function loadRecordingForIpa(unit,knownUrl,notify=()=>{},signal){
   notify('Finding saved recording…');
   const recording=knownUrl?{url:knownUrl}:await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(unit.ref,{buildUrl:clipUrl,signal:s}));

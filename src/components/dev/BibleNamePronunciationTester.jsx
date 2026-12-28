@@ -22,7 +22,7 @@ import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards}
 import {prepareAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
-import { ChevronLeft, ChevronRight, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, ListFilter, Upload, Headphones } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 import './wordAudit.css';
 
