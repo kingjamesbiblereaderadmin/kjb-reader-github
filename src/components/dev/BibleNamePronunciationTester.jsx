@@ -317,7 +317,7 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
-                {trials[trialKey] && <audio key={trials[trialKey].url} src={trials[trialKey].url} controls playsInline preload="auto" aria-label={'Trial recording for ' + row.word}
+                {trials[trialKey] && <audio key={trials[trialKey].url} src={trials[trialKey].url} controls preload="auto" aria-label={'Trial recording for ' + row.word}
                   onPlay={e => { player.stop(); e.currentTarget.playbackRate = player.rate; }} className="block w-full" />}
                 {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready: press play above to hear the Azure take. “Play verse” plays the saved recording.</span>}
               </div>
