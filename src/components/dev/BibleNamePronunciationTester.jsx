@@ -87,7 +87,7 @@ export default function BibleNamePronunciationTester() {
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
   const rows = useMemo(() => {
     const start = sort === 'az' ? after.trim().toLowerCase() : '';
-    const term = find.trim().toLowerCase();
+    const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
     const matched = words.filter(w => {
       // A typed find always searches the whole inventory, so no saved
