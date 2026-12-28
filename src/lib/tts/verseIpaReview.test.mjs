@@ -110,3 +110,28 @@ test('Jude search includes the book heading and Jude 1:1 in canonical order; lis
  assert.equal(remaining.total,1);
  assert.equal(remaining.visible[0].row.refs[remaining.visible[0].index].ref,'JDE:1:1');
 });
+
+test('review-filtered reference dropdown drops passed and fixed units, including repeated words',async()=>{
+ const {createAuditReviewMatcher,auditReviewRefs}=await import('./verseIpaReview.js');
+ const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul'},{verse:2,text:'Paul Paul'},{verse:3,text:'Paul'},{verse:4,text:'Paul'}]}});
+ const rows=words.filter(w=>w.word==='paul'),row=rows[0];
+ const scope=auditWordSearchRefs(rows,['paul']);
+ const marks={paul:{occurrences:{'PHM:1:1#1':{result:'pass'},'PHM:1:2#1':{result:'pass'},'PHM:1:3#1':{result:'fix'},'PHM:1:4#1':{result:'pass'}}}};
+ const eligible=createAuditReviewMatcher(marks,new Map(),'unmarked',false);
+ assert.deepEqual([...auditReviewRefs(rows,scope,eligible)],['PHM:1:2']);
+ assert.deepEqual(row.refs.filter(v=>eligible(row,v)).map(v=>[v.ref,v.occurrence]),[['PHM:1:2',2]]);
+ marks.paul.occurrences['PHM:1:2#2']={result:'pass'};
+ assert.equal(auditReviewRefs(rows,scope,eligible).size,0);
+ assert.equal(auditReviewRefs(rows,scope,createAuditReviewMatcher(marks,new Map(),'all',false)).size,4);
+});
+test('multi-word search retains units with at least one eligible searched occurrence and no unrelated words',async()=>{
+ const {createAuditReviewMatcher,auditReviewRefs}=await import('./verseIpaReview.js');
+ const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul Timothy'},{verse:2,text:'Paul Timothy'},{verse:3,text:'Paul'}]}});
+ const rows=words.filter(w=>['paul','timothy'].includes(w.word));
+ const scope=auditWordSearchRefs(rows,['paul','timothy']);
+ const marks={paul:{allPassed:true},timothy:{occurrences:{'PHM:1:1#1':{result:'pass'}}}};
+ const matches=createAuditReviewMatcher(marks,new Map(),'unmarked',true);
+ assert.deepEqual([...auditReviewRefs(rows,scope,matches)],['PHM:1:2']);
+ const result=readingAuditPage(rows,collectAuditUnits(words,books),{refs:auditReviewRefs(rows,scope,matches),marks,show:'unmarked'});
+ assert.deepEqual(result.visible.map(c=>c.row.word),['timothy']);
+});

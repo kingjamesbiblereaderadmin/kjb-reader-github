@@ -38,12 +38,44 @@ export function alignedVerseIpa(text,timing,tokens,duration){
   });
 }
 
+// A single status predicate for search dropdowns, occurrence navigation and
+// reading-order pages. Preserve the inventory's word-level Fully passed /
+// Partly reviewed semantics while filtering unreviewed and Fix occurrences.
+export function createAuditReviewMatcher(marks={},counts=new Map(),show='all',readingOrder=true){
+  const tallies=new Map();
+  const tallyFor=row=>{
+    if(!tallies.has(row.word))tallies.set(row.word,counts.get(row.word)||reviewCounts(row,marks[row.word]));
+    return tallies.get(row.word);
+  };
+  return (row,v)=>{
+    if(show==='all')return true;
+    const decision=verseMark(marks[row.word],v.ref,v.occurrence)?.result;
+    if(show==='unmarked')return decision!=='pass'&&decision!=='fix';
+    if(show==='fix')return decision==='fix';
+    if(show==='passed')return readingOrder?decision==='pass':tallyFor(row).passed===row.count;
+    if(show==='partial'){const tally=tallyFor(row);return tally.remaining>0&&tally.passed+tally.fixes>0;}
+    return true;
+  };
+}
+// A multi-word query must still match all requested words in the printed
+// unit. Keep that raw search scope, then retain a unit if any matching
+// occurrence needs review under the selected status.
+export function auditReviewRefs(rows,scope,matches){
+  if(scope===null)return null;
+  const refs=new Set();
+  if(!scope.size)return refs;
+  for(const row of rows)for(const v of row.refs){
+    if(scope.has(v.ref)&&!refs.has(v.ref)&&matches(row,v))refs.add(v.ref);
+  }
+  return refs;
+}
+
 // Paginate individual printed occurrences, not a list of unique word types.
 // A repeated word must appear at every printed position in reading-order
 // mode. Only materialize the current page even for a full-Bible selection.
 export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20,keepUnitsTogether=false}={}){
   const byWord=new Map(rows.map(w=>[w.word,w]));
-  const partial=new Map();
+  const matchesReview=createAuditReviewMatcher(marks,counts,show,true);
   let total=0,unitPage=0,unitPageSize=0;
   const visible=[];
   const first=page*pageSize,last=first+pageSize;
@@ -54,17 +86,7 @@ export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map()
       const n=(seen.get(token.word)||0)+1;seen.set(token.word,n);
       const row=byWord.get(token.word);
       if(!row)continue;
-      const decision=verseMark(marks[row.word],unit.ref,n)?.result;
-      if(show==='unmarked'&&(decision==='pass'||decision==='fix'))continue;
-      if(show==='fix'&&decision!=='fix')continue;
-      if(show==='passed'&&decision!=='pass')continue;
-      if(show==='partial'){
-        if(!partial.has(row.word)){
-          const tally=counts.get(row.word)||reviewCounts(row,marks[row.word]);
-          partial.set(row.word,tally.remaining>0&&tally.passed+tally.fixes>0);
-        }
-        if(!partial.get(row.word))continue;
-      }
+      if(!matchesReview(row,{ref:unit.ref,occurrence:n}))continue;
       if(keepUnitsTogether)unitMatches.push({row,n,start:token.start});
       else if(total>=first&&total<last){
         const index=row.refs.findIndex(v=>v.ref===unit.ref&&v.occurrence===n&&v.start===token.start);
